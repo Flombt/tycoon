@@ -2,6 +2,7 @@
 import math
 
 from . import parking
+from atelier.escales import choix
 from .conception import MODES
 
 VITESSE = {"entrance": "Caissiers", "activity": "Animateurs", "change": "Entretien", "food": "Cuisine", "drink": "Service", "toilet": "Entretien",
@@ -122,9 +123,10 @@ def assembler(c, carte, fiches=None, prix=None):
                           needOpen=max(0, avant - 1), x0=r["x0"], x1=r["x1"], z0=r["z0"], z1=r["z1"]))
     but = prix.get("objectifs") or objectifs(c)
     a = prix.get("arrivees", {})
-    return dict(schema=2, id=c["id"], title=c["titre"], theme=c["theme"], currency=c.get("monnaie", "pièces"), startingCoins=prix.get("depart", 100),
-                offlineLimitSeconds=7200, offlineRate=0.5, walkSpeed=1.48, maxVisitors=a.get("visiteurs", affluence(c)),
+    event = choix(c)
+    return dict(eventName=event["titre"], eventIcon=event["icone"], eventReason=event["raison"], schema=2, id=c["id"], title=c["titre"], theme=c["theme"], currency=c.get("monnaie", "pièces"), startingCoins=prix.get("depart", 100),
+                offlineLimitSeconds=7200, offlineRate=0.2, walkSpeed=1.48, maxVisitors=a.get("visiteurs", affluence(c)),
                 arrival=dict(carSeconds=a.get("cadence", 9), appealGain=a.get("attrait", 0.11), groupMin=1, groupMax=4),
                 parking=dict(label=p.get("titre", "Parking"), x=pk["x"], z=pk["z"], roadZ=pk["route"], roadWidth=6.6, roadHalf=pk["demi"], carSpeed=7, lotSpeed=3.6,
-                             node=pk["noeud"], shuttleNode=pk["navette"], shuttleX=pk["arret"], levels=paliers),
+                             coachNode=pk["excursion"], node=pk["noeud"], shuttleNode=pk["navette"], shuttleX=pk["arret"], levels=paliers),
                 zones=zones, facilities=inst, nodes=carte["noeuds"], edges=carte["aretes"], goals=but, season=dict(incomePercent=50, pricePercent=7))

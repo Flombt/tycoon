@@ -2,6 +2,7 @@
  "id": "ferme-tilleuls",
  "titre": "La Ferme aux Tilleuls",
  "theme": "ferme pédagogique",
+ "evenement": {"modele": "recolte", "icone": "harvest", "titre": "Jour de marché", "raison": "La coopérative achète la récolte du jour."},
  "univers": "Une vieille cour de ferme entre deux champs s'ouvre aux familles : bois rouge, foin blond, tilleuls et barrières blanches.",
  "ambiance": {
   "palette": "ferme",

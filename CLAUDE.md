@@ -11,6 +11,10 @@ Ce dépôt sert à fabriquer un jeu mobile de gestion complet à partir d'une ph
 5. **Modeler deux à quatre attractions propres au jeu**, vedette comprise. Le catalogue seul donne un jeu correct, pas un jeu au niveau du ski.
 6. **Regarder les captures de la revue** comme un joueur, parking compris, corriger, puis livrer `Jouer.cmd`.
 
+## Économie du jeu
+
+Pour chaque nouveau jeu idle ou tycoon et chaque reprise de ces mécaniques, appliquer par défaut `tycoon-initiative`, `tycoon-evenements`, `tycoon-boutique`, `tycoon-retour`, `tycoon-publicites` et `tycoon-interface`. Adapter l’événement au décor réel du jeu, conserver un parcours gratuit complet et une seule offre latérale discrète. Retirer des écrans les sous-titres explicatifs, les conversions en euros approximatives et les soldes répétés. Respecter les choix explicites de la personne et vérifier visuellement les écrans avant livraison. Les services marchands restent inactifs sans configuration dédiée. Voir le [guide des réglages et des contrôles](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/commerce.md).
+
 ## Ce qui ne se négocie pas
 
 - Un vrai parking en dix niveaux, dix modèles différents, en bas du premier écran. Il est fourni.
@@ -30,6 +34,11 @@ Ne pas lire tout le dépôt : le skill dit quoi ouvrir et quand. Pour comprendre
 | `tycoon-parking` | parking, voitures, navette, passage piéton |
 | `tycoon-deplacements` | trajets, collisions, modèles qui se traversent |
 | `tycoon-essais` | avant d'ouvrir un jeu ou de lancer un essai |
+| `tycoon-boutique` | Joyaux, échanges, achats réels et essais |
+| `tycoon-retour` | Absences, gains gratuits et options ×2 ou ×3 |
+| `tycoon-publicites` | Vidéos facultatives, car spécial et consentement |
+| `tycoon-evenements` | Visite du décor, modèle de la zone de départ et animation |
+| `tycoon-initiative` | Cadrage, choix délégués et amélioration utile |
 | `tycoon-interface` | tout écran, fiche, bouton, réglage, texte |
 | `tycoon-bugs` | avant une mécanique, ou devant un blocage |
 | `direction-visuelle` | cadrage, personnages, modèles, animation |

@@ -16,3 +16,5 @@ Lire `IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/modeles.md`,
 Depuis `IDLE_GAME_FACTORY` : `python -m usine modeles <jeu> <id> --vue <dossier>`, puis **regarder l'image produite**. Corriger ce qui flotte, traverse, paraît vide ou se ressemble d'un niveau à l'autre. Un contrôle réussi ne remplace pas ce regard.
 
 Rendre : le chemin de la planche, ce que chaque niveau ajoute, et le nombre de défauts restants (zéro attendu).
+
+Lire les [réglages du commerce](../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/commerce.md) et les skills associés à ton rôle. Préserver la zone de jeu, les offres facultatives et la cohérence du décor. Vérifier les écrans sans texte répétitif.

@@ -405,7 +405,6 @@ namespace MobileTycoon.Park
             var time = Text(clock, "", "bonus-clock-large");
             var track = Box(panel, "duration-track");
             var fill = Box(track, "duration-fill");
-            var rule = Text(panel, "Chaque recette compte double pendant 30 minutes de jeu.", "bonus-copy");
             var quote = Sim.QuoteBoost();
             var buy = Buy("activer-bonus", "Activer", out var cost);
             zoneBuy = () => { if (host.Boost(quote)) nextDraw = 0; };
@@ -415,7 +414,7 @@ namespace MobileTycoon.Park
                 bool on = left > 0;
                 Visible(clock, on);
                 Visible(track, on);
-                Visible(rule, !on);
+                Visible(panel, on);
                 Visible(buy, !on);
                 time.text = Clock(left);
                 fill.style.width = Length.Percent(100f * left / 1800);
@@ -445,6 +444,7 @@ namespace MobileTycoon.Park
             Option(body, "texte-agrandi", HudSymbol.Type, "Texte agrandi", () => p.largeText, () => LargeText = p.largeText = !p.largeText);
             Option(body, "particules", HudSymbol.Sparkles, "Particules", () => p.particles, () => p.particles = !p.particles);
             Option(body, "illimite", HudSymbol.Coin, "Argent illimité", () => Sim.Unlimited, () => host.SwitchProfile());
+            if (!host.Maximum) Option(body, "offres-carte", HudSymbol.Sparkles, "Offres sur la carte", () => !Sim.Wallet.quiet, Market.ToggleOffers);
             Option(body, "maximum", HudSymbol.Sparkles, "Tout au maximum", () => host.Maximum, () => host.ToggleMaximum());
             var issue = Text(body, "", "note");
             issue.AddToClassList("error");
@@ -508,7 +508,7 @@ namespace MobileTycoon.Park
         void ConfirmReset()
         {
             Open(Page.Reset, HudSymbol.Back, "Profil", "Repartir à zéro ?", Sim.Unlimited ? "ESSAI" : "PARTIE NORMALE");
-            Text(body, "Effacer les achats, les pièces et la progression de ce profil ?", "description");
+            Text(body, "Pièces et améliorations perdues. Joyaux conservés.", "description");
             var cancel = Action("annuler-reset", "Annuler", ShowSettings, true);
             Action("confirmer-reset", "Réinitialiser", () => { if (page == Page.Reset) host.ResetProfile(); }, true).Face.Q<Label>().AddToClassList("error");
             cancel.Focus();

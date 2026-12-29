@@ -1,0 +1,82 @@
+{
+  "Assets/Snowlift/Editor/LandscapeBuilder.cs": {
+    "source": "36ee031cf775c082cc247f00f19ed54f44f56fa13597b1e9802c08d7718a3a0c",
+    "result": "9f13500f24b1ad05f70e36fa6857e832a3a26d6ebdad81e78fc1423d5647f4d3"
+  },
+  "Assets/Snowlift/Editor/SurfaceForestImport.cs": {
+    "source": "d36774734bde9731a1d0b652789c39f95267ecf81aa1b6082e80e5c99fe6b488",
+    "result": "609bc4fac7b87d2482222995031a0ba8a1b9fe31a979f3b6c945e2fee37cae56"
+  },
+  "Assets/Snowlift/Persistence/StationStorage.cs": {
+    "source": "0117941e5b9de7eee8d056b3f98b729b99f3956bcb7998e641d8d21f47315e76",
+    "result": "4af8e6abba4c67921be9454e42bcd16dd68f28fbf81d9c04bbbcb7b8cc2a59f1"
+  },
+  "Assets/Snowlift/Presentation/Review.cs": {
+    "source": "1fd4c42cf2c282f86bdd0d63067a751b0c7f96d9f504e43a7161494ee1909cef",
+    "result": "1159293d8bfd44b635f72855b8d86113b122bb4fd00149e1b6fad8fc7dd5b0a9"
+  },
+  "Assets/Snowlift/Presentation/StationControls.cs": {
+    "source": "7dfc6082d2b0b5b656bdd076b52bb5ef9579c65651ab6fabf4ac9e9563608e28",
+    "result": "9fe47eca19819bf76ea6045133da1093dd07a871e07dea07b980dacb345a7c8d"
+  },
+  "Assets/Snowlift/Presentation/ValleyCamera.cs": {
+    "source": "d15852392773100b9c1690a8b12f97b7909e94be3fb4769c0eae57e5f2d99cc8",
+    "result": "09f5dd8d6bf2b032bdf2ed163f3261402e04d5340011d23ba8eb2b2a542b2cb3"
+  },
+  "Assets/Snowlift/Simulation/Bus.cs": {
+    "source": "47e7add8e9cadef546c75a44a95164da4fc9af6666248996149cc43870f0543b",
+    "result": "f74702f777f89ff638baba828718c0f7fbc2f82a409e2c4ea0b9837851f069c0"
+  },
+  "Assets/Snowlift/Simulation/BusRestore.cs": {
+    "source": "0e2a576924560ca73dd97f4d4d2cef323d679595aa6c16f75b7f94aef01f63c6",
+    "result": "cb7ba4f2a6cbf1181be3c76085c1625925a96868ecf7eb12ca1ca01ac3b14d79"
+  },
+  "Assets/Snowlift/Simulation/Restore.cs": {
+    "source": "b770effe79dd2051a53971dfd9a23f81f56bab2d10dd093063888c3975c73068",
+    "result": "947d3feeb88cfcb5669edd01903d0b21e8e40916a93bc750647e4cf74a959078"
+  },
+  "Assets/Snowlift/Simulation/StationEconomy.cs": {
+    "source": null,
+    "result": "36d0c682a1c434db6f40ddb25ce90d7fa375d7ff1e54240e051b11f9bfbe14d7"
+  },
+  "Assets/Snowlift/Simulation/StationSave.cs": {
+    "source": "2172ef37490aa7523153a86738173f7cbb9bdbdf2281b7f9fb79feacc7b406d3",
+    "result": "583df1a7e0b4645afa09a3ac4f8574cb1427477cc1e63ff1945a75c3dd4716c2"
+  },
+  "Assets/Snowlift/Simulation/Transactions.cs": {
+    "source": "c1e5f1456c88753d33a10e345d8d77ac68db9ff9d8a6d32ffb73f917ed2932cd",
+    "result": "9668999f79cc9a15ec7fb05ce15860606fa3853d494e0cd2c8a391b1af07850f"
+  },
+  "Assets/Snowlift/StationEntrance.cs": {
+    "source": "e43dc1be6257c98b14aa636c284ec409d4199accac75c59a9f32fae014067d1b",
+    "result": "dec07f95e684b2d3a457daebbaa0258b6637855d03cebc066d9c6c29c5666748"
+  },
+  "Assets/Snowlift/StationSimulation.cs": {
+    "source": "961548af65830236d2a426594ab8c699700eb9b0362f3e84f43a79319f3de2bd",
+    "result": "92615a7484ad23f1b208d1551743d747c6bacd4581403a35cc4556763515f43f"
+  },
+  "Assets/Snowlift/Tests/EditMode/CommerceTests.cs": {
+    "source": null,
+    "result": "f6e32b082898a08d389769dcea34a78edbbebaa5a63d4a927c33b592ad7ffc4d"
+  },
+  "Assets/Snowlift/Tests/PlayMode/CommercePlay.cs": {
+    "source": null,
+    "result": "38862c8153e36089b6a6b277898b0bff748175a54b7d59da41b5154d3132fb9e"
+  },
+  "Assets/Snowlift/UI/ValleyHud.Bonus.cs": {
+    "source": "2eb0a38db10b16dd80efe8e53e66da1a81c46ea9223fced9d54c406b8cc5eaa6",
+    "result": "ac71cd4acbfc45900fc9fc1187325924658de8f4ccb3bc0273f1e4b1d133e5a0"
+  },
+  "Assets/Snowlift/UI/ValleyHud.cs": {
+    "source": "19543e9b38841f81e7bfd782ac8fb4430fdc39365e5e33785cf077f1fb6bbd1a",
+    "result": "3e5c358090994f823ac07b0288e7f87a111c50da9731d2f1302e9ed95ec85e29"
+  },
+  "Assets/Snowlift/UI/ValleyHud.Settings.cs": {
+    "source": "0c76ab71b9b40a9274a0e1c95ed1f551a7bcdd76b0b018a007738ce85d3df7b8",
+    "result": "52f3c05acab17ef02f97026625221f0ca5a7f6dda5800c77186bea21d7405313"
+  },
+  "ProjectSettings/ProjectSettings.asset": {
+    "source": "bde1221990e837044a22ee2f43a932f966dbeddc53847965f219f62ea9ef19a7",
+    "result": "0b45d14f69a1722992fdf80bb9e6d0c17b0870e44167adf4bd418522957d434c"
+  }
+}

@@ -10,7 +10,7 @@ obj/
 bin/
 UserSettings/
 Builds/
-Validation/
+/Validation/
 __pycache__/
 *.csproj.user
 /MOBILE_TYCOON_FRAMEWORK/*.csproj

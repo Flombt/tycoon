@@ -4,6 +4,8 @@
 
 Cette bibliothèque regroupe **52 fiches dans huit familles**. Elle distingue les blocages, les défauts visuels, les contrôles préventifs, les réglages demandés et les limites encore visibles. Les fiches décrivent les conditions de reproduction, le mécanisme, le correctif appliqué, la règle à réutiliser et le contrôle associé.
 
+Consulter aussi les [15 cas de boutique, retours et sauvegardes](../IDLE_GAME_FACTORY/validation/commerce/corrections/README.md).
+
 ## Entrées rapides
 
 - Un groupe reste bloqué à l’entrée. Commencer par [A01, le car](01-bus-et-guichets/a01-le-car-attend-les-guichets.md) puis [C01, la location](03-files-et-croisements/c01-les-retours-de-skis-immobilisent-tout-le-chalet.md).

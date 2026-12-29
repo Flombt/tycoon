@@ -17,3 +17,5 @@ Suivre `.claude/skills/simulation-unity/SKILL.md` et `IDLE_GAME_FACTORY/.agents/
 Finir par `python -m usine controle` depuis `IDLE_GAME_FACTORY`.
 
 Rendre : la cause, la correction, l'épreuve qui l'empêche de revenir, les résultats obtenus.
+
+Lire les [réglages du commerce](../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/commerce.md) et les skills associés à ton rôle. Préserver la zone de jeu, les offres facultatives et la cohérence du décor. Vérifier les écrans sans texte répétitif.

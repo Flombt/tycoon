@@ -16,3 +16,5 @@ Lire dans `IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references` : `con
 Contrôler depuis `IDLE_GAME_FACTORY` avec `python -m usine produire <jeu> --jusque concept`.
 
 Rendre : l'univers en une phrase, la liste des bâtiments par zone, les modèles à créer avec leur pièce maîtresse par niveau, et le résultat du contrôle.
+
+Lire les [réglages du commerce](../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/commerce.md) et les skills associés à ton rôle. Préserver la zone de jeu, les offres facultatives et la cohérence du décor. Vérifier les écrans sans texte répétitif.

@@ -7,11 +7,15 @@ description: Produire un jeu mobile tycoon ou idle complet à partir d'une simpl
 
 Une phrase suffit. Le but est un jeu Windows jouable, pas un plan. Ne pas demander à la personne de valider des étapes intermédiaires : l'usine contrôle elle-même et ne s'arrête que sur un défaut réel.
 
+## À chaque création ou reprise
+
+Pour chaque nouveau jeu idle ou tycoon et chaque reprise de ces mécaniques, appliquer par défaut `tycoon-initiative`, `tycoon-evenements`, `tycoon-boutique`, `tycoon-retour`, `tycoon-publicites` et `tycoon-interface`. Adapter l’événement au décor réel du jeu, conserver un parcours gratuit complet et une seule offre latérale discrète. Retirer des écrans les sous-titres explicatifs, les conversions en euros approximatives et les soldes répétés. Respecter les choix explicites de la personne et vérifier visuellement les écrans avant livraison. Les services marchands restent inactifs sans configuration dédiée. Lire les [réglages et références](references/commerce.md) pour appliquer ces compétences dès la conception. Avant de dessiner le premier écran, consulter les [15 cas de boutique et de reprise](../../../validation/commerce/corrections/README.md). Adapter les exemples de décor au lieu et à son public.
+
 ## Démarrer
 
 Se placer dans le dossier `IDLE_GAME_FACTORY` (deux niveaux au-dessus de `.agents/skills`). La première fois sur un PC, `python -m usine poste` dit quels outils manquent et comment les installer.
 
-1. **Reprise ?** `python -m usine etat` donne en quelques lignes où en est la dernière production. Ne rien relire d'autre. Pour continuer : `python -m usine produire <jeu>`.
+1. **Reprise ?** `python -m usine etat` donne en quelques lignes où en est la dernière production. Reprendre le journal et les fiches touchées sans refaire les étapes validées. Pour continuer : `python -m usine produire <jeu>`.
 2. **Nouveau jeu.** Avant de lancer la génération ou d’écrire le concept, lire [les leçons](references/lecons.md), ouvrir l’index des fiches de Snowlift Valley indiqué en tête et lire le plan de tests et les fiches qui correspondent au projet. Retenir les cas à prévenir dans les mécaniques prévues et adapter les contrôles aux flux, à l’échelle et aux capacités du jeu. Lancer ensuite `python -m usine nouveau <identifiant> "<phrase de la personne>"`.
 3. **Écrire `Fabrique/concept.json`** en suivant [le contrat du concept](references/concept.md). Univers, bâtiments, progression, décor : compléter soi-même tout ce que la personne n'a pas dit. Avant d'écrire, regarder les images du [niveau attendu](references/niveau-attendu.md) et lire les [décisions déjà prises](references/decisions.md).
 4. **Modeler les attractions vedettes** dans `Fabrique/modeles/`, deux à quatre par jeu, avec [la méthode](references/modeles.md) et l'exemple [montagnes_russes.py](../../../exemples/modeles/montagnes_russes.py). Le catalogue de l'atelier couvre le reste. C'est ce qui sépare un jeu correct d'un jeu au niveau du ski.
@@ -28,6 +32,11 @@ Comment les pièces s'emboîtent et quel fichier fait quoi : [squelette](referen
 
 | Quand | Skill |
 | --- | --- |
+| Joyaux, échanges, achats réels et essais | [tycoon-boutique](../tycoon-boutique/SKILL.md) |
+| Absences, gains gratuits et options ×2 ou ×3 | [tycoon-retour](../tycoon-retour/SKILL.md) |
+| Vidéos facultatives, car spécial et consentement | [tycoon-publicites](../tycoon-publicites/SKILL.md) |
+| Visite du décor, modèle de la zone de départ et animation | [tycoon-evenements](../tycoon-evenements/SKILL.md) |
+| Cadrage, choix délégués et amélioration utile | [tycoon-initiative](../tycoon-initiative/SKILL.md) |
 | Demande dictée, ambiguë ou mêlant plusieurs idées | [intent-engine](../../../../.claude/skills/intent-engine/SKILL.md) |
 | Toute modification d'écran, de fiche, de bouton ou de réglage | [tycoon-interface](../../../../.claude/skills/tycoon-interface/SKILL.md) |
 | Sol, chemins, forêt, emplacements, ouverture d'une zone | [terrain.md](references/terrain.md) |

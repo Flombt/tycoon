@@ -28,3 +28,15 @@ Les cadres rouges ont été supprimés dans treize menus : le résumé qui rép�
 ## Vérifier
 
 La revue de l'usine joue ces écrans en 486 × 864, 390 × 844 et 360 × 640 et garde les captures dans `Fabrique/revue`. Regarder la carte, une fiche courte et une longue, le solde insuffisant, le maximum, les réglages et le texte agrandi. Chercher les débordements, les coupures et les textes qu'on pourrait retirer.
+
+## Boutique, retours et boutons sur la carte
+
+Appliquer le même contrôle aux écrans nouveaux et existants, y compris les onglets, confirmations, pubs, notifications et erreurs. Pour chaque chaîne visible, déterminer quelle décision elle change. Garder le produit, le prix exact de l'action, la quantité reçue, l'action et le moyen de refuser. Éliminer les sous-titres explicatifs ou décoratifs, le détail du calcul, les conditions déjà évidentes, les équivalences en euros approximatives et tout solde répété.
+
+- Sur la carte, réunir le solde de joyaux et l'accès à la boutique dans un bouton à côté des pièces. Garder la zone centrale libre et limiter les offres latérales à une seule. Les retirer pendant le suivi ou une fiche. Un bouton atteint au moins 44 unités après arrondi.
+- Reprendre le cristal turquoise de `TradeArt.cs`, avec une facette claire, un contour bleu foncé et le reflet blanc. Contrôler sa silhouette à 20, 26 et 34 unités. Employer le même pictogramme dans le portefeuille et les boutons de dépense.
+- Boutique en deux onglets. Une ligne contient un montant et un prix unique. Garder le prix réel du magasin sur la vente de joyaux. Présenter le cadeau avec un pictogramme et son compte à rebours. La disponibilité du cadeau et le solde se lisent sans paragraphe.
+- Au retour, montrer un seul montant de base et les totaux ×2 ou ×3 avec leur contrepartie. Une confirmation de dépense suffit. Aucune note sous la somme ni sous les boutons. Indiquer clairement tout essai, toute action payante et les choix de confidentialité requis.
+- Contrôler la capture au format normal et agrandi sur 360 × 640, 390 × 844 et 486 × 864. Tester les contacts réels, le glissement annulé, les montants longs, la fermeture hors carte et le retour sans dépense. Un exemple ancien ne justifie jamais de rétablir les textes retirés.
+
+Comparer aux [captures de référence](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/commerce.md).

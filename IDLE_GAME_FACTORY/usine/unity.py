@@ -83,6 +83,8 @@ def preparer(concept, dossier, mettre_a_jour=True):
         shutil.copy2(SOCLE / "Packages/manifest.json", dossier / "Packages/manifest.json")
         ecrire(dossier / "Fabrique/paquet.json", {"empreinte": voulu})
         dire("  paquet Unity à jour")
+    from Commerce.installer import equip
+    equip(dossier)
 
 
 def rendre_identifiants(dossier):
@@ -194,7 +196,7 @@ def _jouer(exe, sortie, attente):
     shutil.rmtree(sortie, ignore_errors=True)
     sortie.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="revue-", ignore_cleanup_errors=True) as partie:
-        p = subprocess.Popen([str(exe), "-screen-fullscreen", "0", "-screen-width", "486", "-screen-height", "864", "-park-save", partie, "-park-review", str(sortie), "-logFile", str(sortie / "joueur.log")])
+        p = subprocess.Popen([str(exe), "-noaudio", "-screen-fullscreen", "0", "-screen-width", "486", "-screen-height", "864", "-park-save", partie, "-park-review", str(sortie), "-logFile", str(sortie / "joueur.log")])
         try:
             p.wait(attente)
         except subprocess.TimeoutExpired:

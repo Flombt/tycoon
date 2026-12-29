@@ -221,6 +221,55 @@ static class Epreuves
         double_.State.boostThrough = double_.Tick;
         Non(double_.BoostTicksLeft != 0, "le bonus ne s'arrête pas");
 
+        // Départ et fin de partie, navette verrouillée puis en service, relecture en plein débarquement.
+        if (s.eventName != null)
+        {
+            foreach (bool full in new[] { false, true })
+            {
+                var sim = full ? ParkSession.Complete(s) : new ParkSession(s);
+                long cash = sim.Coins;
+                var w = sim.Wallet;
+                for (int t = 0; t < 24; t++) w.MapSecond(sim.StandardMinute,sim.CoachAvailable,true);
+                Non(w.offer != Tycoon.Commerce.VisitOffer.Flight || w.offerCash < 1, "événement thématique absent");
+                var offer = w.shownAt;
+                Non(!w.Redeem(Tycoon.Commerce.VisitOffer.Flight,offer,ref cash) ||
+                    w.Redeem(Tycoon.Commerce.VisitOffer.Flight,offer,ref cash),"prime de visite non unique");
+                for (int t = 24; t < 180; t++) w.MapSecond(sim.StandardMinute,sim.CoachAvailable,true);
+                Non(!w.Redeem(Tycoon.Commerce.VisitOffer.Coach,w.shownAt,ref cash), "excursion refusée");
+                sim.Apply(w,cash);
+                int seen = 0, served = 0;
+                void Sale(ParkEvent e)
+                {
+                    if (e.Kind == ParkEventKind.Sale && e.Index == sim.Gate &&
+                        sim.Visitors.Any(v => v.id == e.Visitor && v.car == ParkSession.Excursion)) served++;
+                }
+                sim.Changed += Sale;
+                int step = 0;
+                for (; step < 60*45*ParkSession.Hz && !sim.CoachAvailable; step++)
+                {
+                    sim.Step();
+                    if (step == ParkSession.Hz * 19 || step == ParkSession.Hz * 43)
+                    {
+                        sim = new ParkSession(s,copie(sim.State));
+                        sim.Changed += Sale;
+                    }
+                    seen = Math.Max(seen,sim.State.delivered);
+                }
+                string id = full ? "maximum" : "ouverture";
+                mesures["excursion_" + id + "_s"] = step / (double)ParkSession.Hz;
+                Non(seen != 50 || served != 50 || sim.State.returned != 50 || !sim.CoachAvailable,
+                    $"car à {id} · {seen} descentes, {served} entrées, {sim.State.returned} retours");
+                w = sim.Wallet;
+                w.RememberReturn(600,3600);
+                Non(w.TriplePrice != 25 || w.Collect(w.ticket,3,ref cash),"×3 sans provision");
+                Non(!w.DeliverVerified("gems_25","commande") || w.DeliverVerified("gems_25","commande"),"achat en double");
+                long before = cash;
+                Non(!w.Collect(w.ticket,3,ref cash) || cash - before != 1200 || w.Collect(w.ticket,2,ref cash),"retour payé deux fois");
+                sim = new ParkSession(s,copie(sim.State));
+                Non(sim.Wallet.gems != Tycoon.Commerce.GuestWallet.Welcome || sim.Wallet.DeliverVerified("gems_25","commande"), "relecture de la boutique");
+            }
+        }
+
         // Fichiers : coupure pendant l'écriture, fichier tronqué, contenu altéré.
         string dossier = Path.Combine(Path.GetTempPath(), "banc-" + Guid.NewGuid().ToString("N"));
         try
@@ -250,7 +299,19 @@ static class Epreuves
         foreach (var f in saison.State.facilities) f.level = s.facilities.First(x => x.id == f.id).levels.Length;
         saison.State.zones = s.zones.Length;
         saison = new ParkSession(s, copie(saison.State));
+        int billetsRestants=0;
+        if(saison.HasEvent)
+        {
+            saison.Wallet.queue=Tycoon.Commerce.GuestWallet.CoachSize;
+            for (int k=0;k<160*ParkSession.Hz && saison.UnservedGroup>46;k++) saison.Step();
+            billetsRestants=saison.UnservedGroup;
+            Non(billetsRestants>=50 || billetsRestants<=0,"car partiellement servi introuvable");
+            saison.Wallet.gems=137;
+        }
         Non(!saison.StartSeason(), "la nouvelle saison ne démarre pas");
+        if(saison.HasEvent)
+            Non(saison.Wallet.gems!=137 || saison.Wallet.queue!=billetsRestants,"solde ou tickets en attente perdus à la nouvelle saison");
+        saison=new ParkSession(s,copie(saison.State));
         for (int k = 0; k < 240 * ParkSession.Hz; k++) saison.Step();
         Non(saison.State.served < 10, "la nouvelle saison reste vide");
         new ParkSession(s, copie(saison.State));

@@ -64,6 +64,58 @@ def cartes():
     return d
 
 
+def commerce():
+    """Contrôle les exemples, les commandes, les pictogrammes et la reprise des paiements."""
+    import sys
+    from atelier.escales import defauts, ICONES
+    d = []
+    package = SOCLE / unity.PAQUET / "Park/Commerce"
+    pages = (package / "TradePages.cs").read_text(encoding="utf-8")
+    panel = (package / "TradePanel.cs").read_text(encoding="utf-8")
+    icons = (package / "TradeArt.cs").read_text(encoding="utf-8")
+    styles = (package / "Resources/TycoonCommerce/Market.uss").read_text(encoding="utf-8")
+    for term in ("Caption(", "Equivalent(", "joyaux disponibles", "Valeurs indicatives", "min de gains", "Déjà versés", "≈", "market-caption",
+                 "maximum 2 h", "au tarif du petit lot", "tes recettes habituelles", "min de jeu par jour",
+                 "h de gains hors ligne", "joyaux restants", "joyaux en stock"):
+        if term.casefold() in (pages + panel + styles).casefold():
+            d.append("Texte redondant dans le parcours de boutique · " + term)
+    for symbol in ("gem", "gift", *ICONES):
+        if f'case "{symbol}":' not in icons:
+            d.append("Pictogramme sans dessin · " + symbol)
+    for name in ("absence-simple", "absence-double", "absence-triple", "payer-triple", "annuler-video", "passer-escale", "valider-change", "valider-achat"):
+        if f'"{name}"' not in pages:
+            d.append("Action absente · " + name)
+    fixture = dict(theme="jardin botanique", evenement=dict(titre="Foire aux orchidées", modele="triporteur-orchidees",
+                   icone="flower", raison="La pépiniériste achète les jeunes orchidées de la serre."))
+    d.extend(defauts(fixture))
+    for change in (dict(icone="inconnu"), dict(modele="parade"), dict(raison=""), dict(titre="x"*22)):
+        if not defauts(dict(fixture, evenement={**fixture["evenement"],**change})):
+            d.append("Événement invalide accepté · " + str(change))
+    if not defauts(dict(theme="jardin botanique")):
+        d.append("Un nouveau thème reçoit un événement arbitraire")
+    for example in (USINE / "exemples").glob("*.json"):
+        c = lire(example)
+        c["evenement"] = dict(c["evenement"], icone="flight")
+        if not defauts(c):
+            d.append(example.name + " reçoit un hélicoptère sans lien")
+    tests = SOCLE / "Tools/Commerce/serveur"
+    result = subprocess.run([sys.executable, "-B", "-m", "unittest", "-q", "test_service"], cwd=tests,
+                            capture_output=True, encoding="utf-8", errors="replace", timeout=40)
+    if result.returncode:
+        d.append("Reprise des achats · " + result.stderr[-400:])
+    result = subprocess.run([sys.executable, "-B", "-X", "utf8", "test_installer.py", "-q"], cwd=tests.parent,
+                            capture_output=True, encoding="utf-8", errors="replace", timeout=40)
+    if result.returncode:
+        d.append("Préparation du magasin · " + result.stderr[-400:])
+    suite = USINE / "validation/commerce"
+    for script in ("test_retours.py","equilibre.py"):
+        result = subprocess.run([sys.executable, "-B", "-X", "utf8", script], cwd=suite, capture_output=True,
+                                encoding="utf-8", errors="replace", timeout=60)
+        if result.returncode:
+            d.append(script + " · " + result.stderr[-400:])
+    return d
+
+
 def ecritures():
     """vingt écritures simultanées puis une lecture : jamais un fichier coupé"""
     with tempfile.TemporaryDirectory() as t:
@@ -115,7 +167,7 @@ def liens():
 def tout():
     import concurrent.futures as cf
     economie.compiler()
-    essais = {"code C#": code, "parking": parking.controler, "concepts": concepts, "cartes": cartes, "écritures": ecritures, "sons": sons, "registre": registre, "liens": liens}
+    essais = {"code C#": code, "boutique et retours": commerce, "parking": parking.controler, "concepts": concepts, "cartes": cartes, "écritures": ecritures, "sons": sons, "registre": registre, "liens": liens}
     t, defauts = time.time(), []
     with cf.ThreadPoolExecutor(4) as x:
         for nom, a in {n: x.submit(f) for n, f in essais.items()}.items():

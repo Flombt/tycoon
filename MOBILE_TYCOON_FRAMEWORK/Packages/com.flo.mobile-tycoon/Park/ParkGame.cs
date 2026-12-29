@@ -63,7 +63,7 @@ namespace MobileTycoon.Park
             World = new ParkWorld(catalog, sheet, spec, transform, lens, sun);
             view = MakeView();
             sound = new ParkSound(gameObject, catalog, spec);
-            Enter(Preferences.trial);
+            Enter(Preferences.trial, true);
             hud = new ParkHud(document.rootVisualElement, catalog.style, this);
             gestures = new WorldGestures(view, hud.BlocksWorld, Tap);
             started = true;
@@ -106,7 +106,7 @@ namespace MobileTycoon.Park
         // ------------------------------------------------------------ profiles and saves
         string Slot(bool trial) => Path.Combine(folder, trial ? "essai" : "partie");
 
-        void Enter(bool trial)
+        void Enter(bool trial, bool initial = false)
         {
             store?.Dispose();
             store = new RevisionStore(Slot(trial));
@@ -126,11 +126,13 @@ namespace MobileTycoon.Park
             Preferences.trial = trial;
             if (string.IsNullOrEmpty(Session.State.name)) Session.State.name = Label(spec.title);
             Session.Changed += Heard;
-            long credit = Session.CreditAbsence(Utc);
+            long credit = initial ? Session.CreditAbsence(Utc) : 0;
+            if (!initial) Session.MarkTime(Utc);
             SaveError = store.Recovered ? "Copie précédente récupérée." : "";
             accumulator = sinceSave = 0;
             target = followPlace = followed = -1;
-            if (credit > 0) absence = credit;
+            absence = Session.Wallet.baseCash == 0 ? credit : 0;
+            if (credit > 0) Save(false);
         }
 
         long absence;
@@ -195,13 +197,16 @@ namespace MobileTycoon.Park
 
         public void ResetProfile()
         {
-            Session.Changed -= Heard;
+            if (Maximum) return;
             var kept = Session;
-            Session = new ParkSession(spec) { Unlimited = kept.Unlimited };
-            Session.State.name = Label(spec.title);
-            Session.State.reducedMotion = kept.State.reducedMotion;
-            Session.Changed += Heard;
-            Save(false);
+            var next = new ParkSession(spec) { Unlimited = kept.Unlimited };
+            next.State.name = Label(spec.title);
+            next.State.reducedMotion = kept.State.reducedMotion;
+            var wallet = kept.Wallet.Copy();
+            wallet.NewSeason();
+            wallet.queue = kept.UnservedGroup;
+            next.State.wallet = wallet;
+            if (!ReplaceSession(next)) return;
             hud.NewSession();
             view.Reset(Session.State.reducedMotion);
         }
@@ -244,10 +249,31 @@ namespace MobileTycoon.Park
             return true;
         }
 
+        // Keep the map, the active profile and every paid grant until the replacement is durable.
+        bool ReplaceSession(ParkSession candidate)
+        {
+            var kept = Session;
+            Session = candidate;
+            if (!Save(false))
+            {
+                Session = kept;
+                hud.Notify(SaveError);
+                return false;
+            }
+            kept.Changed -= Heard;
+            Session.Changed += Heard;
+            accumulator = 0;
+            target = followPlace = followed = -1;
+            return true;
+        }
+
         public bool StartSeason()
         {
-            if (!Session.StartSeason()) return false;
-            Save(false);
+            if (Maximum || !Session.CanStartSeason) return false;
+            var state = JsonUtility.FromJson<ParkState>(JsonUtility.ToJson(Session.State));
+            var candidate = new ParkSession(spec, state) { Unlimited = Session.Unlimited };
+            if (!candidate.StartSeason() || !ReplaceSession(candidate)) return false;
+            Heard(new ParkEvent(ParkEventKind.Season, Session.State.season));
             view.Reset(Session.State.reducedMotion);
             return true;
         }
@@ -301,7 +327,8 @@ namespace MobileTycoon.Park
 
         void Tap(Vector2 point)
         {
-            if (Following) return;
+            if (Following || hud.Market.Blocking) return;
+            if (hud.FreeMap && World.OnEvent(lens.ScreenPointToRay(point))) { hud.Market.OpenOffer(); return; }
             switch (World.Pick(Session, lens.ScreenPointToRay(point), out int i))
             {
                 case ParkWorld.Target.Facility: Select(i); break;
@@ -401,9 +428,9 @@ namespace MobileTycoon.Park
             float delta = Mathf.Min(Time.unscaledDeltaTime, .1f);
             bool reduced = Session.State.reducedMotion;
             Vector3 before = view.Center;
-            gestures.Poll(hud.IsOpen);
+            gestures.Poll(hud.IsOpen || hud.Market.Blocking);
             if (Following && (view.Center - before).sqrMagnitude > 1e-6f) StopFollow();   // a drag always wins
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) { if (hud.IsOpen) hud.Back(); else StopFollow(); }
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) { if (hud.Market.IsOpen) hud.Market.Back(); else if (hud.IsOpen) hud.Back(); else StopFollow(); }
             Accompany(delta);
             view.Update(delta, reduced);
             Depth();
@@ -417,6 +444,10 @@ namespace MobileTycoon.Park
             World.Draw(Session, accumulator / ParkSession.StepSeconds, delta, reduced, lens, view.Width);
             Reach();
             sound.Update(Preferences, Session, view.Center, view.Width, delta);
+            hud.Market.Landed = World.Stopped;
+            hud.Market.BayFree = Session.HasEvent && Session.State.coachEnd==0 &&
+                (Session.State.coachArrival==0 || Session.Tick >= Session.State.coachArrival);
+            hud.Market.Tick(delta,Utc,hud.FreeMap,Maximum,reduced);
             hud.Refresh(lens);
             Frame();
             if (absence > 0) { hud.Notify("Pendant ton absence · +" + ParkHud.Money(absence)); absence = 0; }
@@ -438,7 +469,12 @@ namespace MobileTycoon.Park
             if (!started) return;
             AudioListener.pause = paused;
             if (paused) { hud.CancelInput(); gestures.Cancel(); Save(false); }
-            else absence = Session.CreditAbsence(Utc);
+            else if (!Maximum)
+            {
+                long earned = Session.CreditAbsence(Utc);
+                absence = Session.Wallet.baseCash == 0 ? earned : 0;
+                if (earned > 0) Save(false);
+            }
         }
 
         internal bool UnderReview;
@@ -447,6 +483,7 @@ namespace MobileTycoon.Park
 
         void OnDestroy()
         {
+            hud?.Market?.Dispose();
             gestures?.Dispose();
             World?.Dispose();
             store?.Dispose();

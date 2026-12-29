@@ -1,6 +1,6 @@
 # Équilibrage du portefeuille 1.3.0
 
-**Recommandation : garder tous les prix.** Deux règles autour des prix méritent une correction : le taux de change qui s'emballe, et le supplément en attente qui peut être écrasé.
+Les tarifs restent inchangés. Le jeu lisse les pointes temporaires du taux de change et protège le meilleur supplément en attente.
 
 Montants en pièces, pour une station à 80 pièces par minute (+800 pour l'échange de 10 minutes, comme sur les captures). « Min. par joyau » compte en minutes de recettes normales. Tout se recalcule avec `python equilibre.py`.
 
@@ -31,11 +31,11 @@ La base est versée dès le retour, quel que soit le bouton choisi. Le ×2 ajout
 - Le prix monte de 5 joyaux juste après chaque tranche de 12 minutes. Le pire cas est 36 min 01 s : 20 joyaux, 25 % de rendement en moins qu'une seconde avant. L'écart reste sous 5 joyaux : à garder pour la lisibilité.
 - La base est tronquée de moins d'un centime. Le ×2, le ×3 et les échanges sont exacts. Contrôle fait sur 4 115 durées et 6 taux.
 
-## Deux corrections conseillées
+## Deux corrections intégrées
 
-**1. Lisser le taux des échanges.** `StandardMinute` suit les deux dernières minutes de recettes. Or le car offert contre une vidéo amène 50 visiteurs d'un coup. Avec 50 forfaits à 20 pièces dans ces deux minutes, l'échange de 60 minutes passe de 4 800 à 34 800 pièces, soit ×7,25. C'est un maximum théorique, mais l'effet existe : la capture `Retour` (5 760 pièces) correspond à 240 pièces par minute, contre 80 dans la boutique. Correctif : garder une référence, la rapprocher d'un cinquième du taux toutes les deux minutes, puis coter au plus petit des deux. Le même cas donne alors 10 800 pièces. Le plancher actuel reste.
+**1. Lisser le taux des échanges.** Un apport théorique de 50 forfaits à 20 pièces dans une fenêtre de deux minutes pouvait faire passer un achat de 4 800 à 34 800 pièces. Le nouveau taux de référence absorbe un cinquième de l'écart à chaque fenêtre. Dans cet exemple, il autorise 10 800 pièces après le premier échantillon. L'ouverture de la boutique ne déplace jamais ce taux. Une baisse immédiate des recettes plafonne aussi le prix en pièces.
 
-**2. Protéger le supplément en attente.** `RememberReturn` remplace toujours l'ancien supplément. Si l'application se ferme sur la fenêtre après 2 heures d'absence, puis se rouvre 30 minutes plus tard, l'offre ×2 passe de +1 920 à +480. La base, elle, est bien conservée. Correctif : dans `RememberReturn`, ajouter `if (credit <= baseCash) return;` avant l'incrément du ticket.
+**2. Protéger le supplément en attente.** Après deux heures d'absence, une nouvelle suspension de trente minutes pouvait réduire le gain vidéo de 1 920 à 480 pièces. Le jeu conserve maintenant la proposition dont la base est la plus élevée, avec le tarif associé à cette base. Une seule majoration reste possible. Les deux bases créditées sont acquises.
 
 ## Joueurs simulés
 
@@ -171,7 +171,7 @@ Aucun n'achète de joyaux, sauf dans le tableau des lots.
 
 ### Pointe de recettes avant l'échange de 60 minutes
 
-| Forfaits en plus sur 2 min | Taux par minute | Échange actuel | Rapport | Échange avec taux lissé | Base pour 2 h d'absence |
+| Forfaits en plus sur 2 min | Taux par minute | Sans lissage | Rapport brut | Échange appliqué | Base pour 2 h d'absence |
 |---|---:|---:|---:|---:|---:|
 | 0 | 80 | 4 800 | ×1,00 | 4 800 | 1 920 |
 | 10 | 180 | 10 800 | ×2,25 | 6 000 | 4 320 |
@@ -179,11 +179,11 @@ Aucun n'achète de joyaux, sauf dans le tableau des lots.
 | 24 | 320 | 19 200 | ×4,00 | 7 680 | 7 680 |
 | 50 | 580 | 34 800 | ×7,25 | 10 800 | 13 920 |
 
-### Supplément remplacé par une seconde absence
+### Meilleur supplément après deux absences
 
-| Suite | ×2 en attente | ×2 après remplacement | Perdu en ×2 | Perdu en ×3 |
+| Suite | Première base | Nouvelle base | Supplément ×2 conservé | Supplément ×3 conservé |
 |---|---:|---:|---:|---:|
-| 120 min puis 30 min | +1 920 | +480 | 1 440 | 2 880 |
-| 120 min puis 60 min | +1 920 | +960 | 960 | 1 920 |
-| 480 min puis 30 min | +1 920 | +480 | 1 440 | 2 880 |
-| 60 min puis 30 min | +960 | +480 | 480 | 960 |
+| 120 min puis 30 min | +1 920 | +480 | +1 920 | +3 840 |
+| 120 min puis 60 min | +1 920 | +960 | +1 920 | +3 840 |
+| 480 min puis 30 min | +1 920 | +480 | +1 920 | +3 840 |
+| 60 min puis 30 min | +960 | +480 | +960 | +1 920 |

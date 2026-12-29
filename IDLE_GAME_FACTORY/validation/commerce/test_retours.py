@@ -291,9 +291,8 @@ class Simultane(Base):
         self.assertEqual([enfant.wait(30) for enfant in enfants], [0] * 4)
         self.assertEqual(len(self.lignes()), 1)
 
-    # Défaut connu : PRAGMA journal_mode=WAL échoue sans attendre sur un registre neuf.
+    # Régression. Le premier démarrage doit attendre la levée du verrou temporaire.
     # Retirer ce marqueur une fois service.py corrigé.
-    @unittest.expectedFailure
     def test_registre_neuf_occupe_au_premier_demarrage(self):
         with closing(sqlite3.connect(self.registre, isolation_level=None, check_same_thread=False)) as autre:
             autre.execute("BEGIN IMMEDIATE")

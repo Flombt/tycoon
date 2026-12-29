@@ -193,9 +193,12 @@ def _dessiner(concept, graine, largeur):
             plan.relier(precedent, plan.noeud(AXE, z_rue, pause=True), z, AVENUE)
         if q == len(rangs) - 1 or rangs[q + 1][0] != z:
             zones.append(dict(x0=round(min(min(promenades) - RUE, -14), 1), x1=round(max(max(promenades) + RUE, 14), 1), z0=round(debut, 1), z1=round(z_rue + RUE / 2 + 0.4, 1)))
+    # Append after all ordinary nodes so previously saved route indices keep their meaning.
+    excursion = plan.noeud(8.35, TROTTOIR_Z)
+    plan.relier(hall, excursion, 0)
     ouest, est = min(parking.OUEST), max(parking.EST)
     return dict(graine=graine, noeuds=plan.noeuds, aretes=plan.aretes, terrains=terrains, zones=zones,
-                parking=dict(x=round(AXE - parking.PIETONS, 2), z=PARKING_Z, noeud=hall, navette=navette, route=ROUTE_Z, arret=ARRET,
+                parking=dict(x=round(AXE - parking.PIETONS, 2), z=PARKING_Z, noeud=hall, navette=navette, excursion=excursion, route=ROUTE_Z, arret=ARRET,
                              demi=round(max(-min(z["x0"] for z in zones), max(z["x1"] for z in zones), est - ouest) + 26, 1)))
 
 
@@ -273,7 +276,7 @@ def controler(carte):
             if n["pause"] and zones_du and min(zones_du) < z and k not in cout:
                 d.append(f"point de promenade isolé en {P(k)}")
     degre = [sum(k in (e["a"], e["b"]) for e in A) for k in range(len(N))]
-    utiles = {t["door"] for t in T.values()} | {t["leave"] for t in T.values()} | {carte["parking"]["navette"], carte["parking"]["noeud"]}
+    utiles = {t["door"] for t in T.values()} | {t["leave"] for t in T.values()} | {carte["parking"]["navette"], carte["parking"]["noeud"], carte["parking"]["excursion"]}
     for k, n in enumerate(degre):
         if n == 0 or n == 1 and k not in utiles:
             d.append(f"chemin en cul-de-sac en {P(k)}")

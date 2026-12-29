@@ -1,10 +1,14 @@
-# Interface du commerce : relevé des 31 captures
+# Revue des 31 captures intermédiaires
+
+Ce relevé précède les derniers changements. Les montants finaux du ×3 ne sont plus préfixés par « + ». Le joyau et le solde remplacent l’horloge dans le bandeau de retour. Le réglage des offres rejoint les autres réglages. La croix remplace les commandes de retour redondantes. Les centimes restent exacts et les prix de démonstration sont désactivés dans la partie normale. [Captures actuelles](../../.agents/skills/idle-game-factory/references/commerce.md).
 
 14 captures en 360 × 640 avec texte agrandi, 17 en 390 × 844. Toutes ont été ouvertes. Coordonnées en pixels, depuis le coin haut gauche.
 
 **Aucune anomalie bloquante.** Aucun texte coupé dans les fenêtres du commerce, aucun sous-titre explicatif, aucune conversion approximative en euros. Une correction compte vraiment : le « + » de l'écran « Tripler les gains ».
 
-## Anomalies
+Sur la dernière passe, les vues 360 × 640 avec texte agrandi montrent aussi les totaux de 987 654 321,99 à 2 962 962 965,97 et le solde de 1 250 joyaux. Les montants, le titre « Gains ×3 » et la croix restent lisibles. Ces vues complètent le relevé initial qui suit.
+
+## Anomalies initiales
 
 | Nº | Capture et zone | Constat | Gravité | Correctif |
 |---|---|---|---|---|

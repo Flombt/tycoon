@@ -2,6 +2,7 @@
  "id": "parc-aquatique",
  "titre": "Lagon Tycoon",
  "theme": "parc aquatique",
+ "evenement": {"modele": "bouees", "icone": "float", "titre": "Livraison de bouées", "raison": "Le club de natation loue le bassin pour sa sortie."},
  "univers": "Une petite crique de bord de mer devient un parc aquatique : bois clair, toile rayée, eau turquoise et palmiers.",
  "ambiance": {
   "palette": "lagon",

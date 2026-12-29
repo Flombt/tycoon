@@ -20,6 +20,7 @@ namespace MobileTycoon.Park
             walked = new bool[Site.edges.Length];
             var ends = new List<int> { Site.parking.node, Site.parking.shuttleNode };
             void End(int node) { if (node >= 0 && !ends.Contains(node)) ends.Add(node); }
+            if (HasEvent) End(Site.parking.coachNode);
             for (int i = 0; i < Site.facilities.Length; i++)
                 if (Raised(i)) { End(Site.facilities[i].door); End(Site.facilities[i].leave); }
             for (int k = 0; k < state.zones; k++) End(firsts[k]);

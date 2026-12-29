@@ -58,3 +58,7 @@ Regarder les images avant d'écrire le concept, puis comparer avec les captures 
 - « Tout au maximum » montre-t-il un parc spectaculaire ?
 
 Une réponse gênante se corrige avant la livraison, pas après le retour de la personne.
+
+## Boutique et carte
+
+Comparer le joyau, le nombre de boutons et les écrans de retour [aux références du commerce](commerce.md). Les captures antérieures restent utiles pour le décor et les panneaux de gestion.

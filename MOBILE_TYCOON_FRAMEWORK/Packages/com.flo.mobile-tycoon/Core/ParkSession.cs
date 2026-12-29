@@ -154,6 +154,7 @@ namespace MobileTycoon.Park
                 state.income[bucket] = 0;
                 foreach (var f in state.facilities) f.sales[bucket] = 0;
             }
+            ServiceCoach();
             Arrivals();
             for (int i = 0; i < state.facilities.Length; i++) Works(i);
             Enlarge();
@@ -164,6 +165,7 @@ namespace MobileTycoon.Park
                 else all.RemoveAt(i);
             }
             if (state.tick % Hz == 0) Goals();
+            if (state.tick % (120 * Hz) == 0) Wallet.SampleIncome((long)IncomePerMinute,MinuteFloor);
         }
 
         void Works(int i)
@@ -245,6 +247,11 @@ namespace MobileTycoon.Park
         {
             if (Showcase || !CanStartSeason) return false;
             var fresh = NewState(Site);
+            int pending = UnservedGroup;
+            state.wallet.NewSeason();
+            state.wallet.queue = 0;
+            state.coachArrival = state.coachEnd = state.nextPassenger = 0;
+            state.delivered = state.returned = 0;
             state.season++;
             state.coins = fresh.coins;
             state.facilities = fresh.facilities;
@@ -259,6 +266,7 @@ namespace MobileTycoon.Park
             int served = state.served, goal = state.goal;
             long earned = state.earned;
             Warm();
+            state.wallet.queue = pending;
             state.served = served;
             state.goal = goal;
             state.earned = earned;
@@ -268,7 +276,7 @@ namespace MobileTycoon.Park
 
         public void MarkTime(long utc) => state.lastUtc = Math.Max(state.lastUtc, utc);
 
-        // Half of the income really observed, bounded in time, credited once.
+        // A fraction of unboosted observed income, bounded in time, credited once.
         public long CreditAbsence(long utc)
         {
             long credit = 0;
@@ -277,6 +285,7 @@ namespace MobileTycoon.Park
                 long seconds = Math.Min(Site.offlineLimitSeconds, utc - state.lastUtc);
                 credit = (long)(IncomePerMinute / 60.0 * seconds * Site.offlineRate);
                 state.coins = checked(state.coins + credit);
+                state.wallet.RememberReturn(credit,seconds);
             }
             MarkTime(utc);
             return credit;
@@ -288,12 +297,19 @@ namespace MobileTycoon.Park
             if (state.schema == 1 && state.visitors != null && state.cars != null && state.facilities != null)
             {
                 // Before the great car park: everything built is kept, the people of the day come back later.
-                state.schema = ParkState.CurrentSchema;
+                state.schema = 2;
                 state.visitors.Clear();
                 state.cars.Clear();
                 state.parkingLevel = Math.Clamp(state.parkingLevel, 1, Site.parking.levels.Length);
                 foreach (var f in state.facilities) if (f != null) { f.boardAt = f.runUntil = 0; f.draining = false; }
             }
+            if (state.schema == 2)
+            {
+                state.schema = ParkState.CurrentSchema;
+                state.wallet = new Tycoon.Commerce.GuestWallet();
+            }
+            Need(state.wallet != null, "portefeuille");
+            state.wallet.Validate();
             Need(state.schema == ParkState.CurrentSchema && state.site == Site.id, "jeu ou version");
             Need(state.tick >= 0 && state.coins >= 0 && state.served >= 0 && state.seed != 0, "compteurs");
             Need(state.zones >= 1 && state.zones <= Site.zones.Length && state.parkingLevel >= 1 &&
@@ -314,6 +330,7 @@ namespace MobileTycoon.Park
                 Need(f.finishAt == 0 || f.level < spec.levels.Length, "travaux " + spec.id);
                 if (f.level > 0 && (f.lanes == null || f.lanes.Length != Set(i, f.level).Lanes)) f.lanes = new long[Set(i, f.level).Lanes];
             }
+            int passengers = 0;
             var away = new Dictionary<int, int>();
             foreach (var c in state.cars)
             {
@@ -325,6 +342,8 @@ namespace MobileTycoon.Park
                 Need(v != null && (uint)v.from < network.Count && (uint)v.to < network.Count && v.goal >= Welcome && v.goal < lines.Length && v.next >= -1 && v.next < lines.Length, "visiteur");
                 Need(v.epoch >= 1 && v.epoch <= Site.zones.Length && network.Path(v.from, v.to, v.epoch) != null, "trajet");
                 Need(!float.IsNaN(v.along) && v.along >= 0, "position");
+                Need(v.car >= Excursion, "transport");
+                if (v.car == Excursion) { passengers++; Need(v.phase != Phase.Shuttle, "quai de retour"); }
                 if (v.car >= 0) { Need(away.ContainsKey(v.car), "voiture du visiteur"); away[v.car]++; }
                 Need(v.phase != Phase.Kerb && v.phase != Phase.Lot || v.car >= 0, "piéton du parking");
                 if (v.phase == Phase.Kerb) waiting.Add(v);
@@ -340,6 +359,14 @@ namespace MobileTycoon.Park
                     active[v.goal]++;
                 }
             }
+            Need(state.coachArrival >= 0 && state.coachEnd >= 0 && state.nextPassenger >= 0 &&
+                state.returned >= 0 && state.returned <= state.delivered && state.delivered <= Tycoon.Commerce.GuestWallet.CoachSize &&
+                state.returned + passengers == state.delivered, "suivi du car");
+            if (state.coachArrival > 0)
+                Need(HasEvent && state.wallet.queue + state.delivered == Tycoon.Commerce.GuestWallet.CoachSize &&
+                    (state.coachEnd == 0 || (passengers == 0 && state.wallet.queue == 0 && state.coachEnd > Tick)), "excursion");
+            else Need(state.coachEnd == 0 && passengers == 0 &&
+                (state.wallet.queue == 0 || HasEvent), "réservation du car");
             // The car waits for the people who really left it, whatever the file says.
             foreach (var c in state.cars) c.away = away[c.id];
             foreach (var l in lines) l.Sort((a, b) => a.ticket.CompareTo(b.ticket));

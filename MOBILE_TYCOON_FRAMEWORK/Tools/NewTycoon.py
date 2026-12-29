@@ -148,6 +148,7 @@ def create(destination, config):
         for tool in TOOLS:
             shutil.copy2(ROOT / "Tools" / tool, staging / "Tools" / tool)
         (staging / CONFIG).write_text(json.dumps(config, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
+        shutil.copytree(ROOT / "Tools/Commerce", staging / "Tools/Commerce", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         write_identity(staging, config["title"], config["id"])
         history = ROOT.parent / "Snow_Life_Tycoon"
         if history.is_dir():

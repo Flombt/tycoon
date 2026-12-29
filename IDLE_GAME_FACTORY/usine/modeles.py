@@ -40,7 +40,7 @@ def attendus(concept, dossier):
     decor, titre = concept["ambiance"], concept.get("enseigne", concept["titre"])
     utiles = lambda i: {k: v for k, v in i.items() if k not in ("prix", "attrait", "accroche")}
     r = {i["id"]: cle(utiles(i), decor, titre) for i in concept["installations"]}
-    r["communs"] = cle(decor, sorted({(i.get("decor3d"), i.get("monture")) for i in concept["installations"]}, key=str))
+    r["communs"] = cle(decor, concept.get("evenement"), concept["theme"], sorted({(i.get("decor3d"), i.get("monture")) for i in concept["installations"]}, key=str))
     r["parking"] = cle(decor)      # le grand parking commun, aux couleurs du thème
     r["personnages"] = cle(decor, any(i.get("tenue") == "maillot" for i in concept["installations"]))
     return r
@@ -62,7 +62,7 @@ def construire(concept, dossier, noms=None, options=()):
     registre = dossier / "Fabrique/modeles.json"
     fait, voulu = lire(registre, {}), attendus(concept, dossier)
     sortie = dossier / "Assets/Jeu/Modeles"
-    present = lambda n: (dossier / f"Fabrique/fiches/{n}.json").exists() or n == "communs" and (sortie / "navette.fbx").exists()
+    present = lambda n: (dossier / f"Fabrique/fiches/{n}.json").exists() or n == "communs" and (sortie / "navette.fbx").exists() and (sortie / "escale.fbx").exists()
     faire = [n for n in voulu if (noms is None or n in noms) and (noms is not None or fait.get(n, {}).get("cle") != voulu[n] or not present(n))]
     if not faire:
         dire(f"  modèles à jour ({len(voulu)})")

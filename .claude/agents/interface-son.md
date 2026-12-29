@@ -16,3 +16,5 @@ Suivre `.claude/skills/tycoon-interface/SKILL.md`. Garder l'interface : corriger
 Vérifier avec `python -m usine produire <jeu> --jusque revue` depuis `IDLE_GAME_FACTORY`, puis regarder les captures de `Fabrique/revue`. La fenêtre du jeu doit rester au premier plan.
 
 Rendre : ce qui était visible, ce qui a changé, les captures à regarder.
+
+Lire les [réglages du commerce](../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/commerce.md) et les skills associés à ton rôle. Préserver la zone de jeu, les offres facultatives et la cohérence du décor. Vérifier les écrans sans texte répétitif.

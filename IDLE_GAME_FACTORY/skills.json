@@ -11,17 +11,35 @@
  "simulation-unity": {
   "empreinte": "16953e635abe6f06"
  },
+ "tycoon-boutique": {
+  "empreinte": "37231f8f4d0579e1"
+ },
  "tycoon-bugs": {
-  "empreinte": "d9cbf9249fc5cc90"
+  "empreinte": "bb022f2e622a32d6"
  },
  "tycoon-deplacements": {
   "empreinte": "a318d81357e6cbaa"
  },
+ "tycoon-essais": {
+  "empreinte": "33161965cbe333ba"
+ },
+ "tycoon-evenements": {
+  "empreinte": "c2df84dea71f5a1c"
+ },
+ "tycoon-initiative": {
+  "empreinte": "d35e4569c061ba17"
+ },
  "tycoon-interface": {
-  "empreinte": "cc906efd31cf3ae5"
+  "empreinte": "27d3db54333c0eea"
  },
  "tycoon-parking": {
   "empreinte": "00e30d0a6acfca4c"
+ },
+ "tycoon-publicites": {
+  "empreinte": "460b1479a0cea79d"
+ },
+ "tycoon-retour": {
+  "empreinte": "473ec1816465aa80"
  },
  "tycoon-terrain": {
   "empreinte": "13abac701fb2445c"

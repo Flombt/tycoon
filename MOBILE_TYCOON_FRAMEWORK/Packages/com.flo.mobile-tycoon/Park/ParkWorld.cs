@@ -50,7 +50,15 @@ namespace MobileTycoon.Park
         readonly ColorSpec c;
         readonly Building park = new Building();
         readonly float half;         // of the road
-        GameObject shuttle;
+        GameObject shuttle, charter, eventVehicle;
+        float eventDrive;
+        public bool Stopped => eventDrive >= 1 && eventVehicle && eventVehicle.activeSelf;
+        public bool OnEvent(Ray ray)
+        {
+            if (!Stopped) return false;
+            var bounds = new Bounds(eventVehicle.transform.position + Vector3.up * 1.15f, new Vector3(4.35f, 2.45f, 1.95f));
+            return bounds.IntersectRay(ray);
+        }
         int lotGround, openings, propsVersion = -1;
         ParkSession shown;
         bool far;
@@ -180,6 +188,15 @@ namespace MobileTycoon.Park
                     ParkGround.Shape.Area(ParkGround.Layer.Tarmac, bay - 7, bay + 6, z, z + half + 1.9f, .9f),
                     ParkGround.Shape.Area(ParkGround.Layer.Soil, bay - 9.5f, bay + 8.5f, z, Node(spec.parking.shuttleNode).z + 3, 2.5f)
                 }, true);
+                if (game.HasEvent)
+                {
+                    float start = Node(spec.parking.coachNode).x - 1.7f;
+                    ground.Open(new List<ParkGround.Shape>
+                    {
+                        ParkGround.Shape.Area(ParkGround.Layer.Soil, start - 1, 400, z, z + half + 3.2f, 1),
+                        ParkGround.Shape.Area(ParkGround.Layer.Tarmac, start, 400, z, z + half + 2.08f, .8f)
+                    },true);
+                }
             }
             bool now = fresh || reduced;
             if (lotGround != lot) Field(lot, now);
@@ -295,6 +312,8 @@ namespace MobileTycoon.Park
         // Trees leave before the ground reaches them and never hide a path behind them. Furniture waits for its ground.
         bool Stands(Flock f, Vector4 p)
         {
+            if (!string.IsNullOrEmpty(spec.eventName) && p.x >= 5.85f && p.y >= spec.parking.roadZ &&
+                p.y < spec.parking.roadZ + half + 3.7f) return false;
             if (!f.wild) return ground.At(ParkGround.Layer.Soil, p.x, p.y) < -.35f;
             if (ground.At(ParkGround.Layer.Soil, p.x, p.y) < 1 || Parked(p.x, p.y)) return false;
             for (float k = 1.5f; k < 5; k += 1.5f) if (ground.Paved(p.x + .2f * k, p.y + k) < .3f) return false;
@@ -426,6 +445,7 @@ int n = 0;
             Props(lens);
             Cars(game, time, delta);
             Bus(game, time);
+            Visit(game, delta, entered, reduced);
             crowd.Draw(t, delta, reduced, lens);
         }
 
@@ -523,6 +543,30 @@ int n = 0;
             gone.Clear();
             foreach (var pair in cars) if (!pair.Value.seen) gone.Add(pair.Key);
             foreach (int id in gone) { UnityEngine.Object.Destroy(cars[id].go); cars.Remove(id); }
+        }
+
+        void Visit(ParkSession game, float delta, bool entered, bool reduced)
+        {
+            if (!game.HasEvent) return;
+            var parked = Node(spec.parking.coachNode);
+            parked.x += 2.06f;
+            parked.z = spec.parking.roadZ + half + .99f;
+            bool visit = game.Wallet.offer == Tycoon.Commerce.VisitOffer.Flight;
+            if (entered) eventDrive = 0;
+            eventDrive = reduced ? (visit ? 1 : 0) : Mathf.MoveTowards(eventDrive, visit ? 1 : 0, delta / 6f);
+            void Drive(ref GameObject vehicle,string key,float amount)
+            {
+                if (amount > 0 && !vehicle) vehicle = Model(key,root,out _,out _);
+                if (!vehicle) return;
+                if (vehicle.activeSelf != (amount > 0)) vehicle.SetActive(amount > 0);
+                if (amount <= 0) return;
+                float offset = (1-amount)*(1-amount) * (spec.parking.roadHalf+16);
+                vehicle.transform.SetPositionAndRotation(parked + Vector3.right * offset, Quaternion.Euler(0,-90,0));
+            }
+            if (game.State.coachArrival > 0) parked.x += 6.7f;
+            Drive(ref eventVehicle, "escale", eventDrive);
+            if (game.State.coachArrival > 0) parked.x -= 6.7f;
+            Drive(ref charter, "navette", game.CoachProgress);
         }
 
         void Bus(ParkSession game, float time)

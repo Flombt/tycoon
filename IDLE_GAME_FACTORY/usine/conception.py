@@ -2,6 +2,7 @@
 import re
 
 from .commun import Refus
+from atelier.escales import defauts as defauts_escale
 
 ROLES = {"entrance", "activity", "change", "food", "drink", "toilet", "rest", "shop"}
 
@@ -30,6 +31,7 @@ def controler(c):
             dire(f"clé manquante : {cle}")
     if d:
         return d
+    d.extend(defauts_escale(c))
     if not identifiant(c["id"]):
         dire("id : minuscules, chiffres et tirets")
     if not 1 <= len(c["titre"]) <= 24:

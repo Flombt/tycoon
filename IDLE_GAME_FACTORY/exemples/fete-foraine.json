@@ -2,6 +2,7 @@
  "id": "fete-lampions",
  "titre": "La Fête des Lampions",
  "theme": "fête foraine",
+ "evenement": {"modele": "parade", "icone": "fair", "titre": "Grande parade", "raison": "La troupe réserve la piste pour son prochain spectacle."},
  "univers": "Une fête de village s'installe sur la place et ne repart plus : toiles rayées, ampoules dorées, chevaux de bois et un grand huit qu'on voit depuis la route.",
  "ambiance": {
   "palette": "fete",

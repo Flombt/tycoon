@@ -117,3 +117,104 @@ def membre_leger(j, m, peau, cheveux, une_piece):
         P = arrondi(rect(-.055, .055, -.15, .07), .045, 2); prisme(P, -.106, -.045, peau, b=.02); cyl((0, .02, -.05), .05, .06, peau, 7)
     else:
         membre(j, m, m, peau, None, cheveux, False, None)
+
+
+# Chaque jeu exporte uniquement la silhouette de son propre événement.
+def _plateau(couleur, cabine=True):
+    box((0,0,.39),(1.54,3.8,.26),'anthracite',b=.06,detail=0)
+    box((0,0,.61),(1.62,3.94,.26),couleur,b=.07,detail=0)
+    box((0,-.52,.766),(1.56,2.77,.09),'bois',b=.025,detail=0)
+    if cabine:
+        box((0,1.30,.98),(1.52,1.30,.70),couleur,b=.11,detail=0)
+        box((0,1.22,1.56),(1.43,1.14,.72),'vitre',b=.09,detail=0)
+        box((0,1.23,1.97),(1.60,1.34,.16),'ivoire',b=.06,detail=0)
+        box((0,1.96,.89),(.67,.05,.22),'anthracite',b=.02)
+    for q in (-1,1):
+        for y in (-1.20,1.22):
+            tube([(.58*q,y,.32),(.855*q,y,.32)],.32,'noir',12,False)
+            tube([(.851*q,y,.32),(.88*q,y,.32)],.19,'argent',10,False)
+            tube([(.88*q,y,.32),(.90*q,y,.32)],.095,couleur,8,False)
+        if cabine:
+            for y in (.70,1.74): box((.7*q,y,1.58),(.09,.09,.75),couleur,b=.018)
+            box((.54*q,1.965,.95),(.29,.06,.17),'lueur',b=.03)
+        box((.55*q,-1.975,.63),(.24,.04,.13),'rouge',b=.02)
+
+
+def _anneau(x,y,z,r,ep,mat,debout=False):
+    from math import tau, cos, sin
+    points = []
+    for i in range(18):
+        dx,dy=r*cos(i*tau/18),r*sin(i*tau/18)
+        points.append((x,y+dx,z+dy) if debout else (x+dx,y+dy,z))
+    tube(points,ep,mat,8,True,True)
+
+
+def bouees():
+    _plateau('turquoise')
+    for y in (-1.22,.034):
+        cyl((0,y,.80),.058,1.52,'argent',8)
+        for i,m in enumerate(('jaune','ivoire','corail','turquoise','jaune') if y<0 else ('corail','jaune','ivoire')):
+            _anneau(0,y,.956+i*.315,.461,.159,m)
+        boule((0,y,2.34),.091,'ivoire',8,4)
+    for q in (-1,1):
+        _anneau(.764*q,-.48,1.21,.346,.113,'corail',True)
+        for dy,dz in ((.35,0),(-.35,0),(0,.35),(0,-.35)):
+            box((.766*q,-.48+dy,1.21+dz),(.241,.185 if dy else .223,.185 if dz else .223),'ivoire',b=.05)
+
+
+def parade():
+    _plateau('corail',False)
+    box((0,0,.91),(1.66,3.9,.38),'rouge',b=.06)
+    for q in (-1,1):
+        for i in range(11):
+            boule((q*.823,-1.7+.34*i,.94),.077,'lueur',7,4)
+        for y in (-1.64,1.64):
+            cyl((q*.68,y,1),.065,1.08,'jaune',8)
+            boule((q*.68,y,2.17),.132,'lueur',8,4)
+        for i in range(9):
+            y=(i-4)*.437
+            m='corail' if i%2==0 else 'ivoire'
+            box((q*.43,y,2.33),(1.015,.438,.16),m,rot=(0,q*28,0),b=.035,detail=0)
+            boule((q*.849,y,2.08),.18,m,8,4,sq=(.54,1.23,1.03))
+    for k in (-1,0,1):
+        cyl((0,k*1.14,1.07),.05,1.51,'jaune',8)
+        boule((0,k*1.14,1.48),.363,('turquoise','jaune','turquoise')[k+1],9,5,sq=(1,1,1.14))
+    cyl((0,0,2.51),.038,.68,'argent',8)
+    box((0,-.355,2.98),(.064,.72,.32),'jaune',b=.025)
+    boule((0,0,3.19),.056,'lueur',8,4)
+
+
+def cordee():
+    _plateau('jaune')
+    for q in (-1,1):
+        box((q*.693,-.61,1.1),(.1,2.6,.64),'anthracite',b=.035)
+        for y in (-1.74,.47): cyl((q*.66,y,1.15),.049,.91,'argent',8)
+        tube([(q*.66,-1.75,2.06),(q*.66,.5,2.06)],.046,'argent',8)
+        for i,m in enumerate(('turquoise','corail','jaune')):
+            for j in range(3): _anneau(q*(.707+.061*j),-1.42+.81*i,1.696,.337,.045,m,True)
+            box((q*.776,-1.42+.81*i,2.022),(.205,.143,.126),'anthracite',b=.02)
+        for y in (-1.43,-.3):
+            box((q*.289,y,1.29),(.535,.82,.96),'corail' if y< -1 else 'turquoise',b=.12)
+            box((q*.29,y,1.46),(.558,.86,.12),'ivoire',b=.035)
+    for y in (-1.74,.47): tube([(-.66,y,2.06),(.66,y,2.06)],.046,'argent',8)
+    for q in (-1,1): tube([(q*.31,-1.93,2.18),(q*.31,1.62,2.18)],.073,'corail',8)
+    for i in range(9): box((0,-1.77+i*.404,2.18),(.594,.082,.08),'argent',b=.015)
+
+
+def recolte():
+    _plateau('corail')
+    for y in (-1.26,.012):
+        for q in (-1,1):
+            box((q*.38,y,.964),(.718,1.18,.34),'bois',b=.045)
+            for k in (-1,1): box((q*.38,y,1+k*.11),(.753,1.22,.078),'jaune',b=.01)
+            for j in (-1,0,1):
+                boule((.38*q,y+.35*j,1.28),.211,'rouge' if q==1 else 'orange',8,5,sq=(1.34,1,1))
+                cyl((.38*q,y+.35*j,1.45),.035,.13,'bois',6)
+    for q in (-1,1):
+        for y in (-1.81,.53): cyl((q*.718,y,.81),.047,1.32,'bois',7)
+    for j in range(7):
+        box(((j-3)*.258,-.67,2.16),(.259,2.74,.15),'ivoire' if j%2 else 'turquoise',b=.025,detail=0)
+
+
+# Une extension de jeu peut enregistrer sa propre fabrique dans ce dictionnaire.
+ESCALES = dict(bouees=bouees, parade=parade, cordee=cordee, recolte=recolte)

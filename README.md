@@ -47,6 +47,14 @@ Un mot inconnu, un message d'erreur ? Voir l'[aide](AIDE.md).
 
 ![Le terrain s'agrandit avec le bâtiment](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/usine/terrain-agrandi.jpg)
 
+## Boutique et événements de départ
+
+Chaque parc généré reçoit un portefeuille, deux onglets de boutique, un cadeau quotidien, les retours hors ligne et des offres facultatives. La visite change avec le lieu. Le [guide illustré](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/commerce.md) détaille les modèles, les prix et les tests. Les versions Windows simulent les vidéos. Un achat fictif ne concerne que le profil Essai. Le [pont de services](MOBILE_TYCOON_FRAMEWORK/Tools/Commerce/README.md) reste inactif en l'absence de configuration.
+
+| Station de ski | Parc aquatique | Fête foraine |
+| --- | --- | --- |
+| ![Vol alpin](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/commerce/heliport.png) | ![Livraison de bouées](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/commerce/bouees.png) | ![Roulotte](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/commerce/parade.png) |
+
 ## Où est quoi
 
 ```text
@@ -68,11 +76,11 @@ Pour aller plus loin :
 - [Décisions déjà prises](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/decisions.md) : les corrections qu'on n'a plus à demander.
 - [Pistes de thèmes](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/idees.md), [après la livraison](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/apres-livraison.md), [essais](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/essais.md) et [version téléphone](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/telephone.md).
 - [Leçons](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/lecons.md) et [registre des défauts](IDLE_GAME_FACTORY/defauts.json) : ce qui a coûté des allers-retours, et le contrôle qui l'empêche de revenir.
-- [52 fiches de bugs](BUGS-ET-CORRECTIONS/README.md) et le carnet des défauts visuels.
+- [52 fiches de bugs du ski](BUGS-ET-CORRECTIONS/README.md), [15 cas de boutique et de reprise](IDLE_GAME_FACTORY/validation/commerce/corrections/README.md) et [essais reproductibles](IDLE_GAME_FACTORY/validation/commerce/README.md).
 - [Squelette](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/squelette.md) : comment les pièces s'emboîtent.
 
 ## Limites
 
 - Essayé sur Windows uniquement. Ni téléphone ni version Android n'ont été testés.
-- Les sources des deux jeux d'origine et leurs modèles ne sont pas dans ce dépôt, seulement des captures.
+- Le dépôt propose [les changements de Snowlift](Integrations/Snowlift/README.md) et les sources de l’hélistation. Les deux jeux d’origine complets et les sauvegardes personnelles restent séparés.
 - Les contrôles repèrent les blocages, les contacts, les erreurs d'affichage et les prix absurdes. L'intérêt du jeu se juge en jouant.

@@ -262,7 +262,7 @@ def tableau_achats(r):
 
 
 def tableau_pointe(r):
-    """Le taux suit deux minutes de recettes : un car de 50 visiteurs le fait bondir."""
+    """Comparer la valeur brute de deux minutes au premier pas du lissage appliqué."""
     lignes = []
     for billets in (0, 10, 16, 24, 50):
         taux = r.taux + billets * BILLET * 60 // FENETRE
@@ -270,7 +270,7 @@ def tableau_pointe(r):
         lignes.append((billets, pieces(taux), pieces(60 * taux), "×" + nombre(taux / r.taux, 2),
                        pieces(60 * lisse), pieces(int(taux * r.plafond * r.rendement / 60))))
     tableau("Pointe de recettes avant l'échange de 60 minutes",
-            ("Forfaits en plus sur 2 min", "Taux par minute", "Échange actuel", "Rapport", "Échange avec taux lissé",
+            ("Forfaits en plus sur 2 min", "Taux par minute", "Sans lissage", "Rapport brut", "Échange appliqué",
              "Base pour 2 h d'absence"), lignes)
 
 
@@ -278,9 +278,10 @@ def tableau_ecrasement(r):
     lignes = []
     for ancienne, nouvelle in ((120, 30), (120, 60), (480, 30), (60, 30)):
         a, n = r.base(ancienne * 60), r.base(nouvelle * 60)
-        lignes.append((f"{ancienne} min puis {nouvelle} min", "+" + pieces(a), "+" + pieces(n), pieces(a - n), pieces(2 * (a - n))))
-    tableau("Supplément remplacé par une seconde absence",
-            ("Suite", "×2 en attente", "×2 après remplacement", "Perdu en ×2", "Perdu en ×3"), lignes)
+        conserve=max(a,n)
+        lignes.append((f"{ancienne} min puis {nouvelle} min", "+" + pieces(a), "+" + pieces(n), "+" + pieces(conserve), "+" + pieces(2 * conserve)))
+    tableau("Meilleur supplément après deux absences",
+            ("Suite", "Première base", "Nouvelle base", "Supplément ×2 conservé", "Supplément ×3 conservé"), lignes)
 
 
 def main():

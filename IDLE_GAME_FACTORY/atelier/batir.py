@@ -269,6 +269,11 @@ def vue(chemin, cx, large, prof, haut, cy=0):
 
 def communs_():
     voulu = {m for L in CONCEPT['ambiance'].get('decor', {}).values() for m in L}; absents = sorted(voulu - set(communs.COMMUNS)); L = {k: communs.COMMUNS[k] for k in sorted(voulu & set(communs.COMMUNS))}; L.update(communs.TOUJOURS); tri = {}; s.i = {}
+    from escales import choix
+    evenement = choix(CONCEPT)["modele"]
+    if evenement not in communs.ESCALES:
+        raise ValueError(f"Modèle d'événement à créer dans Fabrique/modeles · {evenement}")
+    L["escale"] = communs.ESCALES[evenement]
     props = {i.get('monture') for i in CONCEPT['installations'] if i.get('decor3d') == 'boucle'} | {'kart' for i in CONCEPT['installations'] if i.get('decor3d') == 'boucle' and not i.get('monture')}
     props |= {i.get('monture') for i in CONCEPT['installations'] if i.get('mode') == 'circuit'}      # modèles sur mesure compris
     for a in props - {None}: L[a] = lambda a=a: G.monture(a, s.C['a'])
@@ -277,11 +282,18 @@ def communs_():
         col = bpy.data.collections.new(k); sc.collection.children.link(col); vf.COLL[0] = col; vf.ANCS[:] = [[]]; G.MOBILES.clear()
         with vf.part(k): f()
         bpy.context.view_layer.update(); R_, inc = fusion([o for o in col.objects if o.type == 'MESH'], k, G.MOBILES); tri[k] = {a[1:]: len(o.data.polygons) for a, o in R_.items()}
+        if k == 'escale':
+            points = np.array([o.matrix_world @ v.co for o in col.objects if o.type == 'MESH' for v in o.data.vertices])
+            low,high = points.min(0),points.max(0)
+            if np.any(np.abs(points[:,:2]) > [1.01,2.84]) or low[2] < -.025 or low[2] > .06 or high[2] > 3.4:
+                raise ValueError(f"Véhicule hors du quai {low} à {high}")
+            if tri[k].get("LOD0", 0) > 16000:
+                raise ValueError(f"Alléger le véhicule {tri[k]}")
         if inc: absents.append(f'{k} : couleurs {inc}')
         if 'sans-export' not in ARG: exporter(k, list(R_.values()))
         for o in R_.values(): bpy.data.objects.remove(o)
         for o in col.objects: o.matrix_world = Matrix.Translation((x, 0, 0)) @ o.matrix_world
-        x += 3 if k not in ('navette', 'chantier') else 6; cols.append(col)
+        x += 3 if k not in ('navette', 'chantier', 'escale') else 6; cols.append(col)
     os.makedirs(BLEND, exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=f'{BLEND}/communs.blend', compress=True, copy=True)
     if 'vue' in OPT: vue(OPT['vue'] + '/communs.png', x / 2, x, 6, 5)
     [bpy.data.collections.remove(c) for c in cols]; print('RESULTAT ' + json.dumps(dict(id='communs', defauts=[f'élément de décor inconnu : {a}' for a in absents], triangles=tri), ensure_ascii=False), flush=True)

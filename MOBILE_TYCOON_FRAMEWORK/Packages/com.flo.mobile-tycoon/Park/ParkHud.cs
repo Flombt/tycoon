@@ -37,6 +37,8 @@ namespace MobileTycoon.Park
         ParkSession Sim => host.Session;
         ParkSpec Site => host.Session.Site;
         public bool IsOpen => page != Page.None;
+        internal Tycoon.Commerce.TradePanel Market { get; }
+        public bool FreeMap => !IsOpen && !closing && !host.Following;
         internal Page Current => page;
         internal int Selection => selection;
         internal VisualElement Screen_ => screen;
@@ -124,6 +126,9 @@ namespace MobileTycoon.Park
                 if (!e.isPrimary) CancelInput();
             }, TrickleDown.TrickleDown);
             root.RegisterCallback<KeyDownEvent>(e => { if (e.keyCode == KeyCode.Tab) screen.AddToClassList("keyboard"); }, TrickleDown.TrickleDown);
+            var park = Sim.Site;
+            Market = new Tycoon.Commerce.TradePanel(screen,top,wallet,()=>host.Session,()=>host.Save(false),Money,Notify,CancelInput,
+                new Tycoon.Commerce.ThemeEvent(park.eventName,park.eventReason,park.eventIcon));
             fixedControls = controls.Count;
             LargeText = host.Preferences.largeText;
             UpdateMargins();
@@ -272,9 +277,9 @@ namespace MobileTycoon.Park
 
         public bool BlocksWorld(Vector2 point)
         {
-            if (IsOpen || closing || releasedFrame == Time.frameCount) return true;
+            if (Market.Blocking || IsOpen || closing || releasedFrame == Time.frameCount) return true;
             var hit = root.panel?.Pick(RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(point.x, Screen.height - point.y)));
-            return hit is HudControl || hit?.GetFirstAncestorOfType<HudControl>() != null;
+            return Market.Hit(hit) || hit is HudControl || hit?.GetFirstAncestorOfType<HudControl>() != null;
         }
 
         internal float Cover => sheet == null || closing || !(root.layout.height > 0) || !(sheet.layout.height > 0) ? 0 : Mathf.Clamp((sheet.layout.height + safeBottom) / root.layout.height, 0, .8f);
@@ -398,6 +403,7 @@ namespace MobileTycoon.Park
 
         internal void CancelInput()
         {
+            Market?.CancelPointer();
             EndDrag();
             EndScroll();
             for (int i = 0; i < controls.Count; i++) controls[i].Cancel();

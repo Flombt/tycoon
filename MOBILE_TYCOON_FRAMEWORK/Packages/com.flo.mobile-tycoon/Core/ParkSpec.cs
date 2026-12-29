@@ -10,9 +10,10 @@ namespace MobileTycoon.Park
     {
         public int schema = 2;
         public string id, title, theme, currency;
+        public string eventName, eventIcon, eventReason;
         public long startingCoins = 60;
         public int offlineLimitSeconds = 7200;
-        public float offlineRate = .5f, walkSpeed = 1.48f;
+        public float offlineRate = .2f, walkSpeed = 1.48f;
         public int maxVisitors = 110, warmSeconds = 80;   // a new park opens with guests already inside
         public ArrivalSpec arrival = new ArrivalSpec();
         public ParkingSpec parking = new ParkingSpec();
@@ -34,6 +35,9 @@ namespace MobileTycoon.Park
             Need(facilities != null && facilities.Length > 0 && facilities.Length <= 60, "installations");
             Need(parking != null && parking.levels != null && parking.levels.Length > 0 && parking.roadHalf > 20 && parking.lotSpeed > .5f, "parking");
             Need((uint)parking.node < nodes.Length && (uint)parking.shuttleNode < nodes.Length, "accès du parking");
+            if (Text(eventName))
+                Need(Text(eventIcon) && Text(eventReason) && (uint)parking.coachNode < nodes.Length &&
+                    parking.coachNode != parking.node && parking.coachNode != parking.shuttleNode, "quai des excursions");
             for (int k = 0; k < parking.levels.Length; k++)
             {
                 var l = parking.levels[k];
@@ -85,6 +89,7 @@ namespace MobileTycoon.Park
         public string label = "Parking";
         public float x, z;              // centre of the car park, south of the road
         public float roadZ, roadWidth = 6.6f, roadHalf = 60, carSpeed = 7, lotSpeed = 3.6f;
+        public int coachNode = -1;
         public int node, shuttleNode;   // the crossing on the park side, the shuttle stop
         public float shuttleX;
         public ParkingLevel[] levels;

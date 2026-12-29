@@ -42,13 +42,13 @@ class Production:
     def cle(self, etape):
         amont = [self.etat["etapes"].get(e, {}).get("cle", "?") for e in ETAPES[etape][1]]
         source = {
-            "concept": lambda: [empreinte(self.f / "concept.json", ICI / "conception.py")],
+            "concept": lambda: [empreinte(self.f / "concept.json", ICI / "conception.py", USINE / "atelier/escales.py")],
             "carte": lambda: [empreinte(ICI / "carte.py")],
             "modeles": lambda: sorted(modeles.attendus(self.concept, self.d).values()),
             "sons": lambda: [empreinte(ICI / "audio.py"), repr(self.concept.get("sons"))],
             "economie": lambda: [empreinte(ICI / "economie.py", ICI / "assemblage.py", USINE / "banc", MOTEUR)],
             "epreuves": lambda: [empreinte(USINE / "banc", MOTEUR)],
-            "compilation": lambda: [empreinte(SOCLE / unity.PAQUET, ICI / "unity.py")],
+            "compilation": lambda: [empreinte(SOCLE / unity.PAQUET, ICI / "unity.py", SOCLE / "Tools/Commerce/PlayCommerce.cs", SOCLE / "Tools/Commerce/installer.py")],
             "revue": lambda: [],
             "livraison": lambda: [],
         }[etape]()

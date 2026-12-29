@@ -73,3 +73,22 @@ Exemple complet et validé : [parc-aquatique.json](../../../../exemples/parc-aqu
 | `enclos` | animaux |
 
 Un bâtiment que rien ne couvre se modélise pour ce jeu : [modeles.md](modeles.md). Une façon de jouer que les cinq modes ne couvrent pas s'ajoute au moteur, avec son épreuve : [corriger.md](corriger.md).
+
+## Événement du lieu
+
+Prévoir une arrivée dès le premier quartier. Décrire dans le concept le choix et la raison interne. Le titre reste court. Ne pas imprimer la raison en sous-titre.
+
+```json
+{
+  "evenement": {
+    "titre": "Sortie du club",
+    "modele": "cordee",
+    "icone": "climb",
+    "raison": "Le club réserve les voies et loue le matériel de sa cordée."
+  }
+}
+```
+
+Utiliser le [skill des événements](../../tycoon-evenements/SKILL.md). Les modèles fournis sont associés à leur thème. Pour un autre univers, créer le modèle en Python dans `Fabrique/modeles`, importer `communs`, puis enregistrer une fonction sans argument sous `communs.ESCALES["nom_du_modele"]`. Le constructeur emploie les primitives de [l'atelier](../../../../atelier/communs.py). Le nez regarde vers +Y et le sol est à Z = 0. Le quai accepte un véhicule centré de largeur 2,02 m, longueur 5,68 m et hauteur 3,40 m au maximum. Pour une autre forme d'arrivée, prévoir une implantation spécifique, son contrôle de dégagement et une interaction adaptée.
+
+Les icônes intégrées sont `star`, `climb`, `float`, `fair`, `cash`, `flight`, `flower` et `harvest`. Ajouter une icône propre dans `TradeArt.cs` et le catalogue si cela rend le thème plus reconnaissable. Le titre contient 3 à 21 caractères, la raison 12 à 80, et la clef du modèle 2 à 48.

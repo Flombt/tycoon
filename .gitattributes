@@ -1,3 +1,5 @@
 * -text
 *.jpg binary
 *.png binary
+*.blend binary
+*.bytes binary

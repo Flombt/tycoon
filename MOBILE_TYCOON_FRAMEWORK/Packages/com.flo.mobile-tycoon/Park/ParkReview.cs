@@ -41,9 +41,16 @@ namespace MobileTycoon.Park
         }
 
         // Unity drops the presses of a hidden window: the run is then void, not faulty, and starts again.
-        void OnApplicationFocus(bool focused) { if (!focused && !report.termine) report.masquee = true; }
+        void OnApplicationFocus(bool focused) { if (!Application.isBatchMode && !focused && !report.termine) report.masquee = true; }
 
-        void Log(string text, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert) Fault("Journal · " + text + " · " + (stack ?? "").Split('\n')[0]); }
+        bool expectLockedDraft;
+        void Log(string text, string stack, LogType type)
+        {
+            if (expectLockedDraft && type == LogType.Exception && text.Contains("IOException") &&
+                text.Contains(".sav.tmp")) return;
+            if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)
+                Fault("Journal · " + text + " · " + (stack ?? "").Split('\n')[0]);
+        }
         void Fault(string text) { if (report.defauts.Count < 60 && !report.defauts.Contains(text)) report.defauts.Add(text); }
         void Checked(string text) => report.verifie.Add(text);
         void Value(string name, float v) => report.mesures.Add(new Measure { nom = name, valeur = v });
@@ -71,9 +78,11 @@ namespace MobileTycoon.Park
         {
             yield return Size(486, 864);
             yield return new WaitForSecondsRealtime(2.5f);
-            report.masquee = !Application.isFocused;
+            report.masquee = !Application.isBatchMode && !Application.isFocused;
             yield return Shot("1-accueil");
             FirstView();
+            if (game.Session.HasEvent) yield return Commerce();
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-market-only") >= 0) yield break;
             yield return Gestures();
             yield return Growth();
             yield return Screens();
@@ -81,6 +90,62 @@ namespace MobileTycoon.Park
             yield return States();
             yield return Full();
             yield return Load();
+        }
+
+        IEnumerator Commerce()
+        {
+            IEnumerator Tap(string id)
+            {
+                yield return null;
+                yield return null;
+                var b = Hud.Screen_.Q<Button>(id);
+                if (b == null || !Shown(b) || !b.enabledInHierarchy) { Fault("Commande inaccessible · " + id); yield break; }
+                if (b.worldBound.height < 43.9f) Fault("Cible trop petite · " + id);
+                yield return Click(Center(b));
+                yield return null;
+            }
+            var market=Hud.Market;
+            yield return Tap("boutique");
+            if (market.ScreenId != "boutique") { Fault("Le joyau ne donne pas accès à la boutique."); yield break; }
+            yield return Shot("1-boutique");
+            yield return Tap("onglet-joyaux");
+            yield return Shot("1-joyaux");
+            yield return Tap("fermer-commerce");
+            if (market.IsOpen || Hud.IsOpen) Fault("Boutique non refermée ou clic transmis à la carte.");
+            else Checked("Ouverture de la boutique au pointeur et retour à la carte");
+            var state=game.Session.State;
+            var saved=state.wallet.Copy();
+            var wallet=state.wallet;
+            wallet.flightAt=wallet.clock+1;
+            wallet.MapSecond(game.Session.StandardMinute,true,true);
+            float limit=Time.realtimeSinceStartup+13;
+            while (!game.World.Stopped && Time.realtimeSinceStartup < limit) yield return null;
+            yield return Shot("1-evenement");
+            Vector3 center=new Vector3(10.41f,0,game.Session.Site.parking.roadZ+game.Session.Site.parking.roadWidth*.5f+.99f);
+            game.View.Aim(center,12,true);
+            yield return new WaitForSecondsRealtime(.35f);
+            yield return Shot("1-vehicule");
+            yield return Tap("escale");
+            if (market.ScreenId != "escale") Fault("Impossible de toucher l’événement.");
+            yield return Tap("voir-escale");
+            yield return Tap("annuler-video");
+            if (market.ScreenId != "escale" || state.wallet.offer==Tycoon.Commerce.VisitOffer.None)
+                Fault("Annuler une vidéo consomme la prime.");
+            else Checked("Vidéo interrompue sans consommation de l’offre");
+            yield return Tap("passer-escale");
+            game.Recenter();
+            wallet=state.wallet;
+            wallet.RememberReturn(120,3600);
+            yield return null;
+            yield return null;
+            if (market.ScreenId!="absence") Fault("Gains hors ligne invisibles.");
+            yield return Shot("1-retour");
+            yield return Tap("absence-simple");
+            if (state.wallet.baseCash!=0 || market.IsOpen) Fault("Refus de la vidéo impossible.");
+            else Checked("Gains normaux conservés sans pub");
+            state.wallet=saved;
+            game.Save(false);
+            yield return new WaitForSecondsRealtime(.7f);
         }
 
         // ------------------------------------------------------------ pointer
@@ -430,8 +495,35 @@ namespace MobileTycoon.Park
             bool same = now.facilities[0].speed == look && now.facilities[0].fare == after.facilities[0].fare && now.served >= after.served && now.visitors.Count > 0 && Math.Abs(now.tick - after.tick) < 60;
             if (game.Session.Unlimited || !same) Fault("La partie normale n’est pas reprise à l’identique après l’Essai."); else Checked("Deux profils indépendants, partie reprise avec ses visiteurs");
             yield return Showcase();
-            // Both copies damaged: the game must start, and keep the damaged files.
             string slot = Path.Combine(game.Folder, "partie");
+            // Exclusively lock the two draft names in the isolated review profile. Never alter a committed save.
+            var kept = game.Session;
+            int gems = kept.Wallet.gems;
+            long coins = kept.Coins;
+            const string fakeId = "preuve-ecriture-refusee";
+            FileStream Lock(string name) => new FileStream(Path.Combine(slot,name),FileMode.CreateNew,
+                FileAccess.Write,FileShare.None,128,FileOptions.DeleteOnClose);
+            using (var a=Lock("parc-a.sav.tmp"))
+            using (var b=Lock("parc-b.sav.tmp"))
+            {
+                expectLockedDraft=true;
+                try
+                {
+                    bool ok = Tycoon.Commerce.WalletTransaction.Try(kept,kept,
+                        (Tycoon.Commerce.GuestWallet wallet,ref long cash)=>wallet.DeliverVerified("gems_25",fakeId),
+                        ()=>game.Save(false));
+                    if (ok || kept.Wallet.gems!=gems || kept.Wallet.orders.Contains(fakeId) || kept.Coins!=coins ||
+                        string.IsNullOrEmpty(game.SaveError)) Fault("Un achat a persisté malgré une écriture refusée.");
+                    else Checked("Échec du disque simulé, joyaux et identifiant de commande annulés ensemble");
+                    game.ResetProfile();
+                    if (game.Session!=kept || game.Session.Wallet.gems!=gems || game.Session.Coins!=coins)
+                        Fault("Un effacement non enregistré a remplacé le parc.");
+                    else Checked("Réinitialisation annulée si la sauvegarde ne peut pas être écrite");
+                }
+                finally { expectLockedDraft=false; }
+            }
+            if (!game.Save(false) || game.SaveError!="") Fault("L’enregistrement ne reprend pas une fois le dossier libéré.");
+            else Checked("Sauvegarde rétablie dès la libération du dossier");
             int saves = Directory.GetFiles(slot, "*.sav").Length;
             if (saves == 0) Fault("Aucune sauvegarde écrite."); else Checked("Sauvegarde écrite et relue");
         }
@@ -627,8 +719,54 @@ namespace MobileTycoon.Park
 
         IEnumerator Shot(string name)
         {
-            yield return new WaitForEndOfFrame();
-            var t = ScreenCapture.CaptureScreenshotAsTexture();
+            Texture2D t;
+            if (Application.isBatchMode)
+            {
+                int w=Screen.width,h=Screen.height;
+                var settings=game.document.panelSettings;
+                var oldSurface=settings.targetTexture;
+                var oldCamera=game.lens.targetTexture;
+                bool clear=settings.clearColor;
+                Color clearValue=settings.colorClearValue;
+                var world=RenderTexture.GetTemporary(w,h,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.Default,4);
+                var ui=RenderTexture.GetTemporary(w,h,24);
+                var result=RenderTexture.GetTemporary(w,h,0);
+                var blend=new Material(Resources.Load<Shader>("TycoonCommerce/ReadPanel"));
+                settings.targetTexture=ui;
+                settings.clearColor=true; settings.colorClearValue=Color.clear;
+                game.lens.targetTexture=world;
+                yield return null;
+                yield return new WaitForEndOfFrame();
+                var previous=RenderTexture.active;
+                bool srgb=GL.sRGBWrite;
+                try
+                {
+                    game.lens.Render();
+                    blend.SetTexture("_Hud",ui);
+                    GL.sRGBWrite=QualitySettings.activeColorSpace==ColorSpace.Linear;
+                    Graphics.Blit(world,result,blend);
+                    RenderTexture.active=result;
+                    t=new Texture2D(w,h,TextureFormat.RGB24,false);
+                    t.ReadPixels(new Rect(0,0,w,h),0,0,false);
+                }
+                finally
+                {
+                    GL.sRGBWrite=srgb;
+                    RenderTexture.active=previous;
+                    game.lens.targetTexture=oldCamera;
+                    settings.targetTexture=oldSurface;
+                    settings.clearColor=clear; settings.colorClearValue=clearValue;
+                    RenderTexture.ReleaseTemporary(world);
+                    RenderTexture.ReleaseTemporary(ui);
+                    RenderTexture.ReleaseTemporary(result);
+                    Destroy(blend);
+                }
+            }
+            else
+            {
+                yield return new WaitForEndOfFrame();
+                t = ScreenCapture.CaptureScreenshotAsTexture();
+            }
             // A picture almost all of one colour means the camera is lost.
             var pixels = t.GetPixels32();
             var tones = new Dictionary<int, int>();

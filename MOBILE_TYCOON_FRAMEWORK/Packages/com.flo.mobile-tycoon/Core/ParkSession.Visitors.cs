@@ -103,6 +103,12 @@ namespace MobileTycoon.Park
                 waiting.Add(v);
                 return true;
             }
+            if (v.car == Excursion)
+            {
+                state.returned++;
+                Farewell(v);
+                return false;
+            }
             v.phase = Phase.Shuttle;
             v.along = 0;
             v.until = 0;
@@ -302,7 +308,7 @@ namespace MobileTycoon.Park
         {
             v.leaving = true;
             v.goal = Depart;
-            Walk(v, v.car >= 0 ? Site.parking.node : Site.parking.shuttleNode);
+            Walk(v, v.car == Excursion ? Site.parking.coachNode : v.car >= 0 ? Site.parking.node : Site.parking.shuttleNode);
         }
 
         void Walk(Visitor v, int node)

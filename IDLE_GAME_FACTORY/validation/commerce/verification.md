@@ -1,22 +1,14 @@
 # Vérification de la reprise des paiements
 
-**Aucun double crédit ni crédit sans reçu valide dans les cas testés.** Un défaut trouvé dans `service.py` : plusieurs services lancés ensemble sur un registre neuf peuvent planter au tout premier démarrage. Aucun achat n'est perdu, et le correctif ci-dessous a été essayé avec succès.
+Le contrôle initial a reproduit une erreur SQLite lorsque plusieurs services initialisaient un registre neuf ensemble. Le service attend désormais la libération d'un verrou transitoire pendant cinq secondes au plus. Les autres erreurs remontent immédiatement.
 
-## Résultats
+| Suite | Résultat après correction |
+| --- | --- |
+| `test_retours.py` | 22 sur 22, quatre passages consécutifs, aucune exception attendue |
+| `test_service.py` | 7 sur 7 |
+| `equilibre.py` | Contrôles de calcul réussis |
 
-| Suite | Résultat |
-|---|---|
-| `test_retours.py`, 22 tests | 21 réussis, 1 échec attendu (le défaut ci-dessous) |
-| `test_service.py` d'origine, 7 tests | 7 réussis |
-| `equilibre.py`, contrôles internes | réussis |
-
-Python 3.14 sous Windows, environ 3 secondes. Le réseau est bloqué pendant les tests ; comptes, jetons et reçus sont fictifs. Aucun fournisseur contacté.
-
-```
-python test_retours.py --serveur DOSSIER_DU_SERVEUR -v
-```
-
-`DOSSIER_DU_SERVEUR` contient `service.py`. Dans le dépôt, l'argument est facultatif une fois `MOBILE_TYCOON_FRAMEWORK/Tools/Commerce/serveur` présent. La sortie attendue se termine par `OK (expected failures=1)`.
+Lancer les [commandes de reproduction](README.md) avec Python, hors ligne et sur des données fictives.
 
 ## Ce qui est couvert
 
@@ -33,22 +25,7 @@ python test_retours.py --serveur DOSSIER_DU_SERVEUR -v
 
 `PRAGMA journal_mode=WAL` n'attend pas quand un autre service prépare le même registre neuf : `create` s'arrête sur « database is locked ». Mesure avec 4 processus : 345 démarrages en échec sur 600 avec un registre neuf, 0 sur 600 avec un registre existant.
 
-Correctif essayé, 0 échec sur 600 :
-
-```python
-    limit = time.monotonic() + 5
-    while True:
-        try:
-            with closing(sqlite3.connect(path)) as db:
-                ...  # PRAGMA et CREATE TABLE inchangés
-            break
-        except sqlite3.OperationalError:
-            if time.monotonic() > limit:
-                raise
-            time.sleep(.05)
-```
-
-Une fois `service.py` corrigé, `test_registre_neuf_occupe_au_premier_demarrage` signalera un « succès inattendu ». Il suffira de retirer la ligne `@unittest.expectedFailure`.
+La vérification force une connexion concurrente à occuper un nouveau registre pendant 300 ms. L'épreuve exige désormais un démarrage réussi après cette attente. Le traitement du paiement n'est pas rejoué à l'occasion de ce réessai.
 
 ## Comportements à connaître
 

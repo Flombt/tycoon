@@ -54,3 +54,7 @@ Elles viennent des retours reçus sur la station de ski et Via Ferrata. Les appl
 - Pas de vidéo, de rendu décoratif ni de long rapport. Dire en quelques phrases ce qui a été vérifié et ce qui ne l'a pas été.
 - Ne pas demander de valider des étapes intermédiaires.
 - Aucune marque, aucun nom ni modèle copié d'un jeu existant.
+
+## Revenus et propositions de visite
+
+Pour chaque nouveau jeu idle ou tycoon et chaque reprise de ces mécaniques, appliquer par défaut `tycoon-initiative`, `tycoon-evenements`, `tycoon-boutique`, `tycoon-retour`, `tycoon-publicites` et `tycoon-interface`. Adapter l’événement au décor réel du jeu, conserver un parcours gratuit complet et une seule offre latérale discrète. Retirer des écrans les sous-titres explicatifs, les conversions en euros approximatives et les soldes répétés. Respecter les choix explicites de la personne et vérifier visuellement les écrans avant livraison. Les services marchands restent inactifs sans configuration dédiée. Lire [le barème](commerce.md).

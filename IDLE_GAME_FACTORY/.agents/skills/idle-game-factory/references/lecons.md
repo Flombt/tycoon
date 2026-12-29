@@ -64,3 +64,7 @@ Ce qui a coûté des allers-retours sur la station de ski et Via Ferrata. Lire l
 - Relancer toute la partie après une correction décale les rencontres : le défaut disparaît sans être réglé. Repartir d'une sauvegarde prise juste avant.
 - Une fenêtre masquée donne des images noires et une fausse lenteur.
 - Dire ce qui n'a pas été essayé.
+
+## Économie et publicité
+
+Appliquer le [barème initial et les cas limites](commerce.md). Pour chaque profil, contrôler la migration du solde, le refus sans perte, le dernier passager du car offert et le rappel rejoué après sauvegarde. Relire le registre des défauts de l’usine.
