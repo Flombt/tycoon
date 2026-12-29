@@ -4,14 +4,14 @@
 
 ## Conclusion
 
-L’équipe existait déjà. La [version examinée](https://github.com/Flombt/tycoon/tree/5e740d2036cde66e3ff590c3345052c3984a8221) proposait cinq profils Claude Code. La coordination était décrite dans un guide. La nouvelle version fournit **dix-huit spécialités communes à Claude Code et Codex**. La conversation principale coordonne le travail. Utiliser un seul des deux outils suffit.
+L’équipe existait déjà. La [version examinée](https://github.com/Flombt/tycoon/tree/5e740d2036cde66e3ff590c3345052c3984a8221) proposait cinq profils Claude Code. La coordination était décrite dans un guide. La nouvelle version fournit **vingt spécialités communes à Claude Code et Codex**. La conversation principale coordonne le travail. Utiliser un seul des deux outils suffit.
 
 Un exemple donne le fonctionnement attendu. Si des visiteurs traversent une barrière, le spécialiste du terrain examine les emprises pendant que celui des flux suit les réservations. À partir du même trajet, l’animation examine les contacts et la qualité prépare un test. Le pilote fait vérifier la version corrigée et la performance compare le coût sous la même charge. Si ce trajet commence dans le car offert, la mission `car` inclut la remise de la récompense et la position du véhicule dans Unity.
 
 | Point audité | Avant | Maintenant |
 | --- | --- | --- |
-| Profils du projet | 5 pour Claude Code, aucun profil TOML de projet pour Codex | 18 pour chacun, décrivant les mêmes 18 métiers |
-| Propriété des sources | Répartition par grands dossiers | 126 fichiers de code, tests, styles, shaders et définitions techniques classés dans la distribution auditée. Un seul responsable par fichier contrôlé |
+| Profils du projet | 5 pour Claude Code, aucun profil TOML de projet pour Codex | 20 pour chacun, décrivant les mêmes 20 métiers |
+| Propriété des sources | Répartition par grands dossiers | 128 fichiers de code, tests, styles, shaders et définitions techniques classés dans la distribution auditée. Un seul responsable par fichier contrôlé |
 | Étapes de la fabrique | Rôles généraux, sans vérification contre la liste réelle | 9 étapes avec un responsable et un autre intervenant chargé de les examiner |
 | Parallélisme | Plusieurs rôles invités à déclencher des commandes concurrentes | Écriture sur des sources distinctes, validation centralisée et verrou par jeu sur le poste |
 | Qualité | Relecture des captures et contrôles métier | Contrôle indépendant des mesures, de la première impression et du dossier final |
@@ -43,6 +43,10 @@ Le pilote vérifie le poste, la demande et les données de départ avec l’int�
 
 Après remise, le pilote traite la compatibilité des versions avec la persistance, affecte chaque anomalie au propriétaire de sa cause et fait ajouter une régression par la qualité. Le savoir réutilisable rejoint la mémoire et le registre. Les sauvegardes, conversations et identifiants privés restent hors du dépôt.
 
+## Relecture des commits et des envois
+
+Les dix-huit métiers de production sont complétés par deux profils Git à la demande. Le [guide des commits et des envois](GIT.md) explique la mission des trois relecteurs, le contrôle local avant commit et avant push, ainsi que la vérification distante. La présence d’un profil ne signifie jamais qu’un agent a été lancé.
+
 ## Contrôles reproductibles
 
 Depuis `IDLE_GAME_FACTORY`, les commandes suivantes ne créent aucun jeu et n’appellent aucun modèle.
@@ -55,6 +59,7 @@ python -I -S -B -m unittest discover -s validation/equipe -v
 ```
 
 - **9 tests d’organisation** vérifient les étapes, profils, permissions déclarées, limites de concurrence, périmètres, doublons et blocage de l’annonce finale.
+- **6 tests Git** vérifient l’index et les envois vers une copie locale temporaire, y compris les commits intermédiaires et la conservation des hooks existants.
 - **4 tests du dépôt** simulent notamment un index Git non fusionné, des noms qui diffèrent par la casse et des fiches de rôle dupliquées.
 - **6 tests de réservation** vérifient les attributions, le changement de fichier après remise, la conservation du travail abandonné et l’exclusion entre un lot et la production.
 - **5 tests du verrou** couvrent notamment l’arrivée simultanée avant l’écriture du numéro de processus, la coupure et la relecture d’un lot terminé.

@@ -1,0 +1,28 @@
+name: Contrôle du kit
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Lire les révisions
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Examiner les commits et la version finale
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 -I -S -B IDLE_GAME_FACTORY/usine/garde_git.py revision HEAD --depuis "$BASE"
+      - name: Vérifier les réservations et les contrôles Git
+        run: python3 -I -S -B -m unittest discover -s IDLE_GAME_FACTORY/validation/equipe
+      - name: Vérifier les références des jeux
+        run: python3 -I -S -B IDLE_GAME_FACTORY/validation/snowlift/test_references.py

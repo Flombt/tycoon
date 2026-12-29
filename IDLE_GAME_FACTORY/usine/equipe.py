@@ -5,7 +5,7 @@ import re
 
 RACINE = Path(__file__).resolve().parents[2]
 GUIDE = "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/equipe.md"
-LECTEURS = {"regard-exterieur", "performance", "livraison", "coherence-depot"}
+LECTEURS = {"regard-exterieur", "performance", "livraison", "coherence-depot", "revue-commit", "revue-push"}
 
 # Les chemins abrégés sont développés une fois. Pas de priorité implicite entre intervenants.
 PREFIXES = {"u": "IDLE_GAME_FACTORY/usine", "a": "IDLE_GAME_FACTORY/atelier",
@@ -39,7 +39,7 @@ SOURCES = {
                          "v/Editor/TycoonBuild.cs Integrations/Snowlift/appliquer.py",
     "qualite-tests": "f/banc/** f/validation/**/test_*.py u/controle.py u/references.py u/preuves.py u/coherence.py "
                      "p/Park/ParkReview.cs v/Tests/** v/Editor/TycoonChecks.cs t/Commerce/test_*.py t/Commerce/serveur/test_*.py",
-    "pilote": "p/Core/ParkSession.cs f/defauts.json u/__init__.py u/__main__.py u/commun.py u/chaine.py u/skills.py u/equipe.py u/lots.py",
+    "pilote": "p/Core/ParkSession.cs f/defauts.json u/__init__.py u/__main__.py u/commun.py u/chaine.py u/skills.py u/equipe.py u/lots.py u/garde_git.py",
 }
 ROLES = (set(SOURCES) - {"pilote"}) | LECTEURS
 
@@ -73,6 +73,10 @@ MISSIONS = {
                   ("Visite, offre et récompense", "evenements interface-son commerce-retour"),
                   ("Vue et refus de l’offre", "regard-exterieur qualite-tests")),
     "depot": (("Conflits et contrôles", "coherence-depot qualite-tests"), ("Relecture", "livraison")),
+    "commit": (("Conflits et contenu indexé", "coherence-depot revue-commit"),),
+    "push": (("Révisions et destination", "coherence-depot revue-push"),),
+    "publication": (("Conflits et index", "coherence-depot revue-commit"),
+                    ("Preuves et branche", "qualite-tests revue-push")),
     "car": (("Accès, passagers et réservation", "terrain-parking commerce-retour flux-visiteurs"),
             ("Contacts, repères Unity et régression", "animation-visiteurs integration-unity qualite-tests"),
             ("Charge à la descente", "performance")),
@@ -181,7 +185,9 @@ def verifier(racine, etapes, guide=None):
         exiger(a != b and {a, b} <= ROLES, f"Contrôle croisé absent · {nom}")
     for mission in MISSIONS:
         couverts = {n for _, groupe in plan(mission, 3) for n in groupe}
-        exiger(len(couverts) >= 2 and couverts <= ROLES and (mission != "jeu" or couverts == ROLES), f"Mission incomplète · {mission}")
+        exiger(len(couverts) >= 2 and couverts <= ROLES and (mission != "jeu" or couverts == ROLES - {"revue-commit", "revue-push"}), f"Mission incomplète · {mission}")
+    exiger({n for m in MISSIONS for _, g in plan(m, 3) for n in g} == ROLES,
+           "Profil sans mission ou mission sans profil")
     racine = Path(racine)
     from . import coherence
     erreurs.extend(coherence.verifier(racine))

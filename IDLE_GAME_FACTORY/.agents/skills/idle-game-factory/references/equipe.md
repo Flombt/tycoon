@@ -1,6 +1,6 @@
 # Équipe de production
 
-Le pilote est la conversation principale. Il porte le résultat jusqu’à la remise du jeu. Les dix-huit profils sont des compétences que l’on peut mobiliser sur plusieurs tâches. La capacité de l’outil détermine combien de personnes peuvent travailler en même temps.
+Le pilote est la conversation principale. Il porte le résultat jusqu’à la remise du jeu. Les vingt profils sont des compétences que l’on peut mobiliser sur plusieurs tâches. La capacité de l’outil détermine combien de personnes peuvent travailler en même temps.
 
 ## Lancer le bon travail
 
@@ -35,6 +35,8 @@ Pour créer un jeu, **déléguer les lots indépendants à plusieurs agents** d�
 | `performance` | Analyse des mesures en lecture seule | Charge, temps et limite observée |
 | `regard-exterieur` | Première impression en lecture seule | Défauts visibles localisés, sans justification préalable |
 | `coherence-depot` | Versions, conflits et attributions en lecture seule | Écarts et ordre de résolution avant remise |
+| `revue-commit` | Contenu indexé et périmètre de la modification | Arbre examiné et écarts avant commit |
+| `revue-push` | Destination et révisions réellement envoyées | Avis avant l’envoi et comparaison de la branche après publication |
 | `livraison` | Relecture indépendante du dossier final | Pièces présentes, absentes ou périmées, avis motivé |
 
 ## Éviter les écrasements
@@ -66,6 +68,10 @@ python -B -m usine.lots integrer acces-01
 - Un lot ouvert ou remis bloque la production du jeu concerné. Une modification du socle commun concerne tous les jeux de la copie. Clore les lots touchés avant de regrouper les modèles ou de produire. Une production active empêche la réservation des sources correspondantes.
 - Le registre reste dans le cache local de la copie. Tous les agents doivent utiliser la même copie et le même cache pour ces réservations. Un éditeur extérieur peut toujours écrire dans un fichier. Pour des clones séparés, attribuer les chemins par écrit et comparer les révisions et le diff avant intégration. Ne jamais écraser une branche pour résoudre un désaccord.
 - Si l’état d’un lot est inconnu, consulter le registre et le journal avant de le reprendre. Pour une suppression ou une ressource hors inventaire, le pilote coordonne explicitement l’accès exclusif. Une ancienne attribution ne donne jamais le droit de publier.
+
+## Révisions Git
+
+Les deux spécialistes Git supplémentaires interviennent seulement pour des opérations Git. Pour une relecture du contenu indexé, utiliser la mission `commit`. Pour un envoi, utiliser `push` ou `publication` pour la séquence complète. Garder les contrôles de conflits et la revue des changements indépendants. Suivre le [guide des hooks et de confirmation distante](../../../../validation/equipe/GIT.md). Les réservations locales restent distinctes des opérations Git.
 
 ## Contrôle de sortie
 
