@@ -19,7 +19,7 @@ Chercher d'abord le symptôme dans [defauts.json](../../../../defauts.json) : `p
 
 1. Reproduire avec le contrôle qui a refusé, pas avec une hypothèse.
 2. Corriger la cause. Ne jamais relâcher une limite pour faire passer un contrôle, sauf si le contrôle lui-même est faux : le démontrer alors avec un cas mesuré.
-3. Vérifier les cas voisins : autres niveaux, autre taille d'écran, partie reprise.
+3. Rejouer le cas qui échouait et [cibler le risque voisin](essais.md) le plus plausible selon le changement. Élargir les tests si le résultat reste incertain.
 4. Si le défaut pouvait toucher un autre jeu, ajouter le contrôle et une ligne à `defauts.json`.
 5. `python -m usine controle` avant de finir quand l'usine ou le framework a changé.
 

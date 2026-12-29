@@ -1,5 +1,20 @@
 # Essayer un jeu sans gêner
 
+## Tester en priorité ce qui peut casser le jeu
+
+1. **Choisir un ou deux scénarios critiques en premier.** Partir du changement, des bugs connus et de leur impact sur le joueur. Priorité aux plantages, pertes de sauvegarde, achats ou récompenses en double, visiteurs bloqués et progression impossible. Définir le résultat attendu avant de lancer le test.
+2. **Prendre le chemin le plus court qui expose le risque.** Repartir d’une sauvegarde d’essai, d’une graine connue ou d’une horloge simulée lorsque cela reproduit le problème. Après correction, rejouer le cas défaillant et la variante voisine la plus exposée.
+3. **Réutiliser les résultats pertinents.** Consulter le journal et `python -m usine etat`. Vérifier que le code, les données et les conditions du scénario n’ont pas changé. Éviter les doublons, y compris entre agents. Conserver les contrôles requis par la production.
+4. **Réserver l’endurance à un risque précis.** Expliquer en une phrase ce que la durée peut révéler et quand arrêter. Un blocage après plusieurs cycles, une fuite mémoire ou une demande explicite peuvent justifier un essai long. Si un test court tranche déjà la question, s’arrêter là. Élargir en cas d’échec ou de doute concret.
+5. **Rapporter les résultats réellement observés.** Distinguer les tests exécutés, les résultats antérieurs réutilisés et les points non vérifiés. Un essai interrompu ou un succès supposé ne compte jamais comme une réussite.
+
+| Risque | Premier contrôle utile |
+| --- | --- |
+| Un groupe bloque l’entrée | Charger le quai à capacité maximale, suivre le dernier visiteur et compter les passages uniques. Attendre les retours seulement si leur trajet ou la libération des places est en cause. |
+| Le retour hors ligne paie deux fois | Avancer l’horloge de test, réclamer le gain, rouvrir le profil et vérifier le solde exact. |
+| Une sauvegarde perd la progression | Interrompre la partie pendant l’action modifiée, recharger et comparer l’état avant et après. |
+| Un prix déborde du bouton | Regarder le plus petit écran avec le texte agrandi et le montant le plus long. Inutile de simuler le trafic pendant des heures. |
+
 ## Le son est faible par défaut
 
 Pendant un essai lancé par Claude, le jeu joue à 8 % du volume normal. La personne est souvent à côté : un essai trop fort l'a déjà dérangée.
@@ -17,11 +32,11 @@ Pendant un essai lancé par Claude, le jeu joue à 8 % du volume normal. La pers
 - Ne rien lancer de lourd en même temps, ni Blender ni une autre compilation : le jeu ralentit et des gestes échouent sans vrai défaut.
 - Fermer seulement les programmes qu'on a lancés soi-même.
 
-## Refaire le minimum
+## Choisir le contrôle adapté
 
-| Changement | Essai suffisant |
+| Changement | Premier contrôle |
 | --- | --- |
-| Texte d'une fiche de ce dépôt | `python -m usine controle` |
+| Documentation ou skill uniquement | Vérifier les liens, le format du skill et les consignes concernées. Aucune compilation du jeu. |
 | Un modèle | `python -m usine modeles <jeu> <id> --vue <dossier>`, regarder la planche, puis `produire` |
 | Prix, durées, places | `produire --jusque epreuves`, sans ouvrir de fenêtre |
 | Écran, caméra, son, sol | `produire`, puis regarder les captures touchées |
@@ -35,7 +50,7 @@ Ne pas fabriquer un nouveau jeu pour vérifier une correction : reprendre un jeu
 | --- | --- | --- |
 | Modèles | places, tailles, trajets qui évitent les murs, niveaux différents | que c'est beau |
 | Économie | achats possibles pour cinq profils de joueur | que c'est amusant |
-| Épreuves | personne figé, aucun contact, sauvegarde fidèle | l'image |
+| Épreuves | aucun visiteur figé, aucun contact, sauvegarde fidèle | l'image |
 | Revue | gestes, fiches, tailles d'écran, reprise, fluidité sur ce PC | un téléphone |
 | Captures regardées | thème, sol, chemins, lisibilité | le mouvement |
 

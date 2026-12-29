@@ -1,16 +1,16 @@
 ---
 name: tycoon-essais
-description: Essayer, ouvrir ou contrôler un jeu tycoon sans gêner la personne : son faible, partie à part, une seule fenêtre, le minimum d'étapes. À appliquer avant de lancer un jeu, une revue ou une production, et dès qu'il est question de tests ou de volume.
+description: Choisir les tests critiques d’un jeu idle ou tycoon, éviter les essais longs redondants et vérifier le jeu sur une partie isolée à faible volume. Appliquer avant une création, une reprise, une correction, une revue ou une livraison.
 ---
 
 # Essais des tycoons
 
 Lire [essais.md](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/essais.md).
 
-À retenir si l'on ne lit que ceci :
+**Commencer par un ou deux tests critiques** selon la gravité et la probabilité d’échec. Réutiliser les résultats encore valides. Un test d’endurance se justifie par un défaut susceptible d’apparaître avec le temps ou par une demande explicite. Arrêter dès que le résultat attendu est établi.
 
 1. Son faible par défaut. Ouvrir un jeu avec `python -m usine essayer <jeu>`, jamais avec `Jouer.cmd`.
 2. Ne jamais toucher à la partie de la personne.
 3. Prévenir avant d'ouvrir une fenêtre, et ne rien lancer de lourd pendant la revue.
-4. Pas de nouveau jeu pour vérifier une correction : reprendre un jeu existant.
+4. Reprendre un jeu existant pour vérifier une correction.
 5. Dire « non vérifié » pour ce qui ne l'a pas été.

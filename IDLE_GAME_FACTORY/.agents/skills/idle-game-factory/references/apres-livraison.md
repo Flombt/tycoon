@@ -26,7 +26,7 @@ La personne joue, puis demande des changements. Une demande se règle à un seul
 - Une capture entourée vaut une demande précise : corriger ce point, puis chercher le même défaut ailleurs dans le jeu.
 - « C'est moche » ou « c'est bizarre » : regarder la capture, nommer la cause en une phrase, corriger. Ne pas demander une liste.
 - Une remarque qui vaut pour tous les jeux devient une règle : contrôle dans l'usine, ligne dans [defauts.json](../../../../defauts.json), phrase dans [decisions.md](decisions.md). La personne ne doit pas la répéter au jeu suivant.
-- Ce qui était déjà validé ne se refait pas.
+- [Cibler les tests critiques](essais.md) sur ce qui a changé. Réutiliser les résultats encore valables. Une retouche de texte ne justifie pas de relancer un test d’endurance.
 
 ## Conserver le travail
 
