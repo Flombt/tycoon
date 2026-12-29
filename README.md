@@ -1,57 +1,73 @@
 # Tycoon · une phrase, un jeu
 
-Ce dépôt permet à Claude de fabriquer un jeu mobile de gestion complet à partir d'une phrase : concept, modèles 3D, personnages, économie, interface, sons, version Windows et contrôles.
+Tu écris une phrase à Claude, par exemple « un tycoon sur une fête foraine ». Il fabrique le jeu en entier : bâtiments en 3D, personnages, prix, interface, sons, puis une version Windows à lancer d'un double-clic.
 
 | La référence : la station de ski | Le deuxième jeu : Via Ferrata | Fabriqué par ce dépôt |
 | --- | --- | --- |
 | ![Station de ski](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/ski/carte.jpg) | ![Via Ferrata](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/via-ferrata/depart.jpg) | ![Fête foraine](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/usine/fete-foraine-complet.jpg) |
 
-Les deux premiers jeux ont été faits à la main. Leurs règles, leurs erreurs corrigées et leur interface sont ici, sous une forme que Claude applique directement.
+Les deux premiers jeux ont été faits à la main. Tout ce qu'ils ont appris est rangé ici, sous une forme que Claude applique directement : règles, modèles, interface, et chaque erreur déjà corrigée.
 
 ## Démarrer
 
-Il faut un PC **Windows 10 ou 11** et [Claude Code](https://claude.com/claude-code). Envoyer ce message à Claude, en changeant le thème :
+Aucune connaissance en programmation n'est nécessaire.
 
-> Récupère https://github.com/Flombt/tycoon dans C:/tycoon et lis son CLAUDE.md. Prépare mon PC, puis crée un tycoon sur le thème d'une fête foraine, au niveau du jeu de ski. Va jusqu'au jeu Windows jouable sans me demander de valider les étapes.
+1. Avoir un PC **Windows 10 ou 11** et installer [Claude Code](https://claude.com/claude-code).
+2. Envoyer ce message à Claude, en changeant le thème :
 
-Claude vérifie d'abord les outils et indique ce qui manque. Tout est gratuit :
+   > Récupère https://github.com/Flombt/tycoon dans C:/tycoon et lis son CLAUDE.md. Prépare mon PC, puis crée un tycoon sur le thème d'une fête foraine, au niveau du jeu de ski. Va jusqu'au jeu Windows jouable sans me demander de valider les étapes.
 
-| Outil | Version |
+3. Accepter les installations que Claude propose. Tout est gratuit : Unity (le moteur du jeu), Blender (la 3D), .NET et Python (les outils de calcul).
+4. Créer soi-même un compte Unity et activer la licence personnelle dans Unity Hub : Claude ne peut pas le faire à ta place.
+5. Quand le jeu est prêt, ouvrir `Futurs_jeux/<nom du jeu>` et double-cliquer sur `Jouer.cmd`.
+
+Pendant la fabrication, une fenêtre de jeu s'ouvre et joue toute seule : c'est le contrôle automatique. La laisser au premier plan.
+
+## Ensuite
+
+| Envie | Phrase à envoyer |
 | --- | --- |
-| Unity | 6000.2.13f1 exactement, avec un compte Unity et une licence personnelle |
-| Blender | 5.3 |
-| .NET SDK | 10 |
-| Python | 3.10 ou plus, avec numpy |
+| Reprendre plus tard | « Reprends la production de ma fête foraine. » |
+| Changer quelque chose | « La grande roue doit être plus haute. » |
+| Voir le jeu terminé | dans le jeu : réglages, puis « Tout au maximum » |
+| Signaler un défaut | une capture d'écran et une phrase suffisent |
 
-La création du compte Unity et l'activation de sa licence restent à faire soi-même dans Unity Hub.
+## Ce que chaque jeu contient
 
-## Résultat
+![Le parking en dix niveaux](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/usine/parking-dix-niveaux.jpg)
 
-Le jeu arrive dans `Futurs_jeux/<nom>`. `Jouer.cmd` le lance en fenêtre portrait. Une fois le concept et les modèles écrits, la fabrication complète a pris entre trois et huit minutes sur le PC de mise au point, dont une bonne part à jouer et contrôler le vrai jeu. **Pendant ce contrôle, laisser la fenêtre du jeu au premier plan.**
-
-Pour continuer plus tard : « Reprends la production de ma fête foraine. » Pour changer quelque chose, le dire simplement : seules les étapes concernées sont refaites.
-
-## Contenu
-
-| Dossier | Rôle |
-| --- | --- |
-| [IDLE_GAME_FACTORY](IDLE_GAME_FACTORY/START_HERE.md) | l'usine : étapes, atelier Blender, bancs d'essai, exemples |
-| [MOBILE_TYCOON_FRAMEWORK](MOBILE_TYCOON_FRAMEWORK/README.md) | le squelette Unity : règles, personnages, interface, sauvegarde |
-| `.claude/skills` et `.claude/agents` | les savoir-faire et les rôles que Claude charge seul |
-| [BUGS-ET-CORRECTIONS](BUGS-ET-CORRECTIONS/README.md) | 52 bugs du jeu de ski : reproduction, cause, correction, test, plus le carnet des défauts visuels |
-| [Captures et niveau attendu](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/niveau-attendu.md) | ce qui fait la qualité de la référence |
-| [Décisions déjà prises](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/decisions.md) | les corrections qu'on n'a plus à demander |
-
-## Ce que Claude sait déjà ne pas refaire
+- **Un vrai parking en dix niveaux**, avec dix modèles différents, des voitures qui se garent et des passagers qui traversent au passage piéton. [Détail](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/parking.md)
+- **Un terrain qui s'agrandit** avec chaque bâtiment : aucun emplacement montré d'avance, un seul sol, des chemins droits. [Détail](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/terrain.md)
+- **Des personnages qui ne traversent rien** : trajets calculés, puis testés sous forte affluence. [Détail](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/deplacements.md)
+- **L'interface du jeu de ski**, sans texte parasite. [Détail](.claude/skills/tycoon-interface/SKILL.md)
+- **Des bâtiments en cinq niveaux**, une musique, des ambiances et des prix réglés en faisant jouer le vrai jeu.
 
 ![Le terrain s'agrandit avec le bâtiment](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/usine/terrain-agrandi.jpg)
 
-- [Terrain](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/terrain.md) : il s'agrandit avec chaque bâtiment, sans emplacement annoncé ni pancarte, sur un sol d'un seul tenant.
-- [Interface](.claude/skills/tycoon-interface/SKILL.md) : l'écran du ski repris tel quel, sans texte parasite.
+## Où est quoi
+
+```text
+tycoon
+├─ README.md                    cette page
+├─ CLAUDE.md                    ce que Claude lit en premier
+├─ .claude/skills               les savoir-faire : terrain, parking, déplacements, interface, bugs…
+├─ .claude/agents               les rôles : modeleur, interface et son, regard extérieur
+├─ IDLE_GAME_FACTORY            l'usine : elle transforme la phrase en jeu
+├─ MOBILE_TYCOON_FRAMEWORK      le squelette Unity commun à tous les jeux
+├─ BUGS-ET-CORRECTIONS          les bugs du jeu de ski : ce qu'on voyait, la cause, la correction, le test
+└─ Futurs_jeux                  les jeux fabriqués arrivent ici
+```
+
+Pour aller plus loin :
+
+- [Niveau attendu](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/niveau-attendu.md) : les captures commentées de la référence.
+- [Décisions déjà prises](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/decisions.md) : les corrections qu'on n'a plus à demander.
 - [Leçons](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/lecons.md) et [registre des défauts](IDLE_GAME_FACTORY/defauts.json) : ce qui a coûté des allers-retours, et le contrôle qui l'empêche de revenir.
+- [52 fiches de bugs](BUGS-ET-CORRECTIONS/README.md) et le carnet des défauts visuels.
+- [Squelette](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/squelette.md) : comment les pièces s'emboîtent.
 
 ## Limites
 
-- Essayé sur Windows uniquement. Ni téléphone ni APK n'ont été testés.
+- Essayé sur Windows uniquement. Ni téléphone ni version Android n'ont été testés.
 - Les sources des deux jeux d'origine et leurs modèles ne sont pas dans ce dépôt, seulement des captures.
-- Les contrôles repèrent les blocages, les erreurs d'affichage et les prix absurdes. L'intérêt du jeu se juge en jouant.
+- Les contrôles repèrent les blocages, les contacts, les erreurs d'affichage et les prix absurdes. L'intérêt du jeu se juge en jouant.

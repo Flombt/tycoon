@@ -17,6 +17,8 @@ Elles viennent des retours reçus sur la station de ski et Via Ferrata. Les appl
 
 - **Le terrain s'agrandit en même temps que les bâtiments.** Pas d'emplacement prédéfini, pas de petite pancarte « + », pas de parcelle : la forêt couvre tout jusqu'à l'achat. Détail dans [terrain](terrain.md).
 - **Sol d'un seul tenant, fluide à l'œil.** Jamais des morceaux de chemin superposés.
+- **Chemins droits et réguliers.** Une avenue, des rues perpendiculaires, un parvis rectangulaire devant chaque bâtiment. Des chemins ondulés ou décalés ont été jugés « très mal faits ».
+- **Toujours un vrai parking, dix améliorations, dix modèles différents.** Son absence a été jugée « faute grave ». Il est fourni : [parking](parking.md).
 
 ## Progression
 
@@ -32,10 +34,11 @@ Elles viennent des retours reçus sur la station de ski et Via Ferrata. Les appl
 - On arrive en voiture ou en navette, on descend, on passe au guichet, on va à l'activité, on repart.
 - Au guichet, chacun reçoit l'activité ouverte où il y a le moins de monde, en comptant ceux qui sont en route. La place est réservée avant le billet.
 - Tout est complet ? La personne vient jusqu'à l'accueil, ne paie pas, et repart avec un visage mécontent au-dessus de la tête.
-- Personne ne se fige, ne saute, ne traverse un mur, ne disparaît quand un bâtiment change de niveau.
+- Personne ne se fige, ne saute, ne traverse un mur ou le décor, ne disparaît quand un bâtiment change de niveau. Les trajets sont calculés et testés avant la livraison : [déplacements](deplacements.md).
 
 ## Modèles
 
+- Aucun modèle ne rentre dans un autre : bâtiments, arbres, mobilier, voitures, personnages.
 - De vrais modèles 3D cohérents entre eux, pas des images ni des formes provisoires. Les défauts remarqués en premier : escaliers, eau, collisions, pieds qui flottent.
 - L'objet attendu, pas un à-peu-près : pour la luge, la demande était un bac en plastique moulé, une bouée a été refusée.
 - Grandes attractions à leur vraie taille. Une réduction pour tenir dans une case les rend tristes.

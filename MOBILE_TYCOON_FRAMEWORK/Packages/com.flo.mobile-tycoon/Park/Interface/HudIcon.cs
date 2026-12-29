@@ -124,7 +124,6 @@ namespace MobileTycoon.Park
                     Dot(ink,18,25,1.8f); Dot(ink,30,25,1.8f);
                     Box(Ivory,15,27,4,5,1.5f); Box(Ivory,29,27,4,5,1.5f);
                     break;
-                case HudSymbol.Shuttle:
                 case HudSymbol.Meal:
                     Dot(ink, 24, 24, 13);
                     Dot(Ivory, 24, 24, 10.5f);
@@ -134,6 +133,7 @@ namespace MobileTycoon.Park
                     Box(ink, 41, 18, 3, 23, 1);
                     Box(ink, 39, 7, 7, 17, 3);
                     break;
+                case HudSymbol.Shuttle:
                 case HudSymbol.SchoolBus:
                     bool school = symbol == HudSymbol.SchoolBus;
                     Color coach = school ? RGB(0xffc438) : RGB(0x37b7eb);

@@ -53,6 +53,8 @@ namespace MobileTycoon.Park
                     v.along = MathF.Min(.9f, MathF.Min(v.along + step, (v.until - Tick) * step));
                     if (Tick >= v.until) Decide(v);
                     break;
+                case Phase.Kerb: Kerb(v); break;
+                case Phase.Lot: return Cross(v);
                 case Phase.Shuttle:
                     if (v.until != 0) { Farewell(v); return false; }
                     float place = 0;
@@ -94,9 +96,12 @@ namespace MobileTycoon.Park
             }
             if (v.car >= 0)
             {
-                foreach (var c in state.cars) if (c.id == v.car) { c.away--; c.until = Tick; break; }
-                Farewell(v);
-                return false;
+                v.phase = Phase.Kerb;
+                v.along = v.Before = kerb.Length;
+                v.aside = v.Side;
+                v.ticket = ++state.ticket;
+                waiting.Add(v);
+                return true;
             }
             v.phase = Phase.Shuttle;
             v.along = 0;
@@ -297,9 +302,7 @@ namespace MobileTycoon.Park
         {
             v.leaving = true;
             v.goal = Depart;
-            int node = Site.parking.shuttleNode;
-            foreach (var c in state.cars) if (c.id == v.car) node = network.Stall(c.stall);
-            Walk(v, node);
+            Walk(v, v.car >= 0 ? Site.parking.node : Site.parking.shuttleNode);
         }
 
         void Walk(Visitor v, int node)
@@ -333,9 +336,12 @@ namespace MobileTycoon.Park
                 {
                     var path = Walking(v);
                     P3 h = path.Heading(v.along);
-                    float edge = MathF.Min(1, MathF.Min(v.along, path.Length - v.along) / 1.4f);
+                    // Everyone gathers at a stop, but not at the crossing: there each keeps to their side.
+                    int hall = Site.parking.node;
+                    float edge = MathF.Min(1, MathF.Min(v.from == hall ? 9 : v.along, v.to == hall ? 9 : path.Length - v.along) / 1.4f);
                     // The chord, not the tangent: it shrinks in a sharp bend, so nobody is swung across the path.
-                    P3 chord = (path.At(v.along + .8f) - path.At(v.along - .8f)) * (1 / 1.6f);
+                    float a = MathF.Min(path.Length, v.along + .8f), b = MathF.Max(0, v.along - .8f);
+                    P3 chord = (path.At(a) - path.At(b)) * (1 / MathF.Max(.1f, a - b));
                     return new Stance(path.At(v.along) + new P3(chord.z, 0, -chord.x) * (v.Side * MathF.Max(0, edge)), h, "marche", true);
                 }
                 case Phase.Queue:
@@ -362,6 +368,9 @@ namespace MobileTycoon.Park
                     string pose = p?.pose ?? "debout";
                     return new Stance(l.At(d), l.Length > .5f ? l.Heading(d) : Compass(p?.cap ?? 0), pose, pose == "marche" && l.Length > .5f);
                 }
+                case Phase.Kerb:
+                case Phase.Lot:
+                    return Crossing(v);
                 case Phase.Shuttle:
                     return new Stance(network[Site.parking.shuttleNode] + new P3(-v.along, 0, 0), new P3(0, 0, -1), "debout", false);
                 default:

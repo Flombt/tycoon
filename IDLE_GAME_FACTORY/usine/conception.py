@@ -118,11 +118,13 @@ def controler(c):
                 if q["places"] < avant["places"] or q["file"] < avant["file"]:
                     dire(f"{n} N{k} : un palier ne peut pas réduire la capacité")
             avant = q
-    p = c["parking"].get("paliers", [])
-    if len(p) < 3 or any(b["places"] <= a["places"] for a, b in zip(p, p[1:])):
-        dire("parking : au moins trois paliers, avec toujours plus de places")
-    elif p[-1]["places"] > 16:
-        dire("parking : 16 places au plus sur une rangée")
+    p = c["parking"]
+    if "paliers" in p:
+        dire("parking : retirer « paliers ». Le grand parking en dix niveaux est fourni, il suffit d'un titre et, si l'on veut, de dix « noms »")
+    if "noms" in p and (len(p["noms"]) != 10 or len(set(p["noms"])) != 10 or any(len(n) > 40 for n in p["noms"])):
+        dire("parking : dix noms différents, 40 caractères au plus")
+    if any(i["id"] in ("parking", "communs", "personnages") for i in inst):
+        dire("identifiant réservé : parking, communs ou personnages")
     debut = [i for i in inst if i.get("ouvert")]
     if not any(i["role"] == "activity" for i in debut):
         dire("une activité doit être ouverte dès le départ (ouvert: 1)")

@@ -257,7 +257,7 @@ namespace MobileTycoon.Park
         internal void Followed(Visitor v, ParkSpec spec)
         {
             string text = v == null ? "Prochain visiteur" : v.leaving ? v.refused ? "Repart, parc complet" : "Rentre chez lui" :
-                v.goal < 0 ? "Se promène" : v.phase == Phase.Queue ? "File · " + spec.facilities[v.goal].label :
+                v.phase == Phase.Lot ? "Arrive" : v.goal < 0 ? "Se promène" : v.phase == Phase.Queue ? "File · " + spec.facilities[v.goal].label :
                 v.phase == Phase.Walk ? "Vers " + spec.facilities[v.goal].label : spec.facilities[v.goal].label;
             if (followState.text != text) followState.text = text;
         }

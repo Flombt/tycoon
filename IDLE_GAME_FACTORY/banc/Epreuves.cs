@@ -116,6 +116,61 @@ static class Epreuves
             }
         }
 
+        // Circulation : aux dix niveaux du parking, parc plein, rien ne se touche jamais. Voitures, navette, piétons, façades.
+        double marge = 9;
+        int passages = 0, plus_longue_attente = 0;
+        long bloquee = 0;
+        for (int niveau = 1; niveau <= s.parking.levels.Length; niveau++)
+        {
+            var route = Riche(s);
+            route.State.visitors.Clear();
+            route.State.cars.Clear();
+            route.State.zones = s.zones.Length;
+            foreach (var f in route.State.facilities) f.level = s.facilities.First(x => x.id == f.id).levels.Length;
+            route.State.parkingLevel = niveau;
+            route = new ParkSession(s, copie(route.State));
+            // la fin du chantier tombe en pleine circulation
+            if (niveau < s.parking.levels.Length) route.State.parkingAt = 200 * ParkSession.Hz + route.Tick;
+            var attente = new Dictionary<int, int>();
+            var parties = new HashSet<int>();
+            for (int k = 0; k < 420 * ParkSession.Hz; k++)
+            {
+                if (route.State.nextCarAt > route.Tick + 45) route.State.nextCarAt = route.Tick + 45;
+                // deux fois, tout le monde veut rentrer en même temps
+                if (k == 120 * ParkSession.Hz || k == 300 * ParkSession.Hz) foreach (var v in route.Visitors) if (v.paid) v.wants = 0;
+                route.Step();
+                foreach (var c in route.State.cars)
+                {
+                    if (c.phase == CarPhase.Leaving) parties.Add(c.id);
+                    if (c.phase == CarPhase.Parked && c.away == 0 && c.toDrop == 0) bloquee = Math.Max(bloquee, route.Tick - c.until);
+                }
+                if (k % 3 != 0) continue;
+                float jeu = route.Clearance(route.Tick * ParkSession.StepSeconds, out string qui);
+                marge = Math.Min(marge, jeu);
+                Non(jeu < 0, $"parking N{route.State.parkingLevel} : {qui} se touchent à {jeu:0.00} m");
+                foreach (var v in route.Visitors)
+                {
+                    if (v.phase == Phase.Kerb) { attente[v.id] = attente.GetValueOrDefault(v.id) + 3; plus_longue_attente = Math.Max(plus_longue_attente, attente[v.id]); }
+                    if (v.phase != Phase.Walk && v.phase != Phase.Kerb && v.phase != Phase.Pause && v.phase != Phase.Shuttle) continue;
+                    P3 lieu = route.Where(v).At;
+                    for (int i = 0; i < s.facilities.Length; i++)
+                    {
+                        var f = s.facilities[i];
+                        if (i == route.Gate || !route.Raised(i)) continue;
+                        Non(MathF.Abs(lieu.x - f.x) < f.width * .5f && MathF.Abs(lieu.z - f.z) < f.depth * .5f - .3f, $"un visiteur traverse {f.id}");
+                    }
+                }
+            }
+            passages += parties.Count;
+            if (niveau < s.parking.levels.Length) Non(route.State.parkingLevel != niveau + 1, $"parking N{niveau} : les travaux ne se terminent pas");
+        }
+        mesures["jeu_minimal_m"] = Math.Round(marge, 2);
+        mesures["departs_de_voitures"] = passages;
+        mesures["attente_au_passage_s"] = Math.Round(plus_longue_attente / (double)ParkSession.Hz, 1);
+        mesures["attente_pour_sortir_s"] = Math.Round(bloquee / (double)ParkSession.Hz, 1);
+        Non(bloquee > 60 * ParkSession.Hz, $"une voiture prête à partir attend {bloquee / ParkSession.Hz} s");
+        Non(plus_longue_attente > 60 * ParkSession.Hz, $"un visiteur attend {plus_longue_attente / ParkSession.Hz} s au passage piéton");
+
         // Règle de la personne : au guichet, chacun reçoit l'activité ouverte où il y a le moins de monde, et sa place est réservée avant le billet.
         var foules = Riche(s);
         for (int i = 0; i < s.facilities.Length; i++) { var o = foules.Quote(Upgrade.Level, i); if (o.Available) foules.Buy(o); }
@@ -136,7 +191,9 @@ static class Epreuves
                 attribues++;
                 int moins = int.MaxValue;
                 for (int j = 0; j < s.facilities.Length; j++)
-                    if (s.facilities[j].role == "activity" && foules.State.facilities[j].level > 0 && string.IsNullOrEmpty(s.facilities[j].requires)) moins = Math.Min(moins, foules.Expected(j));
+                    if (s.facilities[j].role == "activity" && foules.State.facilities[j].level > 0 && string.IsNullOrEmpty(s.facilities[j].requires) &&
+                        foules.Reserved(j) < foules.QueuePlaces(j)) moins =     // une file pleine ne peut recevoir personne
+                        Math.Min(moins, foules.Expected(j));
                 Non(moins < int.MaxValue && foules.Expected(v.next) - 1 > moins + 3, $"{s.facilities[v.next].id} reçoit un visiteur alors qu'une activité a moins de monde");
             }
             if (k % 15 == 0) Reservations(foules, Non);

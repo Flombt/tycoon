@@ -9,6 +9,8 @@ Pour chaque nouveau jeu IDLE et toute reprise d’interface, appliquer le skill 
 
 Repérer la racine qui contient `Assets`, `Packages` et `ProjectSettings`. Lire son [guide](../../../START_HERE.md) et le suivi du jeu s'il existe. À la reprise, vérifier d'abord ce qui tourne, le dernier contrôle et les changements locaux. Repartir du premier point incomplet.
 
+- **Prévenir les régressions dès la création.** Avant de concevoir les mécaniques ou de générer le projet, ouvrir le dossier des corrections et le plan de tests depuis le [retour d’expérience](../../../RETOUR-EXPERIENCE.md). Lire les fiches des systèmes présents dans le nouveau jeu et reprendre leurs critères avec ses propres capacités, trajets et règles. Avant de livrer, vérifier ces cas dans les essais du jeu.
+
 - **Créer un jeu complet depuis une phrase.** Suivre le skill [idle-game-factory](../../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md), qui produit concept, modèles, économie, Unity et contrôles.
 - **Créer un projet de départ.** Depuis le framework, lancer `python Tools/NewTycoon.py --name "Nom du jeu" --id nom-du-jeu` avec un identifiant neuf. Le nouveau projet embarque le paquet, ce skill et le guide de production. Vérifier le nom du produit, les identifiants de plateforme, le GUID et le dossier de sauvegarde. Conserver les identifiants déjà publiés.
 - **Organiser l'équipe.** Pour reprendre les profils ou répartir des chantiers, lire [Équipe et responsabilités](references/equipe.md). Reprendre les agents disponibles quand la délégation est demandée et permise. Pour une tâche courte, ne charger que le profil utile.

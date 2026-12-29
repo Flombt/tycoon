@@ -12,13 +12,13 @@ Une phrase suffit. Le but est un jeu Windows jouable, pas un plan. Ne pas demand
 Se placer dans le dossier `IDLE_GAME_FACTORY` (deux niveaux au-dessus de `.agents/skills`). La première fois sur un PC, `python -m usine poste` dit quels outils manquent et comment les installer.
 
 1. **Reprise ?** `python -m usine etat` donne en quelques lignes où en est la dernière production. Ne rien relire d'autre. Pour continuer : `python -m usine produire <jeu>`.
-2. **Nouveau jeu.** `python -m usine nouveau <identifiant> "<phrase de la personne>"`.
+2. **Nouveau jeu.** Avant de lancer la génération ou d’écrire le concept, lire [les leçons](references/lecons.md), ouvrir l’index des fiches de Snowlift Valley indiqué en tête et lire le plan de tests et les fiches qui correspondent au projet. Retenir les cas à prévenir dans les mécaniques prévues et adapter les contrôles aux flux, à l’échelle et aux capacités du jeu. Lancer ensuite `python -m usine nouveau <identifiant> "<phrase de la personne>"`.
 3. **Écrire `Fabrique/concept.json`** en suivant [le contrat du concept](references/concept.md). Univers, bâtiments, progression, décor : compléter soi-même tout ce que la personne n'a pas dit. Avant d'écrire, regarder les images du [niveau attendu](references/niveau-attendu.md) et lire les [décisions déjà prises](references/decisions.md).
 4. **Modeler les attractions vedettes** dans `Fabrique/modeles/`, deux à quatre par jeu, avec [la méthode](references/modeles.md) et l'exemple [montagnes_russes.py](../../../exemples/modeles/montagnes_russes.py). Le catalogue de l'atelier couvre le reste. C'est ce qui sépare un jeu correct d'un jeu au niveau du ski.
 5. **`python -m usine produire <jeu>`** enchaîne carte, modèles, sons, économie, épreuves, Unity, revue dans le vrai jeu et version Windows.
 6. **En cas de refus**, la sortie nomme chaque défaut. Corriger la cause, relancer la même commande : seules les étapes touchées sont refaites. Voir [corriger](references/corriger.md).
-7. **Regarder** les captures de `Fabrique/revue/` (une à la fois) avec l'œil d'un joueur : premier écran, fiche, terrain avant et après un achat, parc complet, attraction vedette (`7-vedette.png`). Ce que les contrôles ne savent pas juger se juge là, avec les questions du [niveau attendu](references/niveau-attendu.md). Corriger avant de livrer.
-8. **Livrer** : donner à la personne le chemin de `Jouer.cmd`, ce qui a été vérifié et ce qui ne l'a pas été, en quelques phrases simples.
+7. **Regarder** les captures de `Fabrique/revue/` (une à la fois) avec l'œil d'un joueur : premier écran, fiche, terrain avant et après un achat, parc complet, attraction vedette (`7-vedette.png`), parking (`8-parking-01.png` à `10`). Ce que les contrôles ne savent pas juger se juge là, avec les questions du [niveau attendu](references/niveau-attendu.md). Corriger avant de livrer.
+8. **Livrer.** Vérifier les cas de régression retenus à l’étape 2 à partir des épreuves existantes. Compléter les essais si une mécanique présente un cas absent du banc. Donner à la personne le chemin de `Jouer.cmd` et indiquer les contrôles effectués et les limites.
 
 Comment les pièces s'emboîtent et quel fichier fait quoi : [squelette](references/squelette.md).
 
@@ -31,6 +31,8 @@ Comment les pièces s'emboîtent et quel fichier fait quoi : [squelette](referen
 | Demande dictée, ambiguë ou mêlant plusieurs idées | [intent-engine](../../../../.claude/skills/intent-engine/SKILL.md) |
 | Toute modification d'écran, de fiche, de bouton ou de réglage | [tycoon-interface](../../../../.claude/skills/tycoon-interface/SKILL.md) |
 | Sol, chemins, forêt, emplacements, ouverture d'une zone | [terrain.md](references/terrain.md) |
+| Parking, voitures, navette, passage piéton | [parking.md](references/parking.md) |
+| Trajets des personnages, collisions, modèles qui se traversent | [deplacements.md](references/deplacements.md) |
 | Avant d'écrire ou de modifier une mécanique, et dès qu'un visiteur se bloque | [lecons.md](references/lecons.md), puis les [52 fiches de bugs du ski](../../../../BUGS-ET-CORRECTIONS/README.md) |
 | Files, guichet, voitures, refus, équipe, livraison | [mobile-tycoon](../../../../MOBILE_TYCOON_FRAMEWORK/.agents/skills/mobile-tycoon/SKILL.md) et sa [production](../../../../MOBILE_TYCOON_FRAMEWORK/.agents/skills/mobile-tycoon/references/production.md) |
 | Modèle 3D qui n'existe pas dans l'atelier | [modeles.md](references/modeles.md) |
@@ -39,7 +41,9 @@ Comment les pièces s'emboîtent et quel fichier fait quoi : [squelette](referen
 
 ## Règles fixes
 
-- Le terrain s'agrandit avec chaque bâtiment. Aucun emplacement annoncé, ni parcelle, ni pancarte « + ». Un seul sol, sans morceaux de chemin superposés.
+- Le terrain s'agrandit avec chaque bâtiment. Aucun emplacement annoncé, ni parcelle, ni pancarte « + ». Un seul sol, sans morceaux de chemin superposés, avec des chemins droits et un parvis net devant chaque bâtiment.
+- Chaque jeu a son grand parking : dix niveaux, dix modèles différents, visible en bas du premier écran.
+- Personne ne traverse le décor, aucun modèle ne rentre dans un autre. Un contact trouvé se corrige à la source, jamais en relâchant le contrôle.
 - Chaque jeu garde dans ses réglages « Tout au maximum » : la personne y regarde le jeu terminé, sans toucher à sa partie.
 - Ne jamais afficher la différence entre un prix et le solde (« −123 », « Il manque… ») : bouton gris et prix seul.
 - Un jeu vit dans `Futurs_jeux/<identifiant>`. Ne jamais modifier un autre jeu ni ses sauvegardes.

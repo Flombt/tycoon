@@ -56,31 +56,7 @@
    "nouveaute": "premier spectacle assis et la vue sur tout le domaine"
   }
  ],
- "parking": {
-  "titre": "Parking du pré",
-  "paliers": [
-   {
-    "nom": "Quatre places",
-    "places": 4
-   },
-   {
-    "nom": "Six places et navette",
-    "places": 6
-   },
-   {
-    "nom": "Huit places",
-    "places": 8
-   },
-   {
-    "nom": "Onze places",
-    "places": 11
-   },
-   {
-    "nom": "Grand pré",
-    "places": 14
-   }
-  ]
- },
+ "parking": {"titre": "Parking du pré"},
  "installations": [
   {
    "id": "accueil",

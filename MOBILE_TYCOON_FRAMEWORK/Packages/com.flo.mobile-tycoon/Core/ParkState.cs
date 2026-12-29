@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace MobileTycoon.Park
 {
-    public enum Phase { Walk, Queue, Access, Seated, Ride, Leave, Pause, Shuttle }
+    public enum Phase { Walk, Queue, Access, Seated, Ride, Leave, Pause, Shuttle, Kerb, Lot }
     public enum CarPhase { Arriving, Parked, Leaving }
     public enum Upgrade { Level, Speed, Fare, Zone, Parking }
     public enum ParkEventKind { Sale, Purchased, Opened, Goal, Season, Started }
@@ -11,12 +11,12 @@ namespace MobileTycoon.Park
     [Serializable]
     public sealed class ParkState
     {
-        public const int CurrentSchema = 1;
+        public const int CurrentSchema = 2;
         public int schema = CurrentSchema;
         public string site;
         public long tick, coins, earned, lastUtc, ticket;
         public int nextVisitor, nextCar, served, lost, full, season, zones = 1, goal, parkingLevel = 1;
-        public long parkingAt, nextCarAt, boostThrough;
+        public long parkingAt, shuttleAt, nextCarAt, boostThrough;
         public uint seed = 2463534242;
         public float rating = .45f;
         public bool reducedMotion, hintSeen;
@@ -45,7 +45,7 @@ namespace MobileTycoon.Park
         public int next = -1;            // place booked at the counter, before the ticket is paid
         public long done, until, since, ticket;
         public Phase phase;
-        public float along, walked, hunger, thirst, relief, mood = .42f;
+        public float along, aside, walked, hunger, thirst, relief, mood = .42f;
         public bool paid, dressed, leaving, refused;
         [NonSerialized] public float Side, Before;
         [NonSerialized] public bool Placed;

@@ -6,6 +6,8 @@ Ce qui a coûté des allers-retours sur la station de ski et Via Ferrata. Lire l
 
 - **Trois choses différentes** : le rang dans la file, le droit d'avancer, la place réservée. Les confondre a causé la plupart des blocages.
 - Une place se réserve dès l'affectation et se rend à toute sortie, même interrompue par une fermeture, un désistement ou un changement de niveau.
+- Calculer un trajet de voiture en entier avant de le lancer. Contrôlé pas à pas, un parking plein finit toujours par un contact ou un blocage.
+- Un parking plein laisse d'abord sortir : sans priorité aux départs, les arrivées les bloquent sans fin.
 - Le marcheur s'arrête **avant** un croisement, jamais dedans. Quatre personnes qui s'attendent en rond ont figé un parking une partie sur soixante.
 - Quand quelqu'un attend, suivre le lien vers ce qui le bloque. Si la chaîne revient au premier, la boucle est trouvée : noter ce cas court avant de corriger.
 - Les arrivées et les départs ont chacun leur voie. Une sortie qui coupe sa propre file finit par se bloquer à pleine charge.

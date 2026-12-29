@@ -1,6 +1,7 @@
 """Rassemble concept, carte, fiches des modèles et prix en un seul Site.json (schéma 2), lu tel quel par le jeu."""
 import math
 
+from . import parking
 from .conception import MODES
 
 VITESSE = {"entrance": "Caissiers", "activity": "Animateurs", "change": "Entretien", "food": "Cuisine", "drink": "Service", "toilet": "Entretien",
@@ -8,7 +9,7 @@ VITESSE = {"entrance": "Caissiers", "activity": "Animateurs", "change": "Entreti
 TARIF = {"entrance": "Tarif", "activity": "Qualité", "change": "Casiers", "food": "Recettes", "drink": "Recettes", "toilet": "Confort",
          "rest": "Confort", "shop": "Collection"}
 SONS = {"entrance": "caisse", "activity": "activite", "change": "tissu", "food": "repas", "drink": "boisson", "toilet": "eau", "rest": "calme", "shop": "caisse"}
-NAVETTE = ((0, 0), (4, 60), (7, 52), (11, 46), (16, 40), (18, 38), (20, 36))     # (sièges, secondes) par palier : l'arrivée grandit avec le parc
+NAVETTE = ((0, 0), (4, 60), (5, 56), (6, 52), (8, 50), (9, 48), (10, 46), (12, 44), (14, 42), (16, 40))     # (sièges, secondes) par niveau du parking
 CRANS = 4      # améliorations de personnel et de qualité par installation
 
 
@@ -106,13 +107,14 @@ def assembler(c, carte, fiches=None, prix=None):
                                 workSeconds=1.5 + 1.5 * k, places=place))
         inst.append(dict(id=i["id"], label=i["titre"], activity=i["action"], unit=i["unite"], role=i["role"], requires=i.get("requis", ""),
                          sound=i.get("son", SONS[i["role"]]), zone=i["zone"], door=t["door"], leave=t["leave"], openLevel=i.get("ouvert", 0), fare=max(1, round(i["prix"] * pente ** (i["zone"] / max(1, len(c["zones"]) - 1)))),
-                         x=t["x"], z=t["z"], width=t["width"], depth=t["depth"], height=t["height"], appeal=round(i["attrait"] * prix.get("attraits", {}).get(i["id"], 1), 3),
+                         x=t["x"], z=t["z"], width=t["width"], depth=t["depth"], west=t["west"], east=t["east"], height=t["height"], appeal=round(i["attrait"] * prix.get("attraits", {}).get(i["id"], 1), 3),
                          batch=i["mode"] == "groupe", wear=bool(i.get("tenue")), boardSeconds=max(4, i["paliers"][0].get("intervalle", 8)),
                          queue=t["queue"], levels=niveaux, speedCosts=cout.get("vitesse", [0] * CRANS), fareCosts=cout.get("tarif", [0] * CRANS),
                          speedLabel=i.get("personnel", VITESSE[i["role"]]), fareLabel=i.get("qualite", TARIF[i["role"]])))
     p, pk = c["parking"], carte["parking"]
-    paliers = [dict(stage=q["nom"], stalls=q["places"], cost=(prix.get("parking") or [0] * 10)[k], shuttleSeats=q.get("navette", NAVETTE[min(k, 6)][0]),
-                    shuttleSeconds=NAVETTE[min(k, 6)][1], workSeconds=3 + 2 * k) for k, q in enumerate(p["paliers"])]
+    noms = p.get("noms") or [q[0] for q in parking.NIVEAUX]
+    paliers = [dict(stage=noms[k], stalls=parking.capacite(k + 1), cost=(prix.get("parking") or [0] * 10)[k], shuttleSeats=NAVETTE[k][0], shuttleSeconds=NAVETTE[k][1],
+                    workSeconds=3 + 1.5 * k, west=parking.OUEST[k], east=parking.EST[k], places=parking.donnees(k + 1)) for k in range(len(parking.NIVEAUX))]
     zones = []
     for z, (q, r) in enumerate(zip(c["zones"], carte["zones"])):
         avant = sum(1 for i in c["installations"] if i["zone"] < z)
@@ -123,6 +125,6 @@ def assembler(c, carte, fiches=None, prix=None):
     return dict(schema=2, id=c["id"], title=c["titre"], theme=c["theme"], currency=c.get("monnaie", "pièces"), startingCoins=prix.get("depart", 100),
                 offlineLimitSeconds=7200, offlineRate=0.5, walkSpeed=1.48, maxVisitors=a.get("visiteurs", affluence(c)),
                 arrival=dict(carSeconds=a.get("cadence", 9), appealGain=a.get("attrait", 0.11), groupMin=1, groupMax=4),
-                parking=dict(label=p["titre"], roadZ=pk["route"], roadHalf=pk["demi"], carSpeed=7, node=pk["noeud"], shuttleNode=pk["navette"],
-                             shuttleX=pk["arret"], stalls=[v for q in pk["places"] for v in q], levels=paliers),
+                parking=dict(label=p.get("titre", "Parking"), x=pk["x"], z=pk["z"], roadZ=pk["route"], roadWidth=6.6, roadHalf=pk["demi"], carSpeed=7, lotSpeed=3.6,
+                             node=pk["noeud"], shuttleNode=pk["navette"], shuttleX=pk["arret"], levels=paliers),
                 zones=zones, facilities=inst, nodes=carte["noeuds"], edges=carte["aretes"], goals=but, season=dict(incomePercent=50, pricePercent=7))

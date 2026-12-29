@@ -114,6 +114,8 @@ def vue(concept, carte, dossier):
                                mobiles=[dict(nom=m["nom"], sorte=m["sorte"], vitesse=m["vitesse"]) for m in q["mobiles"]]))
             pivots += [dict(modele=f"{i['id']}_{n}", nom=m["nom"], x=m["pivot"][0], y=m["pivot"][1], z=m["pivot"][2]) for m in q["mobiles"]]
         vues.append(dict(id=i["id"], icon=i.get("icone") or ICONES.get(i.get("decor3d")) or ROLES[i["role"]]))
+    for n, q in lire(fiches / "parking.json")["niveaux"].items():
+        etapes.append(dict(id="parking", level=int(n), boite=[v for p in q["volume"] for v in p], employes=q["employes"], mobiles=[]))
     for k in range(6):
         pivots.append(dict(modele=f"voiture-{k + 1}", nom="portiere", x=.735, y=0, z=.46))
     arbres = concept["ambiance"].get("decor", {}).get("arbre") or c["arbres"]

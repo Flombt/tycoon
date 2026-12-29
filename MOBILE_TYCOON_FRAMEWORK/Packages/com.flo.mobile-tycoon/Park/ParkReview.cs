@@ -114,7 +114,13 @@ namespace MobileTycoon.Park
                 float low = game.lens.WorldToViewportPoint(new Vector3(f.x, 0, f.z)).y;
                 if (left < 0 || right > 1 || low < .12f || low > .92f) Fault("Coupé sur le premier écran : " + f.label);
             }
-            Checked("Tout ce qui est ouvert au départ tient sur le premier écran");
+            var p = spec.parking;
+            foreach (float x in new[] { p.levels[0].west + 1.5f, p.levels[0].east - 1.5f })
+            {
+                var at = game.lens.WorldToViewportPoint(new Vector3(p.x + x, 0, p.z - 2));
+                if (at.x < 0 || at.x > 1 || at.y < .11f) Fault("Parking coupé sur le premier écran");
+            }
+            Checked("Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran");
         }
 
         Vector2 Center(VisualElement v)
@@ -136,7 +142,10 @@ namespace MobileTycoon.Park
         IEnumerator Gestures()
         {
             var s = game.Session.State;
+            // The hand hint answers to the finger too: the gesture starts beside it, on the map.
             Vector2 mid = new Vector2(Screen.width * .5f, Screen.height * .55f);
+            for (int i = 0; i < 6 && Hud.BlocksWorld(mid); i++) mid.y -= Screen.height * .05f;
+            if (Hud.BlocksWorld(mid)) Fault("L’interface couvre le milieu de la carte.");
             Vector3 from = game.View.Center;
             yield return Drag(mid, mid + new Vector2(-90, -130));
             if ((game.View.Center - from).magnitude < 1) Fault("Le glissement ne déplace pas la caméra.");
@@ -247,8 +256,15 @@ namespace MobileTycoon.Park
                     seen++;
                     bool inside = false;
                     foreach (var f in g.Site.facilities) inside |= Mathf.Abs(p.x - f.x) < f.width * .5f + .5f && Mathf.Abs(p.z - f.z) < f.depth * .5f + .5f;
-                    if (!inside && land.Paved(p.x, p.z) > .3f) Fault($"Sol {when} · un visiteur marche hors des chemins en {p.x:0.0}, {p.z:0.0}");
+                    for (int i = 0; i < g.Site.facilities.Length; i++)
+                    {
+                        var f = g.Site.facilities[i];
+                        if (f.role != "entrance" && g.Raised(i) && Mathf.Abs(p.x - f.x) < f.width * .5f - .2f && Mathf.Abs(p.z - f.z) < f.depth * .5f - .4f) Fault($"Sol {when} · un visiteur traverse {f.label}");
+                    }
+                    if (!inside && land.Paved(p.x, p.z) > .2f) Fault($"Sol {when} · un visiteur marche hors des chemins en {p.x:0.0}, {p.z:0.0}");
                 }
+                float gap = g.Clearance(g.Tick * ParkSession.StepSeconds, out string who);
+                if (gap < 0) Fault($"Parking {when} · {who} se touchent");
                 yield return new WaitForSecondsRealtime(.12f);
             }
             if (seen > 0) Checked($"Chacun marche sur un chemin dessiné, {when}");
@@ -283,9 +299,10 @@ namespace MobileTycoon.Park
                         yield return new WaitForSecondsRealtime(.42f);
                         if (!Hud.IsOpen) { Fault($"{where} · {name} ne s’ouvre pas"); continue; }
                         Inspect($"{where} · {name}");
+                        yield return Settle();
                         if (!game.Framed()) Fault($"{where} · {name} · le lieu n’est pas visible au-dessus de sa fiche");
                         sheets++;
-                        if (w == 390 && !large && name is "journal" or "reglages" && w == 390 && !large) yield return Shot("3-" + name);
+                        if (w == 390 && !large && name is "journal" or "reglages" or "parking") yield return Shot("3-" + name);
                         Hud.CloseSheet();
                         yield return new WaitForSecondsRealtime(.15f);
                     }
@@ -487,8 +504,10 @@ namespace MobileTycoon.Park
             int most = 0, done = 0, all = g.Site.zones.Length + g.Site.parking.levels.Length;
             foreach (var f in g.Site.facilities) { all += f.levels.Length; most = Math.Max(most, f.levels.Length); }
             int Reached() { int n = s.zones + s.parkingLevel; foreach (var f in s.facilities) n += f.level; return n; }
+            int lot = 0;
             for (int round = 0; round < 4000 && (done = Reached()) < all; round++)
             {
+                if (s.parkingLevel != lot) { lot = s.parkingLevel; yield return CarPark(lot); }
                 int low = most;
                 for (int i = 0; i < s.facilities.Length; i++) if (g.Site.facilities[i].zone < s.zones) low = Math.Min(low, s.facilities[i].level);
                 bool bought = false;
@@ -505,11 +524,13 @@ namespace MobileTycoon.Park
             yield return new WaitForSecondsRealtime(1.5f);
             Value("visiteurs du parc complet", g.Visitors.Count);
             Checked("Tous les niveaux construits jusqu’au dernier dans le vrai lecteur");
+            yield return CarPark(s.parkingLevel);
             yield return Footing("parc complet");
             yield return Shot("4-parc-complet");
             game.Select(g.Site.facilities.Length - 1);
             yield return new WaitForSecondsRealtime(.5f);
             Inspect("fiche au maximum");
+            yield return Settle();
             if (!game.Framed()) Fault("Fiche au maximum · le lieu n’est pas visible");
             yield return Shot("4-maximum");
             Hud.CloseSheet();
@@ -531,6 +552,27 @@ namespace MobileTycoon.Park
             game.View.Aim(new Vector3(at.x, at.height * .25f, at.z), Mathf.Max(at.width, at.depth) * 1.15f, true);
             yield return new WaitForSecondsRealtime(1);
             yield return Shot("7-vedette");
+        }
+
+        // Every level of the car park with its cars and its people, seen as the player sees it.
+        IEnumerator CarPark(int level)
+        {
+            var g = game.Session;
+            var p = g.Site.parking;
+            var l = p.levels[level - 1];
+            for (int i = 0; i < 60 * ParkSession.Hz; i++) { g.Step(); game.World.Crowd.Capture(g); if (i % 300 == 0) yield return null; }
+            game.View.Aim(new Vector3(p.x + (l.west + l.east) * .5f, 0, p.z + 5), Mathf.Clamp(l.east - l.west + 5, 24, 42), true);
+            yield return new WaitForSecondsRealtime(1.6f);
+            float least = 9;
+            for (int n = 0; n < 6; n++)
+            {
+                float gap = g.Clearance(g.Tick * ParkSession.StepSeconds, out string who);
+                least = Mathf.Min(least, gap);
+                if (gap < 0) Fault($"Parking niveau {level} · {who} se touchent");
+                yield return new WaitForSecondsRealtime(.1f);
+            }
+            if (g.State.cars.Count == 0) Fault($"Parking niveau {level} · aucune voiture");
+            yield return Shot($"8-parking-{level:00}");
         }
 
         IEnumerator Load()
@@ -557,6 +599,23 @@ namespace MobileTycoon.Park
         }
 
         // ------------------------------------------------------------ pictures
+        // The camera follows the sheet while it opens: judge a view once it has been still for a moment, never later than 2.5 s.
+        IEnumerator Settle()
+        {
+            float now = Time.realtimeSinceStartup, limit = now + 2.5f, since = now;
+            Vector3 at = game.View.Center;
+            float width = game.View.Width;
+            while (now - since < .15f && now < limit)
+            {
+                yield return null;
+                now = Time.realtimeSinceStartup;
+                if ((game.View.Center - at).sqrMagnitude < 1e-4f && Mathf.Abs(game.View.Width - width) < .01f) continue;
+                at = game.View.Center;
+                width = game.View.Width;
+                since = now;
+            }
+        }
+
         IEnumerator Size(int w, int h)
         {
             Screen.SetResolution(w, h, FullScreenMode.Windowed);

@@ -8,7 +8,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import audio, carte, conception, economie, unity
+from . import audio, carte, conception, economie, parking, unity
 from .commun import CACHE, SOCLE, USINE, Refus, dire, ecrire, lire
 
 
@@ -42,7 +42,8 @@ def concepts():
         c = lire(f)
         d += [f"{f.name} : {x}" for x in conception.controler(c)]
         fautes = {"zone sans nouveauté": lambda x: x["zones"][1].pop("nouveaute"), "palier identique": lambda x: x["installations"][2]["paliers"][2].update({k: x["installations"][2]["paliers"][1][k] for k in ("places", "file", "duree")}),
-                  "deux entrées": lambda x: x["installations"][1].update(role="entrance"), "durée impossible": lambda x: x["installations"][2]["paliers"][0].update(duree=9999)}
+                  "deux entrées": lambda x: x["installations"][1].update(role="entrance"), "durée impossible": lambda x: x["installations"][2]["paliers"][0].update(duree=9999),
+                  "petit parking": lambda x: x["parking"].update(paliers=[dict(nom="Bord de route", places=4)])}
         for nom, faute in fautes.items():
             x = copy.deepcopy(c)
             faute(x)
@@ -114,7 +115,7 @@ def liens():
 def tout():
     import concurrent.futures as cf
     economie.compiler()
-    essais = {"code C#": code, "concepts": concepts, "cartes": cartes, "écritures": ecritures, "sons": sons, "registre": registre, "liens": liens}
+    essais = {"code C#": code, "parking": parking.controler, "concepts": concepts, "cartes": cartes, "écritures": ecritures, "sons": sons, "registre": registre, "liens": liens}
     t, defauts = time.time(), []
     with cf.ThreadPoolExecutor(4) as x:
         for nom, a in {n: x.submit(f) for n, f in essais.items()}.items():

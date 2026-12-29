@@ -10,8 +10,10 @@ Chercher d'abord le symptôme dans [defauts.json](../../../../defauts.json) : `p
 | Économie | paliers trop proches, attraction trop courte ; sinon les règles de `usine/economie.py` |
 | Simulation | moteur `MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core`, éprouvé par `banc/` |
 | Sol, chemins, forêt | [terrain.md](terrain.md), `Core/ParkSession.Paths.cs` et `Park/ParkGround.cs` |
+| Voitures, piétons, navette | [parking.md](parking.md) : trajets dans `usine/parking.py`, circulation dans `Core/ParkSession.Traffic.cs` |
+| Contact ou traversée | [deplacements.md](deplacements.md) |
 | Compilation | message C# du journal `Fabrique/unity-revue.log` |
-| Revue | interface et rendu, dossier `Park/` du paquet |
+| Revue | interface et rendu, dossier `Park/` du paquet. Gestes ignorés ou boutons introuvables d'un coup : le PC était trop chargé, relancer sans autre fabrication à côté |
 
 ## Méthode
 

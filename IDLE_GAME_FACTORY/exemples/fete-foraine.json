@@ -55,31 +55,7 @@
    "nouveaute": "attraction vedette de onze mètres et le chapiteau des artistes"
   }
  ],
- "parking": {
-  "titre": "Parking de la fête",
-  "paliers": [
-   {
-    "nom": "Quatre places",
-    "places": 4
-   },
-   {
-    "nom": "Six places et navette",
-    "places": 6
-   },
-   {
-    "nom": "Huit places",
-    "places": 8
-   },
-   {
-    "nom": "Onze places",
-    "places": 11
-   },
-   {
-    "nom": "Grand parking",
-    "places": 14
-   }
-  ]
- },
+ "parking": {"titre": "Parking de la fête"},
  "installations": [
   {
    "id": "accueil",

@@ -21,7 +21,7 @@ Exemple complet et validé : [parc-aquatique.json](../../../../exemples/parc-aqu
 | `ambiance` | `palette`, `sol`, `ciel`, `decor`, et si besoin `monde` et `couleurs` |
 | `zones` | `titre`, `accroche` (une phrase, pour fixer l'idée : elle ne s'affiche pas), `nouveaute` |
 | `installations` | les bâtiments |
-| `parking` | `titre`, puis `paliers` : `nom`, `places` croissantes (16 au plus), `navette` facultative |
+| `parking` | `titre`, et si l'on veut `noms` : dix noms de niveaux. Le [grand parking en dix modèles](parking.md) est fourni |
 | `sons` | facultatif : `tempo`, `gamme`, `instrument` (marimba, guitare, boite), `fond` (mer, oiseaux, vent, foule) |
 | `duree_h` | facultatif : durée visée pour un joueur actif, 3 par défaut |
 

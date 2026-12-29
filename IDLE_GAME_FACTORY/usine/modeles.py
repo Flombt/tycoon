@@ -35,19 +35,20 @@ def blender():
 def attendus(concept, dossier):
     """{modèle: empreinte de tout ce dont il dépend}"""
     import hashlib
-    source = empreinte(ATELIER) + (empreinte(dossier / "Fabrique/modeles") if (dossier / "Fabrique/modeles").exists() else "")
+    source = empreinte(ATELIER, USINE / "usine/parking.py") + (empreinte(dossier / "Fabrique/modeles") if (dossier / "Fabrique/modeles").exists() else "")
     cle = lambda *v: hashlib.sha256((source + json.dumps(v, sort_keys=True, ensure_ascii=False)).encode()).hexdigest()[:16]
     decor, titre = concept["ambiance"], concept.get("enseigne", concept["titre"])
     utiles = lambda i: {k: v for k, v in i.items() if k not in ("prix", "attrait", "accroche")}
     r = {i["id"]: cle(utiles(i), decor, titre) for i in concept["installations"]}
     r["communs"] = cle(decor, sorted({(i.get("decor3d"), i.get("monture")) for i in concept["installations"]}, key=str))
+    r["parking"] = cle(decor)      # le grand parking commun, aux couleurs du thème
     r["personnages"] = cle(decor, any(i.get("tenue") == "maillot" for i in concept["installations"]))
     return r
 
 
 def _groupes(noms, concept):
     """répartit le travail : les gros d'abord, au moins chargé"""
-    poids = {i["id"]: sum(q["places"] for q in i["paliers"]) + 40 for i in concept["installations"]}
+    poids = {i["id"]: sum(q["places"] for q in i["paliers"]) + 40 for i in concept["installations"]} | {"parking": 260}
     G = [[0, []] for _ in range(min(EN_PARALLELE, len(noms)))]
     for n in sorted(noms, key=lambda n: -poids.get(n, 90)):
         g = min(G, key=lambda g: g[0])
@@ -103,4 +104,4 @@ def fiches(dossier):
 
 def places(dossier):
     """{id: {niveau: [places]}} pour l'assemblage"""
-    return {k: {n: q["places"] for n, q in v.items()} for k, v in fiches(dossier).items()}
+    return {k: {n: q["places"] for n, q in v.items()} for k, v in fiches(dossier).items() if k != "parking"}

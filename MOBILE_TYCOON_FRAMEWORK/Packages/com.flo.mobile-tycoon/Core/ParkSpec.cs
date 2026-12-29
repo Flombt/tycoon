@@ -32,9 +32,14 @@ namespace MobileTycoon.Park
             Need(zones != null && zones.Length > 0 && zones.Length <= 8, "zones");
             Need(nodes != null && nodes.Length > 1 && edges != null && edges.Length > 0, "réseau de chemins");
             Need(facilities != null && facilities.Length > 0 && facilities.Length <= 60, "installations");
-            Need(parking.stalls != null && parking.stalls.Length >= 2 && parking.levels != null && parking.levels.Length > 0, "parking");
+            Need(parking != null && parking.levels != null && parking.levels.Length > 0 && parking.roadHalf > 20 && parking.lotSpeed > .5f, "parking");
             Need((uint)parking.node < nodes.Length && (uint)parking.shuttleNode < nodes.Length, "accès du parking");
-            foreach (var l in parking.levels) Need(l.stalls > 0 && l.stalls <= parking.stalls.Length / 2, "places du parking");
+            for (int k = 0; k < parking.levels.Length; k++)
+            {
+                var l = parking.levels[k];
+                Need(l.stalls > 0 && l.places != null && l.places.Length == l.stalls && (k == 0 || l.stalls > parking.levels[k - 1].stalls), "places du parking");
+                foreach (var s in l.places) Need(Way(s.arrive) && Way(s.back) && Way(s.leave) && Way(s.walk), "trajets du parking");
+            }
             foreach (var e in edges)
                 Need((uint)e.a < nodes.Length && (uint)e.b < nodes.Length && e.a != e.b && (uint)e.zone < zones.Length, "chemin");
             var ids = new HashSet<string>();
@@ -56,6 +61,7 @@ namespace MobileTycoon.Park
             foreach (var f in facilities) Need(string.IsNullOrEmpty(f.requires) || ids.Contains(f.requires), "prérequis de " + f.id);
         }
 
+        static bool Way(float[] l) => l != null && l.Length >= 6 && l.Length % 3 == 0;
         static bool Text(string s) => !string.IsNullOrWhiteSpace(s) && s.Length <= 80;
         static bool Id(string s)
         {
@@ -77,10 +83,10 @@ namespace MobileTycoon.Park
     public sealed class ParkingSpec
     {
         public string label = "Parking";
-        public float roadZ, roadHalf = 60, carSpeed = 7;
-        public int node, shuttleNode;
+        public float x, z;              // centre of the car park, south of the road
+        public float roadZ, roadWidth = 6.6f, roadHalf = 60, carSpeed = 7, lotSpeed = 3.6f;
+        public int node, shuttleNode;   // the crossing on the park side, the shuttle stop
         public float shuttleX;
-        public float[] stalls;          // x,z of every stall of the largest level
         public ParkingLevel[] levels;
     }
 
@@ -90,6 +96,17 @@ namespace MobileTycoon.Park
         public string stage;
         public int stalls, cost, shuttleSeats;
         public float shuttleSeconds, workSeconds = 3;
+        public float west, east;        // what the model covers, from its centre
+        public StallSpec[] places;
+    }
+
+    // x,height,z from the centre of the car park. The model was driven and walked along these lines
+    // when it was built: they never touch it, nor the cars next to them.
+    [Serializable]
+    public sealed class StallSpec
+    {
+        public int id;                  // the same place keeps its number from one level to the next
+        public float[] arrive, back, leave, walk;
     }
 
     [Serializable]
@@ -109,6 +126,7 @@ namespace MobileTycoon.Park
         public string id, label, activity, unit, role, requires, sound;
         public int zone, door, leave, openLevel, fare;
         public float x, z, width, depth, height, appeal = 1;
+        public float west, east;        // its forecourt along the street, joined to the next one
         public bool batch, wear;        // wear: the visitor leaves in the park outfit
         public float boardSeconds = 8;
         public float[] queue;           // x,z from the counter to the end of the line

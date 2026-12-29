@@ -7,7 +7,7 @@ phrase
   └─ Fabrique/concept.json        écrit par Claude, seule partie créative obligatoire
   └─ Fabrique/modeles/*.py        attractions faites pour ce jeu
        │
-       ├─ carte        usine/carte.py        place les bâtiments, trace chemins et files, sème le décor
+       ├─ carte        usine/carte.py        avenue, rues droites, parvis, route, parking, décor
        ├─ modeles      atelier/ (Blender)    cinq niveaux par bâtiment, places et trajets posés sur le modèle
        ├─ sons         usine/audio.py        musique, ambiances et effets calculés
        ├─ economie     usine/economie.py     prix réglés en faisant jouer le vrai moteur (banc/)
@@ -24,6 +24,8 @@ Chaque étape garde l'empreinte de ce dont elle dépend. Relancer la même comma
 | Besoin | Fichier |
 | --- | --- |
 | Terrain qui grandit, sol, forêt | [terrain.md](terrain.md) |
+| Parking en dix niveaux | [parking.md](parking.md) |
+| Trajets et collisions | [deplacements.md](deplacements.md) |
 | Règles du concept, bornes physiques | `IDLE_GAME_FACTORY/usine/conception.py` |
 | Bâtiments du catalogue | `IDLE_GAME_FACTORY/atelier/gabarits.py` |
 | Décor, véhicules, visiteurs | `IDLE_GAME_FACTORY/atelier/communs.py` |

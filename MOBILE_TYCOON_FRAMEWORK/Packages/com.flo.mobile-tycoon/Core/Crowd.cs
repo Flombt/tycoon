@@ -34,7 +34,7 @@ namespace MobileTycoon.Park
             for (int i = 0; i < all.Count; i++)
             {
                 var v = all[i];
-                if (v.phase != Phase.Walk) continue;
+                if (v.phase != Phase.Walk && v.phase != Phase.Lot) continue;
                 Seen++;
                 P3 at = stances[i].At, h = stances[i].Facing;
                 var right = new P3(h.z, 0, -h.x);

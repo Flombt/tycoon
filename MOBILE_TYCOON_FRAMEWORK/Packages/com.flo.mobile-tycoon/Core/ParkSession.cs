@@ -63,6 +63,7 @@ namespace MobileTycoon.Park
                 var way = network.Path(site.facilities[gate].leave, f.door, site.zones.Length);
                 if (way != null) reach = MathF.Max(reach, way.Length * .5f);
             }
+            Pave();
             Restore();
             Survey();
             if (saved == null) Warm();
@@ -155,12 +156,7 @@ namespace MobileTycoon.Park
             }
             Arrivals();
             for (int i = 0; i < state.facilities.Length; i++) Works(i);
-            if (state.parkingAt != 0 && Tick >= state.parkingAt)
-            {
-                state.parkingAt = 0;
-                state.parkingLevel++;
-                Raise(new ParkEvent(ParkEventKind.Opened, 0, upgrade: Upgrade.Parking));
-            }
+            Enlarge();
             var all = state.visitors;
             for (int i = 0; i < all.Count;)
             {
@@ -197,9 +193,6 @@ namespace MobileTycoon.Park
             Raise(new ParkEvent(ParkEventKind.Started, i));
         }
 
-        // ---------------------------------------------------------------- cars and shuttle
-        ParkingLevel Lot => Site.parking.levels[state.parkingLevel - 1];
-        float StallX(int stall) => Site.parking.stalls[2 * stall];
         public float Demand
         {
             get
@@ -209,123 +202,6 @@ namespace MobileTycoon.Park
                     if (state.facilities[i].level > 0) appeal += Site.facilities[i].appeal * (1 + .15f * (state.facilities[i].level - 1));
                 return (1 + Site.arrival.appealGain * appeal) * (.65f + .5f * state.rating);
             }
-        }
-
-        void Arrivals()
-        {
-            var p = Site.parking;
-            if (Tick >= state.nextCarAt)
-            {
-                int stall = FreeStall();
-                if (stall >= 0 && state.visitors.Count < Site.maxVisitors && Clear(StallX(stall), true))
-                {
-                    int group = Site.arrival.groupMin + (int)(Random() * (Site.arrival.groupMax - Site.arrival.groupMin + 1));
-                    state.cars.Add(new Car
-                    {
-                        id = ++state.nextCar, stall = stall, look = (int)(Random() * 6), group = group, toDrop = group, since = Tick,
-                        until = Tick + Ticks((p.roadHalf - StallX(stall)) / p.carSpeed + 1.6f)
-                    });
-                    state.nextCarAt = Tick + Math.Max(Ticks(2.2f), Ticks(Site.arrival.carSeconds / Demand * (.75f + .5f * Random())));
-                }
-                else
-                {
-                    if (stall < 0) state.full++;
-                    state.nextCarAt = Tick + Ticks(2);
-                }
-            }
-            for (int i = 0; i < state.cars.Count; i++)
-            {
-                var c = state.cars[i];
-                if (c.phase == CarPhase.Arriving && Tick >= c.until) { c.phase = CarPhase.Parked; c.since = Tick; c.nextDrop = Tick + Ticks(.5f); }     // the door opens first
-                else if (c.phase == CarPhase.Parked && c.toDrop > 0)
-                {
-                    if (Tick < c.nextDrop || state.visitors.Count >= Site.maxVisitors + 12) continue;
-                    c.nextDrop = Tick + Ticks(.9f);
-                    c.toDrop--;
-                    c.away++;
-                    Spawn(network.Stall(c.stall), c.id);
-                    c.until = Tick;
-                }
-                else if (c.phase == CarPhase.Parked && c.away == 0 && Tick > c.until + Ticks(1.2f))
-                {
-                    if (Clear(StallX(c.stall), false))
-                    {
-                        c.phase = CarPhase.Leaving;
-                        c.since = Tick;
-                        c.until = Tick + Ticks(1.8f + (StallX(c.stall) + p.roadHalf) / p.carSpeed);
-                    }
-                    else if (Tick - c.until > Ticks(12)) state.nextCarAt = Math.Max(state.nextCarAt, Tick + Ticks(1.5f));
-                }
-                else if (c.phase == CarPhase.Leaving && Tick >= c.until) state.cars.RemoveAt(i--);
-            }
-            var lot = Lot;
-            if (lot.shuttleSeats <= 0) return;
-            int phase = (int)(Tick % Ticks(lot.shuttleSeconds));
-            if (phase >= Ticks(8)) return;
-            if (phase % Ticks(.6f) == 0 && phase / Ticks(.6f) < lot.shuttleSeats && phase / Ticks(.6f) < 12 &&
-                state.visitors.Count < Site.maxVisitors) Spawn(p.shuttleNode, -1);
-            if (phase % Ticks(.4f) == 0)
-                foreach (var v in state.visitors)
-                    if (v.phase == Phase.Shuttle && v.until == 0) { v.until = Tick; break; }
-        }
-
-        int FreeStall()
-        {
-            int open = Lot.stalls;
-            for (int s = 0; s < open; s++)
-            {
-                bool free = true;
-                foreach (var c in state.cars) if (c.stall == s) { free = false; break; }
-                if (free) return s;
-            }
-            return -1;
-        }
-
-        // The road has one direction. A car backs out only if nobody drives past meanwhile.
-        bool Clear(float x, bool arriving)
-        {
-            var p = Site.parking;
-            float half = p.roadHalf, speed = p.carSpeed, now = Tick * StepSeconds;
-            float from = arriving ? now + (half - x) / speed - .4f : now - .3f;
-            float to = from + 2.6f;
-            foreach (var c in state.cars)
-            {
-                if (c.phase == CarPhase.Parked) continue;
-                float cx = StallX(c.stall), since = c.since * StepSeconds, a, b;
-                if (c.phase == CarPhase.Arriving)
-                {
-                    if (arriving || cx > x + 3.2f) continue;
-                    a = since + (half - x) / speed;
-                    b = MathF.Abs(cx - x) < 3.2f ? c.until * StepSeconds : a;
-                }
-                else
-                {
-                    if (arriving)
-                    {
-                        // The newcomer must not reach a stall while its car is backing out.
-                        a = now + (half - cx) / speed;
-                        if (cx > x - 3.2f && a > since - 1 && a < since + 2.4f) return false;
-                        continue;
-                    }
-                    if (cx < x - 3.2f) continue;
-                    a = since + (MathF.Abs(cx - x) < 3.2f ? 0 : 1.8f + (cx - x) / speed);
-                    b = MathF.Abs(cx - x) < 3.2f ? since + 2 : a;
-                }
-                if (a - .9f < to && b + .9f > from) return false;
-            }
-            return true;
-        }
-
-        void Spawn(int node, int car)
-        {
-            var v = new Visitor
-            {
-                id = ++state.nextVisitor, look = (int)(Random() * 1000), car = car, from = node, to = node,
-                hunger = Random() * .45f, thirst = Random() * .5f, relief = Random() * .4f, since = Tick, goal = Stroll,
-                epoch = state.zones, wants = 3 + (int)(Random() * 3)
-            };
-            state.visitors.Add(v);
-            Decide(v);
         }
 
         // ---------------------------------------------------------------- goals, seasons, absence
@@ -373,7 +249,7 @@ namespace MobileTycoon.Park
             state.coins = fresh.coins;
             state.facilities = fresh.facilities;
             state.zones = state.parkingLevel = 1;
-            state.parkingAt = 0;
+            state.parkingAt = state.shuttleAt = 0;
             state.visitors.Clear();
             state.cars.Clear();
             state.nextCarAt = Tick + Hz;
@@ -409,6 +285,15 @@ namespace MobileTycoon.Park
         void Restore()
         {
             void Need(bool ok, string what) { if (!ok) throw new FormatException("Sauvegarde incompatible · " + what); }
+            if (state.schema == 1 && state.visitors != null && state.cars != null && state.facilities != null)
+            {
+                // Before the great car park: everything built is kept, the people of the day come back later.
+                state.schema = ParkState.CurrentSchema;
+                state.visitors.Clear();
+                state.cars.Clear();
+                state.parkingLevel = Math.Clamp(state.parkingLevel, 1, Site.parking.levels.Length);
+                foreach (var f in state.facilities) if (f != null) { f.boardAt = f.runUntil = 0; f.draining = false; }
+            }
             Need(state.schema == ParkState.CurrentSchema && state.site == Site.id, "jeu ou version");
             Need(state.tick >= 0 && state.coins >= 0 && state.served >= 0 && state.seed != 0, "compteurs");
             Need(state.zones >= 1 && state.zones <= Site.zones.Length && state.parkingLevel >= 1 &&
@@ -419,6 +304,7 @@ namespace MobileTycoon.Park
             Array.Clear(active, 0, active.Length);
             Array.Clear(occupied, 0, occupied.Length);
             foreach (var l in lines) l.Clear();
+            waiting.Clear();
             for (int i = 0; i < state.facilities.Length; i++)
             {
                 var f = state.facilities[i];
@@ -431,7 +317,7 @@ namespace MobileTycoon.Park
             var away = new Dictionary<int, int>();
             foreach (var c in state.cars)
             {
-                Need(c != null && c.stall >= 0 && c.stall < Site.parking.stalls.Length / 2 && !away.ContainsKey(c.id), "voiture");
+                Need(c != null && stalls[state.parkingLevel - 1].ContainsKey(c.stall) && !away.ContainsKey(c.id), "voiture");
                 away[c.id] = 0;
             }
             foreach (var v in state.visitors)
@@ -440,6 +326,8 @@ namespace MobileTycoon.Park
                 Need(v.epoch >= 1 && v.epoch <= Site.zones.Length && network.Path(v.from, v.to, v.epoch) != null, "trajet");
                 Need(!float.IsNaN(v.along) && v.along >= 0, "position");
                 if (v.car >= 0) { Need(away.ContainsKey(v.car), "voiture du visiteur"); away[v.car]++; }
+                Need(v.phase != Phase.Kerb && v.phase != Phase.Lot || v.car >= 0, "piéton du parking");
+                if (v.phase == Phase.Kerb) waiting.Add(v);
                 if (v.next >= 0) { Need(state.facilities[v.next].level > 0, "place promise"); reserved[v.next]++; }
                 if (v.goal < 0) continue;
                 if (v.phase == Phase.Walk) reserved[v.goal]++;
@@ -455,6 +343,7 @@ namespace MobileTycoon.Park
             // The car waits for the people who really left it, whatever the file says.
             foreach (var c in state.cars) c.away = away[c.id];
             foreach (var l in lines) l.Sort((a, b) => a.ticket.CompareTo(b.ticket));
+            waiting.Sort((a, b) => a.ticket.CompareTo(b.ticket));
         }
     }
 }

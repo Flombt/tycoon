@@ -12,33 +12,17 @@ namespace MobileTycoon.Park
         readonly Dictionary<long, Line> paths = new Dictionary<long, Line>();
         readonly Dictionary<int, (int[] back, float[] cost)> trees = new Dictionary<int, (int[], float[])>();
         readonly Dictionary<int, int> edges = new Dictionary<int, int>();     // two ends -> edge of the site
-        readonly int stalls;
         public int Count => nodes.Length;
         public P3 this[int node] => nodes[node];
-        public int Stall(int index) => stalls + index;
 
         public Network(ParkSpec site)
         {
-            int n = site.nodes.Length, k = site.parking.stalls.Length / 2;
-            stalls = n;
-            nodes = new P3[n + 2 * k];
+            int n = site.nodes.Length;
+            nodes = new P3[n];
             links = new List<(int, float, int)>[nodes.Length];
             for (int i = 0; i < links.Length; i++) links[i] = new List<(int, float, int)>();
             for (int i = 0; i < n; i++) nodes[i] = new P3(site.nodes[i].x, 0, site.nodes[i].z);
             for (int i = 0; i < site.edges.Length; i++) { var e = site.edges[i]; Link(e.a, e.b, e.zone); edges[Ends(e.a, e.b)] = i; }
-            // One pavement runs along the stalls, on the side away from the road.
-            P3 hub = nodes[site.parking.node];
-            var pavement = new List<int> { site.parking.node };
-            for (int i = 0; i < k; i++)
-            {
-                float x = site.parking.stalls[2 * i], z = site.parking.stalls[2 * i + 1];
-                nodes[n + i] = new P3(x + 1.05f, 0, z + 1.2f);
-                nodes[n + k + i] = new P3(x + 1.05f, 0, hub.z);
-                Link(n + i, n + k + i, 0);
-                pavement.Add(n + k + i);
-            }
-            pavement.Sort((a, b) => nodes[a].x != nodes[b].x ? nodes[a].x.CompareTo(nodes[b].x) : a.CompareTo(b));
-            for (int i = 1; i < pavement.Count; i++) Link(pavement[i - 1], pavement[i], 0);
         }
 
         void Link(int a, int b, int zone)
@@ -98,7 +82,7 @@ namespace MobileTycoon.Park
 
         public float Cost(int from, int to, int zones) => Tree(from, zones).cost[to];
 
-        // Edges of the site under one walk. The pavement of the car park is always there and has none.
+        // Edges of the site under one walk. 
         public IEnumerable<int> Edges(int from, int to, int zones)
         {
             var back = Tree(from, zones).back;

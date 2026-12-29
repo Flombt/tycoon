@@ -34,6 +34,7 @@ Regarder les images avant d'écrire le concept, puis comparer avec les captures 
 | ![Fête foraine terminée](captures/usine/fete-foraine-complet.jpg) | « Tout au maximum ». Les autres bâtiments viennent du catalogue. |
 | ![Parc aquatique, départ](captures/usine/parc-aquatique-depart.jpg) | Même commande, autre thème, aucun modèle fait pour ce jeu. |
 | ![Parc aquatique terminé](captures/usine/parc-aquatique-complet.jpg) | Propre et vivant, mais tout vient du catalogue : deux jeux faits ainsi se ressembleraient. |
+| ![Dix niveaux de parking](captures/usine/parking-dix-niveaux.jpg) | Le parking livré avec chaque jeu : dix modèles, du pré à la terrasse sur deux étages. |
 
 ## Franchir l'écart
 
@@ -50,6 +51,8 @@ Regarder les images avant d'écrire le concept, puis comparer avec les captures 
 - Reconnaît-on le thème sans lire un mot ?
 - Chaque niveau d'une attraction se distingue-t-il du précédent en une seconde ?
 - Le sol est-il d'un seul tenant, sans raccord ni emplacement annoncé ?
+- Les chemins sont-ils droits, et le parking visible en bas du premier écran ?
+- Deux modèles rentrent-ils l'un dans l'autre ?
 - Quelqu'un est-il à côté de son siège, dans un mur, au-dessus du sol ?
 - Reste-t-il un texte qu'on pourrait retirer ?
 - « Tout au maximum » montre-t-il un parc spectaculaire ?

@@ -215,11 +215,49 @@ def batiment(i):
     vf.CACHE.clear(); print('RESULTAT ' + json.dumps(dict(id=i['id'], defauts=defauts, triangles=tout), ensure_ascii=False), flush=True)
 
 
-def vue(chemin, cx, large, prof, haut):
+def parking():
+    """le grand parking commun, en dix niveaux : modelé, puis chaque trajet de voiture et de piéton y est parcouru"""
+    import grand_parking as P
+    niveaux = [int(x) for x in OPT['n'].split(',')] if 'n' in OPT else range(1, len(P.T.NIVEAUX) + 1); fiche = dict(id='parking', niveaux={}); defauts = P.T.controler() if 'n' not in OPT else []; tout = {}; cols = []; avant = None; s.i = {}
+    for n in niveaux:
+        col = bpy.data.collections.new(f'parking N{n}'); sc.collection.children.link(col); vf.COLL[0] = col; vf.ANCS[:] = [[]]; random.seed(n); G.MOBILES.clear(); s.n = n
+        try:
+            with vf.part('Structure'): P.niveau(n)
+        except Exception as e:
+            import traceback; defauts.append(f'N{n} : {type(e).__name__} {e} ({traceback.extract_tb(e.__traceback__)[-1].lineno})'); continue
+        bpy.context.view_layer.update(); objs = [o for o in col.objects if o.type == 'MESH']; R_, inconnues = fusion(objs, f'parking_{n}', G.MOBILES); tri = {a[1:]: len(o.data.polygons) for a, o in R_.items()}; tout[n] = tri
+        if inconnues: defauts.append(f'N{n} : couleurs absentes de la palette : ' + ', '.join(inconnues))
+        if tri.get('LOD0', 0) > 70000 or tri.get('LOD1', 0) > 32000: defauts.append(f'N{n} : trop de triangles {tri}')
+        B, qui = surface(col); defauts += [f'N{n} : {x}' for x in P.verifier(n, B, qui)]
+        H = [(h[0].z, qui[h[2]].split('.')[0]) if h[0] else (0, '') for x in np.arange(-17, 17.5, .5) for y in np.arange(-5, 5.1, .5) for h in (B.ray_cast(V((x, y, 40)), V((0, 0, -1))),)]
+        if avant is not None and np.mean([abs(a[0] - b[0]) > .12 or a[1] != b[1] for a, b in zip(H, avant)]) < .06: defauts.append(f'N{n} : silhouette presque identique au niveau précédent')
+        avant = H; pts = np.concatenate([np.array([v.co for v in o.data.vertices]) for a, o in R_.items() if a != '_LOD1']); emp = []
+        for a in vf.ANCS[0]:
+            e = dict(at=U(a['p']), cap=round(a['cap']) % 360, pose='travail')
+            if a.get('t') == 'employe' and all(math.dist(e['at'], b['at']) > .3 for b in emp): emp.append(e)
+        fiche['niveaux'][n] = dict(triangles=tri, volume=[[round(float(v), 3) for v in U(pts.min(0))], [round(float(v), 3) for v in U(pts.max(0))]], employes=emp, mobiles=[])
+        if 'sans-export' not in ARG: exporter(f'parking_{n}', list(R_.values()))
+        for o in R_.values(): bpy.data.objects.remove(o)
+        if 'vue' in OPT:     # quelques voitures à leur place, pour juger l'échelle
+            vf.COLL[0] = col; [communs.voiture(('corail', 'bleu', 'ivoire', 'jaune', 'turquoise', 'violet')[k % 6], k % 3, at=(x, y, z), yaw=0 if nord else 180) for k, (_, x, y, z, nord) in enumerate(P.T.places(n)) if k % 4 != 3]; bpy.context.view_layer.update()
+        k = len(cols); dx, dy = (k % 2) * 40, -(k // 2) * 22
+        for o in col.objects: o.matrix_world = Matrix.Translation((dx, dy, 0)) @ o.matrix_world
+        cols.append(col)
+    if 'n' not in OPT:
+        os.makedirs(FICHES, exist_ok=True); json.dump(fiche, open(FICHES + '/parking.json.part', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); os.replace(FICHES + '/parking.json.part', FICHES + '/parking.json')
+        os.makedirs(BLEND, exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=f'{BLEND}/parking.blend', compress=True, copy=True)
+    if 'vue' in OPT:
+        for k, col in enumerate(cols):
+            for j, c in enumerate(cols): c.hide_render = j != k
+            vue(OPT['vue'] + f'/parking_{list(niveaux)[k]}.png', (k % 2) * 40, 38, 13, 5, -(k // 2) * 22)
+    vf.CACHE.clear(); print('RESULTAT ' + json.dumps(dict(id='parking', defauts=defauts, triangles=tout), ensure_ascii=False), flush=True)
+
+
+def vue(chemin, cx, large, prof, haut, cy=0):
     g = bpy.data.meshes.new('sol'); g.from_pydata([(-300, -300, -.02), (300, -300, -.02), (300, 300, -.02), (-300, 300, -.02)], [], [(0, 1, 2, 3)]); m = bpy.data.materials.new('sol'); m.use_nodes = True; next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED').inputs['Base Color'].default_value = (*lin(s.C['monde']['sol']), 1); g.materials.append(m); so = bpy.data.objects.new('sol', g); sc.collection.objects.link(so)
     l = bpy.data.lights.new('s', 'SUN'); l.energy = 2.6; l.angle = .05; o = bpy.data.objects.new('s', l); sc.collection.objects.link(o); o.rotation_euler = (math.radians(41), 0, math.radians(55)); w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; n = next(x for x in w.node_tree.nodes if x.type == 'BACKGROUND'); n.inputs[0].default_value = (.55, .60, .70, 1)
     A, h = math.radians(46), math.radians(-11.5); c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; c.ortho_scale = large * 1.02; c.clip_end = 700; o2 = bpy.data.objects.new('c', c); sc.collection.objects.link(o2); o2.rotation_euler = (math.pi / 2 - A, 0, -h); W_ = int(OPT.get('px', 1500)); H_ = int(W_ * (prof * .72 + haut * .7 + 1.5) / large + large * .15 * W_ / large)
-    o2.location = V((cx, 0, haut * .35)) - V((math.sin(h) * math.cos(A), math.cos(h) * math.cos(A), -math.sin(A))) * 300; sc.camera = o2; r = sc.render; r.engine = 'CYCLES'; sc.cycles.samples = 20; sc.cycles.use_denoising = True; r.resolution_x, r.resolution_y = W_, min(H_, 1100); sc.view_settings.view_transform = 'Standard'; r.image_settings.file_format = 'PNG'; r.filepath = chemin
+    o2.location = V((cx, cy, haut * .35)) - V((math.sin(h) * math.cos(A), math.cos(h) * math.cos(A), -math.sin(A))) * 300; sc.camera = o2; r = sc.render; r.engine = 'CYCLES'; sc.cycles.samples = 20; sc.cycles.use_denoising = True; r.resolution_x, r.resolution_y = W_, min(H_, 1100); sc.view_settings.view_transform = 'Standard'; r.image_settings.file_format = 'PNG'; r.filepath = chemin
     for m in bpy.data.materials:
         if m.name.startswith('VF eau'):
             b = next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED'); b.inputs['Roughness'].default_value = .3
@@ -288,6 +326,7 @@ PAR_ID = {i['id']: i for i in CONCEPT['installations']}
 for a in ARG[1:]:
     if a == 'communs': communs_()
     elif a == 'personnages': personnages()
+    elif a == 'parking': parking()
     elif a in PAR_ID:
         i = PAR_ID[a]
         if i.get('decor3d') not in G.GABARITS: print('RESULTAT ' + json.dumps(dict(id=a, defauts=[f"gabarit inconnu : {i.get('decor3d')} ; choisir parmi {', '.join(sorted(G.GABARITS))} ou écrire Fabrique/modeles/{a}.py"], triangles={}), ensure_ascii=False), flush=True)

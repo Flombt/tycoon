@@ -120,7 +120,5 @@
     {"nom": "Comptoir des vagues", "apport": "Trois caisses et une vitrine", "places": 3, "duree": 6, "file": 10},
     {"nom": "Grand bazar", "apport": "Quatre caisses sur deux étages", "places": 4, "duree": 6, "file": 12}]}
  ],
- "parking": {"titre": "Parking", "paliers": [
-  {"nom": "Quatre places", "places": 4}, {"nom": "Six places et navette", "places": 6}, {"nom": "Huit places", "places": 8},
-  {"nom": "Dix places, navette rapide", "places": 10}, {"nom": "Quatorze places, grande navette", "places": 14}]}
+ "parking": {"titre": "Parking"}
 }
