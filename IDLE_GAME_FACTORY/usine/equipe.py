@@ -13,6 +13,11 @@ PREFIXES = {"u": "IDLE_GAME_FACTORY/usine", "a": "IDLE_GAME_FACTORY/atelier",
             "p": "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon",
             "v": "MOBILE_TYCOON_FRAMEWORK/Assets/Tycoon"}
 SOURCES = {
+    "qa-geometrie": "u/qa3d/geometrie.py",
+    "qa-collisions": "u/qa3d/collisions.py",
+    "qa-compatibilite": "u/qa3d/compatibilite.py",
+    "qa-vision": "u/qa3d/vues.py",
+    "qa-chef": "u/qa3d/chef.py",
     "concepteur": "u/conception.py f/exemples/*.json Futurs_jeux/*/Fabrique/concept.json",
     "direction-artistique": "a/themes.py a/communs.py v/DemoArt/** p/Runtime/VisualTheme.cs "
                             "p/Park/Shaders/ParkGlass.shader p/Park/Shaders/ParkPalette.shader p/Park/Shaders/ParkWater.shader",
@@ -39,7 +44,7 @@ SOURCES = {
                          "v/Editor/TycoonBuild.cs Integrations/Snowlift/appliquer.py",
     "qualite-tests": "f/banc/** f/validation/**/test_*.py u/controle.py u/references.py u/preuves.py u/coherence.py "
                      "p/Park/ParkReview.cs v/Tests/** v/Editor/TycoonChecks.cs t/Commerce/test_*.py t/Commerce/serveur/test_*.py",
-    "pilote": "p/Core/ParkSession.cs f/defauts.json u/__init__.py u/__main__.py u/commun.py u/chaine.py u/skills.py u/equipe.py u/lots.py u/garde_git.py",
+    "pilote": "u/qa3d/__init__.py u/qa3d/__main__.py u/qa3d/analyser.py u/qa3d/dossier.py p/Core/ParkSession.cs f/defauts.json u/__init__.py u/__main__.py u/commun.py u/chaine.py u/skills.py u/equipe.py u/lots.py u/garde_git.py",
 }
 ROLES = (set(SOURCES) - {"pilote"}) | LECTEURS
 
@@ -56,11 +61,18 @@ ETAPES = {
     "livraison": ("livraison", "integration-unity"),
 }
 
+CONTROLES_3D = (
+    ("Mesures sur copie", "qa-geometrie qa-collisions qa-compatibilite"),
+    ("Lecture des vues et des zooms", "qa-vision"),
+    ("Confrontation des preuves", "qa-chef"),
+)
+
 PHASES = (
     ("Cadrage et état du projet", "concepteur direction-artistique integration-unity"),
     ("Plan, progression et reprise", "terrain-parking simulation-economie sauvegardes"),
     ("Visite thématique et paysage sonore", "evenements audio-jeu"),
     ("Attractions, circulation et transactions", "modeleur flux-visiteurs commerce-retour"),
+    *CONTROLES_3D,
     ("Mouvement, écrans et gestes", "animation-visiteurs interface-son"),
     ("Assemblage et tests ciblés", "integration-unity qualite-tests"),
     ("Revue sur la même version", "regard-exterieur performance"),
@@ -68,6 +80,7 @@ PHASES = (
 )
 MISSIONS = {
     "jeu": PHASES,
+    "qa3d": CONTROLES_3D,
     "son": (("Sources et gestes", "audio-jeu interface-son"), ("Retour de pause", "qualite-tests")),
     "evenement": (("Décor et accès", "direction-artistique terrain-parking"),
                   ("Visite, offre et récompense", "evenements interface-son commerce-retour"),
@@ -85,7 +98,7 @@ MISSIONS = {
     "commerce": (("Valeur et persistance", "simulation-economie sauvegardes"),
                  ("Transaction et écran", "commerce-retour interface-son"), ("Double crédit", "qualite-tests")),
     "modele": (("Gabarit et ancrages", "direction-artistique animation-visiteurs"),
-               ("Source du bâtiment", "modeleur"), ("Planche rendue", "regard-exterieur")),
+               ("Source du bâtiment", "modeleur"), *CONTROLES_3D, ("Planche rendue", "regard-exterieur")),
     "interface": (("Écran et test du geste", "interface-son qualite-tests"), ("Capture", "regard-exterieur")),
     "reprise": (("État et version", "sauvegardes integration-unity"), ("Récupération", "qualite-tests")),
     "livraison": (("Dossier et vérifications", "integration-unity qualite-tests"),

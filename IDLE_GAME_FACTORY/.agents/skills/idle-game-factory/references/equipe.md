@@ -1,6 +1,6 @@
 # Équipe de production
 
-Le pilote est la conversation principale. Il porte le résultat jusqu’à la remise du jeu. Les vingt profils sont des compétences que l’on peut mobiliser sur plusieurs tâches. La capacité de l’outil détermine combien de personnes peuvent travailler en même temps.
+Le pilote est la conversation principale. Il porte le résultat jusqu’à la remise du jeu. Les vingt-cinq profils sont des compétences que l’on peut mobiliser sur plusieurs tâches. La capacité de l’outil détermine combien de personnes peuvent travailler en même temps.
 
 ## Lancer le bon travail
 
@@ -12,6 +12,10 @@ Pour créer un jeu, **déléguer les lots indépendants à plusieurs agents** d�
 4. Donner à chacun le jeu, la version de départ, le but, les seuls fichiers modifiables, la dépendance à attendre, le résultat observable et le contrôle confié au pilote. L’agent indique les fichiers touchés, la preuve, les limites et la prochaine dépendance. Pour un regard neuf, fournir uniquement les images du parc dans une conversation sans historique si possible.
 5. Le pilote suit chaque lot dans le journal existant du jeu. Pour chaque lot, conserver responsable, version, statut, preuve et réserve. Si un agent s’arrête, vérifier ses changements avant de réattribuer le reliquat. Ne jamais maintenir deux propriétaires actifs. Un blocage n’arrête que les lots dépendants.
 6. Rassembler les retours, corriger ou renvoyer les écarts au responsable, puis faire vérifier la version intégrée. Réutiliser les preuves encore à jour. Signaler les tâches non applicables et le motif. Ne pas annoncer de livraison si une responsabilité requise reste ouverte.
+
+## Admission des bâtiments
+
+La mission `qa3d` est incluse dans `modele` et `jeu`. Appliquer le [protocole des cinq agents](../../../../validation/qa3d/README.md) après génération de la carte et des modèles, avant compilation. Le pilote rassemble les mesures de `qa-geometrie`, `qa-collisions` et `qa-compatibilite`. Il transmet les rendus à `qa-vision`, puis les preuves à `qa-chef`. La lecture des images reste indispensable.
 
 ## Qui s’occupe de quoi ?
 

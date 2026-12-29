@@ -4,7 +4,7 @@
 
 ## Conclusion
 
-L’équipe existait déjà. La [version examinée](https://github.com/Flombt/tycoon/tree/5e740d2036cde66e3ff590c3345052c3984a8221) proposait cinq profils Claude Code. La coordination était décrite dans un guide. La nouvelle version fournit **vingt spécialités communes à Claude Code et Codex**. La conversation principale coordonne le travail. Utiliser un seul des deux outils suffit.
+L’équipe existait déjà. La [version examinée](https://github.com/Flombt/tycoon/tree/5e740d2036cde66e3ff590c3345052c3984a8221) proposait cinq profils Claude Code. La coordination était décrite dans un guide. La nouvelle version fournit **vingt-cinq spécialités communes à Claude Code et Codex**. La conversation principale coordonne le travail. Utiliser un seul des deux outils suffit.
 
 Un exemple donne le fonctionnement attendu. Si des visiteurs traversent une barrière, le spécialiste du terrain examine les emprises pendant que celui des flux suit les réservations. À partir du même trajet, l’animation examine les contacts et la qualité prépare un test. Le pilote fait vérifier la version corrigée et la performance compare le coût sous la même charge. Si ce trajet commence dans le car offert, la mission `car` inclut la remise de la récompense et la position du véhicule dans Unity.
 

@@ -156,6 +156,10 @@ class Production:
             if erreurs:
                 raise erreurs[0] if len(erreurs) == 1 else Refus("Plusieurs étapes à corriger", [d for e in erreurs for d in (getattr(e, "defauts", None) or [str(e)])])
             for e in ordre:
+                if e == "compilation":
+                    # La reprise d'une compilation en cache doit aussi relire les preuves.
+                    from .qa3d.dossier import exiger_validation
+                    exiger_validation(self.d, self.concept)
                 if e not in ("concept", "carte", "modeles", "sons"):
                     self.executer(e)
 

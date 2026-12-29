@@ -1,0 +1,66 @@
+# Admission 3D des bâtiments
+
+Chaque installation de la fabrique passe cinq contrôles avant la compilation Unity, y compris si une ancienne compilation existe. Un refus concerne la version du bâtiment. Les fichiers de travail, les modèles et les parties restent dans leur jeu.
+
+[Rapport de la billetterie](Billetterie.md) · [Paramètres du cas réel](billetterie.json) · [Tests courts](../equipe/test_qa3d.py) · [Répartition de l’équipe](../../.agents/skills/idle-game-factory/references/equipe.md)
+
+## Procédure du pilote
+
+Depuis `IDLE_GAME_FACTORY`, sur un projet dont la carte et les modèles sont produits, lancer les commandes suivantes. Remplacer le dossier du jeu et l’identifiant. Utiliser `tous` pour parcourir les installations du concept.
+
+~~~powershell
+python -B -m usine equipe --mission qa3d --places 3
+python -B -m usine.qa3d analyser ../Futurs_jeux/parc billetterie
+~~~
+
+1. Le pilote choisit le dossier du jeu et lance la mesure. L’outil appelle Blender en arrière-plan sur une copie identifiée par SHA-256. L’exécution automatique des scripts embarqués est désactivée. Le chemin du rapport imprimé mène au dossier `Fabrique/Qualite3D/<identifiant>/<empreinte>/`. Il conserve les anciennes versions. Une nouvelle exécution des mêmes entrées vérifie le dossier existant. L’option `--sortie` crée un dossier de diagnostic séparé pour un bâtiment, sans autoriser la mise en production.
+2. Déléguer la relecture des mesures aux trois premiers agents. Transmettre à l’agent Vision les images de `vues.json`, les références du jeu et la taille d’affichage. La commande Python produit les vues. Le pilote appelle ensuite une IA capable de voir les images. Sans lecture effective, laisser les niveaux en attente. Aucun appel de service payant ou de modèle par le script.
+3. Compléter `vision.json` à partir de la relecture. Garder la valeur générée de `stamp`. Le pilote rassemble les résultats, puis confie au chef la relecture de la décision et du tableau après les commandes suivantes.
+
+~~~powershell
+python -B -m usine.qa3d conclure ../Futurs_jeux/parc billetterie
+python -B -m usine.qa3d verifier ../Futurs_jeux/parc billetterie
+~~~
+
+4. Ouvrir `Rapport.html`. Le tableau exporté dans `problemes.csv` contient objet, problème, position, mesure, gravité, image et correction, ainsi que l’identifiant, l’agent, le statut et le niveau. Les preuves regroupées restent dans `chef.json`. Les fichiers bruts conservent les positions détaillées. Les mesures d’un groupe de faces renvoient à une position représentative.
+5. Pour une nouvelle création, préparer le jeu avec `python -B -m usine produire ../Futurs_jeux/parc --jusque modeles`. Suivre ce protocole pour toutes les installations, puis reprendre la production avec la même commande sans `--jusque modeles`. Les étapes indépendantes déjà vérifiées restent acquises. En cas de refus, reprendre uniquement les versions affectées.
+
+La commande `analyser` renvoie 0 si l’audit a pu être produit. Les commandes `conclure` et `verifier` renvoient 0 pour VALIDÉ et 1 pour À CORRIGER ou REJETÉ. Un dossier invalide renvoie 2. La production relit la décision et les preuves, y compris les empreintes des fichiers Blender, FBX, paramètres, diagnostics, vues et zooms. Une relecture périmée ne donne aucune autorisation. En cas de dossier incomplet, conserver le dossier sous un autre nom et relancer l’analyse.
+
+## Les cinq responsabilités
+
+| Agent | Contrôle | Limite à conserver dans le rapport |
+| --- | --- | --- |
+| [Géométrie](../../usine/qa3d/geometrie.py) | Source et graphe évalué, orientation des volumes fermés, doublons, arêtes libres, faces superposées, origines, échelle et triangles | Séparer les panneaux à deux faces, les coutures et les interfaces de solides. Un chevauchement seul ne démontre aucun scintillement. |
+| [Collisions](../../usine/qa3d/collisions.py) | BVHTree en coordonnées monde, inclusions, contacts, sol, limites et balayage du gabarit sur les accès et sorties. Animation Blender toutes les cinq images et à la fin | L’analyse porte sur des objets entiers. Un gabarit est une approximation du corps. Vérifier les poses et les animations pilotées par Unity dans le jeu. |
+| [Compatibilité](../../usine/qa3d/compatibilite.py) | Transitions, pivots, comparaison à la fiche, chaque niveau contre les niveaux de tous les autres bâtiments, quatre côtés et quatre orientations pour chacun | Les voisinages théoriques utilisent les enveloppes du bâti et du décor. Confirmer tout cas potentiel sur les maillages avant de proposer une modification. |
+| [Vision](../../usine/qa3d/vues.py) | Vue du jeu, quatre côtés, dessus, échelle initiale à 486 × 864 et zoom par zone. Les points distants de 65 cm au plus peuvent partager un zoom | Examiner matériaux, étirements, ombres, cohérence et lisibilité. La lumière neutre de Blender peut différer de celle du moteur. En cas de doute, écrire « à vérifier ». |
+| [Chef qualité](../../usine/qa3d/chef.py) | Comparer les constats de même niveau, code, objet et position. Relier une observation par `related_id`. Conserver les preuves, faire primer les mesures | BLOQUANT donne REJETÉ. IMPORTANT, doute ou revue manquante donnent À CORRIGER. Seuls des points mineurs confirmés peuvent rester dans un dossier VALIDÉ. |
+
+Les scripts couvrent les bâtiments de `concept.installations` exportés avec `atelier/batir.py`. Le parking, les personnages et les décors communs ont leurs propres formats. Les visiteurs sont pris en compte ici comme gabarits de passage. Aucune intervention sur un original. Les seules corrections autonomes autorisées concernent les normales, les vrais doublons de sommets et l’échelle si la forme est préservée. La commande de mesure ne change aucun maillage. Toute modification de forme ou de design demande l’accord de la personne. Retester après correction, consigner les essais et s’arrêter à trois essais au plus.
+
+## Paramètres et preuves
+
+Un fichier facultatif `Fabrique/Parametres3D/<identifiant>.json` ajuste `camera` (inclinaison et cap), `camera_height` (hauteur orthographique complète), `radius`, `height`, `tolerance`, `weld`, `budget` ou `budget_lod1`. Les valeurs par défaut figurent dans [dossier.py](../../usine/qa3d/dossier.py). Les distances sont en mètres, Z vers le haut. La parcelle est prise dans `carte.json`. Les coordonnées de trajet des fiches Unity sont converties en coordonnées locales du bâtiment.
+
+Déclarer sous `levels` les pivots individuels connus, les matériaux des panneaux ouverts et les contacts intentionnels, avec une raison par entrée. Un contact `joint` exige les deux noms et une boîte locale en XYZ. `ground` borne l’ancrage sous le sol. `walkable` fixe la hauteur maximale d’un support praticable et maintient le contrôle des pieds. Ne jamais recopier les exceptions d’un autre jeu. Le cas billetterie illustre aussi une sonde facultative d’épaule sur une portion droite.
+
+Dans `vision.json`, ajouter une entrée par niveau dans `levels`. Par exemple, `"1": {"status": "vu", "note": "La silhouette du kiosque se distingue à la taille initiale."}`. Utiliser le statut `à vérifier` pour une revue incomplète. Les constatations précises vont dans `issues`. Exemple de constat relié à une mesure existante du même niveau, en conservant un chemin de la liste de vues.
+
+~~~json
+{
+  "id": "V001", "agent": "vision", "level": 2, "code": "MARQUES",
+  "object": "Toiture.001", "problem": "Deux marques brunes sur la toile",
+  "position": null, "measure": "Observation visuelle", "status": "à vérifier",
+  "severity": "IMPORTANT", "image": "images/n2-jeu.png", "related_id": "P012",
+  "correction": "Vérifier le raccord dans Unity avant de proposer une retouche."
+}
+~~~
+
+Pour un défaut visuel indépendant, omettre `related_id`. L’exemple ne vaut jamais approbation automatique d’une autre version.
+
+### Lever un doute sans perdre la trace du contrôle
+
+Une couture intentionnelle ou un risque déduit de deux boîtes peut être confirmé sans danger par un contrôle complémentaire. Dans ce cas seulement, créer `contre-mesures.json` à côté de `vision.json`. Recopier son empreinte `stamp`. Dans `points`, utiliser l’identifiant exact du signal comme clé et fournir `methode`, `resultat`, `justification` et `image` du même niveau. Indiquer l’instrument, la mesure ou la preuve de construction obtenue et la raison technique. Le pilote doit vérifier cette preuve. La simple opinion visuelle ne suffit jamais.
+
+Seuls les points explicitement marqués « à vérifier » concernant une couture, une ouverture, une boîte voisine, un appui ou un gabarit d’essai sont admissibles. Tout point bloquant, défaut établi ou désaccord visuel reste ouvert. Le chef garde les contrôles clos et les mesures initiales dans le rapport. La version d’essai de la billetterie n’utilise aucune contre-mesure.

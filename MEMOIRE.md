@@ -14,6 +14,10 @@ Pour une création ou une correction de jeu, appliquer le [plan d’équipe](IDL
 
 Pour une opération Git demandée, suivre le [contrôle des commits et des envois](IDLE_GAME_FACTORY/validation/equipe/GIT.md). Le pilote vérifie les conflits, l’index exact et les révisions sortantes avec les profils de relecture, puis confirme la révision distante après un envoi autorisé. Une relecture seule n’autorise ni commit ni publication.
 
+## Contrôles 3D
+
+Pour chaque bâtiment de la fabrique, lancer la [revue 3D à cinq agents](IDLE_GAME_FACTORY/validation/qa3d/README.md) après les modèles et la carte. Travailler uniquement sur copie. Ne modifier une forme ou un design qu’après accord. Retester les corrections dans la limite de trois essais. Une image non examinée reste à vérifier. La compilation exige des preuves complètes pour les modèles en cours.
+
 ## Quelle image fait foi ?
 
 Ouvrir les [écrans et contre-exemples de Snowlift](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/snowlift.md) avant de dessiner ou de modifier une interface. Utiliser les écrans 1.3.0 pour la boutique et les commandes du parc pour le nouveau thème. Les anciennes images expliquent un geste ou une proportion. Elles ne justifient pas de rétablir les sous-titres ou boutons supprimés. Pour un défaut connu, choisir le [contrôle correspondant à la modification](IDLE_GAME_FACTORY/validation/snowlift/README.md).
