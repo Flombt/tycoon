@@ -21,7 +21,9 @@ Aucune connaissance en programmation n'est nécessaire.
 4. Créer soi-même un compte Unity et activer la licence personnelle dans Unity Hub : Claude ne peut pas le faire à ta place.
 5. Quand le jeu est prêt, ouvrir `Futurs_jeux/<nom du jeu>` et double-cliquer sur `Jouer.cmd`.
 
-Pendant la fabrication, une fenêtre de jeu s'ouvre et joue toute seule : c'est le contrôle automatique. La laisser au premier plan.
+Pendant la fabrication, une fenêtre de jeu s'ouvre et joue toute seule, à faible volume : c'est le contrôle automatique. La laisser au premier plan.
+
+Un mot inconnu, un message d'erreur ? Voir l'[aide](AIDE.md).
 
 ## Ensuite
 
@@ -30,6 +32,7 @@ Pendant la fabrication, une fenêtre de jeu s'ouvre et joue toute seule : c'est 
 | Reprendre plus tard | « Reprends la production de ma fête foraine. » |
 | Changer quelque chose | « La grande roue doit être plus haute. » |
 | Voir le jeu terminé | dans le jeu : réglages, puis « Tout au maximum » |
+| Trouver une idée | « Propose-moi trois thèmes. » |
 | Signaler un défaut | une capture d'écran et une phrase suffisent |
 
 ## Ce que chaque jeu contient
@@ -49,6 +52,7 @@ Pendant la fabrication, une fenêtre de jeu s'ouvre et joue toute seule : c'est 
 ```text
 tycoon
 ├─ README.md                    cette page
+├─ AIDE.md                      problèmes fréquents et mots expliqués
 ├─ CLAUDE.md                    ce que Claude lit en premier
 ├─ .claude/skills               les savoir-faire : terrain, parking, déplacements, interface, bugs…
 ├─ .claude/agents               les rôles : modeleur, interface et son, regard extérieur
@@ -62,6 +66,7 @@ Pour aller plus loin :
 
 - [Niveau attendu](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/niveau-attendu.md) : les captures commentées de la référence.
 - [Décisions déjà prises](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/decisions.md) : les corrections qu'on n'a plus à demander.
+- [Pistes de thèmes](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/idees.md), [après la livraison](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/apres-livraison.md), [essais](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/essais.md) et [version téléphone](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/telephone.md).
 - [Leçons](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/lecons.md) et [registre des défauts](IDLE_GAME_FACTORY/defauts.json) : ce qui a coûté des allers-retours, et le contrôle qui l'empêche de revenir.
 - [52 fiches de bugs](BUGS-ET-CORRECTIONS/README.md) et le carnet des défauts visuels.
 - [Squelette](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/squelette.md) : comment les pièces s'emboîtent.

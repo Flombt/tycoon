@@ -43,6 +43,11 @@ Elles viennent des retours reçus sur la station de ski et Via Ferrata. Les appl
 - L'objet attendu, pas un à-peu-près : pour la luge, la demande était un bac en plastique moulé, une bouée a été refusée.
 - Grandes attractions à leur vraie taille. Une réduction pour tenir dans une case les rend tristes.
 
+## Essais
+
+- Le son d'un essai est faible par défaut : trop fort, il a dérangé. Voir [essais.md](essais.md).
+- Pas de mini-jeu fabriqué juste pour vérifier une correction : un jeu existant suffit.
+
 ## Livraison
 
 - Une version Windows à lancer d'un double-clic. APK seulement sur demande.

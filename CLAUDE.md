@@ -29,6 +29,7 @@ Ne pas lire tout le dépôt : le skill dit quoi ouvrir et quand. Pour comprendre
 | `tycoon-terrain` | sol, chemins, forêt, emplacements, agrandissement |
 | `tycoon-parking` | parking, voitures, navette, passage piéton |
 | `tycoon-deplacements` | trajets, collisions, modèles qui se traversent |
+| `tycoon-essais` | avant d'ouvrir un jeu ou de lancer un essai |
 | `tycoon-interface` | tout écran, fiche, bouton, réglage, texte |
 | `tycoon-bugs` | avant une mécanique, ou devant un blocage |
 | `direction-visuelle` | cadrage, personnages, modèles, animation |
@@ -41,6 +42,9 @@ Ne pas lire tout le dépôt : le skill dit quoi ouvrir et quand. Pour comprendre
 - La personne ne connaît peut-être rien à la programmation. Lui parler simplement, faire soi-même ce qui peut l'être, et ne demander que ce qu'elle seule peut faire : créer son compte Unity, accepter une installation, dire son idée.
 - Les commandes `python -m usine …` se lancent depuis `IDLE_GAME_FACTORY`. Une production dure plusieurs minutes : la lancer en arrière-plan et attendre sa fin.
 - Pendant la revue, une fenêtre de jeu s'ouvre et joue seule. Prévenir la personne : si elle passe derrière une autre fenêtre, le contrôle recommence.
+- Un essai est discret : son faible, partie à part. Ouvrir un jeu avec `python -m usine essayer <jeu>`, jamais avec `Jouer.cmd`, réservé à la personne. Pas de nouveau jeu pour vérifier une correction.
+- Pour un jeu déjà livré, lire [après la livraison](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/apres-livraison.md) avant de changer un bâtiment : la partie de la personne peut en dépendre.
+- Si la personne bloque sur l'installation ou un mot, s'appuyer sur [AIDE.md](AIDE.md).
 - Un jeu vit dans `Futurs_jeux/<identifiant>`. L'usine et le squelette servent à tous : n'y toucher que pour une correction utile à chaque jeu, suivie de `python -m usine controle`.
 - Si le chemin du dépôt est long ou synchronisé (OneDrive), proposer de le placer dans un dossier court comme `C:/tycoon`.
 - Un seul Claude suffit. Les agents de `.claude/agents` servent à modeler plusieurs attractions à la fois ou à obtenir un regard neuf sur les captures ; règles de partage dans [équipe](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/equipe.md).

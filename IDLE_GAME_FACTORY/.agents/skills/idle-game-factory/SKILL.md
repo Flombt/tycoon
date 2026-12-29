@@ -31,6 +31,10 @@ Comment les pièces s'emboîtent et quel fichier fait quoi : [squelette](referen
 | Demande dictée, ambiguë ou mêlant plusieurs idées | [intent-engine](../../../../.claude/skills/intent-engine/SKILL.md) |
 | Toute modification d'écran, de fiche, de bouton ou de réglage | [tycoon-interface](../../../../.claude/skills/tycoon-interface/SKILL.md) |
 | Sol, chemins, forêt, emplacements, ouverture d'une zone | [terrain.md](references/terrain.md) |
+| Demande courte ou sans idée précise | [idees.md](references/idees.md) |
+| Ouvrir un jeu, lancer un essai, régler le volume | [essais.md](references/essais.md) |
+| Changer un jeu déjà livré | [apres-livraison.md](references/apres-livraison.md) |
+| Version téléphone demandée | [telephone.md](references/telephone.md) |
 | Parking, voitures, navette, passage piéton | [parking.md](references/parking.md) |
 | Trajets des personnages, collisions, modèles qui se traversent | [deplacements.md](references/deplacements.md) |
 | Avant d'écrire ou de modifier une mécanique, et dès qu'un visiteur se bloque | [lecons.md](references/lecons.md), puis les [52 fiches de bugs du ski](../../../../BUGS-ET-CORRECTIONS/README.md) |
@@ -49,6 +53,7 @@ Comment les pièces s'emboîtent et quel fichier fait quoi : [squelette](referen
 - Un jeu vit dans `Futurs_jeux/<identifiant>`. Ne jamais modifier un autre jeu ni ses sauvegardes.
 - `Site.json`, `Vue.json`, la scène et les maillages sont générés. Corriger la source, jamais le résultat.
 - Une correction utile à tous les jeux va dans l'usine ou le framework, avec un contrôle qui l'empêche de revenir et une ligne dans [defauts.json](../../../defauts.json). Une particularité reste dans le jeu.
+- Un essai lancé par Claude joue à faible volume et sur une partie à part : `python -m usine essayer <jeu>`, jamais `Jouer.cmd`. Ne pas créer un jeu de plus pour vérifier une correction.
 - Windows portrait 486 × 864. APK, publication et envoi seulement si la personne le demande.
 - Ne déclarer vérifié que ce que `etat` montre comme fait. Le reste se dit « non vérifié ».
 - Aucune ressource extérieure par défaut. Sons et modèles sont calculés ici.

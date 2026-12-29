@@ -36,6 +36,7 @@ namespace MobileTycoon.Park
             mouse = InputSystem.AddDevice<Mouse>("Epreuve");
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;     // the review runs behind other windows
             game.UnderReview = true;
+            if (AudioListener.volume > .15f) Fault("Le son de l’essai est trop fort.");
             StartCoroutine(Guard(Run()));
         }
 

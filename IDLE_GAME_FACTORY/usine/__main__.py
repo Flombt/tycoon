@@ -2,6 +2,7 @@
 python -m usine nouveau <id> "<demande>" [--ou DOSSIER_PARENT]
 python -m usine produire [jeu] [--jusque etape]     reprend toujours au bon endroit
 python -m usine etat [jeu]                          où en est la production
+python -m usine essayer [jeu] [--volume 0.08]       ouvrir le jeu à faible volume, sur une partie d'essai
 python -m usine modeles <jeu> <id...> [--vue DOSSIER]   refaire ou regarder quelques modèles
 python -m usine controle                            l'usine elle-même : moteur, code, exemples
 python -m usine skills [--lu [nom...]]              skills nouveaux ou modifiés ; --lu quand ils sont appliqués"""
@@ -21,6 +22,7 @@ def main():
     q = s.add_parser("nouveau"); q.add_argument("id"); q.add_argument("demande"); q.add_argument("--ou")
     q = s.add_parser("produire"); q.add_argument("jeu", nargs="?"); q.add_argument("--jusque", default="livraison", choices=list(chaine.ETAPES))
     q = s.add_parser("etat"); q.add_argument("jeu", nargs="?")
+    q = s.add_parser("essayer"); q.add_argument("jeu", nargs="?"); q.add_argument("--volume", type=float)
     q = s.add_parser("modeles"); q.add_argument("jeu"); q.add_argument("noms", nargs="+"); q.add_argument("--vue")
     q = s.add_parser("controle"); q = s.add_parser("poste")
     q = s.add_parser("skills"); q.add_argument("--lu", nargs="*")
@@ -36,6 +38,9 @@ def main():
             dire(chaine.resume(p))
         elif o.quoi == "etat":
             dire(chaine.resume(chaine.Production(chaine.trouver(o.jeu))))
+        elif o.quoi == "essayer":
+            from . import essai
+            essai.ouvrir(chaine.trouver(o.jeu), o.volume)
         elif o.quoi == "modeles":
             p = chaine.Production(chaine.trouver(o.jeu))
             with chaine.Verrou(p.f):
