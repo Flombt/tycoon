@@ -60,13 +60,12 @@ class Coherence(unittest.TestCase):
     @unittest.skipUnless(shutil.which("git"), "sans Git")
     def test_index_non_fusionne_et_casse_meme_sur_windows(self):
         # Même lancé par un hook, le test n'utilise que le dépôt jetable.
-        environnement = patch.dict(os.environ, {k: v for k, v in os.environ.items()
-                                                if not k.startswith("GIT_")}, clear=True)
-        environnement.start()
-        self.addCleanup(environnement.stop)
+        # Windows perd certaines valeurs vides si on efface puis rétablit os.environ.
+        # Isoler seulement les processus Git, jamais les autres tests du pilote.
+        environnement = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
 
         def git(*args, entree=b""):
-            return subprocess.run(["git", "-C", str(self.racine), *args], input=entree,
+            return subprocess.run(["git", "-C", str(self.racine), *args], input=entree, env=environnement,
                                   capture_output=True, check=True).stdout.strip()
 
         git("init", "--quiet")
@@ -76,7 +75,10 @@ class Coherence(unittest.TestCase):
         git("-c", "core.ignorecase=false", "update-index", "--index-info",
             entree="".join(f"100644 {objet} {stage}\t{nom}\n" for stage, nom in lignes).encode())
         avant = git("ls-files", "--stage")
-        erreurs = coherence.verifier(self.racine)
+        lancer = subprocess.run
+        with patch.object(coherence.subprocess, "run",
+                          side_effect=lambda *a, **k: lancer(*a, **k, env=environnement)):
+            erreurs = coherence.verifier(self.racine)
         self.assertEqual(git("ls-files", "--stage"), avant)
         self.assertEqual(sum("Collision de casse" in e for e in erreurs), 2, erreurs)
         self.assertEqual(erreurs.count("Index Git non fusionné · README.md"), 1, erreurs)
