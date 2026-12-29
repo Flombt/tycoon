@@ -28,6 +28,14 @@ python -I -S -B IDLE_GAME_FACTORY/usine/garde_git.py commit
 
 Ce contrôle lit l’arbre exact de l’index. Une correction présente uniquement dans le dossier de travail ne masque pas un conflit indexé. À l’inverse, une modification locale laissée volontairement hors du commit reste hors de l’analyse des fichiers candidats. Le vérificateur utilise les règles installées dans la copie de travail. Il n’exécute aucun fichier extrait de l’index. Refaire la relecture en cas de changement du contenu indexé.
 
+### Créditer une contribution de Codex
+
+Quand Codex a contribué au changement, utiliser son identité GitHub dans le crédit de coauteur. Ajouter cette ligne après une ligne vide dans le message du commit.
+
+```text
+Co-authored-by: Codex <267193182+codex@users.noreply.github.com>
+```
+
 ## Avant et après un envoi
 
 L’exemple vise la branche `main` de `origin`. Adapter le dépôt et la branche à l’autorisation reçue. Le pilote actualise la référence distante, regarde les commits à envoyer et vérifie les écarts. La mission `publication` regroupe les trois profils et la qualité. Si le commit a déjà été examiné, utiliser la mission `push`.
