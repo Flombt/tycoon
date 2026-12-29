@@ -8,7 +8,7 @@ Tu écris une phrase à Claude Code ou à Codex, par exemple « un tycoon sur un
 
 Les deux premiers jeux ont été faits à la main. Tout ce qu'ils ont appris est rangé ici, sous une forme que les agents peuvent consulter : règles, modèles, interface, et chaque erreur déjà corrigée.
 
-[Mémoire du projet et interdictions](MEMOIRE.md) · [Consignes Codex](AGENTS.md) · [Consignes Claude](CLAUDE.md)
+[Démarrer un nouveau jeu](#démarrer) · [Mémoire du projet et interdictions](MEMOIRE.md) · [Consignes Codex](AGENTS.md) · [Consignes Claude](CLAUDE.md)
 
 ## Équipe de production
 
@@ -32,20 +32,48 @@ Pour garder la même base à plusieurs, partager le lien d’un commit précis e
 
 ## Démarrer
 
-Aucune connaissance en programmation n'est nécessaire.
+Sur un PC **Windows 10 ou 11**, ouvre un nouveau chat dans [Codex](https://developers.openai.com/codex/) ou [Claude Code](https://claude.com/claude-code) avec accès aux fichiers et au terminal.
 
-1. Avoir un PC **Windows 10 ou 11** et installer [Claude Code](https://claude.com/claude-code) ou [Codex](https://developers.openai.com/codex/).
-2. Envoyer ce message à l’assistant, en changeant le thème :
+**[Transformer ton idée en prompt](https://flombt.github.io/tycoon/)**. Tape par exemple « Je veux faire un jeu vidéo sur l’espace », puis copie le prompt proposé. Les liens du dépôt et les indications adaptées à ton univers sont déjà inclus.
 
-   > Récupère https://github.com/Flombt/tycoon dans C:/tycoon et lis son CLAUDE.md. Prépare mon PC, puis crée un tycoon sur le thème d'une fête foraine, au niveau du jeu de ski. Va jusqu'au jeu Windows jouable sans me demander de valider les étapes.
+### Prompt type à copier
 
-3. Accepter les installations que l’assistant propose. Tout est gratuit : Unity (le moteur du jeu), Blender (la 3D), .NET et Python (les outils de calcul).
-4. Créer soi-même un compte Unity et activer la licence personnelle dans Unity Hub : Claude ne peut pas le faire à ta place.
-5. Quand le jeu est prêt, ouvrir `Futurs_jeux/<nom du jeu>` et double-cliquer sur `Jouer.cmd`.
+Remplace les mots entre parenthèses dans la première phrase, puis envoie tout le bloc.
 
-Pendant la fabrication, une fenêtre de jeu s'ouvre et joue toute seule, à faible volume : c'est le contrôle automatique. La laisser au premier plan.
+```text
+Crée un mini-jeu idle/tycoon original en 2,5D. Mon idée est « (décris ici l’univers du jeu, par exemple un club de badminton, une équipe de basket, un centre de foot ou une station spatiale) ».
 
-Un mot inconnu, un message d'erreur ? Voir l'[aide](AIDE.md).
+Utilise https://github.com/Flombt/tycoon comme base. Récupère le dépôt dans un
+dossier de travail dédié si nécessaire. Commence par lire la mémoire et les
+consignes de l’outil que tu utilises.
+
+- Mémoire https://github.com/Flombt/tycoon/blob/main/MEMOIRE.md
+- Codex https://github.com/Flombt/tycoon/blob/main/AGENTS.md
+- Claude Code https://github.com/Flombt/tycoon/blob/main/CLAUDE.md
+- Skill https://github.com/Flombt/tycoon/blob/main/IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md
+- Bugs déjà corrigés https://github.com/Flombt/tycoon/blob/main/BUGS-ET-CORRECTIONS/README.md
+- Essais https://github.com/Flombt/tycoon/blob/main/IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/essais.md
+
+Prépare les outils nécessaires et crée le projet dans Futurs_jeux/ avec la
+fabrique du dépôt. Choisis pour moi les détails que je n’ai pas précisés.
+Utilise les agents et les contrôles du dépôt quand ils s’appliquent.
+
+Fais une première minute jouable avec un objectif clair, des gains, un premier
+achat et des améliorations. Adapte les modèles, le décor, les visiteurs et les
+événements à mon univers. Prévois une interface concise, un parcours gratuit
+complet et une sauvegarde qui reprend correctement.
+
+Teste dans Unity ce qui risque le plus de casser. Choisis un ou deux scénarios
+critiques et vérifie aussi le rendu à la taille de jeu. Corrige les défauts
+trouvés et reteste les cas touchés.
+
+Poursuis jusqu’au jeu Windows jouable. Donne-moi le chemin de Jouer.cmd, les
+tests réellement effectués et toute limite qui affecte la livraison.
+```
+
+Si le poste demande une première installation, l’assistant repère les outils manquants. Active ta licence personnelle dans Unity Hub quand Unity te le demande. Une fois la version Windows livrée, ouvre le `Jouer.cmd` que l’assistant t’indique.
+
+Pour une difficulté d’installation ou de lancement, consulte l’[aide](AIDE.md).
 
 ## Ensuite
 
@@ -83,6 +111,7 @@ Chaque parc généré reçoit un portefeuille, deux onglets de boutique, un cade
 tycoon
 ├─ README.md                    cette page
 ├─ AIDE.md                      problèmes fréquents et mots expliqués
+├─ docs/                        générateur de prompts sur GitHub Pages
 ├─ CLAUDE.md                    ce que Claude lit en premier
 ├─ .claude/skills               les savoir-faire : terrain, parking, déplacements, interface, bugs…
 ├─ .claude/agents               vingt-neuf profils Claude Code
