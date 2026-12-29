@@ -50,6 +50,7 @@ Comment les pièces s'emboîtent et quel fichier fait quoi : [squelette](referen
 | Version téléphone demandée | [telephone.md](references/telephone.md) |
 | Parking, voitures, navette, passage piéton | [parking.md](references/parking.md) |
 | Trajets des personnages, collisions, modèles qui se traversent | [deplacements.md](references/deplacements.md) |
+| Bassins, rives, accès à l’eau, bateaux | [Contrôles de l’eau et de la navigation](../../../validation/maritime/README.md) |
 | Avant d'écrire ou de modifier une mécanique, et dès qu'un visiteur se bloque | [lecons.md](references/lecons.md), puis les [52 fiches de bugs du ski](../../../../BUGS-ET-CORRECTIONS/README.md) |
 | Files, guichet, voitures, refus, équipe, livraison | [mobile-tycoon](../../../../MOBILE_TYCOON_FRAMEWORK/.agents/skills/mobile-tycoon/SKILL.md) et sa [production](../../../../MOBILE_TYCOON_FRAMEWORK/.agents/skills/mobile-tycoon/references/production.md) |
 | Modèle 3D qui n'existe pas dans l'atelier | [modeles.md](references/modeles.md) |

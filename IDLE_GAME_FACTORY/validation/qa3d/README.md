@@ -27,6 +27,8 @@ python -B -m usine.qa3d verifier ../Futurs_jeux/parc billetterie
 
 La commande `analyser` renvoie 0 si l’audit a pu être produit. Les commandes `conclure` et `verifier` renvoient 0 pour VALIDÉ et 1 pour À CORRIGER ou REJETÉ. Un dossier invalide renvoie 2. La production relit la décision et les preuves, y compris les empreintes des fichiers Blender, FBX, paramètres, diagnostics, vues et zooms. Une relecture périmée ne donne aucune autorisation. En cas de dossier incomplet, conserver le dossier sous un autre nom et relancer l’analyse.
 
+Après l’assemblage Unity, le [contrôle dans le moteur](../unity/README.md) permet de retrouver un risque signalé par Blender avec les maillages importés et les poses réellement utilisées.
+
 ## Les cinq responsabilités
 
 | Agent | Contrôle | Limite à conserver dans le rapport |

@@ -400,8 +400,8 @@ def semis(S,x0,x1,z0,z1,n,seed=0,coul=VOIES,d=(0,1,0),s=.13):
         if h:prise(h[0],h[1],r.choice(coul),s*r.uniform(.8,1.4),r)
 
 # ---------------------------------------------------------------- eau
-# La nappe va dans _Eau (UV.x = distance au bord, UV.y = 1 pour une chute). Fond clair, profondeur, écume et courant sont
-# modelés dans la palette : l'eau garde son relief même avec une matière unie.
+# Les nappes à dégradé portent UV.x = -1 et la profondeur de teinte en UV.y.
+# Les chutes conservent leur convention. La berge et l'écume ont leurs propres matériaux.
 def _remplir(P):
     from mathutils.geometry import tessellate_polygon
     F=[]
@@ -435,16 +435,52 @@ def bras(P,L,w):
 def onde(p,t,l,w,z,m):
     """fuseau clair posé sur l'eau, dans le sens t"""
     p=V((*p[:2],0));t=V((*t[:2],0)).normalized();s=V((-t.y,t.x,0));emit([p-t*l/2+V((0,0,z)),p-t*l*.12-s*w/2+V((0,0,z)),p+t*l*.2-s*w*.42+V((0,0,z)),p+t*l/2+V((0,0,z)),p+t*l*.12+s*w/2+V((0,0,z)),p-t*l*.2+s*w*.42+V((0,0,z))],[(0,1,2,3,4,5)],m,sens=(0,0,1),detail=0)
+def nappe_eau(contour, z, largeur_degrade):
+    """Un seul plan, avec une profondeur de teinte portée par les UV d’eau."""
+    if not largeur_degrade:
+        aplat(contour, z, 'eau')
+        return
+    points = [V(p) for p in contour]
+    bords = list(zip(points, points[1:] + points[:1]))
+    faces, milieu = [], {}
+
+    def bord_interieur(a, b):
+        cle = tuple(sorted((a, b)))
+        if cle not in milieu:
+            milieu[cle] = len(points)
+            points.append((points[a] + points[b]) * .5)
+        return milieu[cle]
+
+    # Un point au milieu des diagonales évite une rupture du dégradé
+    # entre deux triangles voisins. Le découpage conserve toute la rive.
+    for a,b,c in _remplir(contour):
+        i,j,k = bord_interieur(a,b), bord_interieur(b,c), bord_interieur(c,a)
+        centre = len(points)
+        points.append((points[a] + points[b] + points[c])/3)
+        l = (a,i,b,j,c,k)
+        faces.extend((u,v,centre) for u,v in zip(l, l[1:]+l[:1]))
+
+    def profondeur(p):
+        d = float('inf')
+        for a,b in bords:
+            ab = b-a
+            t = max(0., min(1., (p-a).dot(ab) / max(1e-12, ab.length_squared)))
+            d = min(d, (p-a-ab*t).length)
+        return min(1.,d/largeur_degrade)
+
+    # Une première coordonnée négative identifie cette convention. Les
+    # UV des cascades et des modèles déjà exportés gardent leur apparence.
+    emit([(*p,z) for p in points], faces, 'eau', sens=None,
+         uv=[(-1.,profondeur(p)) for p in points], detail=0)
+
 def plan_eau(O,z=.06,berge=('gazon2','sable'),haut=.13,fond=None,seed=0,galets=0,pierres=GRIS,ecume=.4,large=.52,rides=None):
     """étendue d'eau dans un lit creusé. O : d -> contour décalé de d (positif vers l'extérieur)"""
     r=random.Random(seed);n=len(O(0));saut=getattr(O,'saut',());no=[.75+.35*math.sin(i*1.3+seed)+.2*math.sin(i*2.9) for i in range(n)]
     if berge:
         a=O(large);b=O(large*.45);c=O(-.03);k=[b[i][0]+(a[i][0]-b[i][0])*max(.45,no[i]) for i in range(n)],[b[i][1]+(a[i][1]-b[i][1])*max(.45,no[i]) for i in range(n)];zc=[z-.06+haut*(.8+.3*no[i]) for i in range(n)]
         _anneau(list(zip(*k)),-.03,b,zc,berge[0],saut);_anneau(b,zc,c,z-.05,berge[1],saut)
-    e=O(.0);emit([(x,y,z) for x,y in e],_remplir(e),'eau',sens=None,uv=[(0,0)]*n,detail=0)
+    e=O(.0);nappe_eau(e,z,fond)
     g=O(-.17);i_=O(-.30);h=[(p[0]+(q[0]-p[0])*max(0,min(1,no[i])),p[1]+(q[1]-p[1])*max(0,min(1,no[i]))) for i,(p,q) in enumerate(zip(g,i_))];_anneau(e,z+.014,h,z+.014,'onde1',saut)
-    if fond:
-        q=O(-fond);q=[(x+.12*math.sin(i*1.7+seed),y+.12*math.cos(i*2.3+seed)) for i,(x,y) in enumerate(q)];aplat(q,z+.014,'onde3')
     f0,f1=O(-.02),O(-.10);i=0
     while i<n-1:
         l=r.randint(1,3)

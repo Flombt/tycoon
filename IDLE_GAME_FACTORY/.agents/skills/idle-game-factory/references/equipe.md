@@ -1,13 +1,13 @@
 # Équipe de production
 
-Le pilote est la conversation principale. Il porte le résultat jusqu’à la remise du jeu. Les vingt-cinq profils sont des compétences que l’on peut mobiliser sur plusieurs tâches. La capacité de l’outil détermine combien de personnes peuvent travailler en même temps.
+Le pilote est la conversation principale. Il porte le résultat jusqu’à la remise du jeu. Les vingt-neuf profils sont des compétences que l’on peut mobiliser sur plusieurs tâches. La capacité de l’outil détermine combien de personnes peuvent travailler en même temps.
 
 ## Lancer le bon travail
 
 Pour créer un jeu, **déléguer les lots indépendants à plusieurs agents** dès que l’environnement le permet. Pour une correction, séparer au minimum l’analyse du risque et la modification si deux intervenants sont disponibles. Une simple question ou la consultation de la mémoire se traite directement. Respecter les restrictions de la session et la demande du jour.
 
 1. Le pilote consulte la mémoire, les choix déjà validés et [les essais prioritaires](essais.md). En reprise, lire l’état et le journal du jeu exact. Préserver le travail local et les sauvegardes. Vérifier quels profils et combien de places sont réellement disponibles.
-2. Depuis `IDLE_GAME_FACTORY`, demander le plan par `python -B -m usine equipe --places 3`. Remplacer 3 par le nombre de places disponibles hors pilote. Pour un travail ciblé, ajouter `--mission flux`, `car` pour le car récompensé, `commerce`, `modele`, `interface`, `reprise` ou `livraison`. Les missions `son`, `evenement` et `depot` isolent les autres interventions. Le plan complet s’appelle `jeu`. Croiser les plans si le défaut touche plusieurs systèmes. Ne compter qu’une fois une intervention commune.
+2. Depuis `IDLE_GAME_FACTORY`, demander le plan par `python -B -m usine equipe --places 3`. Remplacer 3 par le nombre de places disponibles hors pilote. Pour un travail ciblé, ajouter `--mission flux`, `car` pour le car récompensé, `commerce`, `modele`, `interface`, `reprise` ou `livraison`. Les missions `son`, `evenement` et `depot` isolent les autres interventions. Pour un bassin ou une rivière, ajouter `eau`. Si des embarcations se déplacent, choisir `maritime`, qui inclut aussi le rendu de l’eau. Le plan complet s’appelle `jeu`. Croiser les plans si le défaut touche plusieurs systèmes. Ne compter qu’une fois une intervention commune.
 3. Cette commande locale vérifie les profils et prépare les lots. **Le pilote doit ensuite appeler les agents** avec l’outil de délégation disponible. Ne jamais présenter le plan comme une exécution. Si un nom est indisponible, confier sa fiche à un agent disponible. À défaut, traiter les responsabilités dans le même ordre et signaler l’absence de regard indépendant. Aucune hypothèse de conversation partagée entre Claude et Codex.
 4. Donner à chacun le jeu, la version de départ, le but, les seuls fichiers modifiables, la dépendance à attendre, le résultat observable et le contrôle confié au pilote. L’agent indique les fichiers touchés, la preuve, les limites et la prochaine dépendance. Pour un regard neuf, fournir uniquement les images du parc dans une conversation sans historique si possible.
 5. Le pilote suit chaque lot dans le journal existant du jeu. Pour chaque lot, conserver responsable, version, statut, preuve et réserve. Si un agent s’arrête, vérifier ses changements avant de réattribuer le reliquat. Ne jamais maintenir deux propriétaires actifs. Un blocage n’arrête que les lots dépendants.
@@ -16,6 +16,14 @@ Pour créer un jeu, **déléguer les lots indépendants à plusieurs agents** d�
 ## Admission des bâtiments
 
 La mission `qa3d` est incluse dans `modele` et `jeu`. Appliquer le [protocole des cinq agents](../../../../validation/qa3d/README.md) après génération de la carte et des modèles, avant compilation. Le pilote rassemble les mesures de `qa-geometrie`, `qa-collisions` et `qa-compatibilite`. Il transmet les rendus à `qa-vision`, puis les preuves à `qa-chef`. La lecture des images reste indispensable.
+
+## Contrôle dans le moteur
+
+Après l’assemblage, `qa-integration-unity` reprend un écart Blender ou un changement d’import et vérifie le modèle réellement utilisé. `reproduction-jeu` prépare une sauvegarde d’essai, une graine, les actions et une trace que l’on peut rejouer. Les missions `qa-unity` et `reproduction` isolent ces lots. Pour un risque entre le mouvement du visiteur et le modèle, utiliser le [cas de billetterie](../../../../validation/unity/README.md). Limiter le premier passage aux scénarios choisis.
+
+## Eau et navigation
+
+Confier les raccords de rive, les accès et le rendu de la surface à `qa-eau-visuelle`. Confier les trajectoires entre relevés, les vagues et les contacts d’accostage à `qa-navigation`. Appliquer le [protocole eau et navigation](../../../../validation/maritime/README.md) à l’échelle et à la caméra du jeu.
 
 ## Qui s’occupe de quoi ?
 
@@ -35,6 +43,10 @@ La mission `qa3d` est incluse dans `modele` et `jeu`. Appliquer le [protocole de
 | `interface-son` | Caméra, gestes, accessibilité, textes et déclenchement des sons | Écrans à deux formats et gestes |
 | `audio-jeu` | Sources sonores, lecture, volume et silence | Fichiers attendus et état au retour de pause |
 | `integration-unity` | Poste, imports, assemblage, versions et compilation | Dépendances et chemin exact du lecteur |
+| `qa-integration-unity` | Modèle importé et contacts avec la tenue animée | Pivot, cotes, changement de LOD et témoin d’intersection |
+| `reproduction-jeu` | État d’essai, actions et répétition d’un bug de gameplay | Graine, acteur, premier tick de l’écart et trace rejouable |
+| `qa-eau-visuelle` | Surface animée, silhouettes contre la berge et accès au bassin | Rendus à deux instants, vue rasante et sondes localisées |
+| `qa-navigation` | Enveloppes des bateaux, niveau d’eau et zones d’accostage | Intervalles à risque, dégagement de la quille et contacts prévus |
 | `qualite-tests` | Banc, tests ciblés, régressions et contrôles de preuve | Un ou deux scénarios à risque, constat avant et après |
 | `performance` | Analyse des mesures en lecture seule | Charge, temps et limite observée |
 | `regard-exterieur` | Première impression en lecture seule | Défauts visibles localisés, sans justification préalable |

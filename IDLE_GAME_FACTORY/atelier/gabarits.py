@@ -536,11 +536,13 @@ def repartir(P, k, marge=.75, vides=()):
     raise ValueError(f'{k} places ne tiennent pas dans le bassin')
 
 
-def baigneurs(P, k, z=.06, marge=.75, vides=(), entree=None, sortie=None):
+def baigneurs(P, k, z=.06, marge=.75, vides=(), entree=None, sortie=None, traces=None):
     """des nageurs tournent, les autres barbotent sur place"""
     L, d = repartir(P, k, marge, vides); rho = max(.18, min(.55, d / 2 - .38))
     xe, xs = entree or -s.l / 4, sortie or s.l / 4; ye, yx = coupe(P, xe)[0], coupe(P, xs)[0]
     A = [(xe, ye - .5, 0), (xe, ye + .1, z - .1), (xe, ye + .6, z - .56)]; B = [(xs, yx + .6, z - .56), (xs, yx + .1, z - .1), (xs, yx - .5, 0)]
+    if traces is not None:
+        A, B = traces
     for i, (x, y) in enumerate(L):
         if i % 5 < 3:
             t0 = i * 2.1; tour = 3 if rho < .4 else 2
@@ -552,11 +554,36 @@ def baigneurs(P, k, z=.06, marge=.75, vides=(), entree=None, sortie=None):
 
 
 def descente(x, y, w=1.3):
-    """marches et main courante pour entrer dans l'eau"""
-    for i in range(3):
-        box((x, y - .32 + i * .3, .06 - i * .05), (w, .34, .1), s.C['bo'], b=0, detail=0)
-    for sg in (-1, 1):
-        tube([(x + sg * w / 2, y - .45, 0), (x + sg * w / 2, y - .45, .85), (x + sg * w / 2, y + .35, .75), (x + sg * w / 2, y + .35, 0)], .035, 'argent', 6)
+    """Escalier monobloc et deux mains courantes ancrées dans les marches."""
+    marches = ((-.72, -.10, .252), (-.10, .17, .18), (.17, .44, .11), (.44, .71, .04))
+    profil = [(marches[0][0], -.10)]
+    for debut, fin, haut in marches:
+        profil.extend(((debut, haut), (fin, haut)))
+    profil.append((marches[-1][1], -.10))
+    n = len(profil)
+    sommets = [(x + dx, y + p, z) for dx in (-w/2, w/2) for p,z in profil]
+    faces = [tuple(range(n)), tuple(range(2*n-1,n-1,-1))]
+    couleurs = [s.C['bs'], s.C['bs']]
+    for i, (p,z) in enumerate(profil):
+        j = (i+1) % n
+        faces.append((i,n+i,n+j,j))
+        if z == profil[j][1] and z > 0:
+            couleurs.append(s.C['bo'] if i % 4 == 1 else s.C['bm'])
+        else:
+            couleurs.append(s.C['bs'])
+    emit(sommets, faces, couleurs, detail=0)
+    debut, _, haut = marches[0]
+    _, fin, bas = marches[-1]
+    ancre_amont, ancre_aval = y + debut + .18, y + fin - .10
+    for sens in (-1, 1):
+        cote = x + sens * (w*.5 - .08)
+        tube([(cote,ancre_amont,haut-.015), (cote,ancre_amont,haut+.62),
+              (cote,y-.14,haut+.62), (cote,ancre_aval,bas+.62),
+              (cote,ancre_aval,bas-.015)], .032, 'argent', 8)
+    stations = [(x,y+debut-.30,0)]
+    stations.extend((x,y+(d+f)*.5,h) for d,f,h in marches)
+    stations.append((x,y+fin+.28,-.47))
+    return stations
 
 
 def surveillant(x, y, z=0, h=1.7, yaw=0):
@@ -600,10 +627,12 @@ def bassin_(n):
             cascade(x + .1, y - .75, .1, 2.3, 1.5, .55); vides.append((x, y - 1.0, 1.3))
         with part('Pont'):
             pont((-a * .48, cy + b * .28, .3), (-a * 1.0, cy + b * .35, .15), .0, .8, 'planches', nom=None, m=C['bo'])
-    baigneurs(P, k, .09, vides=vides)
-    ye, yx = coupe(P, -l / 4)[0], coupe(P, l / 4)[0]
+    # Garder les mains courantes du petit bassin dans la largeur de la rive.
+    xe = min(l*.25, a*.68)
     with part('Descentes'):
-        descente(-l / 4, ye); descente(l / 4, yx)
+        acces = descente(-xe, coupe(P,-xe)[0])
+        sortie = descente(xe, coupe(P,xe)[0])
+    baigneurs(P, k, .09, vides=vides, traces=(acces, list(reversed(sortie))))
     if n >= 2:
         x = a + .1 if a + .9 < l / 2 else l / 2 - .75; surveillant(x, cy + (0 if n < 3 else -.2), 0, 1.3 + .2 * min(n, 4))
         with part('Ponton'):

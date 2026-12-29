@@ -35,8 +35,12 @@ class Equipe(unittest.TestCase):
                 self.assertEqual(attendu, [r for _, groupe in lots for r in groupe])
                 self.assertTrue(all(0 < len(groupe) <= capacite for _, groupe in lots))
         jeu = {r for _, g in equipe.plan("jeu", 3) for r in g}
-        self.assertEqual(equipe.ROLES - jeu, {"revue-commit", "revue-push"})
-        self.assertEqual(equipe.ROLES, jeu | {r for _, g in equipe.plan("publication", 3) for r in g})
+        self.assertEqual(equipe.ROLES - jeu, equipe.PROFILS_CIBLES)
+        publication = {r for _, g in equipe.plan("publication", 3) for r in g}
+        maritime = {r for _, g in equipe.plan("maritime", 3) for r in g}
+        self.assertEqual(equipe.ROLES, jeu | publication | maritime)
+        self.assertEqual(maritime - jeu, {"qa-eau-visuelle", "qa-navigation"})
+        self.assertIn("qa-eau-visuelle", {r for _, g in equipe.plan("eau", 3) for r in g})
         with self.assertRaises(ValueError):
             list(equipe.plan("jeu", 0))
 

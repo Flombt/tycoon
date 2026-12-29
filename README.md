@@ -14,9 +14,11 @@ Les deux premiers jeux ont été faits à la main. Tout ce qu'ils ont appris est
 
 [Rapport sur les agents](IDLE_GAME_FACTORY/validation/equipe/README.md) · [Qui fait quoi](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/equipe.md) · [Profils Claude Code](.claude/agents) · [Profils Codex](.codex/agents)
 
-Les [cinq agents qualité 3D](IDLE_GAME_FACTORY/validation/qa3d/README.md) contrôlent chaque bâtiment de la fabrique avant compilation. Une revue incomplète ou périmée empêche son admission.
+Les [cinq agents qualité 3D](IDLE_GAME_FACTORY/validation/qa3d/README.md) contrôlent chaque bâtiment de la fabrique avant compilation. Une revue incomplète ou périmée empêche son admission. Pour un bassin ou un port, les [contrôles de l’eau et de la navigation](IDLE_GAME_FACTORY/validation/maritime/README.md) couvrent aussi les accès, l’eau animée, les quais et les bateaux en mouvement.
 
-Pour un nouveau jeu, le pilote répartit la création entre les spécialistes disponibles. Il regroupe les tests et contrôle le dossier livré. Les deux outils disposent des mêmes vingt-cinq spécialités. Un seul outil suffit. Ouvrir le dépôt à sa racine dans une nouvelle session. Pour voir la répartition sans lancer de modèle ni de jeu, exécuter `python -B -m usine equipe` depuis `IDLE_GAME_FACTORY`.
+La [revue dans Unity](IDLE_GAME_FACTORY/validation/unity/README.md) prolonge le contrôle du modèle importé et permet de rejouer un trajet problématique avec une graine fixe.
+
+Pour un nouveau jeu, le pilote répartit la création entre les spécialistes disponibles. Il regroupe les tests et contrôle le dossier livré. Les deux outils disposent des mêmes vingt-neuf spécialités. Un seul outil suffit. Ouvrir le dépôt à sa racine dans une nouvelle session. Pour voir la répartition sans lancer de modèle ni de jeu, exécuter `python -B -m usine equipe` depuis `IDLE_GAME_FACTORY`.
 
 [Activer les contrôles Git et vérifier une publication](IDLE_GAME_FACTORY/validation/equipe/GIT.md)
 
@@ -83,7 +85,7 @@ tycoon
 ├─ AIDE.md                      problèmes fréquents et mots expliqués
 ├─ CLAUDE.md                    ce que Claude lit en premier
 ├─ .claude/skills               les savoir-faire : terrain, parking, déplacements, interface, bugs…
-├─ .claude/agents               vingt-cinq profils Claude Code
+├─ .claude/agents               vingt-neuf profils Claude Code
 ├─ .codex/agents                les mêmes responsabilités pour Codex
 ├─ IDLE_GAME_FACTORY            l'usine : elle transforme la phrase en jeu
 ├─ MOBILE_TYCOON_FRAMEWORK      le squelette Unity commun à tous les jeux

@@ -13,6 +13,10 @@ PREFIXES = {"u": "IDLE_GAME_FACTORY/usine", "a": "IDLE_GAME_FACTORY/atelier",
             "p": "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon",
             "v": "MOBILE_TYCOON_FRAMEWORK/Assets/Tycoon"}
 SOURCES = {
+    "qa-eau-visuelle": "f/validation/maritime/eau_blender.py f/validation/maritime/lancer_eau.py f/validation/maritime/VuesEau.cs",
+    "qa-navigation": "f/validation/maritime/navigation.py",
+    "qa-integration-unity": "f/validation/unity/ControleImport.cs f/validation/unity/ContactMaillage.cs f/validation/unity/lancer.py",
+    "reproduction-jeu": "f/validation/unity/RejeuParc.cs",
     "qa-geometrie": "u/qa3d/geometrie.py",
     "qa-collisions": "u/qa3d/collisions.py",
     "qa-compatibilite": "u/qa3d/compatibilite.py",
@@ -47,6 +51,7 @@ SOURCES = {
     "pilote": "u/qa3d/__init__.py u/qa3d/__main__.py u/qa3d/analyser.py u/qa3d/dossier.py p/Core/ParkSession.cs f/defauts.json u/__init__.py u/__main__.py u/commun.py u/chaine.py u/skills.py u/equipe.py u/lots.py u/garde_git.py",
 }
 ROLES = (set(SOURCES) - {"pilote"}) | LECTEURS
+PROFILS_CIBLES = {"revue-commit", "revue-push", "qa-eau-visuelle", "qa-navigation"}
 
 # Chaque étape automatique a un responsable et un contrôle croisé.
 ETAPES = {
@@ -74,13 +79,22 @@ PHASES = (
     ("Attractions, circulation et transactions", "modeleur flux-visiteurs commerce-retour"),
     *CONTROLES_3D,
     ("Mouvement, écrans et gestes", "animation-visiteurs interface-son"),
-    ("Assemblage et tests ciblés", "integration-unity qualite-tests"),
+    ("Préparation du scénario reproductible", "reproduction-jeu qualite-tests"),
+    ("Assemblage et contrôle dans le moteur", "integration-unity qa-integration-unity"),
     ("Revue sur la même version", "regard-exterieur performance"),
     ("Contrôle des pièces livrées", "coherence-depot livraison"),
 )
 MISSIONS = {
     "jeu": PHASES,
     "qa3d": CONTROLES_3D,
+    "eau": (("Surfaces et lecture des images", "qa-eau-visuelle qa-vision"),
+            ("Contrôle dans le moteur", "qa-integration-unity")),
+    "maritime": (("Quais, itinéraires et scénario de navigation", "terrain-parking reproduction-jeu"),
+                 ("Eau et trajets des bateaux", "qa-eau-visuelle qa-navigation"),
+                 ("Revue dans Unity sur la même version", "qa-integration-unity qa-vision qa-chef")),
+    "qa-unity": (("Scénario rejouable", "reproduction-jeu"),
+                 ("Vérification dans le moteur", "qa-integration-unity")),
+    "reproduction": (("État de départ et premier écart", "reproduction-jeu qualite-tests"),),
     "son": (("Sources et gestes", "audio-jeu interface-son"), ("Retour de pause", "qualite-tests")),
     "evenement": (("Décor et accès", "direction-artistique terrain-parking"),
                   ("Visite, offre et récompense", "evenements interface-son commerce-retour"),
@@ -91,14 +105,15 @@ MISSIONS = {
     "publication": (("Conflits et index", "coherence-depot revue-commit"),
                     ("Preuves et branche", "qualite-tests revue-push")),
     "car": (("Accès, passagers et réservation", "terrain-parking commerce-retour flux-visiteurs"),
-            ("Contacts, repères Unity et régression", "animation-visiteurs integration-unity qualite-tests"),
-            ("Charge à la descente", "performance")),
+            ("Repères du moteur et scénario rejouable", "animation-visiteurs integration-unity reproduction-jeu"),
+            ("Contacts et charge à la descente", "qa-integration-unity qualite-tests performance")),
     "flux": (("Entrée et réservation", "terrain-parking flux-visiteurs"),
-             ("Trajet observé et régression", "animation-visiteurs qualite-tests"), ("Charge", "performance")),
+             ("Trajet observé et régression", "animation-visiteurs reproduction-jeu qualite-tests"), ("Charge", "performance")),
     "commerce": (("Valeur et persistance", "simulation-economie sauvegardes"),
                  ("Transaction et écran", "commerce-retour interface-son"), ("Double crédit", "qualite-tests")),
     "modele": (("Gabarit et ancrages", "direction-artistique animation-visiteurs"),
-               ("Source du bâtiment", "modeleur"), *CONTROLES_3D, ("Planche rendue", "regard-exterieur")),
+               ("Source du bâtiment", "modeleur"), *CONTROLES_3D, ("Planche rendue", "regard-exterieur"),
+               ("Cas jouable et contrôle du modèle importé", "reproduction-jeu qa-integration-unity")),
     "interface": (("Écran et test du geste", "interface-son qualite-tests"), ("Capture", "regard-exterieur")),
     "reprise": (("État et version", "sauvegardes integration-unity"), ("Récupération", "qualite-tests")),
     "livraison": (("Dossier et vérifications", "integration-unity qualite-tests"),
@@ -198,7 +213,7 @@ def verifier(racine, etapes, guide=None):
         exiger(a != b and {a, b} <= ROLES, f"Contrôle croisé absent · {nom}")
     for mission in MISSIONS:
         couverts = {n for _, groupe in plan(mission, 3) for n in groupe}
-        exiger(len(couverts) >= 2 and couverts <= ROLES and (mission != "jeu" or couverts == ROLES - {"revue-commit", "revue-push"}), f"Mission incomplète · {mission}")
+        exiger(len(couverts) >= 2 and couverts <= ROLES and (mission != "jeu" or couverts == ROLES - PROFILS_CIBLES), f"Mission incomplète · {mission}")
     exiger({n for m in MISSIONS for _, g in plan(m, 3) for n in g} == ROLES,
            "Profil sans mission ou mission sans profil")
     racine = Path(racine)

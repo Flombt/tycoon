@@ -18,6 +18,10 @@ Pour une opération Git demandée, suivre le [contrôle des commits et des envoi
 
 Pour chaque bâtiment de la fabrique, lancer la [revue 3D à cinq agents](IDLE_GAME_FACTORY/validation/qa3d/README.md) après les modèles et la carte. Travailler uniquement sur copie. Ne modifier une forme ou un design qu’après accord. Retester les corrections dans la limite de trois essais. Une image non examinée reste à vérifier. La compilation exige des preuves complètes pour les modèles en cours.
 
+Pour les bassins et les ports, appliquer les [contrôles de l’eau et de la navigation](IDLE_GAME_FACTORY/validation/maritime/README.md). Écarter toute échelle ou rampe déconnectée, toute marche qui se coupe visuellement dans la berge et toute plaque opaque qui masque la surface animée. Contrôler les ancrages, les appuis et les passages depuis la caméra de jeu et en vue rasante.
+
+Pour un écart de gameplay lié à un modèle importé, faire rejouer le même cas par les [agents d’intégration Unity et de reproduction](IDLE_GAME_FACTORY/validation/unity/README.md) sur une copie. Conserver le tick, la position et l’état du visiteur pour vérifier la correction.
+
 ## Quelle image fait foi ?
 
 Ouvrir les [écrans et contre-exemples de Snowlift](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/snowlift.md) avant de dessiner ou de modifier une interface. Utiliser les écrans 1.3.0 pour la boutique et les commandes du parc pour le nouveau thème. Les anciennes images expliquent un geste ou une proportion. Elles ne justifient pas de rétablir les sous-titres ou boutons supprimés. Pour un défaut connu, choisir le [contrôle correspondant à la modification](IDLE_GAME_FACTORY/validation/snowlift/README.md).
