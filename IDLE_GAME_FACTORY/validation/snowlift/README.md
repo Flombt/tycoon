@@ -63,4 +63,6 @@ Si le projet original 1.3.0 est disponible, ajouter `--station "CHEMIN_DU_PROJET
 
 Pour vérifier le contrôleur lui-même après une modification du kit, exécuter `python -B IDLE_GAME_FACTORY/validation/snowlift/test_references.py` dans une copie distribuée. Les essais modifient seulement une copie temporaire des références. Ils vérifient notamment qu’un texte refusé, une capture endommagée, un skill mal formé et un passager compté deux fois sont bien détectés.
 
+Avant une nouvelle compilation de revue, la fabrique vérifie aussi les libellés de la copie du paquet installée dans le jeu, même lorsque ce paquet est figé. Ce contrôle repère les formulations connues dans les chaînes C# du parc. Il ne voit pas tout texte construit à l’exécution ou traduit par une ressource externe.
+
 Le contrôle documentaire ne rejoue pas les campagnes, ne vérifie pas les liens Internet et ne juge pas la beauté d’une image. Pour modifier un jeu, effectuer le contrôle ciblé correspondant. Pour conserver une base identique chez plusieurs personnes, conserver le même identifiant de commit et son archive. Dans un projet en cours, comparer les différences et sauvegarder le travail avant une mise à jour.

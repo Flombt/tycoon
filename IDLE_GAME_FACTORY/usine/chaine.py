@@ -11,7 +11,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from . import audio, carte, conception, economie, modeles, unity
+from . import audio, carte, conception, economie, modeles, references, unity
 from .commun import JEUX, SOCLE, USINE, Refus, dire, ecrire, empreinte, lire
 
 ICI = Path(__file__).parent
@@ -98,6 +98,10 @@ class Production:
 
     def _compilation(self):
         unity.preparer(self.concept, self.d, not self.etat.get("paquet_fige"))
+        # Contrôler aussi les jeux qui utilisent une copie figée du paquet.
+        libelles = references.textes(self.d / unity.PAQUET / "Park")
+        if libelles:
+            raise Refus("Interface à corriger avant compilation", libelles)
         unity.vue(self.concept, lire(self.f / "carte.json"), self.d)
         t = time.time()
         unity.compiler(self.d, essais=True)

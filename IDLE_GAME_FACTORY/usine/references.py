@@ -41,6 +41,8 @@ def signature_scripts(dossier):
 
 def textes(parc):
     """Les exemples de textes refusés sont admis dans les guides, pas dans les libellés."""
+    if not parc.is_dir():
+        return ["Sources de l’interface introuvables · " + str(parc)]
     defauts = []
     interdits = ("joyaux disponibles", "joyaux restants", "joyaux en stock", "valeurs indicatives",
                  "au tarif du petit lot", "tes recettes habituelles", "déjà versés", "maximum 2 h",
@@ -195,6 +197,9 @@ def _analyser(racine, station):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--station", type=Path, help="copie locale de Snowlift Valley 1.3.0 à comparer, facultative")
     args = parser.parse_args()

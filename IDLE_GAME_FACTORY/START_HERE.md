@@ -2,6 +2,10 @@
 
 L'usine qui transforme une phrase en jeu mobile de gestion.
 
+## Vérifier sa copie
+
+Lire les [références actuelles et les contre-exemples de Snowlift](.agents/skills/idle-game-factory/references/snowlift.md). Dans le dossier `IDLE_GAME_FACTORY` d’une copie distribuée, `python -B usine/references.py` contrôle les références sans ouvrir Unity. Les [résultats historiques](validation/snowlift/README.md) indiquent quels scénarios rejouer selon le changement.
+
 ## Créer un jeu
 
 Dans une nouvelle conversation, avec Claude ou Codex, ouverte sur ce dépôt :
@@ -20,7 +24,7 @@ ou, dans un terminal ouvert ici :
 python -m usine etat
 ```
 
-La production repart de la première étape incomplète. Ce qui était fait et n'a pas changé n'est pas refait.
+Sur une copie neuve, « Aucune production » signifie qu’aucun jeu local n’a encore été lancé en fabrication. La commande de reprise concerne un jeu déjà commencé. La production repart de la première étape incomplète. Ce qui était fait et n'a pas changé n'est pas refait.
 
 ## Ce que contient le dossier
 

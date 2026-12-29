@@ -4,6 +4,8 @@ import shutil
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "usine"))
 import references as ref
@@ -70,6 +72,29 @@ class References(unittest.TestCase):
             lignes[-1] = lignes[1]
             return "\n".join(lignes).encode()
         self.corruption(ref.PREUVES / "passagers-130.tsv", doubler, "car de 200")
+
+    def test_libelle_arrete_avant_unity(self):
+        # Exercer la vraie étape avec une copie de paquet figée et sans processus Unity.
+        sys.path.insert(0, str(self.copie / ref.USINE))
+        self.addCleanup(sys.path.pop, 0)
+        with patch.dict(sys.modules, {"usine.audio": SimpleNamespace()}):
+            from usine import chaine
+        with tempfile.TemporaryDirectory() as dossier:
+            jeu = Path(dossier)
+            parc = jeu / chaine.unity.PAQUET / "Park"
+            parc.mkdir(parents=True)
+            etape = SimpleNamespace(d=jeu, f=jeu, etat={"paquet_fige": True}, concept={})
+            with patch.object(chaine.unity, "preparer") as preparer, patch.object(chaine.unity, "vue"), \
+                    patch.object(chaine.unity, "compiler") as compiler, patch.object(chaine, "lire", return_value={}):
+                fiche = parc / "Fiche.cs"
+                fiche.write_text('Text(body, "90 joyaux disponibles");', encoding="utf-8")
+                with self.assertRaisesRegex(chaine.Refus, "Interface à corriger"):
+                    chaine.Production._compilation(etape)
+                preparer.assert_called_once_with({}, jeu, False)
+                compiler.assert_not_called()
+                fiche.write_text('Text(body, "25 joyaux");', encoding="utf-8")
+                chaine.Production._compilation(etape)
+                compiler.assert_called_once_with(jeu, essais=True)
 
     def test_libelles(self):
         non = ["Il manque 12", "−123", "≈ 0,49 €", "90 JOYAUX DISPONIBLES", "Déjà versés · maximum 2 h",
