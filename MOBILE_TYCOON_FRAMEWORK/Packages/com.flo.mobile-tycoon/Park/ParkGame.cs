@@ -1,0 +1,445 @@
+using System;
+using System.IO;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+
+namespace MobileTycoon.Park
+{
+    [Serializable]
+    public sealed class ParkPreferences
+    {
+        public bool music = true, effects = true, largeText, particles = true, trial;
+        public float musicVolume = .4f, effectsVolume = .7f;
+    }
+
+    // Ties the rules, the picture, the sheets and the save together. One per scene.
+    public sealed class ParkGame : MonoBehaviour
+    {
+        public ParkCatalog catalog;
+        public Camera lens;
+        public Light sun;
+        public UIDocument document;
+
+        ParkSpec spec;
+        ParkSheet sheet;
+        ParkHud hud;
+        ParkSound sound;
+        TycoonCamera view;
+        WorldGestures gestures;
+        RevisionStore store;
+        string folder;
+        float accumulator, sinceSave, aimed = -1;
+        int target = -1;
+        ParkWorld.Target targetKind;
+        bool started;
+
+        public ParkSession Session { get; private set; }
+        public ParkWorld World { get; private set; }
+        public ParkPreferences Preferences { get; private set; } = new ParkPreferences();
+        public string SaveError { get; private set; } = "";
+        public bool Ready => started;
+        public bool Away => view.Away;
+        internal ParkHud Hud => hud;
+        internal ParkSound Sound => sound;
+        internal TycoonCamera View => view;
+        internal string Folder => folder;
+
+        void Start()
+        {
+            Application.targetFrameRate = 60;
+            QualitySettings.vSyncCount = Application.isMobilePlatform ? 0 : 1;
+            Application.runInBackground = !Application.isMobilePlatform;
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            spec = JsonUtility.FromJson<ParkSpec>(catalog.site.text);
+            spec.Validate();
+            sheet = JsonUtility.FromJson<ParkSheet>(catalog.sheet.text);
+            HudTheme.Emblem = string.IsNullOrEmpty(sheet.emblem) ? "etoile" : sheet.emblem;
+            folder = Path.Combine(Application.persistentDataPath, "parc");
+            string[] args = Environment.GetCommandLineArgs();
+            int k = Array.IndexOf(args, "-park-save");
+            if (k >= 0 && k + 1 < args.Length) folder = args[k + 1];
+            ReadPreferences();
+            World = new ParkWorld(catalog, sheet, spec, transform, lens, sun);
+            view = MakeView();
+            sound = new ParkSound(gameObject, catalog, spec);
+            Enter(Preferences.trial);
+            hud = new ParkHud(document.rootVisualElement, catalog.style, this);
+            gestures = new WorldGestures(view, hud.BlocksWorld, Tap);
+            started = true;
+#if UNITY_EDITOR || PARK_REVIEW
+            int r = Array.IndexOf(args, "-park-review");
+            if (r >= 0 && r + 1 < args.Length) gameObject.AddComponent<ParkReview>().Begin(this, args[r + 1]);
+#endif
+        }
+
+        Bounds park;      // where the camera may go when no sheet is open
+
+        TycoonCamera MakeView()
+        {
+            float x0 = float.MaxValue, x1 = float.MinValue, z1 = float.MinValue;
+            foreach (var z in spec.zones) { x0 = Mathf.Min(x0, z.x0); x1 = Mathf.Max(x1, z.x1); z1 = Mathf.Max(z1, z.z1); }
+            park.SetMinMax(new Vector3(x0, 0, spec.parking.roadZ - 26), new Vector3(x1, 0, z1));
+            var gate = spec.facilities[0];
+            foreach (var f in spec.facilities) if (f.role == "entrance") gate = f;
+            // The first view holds everything that is open on day one, not only the gate.
+            var right = Quaternion.Euler(0, Yaw, 0) * Vector3.right;
+            float from = float.MaxValue, to = float.MinValue;
+            foreach (var f in spec.facilities)
+            {
+                if (f.openLevel <= 0) continue;
+                float at = f.x * right.x + f.z * right.z, half = (f.width * Mathf.Abs(right.x) + f.depth * Mathf.Abs(right.z)) * .5f;
+                from = Mathf.Min(from, at - half); to = Mathf.Max(to, at + half);
+            }
+            var home = new Vector3(gate.x, 0, gate.z + 11);
+            if (to > from) home += right * ((from + to) * .5f - Vector3.Dot(home, right));
+            return new TycoonCamera(lens, park, 46, Yaw, home, Mathf.Clamp(to - from + 3, 29, 40), 9, 66);
+        }
+
+        const float Yaw = -11.5f;
+
+        // ------------------------------------------------------------ profiles and saves
+        string Slot(bool trial) => Path.Combine(folder, trial ? "essai" : "partie");
+
+        void Enter(bool trial)
+        {
+            store?.Dispose();
+            store = new RevisionStore(Slot(trial));
+            ParkSession next = null;
+            try { next = store.Load(text => new ParkSession(spec, JsonUtility.FromJson<ParkState>(text))); }
+            catch (InvalidDataException e)
+            {
+                // Unreadable copies are set aside, never erased, and a new park can be saved.
+                Debug.LogWarning(e.Message);
+                store.Dispose();
+                foreach (string file in Directory.GetFiles(Slot(trial), "*.sav")) File.Move(file, file + "." + Utc + ".illisible");
+                store = new RevisionStore(Slot(trial));
+                store.Load<ParkSession>(_ => null);
+            }
+            Session = next ?? new ParkSession(spec);
+            Session.Unlimited = trial;
+            Preferences.trial = trial;
+            if (string.IsNullOrEmpty(Session.State.name)) Session.State.name = Label(spec.title);
+            Session.Changed += Heard;
+            long credit = Session.CreditAbsence(Utc);
+            SaveError = store.Recovered ? "Copie précédente récupérée." : "";
+            accumulator = sinceSave = 0;
+            target = followPlace = followed = -1;
+            if (credit > 0) absence = credit;
+        }
+
+        long absence;
+        static string Label(string s) => s.Length <= HudText.NameLength ? s : s.Substring(0, HudText.NameLength).Trim();
+        static long Utc => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+        public bool Save(bool show)
+        {
+            if (Maximum) return true;
+            try
+            {
+                Session.MarkTime(Utc);
+                store.Save(JsonUtility.ToJson(Session.State));
+                SaveError = "";
+                sinceSave = 0;
+                if (show) hud.Notify("Partie enregistrée");
+                return true;
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                SaveError = "Sauvegarde impossible. Libère de l’espace.";
+                if (show) hud?.Notify(SaveError);
+                return false;
+            }
+        }
+
+        // The player's own park waits in memory, already saved; the full one leaves no trace on disk.
+        ParkSession waiting;
+        public bool Maximum => waiting != null;
+
+        public void ToggleMaximum()
+        {
+            if (!Maximum && !Save(false)) { hud.Notify(SaveError); return; }
+            Session.Changed -= Heard;
+            if (Maximum) { Session = waiting; waiting = null; }
+            else
+            {
+                var full = ParkSession.Complete(spec);
+                full.State.name = Session.State.name;
+                full.State.reducedMotion = Session.State.reducedMotion;
+                waiting = Session;
+                Session = full;
+            }
+            Session.Changed += Heard;
+            accumulator = sinceSave = 0;
+            target = followPlace = followed = -1;
+            hud.NewSession();
+            view.Reset(Session.State.reducedMotion);
+            hud.Notify(Maximum ? "Tout au maximum" : Session.Unlimited ? "Profil Essai" : "Partie normale");
+        }
+
+        public void SwitchProfile()
+        {
+            if (Maximum) { ToggleMaximum(); return; }
+            if (!Save(false)) { hud.Notify(SaveError); return; }
+            Enter(!Preferences.trial);
+            KeepPreferences();
+            hud.NewSession();
+            hud.Notify(Session.Unlimited ? "Profil Essai" : "Partie normale");
+        }
+
+        public void ResetProfile()
+        {
+            Session.Changed -= Heard;
+            var kept = Session;
+            Session = new ParkSession(spec) { Unlimited = kept.Unlimited };
+            Session.State.name = Label(spec.title);
+            Session.State.reducedMotion = kept.State.reducedMotion;
+            Session.Changed += Heard;
+            Save(false);
+            hud.NewSession();
+            view.Reset(Session.State.reducedMotion);
+        }
+
+        void ReadPreferences()
+        {
+            string path = Path.Combine(folder, "reglages.json");
+            try { if (File.Exists(path)) Preferences = JsonUtility.FromJson<ParkPreferences>(File.ReadAllText(path)) ?? new ParkPreferences(); }
+            catch (Exception e) { Debug.LogWarning("Réglages illisibles, valeurs d'origine · " + e.Message); }
+        }
+
+        public void KeepPreferences()
+        {
+            try
+            {
+                Directory.CreateDirectory(folder);
+                string path = Path.Combine(folder, "reglages.json"), draft = path + ".tmp";
+                File.WriteAllText(draft, JsonUtility.ToJson(Preferences));
+                if (File.Exists(path)) File.Replace(draft, path, null); else File.Move(draft, path);
+            }
+            catch (IOException e) { Debug.LogException(e); }
+        }
+
+        // ------------------------------------------------------------ player actions
+        public bool Purchase(ParkOffer offer)
+        {
+            if (!Session.Buy(offer)) { sound.Play("refus"); return false; }
+            sound.Play("achat");
+            Session.State.hintSeen = true;
+            hud.Changed();
+            sinceSave = Mathf.Max(sinceSave, 8);
+            return true;
+        }
+
+        public bool Boost(ParkSession.BoostQuote quote)
+        {
+            if (!Session.BuyBoost(quote)) return false;
+            sound.Play("objectif");
+            Save(false);
+            return true;
+        }
+
+        public bool StartSeason()
+        {
+            if (!Session.StartSeason()) return false;
+            Save(false);
+            view.Reset(Session.State.reducedMotion);
+            return true;
+        }
+
+        void Heard(ParkEvent e)
+        {
+            switch (e.Kind)
+            {
+                case ParkEventKind.Sale: hud?.Sold(); return;      // receipts are silent: the wallet moves
+                case ParkEventKind.Opened: sound.Play("ouverture"); break;
+                case ParkEventKind.Goal: sound.Play("objectif"); hud?.Notify("Objectif atteint · +" + ParkHud.Money(e.Coins)); break;
+                case ParkEventKind.Season: sound.Play("objectif"); hud?.Notify("Saison " + (Session.State.season + 1)); break;
+            }
+            hud?.Changed();
+        }
+
+        internal string Look(string id)
+        {
+            if (sheet.looks != null) foreach (var l in sheet.looks) if (l.id == id) return l.icon;
+            return "Ticket";
+        }
+
+        // Following a guest: the next one in the same place takes over when the first goes home.
+        int followed = -1, followPlace = -1;
+        public bool Following => followPlace >= 0;
+
+        public void Follow(int facility)
+        {
+            hud.CloseSheet();
+            target = -1;
+            followPlace = facility;
+            followed = -1;
+            view.Aim(view.Center, 15, Session.State.reducedMotion);
+        }
+
+        public void StopFollow() { if (!Following) return; followPlace = followed = -1; hud.Changed(); }
+
+        void Accompany(float delta)
+        {
+            if (!Following) return;
+            Visitor v = null;
+            foreach (var x in Session.Visitors) if (x.id == followed) v = x;
+            if (v == null)
+            {
+                foreach (var x in Session.Visitors) if (x.goal == followPlace && !x.leaving) { v = x; if (x.phase != Phase.Walk) break; }
+                followed = v?.id ?? -1;
+            }
+            if (v != null && World.Crowd.Position(v.id, out var at)) view.Follow(at, delta);
+            hud.Followed(v, spec);
+        }
+
+        void Tap(Vector2 point)
+        {
+            if (Following) return;
+            switch (World.Pick(Session, lens.ScreenPointToRay(point), out int i))
+            {
+                case ParkWorld.Target.Facility: Select(i); break;
+                case ParkWorld.Target.Parking: SelectParking(); break;
+            }
+        }
+
+        public void Select(int i) { Look(ParkWorld.Target.Facility, i); hud.ShowFacility(i); }
+        public void SelectParking() { Look(ParkWorld.Target.Parking, 0); hud.ShowParking(); }
+        public void SelectZone(int k) { Look(ParkWorld.Target.Zone, k); hud.ShowZone(k); }
+        void Look(ParkWorld.Target kind, int i) { targetKind = kind; target = i; aimed = -1; sound.Play("clic"); gestures?.Cancel(); }
+        public void Deselect()
+        {
+            target = -1;
+            // The extra room given to a sheet goes away with it.
+            view.Limits = park;
+            Vector3 back = park.ClosestPoint(view.Center);
+            if ((back - view.Center).sqrMagnitude > .01f) view.Aim(back, view.Width, Session.State.reducedMotion);
+        }
+        public void Recenter() => view.Reset(Session.State.reducedMotion);
+
+        // A land just bought: the camera goes to the crossroads that opens there.
+        public void ShowLand(int k)
+        {
+            reached = -1;
+            Reach();
+            var n = spec.nodes[Session.FirstNode(k)];
+            view.Aim(new Vector3(n.x, 0, n.z), 36, Session.State.reducedMotion);
+        }
+
+        // The camera follows the park as it grows: there is only forest to see beyond.
+        int reached = -1;
+        void Reach()
+        {
+            if (reached == World.Land.Version) return;
+            reached = World.Land.Version;
+            var o = World.Land.Opened;
+            float z1 = o.yMax;
+            for (int k = 0; k < Session.State.zones; k++) z1 = Mathf.Max(z1, spec.nodes[Session.FirstNode(k)].z);
+            float half = Mathf.Max(12, spec.parking.shuttleX < 0 ? -spec.parking.shuttleX : spec.parking.shuttleX);
+            var limits = new Bounds();
+            limits.SetMinMax(new Vector3(Mathf.Min(-half, SoilWest()), 0, spec.parking.roadZ - 26), new Vector3(Mathf.Max(half, SoilEast()), 0, z1));
+            park = limits;
+            if (target < 0) view.Limits = park;
+        }
+
+        float SoilWest() { float x = 0; for (int i = 0; i < spec.facilities.Length; i++) if (Session.Raised(i)) x = Mathf.Min(x, spec.facilities[i].x - spec.facilities[i].width * .5f); return x; }
+        float SoilEast() { float x = 0; for (int i = 0; i < spec.facilities.Length; i++) if (Session.Raised(i)) x = Mathf.Max(x, spec.facilities[i].x + spec.facilities[i].width * .5f); return x; }
+
+        // A place that is still forest is never shown on the map, not even by moving the camera there.
+        bool Unseen => targetKind == ParkWorld.Target.Zone || targetKind == ParkWorld.Target.Facility && !Session.Raised(target);
+
+        // The building stays visible above its sheet, whatever the height of the sheet.
+        void Frame()
+        {
+            if (target < 0 || !hud.IsOpen || Unseen) return;
+            float cover = hud.Cover;
+            if (cover <= .05f || Mathf.Abs(cover - aimed) < .015f) return;
+            aimed = cover;
+            Vector3 at;
+            float width;
+            if (targetKind == ParkWorld.Target.Facility) { var f = spec.facilities[target]; at = new Vector3(f.x, f.height * .3f, f.z); width = Mathf.Max(15, f.width * 1.35f); }
+            else { at = new Vector3(-4, 0, spec.parking.stalls[1] + 1); width = 27; }
+            float height = width / Mathf.Max(.1f, lens.aspect);
+            // What fits in the strip left above the sheet also limits the zoom.
+            float strip = height * (1 - cover) * .8f, tall = targetKind == ParkWorld.Target.Facility ? spec.facilities[target].depth * .72f + spec.facilities[target].height * .7f : 9;
+            if (strip < tall) { width *= tall / strip; height = width / Mathf.Max(.1f, lens.aspect); }
+            Vector3 up = Quaternion.Euler(0, -11.5f, 0) * Vector3.forward / Mathf.Sin(46 * Mathf.Deg2Rad);
+            var limits = park;
+            limits.Encapsulate(new Vector3(at.x, 0, at.z) - up * height * cover * .5f);
+            view.Limits = limits;
+            view.Aim(new Vector3(at.x, 0, at.z) - up * (height * cover * .5f), width, Session.State.reducedMotion);
+        }
+
+        // Review: the place the sheet talks about is really visible above it.
+        internal bool Framed()
+        {
+            if (target < 0 || Unseen) return true;
+            Vector3 at;
+            if (targetKind == ParkWorld.Target.Facility) { var f = spec.facilities[target]; at = new Vector3(f.x, f.height * .3f, f.z); }
+            else at = new Vector3(-4, 0, spec.parking.stalls[1] + 1);
+            var p = lens.WorldToViewportPoint(at);
+            return p.x > .15f && p.x < .85f && p.y > hud.Cover && p.y < .97f;
+        }
+
+        // ------------------------------------------------------------ one image
+        internal float Speed = 1;     // review only: the player always sees ×1
+
+        void Update()
+        {
+            if (!started) return;
+            float delta = Mathf.Min(Time.unscaledDeltaTime, .1f);
+            bool reduced = Session.State.reducedMotion;
+            Vector3 before = view.Center;
+            gestures.Poll(hud.IsOpen);
+            if (Following && (view.Center - before).sqrMagnitude > 1e-6f) StopFollow();   // a drag always wins
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) { if (hud.IsOpen) hud.Back(); else StopFollow(); }
+            Accompany(delta);
+            view.Update(delta, reduced);
+            Depth();
+            accumulator = Mathf.Min(accumulator + delta * Speed, .27f * Mathf.Max(1, Speed));
+            while (accumulator >= ParkSession.StepSeconds)
+            {
+                Session.Step();
+                World.Crowd.Capture(Session);
+                accumulator -= ParkSession.StepSeconds;
+            }
+            World.Draw(Session, accumulator / ParkSession.StepSeconds, delta, reduced, lens, view.Width);
+            Reach();
+            sound.Update(Preferences, Session, view.Center, view.Width, delta);
+            hud.Refresh(lens);
+            Frame();
+            if (absence > 0) { hud.Notify("Pendant ton absence · +" + ParkHud.Money(absence)); absence = 0; }
+            sinceSave += delta;
+            if (sinceSave > 10) { sinceSave = 0; Save(false); }
+        }
+
+        // Tight clip planes: the shadow map only covers what is on the screen.
+        void Depth()
+        {
+            float distance = Mathf.Max(104, view.Width * 1.04f), half = lens.orthographicSize / Mathf.Tan(46 * Mathf.Deg2Rad) + 14;
+            lens.nearClipPlane = Mathf.Max(.1f, distance - half);
+            lens.farClipPlane = distance + half;
+            QualitySettings.shadowDistance = distance + half;
+        }
+
+        void OnApplicationPause(bool paused)
+        {
+            if (!started) return;
+            AudioListener.pause = paused;
+            if (paused) { hud.CancelInput(); gestures.Cancel(); Save(false); }
+            else absence = Session.CreditAbsence(Utc);
+        }
+
+        internal bool UnderReview;
+        void OnApplicationFocus(bool focused) { if (started && !focused && !UnderReview) { hud.CancelInput(); gestures.Cancel(); } }
+        void OnApplicationQuit() { if (started) Save(false); }
+
+        void OnDestroy()
+        {
+            gestures?.Dispose();
+            World?.Dispose();
+            store?.Dispose();
+        }
+    }
+}

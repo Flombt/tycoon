@@ -1,0 +1,55 @@
+---
+name: idle-game-factory
+description: Produire un jeu mobile tycoon ou idle complet à partir d'une simple phrase de la personne, écrite ou dictée (« j'aimerais un tycoon sur un parc aquatique », « fais-moi un idle de ferme », « nouveau jeu comme le ski mais dans l'espace »), reprendre une production interrompue ou faire évoluer un jeu déjà fabriqué. Couvre concept, carte, modèles 3D, économie, personnages, interface, sons, compilation Windows et contrôles.
+---
+
+# IDLE GAME FACTORY
+
+Une phrase suffit. Le but est un jeu Windows jouable, pas un plan. Ne pas demander à la personne de valider des étapes intermédiaires : l'usine contrôle elle-même et ne s'arrête que sur un défaut réel.
+
+## Démarrer
+
+Se placer dans le dossier `IDLE_GAME_FACTORY` (deux niveaux au-dessus de `.agents/skills`). La première fois sur un PC, `python -m usine poste` dit quels outils manquent et comment les installer.
+
+1. **Reprise ?** `python -m usine etat` donne en quelques lignes où en est la dernière production. Ne rien relire d'autre. Pour continuer : `python -m usine produire <jeu>`.
+2. **Nouveau jeu.** `python -m usine nouveau <identifiant> "<phrase de la personne>"`.
+3. **Écrire `Fabrique/concept.json`** en suivant [le contrat du concept](references/concept.md). Univers, bâtiments, progression, décor : compléter soi-même tout ce que la personne n'a pas dit. Avant d'écrire, regarder les images du [niveau attendu](references/niveau-attendu.md) et lire les [décisions déjà prises](references/decisions.md).
+4. **Modeler les attractions vedettes** dans `Fabrique/modeles/`, deux à quatre par jeu, avec [la méthode](references/modeles.md) et l'exemple [montagnes_russes.py](../../../exemples/modeles/montagnes_russes.py). Le catalogue de l'atelier couvre le reste. C'est ce qui sépare un jeu correct d'un jeu au niveau du ski.
+5. **`python -m usine produire <jeu>`** enchaîne carte, modèles, sons, économie, épreuves, Unity, revue dans le vrai jeu et version Windows.
+6. **En cas de refus**, la sortie nomme chaque défaut. Corriger la cause, relancer la même commande : seules les étapes touchées sont refaites. Voir [corriger](references/corriger.md).
+7. **Regarder** les captures de `Fabrique/revue/` (une à la fois) avec l'œil d'un joueur : premier écran, fiche, terrain avant et après un achat, parc complet, attraction vedette (`7-vedette.png`). Ce que les contrôles ne savent pas juger se juge là, avec les questions du [niveau attendu](references/niveau-attendu.md). Corriger avant de livrer.
+8. **Livrer** : donner à la personne le chemin de `Jouer.cmd`, ce qui a été vérifié et ce qui ne l'a pas été, en quelques phrases simples.
+
+Comment les pièces s'emboîtent et quel fichier fait quoi : [squelette](references/squelette.md).
+
+## Skills à appliquer
+
+`python -m usine skills` signale ceux qui sont nouveaux ou ont changé depuis la dernière production. Lire seulement ceux-là, adapter l'usine, ajouter une ligne au tableau si le skill est nouveau, puis `python -m usine skills --lu`. Ils priment sur l'usine. Les autres sont déjà appliqués par les étapes : ne les ouvrir que dans la situation indiquée.
+
+| Quand | Skill |
+| --- | --- |
+| Demande dictée, ambiguë ou mêlant plusieurs idées | [intent-engine](../../../../.claude/skills/intent-engine/SKILL.md) |
+| Toute modification d'écran, de fiche, de bouton ou de réglage | [tycoon-interface](../../../../.claude/skills/tycoon-interface/SKILL.md) |
+| Sol, chemins, forêt, emplacements, ouverture d'une zone | [terrain.md](references/terrain.md) |
+| Avant d'écrire ou de modifier une mécanique, et dès qu'un visiteur se bloque | [lecons.md](references/lecons.md), puis les [52 fiches de bugs du ski](../../../../BUGS-ET-CORRECTIONS/README.md) |
+| Files, guichet, voitures, refus, équipe, livraison | [mobile-tycoon](../../../../MOBILE_TYCOON_FRAMEWORK/.agents/skills/mobile-tycoon/SKILL.md) et sa [production](../../../../MOBILE_TYCOON_FRAMEWORK/.agents/skills/mobile-tycoon/references/production.md) |
+| Modèle 3D qui n'existe pas dans l'atelier | [modeles.md](references/modeles.md) |
+| Direction artistique 2,5D, cadrage, petits personnages | [direction-visuelle](../../../../.claude/skills/direction-visuelle/SKILL.md) |
+| Simulation Unity inhabituelle | [simulation-unity](../../../../.claude/skills/simulation-unity/SKILL.md) |
+
+## Règles fixes
+
+- Le terrain s'agrandit avec chaque bâtiment. Aucun emplacement annoncé, ni parcelle, ni pancarte « + ». Un seul sol, sans morceaux de chemin superposés.
+- Chaque jeu garde dans ses réglages « Tout au maximum » : la personne y regarde le jeu terminé, sans toucher à sa partie.
+- Ne jamais afficher la différence entre un prix et le solde (« −123 », « Il manque… ») : bouton gris et prix seul.
+- Un jeu vit dans `Futurs_jeux/<identifiant>`. Ne jamais modifier un autre jeu ni ses sauvegardes.
+- `Site.json`, `Vue.json`, la scène et les maillages sont générés. Corriger la source, jamais le résultat.
+- Une correction utile à tous les jeux va dans l'usine ou le framework, avec un contrôle qui l'empêche de revenir et une ligne dans [defauts.json](../../../defauts.json). Une particularité reste dans le jeu.
+- Windows portrait 486 × 864. APK, publication et envoi seulement si la personne le demande.
+- Ne déclarer vérifié que ce que `etat` montre comme fait. Le reste se dit « non vérifié ».
+- Aucune ressource extérieure par défaut. Sons et modèles sont calculés ici.
+- Ni vidéo, ni rendu décoratif, ni rapport : les captures de la revue suffisent.
+
+## Répartir le travail
+
+L'usine parallélise déjà ses propres étapes. N'ajouter des agents que si la personne le demande ou si deux chantiers sont vraiment indépendants : voir [équipe](references/equipe.md).

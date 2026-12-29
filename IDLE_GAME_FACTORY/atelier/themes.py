@@ -1,0 +1,25 @@
+"""Ambiances : rôles de couleurs communs à tous les gabarits, retouches de palette et lumière du monde.
+Un concept peut partir d'une ambiance et en changer des clés avec ambiance.couleurs."""
+BASE = dict(a='corail', b='turquoise', c='jaune', nuit='nuit', bo='clair', bm='bois', bs='sombre', toit='corail2', toitj='corail', sol='planches', pave='creme',
+            herbe='herbe', paille='panneau2', paille2='ocre', tapis='tapis', tapis2='tapis2', piste='gravier', totem='etoile', embleme='etoile', arbres=['feuillu'], arbustes=['buisson'],
+            monde=dict(sol='8CC152', bord='79B046', chemin='EBD3A0', bordure='C9BDA3', route='5C6672', eau='2EC4D6', ciel='CFE8F2', soleil='FFF0D6', ombre='7F93B8', lisiere='6FA844'))
+THEMES = dict(
+    lagon=dict(embleme='vague', a='corail', b='turquoise', c='jaune', toit='teal', toitj='turquoise', pave='creme', totem='vague', arbres=['palmier'], arbustes=['fougere', 'hibiscus'],
+               monde=dict(sol='EBD09A', bord='DDBE82', chemin='FBF0D8', bordure='D9BE8E', route='5C6672', eau='2EC4D6', ciel='BFE6EE', soleil='FFF1D2', ombre='88A2C4', lisiere='8CC152')),
+    foret=dict(embleme='feuille', a='orange', b='teal', c='jaune', toit='sapin', toitj='sapin2', pave='gravier', totem='etoile', arbres=['feuillu', 'sapin'], arbustes=['fougere', 'buisson'],
+               monde=dict(sol='7DB450', bord='639B45', chemin='E3CDA2', bordure='B69B6C', route='59636E', eau='2EB8C8', ciel='CDE6E2', soleil='FFEFCF', ombre='7690A8', lisiere='519542')),
+    ferme=dict(embleme='epi', a='rouge', b='bleu', c='or_', toit='rouge', toitj='corail2', pave='gravier', totem='etoile', arbres=['feuillu'], arbustes=['buisson', 'herbes'],
+               monde=dict(sol='9CCB5A', bord='82B548', chemin='EAD2A0', bordure='BF9F68', route='5C6672', eau='3FB6D8', ciel='D3EAF4', soleil='FFF0CC', ombre='8398B4', lisiere='79B046')),
+    desert=dict(embleme='soleil', a='framboise', b='turquoise', c='or_', toit='ocre4', toitj='ocre2', pave='calcaire3', totem='etoile', arbres=['palmier'], arbustes=['herbes', 'buisson'],
+                monde=dict(sol='EBC284', bord='D9A965', chemin='F8E5BE', bordure='C99A5A', route='655F63', eau='2EC4B6', ciel='F6E3C5', soleil='FFE9C0', ombre='A39ABF', lisiere='DDB26E')),
+    fete=dict(embleme='etoile', a='framboise', b='violet', c='citron', toit='violet', toitj='rose', pave='creme', totem='etoile', arbres=['feuillu'], arbustes=['hibiscus', 'buisson'],
+              monde=dict(sol='8FCB72', bord='74B45C', chemin='F6DCCB', bordure='D3A590', route='565C74', eau='4FC3E8', ciel='D9DDF6', soleil='FFEEDC', ombre='8A8CC4', lisiere='74AE50')),
+    neige=dict(embleme='flocon', a='corail', b='bleu', c='jaune', toit='sombre', toitj='bois', pave='calcaire3', totem='etoile', arbres=['sapin'], arbustes=['buisson'], herbe='neige',
+               monde=dict(sol='E9F1F7', bord='CBDCE8', chemin='D9C6A4', bordure='B7A27E', route='5A6675', eau='69C5DE', ciel='D4E6F3', soleil='FFF3E2', ombre='8FA9CF', lisiere='DCE8F0')))
+
+
+def couleurs(ambiance):
+    c = {**BASE, **THEMES.get(ambiance.get('palette'), {})}
+    c['monde'] = {**BASE['monde'], **c['monde'], **ambiance.get('monde', {})}
+    c.update(ambiance.get('couleurs', {}))
+    return c

@@ -1,0 +1,83 @@
+using System;
+using System.Collections.Generic;
+
+namespace MobileTycoon.Park
+{
+    public enum Phase { Walk, Queue, Access, Seated, Ride, Leave, Pause, Shuttle }
+    public enum CarPhase { Arriving, Parked, Leaving }
+    public enum Upgrade { Level, Speed, Fare, Zone, Parking }
+    public enum ParkEventKind { Sale, Purchased, Opened, Goal, Season, Started }
+
+    [Serializable]
+    public sealed class ParkState
+    {
+        public const int CurrentSchema = 1;
+        public int schema = CurrentSchema;
+        public string site;
+        public long tick, coins, earned, lastUtc, ticket;
+        public int nextVisitor, nextCar, served, lost, full, season, zones = 1, goal, parkingLevel = 1;
+        public long parkingAt, nextCarAt, boostThrough;
+        public uint seed = 2463534242;
+        public float rating = .45f;
+        public bool reducedMotion, hintSeen;
+        public string name;
+        public int[] income = new int[ParkSession.Buckets];
+        public FacilityState[] facilities;
+        public List<Visitor> visitors = new List<Visitor>();
+        public List<Car> cars = new List<Car>();
+    }
+
+    [Serializable]
+    public sealed class FacilityState
+    {
+        public string id;
+        public int level, speed = 1, fare = 1, served;
+        public long finishAt, readyAt, boardAt, runUntil;
+        public long[] lanes = Array.Empty<long>();
+        public int[] sales = new int[ParkSession.Buckets];
+        public bool draining;
+    }
+
+    [Serializable]
+    public sealed class Visitor
+    {
+        public int id, look, car = -1, goal, slot = -1, level, from, to, epoch, fare, wants, tries;
+        public int next = -1;            // place booked at the counter, before the ticket is paid
+        public long done, until, since, ticket;
+        public Phase phase;
+        public float along, walked, hunger, thirst, relief, mood = .42f;
+        public bool paid, dressed, leaving, refused;
+        [NonSerialized] public float Side, Before;
+        [NonSerialized] public bool Placed;
+    }
+
+    [Serializable]
+    public sealed class Car
+    {
+        public int id, stall, look, group, toDrop, away;
+        public CarPhase phase;
+        public long since, until, nextDrop;
+    }
+
+    public readonly struct ParkEvent
+    {
+        public readonly ParkEventKind Kind;
+        public readonly int Index, Visitor;
+        public readonly long Coins;
+        public readonly Upgrade Upgrade;
+        public ParkEvent(ParkEventKind kind, int index, long coins = 0, int visitor = 0, Upgrade upgrade = Upgrade.Level)
+        { Kind = kind; Index = index; Coins = coins; Visitor = visitor; Upgrade = upgrade; }
+    }
+
+    public readonly struct ParkOffer
+    {
+        public readonly Upgrade Kind;
+        public readonly int Index, Level;
+        public readonly long Cost;
+        public readonly string Reason;
+        public bool Max => Cost < 0;
+        public bool Available => Reason == null;
+        public ParkOffer(Upgrade kind, int index, int level, long cost, string reason)
+        { Kind = kind; Index = index; Level = level; Cost = cost; Reason = reason; }
+    }
+}

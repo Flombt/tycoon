@@ -1,0 +1,232 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using MobileTycoon.Park;
+
+// Les situations qui ont bloqué les deux premiers jeux, rejouées sur chaque nouveau jeu.
+static class Epreuves
+{
+    public static object Tout(ParkSpec s, Func<ParkState, ParkState> copie)
+    {
+        var defauts = new List<string>();
+        var mesures = new Dictionary<string, double>();
+        void Non(bool faute, string quoi) { if (faute && !defauts.Contains(quoi)) defauts.Add(quoi); }
+
+        // Chaque niveau de chaque installation, sous forte affluence, avec des travaux lancés en plein service.
+        var plein = Riche(s);
+        var foule = new Crowd();
+        var vu = new Dictionary<int, (long depuis, Phase phase, int but, float ou)>();
+        var positions = new Dictionary<int, P3>();
+        int servisAvant = 0;
+        double saut = 0, sautAcces = 0;
+        string ou = "";
+        for (int k = 0; k < 40 * 60 * ParkSession.Hz; k++)
+        {
+            plein.Step();
+            if (k % (4 * ParkSession.Hz) == 0)
+                for (int i = 0; i < s.facilities.Length; i++)
+                    foreach (var q in new[] { Upgrade.Level, Upgrade.Zone, Upgrade.Speed, Upgrade.Parking })
+                    {
+                        var o = plein.Quote(q, q == Upgrade.Zone ? Math.Min(plein.State.zones, s.zones.Length - 1) : i);
+                        if (o.Available && (q != Upgrade.Level || (k / (4 * ParkSession.Hz) + i) % 9 == 0)) plein.Buy(o);
+                    }
+            foule.Step(plein);
+            var vivants = new HashSet<int>();
+            foreach (var v in plein.Visitors)
+            {
+                vivants.Add(v.id);
+                var ici = plein.Where(v).At;
+                if (positions.TryGetValue(v.id, out var hier))
+                {
+                    double d = (ici - hier).Length;
+                    // le pas qui termine une glissade appartient encore à la glissade
+                    if (v.phase == Phase.Ride || vu.TryGetValue(v.id, out var av) && av.phase == Phase.Ride) sautAcces = Math.Max(sautAcces, d);
+                    else if (d > saut) { saut = d; ou = $"{v.phase} {(v.goal >= 0 ? s.facilities[v.goal].id : "")}"; }
+                }
+                positions[v.id] = ici;
+                if (!vu.TryGetValue(v.id, out var m) || m.phase != v.phase || m.but != v.goal || v.phase == Phase.Walk && v.along > m.ou + .5f || v.phase == Phase.Queue && v.along < m.ou - .3f)
+                    vu[v.id] = (plein.Tick, v.phase, v.goal, v.along);
+                else if (plein.Tick - m.depuis > 300 * ParkSession.Hz)
+                    Non(true, $"un visiteur reste figé ({v.phase}) à {(v.goal >= 0 ? s.facilities[v.goal].id : "la promenade")}");
+            }
+            if (k % 900 == 0) foreach (int id in positions.Keys.Where(x => !vivants.Contains(x)).ToList()) { positions.Remove(id); vu.Remove(id); }
+            if (k % (120 * ParkSession.Hz) == 0 && k > 0) { Non(plein.State.served == servisAvant, "plus aucun visiteur servi pendant deux minutes"); servisAvant = plein.State.served; }
+            if (k % 30 == 0) Reservations(plein, Non);
+        }
+        mesures["pas_max"] = Math.Round(saut, 3);
+        Non(saut > .13, $"un visiteur saute de {saut:0.00} m d'une image à l'autre ({ou})");
+        Non(sautAcces > .6, $"un passager avance de {sautAcces:0.00} m par pas");
+        mesures["pas_max_activite"] = Math.Round(sautAcces, 3);
+        mesures["superposes"] = Math.Round(foule.Close / (double)Math.Max(1, foule.Seen), 4);
+        mesures["visiteurs"] = plein.Visitors.Count;
+        Non(plein.State.facilities.Any(f => f.level < s.facilities.First(x => x.id == f.id).levels.Length), "un niveau n'a jamais pu être construit : " +
+            string.Join(", ", plein.State.facilities.Where(f => f.level < s.facilities.First(x => x.id == f.id).levels.Length).Select(f => f.id)));
+        foreach (var f in plein.State.facilities) Non(f.served == 0, $"{f.id} n'a servi personne en quarante minutes");
+        Non(mesures["superposes"] > .035, $"{mesures["superposes"]:P1} des marcheurs se superposent");
+
+        // Le parc se vide quand plus personne n'arrive : personne ne reste prisonnier.
+        plein.State.nextCarAt = long.MaxValue / 2;
+        var sans = plein;
+        int vide = 0;
+        for (int k = 0; k < 60 * 60 * ParkSession.Hz && sans.Visitors.Count > 0; k++) { vide = k; sans.State.nextCarAt = long.MaxValue / 2; sans.Step(); if (sans.Visitors.Count > 0 && sans.Visitors.All(v => v.car < 0) && k > 15 * 60 * ParkSession.Hz) break; }
+        mesures["vide_min"] = Math.Round(vide / 60.0 / ParkSession.Hz, 1);
+        Non(sans.Visitors.Any(v => v.car >= 0), "des visiteurs ne retrouvent pas la sortie, même après une heure");
+
+        // Sauvegarde au milieu de n'importe quoi : la partie rechargée suit exactement la même route.
+        var a = Riche(s);
+        for (int t = 0; t < 6; t++)
+        {
+            for (int k = 0; k < 97 * ParkSession.Hz + t * 11; k++)
+            {
+                a.Step();
+                if (k % 200 == 0) for (int i = 0; i < s.facilities.Length; i++) { var o = a.Quote(Upgrade.Level, i); if (o.Available) a.Buy(o); }
+                if (k % 900 == 0) { var o = a.Quote(Upgrade.Zone, Math.Min(a.State.zones, s.zones.Length - 1)); if (o.Available) a.Buy(o); }
+            }
+            var b = new ParkSession(s, copie(a.State));
+            var c = new ParkSession(s, copie(a.State));
+            for (int k = 0; k < 60 * ParkSession.Hz; k++) { b.Step(); c.Step(); }
+            Non(b.Coins != c.Coins || b.Visitors.Count != c.Visitors.Count, "deux reprises de la même sauvegarde divergent");
+            for (int k = 0; k < 60 * ParkSession.Hz; k++) a.Step();
+            Non(a.Coins != b.Coins || a.State.served != b.State.served, "la partie rechargée diverge de la partie continue");
+        }
+
+        // Le parc grandit avec ce qui est construit : à chaque instant, chacun marche sur un chemin déjà au sol,
+        // et un chemin ouvert le reste. L'ordre des achats change à chaque passage.
+        for (int ordre = 0; ordre < 3; ordre++)
+        {
+            var pas = Riche(s);
+            var hasard = new Random(ordre * 31 + 7);
+            var ouverts = new bool[s.edges.Length];
+            int depart = Enumerable.Range(0, s.edges.Length).Count(pas.Walked);
+            if (ordre == 0) mesures["chemins_au_depart"] = Math.Round(depart / (double)s.edges.Length, 2);
+            for (int k = 0; k < 420 * ParkSession.Hz; k++)
+            {
+                if (k % 90 == 0)
+                {
+                    var choix = Enumerable.Range(0, s.facilities.Length).Where(i => !pas.Raised(i)).Select(i => pas.Quote(Upgrade.Level, i)).Where(o => o.Available).ToList();
+                    var terrain = pas.State.zones < s.zones.Length ? pas.Quote(Upgrade.Zone, pas.State.zones) : default;
+                    if (terrain.Available && (choix.Count == 0 || hasard.Next(4) == 0)) pas.Buy(terrain);
+                    else if (choix.Count > 0) pas.Buy(choix[hasard.Next(choix.Count)]);
+                }
+                pas.Step();
+                if (k % 20 != 0) continue;
+                for (int e = 0; e < ouverts.Length; e++) { Non(ouverts[e] && !pas.Walked(e), "un chemin déjà ouvert disparaît"); ouverts[e] = pas.Walked(e); }
+                foreach (var v in pas.Visitors) Non(!pas.OnPath(v), "un visiteur marche hors des chemins ouverts");
+            }
+        }
+
+        // Règle de la personne : au guichet, chacun reçoit l'activité ouverte où il y a le moins de monde, et sa place est réservée avant le billet.
+        var foules = Riche(s);
+        for (int i = 0; i < s.facilities.Length; i++) { var o = foules.Quote(Upgrade.Level, i); if (o.Available) foules.Buy(o); }
+        var promis = new Dictionary<int, int>();
+        int attribues = 0, refuses = 0;
+        var partis = new HashSet<int>();
+        for (int k = 0; k < 900 * ParkSession.Hz; k++)
+        {
+            // grosse affluence pendant le deuxième tiers : le guichet doit refuser proprement
+            if (k > 300 * ParkSession.Hz && k < 600 * ParkSession.Hz && k % 12 == 0 && foules.Visitors.Count < 200) foules.State.visitors.Add(new Visitor { id = ++foules.State.nextVisitor, from = s.parking.shuttleNode, to = s.facilities[foules.Gate].door, epoch = foules.State.zones, goal = ParkSession.Stroll, phase = Phase.Pause, wants = 3, since = foules.Tick, until = foules.Tick + 1 });
+            foules.Step();
+            foreach (var v in foules.Visitors)
+            {
+                int hier = promis.TryGetValue(v.id, out int x) ? x : -1;
+                promis[v.id] = v.next;
+                if (v.refused && v.leaving && partis.Add(v.id)) refuses++;
+                if (v.next < 0 || v.next == hier || s.facilities[v.next].role != "activity") continue;
+                attribues++;
+                int moins = int.MaxValue;
+                for (int j = 0; j < s.facilities.Length; j++)
+                    if (s.facilities[j].role == "activity" && foules.State.facilities[j].level > 0 && string.IsNullOrEmpty(s.facilities[j].requires)) moins = Math.Min(moins, foules.Expected(j));
+                Non(moins < int.MaxValue && foules.Expected(v.next) - 1 > moins + 3, $"{s.facilities[v.next].id} reçoit un visiteur alors qu'une activité a moins de monde");
+            }
+            if (k % 15 == 0) Reservations(foules, Non);
+        }
+        mesures["refuses"] = refuses;
+        Non(refuses == 0, "l'affluence n'a fait refuser personne : le cas n'est pas éprouvé");
+        for (int k = 0; k < 420 * ParkSession.Hz; k++) foules.Step();
+        Non(foules.Visitors.Count(v => v.refused && !v.leaving) > 3, "des visiteurs refusés restent à l'accueil");
+
+        // Gains ×2 : un seul paiement au prix affiché, recettes doublées, durée finie.
+        var double_ = new ParkSession(s);
+        double_.State.coins = 1000;
+        var devis = double_.QuoteBoost();
+        double_.State.coins += 500;
+        Non(devis.Price != 350 || !double_.BuyBoost(devis) || double_.Coins != 1150 || double_.BuyBoost(devis), "le bonus ne respecte pas son devis");
+        double_ = new ParkSession(s, copie(double_.State));
+        Non(double_.BoostTicksLeft != ParkSession.BoostTicks, "le bonus ne survit pas à la reprise");
+        var jumeau = new ParkSession(s, copie(double_.State));
+        jumeau.State.boostThrough = 0;
+        long avecBonus = -double_.State.earned, sansBonus = -jumeau.State.earned;
+        for (int k = 0; k < 120 * ParkSession.Hz; k++) { double_.Step(); jumeau.Step(); }
+        avecBonus += double_.State.earned; sansBonus += jumeau.State.earned;
+        Non(sansBonus == 0 || avecBonus != 2 * sansBonus, $"le bonus rapporte {avecBonus} au lieu de {2 * sansBonus}");
+        Non(double_.IncomePerMinute != jumeau.IncomePerMinute, "le bonus gonfle le revenu de référence des absences");
+        double_.State.boostThrough = double_.Tick;
+        Non(double_.BoostTicksLeft != 0, "le bonus ne s'arrête pas");
+
+        // Fichiers : coupure pendant l'écriture, fichier tronqué, contenu altéré.
+        string dossier = Path.Combine(Path.GetTempPath(), "banc-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            using (var r = new RevisionStore(dossier)) { r.Load<string>(x => x); r.Save("un"); r.Save("deux"); r.Save("trois"); }
+            string recent = Path.Combine(dossier, "parc-a.sav");
+            using (var r = new RevisionStore(dossier)) Non(r.Load<string>(x => x) != "trois", "la sauvegarde la plus récente n'est pas relue");
+            File.WriteAllBytes(recent, File.ReadAllBytes(recent).Take(20).ToArray());
+            using (var r = new RevisionStore(dossier)) Non(r.Load<string>(x => x) != "deux" || !r.Recovered, "une sauvegarde tronquée fait perdre la précédente");
+        }
+        finally { if (Directory.Exists(dossier)) Directory.Delete(dossier, true); }
+
+        // Chaque amélioration change un chiffre que le joueur voit.
+        var neuf = new ParkSession(s);
+        for (int i = 0; i < s.facilities.Length; i++)
+        {
+            var f = s.facilities[i];
+            for (int n = 1; n < f.levels.Length; n++) Non(Pareil(neuf.Preview(i, n, 1, 1), neuf.Preview(i, n + 1, 1, 1)), $"{f.id} niveau {n + 1} ne change rien");
+            for (int n = 1; n <= f.speedCosts.Length; n++) Non(neuf.Preview(i, 3, n, 1).PerMinute >= neuf.Preview(i, 3, n + 1, 1).PerMinute, $"{f.id} : le cran {n} du personnel ne change rien");
+            for (int n = 1; n <= f.fareCosts.Length; n++) Non(f.fare > 0 && neuf.Preview(i, 3, 1, n).Fare >= neuf.Preview(i, 3, 1, n + 1).Fare, $"{f.id} : le cran {n} de qualité ne change rien");
+        }
+
+        // Nouvelle saison : le parc repart, la partie reste valide.
+        var saison = Riche(s);
+        saison.State.visitors.Clear();
+        saison.State.cars.Clear();
+        foreach (var f in saison.State.facilities) f.level = s.facilities.First(x => x.id == f.id).levels.Length;
+        saison.State.zones = s.zones.Length;
+        saison = new ParkSession(s, copie(saison.State));
+        Non(!saison.StartSeason(), "la nouvelle saison ne démarre pas");
+        for (int k = 0; k < 240 * ParkSession.Hz; k++) saison.Step();
+        Non(saison.State.served < 10, "la nouvelle saison reste vide");
+        new ParkSession(s, copie(saison.State));
+        return new { defauts, mesures };
+    }
+
+    static bool Pareil(ParkSession.Figures a, ParkSession.Figures b) => a.Slots == b.Slots && a.Queue == b.Queue && a.PerMinute == b.PerMinute && a.Fare == b.Fare;
+
+    static ParkSession Riche(ParkSpec s)
+    {
+        var j = new ParkSession(s);
+        j.State.coins = 4_000_000_000_000;
+        return j;
+    }
+
+    // Les compteurs de places doivent toujours correspondre à des visiteurs vivants.
+    static void Reservations(ParkSession j, Action<bool, string> non)
+    {
+        for (int i = 0; i < j.Site.facilities.Length; i++)
+        {
+            int marche = 0, dedans = 0;
+            foreach (var v in j.Visitors)
+            {
+                if (v.next == i) marche++;
+                non(v.paid && v.goal == j.Gate && v.phase == Phase.Leave && v.next < 0, "un billet est vendu sans place réservée");
+                non(v.refused && v.paid, "un visiteur refusé a payé");
+                if (v.goal != i) continue;
+                if (v.phase == Phase.Walk || v.phase == Phase.Queue) marche++;
+                if (v.phase == Phase.Access || v.phase == Phase.Seated || v.phase == Phase.Ride) dedans++;
+            }
+            non(marche != j.Reserved(i), $"{j.Site.facilities[i].id} : réservation non libérée");
+            non(dedans != j.Active(i), $"{j.Site.facilities[i].id} : place occupée par personne");
+            non(j.Reserved(i) > Math.Max(1, j.QueuePlaces(i)), $"{j.Site.facilities[i].id} : file au-delà de sa capacité");
+        }
+    }
+}

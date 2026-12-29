@@ -1,0 +1,48 @@
+# Décisions déjà prises
+
+Elles viennent des retours reçus sur la station de ski et Via Ferrata. Les appliquer d'emblée : ce sont les corrections que la personne n'aura pas à redemander. Une demande contraire de sa part l'emporte toujours.
+
+## Écran
+
+- Garder l'interface existante, sa disposition, ses couleurs et ses portraits. Une refonte des fiches et de nouvelles couleurs ont été refusées.
+- Écrire le moins possible : un nom, une valeur, un verbe. Pas de mission permanente, pas de message à chaque vente, pas d'explication de ce qui se voit.
+- **Ne jamais afficher la différence entre un prix et le solde**, ni « −123 », ni « Il manque… ». Bouton gris, verbe et prix.
+- Toujours « Tout au maximum » dans les réglages : il ouvre le jeu terminé, sans toucher à la partie.
+- Pas de commande de bus de 200 visiteurs, vue dans le premier jeu puis retirée.
+- Un glissement, un pincement ou la molette n'achètent jamais.
+- Retirer les phrases qui répètent la ligne du dessous. Treize menus du ski ont été validés ainsi, voir la planche du skill `tycoon-interface`.
+- Vitesse ×1. Portrait 486 × 864 sur Windows. Caméra orthographique, inclinaison 46°, rotation −11,5°, le domaine monte vers le haut à droite.
+
+## Carte
+
+- **Le terrain s'agrandit en même temps que les bâtiments.** Pas d'emplacement prédéfini, pas de petite pancarte « + », pas de parcelle : la forêt couvre tout jusqu'à l'achat. Détail dans [terrain](terrain.md).
+- **Sol d'un seul tenant, fluide à l'œil.** Jamais des morceaux de chemin superposés.
+
+## Progression
+
+- Un achat coûte nettement plus que ce que rapporte un seul visiteur. Un premier barème où un skieur payait l'amélioration a été jugé trop facile. Le prix se compte en nombre de passages : quelques-uns au début, plusieurs dizaines à la fin.
+- Le tout début est généreux et peu chargé : deux ou trois bâtiments, un premier achat en quelques secondes.
+- Chaque amélioration change quelque chose qu'on voit et quelque chose qu'on mesure.
+- Peu d'idées, bien finies. Une liste de seize nouveautés a été refusée. L'inspiration est Theme Park Tycoon, puis Supermarket Tycoon.
+- La durée d'un séjour doit remplir les bâtiments : si quatre visiteurs arrivent par minute, un bain de dix secondes reste vide.
+
+## Visiteurs
+
+- Les personnages articulés du jeu, jamais des pions.
+- On arrive en voiture ou en navette, on descend, on passe au guichet, on va à l'activité, on repart.
+- Au guichet, chacun reçoit l'activité ouverte où il y a le moins de monde, en comptant ceux qui sont en route. La place est réservée avant le billet.
+- Tout est complet ? La personne vient jusqu'à l'accueil, ne paie pas, et repart avec un visage mécontent au-dessus de la tête.
+- Personne ne se fige, ne saute, ne traverse un mur, ne disparaît quand un bâtiment change de niveau.
+
+## Modèles
+
+- De vrais modèles 3D cohérents entre eux, pas des images ni des formes provisoires. Les défauts remarqués en premier : escaliers, eau, collisions, pieds qui flottent.
+- L'objet attendu, pas un à-peu-près : pour la luge, la demande était un bac en plastique moulé, une bouée a été refusée.
+- Grandes attractions à leur vraie taille. Une réduction pour tenir dans une case les rend tristes.
+
+## Livraison
+
+- Une version Windows à lancer d'un double-clic. APK seulement sur demande.
+- Pas de vidéo, de rendu décoratif ni de long rapport. Dire en quelques phrases ce qui a été vérifié et ce qui ne l'a pas été.
+- Ne pas demander de valider des étapes intermédiaires.
+- Aucune marque, aucun nom ni modèle copié d'un jeu existant.

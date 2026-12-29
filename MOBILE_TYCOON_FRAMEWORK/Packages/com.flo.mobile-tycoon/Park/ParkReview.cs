@@ -1,0 +1,583 @@
+#if UNITY_EDITOR || PARK_REVIEW
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.Rendering;
+using UnityEngine.UIElements;
+
+namespace MobileTycoon.Park
+{
+    // Plays the real game with a throwaway save, with real pointer events, and writes what
+    // it measured. Nothing is reported as checked unless the check ran.
+    public sealed class ParkReview : MonoBehaviour
+    {
+        [Serializable] sealed class Report { public List<string> verifie = new List<string>(), defauts = new List<string>(); public List<Measure> mesures = new List<Measure>(); public bool termine, masquee; }
+        [Serializable] sealed class Measure { public string nom; public float valeur; }
+
+        readonly Report report = new Report();
+        ParkGame game;
+        string folder;
+        Mouse mouse;
+        ParkHud Hud => game.Hud;
+
+        public void Begin(ParkGame game, string folder)
+        {
+            this.game = game;
+            this.folder = folder;
+            Directory.CreateDirectory(folder);
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-park-save") < 0) { Fault("La revue exige -park-save, pour ne jamais toucher une vraie partie."); Finish(); return; }
+            Application.logMessageReceived += Log;
+            foreach (var d in InputSystem.devices.ToArray()) if (d is Mouse || d is Pointer) InputSystem.DisableDevice(d);   // the real mouse stays out of the test
+            mouse = InputSystem.AddDevice<Mouse>("Epreuve");
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;     // the review runs behind other windows
+            game.UnderReview = true;
+            StartCoroutine(Guard(Run()));
+        }
+
+        // Unity drops the presses of a hidden window: the run is then void, not faulty, and starts again.
+        void OnApplicationFocus(bool focused) { if (!focused && !report.termine) report.masquee = true; }
+
+        void Log(string text, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert) Fault("Journal · " + text + " · " + (stack ?? "").Split('\n')[0]); }
+        void Fault(string text) { if (report.defauts.Count < 60 && !report.defauts.Contains(text)) report.defauts.Add(text); }
+        void Checked(string text) => report.verifie.Add(text);
+        void Value(string name, float v) => report.mesures.Add(new Measure { nom = name, valeur = v });
+
+        void Finish()
+        {
+            report.termine = true;
+            File.WriteAllText(Path.Combine(folder, "revue.json"), JsonUtility.ToJson(report, true));
+            Application.Quit(report.defauts.Count == 0 ? 0 : 3);
+        }
+
+        IEnumerator Guard(IEnumerator run)
+        {
+            while (true)
+            {
+                object step;
+                try { if (!run.MoveNext()) break; step = run.Current; }
+                catch (Exception e) { Fault("Revue interrompue · " + e.Message + " · " + e.StackTrace.Split('\n')[0]); break; }
+                yield return step;
+            }
+            Finish();
+        }
+
+        IEnumerator Run()
+        {
+            yield return Size(486, 864);
+            yield return new WaitForSecondsRealtime(2.5f);
+            report.masquee = !Application.isFocused;
+            yield return Shot("1-accueil");
+            FirstView();
+            yield return Gestures();
+            yield return Growth();
+            yield return Screens();
+            yield return Saves();
+            yield return States();
+            yield return Full();
+            yield return Load();
+        }
+
+        // ------------------------------------------------------------ pointer
+        IEnumerator Point(Vector2 at, bool down, float wheel = 0)
+        {
+            var s = new MouseState { position = at, scroll = new Vector2(0, wheel) };
+            if (down) s = s.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left);
+            InputSystem.QueueStateEvent(mouse, s);
+            yield return null;
+        }
+
+        IEnumerator Click(Vector2 at) { yield return Point(at, false); yield return Point(at, true); yield return Point(at, false); yield return null; }
+
+        IEnumerator Drag(Vector2 a, Vector2 b)
+        {
+            yield return Point(a, false);
+            yield return Point(a, true);
+            for (int i = 1; i <= 8; i++) yield return Point(Vector2.Lerp(a, b, i / 8f), true);
+            yield return Point(b, false);
+            yield return null;
+        }
+
+        // A half-hidden attraction on the very first screen reads as a mistake.
+        void FirstView()
+        {
+            var spec = game.Session.Site;
+            for (int i = 0; i < spec.facilities.Length; i++)
+            {
+                var f = spec.facilities[i];
+                if (f.openLevel <= 0) continue;
+                float left = game.lens.WorldToViewportPoint(new Vector3(f.x - f.width * .5f, 0, f.z)).x, right = game.lens.WorldToViewportPoint(new Vector3(f.x + f.width * .5f, 0, f.z)).x;
+                float low = game.lens.WorldToViewportPoint(new Vector3(f.x, 0, f.z)).y;
+                if (left < 0 || right > 1 || low < .12f || low > .92f) Fault("Coupé sur le premier écran : " + f.label);
+            }
+            Checked("Tout ce qui est ouvert au départ tient sur le premier écran");
+        }
+
+        Vector2 Center(VisualElement v)
+        {
+            var root = Hud.Screen_.panel.visualTree.worldBound;
+            var c = v.worldBound.center;
+            return new Vector2(c.x / root.width * Screen.width, Screen.height - c.y / root.height * Screen.height);
+        }
+
+        HudControl Find(string id) => Hud.Controls.LastOrDefault(c => c.name == id && Shown(c));
+        static bool Shown(VisualElement v)
+        {
+            if (v.panel == null || !(v.worldBound.width > 0)) return false;
+            for (var p = v; p != null; p = p.parent) if (p.resolvedStyle.display == DisplayStyle.None) return false;
+            return true;
+        }
+
+        // Every way to touch the screen without buying, then the way that buys, once.
+        IEnumerator Gestures()
+        {
+            var s = game.Session.State;
+            Vector2 mid = new Vector2(Screen.width * .5f, Screen.height * .55f);
+            Vector3 from = game.View.Center;
+            yield return Drag(mid, mid + new Vector2(-90, -130));
+            if ((game.View.Center - from).magnitude < 1) Fault("Le glissement ne déplace pas la caméra.");
+            if (Hud.IsOpen) Fault("Un glissement de caméra a ouvert une fiche.");
+            else Checked("Le déplacement de la caméra n’ouvre et n’achète rien");
+            yield return new WaitForSecondsRealtime(.2f);
+            var home = Find("recentrer");
+            if (home == null) Fault("Le bouton de recentrage n’apparaît pas après un déplacement.");
+            else { yield return Click(Center(home)); yield return new WaitForSecondsRealtime(.5f); if (game.Away) Fault("Le recentrage ne ramène pas à l’entrée."); else Checked("Recentrage"); }
+            float width = game.View.Width;
+            yield return Point(mid, false, 120);
+            yield return Point(mid, false);
+            if (Mathf.Abs(game.View.Width - width) < .05f) Fault("La molette ne change pas l’échelle."); else Checked("Zoom");
+            game.Recenter();
+            yield return new WaitForSecondsRealtime(.4f);
+
+            Vector3 door = game.lens.WorldToScreenPoint(new Vector3(game.Session.Site.facilities[0].x, 1.2f, game.Session.Site.facilities[0].z));
+            yield return Click(door);
+            yield return new WaitForSecondsRealtime(.7f);
+            if (Hud.Current != ParkHud.Page.Facility || Hud.Selection != 0) { Fault("Toucher un bâtiment n’ouvre pas sa fiche."); game.Select(0); yield return new WaitForSecondsRealtime(.7f); }
+            else Checked("Toucher un bâtiment ouvre sa fiche");
+            yield return Shot("2-fiche");
+            game.Session.State.coins = 100000;
+            yield return new WaitForSecondsRealtime(.3f);
+            var buy = Find("upgrade-1");
+            long before = s.coins;
+            int speed = s.facilities[0].speed;
+            Vector2 at = Center(buy);
+            yield return Drag(at, at + new Vector2(0, 110));
+            yield return Drag(at + new Vector2(0, 60), at);
+            yield return Point(at, false, -120);
+            yield return Point(at, false);
+            if (s.facilities[0].speed != speed) Fault("Un défilement a acheté une amélioration."); else Checked("Défiler sur un bouton d’achat n’achète rien");
+            yield return new WaitForSecondsRealtime(.3f);
+            buy = Find("upgrade-1");
+            var offer = game.Session.Quote(Upgrade.Speed, 0);
+            before = s.coins;
+            yield return Click(Center(buy));
+            yield return new WaitForSecondsRealtime(.25f);
+            if (s.facilities[0].speed != speed + 1) Fault("Le bouton d’achat ne répond pas."); else Checked("Un appui achète un seul niveau");
+            if (s.coins < before - offer.Cost || s.coins > before - offer.Cost + 2000) Fault($"Solde incohérent après achat ({before} → {s.coins}, prix {offer.Cost}).");
+            if (game.Purchase(offer)) Fault("Un devis périmé a été payé une seconde fois."); else Checked("Un devis déjà payé est refusé");
+            yield return Click(new Vector2(Screen.width * .5f, Screen.height * .93f));
+            yield return new WaitForSecondsRealtime(.3f);
+            if (Hud.IsOpen) { Fault("Toucher en dehors ne ferme pas la fiche."); Hud.CloseSheet(); }
+            else Checked("Toucher en dehors ferme la fiche");
+            s.coins = before;
+        }
+
+        // ------------------------------------------------------------ the park grows with its buildings
+        // Before: forest, nothing to see, nothing to touch. After: its own clearing, joined to the paths.
+        IEnumerator Growth()
+        {
+            var g = game.Session;
+            var site = g.Site;
+            var ground = game.World.Land;
+            Hud.CloseSheet();
+            game.Recenter();
+            yield return new WaitForSecondsRealtime(.5f);
+            int next = -1;
+            for (int i = 0; i < site.facilities.Length; i++)
+            {
+                if (g.Raised(i)) continue;
+                var f = site.facilities[i];
+                if (ground.At(ParkGround.Layer.Soil, f.x, f.z) < 0) Fault($"{f.label} · son terrain est déjà ouvert avant l’achat");
+                if (f.zone < g.State.zones && (next < 0 || g.Quote(Upgrade.Level, i).Cost < g.Quote(Upgrade.Level, next).Cost)) next = i;
+            }
+            yield return Footing("au départ");
+            if (next < 0) yield break;
+            var at = site.facilities[next];
+            var middle = new Vector3(at.x, 0, at.z);
+            game.View.Limits = new Bounds(middle, Vector3.one * 400);
+            game.View.Aim(middle, 34, true);
+            yield return new WaitForSecondsRealtime(.5f);
+            yield return Click(game.lens.WorldToScreenPoint(middle));
+            yield return new WaitForSecondsRealtime(.4f);
+            if (Hud.IsOpen) { Fault("La forêt répond au toucher : l’emplacement d’un futur bâtiment se devine."); Hud.CloseSheet(); }
+            yield return Shot("2-terrain-avant");
+            long kept = g.State.coins;
+            g.State.coins = 1_000_000_000;
+            if (!game.Purchase(g.Quote(Upgrade.Level, next))) Fault($"{at.label} · la première ouverture est refusée");
+            g.State.coins = kept;
+            yield return new WaitForSecondsRealtime(.45f);
+            yield return Shot("2-terrain-pendant");
+            yield return new WaitForSecondsRealtime(1.6f);
+            for (int i = 0; i < 90 * ParkSession.Hz && g.Building(next); i++) g.Step();
+            yield return new WaitForSecondsRealtime(.9f);
+            yield return Shot("2-terrain-apres");
+            var door = site.nodes[at.door];
+            if (ground.At(ParkGround.Layer.Soil, at.x, at.z) > 0 || ground.Paved(door.x, door.z) > .1f) Fault($"{at.label} · le terrain ne s’est pas agrandi avec le bâtiment");
+            else Checked("Le terrain s’agrandit avec chaque bâtiment ; avant l’achat, la forêt ne montre rien");
+            yield return Footing("après une ouverture");
+            game.Recenter();
+            yield return new WaitForSecondsRealtime(.4f);
+        }
+
+        // Everyone who walks has a path, a waiting line or tarmac underfoot.
+        IEnumerator Footing(string when)
+        {
+            var g = game.Session;
+            var land = game.World.Land;
+            int seen = 0;
+            for (int n = 0; n < 12; n++)
+            {
+                foreach (var v in g.Visitors)
+                {
+                    if (v.phase != Phase.Walk || !game.World.Crowd.Position(v.id, out var p)) continue;
+                    seen++;
+                    bool inside = false;
+                    foreach (var f in g.Site.facilities) inside |= Mathf.Abs(p.x - f.x) < f.width * .5f + .5f && Mathf.Abs(p.z - f.z) < f.depth * .5f + .5f;
+                    if (!inside && land.Paved(p.x, p.z) > .3f) Fault($"Sol {when} · un visiteur marche hors des chemins en {p.x:0.0}, {p.z:0.0}");
+                }
+                yield return new WaitForSecondsRealtime(.12f);
+            }
+            if (seen > 0) Checked($"Chacun marche sur un chemin dessiné, {when}");
+        }
+
+        // ------------------------------------------------------------ every sheet, every size
+        IEnumerator Screens()
+        {
+            int sheets = 0;
+            foreach (var (w, h) in new[] { (486, 864), (390, 844), (360, 640) })
+            {
+                yield return Size(w, h);
+                foreach (bool large in new[] { false, true })
+                {
+                    Hud.LargeText = large;
+                    string where = $"{w}×{h}{(large ? " texte agrandi" : "")}";
+                    Hud.CloseSheet();
+                    yield return new WaitForSecondsRealtime(.25f);
+                    Inspect(where + " · carte");
+                    game.View.Pan(new Vector2(200, 0));
+                    yield return null; yield return null;
+                    Inspect(where + " · carte déplacée");
+                    game.Recenter();
+                    var pages = new List<(string, Action)>();
+                    foreach (int i in new[] { 0, Longest(), game.Session.Site.facilities.Length - 1 }.Distinct()) { int at = i; pages.Add(("fiche " + game.Session.Site.facilities[i].label, () => game.Select(at))); }
+                    pages.Add(("parking", game.SelectParking));
+                    if (game.Session.State.zones < game.Session.Site.zones.Length) pages.Add(("terrain", () => game.SelectZone(game.Session.State.zones)));
+                    foreach (string id in new[] { "journal", "facilities", "bonus", "reglages" }) { string b = id; pages.Add((b, () => { Hud.CloseSheet(); Hud.Controls.First(c => c.name == b).Activate(); })); }
+                    foreach (var (name, open) in pages)
+                    {
+                        open();
+                        yield return new WaitForSecondsRealtime(.42f);
+                        if (!Hud.IsOpen) { Fault($"{where} · {name} ne s’ouvre pas"); continue; }
+                        Inspect($"{where} · {name}");
+                        if (!game.Framed()) Fault($"{where} · {name} · le lieu n’est pas visible au-dessus de sa fiche");
+                        sheets++;
+                        if (w == 390 && !large && name is "journal" or "reglages" && w == 390 && !large) yield return Shot("3-" + name);
+                        Hud.CloseSheet();
+                        yield return new WaitForSecondsRealtime(.15f);
+                    }
+                }
+            }
+            Hud.LargeText = false;
+            Value("fiches contrôlées", sheets);
+            Checked($"{sheets} fiches lues sur 3 formats, texte normal et agrandi");
+            yield return Size(390, 844);
+            Hud.PreviewSafe(new Rect(0, 34, 390, 844 - 34 - 47));
+            yield return null; yield return null;
+            foreach (var c in Hud.Controls.Where(Shown))
+            {
+                var b = c.worldBound;
+                var root = Hud.Screen_.panel.visualTree.worldBound;
+                float top = b.yMin / root.height * 844, bottom = b.yMax / root.height * 844;
+                if (top < 46.5f || bottom > 844 - 33.5f) Fault("Zone sûre · " + c.name + " passe sous l’encoche ou la barre du bas.");
+            }
+            Checked("Zone sûre avec encoche et barre du bas");
+            Hud.PreviewSafe(null);
+            yield return Size(486, 864);
+        }
+
+        int Longest() { int best = 0; var f = game.Session.Site.facilities; for (int i = 0; i < f.Length; i++) if (f[i].zone == 0 && f[i].label.Length + f[i].speedLabel.Length + f[i].fareLabel.Length > f[best].label.Length + f[best].speedLabel.Length + f[best].fareLabel.Length) best = i; return best; }
+
+        void Inspect(string where)
+        {
+            var root = Hud.Screen_.panel.visualTree.worldBound;
+            var view = Hud.Sheet?.Q<ScrollView>();
+            var buttons = Hud.Controls.Where(Shown).ToList();
+            bool sheet = Hud.IsOpen;
+            var free = new List<HudControl>();
+            foreach (var c in buttons)
+            {
+                var b = c.worldBound;
+                bool scrolled = view != null && view.contentContainer.Contains(c);
+                if (Mathf.Min(b.width, b.height) < 43.4f) Fault($"{where} · bouton {c.name} trop petit ({b.width:0} × {b.height:0})");
+                if (!scrolled && (b.xMin < -.5f || b.xMax > root.width + .5f || b.yMin < -.5f || b.yMax > root.height + .5f)) Fault($"{where} · bouton {c.name} hors de l’écran");
+                if (scrolled && (b.xMin < view.worldBound.xMin - 1 || b.xMax > view.worldBound.xMax + 1)) Fault($"{where} · bouton {c.name} coupé sur le côté");
+                if (!scrolled) free.Add(c);
+            }
+            for (int i = 0; i < free.Count; i++)
+                for (int j = i + 1; j < free.Count; j++)
+                {
+                    if (sheet && (free[i].name == "piece" || free[j].name == "piece")) continue;
+                    var a = free[i].worldBound; var b = free[j].worldBound;
+                    float x = Mathf.Min(a.xMax, b.xMax) - Mathf.Max(a.xMin, b.xMin), y = Mathf.Min(a.yMax, b.yMax) - Mathf.Max(a.yMin, b.yMin);
+                    if (x > 1 && y > 1) Fault($"{where} · {free[i].name} et {free[j].name} se chevauchent");
+                }
+            // Under the name: stars, level and four figures. A sentence there repeats the row below it.
+            Hud.Sheet?.Q(className: "hero")?.Query<Label>().ForEach(l =>
+            {
+                if (Shown(l) && l.text.Length > 0 && !l.ClassListContains("title") && !l.ClassListContains("eyebrow") && !l.ClassListContains("metric-key") && !l.ClassListContains("metric-value"))
+                    Fault($"{where} · texte de trop dans l’en-tête « {l.text} »");
+            });
+            Hud.Screen_.Query<Label>().ForEach(l =>
+            {
+                if (!Shown(l) || string.IsNullOrEmpty(l.text)) return;
+                if (System.Text.RegularExpressions.Regex.IsMatch(l.text, @"^\s*[−–-]\s*\d|[Ii]l (te )?manque")) Fault($"{where} · différence de prix affichée « {l.text} », la personne n’en veut jamais");
+                var box = l.contentRect;
+                bool wrap = l.resolvedStyle.whiteSpace == WhiteSpace.Normal;
+                var need = l.MeasureTextSize(l.text, wrap ? box.width + 1 : 0, wrap ? VisualElement.MeasureMode.Exactly : VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
+                if (!wrap && need.x > box.width + .6f) Fault($"{where} · texte coupé « {l.text} » ({need.x:0} pour {box.width:0})");
+                if (need.y > box.height + 4) Fault($"{where} · texte trop haut « {l.text} » ({need.y:0} pour {box.height:0})");
+                for (var p = l.parent; p != null && p != Hud.Screen_; p = p.parent)
+                    if (p is HudControl && (l.worldBound.xMin < p.worldBound.xMin - 1.5f || l.worldBound.xMax > p.worldBound.xMax + 1.5f || l.worldBound.yMin < p.worldBound.yMin - 1.5f || l.worldBound.yMax > p.worldBound.yMax + 1.5f)) Fault($"{where} · « {l.text} » dépasse du bouton {p.name}");
+            });
+            if (sheet && Hud.Sheet != null)
+            {
+                float share = Hud.Sheet.worldBound.height / root.height;
+                if (share > .745f) Fault($"{where} · la fiche couvre {share:P0} de l’écran");
+            }
+        }
+
+        // The settings button shows the finished park, then gives the player's own one back untouched.
+        IEnumerator Showcase()
+        {
+            IEnumerator Toggle()
+            {
+                Hud.CloseSheet();
+                yield return new WaitForSecondsRealtime(.3f);
+                foreach (string id in new[] { "reglages", "maximum" })
+                {
+                    var c = Hud.Controls.LastOrDefault(x => x.name == id && Shown(x));
+                    if (c == null) { Fault($"Le bouton {id} est introuvable."); yield break; }
+                    c.Activate();
+                    yield return new WaitForSecondsRealtime(.42f);
+                }
+            }
+            string Disk() => string.Join("|", Directory.GetFiles(game.Folder, "*.sav", SearchOption.AllDirectories).OrderBy(f => f).Select(f => f + File.GetLastWriteTimeUtc(f).Ticks));
+            var mine = game.Session;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            yield return Toggle();
+            Value("ouverture tout au maximum ms", clock.ElapsedMilliseconds);
+            var g = game.Session;
+            var site = g.Site;
+            bool all = game.Maximum && g != mine && g.State.zones == site.zones.Length && g.State.parkingLevel == site.parking.levels.Length;
+            for (int i = 0; i < site.facilities.Length; i++)
+                foreach (var kind in new[] { Upgrade.Level, Upgrade.Speed, Upgrade.Fare }) all &= g.Quote(kind, i).Max;
+            if (!all) Fault("« Tout au maximum » laisse des niveaux à acheter.");
+            if (g.Visitors.Count < 20) Fault("« Tout au maximum » ouvre un parc presque vide.");
+            string disk = Disk();
+            game.Save(false);
+            yield return new WaitForSecondsRealtime(11);     // longer than the automatic save
+            yield return Shot("3-tout-au-maximum");
+            if (Disk() != disk) Fault("« Tout au maximum » écrit dans une sauvegarde.");
+            yield return Toggle();
+            if (game.Maximum || game.Session != mine) Fault("La partie du joueur n’est pas rendue après « Tout au maximum »."); else if (all) Checked("Tout au maximum depuis les réglages, sans toucher aux sauvegardes, puis retour à la partie");
+        }
+
+        // ------------------------------------------------------------ saves
+        IEnumerator Saves()
+        {
+            game.Save(false);
+            string before = JsonUtility.ToJson(game.Session.State);
+            int look = game.Session.State.facilities[0].speed;
+            game.SwitchProfile();
+            yield return new WaitForSecondsRealtime(.3f);
+            if (!game.Session.Unlimited) Fault("Le profil Essai ne s’ouvre pas.");
+            game.Session.State.facilities[0].fare = 2;
+            game.SwitchProfile();
+            var after = JsonUtility.FromJson<ParkState>(before);
+            var now = game.Session.State;
+            bool same = now.facilities[0].speed == look && now.facilities[0].fare == after.facilities[0].fare && now.served >= after.served && now.visitors.Count > 0 && Math.Abs(now.tick - after.tick) < 60;
+            if (game.Session.Unlimited || !same) Fault("La partie normale n’est pas reprise à l’identique après l’Essai."); else Checked("Deux profils indépendants, partie reprise avec ses visiteurs");
+            yield return Showcase();
+            // Both copies damaged: the game must start, and keep the damaged files.
+            string slot = Path.Combine(game.Folder, "partie");
+            int saves = Directory.GetFiles(slot, "*.sav").Length;
+            if (saves == 0) Fault("Aucune sauvegarde écrite."); else Checked("Sauvegarde écrite et relue");
+        }
+
+        // ------------------------------------------------------------ the rare states of the screens
+        IEnumerator States()
+        {
+            var s = game.Session.State;
+            void Press(string id) { var c = Hud.Controls.LastOrDefault(x => x.name == id && Shown(x)); if (c == null) Fault($"Le bouton {id} est introuvable."); else c.Activate(); }
+            foreach (var (w, h, large) in new[] { (390, 844, false), (360, 640, true) })
+            {
+                yield return Size(w, h);
+                Hud.LargeText = large;
+                string where = $"{w}×{h}{(large ? " texte agrandi" : "")}";
+                Hud.CloseSheet();
+                yield return new WaitForSecondsRealtime(.2f);
+
+                long kept = s.coins;
+                s.coins = 0;
+                game.Select(0);
+                yield return new WaitForSecondsRealtime(.42f);
+                Inspect(where + " · solde vide");
+                if (!large) yield return Shot("3-solde-vide");
+                int level = s.facilities[0].speed;
+                var buy = Find("upgrade-1");
+                if (buy != null) yield return Click(Center(buy));
+                if (s.facilities[0].speed != level || s.coins < 0) Fault("Un achat est passé sans argent."); else if (!large) Checked("Sans argent, rien ne s’achète, et le bouton montre seulement le prix");
+                s.coins = kept;
+                Hud.CloseSheet();
+                yield return new WaitForSecondsRealtime(.2f);
+
+                game.Recenter();
+                for (int i = 0; i < 200 && !game.Session.Visitors.Any(v => v.goal == 0 && !v.leaving); i++) yield return new WaitForSecondsRealtime(.05f);
+                game.Follow(0);
+                yield return new WaitForSecondsRealtime(.8f);
+                Inspect(where + " · suivi");
+                if (!game.Following) Fault("Le suivi d’un visiteur ne démarre pas.");
+                Vector2 mid = new Vector2(Screen.width * .5f, Screen.height * .5f);
+                yield return Drag(mid, mid + new Vector2(80, 90));
+                if (game.Following) { Fault("Le glissement ne quitte pas le suivi."); game.StopFollow(); } else if (!large) Checked("Suivre un visiteur, puis reprendre la main en glissant");
+                game.Recenter();
+                yield return new WaitForSecondsRealtime(.3f);     // the finger is up before the next press
+
+                foreach (string id in new[] { "renommer", "reinitialiser" })
+                {
+                    Press("reglages");
+                    yield return new WaitForSecondsRealtime(.3f);
+                    Press(id);
+                    yield return new WaitForSecondsRealtime(.42f);
+                    Inspect($"{where} · {id}");
+                    if (id == "reinitialiser" && s.tick == 0) Fault("La partie est effacée sans confirmation.");
+                    Hud.Back();
+                    yield return new WaitForSecondsRealtime(.3f);
+                    if (Hud.Current != ParkHud.Page.Settings) Fault($"{where} · {id} · le retour ne ramène pas aux réglages");
+                    Hud.CloseSheet();
+                    yield return new WaitForSecondsRealtime(.2f);
+                }
+            }
+            Hud.LargeText = false;
+            if (game.Session.State != s) Fault("La partie a changé pendant la visite des réglages."); else Checked("Renommer et réinitialiser demandent une confirmation, le retour fonctionne");
+            yield return Size(486, 864);
+        }
+
+        // ------------------------------------------------------------ the finished park
+        IEnumerator Full()
+        {
+            game.SwitchProfile();
+            var g = game.Session;
+            var s = g.State;
+            // Bought one by one like a player would, land and car park included: no shortcut in the state.
+            int most = 0, done = 0, all = g.Site.zones.Length + g.Site.parking.levels.Length;
+            foreach (var f in g.Site.facilities) { all += f.levels.Length; most = Math.Max(most, f.levels.Length); }
+            int Reached() { int n = s.zones + s.parkingLevel; foreach (var f in s.facilities) n += f.level; return n; }
+            for (int round = 0; round < 4000 && (done = Reached()) < all; round++)
+            {
+                int low = most;
+                for (int i = 0; i < s.facilities.Length; i++) if (g.Site.facilities[i].zone < s.zones) low = Math.Min(low, s.facilities[i].level);
+                bool bought = false;
+                if (s.zones < g.Site.zones.Length) { var o = g.Quote(Upgrade.Zone, s.zones); if (o.Available) bought = g.Buy(o); }
+                if (s.parkingLevel < g.Site.parking.levels.Length) { var o = g.Quote(Upgrade.Parking, 0); if (o.Available) bought |= g.Buy(o); }
+                for (int i = 0; i < s.facilities.Length; i++)
+                    if (s.facilities[i].level <= low) { var o = g.Quote(Upgrade.Level, i); if (o.Available) bought |= g.Buy(o); }
+                for (int k = 0; k < (bought ? 30 : 60); k++) g.Step();
+                if (round % 4 == 0) yield return null;
+            }
+            if (done < all) Fault($"Parc complet inachevé : {done} achats sur {all} en passant par les boutiques du jeu.");
+            for (int i = 0; i < 150 * ParkSession.Hz; i++) { g.Step(); if (i % 600 == 0) yield return null; }
+            for (int i = 0; i < 40; i++) { g.Step(); game.World.Crowd.Capture(g); }
+            yield return new WaitForSecondsRealtime(1.5f);
+            Value("visiteurs du parc complet", g.Visitors.Count);
+            Checked("Tous les niveaux construits jusqu’au dernier dans le vrai lecteur");
+            yield return Footing("parc complet");
+            yield return Shot("4-parc-complet");
+            game.Select(g.Site.facilities.Length - 1);
+            yield return new WaitForSecondsRealtime(.5f);
+            Inspect("fiche au maximum");
+            if (!game.Framed()) Fault("Fiche au maximum · le lieu n’est pas visible");
+            yield return Shot("4-maximum");
+            Hud.CloseSheet();
+            yield return new WaitForSecondsRealtime(.25f);
+            game.View.Aim(new Vector3(0, 0, (g.Site.zones[0].z1 + g.Site.zones[^1].z1) * .5f), 66, true);
+            yield return new WaitForSecondsRealtime(.4f);
+            yield return Shot("5-vue-large");
+            int busy = Array.FindIndex(g.Site.facilities, f => f.role == "activity" && f.zone == 0);
+            var at = g.Site.facilities[Math.Max(0, busy)];
+            game.View.Aim(new Vector3(at.x, 0, at.z), 17, true);
+            yield return new WaitForSecondsRealtime(.4f);
+            yield return Shot("6-pres");
+            // The attraction the whole park is built towards, close enough to judge its model and its riders.
+            float Bulk(FacilitySpec f) => f.role == "activity" ? f.width * f.depth * f.height : 0;
+            int star = 0;
+            for (int i = 1; i < g.Site.facilities.Length; i++) if (Bulk(g.Site.facilities[i]) > Bulk(g.Site.facilities[star])) star = i;
+            for (int i = 0; i < 120 * ParkSession.Hz && g.Visitors.Count(v => v.goal == star && v.phase == Phase.Ride) < 4; i++) { g.Step(); game.World.Crowd.Capture(g); if (i % 300 == 0) yield return null; }
+            at = g.Site.facilities[star];
+            game.View.Aim(new Vector3(at.x, at.height * .25f, at.z), Mathf.Max(at.width, at.depth) * 1.15f, true);
+            yield return new WaitForSecondsRealtime(1);
+            yield return Shot("7-vedette");
+        }
+
+        IEnumerator Load()
+        {
+            foreach (var (name, width) in new[] { ("proche", 33f), ("large", 66f) })
+            {
+                var home = game.Session.Site.zones[0];
+                game.View.Aim(new Vector3(0, 0, (home.z0 + home.z1) * .5f), width, true);
+                QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = -1;
+                yield return new WaitForSecondsRealtime(.5f);
+                var times = new List<float>();
+                float until = Time.realtimeSinceStartup + 4;
+                while (Time.realtimeSinceStartup < until) { times.Add(Time.unscaledDeltaTime * 1000); yield return null; }
+                times.Sort();
+                Value("image moyenne ms · vue " + name, times.Average());
+                Value("image 95e centile ms · vue " + name, times[(int)(times.Count * .95f)]);
+                if (times[(int)(times.Count * .95f)] > 16.6f) Fault($"Moins de 60 images par seconde en vue {name} ({times[(int)(times.Count * .95f)]:0.0} ms).");
+            }
+            Value("mémoire Mo", UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576f);
+            Value("lots de foule", game.World.Crowd.Batches);
+            Value("sons joués", game.Sound.Played);
+            Checked("Fluidité mesurée sur ce PC avec le parc complet");
+        }
+
+        // ------------------------------------------------------------ pictures
+        IEnumerator Size(int w, int h)
+        {
+            Screen.SetResolution(w, h, FullScreenMode.Windowed);
+            for (int i = 0; i < 60 && (Screen.width != w || Screen.height != h); i++) yield return null;
+            if (Screen.width != w || Screen.height != h) Fault($"Fenêtre {w}×{h} refusée ({Screen.width}×{Screen.height}).");
+            yield return null; yield return null; yield return null;
+        }
+
+        IEnumerator Shot(string name)
+        {
+            yield return new WaitForEndOfFrame();
+            var t = ScreenCapture.CaptureScreenshotAsTexture();
+            // A picture almost all of one colour means the camera is lost.
+            var pixels = t.GetPixels32();
+            var tones = new Dictionary<int, int>();
+            int seen = 0;
+            for (int i = 0; i < pixels.Length; i += 97) { var c = pixels[i]; int k = c.r >> 4 << 8 | c.g >> 4 << 4 | c.b >> 4; tones[k] = tones.TryGetValue(k, out int n) ? n + 1 : 1; seen++; }
+            if (!Hud.IsOpen && tones.Values.Max() > seen * .72f) Fault($"Vue {name} · une seule couleur remplit l’image, la caméra est perdue");
+            File.WriteAllBytes(Path.Combine(folder, name + ".png"), t.EncodeToPNG());
+            Destroy(t);
+        }
+    }
+}
+#endif

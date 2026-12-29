@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "framework",
+  "title": "Atelier de simulation",
+  "theme": "Démonstrateur neutre",
+  "artDirection": "Volumes simples, socle miniature, ombres de contact.",
+  "environment": "Maquette sur un plateau. Deux parvis autonomes.",
+  "mechanics": [],
+  "startingCents": 1800,
+  "offlineLimitSeconds": 7200,
+  "facilities": [
+    {
+      "id": "pavillon",
+      "label": "Pavillon",
+      "activity": "Accueillir les visiteurs",
+      "x": -3.2,
+      "z": 4.5,
+      "initialLevel": 1,
+      "maxLevel": 4,
+      "queueSlots": 3,
+      "fareCents": 450,
+      "buildCents": 0,
+      "upgradeCents": 1100,
+      "arrivalSeconds": 2.4,
+      "serviceSeconds": 2.1,
+      "workSeconds": 1.8
+    },
+    {
+      "id": "atelier",
+      "label": "Atelier",
+      "activity": "Servir les commandes",
+      "x": 3.2,
+      "z": 0.7,
+      "initialLevel": 0,
+      "maxLevel": 4,
+      "queueSlots": 2,
+      "unlockAfterServed": 4,
+      "fareCents": 800,
+      "buildCents": 2400,
+      "upgradeCents": 1800,
+      "arrivalSeconds": 3.4,
+      "serviceSeconds": 3,
+      "workSeconds": 2.2
+    }
+  ],
+  "milestones": [
+    {"label": "Ouvrir l’accès à l’atelier", "served": 4},
+    {"label": "Servir les premiers habitués", "served": 20},
+    {"label": "Atteindre une activité régulière", "served": 50}
+  ]
+}

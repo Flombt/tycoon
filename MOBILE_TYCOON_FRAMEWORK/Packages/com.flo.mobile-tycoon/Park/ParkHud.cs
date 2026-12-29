@@ -1,0 +1,573 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace MobileTycoon.Park
+{
+    // Wallet at the top right, commands at the bottom, one blue sheet that slides up.
+    // Placement, art and thresholds come from the validated ski and via ferrata games.
+    public sealed partial class ParkHud
+    {
+        internal enum Page { None, Facility, Parking, Zone, Places, Journal, Season, Bonus, Settings, Reset, Name }
+
+        readonly ParkGame host;
+        readonly VisualElement root, screen, baseLayer, backdrop, top, dock, notices;
+        readonly Label amount, message;
+        readonly HudIcon infinity;
+        readonly HudControl wallet, home, bonusButton, hint;
+        readonly List<HudControl> controls = new List<HudControl>();
+        readonly int fixedControls;
+        readonly VisualElement follow;
+        readonly Label followState;
+        Label bonusTime;
+        Page page, origin;
+        VisualElement sheet, handle, body, hero;
+        ScrollView scroll;
+        Action draw;
+        Label title, caption;
+        double opened, nextDraw, hideAt, receiptAt = -10;
+        bool closing, pointerCancelled, largeText;
+        int dragPointer = -1, releasedFrame = -1, selection, lastBonus = -2;
+        Vector2 dragOrigin;
+        Rect lastSafe;
+        float lastWidth, lastHeight, safeBottom, logicalScale = 1, keyboardHeight, sheetInset;
+
+        static double now => Time.unscaledTimeAsDouble;
+        ParkSession Sim => host.Session;
+        ParkSpec Site => host.Session.Site;
+        public bool IsOpen => page != Page.None;
+        internal Page Current => page;
+        internal int Selection => selection;
+        internal VisualElement Screen_ => screen;
+        internal IReadOnlyList<HudControl> Controls => controls;
+        internal VisualElement Sheet => closing ? null : sheet;
+
+        public ParkHud(VisualElement root, StyleSheet style, ParkGame host)
+        {
+            this.host = host;
+            this.root = root;
+            root.Clear();
+            root.pickingMode = PickingMode.Ignore;
+            root.style.flexGrow = 1;
+            root.styleSheets.Add(style);
+            screen = Box(root, "valley");
+            screen.AddToClassList("forfait");
+            screen.name = "safe-area";
+            baseLayer = Box(screen, "base-layer");
+            backdrop = Box(screen, "backdrop");
+            top = Box(screen, "top");
+            backdrop.pickingMode = PickingMode.Position;
+
+            dock = Box(baseLayer, "dock");
+            Box(dock, "grow");
+            var navigation = Box(dock, "nav-group");
+            Box(navigation, "sign-post");
+            Dock(navigation, "journal", "Carnet", HudSymbol.Book, HudDockArt.Kind.Journal, false, () => ShowList(true));
+            Dock(navigation, "facilities", "Parc", HudSymbol.Tracks, HudDockArt.Kind.Trails, true, () => ShowList(false));
+            var settings = Button(dock, "reglages", "square", "Réglages", ShowSettings);
+            Icon(settings.Face, HudSymbol.Settings, 24);
+            home = Button(baseLayer, "recentrer", "square", "Recentrer le parc", host.Recenter);
+            home.AddToClassList("home");
+            Icon(home.Face, HudSymbol.Locate, 26);
+            bonusButton = Button(baseLayer, "bonus", "bonus-toggle", "Doubler les recettes", ShowBonus);
+            bonusButton.Face.generateVisualContent += ctx => HudDockArt.Draw(ctx, bonusButton.Face, HudLayout.Forfait, HudDockArt.Kind.Bonus, lastBonus > 0);
+            Icon(bonusButton.Face, HudSymbol.Bonus, 28);
+            var labels = Box(bonusButton.Face, "bonus-labels");
+            Text(labels, "Gains ×2", "bonus-heading");
+            bonusTime = Text(labels, "", "bonus-clock");
+
+            hint = Button(baseLayer, "guide", "guichet-guide", "Première amélioration", () => host.Select(0));
+            Text(hint.Face, "Touche", "hint-label");
+            Icon(hint.Face, HudSymbol.Hand, 21, true).style.rotate = new Rotate(new Angle(90, AngleUnit.Degree));
+            Visible(hint, false);
+
+            follow = Box(baseLayer, "follow");
+            follow.Add(new HudPortrait(HudSymbol.Ticket, 1, true));
+            followState = Text(follow, "", "follow-state");
+            var leave = Button(follow, "retour", "back", "Quitter le suivi", host.StopFollow);
+            Icon(leave.Face, HudSymbol.Back, 19);
+            Text(leave.Face, "Retour", "small-strong");
+            Visible(follow, false);
+
+            backdrop.RegisterCallback<PointerDownEvent>(e =>
+            {
+                if (e.target != backdrop || !e.isPrimary || e.button != 0) return;
+                BeginDrag(backdrop, e);
+            });
+            backdrop.RegisterCallback<PointerMoveEvent>(e =>
+            {
+                if (e.pointerId != dragPointer || !backdrop.HasPointerCapture(dragPointer)) return;
+                if (((Vector2)e.position - dragOrigin).sqrMagnitude > 64) pointerCancelled = true;
+            });
+            backdrop.RegisterCallback<PointerUpEvent>(e =>
+            {
+                if (e.pointerId != dragPointer || !backdrop.HasPointerCapture(dragPointer)) return;
+                bool tap = !pointerCancelled && ((Vector2)e.position - dragOrigin).sqrMagnitude <= 64;
+                EndDrag();
+                if (tap && IsOpen) Back();
+            });
+            backdrop.RegisterCallback<PointerCancelEvent>(_ => EndDrag());
+            Visible(backdrop, false);
+
+            Box(top, "grow");
+            wallet = Button(top, "piece", "wallet", "Changer de profil", () => host.SwitchProfile());
+            Icon(wallet.Face, HudSymbol.Coin, 27);
+            infinity = Icon(wallet.Face, HudSymbol.Infinity, 26);
+            amount = Text(wallet.Face, "", "balance");
+            notices = Box(screen, "notices");
+            message = Text(notices, "", "notice");
+            Visible(notices, false);
+            root.RegisterCallback<PointerDownEvent>(e =>
+            {
+                screen.RemoveFromClassList("keyboard");
+                if (!e.isPrimary) CancelInput();
+            }, TrickleDown.TrickleDown);
+            root.RegisterCallback<KeyDownEvent>(e => { if (e.keyCode == KeyCode.Tab) screen.AddToClassList("keyboard"); }, TrickleDown.TrickleDown);
+            fixedControls = controls.Count;
+            LargeText = host.Preferences.largeText;
+            UpdateMargins();
+        }
+
+        // ------------------------------------------------------------ small parts
+        static VisualElement Box(VisualElement parent, string css)
+        {
+            var v = new VisualElement { pickingMode = PickingMode.Ignore };
+            v.AddToClassList(css);
+            parent.Add(v);
+            return v;
+        }
+
+        static HudIcon Icon(VisualElement parent, HudSymbol symbol, float size, bool light = false)
+        {
+            var icon = new HudIcon(symbol, size, light);
+            parent.Add(icon);
+            return icon;
+        }
+
+        static Label Text(VisualElement parent, string value, string css)
+        {
+            var label = new Label(value) { pickingMode = PickingMode.Ignore, enableRichText = false };
+            label.AddToClassList("copy");
+            label.AddToClassList(css);
+            parent.Add(label);
+            return label;
+        }
+
+        HudControl Button(VisualElement parent, string id, string appearance, string tip, Action action, Func<bool> begin = null, Action<bool> end = null)
+        {
+            var b = new HudControl(id, appearance, action, begin, end) { tooltip = tip };
+            b.RegisterCallback<PointerUpEvent>(ReleaseButton, TrickleDown.TrickleDown);
+            b.RegisterCallback<PointerMoveEvent>(TrackScroll, TrickleDown.TrickleDown);
+            controls.Add(b);
+            parent.Add(b);
+            return b;
+        }
+
+        void Dock(VisualElement parent, string id, string label, HudSymbol symbol, HudDockArt.Kind kind, bool light, Action action)
+        {
+            var b = Button(parent, id, "menu", label, action);
+            if (light) b.AddToClassList("trails-menu");
+            b.Face.generateVisualContent += ctx => HudDockArt.Draw(ctx, b.Face, HudLayout.Forfait, kind);
+            Icon(b.Face, symbol, 21, light).AddToClassList("nav-symbol");
+            Text(b.Face, label, "menu-text");
+        }
+
+        HudControl Action(string id, string label, Action action, bool secondary = false, VisualElement parent = null)
+        {
+            var b = Button(parent ?? body, id, secondary ? "secondary" : "buy", label, action);
+            Text(b.Face, label, "action-copy");
+            return b;
+        }
+
+        static void Visible(VisualElement v, bool visible)
+        {
+            var mode = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            if (v.style.display.keyword != StyleKeyword.Undefined || v.style.display.value != mode) v.style.display = mode;
+        }
+
+        internal static string Money(long n) => HudText.Wallet(n);
+
+        // ------------------------------------------------------------ life
+        public bool LargeText
+        {
+            get => largeText;
+            set
+            {
+                largeText = value;
+                CancelInput();
+                screen.EnableInClassList("large-type", value);
+                ResizeSheet();
+                nextDraw = 0;
+            }
+        }
+
+        public void Notify(string text)
+        {
+            message.text = text;
+            hideAt = now + 2.4;
+            Visible(notices, true);
+        }
+
+        public void Sold() => receiptAt = now;
+        public void Changed() => nextDraw = 0;
+
+        public void NewSession()
+        {
+            CancelInput();
+            Close(true);
+            nextDraw = 0;
+            lastBonus = -2;
+        }
+
+        public void Refresh(Camera lens)
+        {
+            UpdateMargins();
+            if (now >= hideAt) Visible(notices, false);
+            Animate();
+            HoldRow();
+            Visible(home, host.Away && !host.Following);
+            Visible(dock, !host.Following);
+            Visible(bonusButton, !host.Following);
+            Visible(follow, host.Following);
+            bool guide = !IsOpen && !host.Following && !host.Away && !Sim.State.hintSeen && Sim.State.facilities[0].level == 1 && !Sim.Building(0);
+            if (guide)
+            {
+                var p = Point(lens, host.World.Head(0));
+                hint.style.translate = new Translate(Mathf.Clamp(p.x - 40, 6, Mathf.Max(6, baseLayer.layout.width - 86)), p.y - 26, 0);
+            }
+            Visible(hint, guide);
+            if (now < nextDraw) return;
+            nextDraw = now + .15;
+            Visible(infinity, Sim.Unlimited);
+            amount.EnableInClassList("trial", Sim.Unlimited);
+            amount.text = host.Maximum ? "Max" : Sim.Unlimited ? "Essai" : Money(Sim.Coins);
+            screen.EnableInClassList("wide-amount", amount.text.Length > 10);
+            int seconds = (Sim.BoostTicksLeft + ParkSession.Hz - 1) / ParkSession.Hz;
+            if (seconds != lastBonus)
+            {
+                bool flip = seconds > 0 != lastBonus > 0 || lastBonus < 0;
+                lastBonus = seconds;
+                bonusTime.text = seconds > 0 ? Clock(seconds) : "30 min";
+                if (flip) { bonusButton.EnableInClassList("running", seconds > 0); bonusButton.Face.MarkDirtyRepaint(); }
+            }
+            draw?.Invoke();
+        }
+
+        internal void Followed(Visitor v, ParkSpec spec)
+        {
+            string text = v == null ? "Prochain visiteur" : v.leaving ? v.refused ? "Repart, parc complet" : "Rentre chez lui" :
+                v.goal < 0 ? "Se promène" : v.phase == Phase.Queue ? "File · " + spec.facilities[v.goal].label :
+                v.phase == Phase.Walk ? "Vers " + spec.facilities[v.goal].label : spec.facilities[v.goal].label;
+            if (followState.text != text) followState.text = text;
+        }
+
+        static string Clock(int s) => $"{s / 60:00}:{s % 60:00}";
+
+        Vector2 Point(Camera lens, Vector3 at)
+        {
+            Vector3 p = lens.WorldToScreenPoint(at);
+            return RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(p.x, Screen.height - p.y)) - screen.worldBound.position;
+        }
+
+        public bool BlocksWorld(Vector2 point)
+        {
+            if (IsOpen || closing || releasedFrame == Time.frameCount) return true;
+            var hit = root.panel?.Pick(RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(point.x, Screen.height - point.y)));
+            return hit is HudControl || hit?.GetFirstAncestorOfType<HudControl>() != null;
+        }
+
+        internal float Cover => sheet == null || closing || !(root.layout.height > 0) || !(sheet.layout.height > 0) ? 0 : Mathf.Clamp((sheet.layout.height + safeBottom) / root.layout.height, 0, .8f);
+
+        // ------------------------------------------------------------ sheet
+        void Open(Page next, HudSymbol symbol, string tab, string heading, string label, HudPortrait face = null)
+        {
+            Close(true);
+            page = next;
+            opened = now;
+            nextDraw = 0;
+            Visible(baseLayer, false);
+            Visible(backdrop, true);
+            sheet = Box(backdrop, "pass");
+            sheet.name = "sheet";
+            sheet.pickingMode = PickingMode.Position;
+            var surface = sheet;
+            sheet.generateVisualContent += ctx => HudPass.Paint(ctx, surface);
+            handle = Box(sheet, "handle");
+            handle.pickingMode = PickingMode.Position;
+            Box(handle, "grip");
+            var header = Box(handle, "header");
+            Text(header, tab, "section-tab");
+            Box(header, "grow");
+            var close = Button(header, "close", "close", "Fermer la fiche", Back);
+            Icon(close.Face, HudSymbol.Close, 21);
+            handle.RegisterCallback<PointerDownEvent>(e => { if (e.target == handle && e.button == 0 && e.isPrimary) BeginDrag(handle, e); });
+            handle.RegisterCallback<PointerUpEvent>(e =>
+            {
+                if (dragPointer != e.pointerId || !handle.HasPointerCapture(dragPointer)) return;
+                bool finish = !pointerCancelled && e.position.y - dragOrigin.y >= 28;
+                EndDrag();
+                if (finish) Back();
+            });
+            handle.RegisterCallback<PointerCaptureOutEvent>(e => { if (dragPointer == e.pointerId) EndDrag(); });
+            scroll = new ScrollView(ScrollViewMode.Vertical)
+            {
+                horizontalScrollerVisibility = ScrollerVisibility.Hidden,
+                verticalScrollerVisibility = ScrollerVisibility.Hidden,
+                touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped,
+                mouseWheelScrollSize = 24,
+                name = "sheet-scroll"
+            };
+            scroll.AddToClassList("pass-scroll");
+            sheet.Add(scroll);
+            body = Box(scroll, "body");
+            SetupScroll();
+            hero = Box(body, "hero");
+            var summary = Box(hero, "summary");
+            if (face != null) summary.Add(face);
+            else Icon(Box(summary, "badge"), symbol, 38);
+            var copy = Box(summary, "headcopy");
+            title = Text(copy, heading, "title");
+            title.name = "facility-name";
+            Box(copy, "dash");
+            rankLine = Box(copy, "rank-line");
+            caption = Text(rankLine, label, "eyebrow");
+            ResizeSheet();
+            Animate();
+        }
+
+        VisualElement rankLine;
+
+        public void CloseSheet() => Close(false);
+
+        void Close(bool immediate)
+        {
+            if (IsOpen) releasedFrame = Time.frameCount;
+            CancelInput();
+            page = Page.None;
+            draw = null;
+            rows = null;
+            screen.RemoveFromClassList("typing-name");
+            if (sheet == null) return;
+            if (immediate || Sim.State.reducedMotion) RemoveSheet();
+            else { closing = true; opened = now; sheet.SetEnabled(false); }
+        }
+
+        void RemoveSheet()
+        {
+            closing = false;
+            controls.RemoveRange(fixedControls, controls.Count - fixedControls);
+            sheet.RemoveFromHierarchy();
+            sheet = null;
+            scroll = null;
+            Visible(backdrop, false);
+            Visible(baseLayer, true);
+        }
+
+        void Animate()
+        {
+            bool reduced = Sim.State.reducedMotion;
+            screen.EnableInClassList("reduced", reduced);
+            wallet.EnableInClassList("receipt", !reduced && now - receiptAt < .24);
+            if (closing && now - opened >= .12) RemoveSheet();
+            if (sheet == null || held != null) return;
+            float t = reduced ? 1 : Mathf.Clamp01((float)((now - opened) / (closing ? .12 : .22)));
+            sheet.style.translate = new Translate(0, closing ? 23 * t * t : 30 * Mathf.Pow(1 - t, 3));
+            sheet.style.opacity = closing ? 1 - t : .42f + .58f * t;
+        }
+
+        void BeginDrag(VisualElement owner, PointerDownEvent e)
+        {
+            if (dragPointer >= 0) return;
+            pointerCancelled = false;
+            dragPointer = e.pointerId;
+            dragOrigin = e.position;
+            owner.CapturePointer(dragPointer);
+            e.StopPropagation();
+        }
+
+        void EndDrag()
+        {
+            int id = dragPointer;
+            pointerCancelled = true;
+            dragPointer = -1;
+            if (id < 0) return;
+            if (backdrop.HasPointerCapture(id)) backdrop.ReleasePointer(id);
+            if (handle != null && handle.HasPointerCapture(id)) handle.ReleasePointer(id);
+        }
+
+        internal void CancelInput()
+        {
+            EndDrag();
+            EndScroll();
+            for (int i = 0; i < controls.Count; i++) controls[i].Cancel();
+            held = null;
+        }
+
+        internal void Back()
+        {
+            if (page == Page.Reset || page == Page.Name) { ShowSettings(); return; }
+            var target = origin;
+            var offset = returnOffset;
+            bool list = page == Page.Facility || page == Page.Parking || page == Page.Zone || page == Page.Season;
+            origin = Page.None;
+            host.Deselect();
+            CloseSheet();
+            if (list && (target == Page.Journal || target == Page.Places)) {
+                ShowList(target == Page.Journal);
+                var view = scroll;
+                view.schedule.Execute(() => { if (view == scroll) view.scrollOffset = offset; }).ExecuteLater(20);
+            }
+        }
+
+        Vector2 returnOffset;
+
+        // ------------------------------------------------------------ safe area and keyboard
+#if UNITY_EDITOR || PARK_REVIEW
+        Rect? previewSafe;
+        public void PreviewSafe(Rect? rect) { previewSafe = rect; UpdateMargins(); }
+#endif
+
+        void UpdateMargins()
+        {
+            Rect area = Screen.safeArea;
+#if UNITY_EDITOR || PARK_REVIEW
+            if (previewSafe.HasValue) area = previewSafe.Value;
+#endif
+            float width = root.layout.width, height = root.layout.height;
+            if (!(width > 0) || !(height > 0) || Screen.width == 0 || Screen.height == 0) return;
+            float keyboard = page == Page.Name && TouchScreenKeyboard.visible ? Mathf.Max(TouchScreenKeyboard.area.height, Screen.height * .32f) : 0;
+            if (lastSafe == area && lastWidth == width && lastHeight == height && keyboardHeight == keyboard) return;
+            lastSafe = area;
+            lastWidth = width;
+            lastHeight = height;
+            keyboardHeight = keyboard;
+            logicalScale = height / Screen.height;
+            safeBottom = area.yMin * logicalScale;
+            screen.style.left = area.xMin * width / Screen.width;
+            screen.style.right = (Screen.width - area.xMax) * width / Screen.width;
+            screen.style.top = (Screen.height - area.yMax) * logicalScale;
+            screen.style.bottom = safeBottom;
+            float usable = area.width * width / Screen.width;
+            sheetInset = Mathf.Max(0, (usable - 510f) * .5f);
+            screen.EnableInClassList("tall", area.height * logicalScale >= 720);
+            screen.EnableInClassList("narrow", usable < 357);
+            screen.EnableInClassList("tight", usable < 320);
+            ResizeSheet();
+        }
+
+        void ResizeSheet()
+        {
+            if (sheet == null) return;
+            float keyboard = page == Page.Name ? Mathf.Max(0, keyboardHeight * logicalScale - safeBottom) : 0;
+            float tall = lastSafe.height > 0 ? lastSafe.height * logicalScale : lastHeight;
+            float free = Mathf.Max(0, tall - keyboard);
+            bool typing = page == Page.Name && keyboard > 0;
+            float room = Mathf.Max(195, free - 66);
+            screen.EnableInClassList("typing-name", typing);
+            sheet.style.left = sheet.style.right = sheetInset;
+            sheet.style.bottom = keyboard;
+            sheet.EnableInClassList("short-screen", tall < 500);
+            sheet.EnableInClassList("typing", typing && room < 350);
+            sheet.style.maxHeight = Mathf.Min(room, Mathf.Clamp(tall * (largeText ? .72f : .695f), 265, 620));
+        }
+
+        // ------------------------------------------------------------ scrolling never buys
+        int swipeId = -1;
+        float swipeOffset;
+        Vector2 swipeStart;
+        bool swiping;
+        VisualElement thumb;
+
+        void SetupScroll()
+        {
+            thumb = Box(sheet, "scroll-thumb");
+            Visible(thumb, false);
+            var view = scroll;
+            var owner = sheet;
+            sheet.RegisterCallback<PointerDownEvent>(e =>
+            {
+                if (!e.isPrimary || e.button != 0 || page == Page.Name || !view.contentViewport.worldBound.Contains(e.position)) return;
+                swipeId = e.pointerId;
+                swipeStart = e.position;
+                swipeOffset = view.scrollOffset.y;
+                swiping = false;
+            }, TrickleDown.TrickleDown);
+            sheet.RegisterCallback<PointerMoveEvent>(TrackScroll, TrickleDown.TrickleDown);
+            sheet.RegisterCallback<PointerUpEvent>(e =>
+            {
+                if (e.pointerId != swipeId || e.button != 0) return;
+                bool consumed = swiping;
+                EndScroll();
+                if (consumed) e.StopImmediatePropagation();
+            }, TrickleDown.TrickleDown);
+            sheet.RegisterCallback<PointerCancelEvent>(e => { if (e.pointerId == swipeId) EndScroll(); }, TrickleDown.TrickleDown);
+            sheet.RegisterCallback<PointerCaptureOutEvent>(e => { if (e.target == owner && e.pointerId == swipeId) EndScroll(); });
+            sheet.RegisterCallback<WheelEvent>(e =>
+            {
+                if (page == Page.Name) return;
+                if (held != null || swipeId >= 0 || controls.Exists(c => c.HasKey)) CancelInput();
+                SetScroll(view, view.scrollOffset.y + e.delta.y * 24);
+                e.StopImmediatePropagation();
+            }, TrickleDown.TrickleDown);
+            view.RegisterCallback<FocusInEvent>(e =>
+            {
+                if (e.target is HudControl control && screen.ClassListContains("keyboard"))
+                    owner.schedule.Execute(() => { if (sheet == owner && held == null && control.panel != null) view.ScrollTo(control); });
+            });
+            view.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => UpdateThumb(view));
+            view.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => UpdateThumb(view));
+            view.verticalScroller.valueChanged += _ => UpdateThumb(view);
+        }
+
+        void ReleaseButton(PointerUpEvent e)
+        {
+            if (e.button != 0) return;
+            releasedFrame = Time.frameCount;
+            if (e.pointerId == swipeId && !swiping) EndScroll();
+        }
+
+        void TrackScroll(PointerMoveEvent e)
+        {
+            if (e.pointerId != swipeId || sheet == null || scroll == null) return;
+            if (e.pointerId == PointerId.mousePointerId && (e.pressedButtons & 1) == 0) { EndScroll(); return; }
+            Vector2 delta = (Vector2)e.position - swipeStart;
+            if (!swiping)
+            {
+                if (!HudPointer.Moved(delta.x, delta.y)) return;
+                swiping = true;
+                for (int i = fixedControls; i < controls.Count; i++) controls[i].Cancel();
+                held = null;
+                sheet.CapturePointer(swipeId);
+            }
+            SetScroll(scroll, swipeOffset - delta.y);
+            e.StopImmediatePropagation();
+        }
+
+        static void SetScroll(ScrollView view, float offset)
+        {
+            float overflow = view.contentContainer.layout.height - view.contentViewport.layout.height;
+            if (overflow > 0) view.scrollOffset = new Vector2(0, Mathf.Clamp(offset, 0, overflow));
+        }
+
+        void UpdateThumb(ScrollView view)
+        {
+            if (view != scroll || thumb == null) return;
+            float total = view.contentContainer.layout.height, space = view.contentViewport.layout.height;
+            bool useful = total > space + 1 && space > 16;
+            Visible(thumb, useful);
+            if (!useful) return;
+            float track = space - 6, size = Mathf.Min(track, Mathf.Max(18, track * space / total));
+            thumb.style.height = size;
+            thumb.style.top = view.layout.y + 3 + Mathf.Clamp01(view.scrollOffset.y / (total - space)) * (track - size);
+        }
+
+        void EndScroll()
+        {
+            int id = swipeId;
+            swipeId = -1;
+            swiping = false;
+            if (id >= 0 && sheet != null && sheet.HasPointerCapture(id)) sheet.ReleasePointer(id);
+        }
+    }
+}

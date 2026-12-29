@@ -1,0 +1,16 @@
+---
+name: tycoon-terrain
+description: Terrain, chemins et agrandissement de la carte dans un jeu de la famille tycoon. À appliquer pour tout ce qui touche au sol, aux allées, aux clairières, à la forêt, aux emplacements de bâtiments, à l'ouverture d'une zone, ou quand des chemins se superposent, clignotent ou montrent des raccords.
+---
+
+# Terrain des tycoons
+
+Lire [terrain.md](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/terrain.md) : règles, refus déjà reçus, fichiers concernés et contrôles, avec une image avant, pendant et après.
+
+À retenir si l'on ne lit que ceci :
+
+1. Aucun emplacement montré d'avance : ni parcelle, ni piquet, ni pancarte « + », ni zone à toucher. La forêt couvre ce qui n'est pas acheté.
+2. Le terrain grandit avec chaque bâtiment, à sa taille, relié au chemin existant.
+3. Un seul sol : réunir les surfaces, puis dessiner les bords. Jamais des bandes ou des modèles de chemin superposés.
+4. Chacun marche sur un chemin dessiné. Le dessin et le trajet viennent de la même liste.
+5. Vérifier avec la revue de l'usine, puis regarder `2-terrain-apres.png` et `5-vue-large.png`.

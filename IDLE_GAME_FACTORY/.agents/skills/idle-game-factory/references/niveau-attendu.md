@@ -1,0 +1,57 @@
+# Niveau attendu
+
+La référence est la station de ski (Snowlift Valley), faite à la main, lot après lot. Via Ferrata a repris ses règles et a pris beaucoup moins de temps. L'usine a tiré de ces deux jeux tout ce qui se répète. Ce qui ne se répète pas, le caractère d'un lieu, reste à créer pour chaque jeu : c'est là que se joue l'écart entre un jeu correct et un jeu de ce niveau.
+
+Regarder les images avant d'écrire le concept, puis comparer avec les captures du nouveau jeu avant de livrer.
+
+## Ce que montre le jeu de ski
+
+| Image | À retrouver dans chaque jeu |
+| --- | --- |
+| ![Carte](captures/ski/carte.jpg) | **Premier écran.** La route, le parking, l'accueil et la première activité tiennent ensemble. Le domaine monte vers le haut à droite. Solde en haut à droite, quatre commandes en bas, rien d'autre. Une seule bulle désigne le prochain geste. |
+| ![Fiche](captures/ski/fiche.jpg) | **Fiche d'un bâtiment.** Le bâtiment reste visible au-dessus. Un portrait, un nom, des étoiles, quatre chiffres vrais, puis une ligne par amélioration : ce qu'elle vaut, sa jauge, un verbe et un prix. |
+| ![Domaine](captures/ski/domaine.jpg) | **Densité.** Forêt épaisse, relief, mobilier, traces au sol : aucune grande surface vide. Les bâtiments se reconnaissent à leur silhouette et à leur toit avant de lire l'enseigne. |
+| ![Dameuse](captures/ski/dameuse.jpg) | **Vie.** Les engins et les employés travaillent vraiment. Le chemin parcouru est celui qui est dessiné. |
+| ![Embarquement](captures/ski/embarquement.jpg) | **Gros plan.** On peut suivre une personne : elle prend sa perche, monte, descend, revient. Les pieds touchent le sol, les mains touchent l'objet. |
+| ![Réglages](captures/ski/reglages.jpg) | **Réglages.** Même ordre et mêmes volumes dans tous les jeux. |
+
+## Ce que montre Via Ferrata
+
+| Image | À retenir |
+| --- | --- |
+| ![Départ](captures/via-ferrata/depart.jpg) | Autre univers, même grammaire : on sait jouer sans rien lire. |
+| ![Canyoning au niveau 5](captures/via-ferrata/canyoning-niveau-5.jpg) | Une attraction de niveau 5 est un petit monde : rocher, cascades, toboggan, bassin, cabane, navette. Tout y est utile à quelqu'un. |
+| ![Refuge au niveau 5](captures/via-ferrata/refuge-niveau-5.jpg) | Un restaurant n'est pas un cube avec une enseigne : toit, terrasse, parasols, tables occupées, belvédère. |
+| ![Accrobranche au niveau 5](captures/via-ferrata/accrobranche-niveau-5.jpg) | La structure est lisible de loin et utilisée partout à la fois. |
+
+## Ce que l'usine produit seule
+
+| Image | Commentaire |
+| --- | --- |
+| ![Fête foraine, départ](captures/usine/fete-foraine-depart.jpg) | Premier écran d'une fête foraine produite depuis une copie neuve de ce dossier : tout ce qui est ouvert tient dans l'image, la forêt autour. |
+| ![Un bâtiment arrive](captures/usine/terrain-agrandi.jpg) | La forêt recule quand on construit. Rien n'annonçait l'endroit. |
+| ![Attraction vedette](captures/usine/fete-foraine-vedette.jpg) | La vedette, modélisée pour ce jeu : rails, poteaux et wagons viennent d'une seule courbe. |
+| ![Fête foraine terminée](captures/usine/fete-foraine-complet.jpg) | « Tout au maximum ». Les autres bâtiments viennent du catalogue. |
+| ![Parc aquatique, départ](captures/usine/parc-aquatique-depart.jpg) | Même commande, autre thème, aucun modèle fait pour ce jeu. |
+| ![Parc aquatique terminé](captures/usine/parc-aquatique-complet.jpg) | Propre et vivant, mais tout vient du catalogue : deux jeux faits ainsi se ressembleraient. |
+
+## Franchir l'écart
+
+1. **Deux à quatre modèles faits pour ce jeu**, au moins l'attraction vedette de la dernière zone et celle qu'on voit au départ. Partir de [montagnes_russes.py](../../../../exemples/modeles/montagnes_russes.py) : une centaine de lignes, cinq niveaux, tous les contrôles passés. Méthode dans [modeles.md](modeles.md).
+2. **Une seule courbe pour tout ce qui bouge.** Rail, câble, eau, trajet du visiteur et poteaux se calculent à partir de la même ligne. C'est ce qui évite les visiteurs à côté de leur siège.
+3. **Chaque niveau ajoute une chose visible de loin**, pas une décoration : une boucle, un étage, un tunnel, une cascade, un second quai.
+4. **Le niveau 1 est modeste mais fini.** Pas de chantier vide, pas de bâtiment triste.
+5. **Un décor qui raconte le lieu** : palette retouchée dans `ambiance`, objets choisis dans `decor`, noms de lieux précis.
+6. **Regarder la planche des cinq niveaux**, corriger, regarder encore. Deux ou trois passages suffisent en général ; ne pas livrer le premier jet sans l'avoir regardé.
+
+## Avant de livrer, se demander
+
+- Le premier écran donne-t-il envie d'appuyer ?
+- Reconnaît-on le thème sans lire un mot ?
+- Chaque niveau d'une attraction se distingue-t-il du précédent en une seconde ?
+- Le sol est-il d'un seul tenant, sans raccord ni emplacement annoncé ?
+- Quelqu'un est-il à côté de son siège, dans un mur, au-dessus du sol ?
+- Reste-t-il un texte qu'on pourrait retirer ?
+- « Tout au maximum » montre-t-il un parc spectaculaire ?
+
+Une réponse gênante se corrige avant la livraison, pas après le retour de la personne.

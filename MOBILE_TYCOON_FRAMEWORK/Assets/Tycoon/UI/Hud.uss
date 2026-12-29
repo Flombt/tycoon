@@ -1,0 +1,106 @@
+.safe {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    color: #233a36;
+    font-size: 15px;
+}
+.header {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: 14px;
+    padding: 11px 12px;
+    background-color: #fffaf0;
+    border-radius: 14px;
+}
+.masthead, .status, .sheet-head, .dock {
+    flex-direction: row;
+    align-items: center;
+}
+.title {
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: 22px;
+    -unity-font-style: bold;
+    white-space: normal;
+    margin-right: 6px;
+}
+.wallet {
+    padding: 6px 9px;
+    background-color: #f2d795;
+    border-radius: 9px;
+    font-size: 18px;
+    -unity-font-style: bold;
+}
+.status { margin-top: 5px; }
+.goal {
+    flex-grow: 1;
+    flex-shrink: 1;
+    white-space: normal;
+    color: #416458;
+    font-size: 13px;
+}
+.count { color: #416458; font-size: 13px; }
+.icon { width: 26px; height: 26px; margin-right: 6px; }
+.dock {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    background-color: #fffaf0;
+    padding: 4px;
+    border-radius: 14px;
+}
+.dock > Button { flex-grow: 1; }
+Button {
+    min-height: 43px;
+    background-color: #e8eee1;
+    color: #243f35;
+    -unity-font-style: bold;
+    border-width: 0;
+    border-radius: 9px;
+    padding-left: 7px;
+    padding-right: 7px;
+}
+Button:hover { background-color: #d7e4d3; }
+Button:active { background-color: #bfd3be; }
+Button:disabled { background-color: #e9e9df; color: #515f56; opacity: 1; }
+.primary { color: white; background-color: #24574e; }
+.primary:hover { color: white; background-color: #32695f; }
+.primary:active { color: white; background-color: #194841; }
+.sheet {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 75px;
+    max-height: 48%;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background-color: #fffaf0;
+}
+.sheet-head { justify-content: space-between; flex-shrink: 0; }
+.sheet-title { font-size: 18px; -unity-font-style: bold; }
+.sheet-scroll { flex-shrink: 1; }
+.choice {
+    min-height: 43px;
+    margin-top: 4px;
+    white-space: normal;
+}
+.name { font-size: 24px; -unity-font-style: bold; margin-top: 7px; }
+.quiet, .details { white-space: normal; color: #416458; margin-top: 5px; margin-bottom: 5px; }
+.toast {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: 112px;
+    padding: 10px;
+    background-color: #24574e;
+    color: white;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    border-radius: 10px;
+}
+#reduced { min-height: 44px; }

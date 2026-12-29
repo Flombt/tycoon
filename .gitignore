@@ -1,0 +1,18 @@
+# jeux fabriqués : chacun peut avoir son propre dépôt
+/Futurs_jeux/*
+!/Futurs_jeux/README.md
+
+# généré par Unity, Python et les contrôles
+Library/
+Temp/
+Logs/
+obj/
+bin/
+UserSettings/
+Builds/
+Validation/
+__pycache__/
+*.csproj.user
+/MOBILE_TYCOON_FRAMEWORK/*.csproj
+/MOBILE_TYCOON_FRAMEWORK/*.sln
+/.claude/settings.local.json

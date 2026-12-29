@@ -1,0 +1,23 @@
+{
+ "direction-visuelle": {
+  "empreinte": "bc6899cb62f6b1af"
+ },
+ "intent-engine": {
+  "empreinte": "5dc3517e32c5f1ca"
+ },
+ "mobile-tycoon": {
+  "empreinte": "a5f7b126f233b02a"
+ },
+ "simulation-unity": {
+  "empreinte": "16953e635abe6f06"
+ },
+ "tycoon-bugs": {
+  "empreinte": "d9cbf9249fc5cc90"
+ },
+ "tycoon-interface": {
+  "empreinte": "cc906efd31cf3ae5"
+ },
+ "tycoon-terrain": {
+  "empreinte": "88473b99bfdb1152"
+ }
+}

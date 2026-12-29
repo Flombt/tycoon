@@ -1,0 +1,52 @@
+# Terrain et chemins
+
+Deux demandes de la personne, valables pour tous les jeux.
+
+1. **Le terrain s'agrandit en même temps que les bâtiments.** Aucun emplacement prédéfini, aucune petite pancarte « + ». Avant l'achat, c'est de la forêt comme partout ailleurs. À l'achat, la forêt recule, la clairière et le chemin arrivent avec le bâtiment.
+2. **Le sol est d'un seul tenant, fluide à l'œil.** Jamais des bandes de chemin posées les unes sur les autres : elles clignotent, laissent des bords au milieu des carrefours et faussent les collisions.
+
+![Avant l'achat, pendant les travaux, après](captures/usine/terrain-agrandi.jpg)
+
+## Ce qui a été refusé
+
+| Vu | Pourquoi | À la place |
+| --- | --- | --- |
+| Parcelles tracées, piquets, panneau « + » | la carte montre d'avance ce qui va venir et paraît vide | rien : l'ouverture se propose dans la liste **Parc**, la prochaine en tête |
+| Grande clairière vide ouverte d'un coup | un terrain nu avec des panneaux | la clairière a la taille du bâtiment et de sa file |
+| Caméra qui va sur le futur emplacement à l'ouverture du devis | l'emplacement se devine | la caméra ne bouge qu'après l'achat |
+| Appui sur la forêt qui ouvre une fiche | idem | la forêt ne répond pas |
+| Un modèle Blender par morceau de chemin | raccords visibles, scintillement, visiteurs à côté du dessin | une seule surface calculée |
+| Bordure autour de chaque chemin | un liseré coupe le carrefour en deux | la bordure suit le contour de l'ensemble |
+| Couleurs par case, parvis polygonal indépendant | carte découpée en carreaux | teinte continue, bords calculés à l'écran |
+
+## Comment le squelette le fait
+
+Rien à écrire pour un nouveau jeu : la carte est générée et ces règles s'appliquent seules.
+
+- `Core/ParkSession.Paths.cs` tient la liste des chemins ouverts : ceux qui relient l'arrivée, les bâtiments debout ou en travaux, et le premier carrefour de chaque terrain acheté. Personne ne se promène ailleurs.
+- `Park/ParkGround.cs` mesure, tous les 25 cm, la distance au bord de quatre formes : clairière, allées, files, goudron. Il **réunit** les formes puis arrondit les angles.
+- `Park/Shaders/ParkGround.shader` dessine tout sur une seule surface à partir de ces distances. Les bords restent nets à tous les zooms.
+- `ParkWorld.Stands` décide de chaque arbre : il disparaît avant que le sol n'arrive, et aucun ne pousse devant une allée. Le mobilier attend son sol.
+- Un achat fait pousser les nouvelles formes en une seconde. Avec les mouvements réduits, tout apparaît d'un coup.
+
+Les modèles de bâtiments ne contiennent donc **ni sol, ni chemin, ni dalle qui dépasse** de leur emprise. Une terrasse ou un bassin qui fait partie du bâtiment reste dans le modèle.
+
+## Contrôles qui l'empêchent de revenir
+
+- Épreuves : trois ordres d'achat au hasard, chaque visiteur marche sur un chemin ouvert, un chemin ouvert ne se referme pas.
+- Revue en jeu : avant l'achat, le lieu est en forêt et ne répond pas au toucher ; après, la clairière et la porte sont reliées. Chaque marcheur a un chemin dessiné sous les pieds, au départ et parc complet.
+- À regarder soi-même : `2-terrain-avant.png`, `2-terrain-pendant.png`, `2-terrain-apres.png`, puis `5-vue-large.png`.
+
+## Si le jeu demande un sol particulier (neige, relief, eau)
+
+Leçons du ski et de Via Ferrata.
+
+- Réunir les emprises **avant** de dessiner les rives, sur une grille de 25 cm. C'est ce qui a supprimé les bords au milieu des croisements au ski.
+- Sommets partagés et couleur par sommet, pas par case. Calculer les normales avec les échantillons des deux côtés d'une limite, sinon une ligne apparaît.
+- Une bosse se fait en déformant le maillage du sol. Une bosse posée dessus laisse un contour ovale.
+- Le sol et les pieds lisent la même hauteur. Deux calculs séparés font marcher les gens dans la neige.
+- Une surface secondaire qui rejoint la principale descend de quelques centimètres sous elle, et la bordure s'interrompt à l'ouverture.
+- Un motif de dallage se projette en coordonnées du monde : les joints restent alignés d'un bâtiment à l'autre.
+- Le pont, les rochers et l'eau restent des volumes séparés.
+- Retirer le socle plat d'un modèle importé avant de le poser : il laisse une tache d'une autre teinte.
+- Contrôler le sol seul, sans personnages, en vue verticale, puis au zoom du jeu.

@@ -1,0 +1,256 @@
+"""Le coordinateur : enchaîne les étapes, ne refait que ce qui a changé, s'arrête sur un défaut précis et reprend au même endroit.
+
+Chaque étape déclare ce dont elle dépend. Son empreinte est notée dans Fabrique/etat.json seulement après réussite :
+une coupure, un échec ou une fermeture de session ne peuvent donc jamais laisser une étape marquée « faite » à tort."""
+import concurrent.futures as cf
+import os
+import shutil
+import subprocess
+import threading
+import time
+from datetime import datetime
+from pathlib import Path
+
+from . import audio, carte, conception, economie, modeles, unity
+from .commun import JEUX, SOCLE, USINE, Refus, dire, ecrire, empreinte, lire
+
+ICI = Path(__file__).parent
+MOTEUR = SOCLE / "Packages/com.flo.mobile-tycoon/Core"
+
+ETAPES = {   # nom : (ce qu'elle garantit, étapes préalables)
+    "concept": ("univers cohérent, bâtiments utiles, une nouveauté par zone", ()),
+    "carte": ("aucun chevauchement, trajets courts, bâtiments visibles depuis la caméra", ("concept",)),
+    "modeles": ("cinq niveaux visibles, places et trajets posés sur le modèle", ("concept",)),
+    "sons": ("sons originaux, sans saturation ni claquement", ("concept",)),
+    "economie": ("aucun blocage financier sur cinq profils de joueur", ("carte", "modeles")),
+    "epreuves": ("personne figé, places libérées, sauvegardes sûres", ("economie",)),
+    "compilation": ("projet Unity assemblé et exécutable produit", ("epreuves", "sons", "modeles")),
+    "revue": ("gestes, fiches, tailles d'écran, reprise et fluidité dans le vrai jeu", ("compilation",)),
+    "livraison": ("jeu Windows final, sans outil de contrôle", ("revue",)),
+}
+
+
+class Production:
+    def __init__(self, dossier):
+        self.d = Path(dossier).resolve()
+        self.f = self.d / "Fabrique"
+        self.etat = lire(self.f / "etat.json", {"etapes": {}})
+        self.concept = lire(self.f / "concept.json", {})
+        self.plume = threading.Lock()          # les étapes parallèles écrivent leur état chacune à leur tour
+
+    # ---------------------------------------------------------------- empreintes
+    def cle(self, etape):
+        amont = [self.etat["etapes"].get(e, {}).get("cle", "?") for e in ETAPES[etape][1]]
+        source = {
+            "concept": lambda: [empreinte(self.f / "concept.json", ICI / "conception.py")],
+            "carte": lambda: [empreinte(ICI / "carte.py")],
+            "modeles": lambda: sorted(modeles.attendus(self.concept, self.d).values()),
+            "sons": lambda: [empreinte(ICI / "audio.py"), repr(self.concept.get("sons"))],
+            "economie": lambda: [empreinte(ICI / "economie.py", ICI / "assemblage.py", USINE / "banc", MOTEUR)],
+            "epreuves": lambda: [empreinte(USINE / "banc", MOTEUR)],
+            "compilation": lambda: [empreinte(SOCLE / unity.PAQUET, ICI / "unity.py")],
+            "revue": lambda: [],
+            "livraison": lambda: [],
+        }[etape]()
+        import hashlib
+        return hashlib.sha256(repr((etape, amont, source)).encode()).hexdigest()[:16]
+
+    def faite(self, etape):
+        e = self.etat["etapes"].get(etape, {})
+        return e.get("statut") == "faite" and e.get("cle") == self.cle(etape) and self._present(etape)
+
+    def _present(self, etape):
+        temoin = {"carte": self.f / "carte.json", "economie": self.f / "Site.json", "compilation": self.d / "Builds/Revue/Tycoon.exe",
+                  "revue": self.f / "revue/revue.json", "livraison": self.d / "Builds/Windows/Tycoon.exe", "sons": self.d / "Assets/Jeu/Donnees/Sons.json"}.get(etape)
+        return temoin is None or temoin.exists()
+
+    def noter(self, etape, statut, **plus):
+        with self.plume:
+            self.etat["etapes"][etape] = dict(statut=statut, date=datetime.now().strftime("%d/%m %H:%M"), **plus)
+            ecrire(self.f / "etat.json", self.etat)
+
+    # ---------------------------------------------------------------- travail
+    def _concept(self):
+        conception.exiger(self.concept)
+        if not list((self.f / "modeles").glob("*.py")):
+            dire("  ! aucun modèle propre à ce jeu : modeler au moins l'attraction vedette (references/modeles.md) pour le niveau attendu")
+        return dict(zones=len(self.concept["zones"]), batiments=len(self.concept["installations"]))
+
+    def _carte(self):
+        k = carte.generer(self.concept)
+        ecrire(self.f / "carte.json", k)
+        carte.dessin(k, self.f / "carte.svg")
+        return k["mesures"]
+
+    def _modeles(self):
+        r = modeles.construire(self.concept, self.d)
+        return dict(modeles=len(r))
+
+    def _sons(self):
+        return dict(sons=len(audio.composer(self.concept, self.d)))
+
+    def _economie(self):
+        b = economie.equilibrer(self.concept, lire(self.f / "carte.json"), self.f, modeles.places(self.d))
+        return {k: b[k] for k in ("duree_h", "premier_achat_s", "zones_min", "attente_max_s", "profils")}
+
+    def _epreuves(self):
+        return economie.eprouver(self.f)
+
+    def _compilation(self):
+        unity.preparer(self.concept, self.d, not self.etat.get("paquet_fige"))
+        unity.vue(self.concept, lire(self.f / "carte.json"), self.d)
+        t = time.time()
+        unity.compiler(self.d, essais=True)
+        return dict(secondes=round(time.time() - t))
+
+    def _revue(self):
+        r = unity.reviser(self.d)
+        return dict(verifie=r["verifie"], mesures={m["nom"]: round(m["valeur"], 1) for m in r["mesures"]})
+
+    def _livraison(self):
+        unity.compiler(self.d, garder=True)
+        (self.d / "Jouer.cmd").write_text('@echo off\r\nstart "" "%~dp0Builds\\Windows\\Tycoon.exe" -screen-fullscreen 0 -screen-width 486 -screen-height 864\r\n', encoding="ascii")
+        guide(self.d, self.concept, self.etat)
+        return dict(executable="Builds/Windows/Tycoon.exe")
+
+    def executer(self, etape):
+        if self.faite(etape):
+            return
+        t = time.time()
+        cle = self.cle(etape)
+        self.noter(etape, "en cours")
+        try:
+            mesures = getattr(self, "_" + etape)() or {}
+        except Refus as e:
+            self.noter(etape, "à corriger", titre=e.titre, defauts=e.defauts[:40])
+            raise
+        except Exception as e:
+            self.noter(etape, "à corriger", titre=type(e).__name__, defauts=[str(e)[:300]])
+            raise
+        self.noter(etape, "faite", cle=cle, mesures=mesures, secondes=round(time.time() - t, 1))
+        dire(f"{etape:12} {time.time() - t:5.0f} s  {ETAPES[etape][0]}")
+
+    def produire(self, jusque="livraison"):
+        with Verrou(self.f):
+            ordre = list(ETAPES)[:list(ETAPES).index(jusque) + 1]
+            self.executer("concept")
+            # Carte, modèles et sons n'écrivent jamais les mêmes fichiers : ils avancent ensemble.
+            ensemble = [e for e in ("carte", "modeles", "sons") if e in ordre and not self.faite(e)]
+            erreurs = []
+            with cf.ThreadPoolExecutor(3) as x:
+                for a in cf.as_completed([x.submit(self.executer, e) for e in ensemble]):
+                    if a.exception():
+                        erreurs.append(a.exception())
+            if erreurs:
+                raise erreurs[0] if len(erreurs) == 1 else Refus("Plusieurs étapes à corriger", [d for e in erreurs for d in (getattr(e, "defauts", None) or [str(e)])])
+            for e in ordre:
+                if e not in ("concept", "carte", "modeles", "sons"):
+                    self.executer(e)
+
+
+class Verrou:
+    """Deux productions du même jeu ne peuvent pas écrire en même temps. Un verrou laissé par une coupure est repris."""
+
+    def __init__(self, dossier):
+        self.chemin = Path(dossier) / "production.verrou"
+
+    def __enter__(self):
+        for _ in range(2):
+            try:
+                with open(self.chemin, "x", encoding="ascii") as f:
+                    f.write(str(os.getpid()))
+                return self
+            except FileExistsError:
+                qui = self.chemin.read_text(encoding="ascii", errors="ignore").strip()
+                if qui.isdigit() and vivant(int(qui)):
+                    raise Refus("Production déjà en cours", [f"Le programme {qui} travaille sur ce jeu : attendre qu'il finisse."])
+                self.chemin.unlink(missing_ok=True)
+        raise Refus("Production déjà en cours", [str(self.chemin)])
+
+    def __exit__(self, *_):
+        self.chemin.unlink(missing_ok=True)
+
+
+def vivant(pid):
+    if os.name != "nt":
+        try:
+            os.kill(pid, 0)
+            return True
+        except OSError:
+            return False
+    r = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"], capture_output=True, text=True, errors="replace").stdout
+    return f'"{pid}"' in r and "python" in r.lower()
+
+
+# -------------------------------------------------------------------- dossiers
+def nouveau(identifiant, demande, ou=None):
+    if not conception.identifiant(identifiant):
+        raise Refus("Identifiant invalide", ["minuscules, chiffres et tirets, 48 caractères au plus"])
+    d = Path(ou or JEUX) / identifiant
+    if (d / "Fabrique/concept.json").exists():
+        raise Refus("Ce jeu existe déjà", [f"Reprendre avec : python -m usine produire \"{d}\""])
+    (d / "Fabrique").mkdir(parents=True, exist_ok=True)
+    ecrire(d / "Fabrique/demande.json", dict(demande=demande, date=datetime.now().strftime("%d/%m/%Y %H:%M")))
+    return d
+
+
+def trouver(nom):
+    """dossier complet, ou simple nom d'un jeu de Futurs_jeux ; sans nom, la production la plus récente"""
+    if nom:
+        for d in (Path(nom), JEUX / nom):
+            if (d / "Fabrique").is_dir():
+                return d.resolve()
+        raise Refus("Jeu introuvable", [f"{nom} : aucun dossier Fabrique. Jeux connus : " + (", ".join(p.name for p in connus()) or "aucun")])
+    tous = sorted(connus(), key=lambda p: (p / "Fabrique").stat().st_mtime, reverse=True)
+    if not tous:
+        raise Refus("Aucune production", ["Commencer par : python -m usine nouveau <identifiant> \"<demande>\""])
+    return tous[0]
+
+
+def connus():
+    return [p for p in JEUX.iterdir() if (p / "Fabrique").is_dir()] if JEUX.exists() else []
+
+
+def resume(p):
+    """l'état tient en quelques lignes : c'est tout ce qu'une nouvelle conversation doit lire"""
+    L = [f"{p.concept.get('titre') or p.d.name} · {p.d}"]
+    if not p.concept:
+        L.append("  concept à écrire dans Fabrique/concept.json (demande dans Fabrique/demande.json)")
+        return "\n".join(L)
+    suite = None
+    for e in ETAPES:
+        q = p.etat["etapes"].get(e, {})
+        ok = suite is None and p.faite(e)
+        if not ok and suite is None:
+            suite = e
+        L.append(f"  {'✓' if ok else '·'} {e:12} " + (f"{q['date']}" if ok else q.get("titre", "à refaire" if q.get("statut") == "faite" else "à faire")))
+        if not ok and q.get("defauts"):
+            L += ["      - " + x for x in q["defauts"][:8]]
+    L.append("  terminé : " + str(p.d / "Jouer.cmd") if suite is None else f"  suite : python -m usine produire \"{p.d}\"")
+    return "\n".join(L)
+
+
+def guide(dossier, concept, etat):
+    r = etat["etapes"].get("revue", {}).get("mesures", {})
+    b = etat["etapes"].get("economie", {}).get("mesures", {})
+    (dossier / "START_HERE.md").write_text(f"""# {concept['titre']}
+
+{concept['univers']}
+
+- Jouer : double-clic sur `Jouer.cmd` (Windows, portrait 486 × 864).
+- Modifier : changer `Fabrique/concept.json`, puis lancer `python -m usine produire "{dossier.as_posix()}"` depuis `IDLE_GAME_FACTORY`. Seules les étapes concernées sont refaites.
+- Modèles éditables : `Fabrique/Blender/*.blend`. Un modèle propre à ce jeu s'écrit dans `Fabrique/modeles/*.py`.
+- `Site.json`, `Vue.json`, la scène et les maillages sont générés : ne pas les corriger à la main.
+- Sauvegardes : dossier de l'application, deux profils séparés (partie et essai).
+
+## Vérifié dans le jeu compilé
+
+""" + "\n".join("- " + x for x in r.get("verifie", [])) + "\n" + "\n".join(f"- {k} : {v}" for k, v in r.get("mesures", {}).items()) + f"""
+
+Progression complète calculée : {b.get('duree_h', '?')} h pour un joueur actif.
+
+## Non vérifié
+
+- Aucun essai sur téléphone, aucun APK (à demander explicitement).
+- L'intérêt du jeu dans la durée se juge en jouant.
+""", encoding="utf-8")
