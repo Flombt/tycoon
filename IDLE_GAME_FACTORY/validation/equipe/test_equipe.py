@@ -1,0 +1,119 @@
+"""Contrats d’équipe sur des fichiers temporaires, sans service externe."""
+from pathlib import Path
+import shutil
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from usine import chaine, equipe
+
+
+class Equipe(unittest.TestCase):
+    def test_inventaire(self):
+        self.assertEqual(equipe.controle(), [])
+        racine = equipe.RACINE
+        sources = equipe.inventaire(racine)
+        self.assertTrue(sources)
+        actifs = {nom for nom, _ in equipe.repartir(sources)}
+        self.assertEqual(actifs, set(equipe.SOURCES))
+
+    def test_contrats_des_neuf_etapes(self):
+        self.assertEqual(tuple(chaine.ETAPES), tuple(equipe.ETAPES))
+        for a, b in equipe.ETAPES.values():
+            self.assertNotEqual(a, b)
+            self.assertTrue({a, b} <= equipe.ROLES)
+        nouvelles = list(chaine.ETAPES) + ["nouvelle"]
+        self.assertIn("non couvertes", str(equipe.verifier(equipe.depot(), nouvelles, equipe.RACINE / equipe.GUIDE)))
+
+    def test_capacite(self):
+        for mission in equipe.MISSIONS:
+            attendu = [r for _, groupe in equipe.plan(mission, 3) for r in groupe]
+            for capacite in (1, 2, 3, 10):
+                lots = list(equipe.plan(mission, capacite))
+                self.assertEqual(attendu, [r for _, groupe in lots for r in groupe])
+                self.assertTrue(all(0 < len(groupe) <= capacite for _, groupe in lots))
+        self.assertEqual(equipe.ROLES, {r for _, g in equipe.plan("jeu", 3) for r in g})
+        with self.assertRaises(ValueError):
+            list(equipe.plan("jeu", 0))
+
+    def test_son_et_decor_separes(self):
+        for chemin, nom in {
+            "IDLE_GAME_FACTORY/usine/audio.py": "audio-jeu",
+            "IDLE_GAME_FACTORY/atelier/escales.py": "evenements",
+            "IDLE_GAME_FACTORY/atelier/themes.py": "direction-artistique",
+            equipe.PREFIXES["p"] + "/Park/ParkSound.cs": "audio-jeu",
+            equipe.PREFIXES["p"] + "/Park/ParkHud.cs": "interface-son",
+        }.items():
+            self.assertEqual(equipe.responsable(chemin), nom)
+        self.assertIn("coherence-depot", {n for _, g in equipe.plan("depot", 2) for n in g})
+
+    def test_car_offert_et_barriere(self):
+        groupes = list(equipe.plan("car", 3))
+        self.assertEqual(set(groupes[0][1]), {"terrain-parking", "commerce-retour", "flux-visiteurs"})
+        noms = [nom for _, groupe in groupes for nom in groupe]
+        self.assertEqual(len(noms), len(set(noms)))
+        self.assertTrue({"animation-visiteurs", "integration-unity", "qualite-tests", "performance"} <= set(noms))
+
+    def test_responsabilites(self):
+        p = equipe.PREFIXES["p"]
+        for chemin, nom in {
+            "Futurs_jeux/test/Fabrique/concept.json": "concepteur",
+            "Futurs_jeux/test/Fabrique/modeles/piste.py": "modeleur",
+            p + "/Core/ParkSession.cs": "pilote",
+            p + "/Core/ParkSession.Traffic.cs": "flux-visiteurs",
+            p + "/Core/RevisionStore.cs": "sauvegardes",
+            p + "/Park/ParkCrowd.cs": "animation-visiteurs",
+            p + "/Park/ParkReview.cs": "qualite-tests",
+            p + "/Park/Commerce/StoreServices.cs": "commerce-retour",
+            p + "/Park/Commerce/TradePanel.cs": "interface-son",
+        }.items():
+            self.assertEqual(equipe.responsable(chemin), nom)
+
+    def test_refus_conflits_et_hors_perimetre(self):
+        f = "IDLE_GAME_FACTORY/usine/carte.py"
+        with self.assertRaisesRegex(ValueError, "deux fois"):
+            list(equipe.repartir([f, f.upper().replace("/", chr(92))]))
+        for invalide in ("../" + f, "C:/" + f, "Futurs_jeux/a/Fabrique/etat.json",
+                         "IDLE_GAME_FACTORY/usine/futur.py", "Futurs_jeux/a/b/Fabrique/modeles/x.py"):
+            with self.assertRaises(ValueError):
+                equipe.responsable(invalide)
+        with patch.object(equipe, "REGLES", equipe.REGLES + [("autre", equipe.motif(f))]):
+            with self.assertRaisesRegex(ValueError, "arbitrer"):
+                equipe.responsable(f)
+
+    def test_profils_et_outils(self):
+        with tempfile.TemporaryDirectory() as temporaire:
+            racine = Path(temporaire)
+            for dossier in (".claude/agents", ".codex/agents"):
+                shutil.copytree(equipe.depot() / dossier, racine / dossier)
+            for nom in ("AGENTS.md", "CLAUDE.md", "MEMOIRE.md"):
+                shutil.copyfile(equipe.depot() / nom, racine / nom)
+            def erreurs():
+                return equipe.verifier(racine, chaine.ETAPES, equipe.RACINE / equipe.GUIDE)
+            self.assertEqual(erreurs(), [])
+            codex = racine / ".codex/agents/livraison.toml"
+            avant = codex.read_bytes()
+            codex.write_bytes(avant + b"\n")
+            self.assertIn("divergent", str(erreurs()))
+            codex.unlink()
+            self.assertIn("absent", str(erreurs()))
+            codex.write_bytes(avant)
+            visuel = racine / ".claude/agents/regard-exterieur.md"
+            visuel.write_bytes(visuel.read_bytes().replace(b"Read, Glob", b"Read, Glob, Write"))
+            self.assertIn("Outils inattendus", str(erreurs()))
+
+    def test_livraison_controlee_avant_annonce(self):
+        from usine import __main__, preuves
+        with patch.object(chaine, "trouver"), patch.object(chaine, "Production"), \
+                patch.object(preuves, "verifier", return_value=["Jouer.cmd absent"]) as controle, \
+                patch.object(__main__, "dire") as message, patch.object(sys, "argv", ["usine", "produire", "temoin"]):
+            with self.assertRaisesRegex(SystemExit, "2"):
+                __main__.main()
+            controle.assert_called_once()
+            self.assertIn("Jouer.cmd absent", str(message.call_args))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,7 +1,6 @@
 """Du dossier fabriqué au jeu Windows : projet, données de vue, compilation, revue dans le vrai lecteur."""
 import contextlib
 import json
-import msvcrt
 import os
 import re
 import shutil
@@ -175,6 +174,7 @@ def reviser(dossier, exe=None, attente=240):
 @contextlib.contextmanager
 def _tour_de_revue():
     """une seule revue à la fois sur ce PC : deux fenêtres se voleraient le premier plan"""
+    import msvcrt
     CACHE.mkdir(parents=True, exist_ok=True)
     f = open(CACHE / "revue.verrou", "a+b")
     try:

@@ -1,0 +1,266 @@
+"""Plan de travail et contrôle local des profils. Aucune invocation de modèle."""
+import json
+from pathlib import Path, PureWindowsPath
+import re
+
+RACINE = Path(__file__).resolve().parents[2]
+GUIDE = "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/equipe.md"
+LECTEURS = {"regard-exterieur", "performance", "livraison", "coherence-depot"}
+
+# Les chemins abrégés sont développés une fois. Pas de priorité implicite entre intervenants.
+PREFIXES = {"u": "IDLE_GAME_FACTORY/usine", "a": "IDLE_GAME_FACTORY/atelier",
+            "f": "IDLE_GAME_FACTORY", "t": "MOBILE_TYCOON_FRAMEWORK/Tools",
+            "p": "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon",
+            "v": "MOBILE_TYCOON_FRAMEWORK/Assets/Tycoon"}
+SOURCES = {
+    "concepteur": "u/conception.py f/exemples/*.json Futurs_jeux/*/Fabrique/concept.json",
+    "direction-artistique": "a/themes.py a/communs.py v/DemoArt/** p/Runtime/VisualTheme.cs "
+                            "p/Park/Shaders/ParkGlass.shader p/Park/Shaders/ParkPalette.shader p/Park/Shaders/ParkWater.shader",
+    "evenements": "a/escales.py a/heliport.py Integrations/Snowlift/Heliport/**",
+    "audio-jeu": "u/audio.py p/Park/ParkLoudness.cs p/Park/ParkSound.cs",
+    "modeleur": "Futurs_jeux/*/Fabrique/modeles/*.py f/exemples/modeles/*.py a/noyau/** a/batir.py a/gabarits.py u/modeles.py",
+    "terrain-parking": "u/carte.py u/parking.py a/grand_parking.py p/Park/ParkGround.cs "
+                       "p/Park/Shaders/ParkGround.shader p/Park/Shaders/ParkMarks.shader",
+    "flux-visiteurs": "p/Core/Course.cs p/Core/Crowd.cs p/Core/Geometry.cs p/Core/Network.cs p/Core/ParkSession.Paths.cs "
+                      "p/Core/ParkSession.Traffic.cs p/Core/ParkSession.Visitors.cs p/Runtime/RoadPath.cs",
+    "animation-visiteurs": "p/Park/ParkCrowd.cs p/Park/Shaders/ParkCrowd.shader p/Runtime/VisitorVisual.cs p/Park/ParkMeshes.cs",
+    "simulation-economie": "u/economie.py p/Core/ParkSession.Economy.cs p/Runtime/TycoonSession.cs "
+                           "p/Runtime/FixedStepper.cs f/validation/commerce/equilibre.py",
+    "commerce-retour": "p/Core/GuestWallet.cs p/Core/ParkSession.Commerce.cs p/Park/Commerce/StoreServices.cs "
+                       "t/Commerce/PlayCommerce.cs t/Commerce/installer.py t/Commerce/serveur/service.py t/Commerce/serveur/requirements.txt",
+    "sauvegardes": "p/Core/ParkState.cs p/Core/RevisionStore.cs p/Runtime/SiteArchive.cs",
+    "interface-son": "p/Park/ParkHud*.cs p/Runtime/TycoonHud.cs "
+                     "p/Runtime/WorldGestures.cs p/Runtime/TycoonCamera.cs p/Park/Interface/** p/Park/Commerce/Trade*.cs "
+                     "p/Park/Commerce/Resources/** v/UI/** MOBILE_TYCOON_FRAMEWORK/Assets/UI?Toolkit/**",
+    "integration-unity": "u/assemblage.py u/unity.py u/poste.py u/essai.py p/Park/ParkCatalog.cs p/Park/ParkGame.cs "
+                         "p/Park/ParkGeometry.cs p/Park/ParkWorld.cs p/Runtime/SiteDefinition.cs p/Runtime/TycoonGame.cs "
+                         "p/Runtime/TycoonWorld.cs p/Editor/** p/Core/ParkSpec.cs p/Core/*.asmdef p/Park/*.asmdef "
+                         "p/Runtime/*.asmdef t/NewTycoon.py t/Build-Windows.ps1 v/Editor/DemoAuthoring.cs "
+                         "v/Editor/TycoonBuild.cs Integrations/Snowlift/appliquer.py",
+    "qualite-tests": "f/banc/** f/validation/**/test_*.py u/controle.py u/references.py u/preuves.py u/coherence.py "
+                     "p/Park/ParkReview.cs v/Tests/** v/Editor/TycoonChecks.cs t/Commerce/test_*.py t/Commerce/serveur/test_*.py",
+    "pilote": "p/Core/ParkSession.cs f/defauts.json u/__init__.py u/__main__.py u/commun.py u/chaine.py u/skills.py u/equipe.py u/lots.py",
+}
+ROLES = (set(SOURCES) - {"pilote"}) | LECTEURS
+
+# Chaque étape automatique a un responsable et un contrôle croisé.
+ETAPES = {
+    "concept": ("concepteur", "direction-artistique"),
+    "carte": ("terrain-parking", "flux-visiteurs"),
+    "modeles": ("modeleur", "animation-visiteurs"),
+    "sons": ("audio-jeu", "interface-son"),
+    "economie": ("simulation-economie", "commerce-retour"),
+    "epreuves": ("qualite-tests", "sauvegardes"),
+    "compilation": ("integration-unity", "performance"),
+    "revue": ("regard-exterieur", "qualite-tests"),
+    "livraison": ("livraison", "integration-unity"),
+}
+
+PHASES = (
+    ("Cadrage et état du projet", "concepteur direction-artistique integration-unity"),
+    ("Plan, progression et reprise", "terrain-parking simulation-economie sauvegardes"),
+    ("Visite thématique et paysage sonore", "evenements audio-jeu"),
+    ("Attractions, circulation et transactions", "modeleur flux-visiteurs commerce-retour"),
+    ("Mouvement, écrans et gestes", "animation-visiteurs interface-son"),
+    ("Assemblage et tests ciblés", "integration-unity qualite-tests"),
+    ("Revue sur la même version", "regard-exterieur performance"),
+    ("Contrôle des pièces livrées", "coherence-depot livraison"),
+)
+MISSIONS = {
+    "jeu": PHASES,
+    "son": (("Sources et gestes", "audio-jeu interface-son"), ("Retour de pause", "qualite-tests")),
+    "evenement": (("Décor et accès", "direction-artistique terrain-parking"),
+                  ("Visite, offre et récompense", "evenements interface-son commerce-retour"),
+                  ("Vue et refus de l’offre", "regard-exterieur qualite-tests")),
+    "depot": (("Conflits et contrôles", "coherence-depot qualite-tests"), ("Relecture", "livraison")),
+    "car": (("Accès, passagers et réservation", "terrain-parking commerce-retour flux-visiteurs"),
+            ("Contacts, repères Unity et régression", "animation-visiteurs integration-unity qualite-tests"),
+            ("Charge à la descente", "performance")),
+    "flux": (("Entrée et réservation", "terrain-parking flux-visiteurs"),
+             ("Trajet observé et régression", "animation-visiteurs qualite-tests"), ("Charge", "performance")),
+    "commerce": (("Valeur et persistance", "simulation-economie sauvegardes"),
+                 ("Transaction et écran", "commerce-retour interface-son"), ("Double crédit", "qualite-tests")),
+    "modele": (("Gabarit et ancrages", "direction-artistique animation-visiteurs"),
+               ("Source du bâtiment", "modeleur"), ("Planche rendue", "regard-exterieur")),
+    "interface": (("Écran et test du geste", "interface-son qualite-tests"), ("Capture", "regard-exterieur")),
+    "reprise": (("État et version", "sauvegardes integration-unity"), ("Récupération", "qualite-tests")),
+    "livraison": (("Dossier et vérifications", "integration-unity qualite-tests"),
+                  ("Mesures et premier regard", "performance regard-exterieur"), ("Avis final", "coherence-depot livraison")),
+}
+
+
+def plan(mission, places):
+    if places < 1:
+        raise ValueError("Nombre de places positif requis")
+    for but, noms in MISSIONS[mission]:
+        actifs = noms.split()
+        for debut in range(0, len(actifs), places):
+            yield but, actifs[debut:debut + places]
+
+
+def motif(glob):
+    debut, reste = glob.replace("?", " ").split("/", 1)
+    chemin = PREFIXES.get(debut, debut) + "/" + reste
+    return re.compile(re.escape(chemin).replace(r"\*\*", ".*").replace(r"\*", "[^/]*"), re.I)
+
+
+REGLES = [(nom, motif(glob)) for nom, chemins in SOURCES.items() for glob in chemins.split()]
+
+
+def responsable(chemin):
+    p = PureWindowsPath(chemin)
+    if p.anchor or ".." in p.parts or not p.name or any(c in str(p) for c in ":*?"):
+        raise ValueError(f"Chemin de source relatif attendu · {chemin}")
+    cible = p.as_posix()
+    cibles = [nom for nom, regle in REGLES if regle.fullmatch(cible)]
+    if len(cibles) != 1:
+        raise ValueError(f"Attribution à arbitrer · {chemin} · {', '.join(cibles) or 'aucun responsable'}")
+    return cibles[0]
+
+
+def repartir(chemins):
+    vus = set()
+    for chemin in chemins:
+        cle = PureWindowsPath(chemin)
+        if cle in vus:
+            raise ValueError(f"Fichier attribué deux fois · {chemin}")
+        vus.add(cle)
+        yield responsable(chemin), chemin
+
+
+def profil(racine, nom):
+    """En-tête YAML volontairement limité aux trois champs utilisés ici."""
+    brut = (racine / ".claude/agents" / (nom + ".md")).read_text(encoding="utf-8-sig")
+    m = re.fullmatch(r"---\nname: ([a-z-]+)\ndescription: ([^\n]+)\ntools: ([^\n]+)\n---\n\n(.+)", brut, re.S)
+    if not m or m[1] != nom or ": " in m[2] or " #" in m[2] or not m[2][0].isalpha():
+        raise ValueError(f"En-tête Claude invalide · {nom}")
+    outils = "Read, Glob" if nom == "regard-exterieur" else "Read, Glob, Grep"
+    if nom not in LECTEURS:
+        outils += ", Edit, Write"
+    if m[3] != outils:
+        raise ValueError(f"Outils inattendus · {nom}")
+    corps = m[4].strip()
+    if not all(s in corps for s in ("Périmètre", "Preuve", "Ne lance", "aucune écriture" if nom in LECTEURS else "fichiers attribués")):
+        raise ValueError(f"Contrat incomplet · {nom}")
+    if '"""' in corps or "\\" in corps or re.search(r"python -m usine (produire|modeles|controle)\b", corps):
+        raise ValueError(f"Consigne incompatible ou commande réservée au pilote · {nom}")
+    return {"name": nom, "description": m[2], "developer_instructions": corps}
+
+
+def toml(meta):
+    texte = (f'# Généré depuis .claude/agents/{meta["name"]}.md\n'
+             f'name = "{meta["name"]}"\n'
+             f'description = {json.dumps(meta["description"], ensure_ascii=False)}\n'
+             f'developer_instructions = """\n{meta["developer_instructions"]}"""\n')
+    try:
+        import tomllib
+    except ImportError:  # Python 3.10, la comparaison exacte reste obligatoire.
+        return texte
+    if tomllib.loads(texte) != meta:
+        raise ValueError(f'Profil TOML invalide · {meta["name"]}')
+    return texte
+
+
+def profils(racine):
+    return {racine / ".codex/agents" / (n + ".toml"): toml(profil(racine, n)) for n in sorted(ROLES)}
+
+
+def depot():
+    # L'atelier local assemble son kit depuis depot/. Le clone public est autonome.
+    source = RACINE / "IDLE_GAME_FACTORY/depot"
+    return source if (source / ".claude/agents").is_dir() else RACINE
+
+
+def verifier(racine, etapes, guide=None):
+    erreurs = []
+    def exiger(ok, message):
+        if not ok:
+            erreurs.append(message)
+    exiger(tuple(etapes) == tuple(ETAPES), "Étapes de production non couvertes ou réordonnées")
+    for nom, (a, b) in ETAPES.items():
+        exiger(a != b and {a, b} <= ROLES, f"Contrôle croisé absent · {nom}")
+    for mission in MISSIONS:
+        couverts = {n for _, groupe in plan(mission, 3) for n in groupe}
+        exiger(len(couverts) >= 2 and couverts <= ROLES and (mission != "jeu" or couverts == ROLES), f"Mission incomplète · {mission}")
+    racine = Path(racine)
+    from . import coherence
+    erreurs.extend(coherence.verifier(racine))
+    try:
+        texte = (guide or racine / GUIDE).read_text(encoding="utf-8")
+        for nom in sorted(ROLES):
+            exiger(f"`{nom}`" in texte, f"Profil oublié dans le guide · {nom}")
+        for p, attendu in profils(racine).items():
+            exiger(p.is_file() and p.read_text(encoding="utf-8") == attendu, f"Profil Codex absent ou divergent · {p.name}")
+        for p in ("AGENTS.md", "CLAUDE.md", "MEMOIRE.md"):
+            exiger(GUIDE in (racine / p).read_text(encoding="utf-8"), f"Accès à l’équipe absent · {p}")
+    except (OSError, ValueError) as e:
+        erreurs.append(str(e))
+    return erreurs
+
+
+def inventaire(racine):
+    """Aucune écriture ni inspection des jeux privés ou des caches Unity."""
+    chemins = []
+    for dossier in ("f/usine", "f/validation", "f/banc", "f/atelier", "f/exemples",
+                    "MOBILE_TYCOON_FRAMEWORK/Assets", "t", "p", "Integrations/Snowlift"):
+        debut, _, reste = dossier.partition("/")
+        for p in (racine / PREFIXES.get(debut, debut) / reste).rglob("*"):
+            if p.suffix.lower() not in {".cs", ".py", ".ps1", ".asmdef", ".csproj", ".uss", ".uxml", ".shader", ".tss"}:
+                continue
+            if set(p.relative_to(racine).parts) & {"obj", "bin", "__pycache__", ".venv", "Library"}:
+                continue
+            if p.parent == racine / PREFIXES["u"] and p.name in {"publier.py", "publier_bugs.py"}:
+                continue
+            chemins.append(p.relative_to(racine).as_posix())
+    return sorted(chemins)
+
+
+def controle():
+    from .chaine import ETAPES as reel
+    erreurs = verifier(depot(), reel, RACINE / GUIDE)
+    if depot() != RACINE:  # Vérifier aussi les profils actifs dans l’atelier local.
+        from . import coherence
+        erreurs.extend(coherence.verifier(RACINE))
+        for nom in sorted(ROLES):
+            for sous_dossier, extension in ((".codex", ".toml"), (".claude", ".md")):
+                chemin = Path(sous_dossier) / "agents" / (nom + extension)
+                if not (RACINE / chemin).is_file() or (RACINE / chemin).read_bytes() != (depot() / chemin).read_bytes():
+                    erreurs.append(f"Profil local à synchroniser · {chemin}")
+    for chemin in inventaire(RACINE):
+        try:
+            responsable(chemin)
+        except ValueError as e:
+            erreurs.append(str(e))
+    return erreurs
+
+
+def commande(options):
+    from .commun import Refus, dire
+    try:
+        if options.synchroniser:
+            contenus = profils(depot())
+            for p, contenu in contenus.items():
+                if p.exists() and not p.read_text(encoding="utf-8").startswith(contenu.splitlines()[0] + "\n"):
+                    raise ValueError(f"Profil personnalisé à arbitrer avant synchronisation · {p.name}")
+            for p, contenu in contenus.items():
+                if p.exists() and p.read_text(encoding="utf-8") == contenu:
+                    continue
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(contenu, encoding="utf-8", newline="\n")
+            dire("Profils Codex régénérés depuis les fiches Claude. Relire les changements avant publication.")
+            return
+        erreurs = controle()
+        if erreurs:
+            raise Refus("Équipe incomplète", erreurs)
+        lots = list(repartir(options.fichiers))
+        phases = list(plan(options.mission, options.places))
+    except (ValueError, OSError) as exc:
+        raise Refus("Équipe à vérifier", [str(exc)]) from exc
+    dire(f"{len(ROLES)} spécialités · {len(ETAPES)} étapes · {len(inventaire(RACINE))} sources attribuées")
+    dire("Plan indicatif. Le pilote délègue selon les places disponibles. Aucun agent lancé par cette commande.")
+    if lots:
+        for nom, fichier in lots:
+            dire(f"  {nom} · {fichier}")
+    else:
+        for i, (but, noms) in enumerate(phases, 1):
+            dire(f"  {i}. {but} · {', '.join(noms)}")

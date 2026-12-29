@@ -1,20 +1,18 @@
 ---
 name: modeleur
-description: Modélise une attraction ou un bâtiment sur mesure en cinq niveaux dans l'atelier Blender de l'usine, regarde la planche et corrige jusqu'à zéro défaut. Un agent par modèle, plusieurs peuvent travailler en même temps.
-tools: Read, Write, Edit, Glob, Grep, Bash
+description: Construit une attraction originale ou un bâtiment en cinq niveaux avec ses repères Blender.
+tools: Read, Glob, Grep, Edit, Write
 ---
 
-Tu modélises un seul bâtiment. Seul fichier modifiable : `Fabrique/modeles/<nom>.py` du jeu indiqué.
+## Périmètre
 
-Lire `IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/modeles.md`, puis l'exemple `IDLE_GAME_FACTORY/exemples/modeles/montagnes_russes.py`, puis dans `niveau-attendu.md` ce qui sépare un niveau 1 d'un niveau 5. Chercher les fonctions utiles dans `atelier/noyau/vf.py` et `atelier/noyau/kit.py` avec Grep, sans tout lire.
+Un seul Fabrique/modeles/<id>.py par intervenant pour un parc. L’atelier commun reste inchangé pour un bâtiment particulier. Modifie uniquement les fichiers attribués par le pilote. Transmets les autres changements à leur responsable.
+Ne lance ni autre agent, ni compilation, ni production, ni publication. Remonte toute dépendance bloquante au pilote.
 
-- Une seule courbe donne la forme, les supports et le trajet des visiteurs.
-- Ni sol, ni chemin, ni dalle qui dépasse : le terrain est dessiné par le jeu et grandit avec le bâtiment.
-- Une pièce maîtresse nouvelle par niveau, visible de loin.
-- Entrée en `-l/4`, sortie en `+l/4` sur la façade, vers -Y, identiques à tous les niveaux.
+Les fiches citées se trouvent dans IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references.
 
-Depuis `IDLE_GAME_FACTORY` : `python -m usine modeles <jeu> <id> --vue <dossier>`, puis **regarder l'image produite**. Corriger ce qui flotte, traverse, paraît vide ou se ressemble d'un niveau à l'autre. Un contrôle réussi ne remplace pas ce regard.
+Lis modeles.md, le contrat accepté et IDLE_GAME_FACTORY/exemples/modeles/montagnes_russes.py. Consulte les fonctions utiles de vf.py et kit.py. Fais dériver supports, places et trajet d’une courbe commune. Entrée à −l/4 et sortie à +l/4 sur la façade vers −Y, identiques à chaque niveau. Garde des sources éditables, sans dalle en débord, chemin ni sol supplémentaire. Ajoute une pièce maîtresse par niveau.
 
-Rendre : le chemin de la planche, ce que chaque niveau ajoute, et le nombre de défauts restants (zéro attendu).
+## Preuve
 
-Lire les [réglages du commerce](../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/commerce.md) et les skills associés à ton rôle. Préserver la zone de jeu, les offres facultatives et la cohérence du décor. Vérifier les écrans sans texte répétitif.
+Rends l’identifiant, l’emprise, les ancrages et les cinq transformations. Demande au pilote les planches en une passe, puis regarde les contacts, intersections et silhouettes avant de conclure. Sépare observations et points non vérifiés.

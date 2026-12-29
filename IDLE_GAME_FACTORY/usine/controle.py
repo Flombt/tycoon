@@ -8,7 +8,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import audio, carte, conception, economie, parking, references, unity
+from . import audio, carte, conception, economie, equipe, parking, references, unity
 from .commun import CACHE, SOCLE, USINE, Refus, dire, ecrire, lire
 
 
@@ -174,7 +174,7 @@ def controle_references():
 def tout():
     import concurrent.futures as cf
     economie.compiler()
-    essais = {"références et libellés": controle_references, "code C#": code, "boutique et retours": commerce, "parking": parking.controler, "concepts": concepts, "cartes": cartes, "écritures": ecritures, "sons": sons, "registre": registre, "liens": liens}
+    essais = {"équipe": equipe.controle, "références et libellés": controle_references, "code C#": code, "boutique et retours": commerce, "parking": parking.controler, "concepts": concepts, "cartes": cartes, "écritures": ecritures, "sons": sons, "registre": registre, "liens": liens}
     t, defauts = time.time(), []
     with cf.ThreadPoolExecutor(4) as x:
         for nom, a in {n: x.submit(f) for n, f in essais.items()}.items():
@@ -184,4 +184,4 @@ def tout():
     dire(f"  {time.time() - t:.0f} s")
     if defauts:
         raise Refus("L'usine a des défauts", defauts)
-    dire("Usine saine. Pour l'éprouver jusqu'au jeu compilé : python -m usine produire <jeu d'essai> --jusque revue")
+    dire("Usine saine. Les contrôles du jeu se vérifient séparément sur le projet concerné.")

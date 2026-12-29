@@ -82,7 +82,7 @@ def _analyser(racine, station):
         dossiers[:] = [d for d in dossiers if d not in
                        {".git", "__pycache__", "Library", "Temp", "Logs", "Builds", "bin", "obj", "UserSettings"}]
         if dossier == racine:
-            dossiers[:] = [d for d in dossiers if d in {".claude", ".github", "BUGS-ET-CORRECTIONS",
+            dossiers[:] = [d for d in dossiers if d in {".claude", ".codex", ".github", "BUGS-ET-CORRECTIONS",
                             "Integrations", "IDLE_GAME_FACTORY", "MOBILE_TYCOON_FRAMEWORK", "Futurs_jeux"}]
         if dossier == racine / "Futurs_jeux":
             dossiers[:] = []

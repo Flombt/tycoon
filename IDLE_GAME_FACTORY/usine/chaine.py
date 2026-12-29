@@ -3,6 +3,7 @@
 Chaque étape déclare ce dont elle dépend. Son empreinte est notée dans Fabrique/etat.json seulement après réussite :
 une coupure, un échec ou une fermeture de session ne peuvent donc jamais laisser une étape marquée « faite » à tort."""
 import concurrent.futures as cf
+import errno
 import os
 import shutil
 import subprocess
@@ -11,7 +12,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from . import audio, carte, conception, economie, modeles, references, unity
+from . import carte, conception, economie, modeles, references, unity
 from .commun import JEUX, SOCLE, USINE, Refus, dire, ecrire, empreinte, lire
 
 ICI = Path(__file__).parent
@@ -34,9 +35,12 @@ class Production:
     def __init__(self, dossier):
         self.d = Path(dossier).resolve()
         self.f = self.d / "Fabrique"
+        self.plume = threading.Lock()          # les étapes parallèles écrivent leur état chacune à leur tour
+        self._charger()
+
+    def _charger(self):
         self.etat = lire(self.f / "etat.json", {"etapes": {}})
         self.concept = lire(self.f / "concept.json", {})
-        self.plume = threading.Lock()          # les étapes parallèles écrivent leur état chacune à leur tour
 
     # ---------------------------------------------------------------- empreintes
     def cle(self, etape):
@@ -87,6 +91,7 @@ class Production:
         return dict(modeles=len(r))
 
     def _sons(self):
+        from . import audio  # NumPy est inutile pour le suivi du jeu et les verrous.
         return dict(sons=len(audio.composer(self.concept, self.d)))
 
     def _economie(self):
@@ -135,7 +140,10 @@ class Production:
         dire(f"{etape:12} {time.time() - t:5.0f} s  {ETAPES[etape][0]}")
 
     def produire(self, jusque="livraison"):
-        with Verrou(self.f):
+        from . import lots
+        with lots.production(self.d), Verrou(self.f):
+            # Un autre lot a pu se terminer depuis la création de cet objet.
+            self._charger()
             ordre = list(ETAPES)[:list(ETAPES).index(jusque) + 1]
             self.executer("concept")
             # Carte, modèles et sons n'écrivent jamais les mêmes fichiers : ils avancent ensemble.
@@ -153,26 +161,65 @@ class Production:
 
 
 class Verrou:
-    """Deux productions du même jeu ne peuvent pas écrire en même temps. Un verrou laissé par une coupure est repris."""
+    """Exclusion locale entre productions et commandes de modèles d'un même jeu."""
 
     def __init__(self, dossier):
         self.chemin = Path(dossier) / "production.verrou"
 
     def __enter__(self):
+        # Le système libère le verrou à la fermeture du descripteur, même après
+        # une coupure. Garder ce fichier stable pour que tous verrouillent le même objet.
+        try:
+            mutex = self.chemin.with_suffix(".mutex").open("a+b")
+        except OSError as e:
+            raise Refus("Verrou de production inaccessible", [str(e)]) from e
+        try:
+            self._reserver(mutex)
+            try:
+                self._marquer()
+            except OSError as e:
+                raise Refus("Témoin de production inaccessible", [str(e)]) from e
+        except BaseException:
+            mutex.close()
+            raise
+        self._mutex = mutex
+        return self
+
+    def _reserver(self, mutex):
+        try:
+            if os.name == "nt":
+                import msvcrt
+                mutex.seek(0)
+                msvcrt.locking(mutex.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(mutex, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as e:
+            if e.errno in (errno.EACCES, errno.EAGAIN, errno.EWOULDBLOCK):
+                raise Refus("Production déjà en cours", [f"Attendre la fin du travail dans {self.chemin.parent}."]) from e
+            raise Refus("Verrou de production indisponible", [str(e)]) from e
+
+    def _marquer(self):
+        # Conserver le témoin PID lisible par les versions précédentes. Une seule
+        # production peut désormais vérifier et remplacer un témoin abandonné.
         for _ in range(2):
             try:
                 with open(self.chemin, "x", encoding="ascii") as f:
                     f.write(str(os.getpid()))
-                return self
+                return
             except FileExistsError:
                 qui = self.chemin.read_text(encoding="ascii", errors="ignore").strip()
-                if qui.isdigit() and vivant(int(qui)):
+                pid = int(qui) if qui.isdigit() and len(qui) <= 10 else 0
+                if 0 < pid <= 0xffffffff and vivant(pid):
                     raise Refus("Production déjà en cours", [f"Le programme {qui} travaille sur ce jeu : attendre qu'il finisse."])
                 self.chemin.unlink(missing_ok=True)
         raise Refus("Production déjà en cours", [str(self.chemin)])
 
     def __exit__(self, *_):
-        self.chemin.unlink(missing_ok=True)
+        try:
+            self.chemin.unlink(missing_ok=True)
+        finally:
+            self._mutex.close()
 
 
 def vivant(pid):
@@ -180,7 +227,9 @@ def vivant(pid):
         try:
             os.kill(pid, 0)
             return True
-        except OSError:
+        except PermissionError:
+            return True
+        except (ProcessLookupError, OverflowError):
             return False
     r = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"], capture_output=True, text=True, errors="replace").stdout
     return f'"{pid}"' in r and "python" in r.lower()
@@ -215,7 +264,7 @@ def connus():
     return [p for p in JEUX.iterdir() if (p / "Fabrique").is_dir()] if JEUX.exists() else []
 
 
-def resume(p):
+def resume(p, livrer=False):
     """l'état tient en quelques lignes : c'est tout ce qu'une nouvelle conversation doit lire"""
     L = [f"{p.concept.get('titre') or p.d.name} · {p.d}"]
     if not p.concept:
@@ -227,9 +276,14 @@ def resume(p):
         ok = suite is None and p.faite(e)
         if not ok and suite is None:
             suite = e
-        L.append(f"  {'✓' if ok else '·'} {e:12} " + (f"{q['date']}" if ok else q.get("titre", "à refaire" if q.get("statut") == "faite" else "à faire")))
+        L.append(f"  {'✓' if ok else '·'} {e:12} " + (q.get("date", "date inconnue") if ok else q.get("titre", "à refaire" if q.get("statut") == "faite" else "à faire")))
         if not ok and q.get("defauts"):
             L += ["      - " + x for x in q["defauts"][:8]]
+    if livrer or suite is None:
+        from . import lots, preuves
+        erreurs = lots.blocages(p.d) + preuves.verifier(p.d)
+        if erreurs:
+            raise Refus("Dossier de livraison à vérifier", erreurs)
     L.append("  terminé : " + str(p.d / "Jouer.cmd") if suite is None else f"  suite : python -m usine produire \"{p.d}\"")
     return "\n".join(L)
 

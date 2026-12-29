@@ -5,12 +5,13 @@ python -m usine etat [jeu]                          où en est la production
 python -m usine essayer [jeu] [--volume 0.08]       ouvrir le jeu à faible volume, sur une partie d'essai
 python -m usine modeles <jeu> <id...> [--vue DOSSIER]   refaire ou regarder quelques modèles
 python -m usine controle                            l'usine elle-même : moteur, code, exemples
+python -m usine equipe [--mission jeu] [sources...]  répartir les tâches et vérifier les profils
 python -m usine skills [--lu [nom...]]              skills nouveaux ou modifiés ; --lu quand ils sont appliqués"""
 import argparse
 import sys
 from pathlib import Path
 
-from . import chaine, modeles, skills
+from . import chaine, equipe, modeles, skills
 from .commun import Refus, dire
 
 
@@ -26,6 +27,11 @@ def main():
     q = s.add_parser("modeles"); q.add_argument("jeu"); q.add_argument("noms", nargs="+"); q.add_argument("--vue")
     q = s.add_parser("controle"); q = s.add_parser("poste")
     q = s.add_parser("skills"); q.add_argument("--lu", nargs="*")
+    q = s.add_parser("equipe", help="contrôler les rôles et proposer une répartition")
+    q.add_argument("--mission", choices=sorted(equipe.MISSIONS), default="jeu")
+    q.add_argument("--places", type=int, default=3, help="places disponibles en parallèle, hors pilote")
+    q.add_argument("--synchroniser", action="store_true", help="réécrire les profils Codex à partir des sources Claude")
+    q.add_argument("fichiers", nargs="*", help="chemins relatifs à la racine du dépôt")
     o = a.parse_args()
     try:
         if o.quoi == "nouveau":
@@ -35,15 +41,19 @@ def main():
         elif o.quoi == "produire":
             p = chaine.Production(chaine.trouver(o.jeu))
             p.produire(o.jusque)
-            dire(chaine.resume(p))
+            dire(chaine.resume(p, livrer=o.jusque == "livraison"))
         elif o.quoi == "etat":
             dire(chaine.resume(chaine.Production(chaine.trouver(o.jeu))))
         elif o.quoi == "essayer":
             from . import essai
             essai.ouvrir(chaine.trouver(o.jeu), o.volume)
+        elif o.quoi == "equipe":
+            equipe.commande(o)
         elif o.quoi == "modeles":
-            p = chaine.Production(chaine.trouver(o.jeu))
-            with chaine.Verrou(p.f):
+            from . import lots
+            dossier = chaine.trouver(o.jeu)
+            with lots.production(dossier), chaine.Verrou(dossier / "Fabrique"):
+                p = chaine.Production(dossier)
                 modeles.construire(p.concept, p.d, o.noms, [f"vue={Path(o.vue).as_posix()}"] if o.vue else [])
         elif o.quoi == "poste":
             from . import poste

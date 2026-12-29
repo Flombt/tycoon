@@ -1,14 +1,20 @@
 # Tycoon · une phrase, un jeu
 
-Tu écris une phrase à Claude, par exemple « un tycoon sur une fête foraine ». Il fabrique le jeu en entier : bâtiments en 3D, personnages, prix, interface, sons, puis une version Windows à lancer d'un double-clic.
+Tu écris une phrase à Claude Code ou à Codex, par exemple « un tycoon sur une fête foraine ». Il fabrique le jeu en entier : bâtiments en 3D, personnages, prix, interface, sons, puis une version Windows à lancer d'un double-clic.
 
 | La référence : la station de ski | Le deuxième jeu : Via Ferrata | Fabriqué par ce dépôt |
 | --- | --- | --- |
 | ![Station de ski](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/snowlift-130/accueil.png) | ![Via Ferrata](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/via-ferrata/depart.jpg) | ![Fête foraine](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/usine/fete-foraine-complet.jpg) |
 
-Les deux premiers jeux ont été faits à la main. Tout ce qu'ils ont appris est rangé ici, sous une forme que Claude applique directement : règles, modèles, interface, et chaque erreur déjà corrigée.
+Les deux premiers jeux ont été faits à la main. Tout ce qu'ils ont appris est rangé ici, sous une forme que les agents peuvent consulter : règles, modèles, interface, et chaque erreur déjà corrigée.
 
 [Mémoire du projet et interdictions](MEMOIRE.md) · [Consignes Codex](AGENTS.md) · [Consignes Claude](CLAUDE.md)
+
+## Équipe de production
+
+[Rapport sur les agents](IDLE_GAME_FACTORY/validation/equipe/README.md) · [Qui fait quoi](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/equipe.md) · [Profils Claude Code](.claude/agents) · [Profils Codex](.codex/agents)
+
+Pour un nouveau jeu, le pilote répartit la création entre les spécialistes disponibles. Il regroupe les tests et contrôle le dossier livré. Les deux outils disposent des mêmes dix-huit spécialités. Un seul outil suffit. Ouvrir le dépôt à sa racine dans une nouvelle session. Pour voir la répartition sans lancer de modèle ni de jeu, exécuter `python -B -m usine equipe` depuis `IDLE_GAME_FACTORY`.
 
 ## Reprendre les références du ski
 
@@ -22,12 +28,12 @@ Pour garder la même base à plusieurs, partager le lien d’un commit précis e
 
 Aucune connaissance en programmation n'est nécessaire.
 
-1. Avoir un PC **Windows 10 ou 11** et installer [Claude Code](https://claude.com/claude-code).
-2. Envoyer ce message à Claude, en changeant le thème :
+1. Avoir un PC **Windows 10 ou 11** et installer [Claude Code](https://claude.com/claude-code) ou [Codex](https://developers.openai.com/codex/).
+2. Envoyer ce message à l’assistant, en changeant le thème :
 
    > Récupère https://github.com/Flombt/tycoon dans C:/tycoon et lis son CLAUDE.md. Prépare mon PC, puis crée un tycoon sur le thème d'une fête foraine, au niveau du jeu de ski. Va jusqu'au jeu Windows jouable sans me demander de valider les étapes.
 
-3. Accepter les installations que Claude propose. Tout est gratuit : Unity (le moteur du jeu), Blender (la 3D), .NET et Python (les outils de calcul).
+3. Accepter les installations que l’assistant propose. Tout est gratuit : Unity (le moteur du jeu), Blender (la 3D), .NET et Python (les outils de calcul).
 4. Créer soi-même un compte Unity et activer la licence personnelle dans Unity Hub : Claude ne peut pas le faire à ta place.
 5. Quand le jeu est prêt, ouvrir `Futurs_jeux/<nom du jeu>` et double-cliquer sur `Jouer.cmd`.
 
@@ -73,7 +79,8 @@ tycoon
 ├─ AIDE.md                      problèmes fréquents et mots expliqués
 ├─ CLAUDE.md                    ce que Claude lit en premier
 ├─ .claude/skills               les savoir-faire : terrain, parking, déplacements, interface, bugs…
-├─ .claude/agents               les rôles : modeleur, interface et son, regard extérieur
+├─ .claude/agents               dix-huit profils Claude Code
+├─ .codex/agents                les mêmes responsabilités pour Codex
 ├─ IDLE_GAME_FACTORY            l'usine : elle transforme la phrase en jeu
 ├─ MOBILE_TYCOON_FRAMEWORK      le squelette Unity commun à tous les jeux
 ├─ BUGS-ET-CORRECTIONS          les bugs du jeu de ski : ce qu'on voyait, la cause, la correction, le test

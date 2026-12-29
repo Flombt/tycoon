@@ -1,5 +1,7 @@
 # Reprendre l’équipe
 
+Pour une production de la fabrique, le [plan détaillé des spécialistes](../../../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/equipe.md) fait foi. Dans le projet témoin seul, le pilote répartit les lots indépendants entre les agents disponibles et conserve la validation finale. Les familles suivantes regroupent les spécialités. La persistance, le commerce, les performances et la livraison ont chacun un contrôle distinct.
+
 Identifier les agents réellement disponibles avant attribution. Un rôle décrit une responsabilité, sans présumer de la présence d’un ancien processus. Une personne peut couvrir plusieurs rôles.
 
 | Rôle | Périmètre et retour attendu |

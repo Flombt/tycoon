@@ -66,7 +66,7 @@ Comment les pièces s'emboîtent et quel fichier fait quoi : [squelette](referen
 - Un jeu vit dans `Futurs_jeux/<identifiant>`. Ne jamais modifier un autre jeu ni ses sauvegardes.
 - `Site.json`, `Vue.json`, la scène et les maillages sont générés. Corriger la source, jamais le résultat.
 - Une correction utile à tous les jeux va dans l'usine ou le framework, avec un contrôle qui l'empêche de revenir et une ligne dans [defauts.json](../../../defauts.json). Une particularité reste dans le jeu.
-- Un essai lancé par Claude joue à faible volume et sur une partie à part : `python -m usine essayer <jeu>`, jamais `Jouer.cmd`. Ne pas créer un jeu de plus pour vérifier une correction.
+- Un essai lancé par un agent joue à faible volume et sur une partie à part : `python -m usine essayer <jeu>`, jamais `Jouer.cmd`. Ne pas créer un jeu de plus pour vérifier une correction.
 - Windows portrait 486 × 864. Ne compiler ni tester un APK sans demande explicite de la personne pour la tâche en cours. Publier ou envoyer uniquement sur demande.
 - Ne déclarer vérifié que ce que `etat` montre comme fait. Le reste se dit « non vérifié ».
 - Aucune ressource extérieure par défaut. Sons et modèles sont calculés ici.
@@ -74,4 +74,4 @@ Comment les pièces s'emboîtent et quel fichier fait quoi : [squelette](referen
 
 ## Répartir le travail
 
-L'usine parallélise déjà ses propres étapes. N'ajouter des agents que si la personne le demande ou si deux chantiers sont vraiment indépendants : voir [équipe](references/equipe.md).
+Appliquer le [plan d’équipe](references/equipe.md) à chaque création ou intervention sur un jeu. Le pilote délègue les lots indépendants à plusieurs agents disponibles, vérifie les sources attribuées et centralise les commandes qui produisent des fichiers communs. L’usine parallélise déjà ses propres calculs. Pour une livraison complète, vérifier le dossier avec `python -B -m usine.preuves "../Futurs_jeux/<jeu>"` et faire examiner les résultats sur la même version. Ne jamais présenter un plan comme une exécution.
