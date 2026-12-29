@@ -34,7 +34,9 @@ Pour garder la même base à plusieurs, partager le lien d’un commit précis e
 
 Sur un PC **Windows 10 ou 11**, ouvre un nouveau chat dans [Codex](https://developers.openai.com/codex/) ou [Claude Code](https://claude.com/claude-code) avec accès aux fichiers et au terminal.
 
-**[Transformer ton idée en prompt](https://flombt.github.io/tycoon/)**. Tape par exemple « Je veux faire un jeu vidéo sur l’espace », puis copie le prompt proposé. Les liens du dépôt et les indications adaptées à ton univers sont déjà inclus.
+Tu peux envoyer **[le lien du dépôt](https://github.com/Flombt/tycoon)** et une seule phrase, par exemple « Crée-moi un tycoon sur une station spatiale ». Codex et Claude Code ont pour consigne de récupérer le dépôt, d’exécuter son générateur et de travailler avec le brief obtenu dans le même chat.
+
+**[Transformer ton idée en prompt](https://tycoon-prompt-flombt.maubantflorian1.chatgpt.site)**. Tape par exemple « Je veux faire un jeu vidéo sur l’espace », puis copie le prompt proposé. Le prompt inclut les liens du dépôt et ajoute des pistes quand il reconnaît un thème. Tu peux aussi ouvrir `docs/index.html` depuis une copie du dépôt.
 
 ### Prompt type à copier
 
@@ -111,7 +113,7 @@ Chaque parc généré reçoit un portefeuille, deux onglets de boutique, un cade
 tycoon
 ├─ README.md                    cette page
 ├─ AIDE.md                      problèmes fréquents et mots expliqués
-├─ docs/                        générateur de prompts sur GitHub Pages
+├─ docs/                        source du générateur de prompts
 ├─ CLAUDE.md                    ce que Claude lit en premier
 ├─ .claude/skills               les savoir-faire : terrain, parking, déplacements, interface, bugs…
 ├─ .claude/agents               vingt-neuf profils Claude Code

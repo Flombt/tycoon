@@ -6,6 +6,8 @@ Ce dépôt sert à fabriquer un jeu mobile de gestion complet à partir d'une ph
 
 Lire d’abord la [mémoire du projet](MEMOIRE.md). Si elle a déjà été lue dans cette conversation, passer directement à la demande. Pour une question ou une mise à jour des règles, ne lancer aucune fabrication. Les étapes suivantes concernent une demande de jeu.
 
+Pour un nouveau jeu demandé avec un thème ou une phrase courte, exécute `python -B docs/prompt.py -- "<demande d’origine>"` depuis la racine du clone. Tu peux aussi transmettre la phrase en UTF-8 sur l’entrée standard avec `--stdin`. Réutilise le brief de la demande actuelle s’il a déjà été généré. Poursuis ensuite la fabrication dans la même conversation. Les choix explicites de la personne priment. Sur un poste sans Python, reprends le [prompt type du README](README.md#prompt-type-à-copier) et remplace l’univers.
+
 ## Marche à suivre
 
 1. **À la première installation ou si le poste change, préparer le PC.** Depuis `IDLE_GAME_FACTORY` : `python -m usine poste`. Pour chaque outil manquant, donner la commande affichée et l'exécuter avec l'accord de la personne. Le compte et la licence Unity se créent par elle. Puis `python -m usine controle` : la première fois, il ouvre le squelette dans Unity une à trois minutes.

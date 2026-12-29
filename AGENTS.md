@@ -2,6 +2,12 @@
 
 Au premier message de chaque nouvelle conversation, consulter la [mémoire du projet](MEMOIRE.md). Pour une création ou une reprise, suivre [CLAUDE.md](CLAUDE.md) et les skills utiles. Une demande de contexte seule ne lance aucun jeu.
 
+## Démarrer à partir d’une phrase
+
+Pour un nouveau jeu demandé avec un thème ou une phrase courte, récupère ce dépôt si nécessaire. Depuis la racine du clone, exécute une fois `python -B docs/prompt.py -- "<demande d’origine>"`. Si tu pilotes le terminal par programme, tu peux transmettre la phrase en UTF-8 sur l’entrée standard avec `--stdin`.
+
+Prends la sortie comme brief de travail et poursuis la fabrication dans le même chat. Les choix explicites de la personne priment sur les réglages proposés dans le brief. Sur un poste sans Python, reprends le [prompt type du README](README.md#prompt-type-à-copier) et remplace l’univers.
+
 ## Travail en équipe
 
 Pour une création ou une correction de jeu, appliquer le [plan d’équipe](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/equipe.md). Le pilote délègue les lots indépendants à plusieurs agents dans la limite des places disponibles. Il vérifie le partage des sources avec `python -B -m usine equipe` depuis `IDLE_GAME_FACTORY`, réserve les sources avec `python -B -m usine.lots` avant les écritures parallèles, rassemble les preuves et garde seul la main sur les validations partagées. Si la délégation est indisponible, couvrir les mêmes responsabilités et le signaler. Une simple consultation de contexte ne lance aucune équipe.
