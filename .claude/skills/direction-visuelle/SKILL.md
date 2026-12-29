@@ -7,6 +7,8 @@ description: Fixer la direction artistique 2,5D d'un tycoon mobile (cadrage, pal
 
 Partir du [niveau attendu](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/niveau-attendu.md) et de ses captures.
 
+Comparer les [exemples avant et après amélioration](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/snowlift.md) au même zoom. Cacher les chiffres, repérer la transformation puis observer une personne utiliser ce qui vient d’être acheté. Un nouveau toit sans effet mesurable ne suffit pas.
+
 ## Cadrer
 
 - Caméra orthographique en portrait, inclinaison 46°, rotation −11,5°, orientation fixe. Le parking et l'accueil sont en bas, le domaine monte vers le haut à droite.

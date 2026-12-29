@@ -16,6 +16,8 @@ Chercher avant d'écrire, pas après. Trois sources, de la plus courte à la plu
 | Ce qui se voyait mal à l'écran | [carnet visuel](../../../BUGS-ET-CORRECTIONS/carnet-visuel.md) |
 | Quoi éprouver pour une mécanique nouvelle | [plan de tests](../../../BUGS-ET-CORRECTIONS/09-prevention/01-plan-de-tests-pour-un-autre-jeu.md) |
 
+[Inventaire des scénarios historiques](../../../IDLE_GAME_FACTORY/validation/snowlift/README.md) · [Références visuelles actuelles et textes à supprimer](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/snowlift.md)
+
 ## Méthode
 
 1. Chercher le symptôme par mot dans ces fichiers (`grep`), n'ouvrir que la fiche utile.

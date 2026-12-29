@@ -8,7 +8,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import audio, carte, conception, economie, parking, unity
+from . import audio, carte, conception, economie, parking, references, unity
 from .commun import CACHE, SOCLE, USINE, Refus, dire, ecrire, lire
 
 
@@ -164,10 +164,17 @@ def liens():
     return d
 
 
+def controle_references():
+    # Dans l’atelier les fiches publiques ne sont assemblées qu’à la publication.
+    if (USINE / "depot").is_dir():
+        return references.textes(SOCLE / unity.PAQUET / "Park")
+    return references.verifier(USINE.parent)[0]
+
+
 def tout():
     import concurrent.futures as cf
     economie.compiler()
-    essais = {"code C#": code, "boutique et retours": commerce, "parking": parking.controler, "concepts": concepts, "cartes": cartes, "écritures": ecritures, "sons": sons, "registre": registre, "liens": liens}
+    essais = {"références et libellés": controle_references, "code C#": code, "boutique et retours": commerce, "parking": parking.controler, "concepts": concepts, "cartes": cartes, "écritures": ecritures, "sons": sons, "registre": registre, "liens": liens}
     t, defauts = time.time(), []
     with cf.ThreadPoolExecutor(4) as x:
         for nom, a in {n: x.submit(f) for n, f in essais.items()}.items():

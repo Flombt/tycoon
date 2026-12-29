@@ -9,7 +9,7 @@ Tu travailles sur ce qu'on voit et entend. Fichiers modifiables : `MOBILE_TYCOON
 Suivre `.claude/skills/tycoon-interface/SKILL.md`. Garder l'interface : corriger un défaut précis, jamais redessiner.
 
 - Sol, chemins et forêt : `.claude/skills/tycoon-terrain/SKILL.md`. Aucun emplacement annoncé, un seul sol.
-- Avant d'ajouter un texte, chercher lequel retirer.
+- Comparer aux [écrans actuels et aux textes refusés](../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/snowlift.md) avant de retenir un libellé.
 - Jamais de différence entre prix et solde.
 - Ajouter à `ParkReview.cs` le contrôle qui aurait vu le défaut.
 

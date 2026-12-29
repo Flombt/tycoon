@@ -1,6 +1,6 @@
 ---
 name: tycoon-deplacements
-description: Déplacements des personnages et collisions dans un jeu tycoon : personne ne traverse le décor, aucun modèle ne rentre dans un autre. À appliquer pour tout trajet, file, véhicule ou objet posé sur la carte, et quand quelqu'un traverse un mur, saute, se superpose ou se bloque.
+description: "Déplacements des personnages et collisions dans un jeu tycoon : personne ne traverse le décor, aucun modèle ne rentre dans un autre. À appliquer pour tout trajet, file, véhicule ou objet posé sur la carte, et quand quelqu'un traverse un mur, saute, se superpose ou se bloque."
 ---
 
 # Déplacements et collisions

@@ -4,16 +4,18 @@ La référence est la station de ski (Snowlift Valley), faite à la main, lot ap
 
 Regarder les images avant d'écrire le concept, puis comparer avec les captures du nouveau jeu avant de livrer.
 
+Commencer par les [captures de Snowlift 1.3.0 et du parc](snowlift.md). Les réglages du nouveau jeu suivent le parc. Les vues de la station gardent leur thème et leurs fonctions propres.
+
 ## Ce que montre le jeu de ski
 
 | Image | À retrouver dans chaque jeu |
 | --- | --- |
-| ![Carte](captures/ski/carte.jpg) | **Premier écran.** La route, le parking, l'accueil et la première activité tiennent ensemble. Le domaine monte vers le haut à droite. Solde en haut à droite, quatre commandes en bas, rien d'autre. Une seule bulle désigne le prochain geste. |
-| ![Fiche](captures/ski/fiche.jpg) | **Fiche d'un bâtiment.** Le bâtiment reste visible au-dessus. Un portrait, un nom, des étoiles, quatre chiffres vrais, puis une ligne par amélioration : ce qu'elle vaut, sa jauge, un verbe et un prix. |
+| ![Carte](captures/snowlift-130/accueil.png) | **Premier écran.** La route, le parking, l’accueil et la première activité tiennent ensemble. Deux soldes groupés, le raccourci de boutique dans le joyau, le centre libre et les commandes en bas. Au plus une offre latérale sur la carte dégagée. |
+| ![Fiche](captures/snowlift-130/fiche.png) | **Fiche de service.** Portrait, nom, étoiles, quatre valeurs mesurées, jauge et prix sous le verbe. Pour vérifier le cadrage du bâtiment et le geste, regarder aussi la [billetterie du parc](captures/snowlift-130/billetterie.png). |
 | ![Domaine](captures/ski/domaine.jpg) | **Densité.** Forêt épaisse, relief, mobilier, traces au sol : aucune grande surface vide. Les bâtiments se reconnaissent à leur silhouette et à leur toit avant de lire l'enseigne. |
 | ![Dameuse](captures/ski/dameuse.jpg) | **Vie.** Les engins et les employés travaillent vraiment. Le chemin parcouru est celui qui est dessiné. |
 | ![Embarquement](captures/ski/embarquement.jpg) | **Gros plan.** On peut suivre une personne : elle prend sa perche, monte, descend, revient. Les pieds touchent le sol, les mains touchent l'objet. |
-| ![Réglages](captures/ski/reglages.jpg) | **Réglages.** Même ordre et mêmes volumes dans tous les jeux. |
+| ![Réglages du parc](captures/snowlift-130/option-parc.png) | **Réglages.** Le parc fournit les deux volumes, le texte agrandi et les mouvements réduits. Ouvrir aussi la partie inférieure de la fiche en jeu. |
 
 ## Ce que montre Via Ferrata
 
@@ -61,4 +63,4 @@ Une réponse gênante se corrige avant la livraison, pas après le retour de la 
 
 ## Boutique et carte
 
-Comparer le joyau, le nombre de boutons et les écrans de retour [aux références du commerce](commerce.md). Les captures antérieures restent utiles pour le décor et les panneaux de gestion.
+Comparer le joyau, le nombre de boutons et les écrans de retour [aux références du commerce](commerce.md). Les anciennes vues de la [carte](captures/ski/carte.jpg), de la [fiche](captures/ski/fiche.jpg) et des [réglages](captures/ski/reglages.jpg) servent à comparer les proportions.

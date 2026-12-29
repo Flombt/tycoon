@@ -1,6 +1,6 @@
 {
  "direction-visuelle": {
-  "empreinte": "bc6899cb62f6b1af"
+  "empreinte": "abfcc534c9b738dc"
  },
  "intent-engine": {
   "empreinte": "5dc3517e32c5f1ca"
@@ -9,16 +9,16 @@
   "empreinte": "a5f7b126f233b02a"
  },
  "simulation-unity": {
-  "empreinte": "16953e635abe6f06"
+  "empreinte": "12529e44a40acc78"
  },
  "tycoon-boutique": {
   "empreinte": "37231f8f4d0579e1"
  },
  "tycoon-bugs": {
-  "empreinte": "bb022f2e622a32d6"
+  "empreinte": "02d1ee542ecddb7c"
  },
  "tycoon-deplacements": {
-  "empreinte": "a318d81357e6cbaa"
+  "empreinte": "d484071d1374678b"
  },
  "tycoon-essais": {
   "empreinte": "1beb398bb73aeb8d"
@@ -30,10 +30,10 @@
   "empreinte": "d35e4569c061ba17"
  },
  "tycoon-interface": {
-  "empreinte": "27d3db54333c0eea"
+  "empreinte": "5adfcdd4ca6470ad"
  },
  "tycoon-parking": {
-  "empreinte": "00e30d0a6acfca4c"
+  "empreinte": "78ae3a441db4d08f"
  },
  "tycoon-publicites": {
   "empreinte": "460b1479a0cea79d"

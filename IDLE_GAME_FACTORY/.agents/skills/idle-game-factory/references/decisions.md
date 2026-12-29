@@ -4,6 +4,8 @@ Elles viennent des retours reçus sur la station de ski et Via Ferrata. Les appl
 
 ## Écran
 
+Partir du [guide des captures actuelles](snowlift.md). Les exemples de textes supprimés restent dans la documentation, jamais dans l’écran de jeu.
+
 - Garder l'interface existante, sa disposition, ses couleurs et ses portraits. Une refonte des fiches et de nouvelles couleurs ont été refusées.
 - Écrire le moins possible : un nom, une valeur, un verbe. Pas de mission permanente, pas de message à chaque vente, pas d'explication de ce qui se voit.
 - **Ne jamais afficher la différence entre un prix et le solde**, ni « −123 », ni « Il manque… ». Bouton gris, verbe et prix.

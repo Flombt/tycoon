@@ -1,0 +1,89 @@
+"""Épreuves de maintenance, hors ligne et sur une copie jetable du kit."""
+from pathlib import Path
+import shutil
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "usine"))
+import references as ref
+
+
+class References(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.temp.cleanup)
+        cls.copie = Path(cls.temp.name) / "kit"
+        cls.copie.mkdir()
+        ignorer = shutil.ignore_patterns(".git", "__pycache__", "Library", "Temp", "Logs",
+                                         "Builds", "bin", "obj", "UserSettings")
+        for nom in [".claude", "BUGS-ET-CORRECTIONS", "IDLE_GAME_FACTORY", "Integrations",
+                    "MOBILE_TYCOON_FRAMEWORK", ".github", "Futurs_jeux"]:
+            source = ref.RACINE / nom
+            if nom == "Futurs_jeux":
+                (cls.copie / nom).mkdir()
+                shutil.copyfile(source / "README.md", cls.copie / nom / "README.md")
+            elif source.is_dir():
+                shutil.copytree(source, cls.copie / nom, ignore=ignorer)
+        for nom in ["README.md", "AGENTS.md", "CLAUDE.md", "MEMOIRE.md", "AIDE.md"]:
+            shutil.copyfile(ref.RACINE / nom, cls.copie / nom)
+        erreurs, _ = ref.verifier(cls.copie)
+        if erreurs:
+            raise AssertionError(erreurs)
+
+    def corruption(self, fichier, changer, attendu):
+        p = self.copie / fichier
+        avant = p.read_bytes()
+        try:
+            p.write_bytes(changer(avant))
+            erreurs, _ = ref.verifier(self.copie)
+            self.assertTrue(any(attendu in x for x in erreurs), erreurs)
+        finally:
+            p.write_bytes(avant)
+
+    def test_description_invalide(self):
+        def casser(data):
+            lignes = data.decode().splitlines()
+            lignes[2] = "description: Parking : dix niveaux"
+            return "\n".join(lignes).encode()
+        self.corruption(".claude/skills/tycoon-parking/SKILL.md", casser, "entre guillemets")
+
+    def test_capture_remplacee(self):
+        self.corruption(ref.GUIDE / "captures/snowlift-130/carte.png",
+                        lambda b: b[:60], "Référence absente ou modifiée")
+
+    def test_lien_avec_mauvaise_casse(self):
+        self.corruption("AGENTS.md", lambda b: b.replace(b"(MEMOIRE.md)", b"(memoire.md)"), "casse incorrecte")
+
+    def test_fiche_perdue(self):
+        p = next((self.copie / "BUGS-ET-CORRECTIONS").glob("01-*/a01-*.md"))
+        self.corruption(p, lambda _: b"", "Fiche incomplète")
+
+    def test_texte_sur_une_autre_fiche(self):
+        self.corruption(ref.PAQUET / "Park/ParkHud.Pages.cs",
+                        lambda b: b + '\nText(body, "90 joyaux disponibles");'.encode(), "texte à retirer")
+
+    def test_passager_compte_deux_fois(self):
+        def doubler(data):
+            lignes = data.decode().splitlines()
+            lignes[-1] = lignes[1]
+            return "\n".join(lignes).encode()
+        self.corruption(ref.PREUVES / "passagers-130.tsv", doubler, "car de 200")
+
+    def test_libelles(self):
+        non = ["Il manque 12", "−123", "≈ 0,49 €", "90 JOYAUX DISPONIBLES", "Déjà versés · maximum 2 h",
+               "30\u00a0min de gains", "5 min de jeu par jour", "1 h de gains hors ligne",
+               "Valeurs indicatives au tarif du petit lot.", "D’après tes recettes habituelles, hors bonus.",
+               "Maintiens +1", "Appeler un bus de 200 visiteurs"]
+        oui = ["25 joyaux", "0,49 €", "Vidéo démo", "Passer", "Conserver", "Annuler",
+               "Pièces et améliorations perdues. Joyaux conservés."]
+        with tempfile.TemporaryDirectory() as ici:
+            for texte in non + oui:
+                with self.subTest(texte=texte):
+                    (Path(ici) / "Fiche.cs").write_text(f'Text(body, "{texte}");', encoding="utf-8")
+                    self.assertEqual(bool(ref.textes(Path(ici))), texte in non)
+
+
+if __name__ == "__main__":
+    unittest.main()

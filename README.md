@@ -4,11 +4,19 @@ Tu écris une phrase à Claude, par exemple « un tycoon sur une fête foraine �
 
 | La référence : la station de ski | Le deuxième jeu : Via Ferrata | Fabriqué par ce dépôt |
 | --- | --- | --- |
-| ![Station de ski](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/ski/carte.jpg) | ![Via Ferrata](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/via-ferrata/depart.jpg) | ![Fête foraine](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/usine/fete-foraine-complet.jpg) |
+| ![Station de ski](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/snowlift-130/accueil.png) | ![Via Ferrata](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/via-ferrata/depart.jpg) | ![Fête foraine](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/usine/fete-foraine-complet.jpg) |
 
 Les deux premiers jeux ont été faits à la main. Tout ce qu'ils ont appris est rangé ici, sous une forme que Claude applique directement : règles, modèles, interface, et chaque erreur déjà corrigée.
 
 [Mémoire du projet et interdictions](MEMOIRE.md) · [Consignes Codex](AGENTS.md) · [Consignes Claude](CLAUDE.md)
+
+## Reprendre les références du ski
+
+[Voir les écrans validés, les textes refusés et les trajets](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/snowlift.md) · [Chercher un bug](BUGS-ET-CORRECTIONS/README.md) · [Consulter les scénarios mesurés](IDLE_GAME_FACTORY/validation/snowlift/README.md)
+
+Les règles communes et les références sont fournies avec la fabrique. Le jeu original, ses sauvegardes et ses exécutables restent séparés. Une copie complète du dépôt suffit pour consulter les exemples. Pour vérifier le téléchargement sans lancer Unity, ouvrir un terminal à la racine et exécuter `python -B IDLE_GAME_FACTORY/usine/references.py`.
+
+Pour garder la même base à plusieurs, partager le lien d’un commit précis et télécharger son ZIP. Extraire une nouvelle version dans un autre dossier. Conserver les jeux et les profils de la version utilisée jusqu’à validation de la reprise.
 
 ## Démarrer
 

@@ -1,6 +1,6 @@
 ---
 name: tycoon-parking
-description: Parking, voitures, navette et passage piéton d'un jeu tycoon : dix niveaux, dix modèles différents, circulation sans contact. À appliquer dès qu'il est question de parking, de voitures, d'arrivées de visiteurs, ou quand un jeu n'a pas de vrai parking.
+description: "Parking, voitures, navette et passage piéton d'un jeu tycoon : dix niveaux, dix modèles différents, circulation sans contact. À appliquer dès qu'il est question de parking, de voitures, d'arrivées de visiteurs, ou quand un jeu n'a pas de vrai parking."
 ---
 
 # Parking des tycoons

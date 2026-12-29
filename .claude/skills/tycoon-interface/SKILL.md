@@ -7,7 +7,7 @@ description: Reprendre et contrôler l'interface commune des jeux tycoon, née a
 
 ## Commencer par les trois références
 
-Regarder [la carte et sa barre de commandes](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/ski/carte.jpg), [une fiche d'améliorations](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/ski/fiche.jpg) et [les réglages](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/ski/reglages.jpg). Comparer au jeu à la même résolution.
+Ouvrir le [guide illustré](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/snowlift.md). Comparer [la carte avec le joyau](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/snowlift-130/carte.png), [la fiche d’achat](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/snowlift-130/billetterie.png) et [les options du parc](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/snowlift-130/option-parc.png) à la même résolution. Les commandes de test du ski restent dans le ski.
 
 L'interface est déjà écrite et reprise par chaque jeu : `ParkHud.cs`, `ParkHud.Pages.cs` et le dossier `Interface/` de `MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park`. Adapter les noms de métiers, les unités et les verbes au thème, dans le concept. Ne pas refaire les écrans.
 
@@ -17,7 +17,7 @@ L'interface est déjà écrite et reprise par chaque jeu : `ParkHud.cs`, `ParkHu
 2. La fiche bleue monte du bas : poignée, onglet blanc à gauche, croix ronde à droite. Hauteur limitée à 69,5 % de l'écran utile, 72 % en texte agrandi. La scène se cadre au-dessus. Elle se ferme au toucher extérieur, par glissement ou par Échap, et retrouve sa position de lecture.
 3. Vrais personnages `HudPortrait`, pictogrammes `HudIcon`, étoiles, soulignement jaune, quatre statistiques illustrées, jauge menthe, prix sous le verbe dans le bouton vert, ligne choisie bordée d'or, maximum doré. Montrer la valeur actuelle et l'effet suivant. Ne jamais acheter en défilant. Revalider le prix à chaque achat, y compris au maintien.
 4. Écrire peu : un nom, une valeur, un verbe court. Garder les refus à expliquer et les conséquences irréversibles. Aucun bandeau permanent de mission, de pause ou de vitesse. **Ne jamais afficher la différence entre le prix et le solde**, ni « −123 », ni « Il manque 123 » : sans assez d'argent, bouton gris, verbe et prix.
-5. Mêmes réglages, même ordre : renommer, musique 40 %, effets 70 %, mouvements réduits, texte agrandi, particules, argent illimité, tout au maximum, sauvegarde, réinitialisation confirmée, aide. **« Tout au maximum »** ouvre le jeu terminé, compteur « Max », sans jamais écrire de sauvegarde ; un second appui rend la partie intacte. L'argent illimité et la partie normale ont deux sauvegardes séparées.
+5. Mêmes réglages, même ordre : renommer, musique 40 %, effets 70 %, mouvements réduits, texte agrandi, particules, argent illimité, offres sur la carte si disponibles, tout au maximum, sauvegarde, réinitialisation confirmée, aide. **« Tout au maximum »** ouvre le jeu terminé, compteur « Max », sans jamais écrire de sauvegarde ; un second appui rend la partie intacte. L'argent illimité et la partie normale ont deux sauvegardes séparées.
 
 ## Textes déjà retirés
 
