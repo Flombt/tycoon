@@ -1,6 +1,6 @@
 # Tycoon
 
-Lire [CLAUDE.md](CLAUDE.md) : la marche à suivre est la même pour tout agent. Les skills sont dans `.claude/skills`, à ouvrir quand le skill de l'usine le demande.
+Au premier message de chaque nouvelle conversation, consulter la [mémoire du projet](MEMOIRE.md). Pour une création ou une reprise, suivre [CLAUDE.md](CLAUDE.md) et les skills utiles. Une demande de contexte seule ne lance aucun jeu.
 
 ## Création et reprise
 

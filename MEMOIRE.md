@@ -1,0 +1,29 @@
+# Mémoire des jeux idle et tycoon
+
+Au premier message d’une nouvelle conversation, lire cette page une fois. Elle regroupe les décisions réutilisables du projet. Les [décisions détaillées](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/decisions.md) et les fiches liées précisent chaque règle. Une instruction explicite plus récente de la personne prévaut dans son périmètre.
+
+## Partir de la demande du jour
+
+- **Question, idée ou mise à jour des règles.** Répondre à la demande. La consultation du dépôt ne déclenche ni création de jeu, ni ouverture de fenêtre, ni compilation, ni envoi.
+- **Nouveau jeu.** Suivre [idle-game-factory](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md). Avant le concept, consulter les [références visuelles](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/niveau-attendu.md), le [plan de tests](BUGS-ET-CORRECTIONS/09-prevention/01-plan-de-tests-pour-un-autre-jeu.md) et les cas pertinents des [52 fiches de la station](BUGS-ET-CORRECTIONS/README.md) et des [15 fiches sur les arrivées, l’interface et le commerce](IDLE_GAME_FACTORY/validation/commerce/corrections/README.md). Adapter les capacités, les trajets et le décor au jeu demandé.
+- **Reprise.** Identifier le jeu visé et vérifier son état local. Pour un jeu de la fabrique, lancer `python -m usine etat` depuis `IDLE_GAME_FACTORY` et consulter le journal du jeu. Repartir du dernier résultat vérifié. Préserver les modifications locales et les sauvegardes. Une partie, un dossier de travail ou une conversation privée ne se reconstitue pas depuis ce dépôt.
+
+## Ce qui existe déjà
+
+La [fabrique](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md) et le [framework Unity](MOBILE_TYCOON_FRAMEWORK/README.md) servent aux nouveaux jeux. La [mise à jour Snowlift 1.3.0](Integrations/Snowlift/README.md) documente la boutique, les retours, le car offert et le modèle Blender de l’hélicoptère. Les [résultats Windows](IDLE_GAME_FACTORY/validation/commerce/README.md) distinguent les essais réalisés des services marchands encore à configurer. Vérifier le journal et les changements récents du projet concerné avant de reprendre une tâche.
+
+## Ce qu’on garde et ce qu’on écarte
+
+| Sujet | Consigne |
+| --- | --- |
+| [Interface](.claude/skills/tycoon-interface/SKILL.md) | Conserver les couleurs, portraits et commandes validés. Dégager la carte. Garder l’action, la quantité, le prix exact et les confirmations utiles. Supprimer les sous-titres explicatifs, les soldes répétés, les conversions en euros estimées, les messages à chaque vente et le montant manquant. Aucun achat en faisant défiler. |
+| [Carte](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/terrain.md) | Un seul sol, chemins droits, parvis dégagés, parking visible à dix niveaux. Le terrain s’ouvre à l’achat. Aucune parcelle annoncée, pancarte « + » ou superposition de chemins. Modèles 3D cohérents, sans copies d’un autre jeu. |
+| [Visiteurs](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/deplacements.md) | Personnages articulés. Répartir les arrivées entre les activités ouvertes selon la charge, personnes en route comprises. Réserver la place avant la vente, la libérer à la sortie. Aucun passage obligé par la première attraction. Éviter les blocages à la descente et les traversées de barrières, objets ou bâtiments. |
+| [Visites et publicité](IDLE_GAME_FACTORY/.agents/skills/tycoon-evenements/SKILL.md) | Choisir un événement lié au lieu. L’hélicoptère et la commande de test de 200 visiteurs appartiennent à Snowlift. Le car facultatif de 50 visiteurs est une offre distincte. Une seule offre latérale discrète, masquable. Aucune publicité forcée. |
+| [Économie](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/commerce.md) | Parcours gratuit intégral, joyau turquoise unique, une confirmation par dépense. Au retour, conserver la base gratuite, proposer ×2 par vidéo ou ×3 contre des joyaux. Aucun double crédit ni prélèvement sur un autre profil. Signaler les simulations. Services réels inactifs sans configuration dédiée. |
+| [Essais](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/essais.md) | Commencer par un ou deux scénarios critiques. Réutiliser les résultats encore valables. Justifier un test long par un risque lié à la durée ou une demande explicite. Aucun jeu jetable pour vérifier un correctif. Tester sur une copie, préserver les autres applications et respecter le silence demandé. |
+| [Livraison](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/telephone.md) | Windows vertical 486 × 864 par défaut. Ne compiler ni tester d’APK sans demande explicite pour la tâche en cours. Aucun envoi externe sans autorisation. Distinguer vérifications effectuées, simulations et limites. |
+
+## Faire évoluer la mémoire
+
+Quand une préférence durable est précisée, corriger la règle à sa source et vérifier les consignes voisines. Un bug réutilisable rejoint le [registre des défauts](IDLE_GAME_FACTORY/defauts.json) avec sa cause, son correctif et un contrôle ciblé. Garder les particularités d’un jeu dans son dossier. Ne jamais publier les conversations brutes, les sauvegardes, les identifiants privés ou les chemins personnels.

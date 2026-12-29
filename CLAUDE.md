@@ -2,6 +2,10 @@
 
 Ce dépôt sert à fabriquer un jeu mobile de gestion complet à partir d'une phrase, au niveau de la station de ski qui sert de référence. La personne veut un jeu jouable dès la première livraison, sans valider les étapes ni redemander les mêmes corrections.
 
+## Nouvelle conversation
+
+Lire d’abord la [mémoire du projet](MEMOIRE.md). Si elle a déjà été lue dans cette conversation, passer directement à la demande. Pour une question ou une mise à jour des règles, ne lancer aucune fabrication. Les étapes suivantes concernent une demande de jeu.
+
 ## Marche à suivre
 
 1. **À la première installation ou si le poste change, préparer le PC.** Depuis `IDLE_GAME_FACTORY` : `python -m usine poste`. Pour chaque outil manquant, donner la commande affichée et l'exécuter avec l'accord de la personne. Le compte et la licence Unity se créent par elle. Puis `python -m usine controle` : la première fois, il ouvre le squelette dans Unity une à trois minutes.

@@ -1,6 +1,6 @@
 # IDLE GAME FACTORY
 
-Lire [le skill](.agents/skills/idle-game-factory/SKILL.md) avant toute action ici. Pour une reprise, `python -m usine etat` suffit : ne pas relire les anciens projets.
+Lire [le skill](.agents/skills/idle-game-factory/SKILL.md) avant toute action ici. Au premier message, consulter la mémoire indiquée dans les consignes du dossier parent. Pour une reprise, vérifier ensuite `python -m usine etat` et le journal du jeu concerné.
 
 Ce dossier sert tous les jeux. Une modification de `usine/`, `atelier/`, `banc/` ou du paquet du framework se termine par `python -m usine controle`.
 

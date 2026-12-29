@@ -8,7 +8,7 @@ Elles viennent des retours reçus sur la station de ski et Via Ferrata. Les appl
 - Écrire le moins possible : un nom, une valeur, un verbe. Pas de mission permanente, pas de message à chaque vente, pas d'explication de ce qui se voit.
 - **Ne jamais afficher la différence entre un prix et le solde**, ni « −123 », ni « Il manque… ». Bouton gris, verbe et prix.
 - Toujours « Tout au maximum » dans les réglages : il ouvre le jeu terminé, sans toucher à la partie.
-- Pas de commande de bus de 200 visiteurs, vue dans le premier jeu puis retirée.
+- Réserver la commande de test du bus de 200 visiteurs à Snowlift. Ne pas l’ajouter aux prochains jeux. L’offre facultative de 50 visiteurs est une mécanique distincte.
 - Un glissement, un pincement ou la molette n'achètent jamais.
 - Retirer les phrases qui répètent la ligne du dessous. Treize menus du ski ont été validés ainsi, voir la planche du skill `tycoon-interface`.
 - Vitesse ×1. Portrait 486 × 864 sur Windows. Caméra orthographique, inclinaison 46°, rotation −11,5°, le domaine monte vers le haut à droite.
@@ -45,12 +45,12 @@ Elles viennent des retours reçus sur la station de ski et Via Ferrata. Les appl
 
 ## Essais
 
-- Le son d'un essai est faible par défaut : trop fort, il a dérangé. Voir [essais.md](essais.md).
+- [Commencer par un ou deux tests critiques](essais.md) et éviter les répétitions longues. Son faible par défaut, silence si demandé. Préserver le volume du système et des autres applications.
 - Pas de mini-jeu fabriqué juste pour vérifier une correction : un jeu existant suffit.
 
 ## Livraison
 
-- Une version Windows à lancer d'un double-clic. APK seulement sur demande.
+- Livrer Windows par défaut. Ne compiler ni tester d’APK sans demande explicite pour la tâche en cours. Une ancienne autorisation ne vaut pas pour une nouvelle tâche.
 - Pas de vidéo, de rendu décoratif ni de long rapport. Dire en quelques phrases ce qui a été vérifié et ce qui ne l'a pas été.
 - Ne pas demander de valider des étapes intermédiaires.
 - Aucune marque, aucun nom ni modèle copié d'un jeu existant.

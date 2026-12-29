@@ -5,7 +5,7 @@ description: Produire un jeu mobile tycoon ou idle complet à partir d'une simpl
 
 # IDLE GAME FACTORY
 
-Lire et suivre [le skill complet](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md). Ses liens et ses commandes partent du dossier `IDLE_GAME_FACTORY`.
+Au début d’une conversation, consulter la [mémoire du projet](../../../MEMOIRE.md) si elle n’a pas déjà été lue. Lire et suivre [le skill complet](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md). Ses liens et ses commandes partent du dossier `IDLE_GAME_FACTORY`.
 
 Appliquer [tycoon-essais](../tycoon-essais/SKILL.md) dès la création et à chaque reprise. Vérifier d’abord les risques critiques et éviter les essais longs redondants.
 

@@ -22,7 +22,7 @@ Pendant un essai lancé par Claude, le jeu joue à 8 % du volume normal. La pers
 - La revue de `produire` applique ce volume seule, et refuse un essai trop fort.
 - Pour ouvrir le jeu soi-même : `python -m usine essayer <jeu>`. Volume faible, fenêtre 486 × 864, partie à part dans `Fabrique/essai`.
 - Ne pas lancer `Jouer.cmd` ni `Tycoon.exe` directement pour un essai : c'est la version de la personne, à son volume et avec sa partie.
-- `--volume 0` coupe le son. Monter le volume seulement si la personne veut écouter.
+- Si le silence est demandé, utiliser `python -m usine essayer <jeu> --volume 0` pour chaque essai concerné, y compris les relances. Ne toucher ni au volume du système ni aux autres applications. Monter le volume seulement si la personne veut écouter.
 - Le volume d'essai ne change ni les réglages du jeu ni le volume de Windows. Ne pas baisser la musique dans le jeu pour obtenir un essai discret.
 
 ## Une seule fenêtre à la fois

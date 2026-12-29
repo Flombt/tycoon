@@ -1,6 +1,6 @@
 # Version téléphone
 
-Seulement si la personne la demande. **Rien de cette page n'a été essayé avec un jeu de l'usine** : la seule version livrée est celle de Windows. Le dire avant de commencer.
+Ne compiler ni tester un APK sans une demande explicite pour la tâche en cours. La mention d’un jeu mobile ou une ancienne demande ne suffit pas. **Rien de cette page n'a été essayé avec un jeu de l'usine** : la seule version livrée est celle de Windows. Le dire avant de commencer.
 
 ## Ce qui est déjà prêt
 

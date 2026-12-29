@@ -8,6 +8,8 @@ Tu écris une phrase à Claude, par exemple « un tycoon sur une fête foraine �
 
 Les deux premiers jeux ont été faits à la main. Tout ce qu'ils ont appris est rangé ici, sous une forme que Claude applique directement : règles, modèles, interface, et chaque erreur déjà corrigée.
 
+[Mémoire du projet et interdictions](MEMOIRE.md) · [Consignes Codex](AGENTS.md) · [Consignes Claude](CLAUDE.md)
+
 ## Démarrer
 
 Aucune connaissance en programmation n'est nécessaire.

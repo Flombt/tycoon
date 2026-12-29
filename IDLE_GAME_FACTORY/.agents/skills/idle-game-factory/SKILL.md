@@ -65,7 +65,7 @@ Comment les pièces s'emboîtent et quel fichier fait quoi : [squelette](referen
 - `Site.json`, `Vue.json`, la scène et les maillages sont générés. Corriger la source, jamais le résultat.
 - Une correction utile à tous les jeux va dans l'usine ou le framework, avec un contrôle qui l'empêche de revenir et une ligne dans [defauts.json](../../../defauts.json). Une particularité reste dans le jeu.
 - Un essai lancé par Claude joue à faible volume et sur une partie à part : `python -m usine essayer <jeu>`, jamais `Jouer.cmd`. Ne pas créer un jeu de plus pour vérifier une correction.
-- Windows portrait 486 × 864. APK, publication et envoi seulement si la personne le demande.
+- Windows portrait 486 × 864. Ne compiler ni tester un APK sans demande explicite de la personne pour la tâche en cours. Publier ou envoyer uniquement sur demande.
 - Ne déclarer vérifié que ce que `etat` montre comme fait. Le reste se dit « non vérifié ».
 - Aucune ressource extérieure par défaut. Sons et modèles sont calculés ici.
 - Ni vidéo, ni rendu décoratif, ni rapport : les captures de la revue suffisent.
