@@ -364,6 +364,7 @@ def semer(concept, carte):
     cours += [(t["west"], t["east"], t["front"] - t["cour"], t["front"]) for t in carte["terrains"].values()]
     palette = concept["ambiance"].get("decor", {})
     choix = {f: palette.get(f) or [f] for f in TAILLES}
+    autour = palette.get("lisiere") or choix["arbre"]
 
     def libre(x, z, rayon, haut):
         for a, b, w, _ in segs:
@@ -388,8 +389,27 @@ def semer(concept, carte):
         if not force and not libre(x, z, rayon * s, haut * s):
             return False
         pris.append((x, z, rayon * s))
-        decor.append(dict(m=r.choice(choix[famille]), x=round(x, 2), z=round(z, 2), r=round(r.uniform(0, 360) if cap is None else cap), s=round(s, 2), zone=zone, rayon=round(rayon * s, 2)))
+        decor.append(dict(m=r.choice(autour if zone < 0 else choix[famille]), x=round(x, 2), z=round(z, 2), r=round(r.uniform(0, 360) if cap is None else cap), s=round(s, 2), zone=zone, rayon=round(rayon * s, 2)))
         return True
+
+    # Le pavillon est réservé avant le mobilier et la végétation, à portée de l’entrée.
+    entree = next(i for i in concept["installations"] if i["role"] == "entrance")
+    porte = carte["terrains"][entree["id"]]
+    accueil = carte["zones"][0]
+    rayon = 2.25
+    cote = porte["width"] / 2 + rayon + .8
+    for dx in (cote, -cote, cote + 2, -cote - 2):
+        x = round(porte["x"] + dx, 2)
+        candidats_z = (round(porte["z"] + dz, 2) for dz in (0, -2.5, 2.5, -4, 4))
+        z = next((z for z in candidats_z
+                  if accueil["x0"] + rayon <= x <= accueil["x1"] - rayon
+                  and accueil["z0"] + rayon <= z <= accueil["z1"] - rayon
+                  and libre(x, z, rayon, 2.40)), None)
+        if z is None:
+            continue
+        pris.append((x, z, rayon))
+        decor.append(dict(m="point-information", x=x, z=z, r=0, s=1, zone=0, rayon=rayon))
+        break
 
     # mobilier : le long des allées, alterné, tourné vers le passage
     for a, b, w, zone in segs:

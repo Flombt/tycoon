@@ -119,10 +119,11 @@ def vue(concept, carte, dossier):
         etapes.append(dict(id="parking", level=int(n), boite=[v for p in q["volume"] for v in p], employes=q["employes"], mobiles=[]))
     for k in range(6):
         pivots.append(dict(modele=f"voiture-{k + 1}", nom="portiere", x=.735, y=0, z=.46))
-    arbres = concept["ambiance"].get("decor", {}).get("arbre") or c["arbres"]
+    decor = concept["ambiance"].get("decor", {})
+    arbres = decor.get("lisiere") or decor.get("arbre") or c["arbres"]
     ecrire(dossier / "Assets/Jeu/Donnees/Vue.json", dict(
         sign=concept["titre"], emblem=c["embleme"], colors={k: "#" + str(v).lstrip("#") if isinstance(v, str) else "#%02X%02X%02X" % tuple(round(255 * x) for x in v[:3]) for k, v in c["monde"].items()
-                                       if k in ("sol", "bord", "chemin", "bordure", "route", "eau", "ciel", "soleil", "ombre", "lisiere")},
+                                       if k in ("sol", "bord", "chemin", "bordure", "route", "eau", "ciel", "soleil", "ombre", "lisiere") or k == "dalle" and v},
         decor=carte["decor"], trees=arbres, stages=etapes, articulations=perso["articulations"], poses=perso["poses"], looks=vues, pivots=pivots), compact=True)
     shutil.copy2(dossier / "Fabrique/Site.json", dossier / "Assets/Jeu/Donnees/Site.json")
 

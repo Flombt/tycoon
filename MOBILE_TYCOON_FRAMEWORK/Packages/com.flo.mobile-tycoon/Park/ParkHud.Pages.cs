@@ -286,6 +286,8 @@ namespace MobileTycoon.Park
             if (journal) ShowJournal(); else ShowPlaces();
         }
 
+        internal void OpenPlaces() => ShowList(false);
+
         void ShowPlaces()
         {
             Open(Page.Places, HudSymbol.Tracks, "Parc", Sim.State.name, "");

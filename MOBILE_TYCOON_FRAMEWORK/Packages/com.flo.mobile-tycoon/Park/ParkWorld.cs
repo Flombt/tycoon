@@ -65,6 +65,7 @@ namespace MobileTycoon.Park
         long season = -1;
         public ParkCrowd Crowd => crowd;
         public ParkGround Land => ground;
+        internal Bounds? Information { get; private set; }
 
         public ParkWorld(ParkCatalog catalog, ParkSheet sheet, ParkSpec spec, Transform parent, Camera lens, Light sun)
         {
@@ -140,6 +141,9 @@ namespace MobileTycoon.Park
         {
             var m = catalog.ground;
             foreach (var (name, hex) in new[] { ("_Forest", c.lisiere), ("_Rim", c.bord), ("_Soil", c.sol), ("_Way", c.chemin), ("_Curb", c.bordure), ("_Tarmac", c.route) }) m.SetColor(name, ParkTools.Hex(hex));
+            bool deck = !string.IsNullOrEmpty(c.dalle);
+            m.SetFloat("_Deck", deck ? 1 : 0);
+            if (deck) m.SetColor("_Seam", ParkTools.Hex(c.dalle));
             float z = spec.parking.roadZ, bay = spec.parking.shuttleX, x0 = bay - 14, x1 = -x0, z1 = 0;
             foreach (var q in spec.zones) { x0 = Mathf.Min(x0, q.x0 - 10); x1 = Mathf.Max(x1, q.x1 + 10); z1 = Mathf.Max(z1, q.z1 + 10); }
             foreach (var q in spec.parking.levels) { x0 = Mathf.Min(x0, spec.parking.x + q.west - 8); x1 = Mathf.Max(x1, spec.parking.x + q.east + 8); }
@@ -188,6 +192,15 @@ namespace MobileTycoon.Park
                     ParkGround.Shape.Area(ParkGround.Layer.Tarmac, bay - 7, bay + 6, z, z + half + 1.9f, .9f),
                     ParkGround.Shape.Area(ParkGround.Layer.Soil, bay - 9.5f, bay + 8.5f, z, Node(spec.parking.shuttleNode).z + 3, 2.5f)
                 }, true);
+                if (Information is Bounds info)
+                {
+                    const float clearance = 2.4f;
+                    ground.Open(new List<ParkGround.Shape>
+                    {
+                        ParkGround.Shape.Area(ParkGround.Layer.Soil, info.min.x - clearance, info.max.x + clearance,
+                            info.min.z - clearance, info.max.z + clearance, 1f)
+                    }, true);
+                }
                 if (game.HasEvent)
                 {
                     float start = Node(spec.parking.coachNode).x - 1.7f;
@@ -281,7 +294,17 @@ namespace MobileTycoon.Park
                 flocks.Add(f);
                 return f;
             }
-            foreach (var d in sheet.decor) Get(d.m, d.zone < 0)?.places.Add(new Vector4(d.x, d.z, d.r, d.s));
+            foreach (var d in sheet.decor)
+            {
+                if (d.m == "point-information" && d.zone == 0 && !Information.HasValue && catalog.Model(d.m)?.near != null)
+                {
+                    var booth = Model(d.m, root, out var near, out _);
+                    booth.transform.SetPositionAndRotation(new Vector3(d.x, 0, d.z), Quaternion.Euler(0, d.r, 0));
+                    booth.transform.localScale = Vector3.one * d.s;
+                    Information = near.bounds;
+                }
+                else Get(d.m, d.zone < 0)?.places.Add(new Vector4(d.x, d.z, d.r, d.s));
+            }
             // One forest everywhere: what has not been built yet looks like the rest of it.
             uint seed = 7919;
             float Next() { seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5; return (seed & 0xffffff) / 16777216f; }
@@ -579,7 +602,7 @@ int n = 0;
         }
 
         // ------------------------------------------------------------ picking
-        public enum Target { None, Facility, Parking, Zone }
+        public enum Target { None, Facility, Parking, Zone, Information }
 
         public Target Pick(ParkSession game, Ray ray, out int index)
         {
@@ -593,6 +616,11 @@ int n = 0;
                 float h = game.State.facilities[i].level == 0 ? 1.6f : Mathf.Max(1.5f, f.height * .8f);
                 var box = new Bounds(new Vector3(f.x, h * .5f, f.z), new Vector3(f.width, h, f.depth));
                 if (box.IntersectRay(ray, out float d) && d < best) { best = d; index = i; }
+            }
+            if (Information is Bounds info && info.IntersectRay(ray, out float distance) && distance < best)
+            {
+                index = 0;
+                return Target.Information;
             }
             if (index >= 0) return Target.Facility;
             if (!new Plane(Vector3.up, 0).Raycast(ray, out float t)) return Target.None;

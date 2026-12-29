@@ -81,6 +81,13 @@ namespace MobileTycoon.Park
             report.masquee = !Application.isBatchMode && !Application.isFocused;
             yield return Shot("1-accueil");
             FirstView();
+            bool directoryOnly = Array.IndexOf(Environment.GetCommandLineArgs(), "-park-directory-only") >= 0;
+            if (directoryOnly || game.ExpectsInformation)
+            {
+                yield return DirectoryFromMap();
+                if (directoryOnly) yield break;
+                yield return new WaitForSecondsRealtime(.45f);
+            }
             if (game.Session.HasEvent) yield return Commerce();
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-market-only") >= 0) yield break;
             yield return Gestures();
@@ -187,6 +194,61 @@ namespace MobileTycoon.Park
                 if (at.x < 0 || at.x > 1 || at.y < .11f) Fault("Parking coupé sur le premier écran");
             }
             Checked("Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran");
+        }
+
+        IEnumerator DirectoryFromMap()
+        {
+            if (!(game.World.Information is Bounds box))
+            {
+                Fault("Le point d’information manque au premier écran.");
+                yield break;
+            }
+            Vector3 at = game.lens.WorldToViewportPoint(box.center);
+            if (at.x < .06f || at.x > .94f || at.y < .12f || at.y > .92f)
+                Fault("Point d’information coupé sur le premier écran.");
+
+            var park = game.Session;
+            float speed = game.Speed;
+            game.Speed = 0;
+            long coins = park.Coins;
+            try
+            {
+                yield return Click(game.lens.WorldToScreenPoint(box.center));
+                yield return new WaitForSecondsRealtime(.55f);
+                if (Hud.Current != ParkHud.Page.Places || !game.Framed())
+                {
+                    Fault("Le point d’information ne cadre pas le répertoire Parc.");
+                    yield break;
+                }
+                yield return Shot("2-point-information");
+                int entrance = Array.FindIndex(park.Site.facilities, f => f.role == "entrance");
+                if (entrance < 0) { Fault("L’entrée manque dans le catalogue."); yield break; }
+                var entry = Find("voir-" + park.Site.facilities[entrance].id);
+                if (entry == null) { Fault("L’entrée manque dans le répertoire."); yield break; }
+                yield return Click(Center(entry));
+                yield return new WaitForSecondsRealtime(.35f);
+                if (Hud.Current != ParkHud.Page.Facility || Hud.Selection != entrance)
+                {
+                    Fault("Le répertoire n’ouvre pas la fiche de l’entrée.");
+                    yield break;
+                }
+                var close = Find("close");
+                if (close == null) { Fault("La fiche ne propose pas de retour."); yield break; }
+                yield return Click(Center(close));
+                yield return new WaitForSecondsRealtime(.35f);
+                if (Hud.Current != ParkHud.Page.Places || Find("voir-" + park.Site.facilities[entrance].id) == null)
+                    Fault("Le retour ne retrouve pas le répertoire.");
+                else if (game.Session != park || park.Coins != coins)
+                    Fault("La navigation a changé la partie ou le solde.");
+                else Checked("Point d’information visible et cliquable, fiche de l’entrée, retour au répertoire et solde intact");
+            }
+            finally
+            {
+                game.Speed = speed;
+                Hud.CloseSheet();
+                game.Deselect();
+                game.Recenter();
+            }
         }
 
         Vector2 Center(VisualElement v)

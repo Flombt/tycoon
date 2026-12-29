@@ -17,6 +17,7 @@ sc = bpy.context.scene; s = G.s; s.C = themes.couleurs(CONCEPT['ambiance']); s.t
 vf.COUL.update(CONCEPT['ambiance'].get('palette_retouches', {})); COUL, NOMS, LUM, lin = vf.COUL, vf.NOMS, vf.LUM, vf.lin
 if os.path.isdir(FAB + '/modeles'):     # modèles propres au jeu, même contrat que le catalogue
     import importlib.util
+    sys.path.append(FAB + '/modeles')
     for f in sorted(os.listdir(FAB + '/modeles')):
         if f.endswith('.py'):
             q = importlib.util.spec_from_file_location('jeu_' + f[:-3], FAB + '/modeles/' + f); m = importlib.util.module_from_spec(q); q.loader.exec_module(m)

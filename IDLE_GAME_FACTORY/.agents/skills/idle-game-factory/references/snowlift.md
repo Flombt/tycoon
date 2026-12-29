@@ -14,6 +14,8 @@ Ces images proviennent des essais du jeu et des deux parcs de référence. Les m
 - Garder le joyau turquoise et l’accès à la boutique ensemble, près du solde. Une seule offre latérale, discrète et masquable. La retirer pendant le suivi ou une fiche. Sur la carte du parc, le ticket jaune « Gains ×2 » a sa propre fonction. Le doublement au retour se choisit dans la fenêtre de retour.
 - La commande spéciale des 200 visiteurs et l’hélicoptère restent propres au ski. Une visite cohérente se reconnaît à l’objet, à sa trajectoire et à son emplacement. Voir les [variantes par thème](../../tycoon-evenements/SKILL.md) et les [exemples en jeu](commerce.md).
 
+Le chalet d’information de Ski Tycoon cadre le lieu et ouvre les chantiers. Reprendre l’accès physique et utiliser les fiches du répertoire commun. Vérifier cet accès dès le début. [Recette de la première partie](../../../../validation/premiere-partie/README.md)
+
 ## 2. Conserver la fiche et ses gestes
 
 | Ski, fiche ouverte | Parc, achat possible | Parc, réglages |

@@ -64,6 +64,21 @@ def chantier():
     [cyl((-1.5, -1.0 + i * .6, 0), .26, .7, ('corail', 'bleu')[i % 2], 10) for i in range(2)]
 
 
+def point_information():
+    """Pavillon compact d’accueil, dans la palette du lieu et face à l’arrivée."""
+    accent = s.C['a']
+    box((0, 0, .06), (3.24, 2.48, .12), 'beton', b=.04)
+    box((0, .98, 1.10), (2.92, .18, 1.96), 'ivoire', b=.03)
+    poteaux([(x, y) for x in (-1.38, 1.38) for y in (-.96, .96)], .12, 2.13, s.C['bs'], .14)
+    box((0, -.99, .61), (2.68, .42, .98), 'ivoire', b=.04)
+    box((0, -1.02, 1.11), (2.74, .52, .12), accent, b=.025)
+    box((0, 0, 2.23), (3.40, 2.62, .20), accent, b=.055)
+    enseigne('INFO', 1.48, .34, 'nuit', 'ivoire', at=(0, -1.28, 2.00))
+    cyl((0, 0, 2.327), .65, .046, 'bleu', 16)
+    box((0, -.10, 2.385), (.17, .50, .030), 'ivoire', b=.012)
+    box((0, .246, 2.385), (.17, .14, .030), 'ivoire', b=.012)
+
+
 def massif_fleuri():
     prisme(galet(0, 0, .62, .42, 1, 14), -.02, .12, 'sable', 'terre2', b=.03); r = random.Random(4)
     for i in range(14):
@@ -96,7 +111,7 @@ COMMUNS = {
     'bouees': bouees_, 'planches': planches_, 'jardiniere': lambda: jardiniere(1.4, seed=2), 'drapeau': lambda: drapeau(s.C['a'], 4.0), 'fontaine': fontaine, 'souche': souche, 'rondins': rondins, 'tri': tri, 'velos': velos,
     'pique-nique': pique_nique, 'botte': botte, 'tonneau': tonneau, 'totem': lambda: totem(s.C['totem'], (0, 0, 0), 1.2)}
 TOUJOURS = {f'voiture-{i + 1}': (lambda m=m, k=k: voiture_du_parc(m, k)) for i, (m, k) in enumerate((('corail', 0), ('bleu', 1), ('ivoire', 2), ('jaune', 0), ('turquoise', 1), ('violet', 0)))}
-TOUJOURS.update({'navette': navette, 'chantier': chantier, 'mecontent': mecontent, 'bouee': lambda: monture('bouee', s.C['a']), 'bouee-2': lambda: monture('bouee', s.C['c'])})
+TOUJOURS.update({'navette': navette, 'chantier': chantier, 'point-information': point_information, 'mecontent': mecontent, 'bouee': lambda: monture('bouee', s.C['a']), 'bouee-2': lambda: monture('bouee', s.C['c'])})
 
 
 # ---------------------------------------------------------------- visiteurs articulés

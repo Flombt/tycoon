@@ -73,6 +73,7 @@ namespace MobileTycoon.Park
 #endif
         }
 
+        internal bool ExpectsInformation => catalog.Model("point-information") != null || Array.Exists(sheet.decor, d => d.m == "point-information");
         Bounds park;      // where the camera may go when no sheet is open
 
         TycoonCamera MakeView()
@@ -90,6 +91,13 @@ namespace MobileTycoon.Park
                 if (f.openLevel <= 0) continue;
                 float at = f.x * right.x + f.z * right.z, half = (f.width * Mathf.Abs(right.x) + f.depth * Mathf.Abs(right.z)) * .5f;
                 from = Mathf.Min(from, at - half); to = Mathf.Max(to, at + half);
+            }
+            if (World.Information is Bounds info)
+            {
+                float at = Vector3.Dot(info.center, right);
+                float infoReach = info.extents.x * Mathf.Abs(right.x) + info.extents.z * Mathf.Abs(right.z);
+                from = Mathf.Min(from, at - infoReach);
+                to = Mathf.Max(to, at + infoReach);
             }
             var lot = spec.parking.levels[0];
             float mid = (spec.parking.x + (lot.west + lot.east) * .5f) * right.x + spec.parking.z * right.z, reach = ((lot.east - lot.west) * Mathf.Abs(right.x) + 10 * Mathf.Abs(right.z)) * .5f;
@@ -333,6 +341,10 @@ namespace MobileTycoon.Park
             {
                 case ParkWorld.Target.Facility: Select(i); break;
                 case ParkWorld.Target.Parking: SelectParking(); break;
+                case ParkWorld.Target.Information:
+                    Look(ParkWorld.Target.Information, i);
+                    hud.OpenPlaces();
+                    break;
             }
         }
 
@@ -393,13 +405,10 @@ namespace MobileTycoon.Park
             float cover = hud.Cover;
             if (cover <= .05f || Mathf.Abs(cover - aimed) < .015f) return;
             aimed = cover;
-            Vector3 at;
-            float width;
-            if (targetKind == ParkWorld.Target.Facility) { var f = spec.facilities[target]; at = new Vector3(f.x, f.height * .3f, f.z); width = Mathf.Max(15, f.width * 1.35f); }
-            else { at = Lot; width = Mathf.Clamp(LotWidth + 3, 24, 38); }
+            var (at, width, tall) = Subject();
             float height = width / Mathf.Max(.1f, lens.aspect);
             // What fits in the strip left above the sheet also limits the zoom.
-            float strip = height * (1 - cover) * .8f, tall = targetKind == ParkWorld.Target.Facility ? spec.facilities[target].depth * .72f + spec.facilities[target].height * .7f : 13;
+            float strip = height * (1 - cover) * .8f;
             if (strip < tall) { width *= tall / strip; height = width / Mathf.Max(.1f, lens.aspect); }
             Vector3 up = Quaternion.Euler(0, -11.5f, 0) * Vector3.forward / Mathf.Sin(46 * Mathf.Deg2Rad);
             var limits = park;
@@ -408,14 +417,23 @@ namespace MobileTycoon.Park
             view.Aim(new Vector3(at.x, 0, at.z) - up * (height * cover * .5f), width, Session.State.reducedMotion);
         }
 
+        (Vector3 center, float width, float height) Subject()
+        {
+            if (targetKind == ParkWorld.Target.Facility)
+            {
+                var f = spec.facilities[target];
+                return (new Vector3(f.x, f.height * .3f, f.z), Mathf.Max(15, f.width * 1.35f), f.depth * .72f + f.height * .7f);
+            }
+            if (targetKind == ParkWorld.Target.Information && World.Information is Bounds box)
+                return (box.center, 15, box.size.z * .72f + box.size.y * .7f);
+            return (Lot, Mathf.Clamp(LotWidth + 3, 24, 38), 13);
+        }
+
         // Review: the place the sheet talks about is really visible above it.
         internal bool Framed()
         {
             if (target < 0 || Unseen) return true;
-            Vector3 at;
-            if (targetKind == ParkWorld.Target.Facility) { var f = spec.facilities[target]; at = new Vector3(f.x, f.height * .3f, f.z); }
-            else at = Lot;
-            var p = lens.WorldToViewportPoint(at);
+            var p = lens.WorldToViewportPoint(Subject().center);
             return p.x > .15f && p.x < .85f && p.y > hud.Cover && p.y < .97f;
         }
 

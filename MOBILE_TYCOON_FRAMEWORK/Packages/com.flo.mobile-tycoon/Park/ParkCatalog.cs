@@ -48,7 +48,7 @@ namespace MobileTycoon.Park
         public PivotSpec[] pivots;
     }
 
-    [Serializable] public sealed class ColorSpec { public string sol, bord, chemin, bordure, route, eau, ciel, soleil, ombre, lisiere; }
+    [Serializable] public sealed class ColorSpec { public string sol, bord, chemin, bordure, route, eau, ciel, soleil, ombre, lisiere, dalle; }
     [Serializable] public sealed class DecorSpec { public string m; public float x, z, r, s; public int zone; }
     [Serializable] public sealed class StageSpec { public string id; public int level; public float[] boite; public EmployeeSpec[] employes; public MobileSpec[] mobiles; }
     [Serializable] public sealed class EmployeeSpec { public float[] at; public float cap; public string pose; }

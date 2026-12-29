@@ -15,6 +15,8 @@ Pour chaque nouveau jeu idle ou tycoon et chaque reprise de ces mécaniques, app
 
 **Tests critiques en premier.** À chaque création, reprise ou correction, [choisir un ou deux scénarios à risque](references/essais.md) avant les essais complémentaires. Réutiliser les résultats encore valables. Ne prolonger les tests que si la durée peut révéler un défaut précis ou si la personne le demande.
 
+Comparer le premier lancement à Ski Tycoon avec la [recette de la première partie](../../../validation/premiere-partie/README.md). Cadrer l’arrivée, le parking et l’activité ouverte. Le point d’information ouvre le même répertoire Parc que le bouton sur l’écran.
+
 ## Démarrer
 
 Se placer dans le dossier `IDLE_GAME_FACTORY` (deux niveaux au-dessus de `.agents/skills`). La première fois sur un PC, `python -m usine poste` dit quels outils manquent et comment les installer.

@@ -66,7 +66,7 @@ namespace MobileTycoon.Park
             var navigation = Box(dock, "nav-group");
             Box(navigation, "sign-post");
             Dock(navigation, "journal", "Carnet", HudSymbol.Book, HudDockArt.Kind.Journal, false, () => ShowList(true));
-            Dock(navigation, "facilities", "Parc", HudSymbol.Tracks, HudDockArt.Kind.Trails, true, () => ShowList(false));
+            Dock(navigation, "facilities", "Parc", HudSymbol.Tracks, HudDockArt.Kind.Trails, true, OpenPlaces);
             var settings = Button(dock, "reglages", "square", "Réglages", ShowSettings);
             Icon(settings.Face, HudSymbol.Settings, 24);
             home = Button(baseLayer, "recentrer", "square", "Recentrer le parc", host.Recenter);
