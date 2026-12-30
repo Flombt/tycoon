@@ -29,6 +29,10 @@ Les cadres rouges ont été supprimés dans treize menus : le résumé qui rép�
 
 La revue de l'usine joue ces écrans en 486 × 864, 390 × 844 et 360 × 640 et garde les captures dans `Fabrique/revue`. Regarder la carte, une fiche courte et une longue, le solde insuffisant, le maximum, les réglages et le texte agrandi. Chercher les débordements, les coupures et les textes qu'on pourrait retirer.
 
+Pour un HUD Unity personnalisé, rejouer au moins un achat par les événements d’entrée du lecteur Windows. Un appui puis un relâchement sur la même cible produit un seul débit. Un passage au-dessus d’une autre cible, une molette, un glissement ou une perte du focus ramène la commande à l’état normal sans achat. Une invocation directe du gestionnaire vérifie sa décision et peut manquer un relâchement consommé avant de l’atteindre. [Cas du port](../../../IDLE_GAME_FACTORY/validation/maritime/PORT-AZUR.md)
+
+Quand la confirmation de réinitialisation vise la progression, vérifier sur une copie que le texte agrandi, les mouvements réduits et les réglages sonores sont conservés au rechargement. Comparer aussi l’autre profil avant et après.
+
 ## Boutique, retours et boutons sur la carte
 
 Appliquer le même contrôle aux écrans nouveaux et existants, y compris les onglets, confirmations, pubs, notifications et erreurs. Pour chaque chaîne visible, déterminer quelle décision elle change. Garder le produit, le prix exact de l'action, la quantité reçue, l'action et le moyen de refuser. Éliminer les sous-titres explicatifs ou décoratifs, le détail du calcul, les conditions déjà évidentes, les équivalences en euros approximatives et tout solde répété.

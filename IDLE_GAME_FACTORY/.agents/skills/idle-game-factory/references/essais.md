@@ -14,6 +14,9 @@
 | Le retour hors ligne paie deux fois | Avancer l’horloge de test, réclamer le gain, rouvrir le profil et vérifier le solde exact. |
 | Une sauvegarde perd la progression | Interrompre la partie pendant l’action modifiée, recharger et comparer l’état avant et après. |
 | Un prix déborde du bouton | Regarder le plus petit écran avec le texte agrandi et le montant le plus long. Inutile de simuler le trafic pendant des heures. |
+| Une fiche promet plus de places | Maintenir une file au service et comparer le nombre de clients servis simultanément au premier palier et après l’achat. Fixer le niveau du personnel et comparer aussi le débit et les positions dans le monde. |
+
+Ventiler les effets du premier achat sur le **jeu livré** depuis le même état initial. Rejouer le parcours sans achat et avec chaque choix possible, puis relever la première recette, la capacité réellement utilisée, le débit brut et le solde après dépense. Pour une progression longue, relever le plus grand temps d’attente entre deux achats utiles et le jalon de fin effectivement atteint. Séparer temps simulé et durée passée à jouer. [Exemple du port](../../../../validation/maritime/PORT-AZUR.md)
 
 ## Le son est faible par défaut
 

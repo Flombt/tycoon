@@ -34,7 +34,7 @@ Se placer dans le dossier `IDLE_GAME_FACTORY` (deux niveaux au-dessus de `.agent
 5. **Contrôler les bâtiments avant Unity.** Préparer la carte et les modèles avec `python -B -m usine produire <jeu> --jusque modeles`. Appliquer le [protocole des cinq agents](../../../validation/qa3d/README.md) à toutes les installations. Le pilote fait examiner les rendus et conclure la revue sur copie. Attendre l’accord de la personne avant toute modification de forme ou de design. Retester les corrections avec trois essais maximum. Après validation, reprendre avec `python -m usine produire <jeu>` pour les sons, l’économie, les épreuves, Unity, la revue du jeu et Windows.
 6. **En cas de refus**, la sortie nomme chaque défaut. Corriger la cause, relancer la même commande : seules les étapes touchées sont refaites. Voir [corriger](references/corriger.md).
 7. **Regarder** les captures de `Fabrique/revue/` (une à la fois) avec l'œil d'un joueur : premier écran, fiche, terrain avant et après un achat, parc complet, attraction vedette (`7-vedette.png`), parking (`8-parking-01.png` à `10`). Ce que les contrôles ne savent pas juger se juge là, avec les questions du [niveau attendu](references/niveau-attendu.md). Corriger avant de livrer.
-8. **Livrer.** Vérifier les cas de régression retenus à l’étape 2 à partir des épreuves existantes. Compléter les essais si une mécanique présente un cas absent du banc. Donner à la personne le chemin de `Jouer.cmd` et indiquer les contrôles effectués et les limites.
+8. **Livrer.** Vérifier les cas de régression retenus à l’étape 2 à partir des épreuves existantes. Compléter les essais si une mécanique présente un cas absent du banc. Pour un ZIP Windows, appliquer le [contrôle d’archive](../../../validation/unity/README.md#valider-une-scène-unity-native-et-son-lecteur). Donner à la personne le chemin de `Jouer.cmd` et indiquer les contrôles effectués et les limites.
 
 Comment les pièces s'emboîtent et quel fichier fait quoi : [squelette](references/squelette.md).
 
@@ -87,4 +87,7 @@ Comment les pièces s'emboîtent et quel fichier fait quoi : [squelette](referen
 
 ## Répartir le travail
 
-Appliquer le [plan d’équipe](references/equipe.md) à chaque création ou intervention sur un jeu. Le pilote délègue les lots indépendants à plusieurs agents disponibles, vérifie les sources attribuées et centralise les commandes qui produisent des fichiers communs. L’usine parallélise déjà ses propres calculs. Pour une livraison complète, vérifier le dossier avec `python -B -m usine.preuves "../Futurs_jeux/<jeu>"` et faire examiner les résultats sur la même version. Ne jamais présenter un plan comme une exécution.
+Appliquer le [plan d’équipe](references/equipe.md) à chaque création ou intervention sur un jeu. Le pilote délègue les lots indépendants à plusieurs agents disponibles, vérifie les sources attribuées et centralise les commandes qui produisent des fichiers communs. L’usine parallélise déjà ses propres calculs. Faire examiner les résultats sur la même version.
+
+- Chaîne standard de la fabrique. Vérifier la livraison avec `python -B -m usine.preuves "../Futurs_jeux/<jeu>"`.
+- Scène Unity native avec une chaîne dédiée. Rejouer le vérificateur de cette chaîne et suivre la [validation du lecteur et des preuves](../../../validation/unity/README.md#valider-une-scène-unity-native-et-son-lecteur).

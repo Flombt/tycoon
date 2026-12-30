@@ -61,3 +61,5 @@ Pour comparer deux révisions du kit sur des demandes identiques, suivre le [com
 ## Prévenir les récidives
 
 Appliquer [tycoon-capitalisation](IDLE_GAME_FACTORY/.agents/skills/tycoon-capitalisation/SKILL.md) dès qu’un bug ou une idée automatisable apparaît. Créer ou renforcer le skill pour toute procédure reproductible. Pour un problème important, créer un agent spécialisé si la responsabilité manque. Intégrer la prévention par défaut, inscrire le contrôle dans le registre et transmettre la preuve à `qa-capitalisation` avant livraison.
+
+Le [bilan de Port d’Azur](IDLE_GAME_FACTORY/validation/maritime/PORT-AZUR.md) documente la première minute, le débarquement avec file active, les places de service et les preuves d’une scène Unity native. Suivre la [vérification de la livraison Windows](IDLE_GAME_FACTORY/validation/unity/README.md#valider-une-scène-unity-native-et-son-lecteur) si un ZIP fait partie de la remise.

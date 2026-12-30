@@ -52,3 +52,11 @@ La commande renvoie 0 si le scénario fourni est conforme, 1 si un écart est me
 Vérifier à chaque niveau les quatre marches de chaque accès et les deux pieds de chaque main courante. Sur le modèle corrigé, les 40 marches et les 40 ancrages se contrôlent par projection verticale sur les maillages. Examiner aussi la liaison du premier appui à la berge et la largeur du passage. Une marche basse peut entrer dans l’eau selon le dessin. Une marche masquée par un objet solide, une rampe qui flotte ou un trajet qui traverse un appui renvoie le modèle en correction.
 
 Un ancien aplat opaque placé 14 mm au-dessus de l’eau masquait l’animation au centre du lagon. Le dégradé est désormais porté par la surface animée. Les accès du gabarit bassin utilisent un escalier continu, avec des rampes ancrées dans les marches et des trajectoires issues de ces mêmes paliers. Garder la sonde au centre de l’eau libre et vérifier la silhouette des deux accès à la caméra de jeu et en vue rasante.
+
+## Traversée du ponton et retour de Port d’Azur
+
+- Préparer une file d’embarquement déjà formée pendant le retour d’un groupe. Mesurer pendant la descente l’écart monde entre les deux flux et vérifier l’appui sous la marche, le raccord de poupe et le demi-tour à terre. Utiliser les dimensions des visiteurs du jeu. Port d’Azur a introduit un retour par le couloir de droite après avoir mesuré seulement 10,2 cm entre deux personnes. Le raccord de 15 cm de ce modèle et le seuil de 55 cm du scénario sont des mesures propres au port.
+- Identifier dans le rapport les caps réellement exercés, les coques et les voies. Sur des axes fixes avec une mer plane animée par shader, le test quantifie le dégagement entre les trajectoires et les appuis mesurés. Pour un virage, un chenal partagé ou une eau dont la surface se déforme, exporter aussi ces transitions et mesurer la surface effectivement rendue. Garder une rasante dégagée depuis la mer quand un bâtiment occulte l’accès.
+- Si un trajet rapporte au retour, modifier la route programmée en cours de traversée. Vérifier la route, le prix et le contrat du cycle actif, puis la nouvelle route au départ suivant. Rejouer le cas avec reprise entre les deux états. Le rapport associe les encaissements aux passagers et les contrats à la route réellement parcourue.
+
+[Bilan de Port d’Azur](PORT-AZUR.md)
