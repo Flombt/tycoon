@@ -2,9 +2,13 @@
 import json
 import math
 from pathlib import Path
+import re
+import runpy
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 USINE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(USINE))
@@ -69,11 +73,42 @@ class Parkings(unittest.TestCase):
                     for p in niveaux[0]["places"]:
                         self.assertEqual(places[p["id"]], p)
 
+    def test_sondes_sur_les_pneus_des_trois_carrosseries(self):
+        """Les sondes du banc Unity visent les contacts des pneus dessinés par l'atelier."""
+        source = (USINE / "validation/parkings/EssaiParkings.cs").read_text(encoding="utf-8-sig")
+        source = re.sub(r"//[^\n]*|/\*.*?\*/", "", source, flags=re.S)
+        tableau = re.search(r"Vector3\s*\[\s*\]\s+pneus\s*=\s*\{([^}]*)\}", source)
+        self.assertIsNotNone(tableau, "Tableau des sondes de pneus introuvable")
+        sondes = [tuple(float(v.strip().rstrip("fF")) for v in xyz.split(","))
+                  for xyz in re.findall(r"new\s+Vector3\s*\(([^()]*)\)", tableau[1])]
+        self.assertEqual(len(sondes), 4)
+        self.assertEqual(len(set(sondes)), 4)
+
+        # Appeler le générateur réel. Seules les primitives graphiques sont remplacées.
+        contacts = []
+
+        def tube(axe, rayon, couleur, *args, **kwargs):
+            if couleur != "noir":  # écarter les jantes
+                return
+            (x1, y1, z1), (x2, y2, z2) = axe
+            self.assertEqual((y1, z1), (y2, z2), "Essieu incliné, revoir la projection du pneu")
+            # Blender (largeur, longueur, hauteur) vers Unity (largeur, hauteur, longueur).
+            contacts.append(((x1 + x2) / 2, z1 - rayon, y1))
+
+        atelier = SimpleNamespace(module=lambda f: f, POSES={}, tube=tube,
+                                  box=lambda *a, **k: None, emit=lambda *a, **k: None,
+                                  pique_nique=None, poubelle=None, fontaine=None, souche=None,
+                                  rondins=None, tri=None, velos=None)
+        with patch.dict(sys.modules, {"gabarits": atelier}):
+            voiture = runpy.run_path(str(USINE / "atelier/communs.py"))["voiture"]
+        for sorte in range(3):
+            with self.subTest(sorte=sorte):
+                contacts.clear()
+                voiture(sorte=sorte)
+                self.assertCountEqual([tuple(round(v, 6) for v in point) for point in contacts], sondes)
+
     def test_appui_du_virage_en_epi(self):
         """Les quatre centres de pneus signalés par Unity doivent reposer sur la dalle."""
-        import runpy
-        from types import SimpleNamespace
-        from unittest.mock import patch
 
         # Évaluer le champ réel en un point, sans charger Blender ni NumPy en CI.
         scalaire = SimpleNamespace(abs=abs, minimum=min, maximum=max, hypot=math.hypot)

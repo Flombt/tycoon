@@ -98,6 +98,66 @@ def revue_complete(rapport):
             and mesures.get("rendu hors écran", 0) in (0, 1))
 
 
+def vues_groupes(site, mesures, fige=False):
+    """Retrouver les essais de ParkReview.LoadedRides à partir des niveaux réellement importés."""
+    declares = {k.partition(" · ")[0] for k in mesures if k.startswith(("6-plein-", "6-file-courte-"))}
+    if fige and not declares:
+        # Un paquet ancien peut précéder les essais de charge instrumentés.
+        return [], []
+    erreurs, essais = [], {}
+    courte = False
+    for f in site.get("facilities", []):
+        if not f.get("batch") or f.get("role") != "activity":
+            continue
+        niveaux = f.get("levels")
+        if not niveaux or not conception.identifiant(f.get("id")):
+            erreurs.append("Installation de groupe sans identifiant valide ou sans niveau")
+            continue
+        for n in sorted({1, len(niveaux)}):
+            niveau = niveaux[n - 1]
+            places = niveau.get("places")
+            if not places or places[0].get("mode") not in ("elevation", "manege"):
+                continue
+            nom = f"{f['id']}-{n}"
+            plein = "6-plein-" + nom
+            essais[plein] = niveau
+            # La file utilisable dépend aussi de la longueur réelle du chemin.
+            # Le premier essai à quatre personnes ou plus permet de la raccourcir à trois.
+            if not courte and n == 1 and mesures.get(plein + " · attendus", 0) >= 4:
+                essais["6-file-courte-" + nom] = niveau
+                courte = True
+    for nom in sorted(declares - essais.keys()):
+        erreurs.append(f"Essai de groupe étranger au site · {nom}")
+    for nom, niveau in essais.items():
+        def valeur(cle):
+            return mesures.get(nom + " · " + cle, -1)
+        attendu = valeur("attendus")
+        if not (valeur("capacité") == niveau["slots"] and 0 < attendu <= min(niveau["slots"], niveau["queue"])
+                and attendu % 1 == 0 and valeur("embarqués") == attendu
+                and valeur("positions rendues") == 4 * attendu and 0 <= valeur("dérive mm") <= 15.000001
+                and (not nom.startswith("6-file-courte-") or attendu == 3)):
+            erreurs.append(f"Mesures de groupe incomplètes ou incohérentes · {nom}")
+    return list(essais), erreurs
+
+
+def verifier_captures(racine, site, mesures, fige=False):
+    """Contrôler les mêmes vues avant les empreintes de l'étape et à la relecture du dossier."""
+    groupes, erreurs = vues_groupes(site, mesures, fige)
+    vues = ["1-accueil", "2-fiche", "4-parc-complet", "4-panorama", "4-ouest", "4-est", "7-vedette"]
+    vues.extend(f"8-parking-{n:02}" for n in range(1, len(parking.NIVEAUX) + 1))
+    images = {}
+    for vue in vues + groupes:
+        chemin = f"Fabrique/revue/{vue}.png"
+        image = comparaison.empreinte_vue_portrait(racine, chemin)
+        if not image:
+            erreurs.append(f"Capture PNG portrait absente ou invalide · {chemin}")
+        elif image in images:
+            erreurs.append(f"Capture PNG dupliquée · {chemin} et {images[image]}")
+        else:
+            images[image] = chemin
+    return erreurs
+
+
 def verifier(dossier):
     """Liste les preuves absentes, périmées, illisibles ou en échec."""
     try:
@@ -195,7 +255,10 @@ def verifier(dossier):
                 elif {m["nom"]: round(m["valeur"], 1) for m in r["mesures"]} != mesures.get("mesures"):
                     erreurs.append(f"{chemin} · mesures différentes de l’état enregistré")
                 else:
-                    erreurs.extend(confronter_ouverture(minute, mesures["mesures"], p.etat.get("paquet_fige"), site))
+                    fige = p.etat.get("paquet_fige")
+                    erreurs.extend(confronter_ouverture(minute, mesures["mesures"], fige, site))
+                    brutes = {m["nom"]: m["valeur"] for m in r["mesures"]}
+                    erreurs.extend(verifier_captures(racine, site, brutes, fige))
             attendu = mesures if etape == "epreuves" else mesures.get(champ)
             if not r.get(champ) or r[champ] != attendu:
                 erreurs.append(f"{chemin} · {champ} absent ou différent de l’état enregistré")
@@ -206,19 +269,6 @@ def verifier(dossier):
                 or bilan.get("mini") is not False
                 or not all(isinstance(bilan.get(k), dict) for k in ("jeu", "reference"))):
             erreurs.append("Comparaison de la première image incomplète ou étrangère à la revue")
-        vues = ["1-accueil", "2-fiche", "4-parc-complet", "4-panorama", "4-ouest", "4-est", "7-vedette"]
-        vues.extend(f"8-parking-{n:02}" for n in range(1, len(parking.NIVEAUX) + 1))
-        # Une même vue peut avoir été enregistrée sous deux noms avant le calcul des scellés.
-        images = {}
-        for vue in vues:
-            chemin = f"Fabrique/revue/{vue}.png"
-            image = comparaison.empreinte_vue_portrait(racine, chemin)
-            if not image:
-                erreurs.append(f"Capture PNG portrait absente ou invalide · {chemin}")
-            elif image in images:
-                erreurs.append(f"Capture PNG dupliquée · {chemin} et {images[image]}")
-            else:
-                images[image] = chemin
         for nom in ("Builds/Revue/Tycoon.exe", "Builds/Windows/Tycoon.exe", "Jouer.cmd", "START_HERE.md",
                     "Builds/Windows/UnityPlayer.dll", "Builds/Windows/Tycoon_Data/globalgamemanagers"):
             fichier(nom)

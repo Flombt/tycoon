@@ -193,6 +193,63 @@ class Preuves(DossierFictif, unittest.TestCase):
                     for motif in ("dupliquée", source, cible):
                         self.assertIn(motif, erreurs[0])
 
+    def test_niveaux_extremes_et_file_plus_courte_que_le_modele(self):
+        def niveau(places):
+            return dict(slots=places, queue=10, places=[dict(mode="elevation")])
+        site = dict(facilities=[dict(id="vol", role="activity", batch=True, levels=[niveau(4), niveau(6), niveau(8)])])
+        mesures = {}
+        # Une file utilisable de trois personnes au premier niveau ne déclenche pas d'essai supplémentaire.
+        for n, capacite, clients in ((1, 4, 3), (3, 8, 8)):
+            for nom, valeur in (("capacité", capacite), ("attendus", clients), ("embarqués", clients),
+                               ("positions rendues", clients * 4), ("dérive mm", 15)):
+                mesures[f"6-plein-vol-{n} · {nom}"] = valeur
+        self.assertEqual(preuves.vues_groupes(site, mesures), (["6-plein-vol-1", "6-plein-vol-3"], []))
+        self.assertEqual(preuves.vues_groupes(site, {}, fige=True), ([], []))
+        self.assertTrue(preuves.vues_groupes(site, {})[1])
+        for cle in mesures:
+            with self.subTest(absent=cle):
+                self.assertTrue(preuves.vues_groupes(site, {k: v for k, v in mesures.items() if k != cle})[1])
+        for cle, valeur in (("6-plein-vol-3 · dérive mm", 15.01), ("6-plein-vol-1 · positions rendues", 13),
+                            ("6-plein-vol-1 · embarqués", 4), ("6-plein-vol-2 · attendus", 6)):
+            with self.subTest(cle=cle):
+                self.assertTrue(preuves.vues_groupes(site, mesures | {cle: valeur})[1])
+
+    def test_groupes_avant_et_apres_scellement(self):
+        # Une plateforme à un seul niveau doit produire deux vues différentes.
+        revue = self.d / "Fabrique/revue"
+        site = self.d / "Fabrique/Site.json"
+        plan = json.loads(site.read_text(encoding="utf-8"))
+        niveau = dict(slots=4, queue=10, places=[dict(mode="manege")])
+        plan["facilities"][0].update(batch=True, role="activity", levels=[niveau])
+        ecrire(site, plan)
+        rapport = json.loads((revue / "revue.json").read_text(encoding="utf-8"))
+        plein, court = "6-plein-roue-1", "6-file-courte-roue-1"
+        for nom, nombre in ((plein, 4), (court, 3)):
+            for cle, valeur in (("capacité", 4), ("embarqués", nombre), ("attendus", nombre),
+                                ("positions rendues", 4 * nombre), ("dérive mm", .4)):
+                self.mesures[nom + " · " + cle] = valeur
+        rapport["mesures"] = [dict(nom=k, valeur=v) for k, v in self.mesures.items()]
+        ecrire(revue / "revue.json", rapport)
+        captures = premier_jeu.CAPTURES / "snowlift-130"
+        vue = (captures / "tapis-1.png").read_bytes()
+        (revue / (plein + ".png")).write_bytes(vue)
+        cible = revue / (court + ".png")
+        with patch.object(chaine.unity, "reviser", return_value=rapport), patch("usine.qa3d.dossier.exiger_validation"):
+            for erreur, contenu in (("absente", None), ("dupliquée", vue), ("", (captures / "tapis-5.png").read_bytes())):
+                with self.subTest(erreur=erreur):
+                    if contenu:
+                        cible.write_bytes(contenu)
+                    self.sceller()
+                    if erreur:
+                        with self.assertRaises(chaine.Refus):
+                            self.production._revue()
+                        details = str(preuves.verifier(self.d))
+                        self.assertIn(erreur, details)
+                        self.assertIn(court, details)
+                    else:
+                        self.assertEqual(self.production._revue()["mesures"], self.mesures)
+                        self.assertEqual(preuves.verifier(self.d), [])
+
     def test_revue_partielle_et_mesures_falsifiees(self):
         chemin = self.d / "Fabrique/revue/revue.json"
         rapport = json.loads(chemin.read_text(encoding="utf-8"))

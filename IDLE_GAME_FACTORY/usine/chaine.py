@@ -178,15 +178,20 @@ class Production:
         return dict(secondes=round(time.time() - t), **({"paysage": True} if compose else {}))
 
     def _revue(self):
-        from .preuves import confronter_ouverture, revue_complete
+        from .preuves import confronter_ouverture, revue_complete, verifier_captures
         r = unity.reviser(self.d)
         if not revue_complete(r):
             raise Refus("Revue partielle ou sans mesures", ["Recompiler le lecteur de revue et rejouer le parcours complet."])
-        mesures = {m["nom"]: round(m["valeur"], 1) for m in r["mesures"]}
+        brutes = {m["nom"]: m["valeur"] for m in r["mesures"]}
+        mesures = {k: round(v, 1) for k, v in brutes.items()}
         minute = lire(self.f / "equilibre.json", {}).get("premiere_minute")
-        erreurs = confronter_ouverture(minute, mesures, self.etat.get("paquet_fige"), lire(self.f / "Site.json", {}))
+        site, fige = lire(self.f / "Site.json", {}), self.etat.get("paquet_fige")
+        erreurs = confronter_ouverture(minute, mesures, fige, site)
         if erreurs:
             raise Refus("Ouverture différente de la simulation", erreurs)
+        erreurs = verifier_captures(self.d, site, brutes, fige)
+        if erreurs:
+            raise Refus("Vues de revue à reprendre", erreurs)
         return dict(verifie=r["verifie"], mesures=mesures)
 
     def _livraison(self):
