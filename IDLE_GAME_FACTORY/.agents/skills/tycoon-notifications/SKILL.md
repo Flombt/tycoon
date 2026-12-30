@@ -24,7 +24,9 @@ Dans Snowlift Valley, la piste Noire coûte 30 000 pièces. L’ouverture après
 
 Le [banc des rappels](../../../validation/notifications/) s’exécute dans `python -B -m usine controle` et dans le contrôle GitHub. Il vérifie les règles utilisées par Android, notamment le troisième envoi du jour, le doublon et l’expiration, avec le JDK du poste.
 
-Pour vérifier l’ouverture réelle sur un APK, reprendre le [rejeu automatisé de Snowlift](../../../../Integrations/Snowlift/Notifications/README.md#rejouer-sur-un-émulateur-isolé). Il lance une instance d’essai, touche la carte Android et garde la capture de la destination. Adapter le profil et l’action au jeu concerné.
+Pour vérifier l’ouverture réelle sur un APK, reprendre le [rejeu automatisé de Snowlift](../../../../Integrations/Snowlift/Notifications/README.md#rejouer-sur-un-émulateur-isolé). Il lance une instance d’essai, touche la carte Android et garde la capture de la destination. Pour un témoin horodaté en UTC, passer le fuseau Android `Etc/UTC` et vérifier le décalage de l’AVD avant de programmer l’alarme. Adapter le profil et l’action au jeu concerné.
+
+Isoler le serveur ADB et utiliser une paire de ports hors de la plage de détection habituelle. Charger le profil par le parcours ordinaire du jeu. Avant de passer par l’accueil Android, attendre la fin du chargement Unity et régler l’horloge de la copie. Ensuite, laisser Android délivrer l’alarme programmée.
 
 Sur un profil de test dans Android Emulator, vérifier le refus de permission, la désactivation, le créneau et le quota. Couvrir un solde sous le seuil et un gain qui le franchit. Toucher la notification Android avec l’APK fermé et constater le bon profil, la bonne fiche et un solde sans débit d’achat. Rejouer avec l’APK en arrière-plan et une notification devenue obsolète. Conserver une preuve du toucher et de la destination.
 

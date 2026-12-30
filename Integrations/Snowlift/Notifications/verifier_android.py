@@ -24,11 +24,20 @@ class ErreurRejeu(RuntimeError):
     pass
 
 
+class TransportIndisponible(ErreurRejeu):
+    pass
+
+
 def commande(*arguments, delai=25, donnees=None, codes=(0,), env=None):
     try:
         resultat = subprocess.run(arguments, input=donnees, capture_output=True, timeout=delai, check=False, env=env)
     except (OSError, subprocess.TimeoutExpired) as erreur:
         raise ErreurRejeu(f"{Path(arguments[0]).name} indisponible ou délai dépassé") from erreur
+    diagnostic = resultat.stderr.decode("utf-8", errors="replace").strip()
+    if resultat.returncode and re.fullmatch(
+        r"adb(?:\.exe)?: (?:error: failed to get feature set: )?device (?:'[^']+' not found|offline)", diagnostic
+    ):
+        raise TransportIndisponible(diagnostic)
     if resultat.returncode not in codes:
         detail = (resultat.stderr or resultat.stdout).decode("utf-8", errors="replace").strip()
         raise ErreurRejeu(f"{Path(arguments[0]).name} a échoué. {detail[-500:]}")
@@ -105,7 +114,8 @@ def verifier_apk(badging):
 
 
 def port_libre():
-    for port in range(5554, 5586, 2):
+    # -ports accepte des paires en dehors du balayage automatique d’un serveur ADB standard.
+    for port in range(6000, 6032, 2):
         with socket.socket() as console, socket.socket() as transport:
             try:
                 console.bind(("127.0.0.1", port))
@@ -139,12 +149,36 @@ def serveur_adb_prive(adb, port_console):
 
 
 class Appareil:
-    def __init__(self, client_adb, port):
+    def __init__(self, client_adb, port, processus=None):
         self.client_adb = client_adb
-        self.serie = f"emulator-{port}"
+        self.console = f"emulator-{port}"
+        self.serie = f"127.0.0.1:{port + 1}"
+        self.processus = processus
 
-    def lancer(self, *arguments, **options):
-        return commande(*self.client_adb, "-s", self.serie, *arguments, **options)
+    def verifier_instance(self):
+        if self.processus is not None and self.processus.poll() is not None:
+            raise ErreurRejeu("Le processus de l’instance d’essai s’est arrêté. Consulter emulator.log.")
+
+    def lancer(self, *arguments, delai_transport=20, **options):
+        cible = self.console if arguments[0] == "emu" else self.serie
+        client = (*self.client_adb, "-s", cible)
+
+        def reponse():
+            self.verifier_instance()
+            try:
+                # Une réponse vide peut être valide, par exemple si pidof ne trouve aucun processus.
+                return (commande(*client, *arguments, **options),)
+            except TransportIndisponible:
+                # L’instance d’essai reprend le même port TCP après le redémarrage d’adbd.
+                self.verifier_instance()
+                commande(*self.client_adb, "connect", self.serie, delai=5, codes=(0, 1))
+                return None
+
+        try:
+            return attendre(reponse, delai_transport, f"Le transport ADB {cible} n’est pas disponible.")[0]
+        except ErreurRejeu as erreur:
+            action = " ".join(arguments[:4])
+            raise ErreurRejeu(f"Commande Android {action}. {erreur}") from erreur
 
     def shell(self, *arguments, **options):
         return self.lancer("shell", *arguments, **options).decode("utf-8", errors="replace").strip()
@@ -158,8 +192,9 @@ class Appareil:
     def horloge(self, instant):
         self.shell("date", "-u", instant.strftime("%m%d%H%M%Y.%S"))
         lu = self.shell("date", "-u", "+%s")
-        if not lu.isdigit() or abs(int(lu) - instant.timestamp()) > 10 or self.shell("date", "+%z") != "+0000":
-            raise ErreurRejeu("L’heure UTC de l’instance d’essai n’a pas été réglée.")
+        decalage = self.shell("date", "+%z")
+        if not lu.isdigit() or abs(int(lu) - instant.timestamp()) > 10 or decalage != "+0000":
+            raise ErreurRejeu(f"L’heure UTC de l’instance d’essai n’a pas été réglée. Horloge {lu}, décalage {decalage}.")
 
     def journal(self, pid):
         return self.lancer("logcat", "-d", f"--pid={pid}", "-s", "Unity:I", "AndroidRuntime:E").decode(
@@ -171,7 +206,10 @@ def attendre_demarrage(appareil, processus, avd):
     def demarre():
         if processus.poll() is not None:
             raise ErreurRejeu("Android Emulator s’est arrêté. Consulter emulator.log.")
-        return appareil.shell("getprop", "sys.boot_completed", codes=(0, 1)) == "1"
+        try:
+            return appareil.shell("getprop", "sys.boot_completed", codes=(0, 1), delai_transport=2) == "1"
+        except ErreurRejeu:
+            return False
 
     attendre(demarre, 180, "Android Emulator n’a pas terminé son démarrage.")
     nom = appareil.lancer("emu", "avd", "name").decode("utf-8", errors="replace").splitlines()
@@ -187,7 +225,7 @@ def preparer_appareil(appareil, args, activite, plan):
              30, "Le mode administrateur de l’AVD d’essai est indisponible.")
     appareil.shell("settings", "put", "global", "auto_time", "0")
     appareil.shell("settings", "put", "global", "auto_time_zone", "0")
-    appareil.shell("wm", "size", "1080x2340")
+    appareil.shell("svc", "power", "stayon", "true")
     appareil.shell("input", "keyevent", "KEYCODE_WAKEUP")
     appareil.shell("wm", "dismiss-keyguard")
     appareil.lancer("install", "-r", str(args.apk), delai=180)
@@ -204,7 +242,22 @@ def preparer_appareil(appareil, args, activite, plan):
         donnees=b'<?xml version="1.0" encoding="utf-8"?><map><boolean name="enabled" value="true"/></map>',
     )
     appareil.horloge(datetime.fromisoformat(plan["demarrage_utc"]))
-    appareil.shell("am", "start", "-W", "-n", activite, delai=60)
+    # Laisse Android appliquer les ressources après l’installation et le changement d’heure.
+    # Un changement de configuration pendant le premier lancement peut recréer GameActivity.
+    time.sleep(6)
+    resultat = appareil.shell(
+        "am", "start", "-W", "-a", "android.intent.action.MAIN",
+        "-c", "android.intent.category.LAUNCHER", "-n", activite,
+        delai=60,
+    )
+    if "Status: ok" not in resultat:
+        raise ErreurRejeu(f"Android n’a pas lancé la carrière. {resultat[-400:]}")
+
+    def jeu_charge():
+        pid = appareil.shell("pidof", PACKAGE, codes=(0, 1))
+        return pid.isdigit() and "SetGameState: isLoading: false, mode: UNKNOWN, label: 0" in appareil.journal(int(pid))
+
+    attendre(jeu_charge, 65, "Unity n’a pas terminé le chargement de la partie.")
 
 
 def coordonnees_notification(xml):
@@ -244,14 +297,21 @@ def alarme_programmee(rapport, creneau):
     return False
 
 
+def notification_active(rapport):
+    rappel = re.compile(rf"\s*NotificationRecord\([^\n]*?\bpkg={re.escape(PACKAGE)}\s[^\n]*?\bid=1830\b")
+    return any(rappel.match(ligne) for ligne in rapport.splitlines())
+
+
 def rejouer(appareil, args, plan):
-    # Laisse Unity terminer la restauration avant la mise en arrière-plan.
-    time.sleep(8)
-    appareil.shell("input", "keyevent", "KEYCODE_HOME")
     creneau = datetime.fromisoformat(plan["creneau_utc"])
+    # Le témoin franchit le seuil après 25 s d’absence. Avancer l’heure avant
+    # la mise en arrière-plan laisse Android faire sonner l’alarme normalement.
+    appareil.horloge(creneau - timedelta(seconds=45))
+    appareil.shell("input", "keyevent", "KEYCODE_HOME")
     attendre(lambda: alarme_programmee(appareil.shell("dumpsys", "alarm"), creneau),
              25, "Le témoin n’a pas produit d’alarme Snowlift au créneau prévu.")
-    appareil.horloge(creneau - timedelta(seconds=5))
+    attendre(lambda: notification_active(appareil.shell("dumpsys", "notification")),
+             155, "Android n’a pas publié le rappel Snowlift.")
     appareil.shell("cmd", "statusbar", "expand-notifications")
 
     def carte_visible():
@@ -264,7 +324,8 @@ def rejouer(appareil, args, plan):
             return None
 
     # Attends la carte Android avant d'arrêter le processus récepteur.
-    attendre(carte_visible, 90, "Android n’a pas affiché le rappel dans le volet.")
+    attendre(carte_visible, 25, "La carte publiée par Android est introuvable dans le volet.")
+    affichage = appareil.shell("date", "-u", "+%Y-%m-%dT%H:%M:%SZ")
     appareil.shell("am", "kill", PACKAGE)
     attendre(lambda: not appareil.shell("pidof", PACKAGE, codes=(0, 1)), 15,
              "Snowlift tourne encore avant le toucher à froid.")
@@ -286,7 +347,7 @@ def rejouer(appareil, args, plan):
     if resultat is None:
         raise ErreurRejeu("La trace de la fiche a disparu avant la capture.")
     appareil.capture(args.sortie / "piste-noire.png")
-    return {"pid": pid, **resultat}
+    return {"pid": pid, "affichage_utc": affichage, **resultat}
 
 
 def executer(args, plan):
@@ -300,13 +361,14 @@ def executer(args, plan):
     identifie = False
     with (args.sortie / "emulator.log").open("wb") as journal, serveur_adb_prive(adb, port_console) as serveur:
         client_adb, port_serveur = serveur
-        appareil = Appareil(client_adb, port_console)
         processus = subprocess.Popen(
-            [emulateur, "-avd", args.avd, "-port", str(port_console),
-             "-read-only", "-no-snapshot", "-no-window", "-no-boot-anim", "-no-audio", "-timezone", "UTC"],
+            [emulateur, "-avd", args.avd, "-ports", f"{port_console},{port_console + 1}",
+             "-read-only", "-no-snapshot", "-no-window", "-no-boot-anim", "-no-audio", "-no-direct-adb",
+             "-gpu", "host", "-timezone", "Etc/UTC"],
             stdin=subprocess.DEVNULL, stdout=journal, stderr=subprocess.STDOUT,
             env=environnement_emulateur(args.sdk, args.avd, port_serveur),
         )
+        appareil = Appareil(client_adb, port_console, processus)
         try:
             attendre_demarrage(appareil, processus, args.avd)
             identifie = True
@@ -314,6 +376,20 @@ def executer(args, plan):
             bilan.update(rejouer(appareil, args, plan), etat="validé")
         except (ErreurRejeu, OSError, ET.ParseError) as erreur:
             bilan["erreur"] = str(erreur)
+            bilan["code_emulateur"] = processus.poll()
+            if identifie and processus.poll() is None:
+                try:
+                    traces = appareil.lancer(
+                        "logcat", "-d", "-s", "Unity:V", "ActivityTaskManager:I", "ActivityManager:I",
+                        "AndroidRuntime:E", "AlarmManager:I", "NotificationService:I", delai=6, delai_transport=0,
+                    )
+                    (args.sortie / "android.log").write_bytes(traces)
+                    for service in ("alarm", "notification"):
+                        rapport = appareil.shell("dumpsys", service, delai=6, delai_transport=0)
+                        lignes = [ligne for ligne in rapport.splitlines() if PACKAGE in ligne]
+                        (args.sortie / f"{service}.log").write_text("\n".join(lignes), encoding="utf-8")
+                except ErreurRejeu:
+                    pass
             raise
         finally:
             if identifie and processus.poll() is None:

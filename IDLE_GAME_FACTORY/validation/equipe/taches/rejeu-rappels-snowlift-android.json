@@ -1,0 +1,13 @@
+{
+  "titre": "Valider le rejeu de la piste Noire sur Android",
+  "controle": "APK de développement Snowlift Valley 1.3.0 avec la règle d’expiration publiée. Sur Android 15, le rejeu contrôle le créneau de 18 h 30, attend la publication du rappel et touche la carte avec le jeu fermé. La fiche de la Noire s’ouvre au niveau 0 dans un nouveau processus, avec zéro pièce dépensée. Vingt-deux tests sur le poste couvrent les règles Android et le banc de rejeu.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-notifications/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/validation/notifications/test_parcours.py",
+    "Integrations/Snowlift/Notifications/README.md",
+    "Integrations/Snowlift/Notifications/preuves/rejeu/notification.png",
+    "Integrations/Snowlift/Notifications/preuves/rejeu/piste-noire.png",
+    "Integrations/Snowlift/Notifications/verifier_android.py"
+  ]
+}

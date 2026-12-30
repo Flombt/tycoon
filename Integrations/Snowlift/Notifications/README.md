@@ -4,15 +4,19 @@ En carrière, **« On ouvre la piste noire ? »** est programmé à 18 h 30 si l
 
 Le joueur active **Rappels à 18 h 30** dans les réglages. Le toucher restaure la partie, crédite l’absence et cadre la Noire avec sa fiche d’ouverture. Le bouton d’achat reste sous le contrôle du joueur. [Règles communes des tycoons](../../../IDLE_GAME_FACTORY/.agents/skills/tycoon-notifications/SKILL.md)
 
+Pour vérifier les deux ouvertures sur un téléphone en quelques minutes, utiliser la [variante d’essai Snowlift](Telephone/README.md).
+
 ## Rejouer sur un émulateur isolé
 
-Avec l’APK de développement et la partie d’essai déjà préparés, une commande lance une instance en lecture seule de l’AVD avec son propre serveur ADB. Utiliser un AVD Android 15 AOSP x86-64 débogable et un SDK avec `emulator`, `adb` et les outils de build Android. Si les outils de build se trouvent dans le SDK de Unity, indiquer leur exécutable `aapt` avec `--aapt`.
+Avec l’APK de développement et la partie d’essai déjà préparés, une commande lance une instance en lecture seule de l’AVD avec son propre serveur ADB. Utiliser un AVD Android 15 AOSP x86-64 débogable, le rendu GPU hôte et un SDK avec `emulator`, `adb` et les outils de build Android. Si les outils de build se trouvent dans le SDK de Unity, indiquer leur exécutable `aapt` avec `--aapt`.
 
 ```powershell
 python -B Integrations/Snowlift/Notifications/verifier_android.py --sdk "SDK_ANDROID" --avd "AVD_AOSP" --apk "APK_X86_64" --profil "normale.sav" --ancre SECONDES_UTC --sortie "DOSSIER_PREUVES"
 ```
 
-`--ancre` reprend la valeur utilisée pour créer la partie d’essai. L’outil préautorise les rappels sur la copie, règle l’horloge virtuelle en UTC, attend la carte, ferme le processus du jeu et touche la carte dans Android. Il vérifie l’ouverture de la fiche Noire avec zéro dépense. Le dossier de sortie reçoit les captures et le bilan. Ajouter `--plan` pour prévisualiser le scénario avant de lancer un émulateur.
+`--ancre` reprend la valeur utilisée pour créer la partie d’essai. L’outil préautorise les rappels sur la copie et règle l’horloge de l’AVD sur `Etc/UTC`. Il attend la fin du chargement de la carrière et avance l’horloge avant de revenir à l’accueil Android. Il vérifie ensuite l’alarme, attend la publication du rappel dans Android et ouvre le volet. Il arrête le processus du jeu, touche la carte et vérifie l’ouverture de la fiche Noire avec zéro dépense dans un nouveau processus. Le dossier de sortie reçoit les captures et le bilan. Ajouter `--plan` pour prévisualiser le scénario avant de lancer un émulateur.
+
+Sur Android 15, l’alarme était programmée à **18 h 30** et le script a repéré la carte à **18 h 30 min 37 s**. Le toucher a démarré Snowlift, ouvert la fiche de la Noire au niveau 0 et affiché **30 025,20 pièces**, avec **zéro pièce dépensée**. [Carte Android du rejeu](preuves/rejeu/notification.png) · [Fiche ouverte par le rejeu](preuves/rejeu/piste-noire.png)
 
 Les contrôles sans APK sont intégrés à `python -B -m usine controle` et à GitHub. Ils couvrent le plafond journalier, les doublons, la fenêtre après l’heure programmée, le consentement et l’expiration.
 
