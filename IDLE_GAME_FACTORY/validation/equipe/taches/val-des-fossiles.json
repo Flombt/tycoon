@@ -1,0 +1,11 @@
+{
+  "titre": "Le Val des Fossiles · jeu, journal et audit",
+  "controle": "Douze bâtiments validés en revue 3D, épreuves sans défaut et 40 vérifications passées dans le jeu Windows après la fusion de main. L'exécutable reste local.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/exemples/val-des-fossiles.json",
+    "docs/experiences/fossil-dig/AUDIT.md",
+    "docs/experiences/fossil-dig/JOURNAL.md",
+    "docs/experiences/fossil-dig/preuves/jeu.jpg"
+  ],
+  "origine": "1012b0485f9f03b38ea5f46372978bf6fd66f0c0"
+}
