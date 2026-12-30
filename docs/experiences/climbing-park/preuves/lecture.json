@@ -1,0 +1,36 @@
+{
+  "sha256": {
+    "Tycoon.exe": "13eaa59139b1875cc5f325f7b57225487d4b4c2a278e27f21fa90a774c354bc3",
+    "MobileTycoon.Core.dll": "4f711cadf7163cbaaf8c06616f2c2277f28f997edd3efc8eee8aa85d8017c88b",
+    "MobileTycoon.dll": "e723dd404474059f104868dfaa63f3d5eed26e70077b3dd9af32d3556e200a29",
+    "MobileTycoon.Park.dll": "418da7efffe632f3d2966d11edc9e42777bbd2a3e743f52fae8dac2fd672f33b"
+  },
+  "parties": [
+    {
+      "largeur": 486,
+      "hauteur": 864,
+      "code": 0,
+      "revision": 2,
+      "site": "climbing-park",
+      "tick": 2977,
+      "coins": 144,
+      "earned": 18,
+      "nextVisitor": 10,
+      "zones": 1,
+      "parkingLevel": 1
+    },
+    {
+      "largeur": 486,
+      "hauteur": 864,
+      "code": 0,
+      "revision": 3,
+      "site": "climbing-park",
+      "tick": 3265,
+      "coins": 158,
+      "earned": 32,
+      "nextVisitor": 10,
+      "zones": 1,
+      "parkingLevel": 1
+    }
+  ]
+}

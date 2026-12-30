@@ -1,0 +1,39 @@
+{
+    "verifie": [
+        "Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran",
+        "Point d’information visible et cliquable, fiche de l’entrée, retour au répertoire et solde intact",
+        "Premier achat accessible, payé par le HUD et appliqué en partie normale",
+        "Fissure et solde conservés entre profils",
+        "Appuis alternés, voies exclusives, sortie observée"
+    ],
+    "defauts": [],
+    "mesures": [
+        {
+            "nom": "Simultanés sur quatre voies",
+            "valeur": 4.0
+        },
+        {
+            "nom": "Départs Fissure",
+            "valeur": 13.0
+        },
+        {
+            "nom": "Visiteurs sortis de la Fissure",
+            "valeur": 10.0
+        }
+    ],
+    "termine": true,
+    "masquee": false,
+    "premiereMinute": true,
+    "achat": {
+        "lieu": "La Fissure",
+        "action": "Ouvrir",
+        "prix": 55,
+        "avant": 126,
+        "apres": 71,
+        "apresEffet": 81,
+        "niveauAvant": 0,
+        "niveauApres": 1,
+        "secondes": 0.0,
+        "verifie": true
+    }
+}

@@ -1,0 +1,40 @@
+{
+ "tours": 1,
+ "defauts": [],
+ "duree_h": 2.02,
+ "premier_achat_s": 2,
+ "achats_3min": 16,
+ "zones_min": [
+  0,
+  9.1,
+  44.7
+ ],
+ "revenus": [
+  458.1818181818182,
+  2267
+ ],
+ "attente_max_s": 166,
+ "occupation": {
+  "_marche": 0.49,
+  "_file": 0.16,
+  "porte": 0.13,
+  "dalle": 0.42,
+  "fissure": 0.45,
+  "panisse": 0.25,
+  "sanitaires": 0.25,
+  "sprint": 0.3,
+  "jus": 0.2,
+  "arche": 0.48,
+  "cordes": 0.22
+ },
+ "note": 4.42,
+ "profils": {
+  "actif": 121.1,
+  "rentable": 117.8,
+  "batisseur": 123.0,
+  "obstine": 121.6,
+  "distrait": 132,
+  "maladroit": 123.9,
+  "absent": 27.2
+ }
+}

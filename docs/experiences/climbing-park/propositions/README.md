@@ -40,6 +40,6 @@ Le témoin synthétique compare 1 cm puis zéro après réemploi du point export
 - À chaque revue 3D, qa-vision compare les vues sur un même modèle avant de proposer une option GPU. Le mode CPU du dépôt reste le témoin.
 - Pour chaque nouveau tracé, modeleur et qa-collisions vérifient les raccords lors du contrôle de déplacement.
 - Avant la première prévisualisation, direction-artistique et integration-unity vérifient les couleurs et tous les rôles sans icône.
-- À la première minute, flux-visiteurs et qualite-tests suivent les poses du même visiteur. L’essai joint vérifie actuellement les deux poses collectivement.
+- À la première minute, flux-visiteurs et qualite-tests suivent les poses du même visiteur. Le premier essai contrôlait les deux poses collectivement. Le test livré exige les deux poses sur un même identifiant.
 
 Le registre partagé et les skills par défaut restent à la charge de la consolidation. La vérification locale de raccord est à lancer systématiquement avec le reproducteur du jeu.
