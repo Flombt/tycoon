@@ -16,6 +16,7 @@ Pour chaque attraction à départ collectif, compter les visiteurs réellement e
 | Groupe partiel | Démarrer dès que deux secondes de simulation ont passé depuis le dernier embarquement effectif. |
 | Nouvelle personne embarquée avant le départ | Remettre le délai à zéro si le groupe reste partiel. |
 | Cycle actif | Garder les places et la durée du groupe. Traiter les suivants au prochain embarquement et libérer chaque place une fois à la sortie. |
+| Chantier arrivé à échéance pendant l’embarquement | Fermer les nouvelles admissions, garder le délai du groupe et appliquer le niveau après sa sortie. |
 
 Traiter les embarquements du pas courant avant d’évaluer la condition de départ. Ne pas redémarrer le délai à chaque image ni à chaque arrivée en file. Utiliser l’horloge de simulation pour l’attente et le cycle. Préserver le temps écoulé après pause et recharge. Vérifier la migration si la sauvegarde change. Le service individuel en caisse garde son propre temps. Les équipements continus ou les services sans départ collectif conservent leur cadence.
 
@@ -30,5 +31,7 @@ Traiter les embarquements du pas courant avant d’évaluer la condition de dép
 
 1. Remplir la dernière place avant deux secondes. Vérifier le départ dans le même pas, la jauge de tour et sa disparition à la sortie.
 2. Avec une capacité d’au moins trois, embarquer deux visiteurs à 0 puis 1,5 s. Vérifier l’absence de départ à 2 s et le départ au premier pas atteignant 3,5 s si personne d’autre ne monte. Contrôler la jauge du visiteur en caisse, la transition et la reprise avec le même identifiant.
+
+Lorsque le manège évolue, rejouer aussi la fin de chantier pendant cette attente. Comparer le pas du départ partiel avec et sans rechargement. Le contrôle fait partie du [banc des cycles](../../../validation/premiere-partie/README.md#départ-des-manèges-et-cadrans).
 
 Le pilote utilise la mission `cycles` du [plan d’équipe](../idle-game-factory/references/equipe.md). Transmettre à `qa-cycles` les instants, la capacité, les identifiants, les états et les captures correspondantes. Obtenir une preuve de simulation et une preuve visuelle distinctes.

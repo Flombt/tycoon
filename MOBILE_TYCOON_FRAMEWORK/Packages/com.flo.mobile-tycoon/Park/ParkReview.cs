@@ -172,6 +172,17 @@ namespace MobileTycoon.Park
                 niveauAvant = offer.Level, avant = park.Coins
             };
             report.achat = mesure;
+            // La fermeture du répertoire peut encore masquer les commandes de la carte.
+            double limiteParc = Time.realtimeSinceStartupAsDouble + 3;
+            while (Find("facilities") == null)
+            {
+                if (Time.realtimeSinceStartupAsDouble >= limiteParc)
+                {
+                    Fault("Le bouton Parc reste masqué après la fermeture du répertoire.");
+                    yield break;
+                }
+                yield return null;
+            }
             yield return TapReview("facilities");
             if (Hud.Current != ParkHud.Page.Places) { Fault("Le bouton Parc n’ouvre pas la liste."); yield break; }
             yield return TapReview("voir-" + id);

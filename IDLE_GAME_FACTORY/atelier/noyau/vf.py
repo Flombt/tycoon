@@ -22,6 +22,8 @@ COUL=dict(bois='AD6F3C',clair='DE9D55',sombre='683A23',rouge='C94E40',turquoise=
 NOMS=[k for k in COUL if k not in('eau','eau2','verre')]
 LUM={'lueur':1.0,'chaud':.45}
 def lin(h):
+    if isinstance(h, str) and len(h) == 7 and h.startswith('#'):
+        h = h[1:]
     f=lambda x:x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4
     return tuple(f(int(h[i:i+2],16)/255) for i in(0,2,4))
 _m={}

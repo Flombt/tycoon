@@ -176,9 +176,10 @@ def reviser(dossier, exe=None, attente=240):
 def _tour_de_revue():
     """une seule revue à la fois sur ce PC : deux fenêtres se voleraient le premier plan"""
     import msvcrt
-    CACHE.mkdir(parents=True, exist_ok=True)
-    f = open(CACHE / "revue.verrou", "a+b")
-    try:
+    # Les copies peuvent isoler USINE_CACHE, mais elles partagent le premier plan.
+    dossier = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "IdleGameFactory"
+    dossier.mkdir(parents=True, exist_ok=True)
+    with (dossier / "revue.verrou").open("a+b") as f:
         for _ in range(1200):
             try:
                 f.seek(0)
@@ -187,10 +188,9 @@ def _tour_de_revue():
             except OSError:
                 time.sleep(.5)
         else:
-            raise Refus("Une autre revue occupe l'écran depuis dix minutes")
+            raise Refus("Une autre revue occupe l'écran depuis dix minutes",
+                        ["Attendre la fin de la revue en cours, puis relancer l'essai."])
         yield
-    finally:
-        f.close()
 
 
 def premiere_minute(dossier, attente=120):

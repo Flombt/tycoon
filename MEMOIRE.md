@@ -59,6 +59,8 @@ Pour un jeu neuf, appliquer [tycoon-premiere-minute](IDLE_GAME_FACTORY/.agents/s
 
 Pour comparer deux révisions du kit sur des demandes identiques, suivre le [comparatif du premier prompt](IDLE_GAME_FACTORY/validation/premier-prompt/README.md).
 
+Pour produire plusieurs jeux indépendants et consolider leurs résultats, suivre [tycoon-experimentations](IDLE_GAME_FACTORY/.agents/skills/tycoon-experimentations/SKILL.md). Le [bilan de la première campagne](docs/experiences/README.md) relie les preuves publiées aux corrections proposées.
+
 ## Prévenir les récidives
 
 Appliquer [tycoon-capitalisation](IDLE_GAME_FACTORY/.agents/skills/tycoon-capitalisation/SKILL.md) dès qu’un bug ou une idée automatisable apparaît. Créer ou renforcer le skill pour toute procédure reproductible. Pour un problème important, créer un agent spécialisé si la responsabilité manque. Intégrer la prévention par défaut, inscrire le contrôle dans le registre et transmettre la preuve à `qa-capitalisation` avant livraison.

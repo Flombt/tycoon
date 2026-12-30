@@ -196,7 +196,8 @@ namespace MobileTycoon.Park
             var f = state.facilities[i];
             if (active[i] == 0 || f.runUntil != 0 || f.boardAt == 0) return;
             // A full ride leaves as soon as the last guest sits. A partial ride leaves after a quiet interval.
-            if (active[i] < Slots(i) && !f.draining && Tick - f.boardAt < BoardingTicks(i, f.speed)) return;
+            // Work stops new admissions but does not shorten a ride's boarding countdown.
+            if (active[i] < Slots(i) && (IsCyclicRide(i) || !f.draining) && Tick - f.boardAt < BoardingTicks(i, f.speed)) return;
             foreach (var v in state.visitors) if (v.goal == i && v.phase == Phase.Access) return;
             f.runUntil = Tick + Ticks(Seconds(i, f.level, f.speed));
             foreach (var v in state.visitors)

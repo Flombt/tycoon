@@ -1,4 +1,5 @@
 """Contrats des cinq contrôles, exécutés sans Unity ou Blender en intégration continue."""
+import importlib.util
 import sys
 import tempfile
 import unittest
@@ -94,6 +95,39 @@ class Qualite3D(unittest.TestCase):
                 img.unlink()
                 with self.assertRaises(Refus):
                     exiger_validation(d,plan)
+
+
+@unittest.skipUnless(importlib.util.find_spec("bpy"), "Python Blender requis")
+class MesuresBlender(unittest.TestCase):
+    def test_projection_limitee_au_triangle(self):
+        from types import SimpleNamespace
+        from mathutils import Vector
+        from usine.qa3d.collisions import _foot_depth
+
+        triangle = tuple(map(Vector, ((0, 0, 0), (0.000001, 0, 0), (0, 1, 1))))
+        for vertices in (triangle, triangle[::-1]):
+            mesh = SimpleNamespace(tri=[vertices])
+            for y, expected in ((2, None), (1.000000119, None), (0.5, 0.5), (1, 1), (0, 0)):
+                for ends in ((-1, 1), (1, -1)):
+                    with self.subTest(y=y, ends=ends, vertices=vertices):
+                        result = _foot_depth(mesh, [Vector((x, y, 0)) for x in ends])
+                        if expected is None:
+                            self.assertIsNone(result)
+                        else:
+                            self.assertIsNotNone(result)
+                            self.assertAlmostEqual(result[0], expected)
+                            self.assertLessEqual(result[1].z, 1)
+
+    def test_rgb_lineaire_avec_et_sans_diese(self):
+        noyau = Path(__file__).resolve().parents[2] / "atelier" / "noyau"
+        with patch.object(sys, "path", [str(noyau), *sys.path]):
+            from vf import lin
+            attendu = lin("EDB899")
+            self.assertEqual(lin("#EDB899"), attendu)
+            self.assertEqual(lin("#edb899"), attendu)
+            self.assertEqual(lin("EDB899FF"), attendu)
+            with self.assertRaises(ValueError):
+                lin("#EDB899FF")
 
 
 if __name__=="__main__":

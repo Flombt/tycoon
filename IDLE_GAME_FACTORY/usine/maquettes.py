@@ -1,6 +1,7 @@
 """Vues de composition à partir de la vraie carte, sans charger les modèles ni Unity."""
 import math
 import random
+import re
 
 from atelier import traces
 
@@ -122,9 +123,16 @@ def scene(concept, plan, complet):
     ambiance = concept["ambiance"]
     monde = ambiance.get("monde", {})
     sol, arbre, pave, accent, eau = PALETTES.get(ambiance.get("palette"), PALETTES["foret"])
-    sol, pave = monde.get("sol", sol), monde.get("chemin", pave)
+
+    def couleur(nom, defaut):
+        valeur = monde.get(nom, defaut)
+        if isinstance(valeur, str) and re.fullmatch(r"[0-9a-fA-F]{6}", valeur):
+            return "#" + valeur
+        return valeur
+
+    sol, pave = couleur("sol", sol), couleur("chemin", pave)
     orbital = bool(monde.get("dalle"))
-    image = Image.new("RGB", format_double, monde.get("ciel", "#1b2840") if orbital else sol)
+    image = Image.new("RGB", format_double, couleur("ciel", "#1b2840") if orbital else sol)
     g = ImageDraw.Draw(image)
     r = random.Random(plan["graine"])
     w, h = format_double
@@ -144,7 +152,7 @@ def scene(concept, plan, complet):
             parcelle(q["x0"], q["x1"], q["z0"], q["z1"], sol)
 
     ouverture = [i for i in concept["installations"] if complet or i.get("ouvert")]
-    front = monde.get("route", "#384e5d")
+    front = couleur("route", "#384e5d")
     if lieu.neuf:
         voitures = parc_en_plan(g, cadre, parcelle, lieu, niveau, pk, front, eau, pave)
     else:

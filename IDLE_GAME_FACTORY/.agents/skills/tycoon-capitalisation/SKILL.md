@@ -11,6 +11,8 @@ description: À chaque bug de tycoon découvert ou idée réutilisable, transfor
 2. Chercher par symptôme et cause dans [le registre](../../../defauts.json), les skills et le [plan d’équipe](../idle-game-factory/references/equipe.md). Enrichir le cas et le spécialiste existants si le même mécanisme est déjà couvert.
 3. Corriger la cause dans le jeu. Quand elle est partagée, corriger aussi le générateur, le paquet ou le gabarit commun et préserver les autres univers. Définir les conditions d’application et le comportement de repli.
 
+Quand plusieurs productions indépendantes révèlent un même défaut, suivre [tycoon-experimentations](../tycoon-experimentations/SKILL.md) pour réunir les témoins et éprouver le correctif commun. Les propositions restent attachées à leur révision de jeu jusqu’à cette validation.
+
 ## Choisir une action durable
 
 | Signal | Travail à faire |

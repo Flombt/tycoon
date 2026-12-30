@@ -250,30 +250,32 @@ def _foot_depth(mesh, path):
     """
     best = None
     for start, end in zip(path, path[1:]):
-        for a,b,c in mesh.tri:
-            det = _cross(a,b,c)
+        for a, b, c in mesh.tri:
+            det = _cross(a, b, c)
             if abs(det) < EPS*EPS:
                 continue
             def coords(p):
-                u, v = _cross(a,p,c)/det, _cross(a,b,p)/det
-                return u, v, 1-u-v
+                return _cross(b, c, p) / det, _cross(c, a, p) / det, _cross(a, b, p) / det
+            poids = tuple(zip(coords(start), coords(end)))
             lo, hi = 0., 1.
-            for x, y in zip(coords(start), coords(end)):
-                if x < -EPS and y < -EPS:
+            for x, y in poids:
+                if x < 0 and y < 0:
                     hi = -1
                     break
                 if x < 0 <= y:
-                    lo = max(lo, x/(x-y))
+                    lo = max(lo, x / (x - y))
                 if y < 0 <= x:
-                    hi = min(hi, x/(x-y))
-            if lo <= hi + EPS:
-                for t in (lo, hi):
-                    p = start.lerp(end, t)
-                    u, v, w = coords(p)
-                    top = w*a.z + u*b.z + v*c.z
-                    diff = top-p.z
-                    if best is None or diff > best[0]:
-                        best = diff, Vector((p.x, p.y, top))
+                    hi = min(hi, x / (x - y))
+            if lo > hi:
+                continue
+            bas, haut = min(a.z, b.z, c.z), max(a.z, b.z, c.z)
+            for t in (lo, hi):
+                p = start.lerp(end, t)
+                w, u, v = (x * (1 - t) + y * t for x, y in poids)
+                top = min(haut, max(bas, w*a.z + u*b.z + v*c.z))
+                diff = top - p.z
+                if best is None or diff > best[0]:
+                    best = diff, Vector((p.x, p.y, top))
     return best
 
 
