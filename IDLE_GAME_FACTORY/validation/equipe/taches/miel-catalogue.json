@@ -1,0 +1,9 @@
+{
+  "titre": "Ajouter au catalogue un verger avec montgolfières, carrousel et dirigeable",
+  "controle": "Instanciation indépendante et comparaison du concept, du plan, du site, des prix, de l’équilibre, des épreuves et du paysage. Onze sons identiques. Réimport dans Blender des 103 paires de modèles et comparaison des deux palettes. Compilation Windows et revue sur profil temporaire.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/exemples/miel-en-vol.json",
+    "IDLE_GAME_FACTORY/exemples/modeles/abeilles.py",
+    "IDLE_GAME_FACTORY/exemples/paysages/miel-en-vol.json"
+  ]
+}
