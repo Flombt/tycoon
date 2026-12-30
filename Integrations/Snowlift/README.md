@@ -2,6 +2,8 @@
 
 Le [lot visiteurs](Visiteurs/README.md) s’applique à une copie de la 1.3.0 assemblée. Il ajoute deux tenues hivernales et améliore les appuis au parvis.
 
+Le [lot rappels Android](Notifications/README.md) s’applique à une copie de la 1.3.0 assemblée. Il ouvre la fiche de la piste noire au toucher d’un rappel lorsque les gains hors ligne en couvrent le prix.
+
 Cette intégration ajoute la boutique de joyaux, les choix de retour, le car offert de 50 passagers et l'hélistation près du premier parking à une copie de Snowlift Valley 1.2.0. L'original complet, les sauvegardes et les exécutables restent hors du dépôt. La fabrique de nouveaux jeux fonctionne indépendamment du projet de ski.
 
 ## Reproduire sur la 1.2.0

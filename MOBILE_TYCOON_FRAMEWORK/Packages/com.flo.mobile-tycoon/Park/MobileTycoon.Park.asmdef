@@ -1,5 +1,5 @@
 {
   "name": "MobileTycoon.Park",
   "rootNamespace": "MobileTycoon.Park",
-  "references": ["MobileTycoon", "MobileTycoon.Core", "Unity.InputSystem"]
+  "references": ["MobileTycoon", "MobileTycoon.Core", "MobileTycoon.Notifications", "Unity.InputSystem"]
 }
