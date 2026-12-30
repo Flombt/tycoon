@@ -20,9 +20,7 @@ class References(unittest.TestCase):
         cls.copie.mkdir()
         ignorer = shutil.ignore_patterns(".git", "__pycache__", "Library", "Temp", "Logs",
                                          "Builds", "bin", "obj", "UserSettings")
-        for nom in [".claude", ".codex", "BUGS-ET-CORRECTIONS", "IDLE_GAME_FACTORY", "Integrations",
-                    "MOBILE_TYCOON_FRAMEWORK", ".github", "Futurs_jeux", "docs",
-                    *(p.name for p in ref.RACINE.glob("KIT_*") if p.is_dir())]:
+        for nom in ref.dossiers_kit(p.name for p in ref.RACINE.iterdir() if p.is_dir()):
             source = ref.RACINE / nom
             if nom == "Futurs_jeux":
                 (cls.copie / nom).mkdir()

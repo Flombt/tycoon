@@ -1,0 +1,10 @@
+{
+  "titre": "Conserver les rapports dans les copies de contrôle du dépôt téléchargé",
+  "controle": "L’archive du kit seule passe sur un chemin temporaire profond. Une copie enrichie des rapports échoue sur cinq liens et une ancre avec l’ancien filtre. Avec le périmètre commun, cette même copie de 1 149 fichiers passe, ainsi que l’essai sur les dossiers voisins et les neuf contrôles des références.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/references.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_git.py",
+    "IDLE_GAME_FACTORY/validation/snowlift/test_references.py"
+  ]
+}

@@ -24,6 +24,13 @@ CLAUDE = SKILLS_PARC | set("direction-visuelle idle-game-factory intent-engine m
 AGENTS = SKILLS_PARC | set("idle-game-factory tycoon-boutique tycoon-evenements tycoon-initiative tycoon-publicites tycoon-retour".split())
 
 
+def dossiers_kit(noms):
+    """Limiter l'inspection et les copies sans index aux répertoires distribués."""
+    publics = {".claude", ".codex", ".github", ".githooks", "BUGS-ET-CORRECTIONS", "Futurs_jeux",
+               "IDLE_GAME_FACTORY", "Integrations", "MOBILE_TYCOON_FRAMEWORK", "docs"}
+    return [n for n in noms if n.startswith("KIT_") or n in publics]
+
+
 def dossier_inspection(prefixe="tycoon-git-"):
     """Garder le TEMP du poste, y compris pour le nettoyage au-delà de MAX_PATH."""
     parent = tempfile.gettempdir()
@@ -94,8 +101,7 @@ def _analyser(racine, station):
         dossiers[:] = [d for d in dossiers if d not in
                        {".git", "__pycache__", "Library", "Temp", "Logs", "Builds", "bin", "obj", "UserSettings"}]
         if dossier == racine:
-            dossiers[:] = [d for d in dossiers if d.startswith("KIT_") or d in {".claude", ".codex", ".github", "BUGS-ET-CORRECTIONS",
-                            "Integrations", "IDLE_GAME_FACTORY", "MOBILE_TYCOON_FRAMEWORK", "Futurs_jeux", "docs"}]
+            dossiers[:] = dossiers_kit(dossiers)
         if dossier == racine / "docs":
             dossiers[:] = [d for d in dossiers if d == "experiences"]
         if dossier == racine / "Futurs_jeux":

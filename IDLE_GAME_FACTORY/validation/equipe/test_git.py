@@ -10,13 +10,17 @@ from unittest.mock import patch
 
 RACINE = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(RACINE / "IDLE_GAME_FACTORY"))
-from usine.garde_git import dossier_inspection
+from usine.references import dossier_inspection, dossiers_kit
 
 GARDE = "IDLE_GAME_FACTORY/usine/garde_git.py"
 CONFLIT = b"\n" + b"<" * 7 + b" HEAD\nA\n" + b"=" * 7 + b"\nB\n" + b">" * 7 + b" lot\n"
 
 
 class CheminsGit(unittest.TestCase):
+    def test_dossiers_du_zip_sans_fichiers_voisins(self):
+        noms = ["docs", "Travail", "Autre_jeu", "KIT_PAYSAGE", ".git", "IDLE_GAME_FACTORY"]
+        self.assertEqual(dossiers_kit(noms), ["docs", "KIT_PAYSAGE", "IDLE_GAME_FACTORY"])
+
     @unittest.skipUnless(sys.platform == "win32", "Préfixes Windows")
     def test_prefixes_windows(self):
         for saisie, attendu in ((r"C:\Temp", r"\\?\C:\Temp"),
@@ -69,9 +73,7 @@ class DepotJetable(unittest.TestCase):
             dossiers[:] = [n for n in dossiers if n not in exclus]
             if ici == RACINE and suivis is None:
                 # Un ZIP extrait à côté d'autres projets ne doit pas les importer.
-                dossiers[:] = [n for n in dossiers if n.startswith("KIT_") or n in {".claude", ".codex", ".github", ".githooks",
-                               "BUGS-ET-CORRECTIONS", "Futurs_jeux", "IDLE_GAME_FACTORY", "Integrations",
-                               "MOBILE_TYCOON_FRAMEWORK"}]
+                dossiers[:] = dossiers_kit(dossiers)
                 fichiers = [n for n in fichiers if n in {".gitattributes", ".gitignore", "AGENTS.md", "AIDE.md",
                             "CLAUDE.md", "MEMOIRE.md", "README.md"}]
             if ici == RACINE / "Futurs_jeux":
