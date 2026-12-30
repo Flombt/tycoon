@@ -90,7 +90,7 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
     heures = heures or concept.get("duree_h", 3)
     tours = tours or max(5, 4 + len(concept["zones"]))     # plus de zones, plus de réglages à accorder
     site = dossier / "Site.json"
-    durees, attraits, courbe, pente, meilleur = {}, {}, 1.1, 1.0, None
+    durees, attraits, courbe, pente, elan, meilleur = {}, {}, 1.1, 1.0, 1.0, None
     modes = {i["id"]: i["role"] for i in concept["installations"]}
 
     PAR_ID = {i["id"]: i for i in concept["installations"]}
@@ -108,7 +108,7 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
 
     def tarifer():
         ecrire(site, assembler(concept, carte, fiches, dict(durees=durees, attraits=attraits, pente=pente)), compact=True)
-        prix = banc("tarifer", site, heures, courbe)
+        prix = banc("tarifer", site, heures, courbe, elan)
         prix["durees"], prix["attraits"], prix["pente"] = dict(durees), dict(attraits), pente
         return prix
 
@@ -135,17 +135,20 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
             meilleur = (d, prix, bilans, journal)
         if not d:
             break
-        reglages = dict(durees), dict(attraits), courbe, heures, pente
+        reglages = dict(durees), dict(attraits), courbe, heures, pente, elan
         if any("revenus multipliés" in x for x in d):
             pente = round(max(0.4, pente * 0.8), 3)
         for k, u in _usages(concept, bilans[0]["usage"]).items():
             ajuster(k, u, u * 1.3)
-        if any("sans rien pouvoir" in x for x in d):
+        debut = any("dix premières minutes" in x for x in d)
+        if debut and elan > 0.5:
+            elan = round(elan - 0.1, 2)      # les tout premiers prix ne dépendent ni de la courbe ni de la durée
+        if any("sans rien pouvoir acheter vers" in x for x in d) or debut and reglages[-1] <= 0.5:
             courbe = max(0.6, courbe - 0.15)
             heures *= 0.93
         elif any("progression complète" in x for x in d):
             heures *= 1.15 if bilans[0]["fin"] / 60 < REGLES["duree_h"][0] else 0.85
-        if (durees, attraits, courbe, heures, pente) == reglages:
+        if (durees, attraits, courbe, heures, pente, elan) == reglages:
             break          # plus aucun réglage disponible : inutile de rejouer la même partie
     d, prix, bilans, journal = meilleur
     ecrire(dossier / "prix.json", prix)

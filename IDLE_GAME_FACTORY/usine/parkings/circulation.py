@@ -50,5 +50,5 @@ def controler(refs=None, taille="moyen", dire=None):
             d += [f"{ref} : {q}" for q in defauts]
             if dire:
                 dire(f"  {'✗' if defauts else '✓'} {ref} · {m.get('departs_de_voitures', 0)} départs, écart minimal {m.get('jeu_minimal_m', '?')} m, "
-                     f"attente au passage {m.get('attente_au_passage_s', '?')} s")
+                     f"attente au passage {m.get('attente_au_passage_s', '?')} s, pour sortir {m.get('attente_pour_sortir_s', '?')} s")
     return d, mesures

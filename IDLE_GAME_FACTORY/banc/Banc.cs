@@ -20,7 +20,7 @@ static class Banc
         var site = Lire(a[1]);
         object sortie = a[0] switch
         {
-            "tarifer" => Tarifer(site, double.Parse(a[2]), double.Parse(a[3])),
+            "tarifer" => Tarifer(site, double.Parse(a[2]), double.Parse(a[3]), a.Length > 4 ? double.Parse(a[4]) : 1),
             "jouer" => Jouer(site, double.Parse(a[2])),
             "occuper" => Occuper(site),
             "eprouver" => Epreuves.Tout(site, Copie),
@@ -84,8 +84,12 @@ static class Banc
     }
 
     // Le joueur de référence achète dans l'ordre. Chaque prix est ce qu'il a gagné pendant l'attente voulue.
-    static object Tarifer(ParkSpec s, double heures, double courbe)
+    static object Tarifer(ParkSpec s, double heures, double courbe, double elan)
     {
+        // elan < 1 : les vingt premiers achats laissent des pièces d'avance. Sans lui, ils suivent le portefeuille de départ
+        // et un joueur qui les prend dans un autre ordre attend trop longtemps avec un seul manège ouvert.
+        const int Debuts = 20;
+        double Part(int k) => (k == 0 ? .45 : .97) * (k < Debuts ? elan + (1 - elan) * k / Debuts : 1);
         var ordre = Ordre(s);
         int n = ordre.Count;
         double[] poids = Enumerable.Range(0, n).Select(k => Math.Pow((k + 1.0) / n, courbe)).ToArray();
@@ -107,12 +111,12 @@ static class Banc
                 bool libre = (a.Quoi != Upgrade.Level && a.Quoi != Upgrade.Speed && a.Quoi != Upgrade.Fare) || !jeu.Building(a.Index);
                 if (a.Quoi == Upgrade.Parking) libre = jeu.State.parkingAt == 0;
                 bool amorce = k == 0;
-                if (libre && (amorce || jeu.Tick - dernier >= attente * ParkSession.Hz) && Rond(jeu.Coins * (amorce ? .45 : .97)) >= plancher) break;
+                if (libre && (amorce || jeu.Tick - dernier >= attente * ParkSession.Hz) && Rond(jeu.Coins * Part(k)) >= plancher) break;
                 if (jeu.Tick > limite) throw new InvalidOperationException($"Économie bloquée : {a.Quoi} {(a.Index < s.facilities.Length ? s.facilities[a.Index].id : "")} cran {a.Cran}, {jeu.Coins} pièces, {jeu.IncomePerMinute:0}/min");
                 if (s.goals != null && jeu.State.goal < s.goals.Length) s.goals[jeu.State.goal].reward = Rond(Math.Max(10, jeu.IncomePerMinute / 60 * 18));
                 jeu.Step();
             }
-            int prix = Rond(jeu.Coins * (k == 0 ? .45 : .97));
+            int prix = Rond(jeu.Coins * Part(k));
             Poser(s, a, prix);
             if (a.Quoi == Upgrade.Zone) s.zones[a.Index].needOpen = Math.Min(s.zones[a.Index].needOpen, jeu.OpenCount);
             var offre = jeu.Quote(a.Quoi, a.Index);

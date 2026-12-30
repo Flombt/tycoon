@@ -67,7 +67,7 @@ def peigne(rangs, angle=90, saute=0, ouest=W, est=E, cotes=("gd", "gd"), incline
     return V
 
 
-def rateau(xs, ys=1.9, fond=-23.0, z=SOL, lift=None, tronc=None, saute=0, tete=0):
+def rateau(xs, ys=1.9, fond=-23.0, z=SOL, lift=None, tronc=None, saute=0, tete=0, relais=math.inf):
     """une rue le long de la route, des allées perpendiculaires. xs dans l'ordre d'ouverture"""
     tr = tronc or _tronc(ys)
     w, e = min([AXE, *xs]), max([AXE, *xs])
@@ -83,7 +83,7 @@ def rateau(xs, ys=1.9, fond=-23.0, z=SOL, lift=None, tronc=None, saute=0, tete=0
         suite += [(PIETONS, BORD, SOL)] if lift is None else [(PIETONS, lift, z), (PIETONS, lift, SOL), (PIETONS, BORD, SOL)]
         p = tr if abs(x - AXE) < .1 else rues["ouest" if x < AXE else "est"]
         f = fond[k] if isinstance(fond, tuple) else fond
-        V.append(Voie(f"allée {k + 1}", [(x, ys, z), (x, f, z)], p, entre=p.ligne.l if p is tr else abs(x - AXE), rang=k, debut=3.6, saute=saute, pied=[(1.6, suite)]))
+        V.append(Voie(f"allée {k + 1}", [(x, ys, z), (x, f, z)], p, entre=p.ligne.l if p is tr else abs(x - AXE), rang=k, debut=3.6, saute=saute, pied=[(1.6, suite)], relais=relais))
         if tete:
             V.append(Voie(f"tête {k + 1}", [(x, f, z), (x + tete * (1 if x > PIETONS else -1), f, z)], V[-1], rang=k, pied=V[-1].pied,
                           quai=[(x, ys, z), (x, f, z), (x + tete * (1 if x > PIETONS else -1), f, z)]))
@@ -372,7 +372,7 @@ def _quais():
 
 
 def _jetee():
-    return rateau([AXE, 10.6, -18.8], fond=(-26.0, -26.0, -21.9))
+    return rateau([AXE, 10.6, -18.8], fond=(-26.0, -26.0, -21.9), relais=15)
 
 
 def _bassin():

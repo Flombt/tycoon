@@ -97,14 +97,16 @@ def decaler(pts, ecarts):
 
 class Voie:
     """cotes : 'g', 'd' ou 'gd' (côtés garnis de places en s'éloignant de l'entrée). angle : 90 = bataille, 60 = épi.
-    quai : ligne suivie à pied ; pied : [(abscisse sur le quai, chemin jusqu'à la route)]. saute : une place sur n devient un îlot."""
+    quai : ligne suivie à pied ; pied : [(abscisse sur le quai, chemin jusqu'à la route)]. saute : une place sur n devient un îlot.
+    relais : au-delà de cette abscisse, les places ouvrent après la voie suivante. Une longue allée sans issue met trop de temps à se vider."""
 
     def __init__(self, nom, pts, parent=None, entre=None, sort=None, cotes="gd", unique=False, double=False, rang=0, angle=90,
-                 quai=None, pied=(), saute=0, phase=0.0, debut=0.0, places=True):
+                 quai=None, pied=(), saute=0, phase=0.0, debut=0.0, places=True, relais=math.inf):
         self.nom, self.ligne, self.parent, self.unique, self.double = nom, Ligne(pts), parent, unique, double
         self.entre = entre if entre is not None else (parent.ligne.l if parent else 0)
         self.sort = sort if sort is not None else self.entre
         self.cotes, self.rang, self.angle, self.pied, self.saute, self.phase, self.debut = cotes if places else "", rang, angle, list(pied), saute, phase, debut
+        self.relais = relais
         self.quai = Ligne(quai) if quai else self.ligne
         self.demi = DOUBLE if double else SIMPLE
 
@@ -264,7 +266,7 @@ def retenir(voies, interdits=()):
             if any(x0 < x < x1 and y0 < y < y1 and abs(z - p.z) < 1.5 for x0, x1, y0, y1, z in interdits for x, y in p.coins + [(p.x, p.y)]):
                 continue
             P.append(p)
-    P.sort(key=lambda p: (p.voie.rang, round(p.t, 2), p.cote, p.id))
+    P.sort(key=lambda p: (p.voie.rang + 1.5 * (p.t > p.voie.relais), round(p.t, 2), p.cote, p.id))
     # une place qui gêne la manœuvre d'une autre s'en va ; on retire d'abord celle qui gêne le plus
     touche = {p.id: heurts(p, P) for p in P}
     while any(touche.values()):

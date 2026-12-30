@@ -73,9 +73,10 @@ def construire(concept, dossier, noms=None, options=(), muet=False):
     t0, defauts = time.time(), []
     CACHE.mkdir(parents=True, exist_ok=True)
     base = [blender(), "-b", "--factory-startup", "--python", str(ATELIER / "batir.py"), "--", dossier.as_posix()]
-    if not (sortie.parent / "Textures/Palette.png").exists() or fait.get("palette") != empreinte(ATELIER):
+    teinte = voulu["communs"]      # l'atelier, les retouches de couleurs du concept et les modèles du jeu
+    if not (sortie.parent / "Textures/Palette.png").exists() or fait.get("palette") != teinte:
         subprocess.run([*base, "palette"], capture_output=True)      # une seule fois, avant les processus parallèles
-        fait["palette"] = empreinte(ATELIER)
+        fait["palette"] = teinte
     en_cours = [subprocess.Popen([*base, *g, *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace") for g in _groupes(faire, concept)]
     vus = set()
     for p in en_cours:
