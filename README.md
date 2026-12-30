@@ -61,63 +61,64 @@ Le [comparatif du premier prompt](IDLE_GAME_FACTORY/validation/premier-prompt/RE
 
 [Parcours complet et commandes](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/premier-jeu.md)
 
+### Outils intégrés
+
+| Usage | Dépôt source | Accès dans Tycoon |
+| --- | --- | --- |
+| Base de personnage articulé | [MPFB2](https://github.com/makehumancommunity/mpfb2) | [Atelier Blender](Integrations/README.md#atelier-blender) |
+| Modélisation de pièces rigides | [ND](https://github.com/hugemenace/nd) | [Atelier Blender](Integrations/README.md#atelier-blender) |
+| Textures et matériaux | [Ucupaint](https://github.com/ucupumar/ucupaint) | [Atelier Blender](Integrations/README.md#atelier-blender) |
+| Cycle d’une attraction | [Stateless](https://github.com/dotnet-state-machine/stateless) | [Cycle d’attraction](Integrations/README.md#cycle-dattraction) |
+| Montage de rushes | [MoviePy](https://github.com/Zulko/moviepy) | [Montage vidéo](IDLE_GAME_FACTORY/.agents/skills/tycoon-montage/SKILL.md) |
+
 ### Prompt type à copier
 
 Remplace les mots entre parenthèses dans la première phrase, puis envoie tout le bloc.
 
 ```text
-Crée un mini-jeu idle/tycoon original en 2,5D. Mon idée est « (décris ici l’univers du jeu, par exemple un club de badminton, une équipe de basket, un centre de foot ou une station spatiale) ».
+Crée un jeu idle/tycoon original en 2,5D, jouable sous Windows. Mon idée est « (décris ici l’univers du jeu, par exemple un club de badminton, une équipe de basket, un centre de foot ou une station spatiale) ».
 
-Utilise https://github.com/Flombt/tycoon comme base. Récupère le dépôt dans un
-dossier de travail dédié si nécessaire. Commence par lire la mémoire et les
-consignes de l’outil que tu utilises.
+Pars de https://github.com/Flombt/tycoon. Lis MEMOIRE.md et les consignes Codex ou
+Claude Code à la racine. Suis le skill de la fabrique, son index des défauts et ses
+références visuelles. Choisis pour moi les détails que je délègue. Crée le projet dans
+Futurs_jeux/ et poursuis dans ce chat jusqu’à la version jouable.
 
-- Mémoire https://github.com/Flombt/tycoon/blob/main/MEMOIRE.md
-- Codex https://github.com/Flombt/tycoon/blob/main/AGENTS.md
-- Claude Code https://github.com/Flombt/tycoon/blob/main/CLAUDE.md
-- Skill https://github.com/Flombt/tycoon/blob/main/IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md
-- Bugs déjà corrigés https://github.com/Flombt/tycoon/blob/main/BUGS-ET-CORRECTIONS/README.md
-- Essais https://github.com/Flombt/tycoon/blob/main/IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/essais.md
+Depuis IDLE_GAME_FACTORY, lance python -B -m usine demarrer avec ma demande d’origine.
+Produis le plan et les vues cibles avec usine previsualiser. Consulte le catalogue de
+mécaniques. Avant les modèles définitifs, joue une première minute avec le cycle propre
+au thème. Vérifie la capacité réelle, le premier gain, le premier achat et son effet
+visible. Calibre le premier investissement sur le débit observé dans ce scénario.
 
-Prépare les outils nécessaires et crée le projet dans Futurs_jeux/ avec la
-fabrique du dépôt. Choisis pour moi les détails que je n’ai pas précisés.
-Utilise les agents et les contrôles du dépôt quand ils s’appliquent.
+Montre un lieu reconnaissable et occupé dès l’ouverture. Cadre son accès, le parking en
+dix niveaux choisi pour le site, les visiteurs et deux sources de revenus en plus du
+guichet. Fais découvrir le prochain aménagement et sa condition de déblocage depuis
+l’office. Fais monter le parc vers le haut à droite à l’ouverture, au recentrage et au
+dézoom. Ouvre des quartiers latéraux avec des repères lointains. Laisse la carte libre
+au lancement.
 
-Utilise les outils de premier jeu depuis IDLE_GAME_FACTORY. Prépare le brief
-avec usine demarrer s’il reste à générer. Produis le plan et les vues cibles avec
-usine previsualiser avant de modeler. Termine par usine comparer <jeu> --jouer.
+Crée une attraction vedette et une première installation propres à mon thème. Rends
+leurs cinq niveaux distincts et garde les sources 3D éditables. Utilise les mêmes
+repères pour le modèle, les sièges et les trajets. Donne une silhouette aux visiteurs et
+montre-les en train d’utiliser l’installation. Garde les cadrans circulaires de
+Snowlift. Fais partir un groupe à plein ou 2 secondes après la dernière montée pour un
+manège collectif.
 
-Dès la première image, donne envie de rester. Montre un lieu reconnaissable
-en activité, ses visiteurs, un accès aménagé et deux sources de revenus en
-plus du guichet. Rends le bénéfice du premier achat visible avant et après
-l’action. Fais découvrir le prochain projet réel dans l’office et ce qui
-permet de le débloquer. Garde la carte libre de toute fenêtre imposée.
+Consulte https://github.com/Flombt/tycoon/blob/main/Integrations/README.md et active les
+briques utiles au brief. MPFB2 prépare un personnage articulé, ND aide à construire une
+pièce modifiable et Ucupaint prépare les textures pour Unity. Utilise Stateless quand
+une nouvelle attraction gagne à expliciter ses phases. Utilise MoviePy si je demande
+aussi un montage.
 
-Comme dans Snowlift, le parc monte vers le haut à droite à l’écran, même
-pour un entraînement ou un mini-test. Vérifie le sens dans le jeu au départ,
-après recentrage et au dézoom. Refuse une vue qui monte vers la gauche.
+Adapte la visite et l’événement au lieu. Prévois un parcours gratuit complet, une
+interface courte et une sauvegarde qui reprend correctement. Fais un ou deux essais sur
+les risques principaux et vérifie les modèles importés à la caméra du jeu. Utilise les
+références Snowlift, Via Ferrata et La Belle Étoile pour juger la lisibilité et la
+finition. Corrige les défauts observés et vérifie le premier achat avec usine comparer
+<jeu> --jouer.
 
-Avant les modèles finaux, construis une première minute jouable. Fais observer
-un cycle propre au thème, son premier gain et l’effet d’un premier achat.
-Consulte le catalogue des mécaniques du dépôt et adapte les repères au lieu.
-Le témoin et le jeu livré ont chacun leur preuve. Vérifie le rendu final
-à la caméra du jeu selon les références Snowlift, Via Ferrata et La Belle Étoile.
-
-Adapte les modèles, le décor, les visiteurs et les événements à mon univers.
-Prévois une interface concise, un parcours gratuit complet et une sauvegarde
-qui reprend correctement.
-
-Dessine une arrivée reconnaissable et extensible avec un accès adapté au site.
-Déploie des quartiers décalés et des décors lointains à découvrir au zoom.
-Pour les guichets et les manèges, reprends les cadrans circulaires de Snowlift.
-Pour les manèges collectifs, départ à plein ou 2 s après la dernière montée.
-
-Teste dans Unity ce qui risque le plus de casser. Choisis un ou deux scénarios
-critiques et vérifie aussi le rendu à la taille de jeu. Corrige les défauts
-trouvés et reteste les cas touchés.
-
-Poursuis jusqu’au jeu Windows jouable. Donne-moi le chemin de Jouer.cmd, les
-tests réellement effectués et toute limite qui affecte la livraison.
+Livre le jeu dans une fenêtre Windows verticale de 486 × 864 ou adaptée à l’écran.
+Indique le chemin de Jouer.cmd, les contrôles réellement effectués et les limites qui
+affectent la partie.
 ```
 
 Si le poste demande une première installation, l’assistant repère les outils manquants. Active ta licence personnelle dans Unity Hub quand Unity te le demande. Une fois la version Windows livrée, ouvre le `Jouer.cmd` que l’assistant t’indique.
@@ -167,6 +168,7 @@ tycoon
 ├─ .codex/agents                les mêmes responsabilités pour Codex
 ├─ IDLE_GAME_FACTORY            l'usine : elle transforme la phrase en jeu
 ├─ MOBILE_TYCOON_FRAMEWORK      le squelette Unity commun à tous les jeux
+├─ Integrations                 les outils Blender, cycles d’attraction et montage vidéo
 ├─ BUGS-ET-CORRECTIONS          les bugs du jeu de ski : ce qu'on voyait, la cause, la correction, le test
 └─ Futurs_jeux                  les jeux fabriqués arrivent ici
 ```

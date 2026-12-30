@@ -52,6 +52,7 @@ Comment les pièces s'emboîtent et quel fichier fait quoi : [squelette](referen
 | Joyaux, échanges, achats réels et essais | [tycoon-boutique](../tycoon-boutique/SKILL.md) |
 | Absences, gains gratuits et options ×2 ou ×3 | [tycoon-retour](../tycoon-retour/SKILL.md) |
 | Rappels Android d’un nouveau tycoon ou reprise de ces rappels | [tycoon-notifications](../tycoon-notifications/SKILL.md) |
+| Personnage articulé, pièce technique, texture ou cycle propre au jeu | [tycoon-outils-externes](../tycoon-outils-externes/SKILL.md) |
 | Demande de montage de rushes ou de bande-annonce | [tycoon-montage](../tycoon-montage/SKILL.md) |
 | Vidéos facultatives, car spécial et consentement | [tycoon-publicites](../tycoon-publicites/SKILL.md) |
 | Visite du décor, modèle de la zone de départ et animation | [tycoon-evenements](../tycoon-evenements/SKILL.md) |
