@@ -163,6 +163,28 @@ class Audit(unittest.TestCase):
         del v["operations"]  # les anciens journaux restent lisibles
         self.assertNotIn("Opérations documentées", audit.rapport(self.p, a))
 
+    def test_sommaire_markdown_meme_cible_que_dans_le_rapport_local(self):
+        a = audit.base()
+        for identifiant, statut in (("T-01", "vérifié"), ("Écran 2", "ouvert")):
+            o = dict.fromkeys(audit.RUBRIQUES, "Détail")
+            a["observations"].append(dict(o, id=identifiant, contexte="Glisser [ici] </details>",
+                                          domaine="interface", statut=statut))
+        ecrire(self.p.f / "audit.json", a)
+        prive = audit.generer(self.p, partage=True)
+        ancres = [d["id"] for d in Page(prive.with_suffix(".html")).attributs("details")
+                  if d["class"] == "fiche"]
+        self.assertEqual(len(set(ancres)), 2)
+        for chemin in (prive, self.p.f / "AUDIT-partage.md"):
+            contenu = chemin.read_text(encoding="utf-8")
+            self.assertIn("Interface et gestes · 2 · 1 à suivre", contenu)
+            self.assertNotIn("<summary>Carte et quartiers", contenu)
+            self.assertIn(r"Glisser \[ici\] &lt;/details&gt;", contenu)
+            for cible in ancres:
+                self.assertEqual(contenu.count(f'<a name="{cible}"></a>'), 1)
+                self.assertIn(f"](#{cible})", contenu)
+            self.assertEqual(contenu.count("[Retour aux constats par domaine](#index-constats)"), 2)
+            self.assertIn("[Consulter les constats par domaine](#index-constats)", contenu)
+
     def test_partage_sans_journal_avec_sources_verifiees(self):
         self.p.noter("concept", "en cours")
         self.p.noter("concept", "à corriger", titre="Échec sur un poste privé", secondes=1.5)

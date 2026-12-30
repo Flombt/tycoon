@@ -139,6 +139,34 @@ def _source_publique(nom):
     return f"[`{nom}`](../../../{quote(nom)})"
 
 
+def _fragment(cle):
+    # Même lien direct dans les éditions HTML et Markdown, même après un tri.
+    return "constat-" + (cle if re.fullmatch(r"[a-zA-Z0-9._-]+", cle) else "~" + cle.encode().hex())
+
+
+def _sommaire(observations):
+    """Laisser les longs relevés consultables sur GitHub sans script ni fichier annexe."""
+    lignes = ['<a name="index-constats"></a>', "", "## Retrouver un constat", ""]
+    for cle, domaine in DOMAINES.items():
+        groupe = [o for o in observations if o["domaine"] == cle]
+        if not groupe:
+            continue
+        ouverts = sum(o["statut"] != "vérifié" for o in groupe)
+        bilan = f" · {ouverts} à suivre" if ouverts else ""
+        lignes += [f"<details><summary>{domaine} · {len(groupe)}{bilan}</summary>", ""]
+        for o in groupe:
+            # L'index reprend du texte libre, qui ne doit pas introduire un lien ou fermer le sommaire.
+            resume = " ".join(o["contexte"].split())
+            if len(resume) > 140:
+                resume = resume[:140].rsplit(" ", 1)[0].rstrip(".,") + "…"
+            statut = "" if o["statut"] == "vérifié" else f" · **{o['statut']}**"
+            texte = escape(f"{o['id']} · {resume}", quote=False)
+            texte = re.sub(r"([\\\[\]*_~`])", r"\\\1", texte)
+            lignes.append(f"- [{texte}](#{_fragment(o['id'])}){statut}")
+        lignes += ["", "</details>", ""]
+    return lignes
+
+
 def _markdown(p, audit, bilan, *, partage=False):
     operations, avant, apres, etapes, alertes = bilan
     obs = audit["observations"]
@@ -148,6 +176,7 @@ def _markdown(p, audit, bilan, *, partage=False):
               + ("Cette édition omet le journal local et ses incidents." if partage else
                  "Les tentatives et les durées proviennent du journal de production."), "",
               f"{len(obs)} constats. " + ("À traiter ou vérifier · " + ", ".join(a_faire) if a_faire else "Aucun constat laissé ouvert dans ce relevé."), "",
+              *(["[Consulter les constats par domaine](#index-constats)", ""] if obs else []),
               "| Domaine | Avant | Après | Intervention restante |", "| --- | --- | --- | --- |"]
     for k, nom in DOMAINES.items():
         v = audit["couverture"].get(k, base()["couverture"][k])
@@ -172,12 +201,16 @@ def _markdown(p, audit, bilan, *, partage=False):
         lignes += ["", "Les temps de tâches simultanées se recouvrent. Une étape enregistrée peut être à refaire. "
                    "La commande `etat` vérifie les empreintes.", "", "## Incidents du journal", ""]
         lignes += ["- " + a for a in alertes] or ["Aucun incident enregistré."]
+    if obs:
+        lignes += [""] + _sommaire(obs)
     for o in obs:
-        lignes += ["", f"## {o['id']} · {DOMAINES[o['domaine']]} · {o['statut']}", ""]
+        lignes += ["", f'<a name="{_fragment(o["id"])}"></a>', "",
+                   f"## {o['id']} · {DOMAINES[o['domaine']]} · {o['statut']}", ""]
         lignes += [f"- **{titre}** · {o[cle]}" for titre, cle in zip(TITRES, RUBRIQUES)]
         if o.get("sources"):
             liens = [_source_publique(nom) if partage else f"`{nom}`" for nom in o["sources"]]
             lignes.append("- **Sources du dépôt** · " + " · ".join(liens))
+        lignes += ["", "[Retour aux constats par domaine](#index-constats)"]
     return "\n".join(lignes) + "\n"
 
 
@@ -437,9 +470,8 @@ def _domaine(numero, cle, valeurs):
 
 
 def _fiche(o):
-    # L'encodage avec préfixe réservé évite de confondre deux libellés, même après un tri.
     cle = o["id"]
-    fragment = "constat-" + (cle if re.fullmatch(r"[a-zA-Z0-9._-]+", cle) else "~" + cle.encode().hex())
+    fragment = _fragment(cle)
     statut = o["statut"]
     champs = "".join(f'<dt>{titre}</dt><dd class="note">{_e(o[champ])}</dd>'
                      for titre, champ in zip(TITRES[1:], RUBRIQUES[1:]))

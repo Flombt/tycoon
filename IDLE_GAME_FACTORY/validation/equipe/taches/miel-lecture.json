@@ -1,0 +1,13 @@
+{
+  "titre": "Relier les constats aux rapports du dépôt et contrôler les références sur copie",
+  "controle": "Neuf tests des rapports et neuf tests des références. Lien cassé ignoré et renvoi valide refusé avant correction, puis résultats attendus sur la même copie. Vérification des fragments communs aux éditions Markdown et HTML, des chemins Windows profonds et du registre des 209 fiches. Contrôle du kit réussi.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-capitalisation/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/audit.py",
+    "IDLE_GAME_FACTORY/usine/garde_git.py",
+    "IDLE_GAME_FACTORY/usine/references.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_audit.py",
+    "IDLE_GAME_FACTORY/validation/snowlift/test_references.py"
+  ]
+}

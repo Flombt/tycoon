@@ -14,14 +14,14 @@ import references as ref
 class References(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.temp = tempfile.TemporaryDirectory()
+        cls.temp = ref.dossier_inspection("tycoon-ref-")
         cls.addClassCleanup(cls.temp.cleanup)
         cls.copie = Path(cls.temp.name) / "kit"
         cls.copie.mkdir()
         ignorer = shutil.ignore_patterns(".git", "__pycache__", "Library", "Temp", "Logs",
                                          "Builds", "bin", "obj", "UserSettings")
         for nom in [".claude", ".codex", "BUGS-ET-CORRECTIONS", "IDLE_GAME_FACTORY", "Integrations",
-                    "MOBILE_TYCOON_FRAMEWORK", ".github", "Futurs_jeux",
+                    "MOBILE_TYCOON_FRAMEWORK", ".github", "Futurs_jeux", "docs",
                     *(p.name for p in ref.RACINE.glob("KIT_*") if p.is_dir())]:
             source = ref.RACINE / nom
             if nom == "Futurs_jeux":
@@ -58,6 +58,24 @@ class References(unittest.TestCase):
 
     def test_lien_avec_mauvaise_casse(self):
         self.corruption("AGENTS.md", lambda b: b.replace(b"(MEMOIRE.md)", b"(memoire.md)"), "casse incorrecte")
+
+    def test_bilan_du_projet_et_renvois_vers_les_preuves(self):
+        parent = self.copie / "docs/experiences"
+        parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=parent) as tmp:
+            dossier = Path(tmp)
+            preuve = dossier / "Vues.md"
+            preuve.write_text('<a name="constat-42"></a>\n', encoding="utf-8")
+            accueil = self.copie / "README.md"
+            avant = accueil.read_bytes()
+            self.addCleanup(accueil.write_bytes, avant)
+            lien = preuve.relative_to(self.copie).as_posix()
+            accueil.write_bytes(avant + f"\n[Bilan]({lien}#constat-42)\n".encode())
+            self.assertEqual(ref.verifier(self.copie)[0], [])
+            self.corruption("README.md", lambda b: b.replace(lien.encode(), lien.lower().encode()), "casse incorrecte")
+            self.corruption(preuve, lambda _: b"[Source](absente.md)", "absente.md")
+            self.corruption(preuve, lambda _: b'[Constat](#constat-inconnu)', "constat-inconnu")
+            self.corruption(preuve, lambda _: b'<a name="constat-41"></a>', "constat-42")
 
     def test_fiche_perdue(self):
         p = next((self.copie / "BUGS-ET-CORRECTIONS").glob("01-*/a01-*.md"))

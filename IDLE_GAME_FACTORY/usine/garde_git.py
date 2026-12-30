@@ -5,11 +5,11 @@ from pathlib import Path, PureWindowsPath
 import re
 import subprocess
 import sys
-import tempfile
 
 RACINE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RACINE / "IDLE_GAME_FACTORY"))
 from usine import chaine, coherence, equipe, references
+from usine.references import dossier_inspection
 
 OID = re.compile(r"(?:[a-f0-9]{40}|[a-f0-9]{64})")
 # Dossier personnel de Windows : lettre de lecteur, Users, puis un vrai nom de compte.
@@ -70,15 +70,6 @@ def sources(arbre):
             raise ValueError(f"Projet personnel hors du kit · {nom}")
         noms[nom] = oid.decode()
     return noms
-
-
-def dossier_inspection(prefixe="tycoon-git-"):
-    """Garder le TEMP du poste, y compris pour le nettoyage au-delà de MAX_PATH."""
-    parent = tempfile.gettempdir()
-    if sys.platform == "win32" and not parent.startswith(("\\\\?\\", "\\\\.\\")):
-        # Le préfixe étendu doit précéder la création pour couvrir aussi rmtree.
-        parent = "\\\\?\\UNC\\" + parent[2:] if parent.startswith("\\\\") else "\\\\?\\" + parent
-    return tempfile.TemporaryDirectory(prefix=prefixe, dir=parent)
 
 
 def trace_personnelle(data):

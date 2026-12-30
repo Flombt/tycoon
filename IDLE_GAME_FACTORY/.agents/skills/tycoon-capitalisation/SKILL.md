@@ -29,6 +29,8 @@ Chaque observation peut indiquer dans `sources` la liste des fichiers du kit con
 
 Avec `python -B -m usine audit "<jeu>" --partage`, relire `Fabrique/AUDIT-partage.md`. Cette édition exclut les tentatives de production et le journal brut. Elle refuse une source absente, extérieure au kit ou propre à un projet privé, ainsi que les chemins de profil Windows détectés par le garde Git. Le texte libre et le titre du jeu nécessitent une relecture humaine. Après cette relecture, copier la synthèse retenue dans `docs/experiences/<jeu>/AUDIT.md` où ses liens relatifs prennent effet. Vérifier les liens sur la révision destinée au dépôt. L’outil ne publie aucun fichier.
 
+Le sommaire Markdown regroupe les symptômes par domaine. Pour citer une observation depuis un bilan, reprendre le fragment stable du sommaire. Le contrôle de `usine/references.py` examine les chemins, la casse et les renvois explicites vers les constats dans `docs/experiences`. Si un ancien bilan cite une source déplacée, rétablir un chemin valide ou rattacher la citation à la révision historique concernée. Relire le sens des renvois et les preuves illustrées.
+
 ## Choisir une action durable
 
 | Signal | Travail à faire |

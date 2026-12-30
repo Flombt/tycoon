@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import tempfile
 import unicodedata
 from urllib.parse import unquote
 
@@ -21,6 +22,15 @@ SKILLS_PARC = {"tycoon-capitalisation", "tycoon-exploration", "tycoon-accueil", 
                "tycoon-premiere-minute", "tycoon-notifications"}
 CLAUDE = SKILLS_PARC | set("direction-visuelle idle-game-factory intent-engine mobile-tycoon simulation-unity tycoon-boutique tycoon-bugs tycoon-deplacements tycoon-essais tycoon-evenements tycoon-initiative tycoon-interface tycoon-parking tycoon-publicites tycoon-retour tycoon-terrain".split())
 AGENTS = SKILLS_PARC | set("idle-game-factory tycoon-boutique tycoon-evenements tycoon-initiative tycoon-publicites tycoon-retour".split())
+
+
+def dossier_inspection(prefixe="tycoon-git-"):
+    """Garder le TEMP du poste, y compris pour le nettoyage au-delà de MAX_PATH."""
+    parent = tempfile.gettempdir()
+    if sys.platform == "win32" and not parent.startswith(("\\\\?\\", "\\\\.\\")):
+        # Le préfixe étendu doit précéder la création pour couvrir aussi rmtree.
+        parent = "\\\\?\\UNC\\" + parent[2:] if parent.startswith("\\\\") else "\\\\?\\" + parent
+    return tempfile.TemporaryDirectory(prefix=prefixe, dir=parent)
 
 
 def lire(p):
@@ -85,7 +95,9 @@ def _analyser(racine, station):
                        {".git", "__pycache__", "Library", "Temp", "Logs", "Builds", "bin", "obj", "UserSettings"}]
         if dossier == racine:
             dossiers[:] = [d for d in dossiers if d.startswith("KIT_") or d in {".claude", ".codex", ".github", "BUGS-ET-CORRECTIONS",
-                            "Integrations", "IDLE_GAME_FACTORY", "MOBILE_TYCOON_FRAMEWORK", "Futurs_jeux"}]
+                            "Integrations", "IDLE_GAME_FACTORY", "MOBILE_TYCOON_FRAMEWORK", "Futurs_jeux", "docs"}]
+        if dossier == racine / "docs":
+            dossiers[:] = [d for d in dossiers if d == "experiences"]
         if dossier == racine / "Futurs_jeux":
             dossiers[:] = []
             noms = [n for n in noms if n == "README.md"]
@@ -95,16 +107,31 @@ def _analyser(racine, station):
             chemins.add(f.relative_to(racine).as_posix())
             if f.suffix == ".md":
                 fichiers.append(f)
-    liens = 0
+    liens, renvois, ancres = 0, [], {}
     for p in sorted(fichiers):
-        for brut in re.findall(r"\]\((<[^>]+>|[^)]+)\)", lire(p)):
-            vers = unquote(brut.strip("<>").split("#")[0])
-            if not vers or vers.startswith(("https://", "http://", "mailto:")):
+        document = lire(p)
+        origine = p.relative_to(racine).as_posix()
+        if origine.startswith("docs/experiences/"):
+            cibles = re.findall(r'<a name="(constat-[^"]+|index-constats)"></a>', document)
+            ancres[origine] = set(cibles)
+            exiger(len(cibles) == len(ancres[origine]), f"Ancre de constat répétée · {origine}")
+        for brut in re.findall(r"\]\((<[^>]+>|[^)]+)\)", document):
+            chemin, _, ancre = brut.strip("<>").partition("#")
+            vers = unquote(chemin)
+            if vers.startswith(("https://", "http://", "mailto:")):
                 continue
-            liens += 1
-            normal = os.path.normpath(p.parent.relative_to(racine) / vers)
-            exiger(Path(normal).as_posix() in chemins, f"Lien local manquant ou casse incorrecte · {p.name} → {vers}")
-    bilan.append(f"{liens} liens Markdown locaux")
+            cible = origine
+            if vers:
+                liens += 1
+                cible = Path(os.path.normpath(p.parent.relative_to(racine) / vers)).as_posix()
+                exiger(cible in chemins, f"Lien local manquant ou casse incorrecte · {origine} → {vers}")
+            # Uniquement les ancres explicites produites par audit.py. Les titres libres
+            # suivent les conventions du lecteur Markdown utilisé par le projet.
+            if cible.startswith("docs/experiences/") and (ancre.startswith("constat-") or ancre == "index-constats"):
+                renvois.append((origine, cible, ancre))
+    for origine, cible, ancre in renvois:
+        exiger(ancre in ancres.get(cible, ()), f"Renvoi de constat absent · {origine} → {cible}#{ancre}")
+    bilan.append(f"{liens} liens Markdown locaux et {len(renvois)} renvois de constats")
 
     attendus = {Path(".claude/skills") / nom for nom in CLAUDE}
     attendus |= {USINE / ".agents/skills" / nom for nom in AGENTS}
