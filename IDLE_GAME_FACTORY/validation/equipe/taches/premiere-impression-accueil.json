@@ -1,0 +1,9 @@
+{
+  "titre": "Première impression · accueil jouable",
+  "controle": "Neuf départs sur profils neufs. Accès à l’office sans débit, trois recettes séparées et circulation réelle.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/usine/conception.py",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkArrival.cs"
+  ],
+  "origine": "4c1342ab33fc70ab1aa5ada6baae36f2e54894b8"
+}

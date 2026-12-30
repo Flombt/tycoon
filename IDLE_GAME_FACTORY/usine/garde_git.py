@@ -1,5 +1,6 @@
 """Contrôles du kit Tycoon sur les objets Git, sans modifier l'index ni le travail local."""
 import argparse
+import json
 from pathlib import Path, PureWindowsPath
 import re
 import subprocess
@@ -131,6 +132,7 @@ def intervalle(avant, apres, ref):
     for cle in [c for c in commits if c != apres] + [apres]:
         try:
             controle(cle, vus, cle == apres)
+            verifier_fiches(cle)
         except ValueError as exc:
             raise ValueError(f"{ref} · {cle[:12]} · {exc}") from exc
     print(f"{ref} · {len(commits)} commits examinés · destination {apres[:12]}")
@@ -170,18 +172,91 @@ def installer():
     print("Contrôles locaux installés · pre-commit, pre-merge-commit, pre-push")
 
 
-def confirmer(distant, branche, attendu):
+def destination(distant, branche, *, tycoon=False):
     if distant not in git("remote").decode().splitlines() or distant.startswith("-"):
         raise ValueError("Dépôt distant inconnu")
     lecture = git("remote", "get-url", "--all", distant)
     if git("remote", "get-url", "--push", "--all", distant) != lecture or len(lecture.splitlines()) != 1:
         raise ValueError("Destinations de lecture et d’écriture distinctes. Confirmer chaque destination séparément.")
+    if tycoon and not re.fullmatch(
+            r"(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)Flombt/tycoon(?:\.git)?/?",
+            lecture.decode().strip(), re.I):
+        raise ValueError("La destination attendue est Flombt/tycoon sur GitHub.")
     ref = "refs/heads/" + branche
     git("check-ref-format", ref)
+    lignes = git("ls-remote", "--refs", distant, ref).decode().splitlines()
+    if len(lignes) != 1 or not lignes[0].endswith("\t" + ref) or not OID.fullmatch(lignes[0].split("\t")[0]):
+        raise ValueError(f"Révision distante différente ou absente · {distant}/{branche}")
+    return lignes[0].split("\t")[0]
+
+
+def confirmer(distant, branche, attendu):
     cible = revision(attendu)
-    if git("ls-remote", "--refs", distant, ref).splitlines() != [f"{cible}\t{ref}".encode()]:
+    if destination(distant, branche) != cible:
         raise ValueError(f"Révision distante différente ou absente · {distant}/{branche} · attendu {cible}")
     print(f"Révision confirmée · {distant}/{branche} · {cible}")
+
+
+TACHES = "IDLE_GAME_FACTORY/validation/equipe/taches/"
+
+
+def ancetre(origine, cible):
+    return subprocess.run(["git", "merge-base", "--is-ancestor", origine, cible],
+                          capture_output=True, timeout=30).returncode == 0
+
+
+def fiche(identifiant, commit):
+    """Lire les preuves dans Git. Une fiche seule ne prouve aucune réalisation."""
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", identifiant):
+        raise ValueError("Identifiant de tâche invalide")
+    chemin = TACHES + identifiant + ".json"
+    try:
+        info = json.loads(git("show", commit + ":" + chemin))
+    except ValueError as exc:
+        raise ValueError(f"Tâche absente ou illisible · {identifiant}") from exc
+    if not isinstance(info, dict) or not all(isinstance(info.get(k), str) and info[k].strip()
+                                             for k in ("titre", "controle")):
+        raise ValueError(f"Titre et contrôle requis · {identifiant}")
+    fichiers = info.get("livrables")
+    if (not isinstance(fichiers, list) or not fichiers
+            or not all(isinstance(f, str) and f and not f.startswith(TACHES) for f in fichiers)
+            or len(set(fichiers)) != len(fichiers)):
+        raise ValueError(f"Livrables absents ou répétés · {identifiant}")
+    # Une reprise peut documenter un commit antérieur déjà publié.
+    origine = info.get("origine", commit)
+    if not isinstance(origine, str) or not OID.fullmatch(origine) or not ancetre(origine, commit):
+        raise ValueError(f"Origine de tâche hors historique · {identifiant}")
+    modifies = git("diff-tree", "--root", "--diff-merges=first-parent", "--no-commit-id",
+                   "--name-only", "--no-renames",
+                   "--diff-filter=AM", "-r", "-z", origine).decode().split("\0")
+    absents = sorted(set(fichiers) - set(modifies))
+    if absents:
+        raise ValueError(f"Livrables non réalisés dans {origine[:12]} · {', '.join(absents)}")
+    return origine, fichiers
+
+
+def verifier_fiches(commit):
+    changements = git("diff-tree", "--root", "--diff-merges=first-parent", "--no-commit-id",
+                      "--name-only", "--no-renames",
+                      "--diff-filter=AM", "-r", "-z", commit, "--", TACHES).decode().split("\0")
+    for nom in changements:
+        if nom.endswith(".json"):
+            fiche(nom[len(TACHES):-5], commit)
+
+
+def tache(identifiant, attendu, publiee=False, branche="main"):
+    cible = revision(attendu)
+    origine, fichiers = fiche(identifiant, cible)
+    print(f"Tâche vérifiée · {identifiant} · fiche {cible} · réalisation {origine} · {len(fichiers)} livrables")
+    if not publiee:
+        print("Contrôle local uniquement · publication non vérifiée")
+        return
+    sommet = destination("origin", branche, tycoon=True)
+    if not ancetre(cible, sommet):
+        raise ValueError(f"Tâche non confirmée sur origin/{branche}. Actualiser l’historique et vérifier la branche.")
+    print(f"Publication confirmée · Flombt/tycoon · {branche} · {sommet}")
+    if sommet != cible:
+        print("La branche a avancé depuis la publication.")
 
 
 def main():
@@ -199,6 +274,11 @@ def main():
     q.add_argument("distant", nargs="?", default="origin")
     q.add_argument("branche", nargs="?", default="main")
     q.add_argument("attendu", nargs="?", default="HEAD")
+    q = choix.add_parser("tache", help="Vérifier une fiche et ses livrables à la révision de la fiche")
+    q.add_argument("identifiant")
+    q.add_argument("--revision", default="HEAD")
+    q.add_argument("--publiee", action="store_true")
+    q.add_argument("--branche", default="main")
     o = a.parse_args()
     try:
         if Path.cwd().resolve() != RACINE or not (RACINE / ".git").exists():
@@ -209,6 +289,8 @@ def main():
             commit()
         elif o.action == "push":
             push()
+        elif o.action == "tache":
+            tache(o.identifiant, o.revision, o.publiee, o.branche)
         elif o.action == "confirmer":
             confirmer(o.distant, o.branche, o.attendu)
         else:

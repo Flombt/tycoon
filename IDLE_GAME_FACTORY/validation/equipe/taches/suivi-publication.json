@@ -1,0 +1,15 @@
+{
+  "titre": "Mémoriser la publication des avancées et contrôler chaque tâche",
+  "controle": "Scénarios Git isolés, intégration des profils Codex et Claude, revue des trois fiches et contrôle des révisions.",
+  "livrables": [
+    "MEMOIRE.md",
+    "AGENTS.md",
+    "CLAUDE.md",
+    ".claude/agents/suivi-publication.md",
+    ".codex/agents/suivi-publication.toml",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-publication/SKILL.md",
+    "IDLE_GAME_FACTORY/usine/garde_git.py",
+    "IDLE_GAME_FACTORY/usine/equipe.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_publication.py"
+  ]
+}

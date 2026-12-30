@@ -1,0 +1,13 @@
+{
+  "titre": "Première impression · relief, orientation et envie de continuer",
+  "controle": "Neuf cartes et trois mini-tests orientés vers le haut à droite. Cinq premiers achats vérifiés avec débit unique et passage au niveau deux.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/usine/premiere_image.py",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkPanorama.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/Interface/OpeningView.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkHud.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkHud.Pages.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/Mechanics/TransportPreview.cs"
+  ],
+  "origine": "4c1342ab33fc70ab1aa5ada6baae36f2e54894b8"
+}
