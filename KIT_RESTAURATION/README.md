@@ -104,6 +104,6 @@ blender -b --factory-startup --python-exit-code 3 --python batir.py -- blend fbx
 blender -b --factory-startup ../KR_Bibliotheque_Restauration.blend --python-exit-code 3 --python controles.py -- RAPPORTS/tout.json
 ```
 
-`batir.py` remplace le `.blend` et les FBX : enregistrer à part toute retouche manuelle. Il passe par un dossier temporaire, `D:/Temp` par défaut, modifiable avec la variable `KR_TEMP`.
+`batir.py` remplace le `.blend` et les FBX : enregistrer à part toute retouche manuelle. Il passe par un dossier temporaire à la racine du disque, modifiable avec la variable `KR_TEMP`.
 
 `fiche.json` et le rapport viennent ensuite de `fiche.py`, les rendus de `vues.py`, les planches de `planches.py` (Python avec Pillow). L’usage de chaque script est indiqué dans ses premières lignes.

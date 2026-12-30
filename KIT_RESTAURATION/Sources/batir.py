@@ -14,7 +14,8 @@ import assemblages as A
 RACINE = os.path.dirname(ICI)
 TEXTURES = os.path.join(RACINE, 'Textures')
 GROUPES = ('Structure', 'Facades', 'Toiture', 'Terrasse', 'Service', 'Mobilier', 'Reperes')
-TEMPORAIRE = os.environ.get('KR_TEMP', 'D:/Temp')
+# hors du dossier personnel, dont le nom finirait dans les fichiers exportés
+TEMPORAIRE = os.environ.get('KR_TEMP') or os.path.splitdrive(ICI)[0] + os.sep
 ECART = 22.0      # distance entre deux assemblages dans le fichier
 
 def collection(nom, parent=None):
