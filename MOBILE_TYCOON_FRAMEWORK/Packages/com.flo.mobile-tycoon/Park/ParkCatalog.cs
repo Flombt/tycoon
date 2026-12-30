@@ -38,7 +38,7 @@ namespace MobileTycoon.Park
     [Serializable]
     public sealed class ParkSheet
     {
-        public string sign, emblem;
+        public string sign, emblem, star;
         public ColorSpec colors;
         public DecorSpec[] decor;
         public string[] trees;
@@ -53,7 +53,7 @@ namespace MobileTycoon.Park
     [Serializable] public sealed class DecorSpec { public string m; public float x, z, r, s, rayon; public int zone; }
     [Serializable] public sealed class StageSpec { public string id; public int level; public float[] boite; public EmployeeSpec[] employes; public MobileSpec[] mobiles; }
     [Serializable] public sealed class EmployeeSpec { public float[] at; public float cap; public string pose; }
-    [Serializable] public sealed class MobileSpec { public string nom, sorte; public float vitesse; }
+    [Serializable] public sealed class MobileSpec { public string nom, sorte; public float vitesse; public float[] volume; }
     [Serializable] public sealed class JointSpec { public string nom; public int parent; public float x, y, z; }
     [Serializable] public sealed class PoseSpec { public string nom; public float[] rotations; }
     [Serializable] public sealed class PivotSpec { public string modele, nom; public float x, y, z; }

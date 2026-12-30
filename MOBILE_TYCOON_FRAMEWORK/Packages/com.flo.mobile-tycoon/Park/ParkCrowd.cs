@@ -9,12 +9,16 @@ namespace MobileTycoon.Park
     // interpolates between two steps, animates, and draws one batch per outfit.
     public sealed class ParkCrowd : IDisposable
     {
-        const int Frames = 24;
+        public const int Frames = 24;
         const float Stride = .94f;      // metres walked in one full cycle: the feet do not slide
 
         sealed class Actor
         {
             public Vector3 from, to;
+#if UNITY_EDITOR || PARK_REVIEW
+            public Vector3 submitted;
+            public long drawnAt = -1;
+#endif
             public Vector3 aim;
             public float yaw, walked, pace, blend = 1;
             public int clip, old, outfit;
@@ -75,12 +79,33 @@ namespace MobileTycoon.Park
         int Find(string pose) => pose != null && clips.TryGetValue(pose, out int k) ? k : clips["debout"];
 
         // ------------------------------------------------------------ poses
+        // The import check samples the same transforms as the texture, before half precision.
+        public static void SamplePose(ParkSheet sheet, PoseSpec pose, int frame, Matrix4x4[] world)
+        {
+            var r = pose.rotations;
+            if (r == null || r.Length != 4 * sheet.articulations.Length)
+                throw new InvalidOperationException($"Nombre de rotations incorrect pour la pose « {pose.nom} ».");
+            float t = frame / (float)Frames * Mathf.PI * 2;
+            for (int j = 0; j < sheet.articulations.Length; j++)
+            {
+                var a = sheet.articulations[j];
+                int k = 4 * j;
+                var rest = new Quaternion(r[k], r[k + 1], r[k + 2], r[k + 3]);
+                Motion(pose.nom, a.nom, t, out var turn, out var shift);
+                // Blender rounds rest rotations. Normalize the product, including old exports.
+                var rotation = rest * Quaternion.Euler(turn);
+                float squared = Quaternion.Dot(rotation, rotation);
+                if (squared <= 0 || float.IsNaN(squared) || float.IsInfinity(squared))
+                    throw new InvalidOperationException($"Rotation nulle ou non finie · pose « {pose.nom} », articulation « {a.nom} », image {frame}.");
+                var local = Matrix4x4.TRS(new Vector3(a.x, a.y, a.z) + shift, rotation.normalized, Vector3.one);
+                world[j] = a.parent < 0 ? local : world[a.parent] * local;
+            }
+        }
+
         static Texture2D Bake(ParkSheet sheet, Dictionary<string, int> clips, float[] tempo)
         {
             int joints = sheet.articulations.Length, rows = sheet.poses.Length * (Frames + 1);
-            var texture = new Texture2D(joints * 3, rows, TextureFormat.RGBAHalf, false, true) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, name = "Poses" };
             var data = new Vector4[joints * 3 * rows];
-            var names = Array.ConvertAll(sheet.articulations, a => a.nom);
             var world = new Matrix4x4[joints];
             for (int p = 0; p < sheet.poses.Length; p++)
             {
@@ -89,19 +114,15 @@ namespace MobileTycoon.Park
                 tempo[p] = pose.nom switch { "marche" => 0, "nage" => .62f, "barbote" => .8f, "travail" => .7f, "joie" => 1.1f, "glisse" => .9f, _ => .22f };
                 for (int f = 0; f <= Frames; f++)
                 {
-                    float t = f / (float)Frames * Mathf.PI * 2;
+                    SamplePose(sheet, pose, f, world);
                     for (int j = 0; j < joints; j++)
                     {
-                        var a = sheet.articulations[j];
-                        var rest = new Quaternion(pose.rotations[4 * j], pose.rotations[4 * j + 1], pose.rotations[4 * j + 2], pose.rotations[4 * j + 3]);
-                        Motion(pose.nom, names[j], t, out Vector3 turn, out Vector3 shift);
-                        var local = Matrix4x4.TRS(new Vector3(a.x, a.y, a.z) + shift, rest * Quaternion.Euler(turn), Vector3.one);
-                        world[j] = a.parent < 0 ? local : world[a.parent] * local;
                         int at = (p * (Frames + 1) + f) * joints * 3 + j * 3;
                         for (int r = 0; r < 3; r++) data[at + r] = world[j].GetRow(r);
                     }
                 }
             }
+            var texture = new Texture2D(joints * 3, rows, TextureFormat.RGBAHalf, false, true) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, name = "Poses" };
             texture.SetPixelData(Half(data), 0);
             texture.Apply(false, true);
             return texture;
@@ -161,8 +182,21 @@ namespace MobileTycoon.Park
         }
 
         // ------------------------------------------------------------ one simulation step
+        readonly Crowd spacing = new Crowd();
+        ParkSession captured;
+        long capturedTick = -1;
+
         public void Capture(ParkSession game)
         {
+            if (captured != game || capturedTick > game.Tick)
+            {
+                actors.Clear();
+                captured = game;
+                capturedTick = -1;
+            }
+            if (capturedTick == game.Tick) return;
+            capturedTick = game.Tick;
+            spacing.Step(game);
             tick++;
             var all = game.Visitors;
             for (int i = 0; i < all.Count; i++)
@@ -209,6 +243,16 @@ namespace MobileTycoon.Park
                 list.Add(new Staff(Matrix4x4.TRS(origin + new Vector3(e.at[0], e.at[1], e.at[2]), Quaternion.Euler(0, e.cap, 0), Vector3.one), Find(e.pose), (facility * .31f + list.Count * .43f) % 1));
         }
 
+#if UNITY_EDITOR || PARK_REVIEW
+        internal bool ReviewPosition(int id, out Vector3 position)
+        {
+            position = default;
+            if (!actors.TryGetValue(id, out var actor) || actor.drawnAt != tick) return false;
+            position = actor.submitted;
+            return true;
+        }
+#endif
+
         public void Dismiss() => staff.Clear();
 
         // ------------------------------------------------------------ one image
@@ -233,6 +277,10 @@ namespace MobileTycoon.Park
                 a.tilt = a.prop != null ? Mathf.Lerp(a.tilt, -climb, turn) : 0;
                 var m = Matrix4x4.TRS(at, Quaternion.Euler(a.tilt, a.yaw, 0), Vector3.one);
                 places[a.outfit].Add(m);
+#if UNITY_EDITOR || PARK_REVIEW
+                a.submitted = m.GetColumn(3);
+                a.drawnAt = tick;
+#endif
                 states[a.outfit].Add(State(a.clip, a.phase, a.old, a.oldPhase, a.blend));
                 if (a.prop != null) Prop(a.prop).Add(m * Mount);
                 if (a.upset) Prop("mecontent").Add(Matrix4x4.TRS(at + Vector3.up * (1.72f + (reduced ? 0 : .05f * Mathf.Sin(time * 4 + pair.Key))), face, Vector3.one));

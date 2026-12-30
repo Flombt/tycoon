@@ -164,6 +164,14 @@ Shader "Mobile Tycoon/Park Ground"
             half g = broad * .65 + fine * .35 - .5;
             c *= (1 + g * _Grain * 2) * (1 - .07 * saturate(1 - hard / .8));
             half3 s = lerp(lerp(_Way.rgb, _Curb.rgb, .35), _Way.rgb, cover(d.g, max(w, .3))) * (1 + g * _Grain);
+            // Stagger the pavers and filter their joints as they recede.
+            float2 tile = p / float2(1.48, .93);
+            tile.x += frac(floor(tile.y) * .5);
+            float2 seam = (.5 - abs(frac(tile) - .5)) * float2(1.48, .93);
+            // Fade narrow joints at a distance to keep the promenade free of aliasing.
+            half paverSeam = saturate(1 - min(seam.x, seam.y) / max(w, .044));
+            half fade = 1 - smoothstep(.12, .32, w);
+            s *= 1 + fade * ((hash(floor(tile)) - .5) * .055 - .095 * paverSeam);
             c = lerp(c, _Curb.rgb, cover(hard - .21, w));
             c = lerp(c, _Tarmac.rgb * (1 + g * _Grain), cover(d.a, w));
             c = lerp(c, _Curb.rgb, cover(walk - .21, w));

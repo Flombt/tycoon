@@ -18,6 +18,8 @@ namespace MobileTycoon.Park
         readonly List<(Transform part, Vector3 axis, float speed)> spinners = new List<(Transform,Vector3,float)>();
         readonly List<(GameObject go, int parcel, int mode)> scenery = new List<(GameObject,int,int)>();
         readonly List<Vector4> clear = new List<Vector4>();
+        readonly List<int> coveredWays = new List<int>();
+        List<Rect> feet;
         readonly int ride, gate, service, trim;
         ParkShapes m = new ParkShapes();
         Transform group;
@@ -25,94 +27,12 @@ namespace MobileTycoon.Park
         internal int Pieces => scenery.Count;
         internal int Motions => spinners.Count;
         internal bool LandmarkVisible => landmark && landmark.activeInHierarchy;
+#if UNITY_EDITOR || PARK_REVIEW
+        internal Mesh LandmarkMesh => landmark ? landmark.GetComponent<MeshFilter>().sharedMesh : null;
+#endif
         GameObject landmark;
 
-        // Sample real cycles before the normal Warm reset. No fake queues or extra income.
-        internal static ParkSession Open(ParkSpec s)
-        {
-            // Stagger the first groups during pre-roll only. They use the full
-            // traffic solver, crossing constraints and normal ticket queues.
-            float cadence=s.arrival.carSeconds;
-            int warm=s.warmSeconds;
-            if (warm<=0 || warm>180) return new ParkSession(s);
-            try
-            {
-                int stalls=s.parking.levels[0].stalls;
-                // Longer paths and compulsory changing rooms delay the first ride.
-                // Keep one group on the approach while earlier visitors reach it.
-                var ride=Array.Find(s.facilities,f=>f.role=="activity" && f.openLevel>0);
-                bool far=ride!=null && ride.z>28 && Array.Exists(s.facilities,f=>f.openLevel>0 && f.role=="change");
-                float spacing=far ? 115 : stalls>=5 || s.theme?.Contains("ferme") == true ? 58 : 78;
-                // Small car parks can fill up before the first ride starts, and then
-                // no car moves. Keep the first spacing that shows both at once.
-                foreach (float gap in new[]{spacing,90,108,115,125,140})
-                {
-                    s.arrival.carSeconds=Mathf.Max(cadence,gap);
-                    s.warmSeconds=warm;
-                    if (Prime(s)) break;
-                }
-                var result=new ParkSession(s);
-                // The next group follows the normal play cadence after opening.
-                result.State.nextCarAt=Math.Min(result.State.nextCarAt, result.Tick+(long)(cadence*ParkSession.Hz));
-                return result;
-            }
-            finally
-            {
-                s.arrival.carSeconds=cadence;
-                s.warmSeconds=warm;
-            }
-        }
-
-        // True when a ride and a moving car share the opening view.
-        static bool Prime(ParkSpec s)
-        {
-            int original = s.warmSeconds;
-            if (original > 180) return false;
-            int start=Math.Min(original,25);
-            ParkSession sample;
-            try { s.warmSeconds=start; sample=new ParkSession(s); }
-            finally { s.warmSeconds=original; }
-            // Estimate the opening window once, never during a frame.
-            const int wait=60;
-            int horizon=original-start+108;
-            int gate=Array.FindIndex(s.facilities,f=>f.role=="entrance");
-            if (gate<0) return false;
-            var scores=new int[horizon+1];
-            var ready=new bool[horizon+1];
-            var tickets=new int[horizon+wait+1];
-            for (int step=0; step<tickets.Length; step++)
-            {
-                if (step!=0)
-                    for (int i=0;i<ParkSession.Hz;i++) sample.Step();
-                tickets[step]=sample.State.facilities[gate].served;
-                if (step>horizon) continue;
-                int active=0, queue=0, movement=0, service=0;
-                foreach (var visitor in sample.Visitors)
-                {
-                    if (visitor.phase==Phase.Queue) queue++;
-                    if (visitor.phase!=Phase.Ride || visitor.goal<0 || visitor.goal>=s.facilities.Length) continue;
-                    if (s.facilities[visitor.goal].role=="activity") active++;
-                    else if (s.facilities[visitor.goal].role!="entrance") service++;
-                }
-                foreach (var car in sample.State.cars)
-                    if (car.phase!=CarPhase.Parked && Mathf.Abs(sample.Where(car,sample.Tick*ParkSession.StepSeconds).At.V().x)<14) movement++;
-                int score=(active>0 ? 245 : 0) + Mathf.Min(3,active)*9 + Mathf.Min(2,queue)*4
-                    + Mathf.Min(14,sample.Visitors.Count) + (service>0?24:0) + (movement>0?160:0) + Mathf.Min(5,sample.State.cars.Count)*10;
-                ready[step]=active>0 && movement>0;
-                scores[step]=score;
-            }
-            int best=-1; bool alive=false;
-            for(int step=0;step<=horizon;step++)
-            {
-                int next=tickets[step+wait]-tickets[step];
-                if (next<1) continue;
-                int score=scores[step]+Mathf.Min(4,next)*6 + (step+2<=horizon?scores[step+2]/2:0);
-                bool both=step+2<=horizon && ready[step] && ready[step+1] && ready[step+2];
-                if (both) score+=900;
-                if (score>best) { best=score; alive=both; s.warmSeconds=start+step; }
-            }
-            return alive;
-        }
+        internal static ParkSession Open(ParkSpec s) => s.OpenForVisitors();
 
         internal ParkPanorama(ParkSpec s, Func<ParkShapes,string,Transform,GameObject> builder, bool composedLandscape)
         {
@@ -151,16 +71,21 @@ namespace MobileTycoon.Park
             }
 
             group=new GameObject("Paysage · "+style).transform;
+            feet=new List<Rect>();
             switch(style)
             {
                 case Style.Race: Grandstand(x,z,edge); break;
                 case Style.Coast: Falls(bx,bz); break;
                 case Style.Space: Launch(bx,bz); break;
-                case Style.Rock: Ridge(bx,bz); break;
                 case Style.Garden: Glasshouse(bx,bz); break;
                 case Style.Rural: Mill(bx,bz); break;
-                default: Ridge(bx,bz); break;
+                default: Ridge(); break;
             }
+            // Index once. A proposed path only takes precedence when its ground opens.
+            for(int i=0;i<spec.edges.Length;i++)
+                foreach(var foot in feet)
+                    if(Crosses(foot,spec.edges[i])) { coveredWays.Add(i); break; }
+            feet=null;
             landmark=Finish("Relief · "+style,ride,1);
             group.SetParent(landmark.transform,false);
             group=null;
@@ -185,6 +110,30 @@ namespace MobileTycoon.Park
         }
 
         bool Overlap(FacilitySpec f,float pad) => Mathf.Abs(f.x-bx)<rx+f.width*.5f+pad && Mathf.Abs(f.z-bz)<rz+f.depth*.5f+pad;
+        // Match ParkWorld.Strip's square ends on the grid. For diagonal paths
+        // also project onto the perpendicular to exclude the two empty corners.
+        bool Crosses(Rect foot,EdgeSpec way)
+        {
+            var a=spec.nodes[way.a];
+            var b=spec.nodes[way.b];
+            float dx=b.x-a.x, dz=b.z-a.z, half=way.width*.5f;
+            float padX=Mathf.Abs(dz)<.05f?1.5f:half;
+            float padZ=Mathf.Abs(dx)<.05f?1.5f:half;
+            if (foot.xMin>=Mathf.Max(a.x,b.x)+padX || foot.xMax<=Mathf.Min(a.x,b.x)-padX ||
+                foot.yMin>=Mathf.Max(a.z,b.z)+padZ || foot.yMax<=Mathf.Min(a.z,b.z)-padZ) return false;
+            if (Mathf.Abs(dx)<.05f || Mathf.Abs(dz)<.05f) return true;
+            float offset=(foot.center.x-a.x)*dz-(foot.center.y-a.z)*dx;
+            return Mathf.Abs(offset)<half*Mathf.Sqrt(dx*dx+dz*dz)+
+                .5f*(foot.width*Mathf.Abs(dz)+foot.height*Mathf.Abs(dx));
+        }
+
+        internal bool LandmarkBlocks(ParkSession sim,out int way)
+        {
+            foreach(int i in coveredWays)
+                if(sim.Walked(i)) { way=i; return true; }
+            way=-1;
+            return false;
+        }
         // A far glass roof needs some headroom. The second space layout
         // puts the launch tower to the left of the first gathering place.
         internal Vector3 Reframe(Vector3 right, Vector3 forward)
@@ -211,7 +160,7 @@ namespace MobileTycoon.Park
                 // The landmark is behind the ride, outside its fixed site.
                 // Keep it while upgrading the ride. A neighbouring build on
                 // the same ground takes priority from the start of works.
-                bool on = piece.mode == 1 ? level > 0
+                bool on = piece.mode == 1 ? level > 0 && !LandmarkBlocks(session,out _)
                     : level == (piece.mode == 2 ? 0 : 1) && !session.Building(piece.parcel);
                 if (on && piece.mode==1)
                     for (int i=0;i<spec.facilities.Length;i++)
@@ -244,18 +193,28 @@ namespace MobileTycoon.Park
         void Spin(Vector3 at,Vector3 axis,float speed,Action build)
         {
             var fixedMesh=m;
+            var fixedFeet=feet;
+            feet=null; // Local coordinates of the rotor are not ground coordinates.
             m=new ParkShapes();
             build();
             var obj=Emit("Mécanisme",group);
             obj.transform.localPosition=at;
             spinners.Add((obj.transform,axis,speed));
             m=fixedMesh;
+            feet=fixedFeet;
         }
         void Beam(Vector3 a,Vector3 b,float w,float h,int color)
         {
             Vector3 dir=(b-a).normalized;
             Vector3 r=Vector3.Cross(Mathf.Abs(dir.y)>.99f?Vector3.forward:Vector3.up,dir).normalized*(w*.5f);
             Vector3 u=Vector3.Cross(dir,r).normalized*(h*.5f);
+            if(feet!=null)
+            {
+                var span=new Vector3(Mathf.Abs(r.x)+Mathf.Abs(u.x),Mathf.Abs(r.y)+Mathf.Abs(u.y),Mathf.Abs(r.z)+Mathf.Abs(u.z));
+                var low=Vector3.Min(a,b)-span;
+                var high=Vector3.Max(a,b)+span;
+                if(low.y<2 && high.y>0) feet.Add(Rect.MinMaxRect(low.x,low.z,high.x,high.z));
+            }
             var col=C(color);
             m.Quad(a-r-u,a-r+u,a+r+u,a+r-u,col);
             m.Quad(b-r-u,b+r-u,b+r+u,b-r+u,col);
@@ -273,6 +232,11 @@ namespace MobileTycoon.Park
 
         void Drum(float x,float y,float z,float r,float top,float h,int color,int sides=12,float ratio=1,float dx=0)
         {
+            if(feet!=null && y<2 && y+h>0)
+            {
+                float depth=Mathf.Max(r,top)*ratio;
+                feet.Add(Rect.MinMaxRect(Mathf.Min(x-r,x+dx-top),z-depth,Mathf.Max(x+r,x+dx+top),z+depth));
+            }
             var low=V(x,y,z);var high=V(x+dx,y+h,z);
             Vector3 At(int n) { var p=Circle(Tau*(n+.5f)/sides); p.z*=ratio; return p; }
             var tint=C(color);
@@ -442,17 +406,35 @@ namespace MobileTycoon.Park
             Drum(x,h*.8f,z,r*.69f,r*.49f,h*.2f,stone+0x241d14,8,.81f,.23f);
             Drum(x+.23f,h,z,r*.51f,r*.40f,.32f,lush?Lime:0xe9aa6a,8,.8f);
         }
-        void Ridge(float x,float z)
+        void Ridge()
         {
+            // Place the road between the supports from day one, so an extension
+            // never needs to move the bridge. Only the low rocks constrain it.
+            const float inner=2.9f, toe=2.38f, outer=2.31f;
+            float x=bx, z=bz, halfSpan=6.86f, best=halfSpan+4.52f;
+            foreach(var way in spec.edges)
+            {
+                var a=spec.nodes[way.a];
+                var b=spec.nodes[way.b];
+                if(Mathf.Abs(a.x-b.x)>=.05f || z<Mathf.Min(a.z,b.z) || z>Mathf.Max(a.z,b.z)) continue;
+                float distance=Mathf.Abs(a.x-bx);
+                if(distance>=best) continue;
+                best=distance;
+                x=a.x;
+                halfSpan=Mathf.Max(6.86f,way.width*.5f+inner+toe+.30f);
+            }
+            bx=x;
+            float tree=2+outer+.22f;
+            rx=Mathf.Max(rx,halfSpan+tree+1.27f*1.3f);
             for(int j=-1;j<=1;j+=2)
             {
-                float u=x+j*6.86f;
+                float u=x+j*halfSpan;
                 Cliff(u,z,4.52f,9.3f,0x964d36,false);
-                Cliff(u-j*2.9f,z-1.6f,2.38f,5.08f,0xb66843,false);
-                Cliff(u+j*2,z-2.45f,2.31f,4.3f,0xa65741,false);
+                Cliff(u-j*inner,z-1.6f,toe,5.08f,0xb66843,false);
+                Cliff(u+j*2,z-2.45f,outer,4.3f,0xa65741,false);
                 Evergreen(u+j*.88f,9.58f,z+.14f,.71f);
                 Evergreen(u-j*2.74f,5.4f,z-1.41f,.84f);
-                Evergreen(u+j*1.1f,0,z-3.54f,1.3f);
+                Evergreen(u+j*tree,0,z-2.7f,1.3f);
                 if(j<0) Flag(u+.32f,9.6f,z-.72f,3.83f,Gold);
                 else
                 {
@@ -463,7 +445,7 @@ namespace MobileTycoon.Park
                     });
                 }
             }
-            Vector3 At(float t)=>V(x+10.84f*t-5.42f,9.66f-1.32f*Mathf.Sin(t*Mathf.PI),z);
+            Vector3 At(float t)=>V(x+(2*t-1)*(halfSpan-1.44f),9.66f-1.32f*Mathf.Sin(t*Mathf.PI),z);
             for (int i=0;i<24;i++)
             {
                 var a=At(i/24f);var b=At((i+1)/24f);

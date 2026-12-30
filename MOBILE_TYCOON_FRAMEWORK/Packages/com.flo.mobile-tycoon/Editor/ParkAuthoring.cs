@@ -168,9 +168,26 @@ namespace MobileTycoon.Park
                 var b = m.near.bounds;
                 foreach (var x in new[] { m.water, m.glass }) if (x) b.Encapsulate(x.bounds);
                 foreach (var x in m.mobiles) b.Encapsulate(new Bounds(x.mesh.bounds.center + x.pivot, x.mesh.bounds.size));
+                // A displaced part can stay within the bounds of the whole building.
+                // Reconstruct its own bounds from the actual mesh and its installed pivot.
+                if (s.mobiles != null)
+                foreach (var expected in s.mobiles)
+                {
+                    var part = m.mobiles.SingleOrDefault(x => x.name == expected.nom);
+                    if (part == null || !Pivot(sheet, m.key, expected.nom).HasValue)
+                        throw new BuildFailedException($"Mobile ou pivot absent · {m.key} · {expected.nom}");
+                    var coords = expected.volume;
+                    if (coords == null || coords.Length == 0) continue; // older sheets
+                    if (coords.Length != 6) throw new BuildFailedException($"Bornes illisibles · {m.key} · {expected.nom}");
+                    var min = new Vector3(coords[0], coords[1], coords[2]);
+                    var max = new Vector3(coords[3], coords[4], coords[5]);
+                    if ((part.mesh.bounds.min + part.pivot - min).magnitude > .02f ||
+                        (part.mesh.bounds.max + part.pivot - max).magnitude > .02f)
+                        throw new BuildFailedException($"Pivot ou mobile décalé à l'import · {m.key} · {expected.nom}");
+                }
                 var low = new Vector3(s.boite[0], s.boite[1], s.boite[2]);
                 var high = new Vector3(s.boite[3], s.boite[4], s.boite[5]);
-if ((b.min - low).magnitude > .06f || (b.max - high).magnitude > .06f) throw new BuildFailedException($"Modèle déformé ou retourné à l'import · {m.key} · {b.min} {b.max} au lieu de {low} {high}");
+                if ((b.min - low).magnitude > .06f || (b.max - high).magnitude > .06f) throw new BuildFailedException($"Modèle déformé ou retourné à l'import · {m.key} · {b.min} {b.max} au lieu de {low} {high}");
             }
             if (catalog.outfits.Length < 3) throw new BuildFailedException("Personnages absents.");
             EditorUtility.SetDirty(holder);

@@ -119,6 +119,7 @@ namespace MobileTycoon.Park
         public float south;             // the same towards the south, negative; 0 = the seven metres of the first car park
         public float[] pits = new float[0];       // west, east, south, north: the ground opens there and the model brings its own
         public float[] clearings = new float[0];  // same order: what is cleared around the model, when it is not all of it
+        public bool modelForecourt;   // the opening model supplies its own surface and bay paint
         public float South => south < 0 ? south : -7;
         public StallSpec[] places;
     }

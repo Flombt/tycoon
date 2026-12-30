@@ -172,8 +172,10 @@ namespace MobileTycoon.Park
         }
 
         // Everything the eye could miss, for every plant that stands at this moment.
+        readonly ParkReview.LandmarkCheck landmarkCheck = new ParkReview.LandmarkCheck();
         void Inspect(string when)
         {
+            landmarkCheck.Inspect(game, Fault);
             var w = game.World.Scenery;
             if (w == null)
             {
@@ -182,6 +184,7 @@ namespace MobileTycoon.Park
             }
             var site = game.Session.Site;
             var ground = game.World.Land;
+            if (ground.Growing || w.Moving) Fault(when + " · sol ou végétation encore en transition");
             int standing = 0, seams = 0, hidden = 0;
             float slack = 0;
             var perModel = new Dictionary<string, int>();

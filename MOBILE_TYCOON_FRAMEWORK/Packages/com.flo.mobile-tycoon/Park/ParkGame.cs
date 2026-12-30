@@ -42,6 +42,7 @@ namespace MobileTycoon.Park
         public bool Ready => started;
         public bool Away => view.Away;
         internal ParkHud Hud => hud;
+        internal string FeaturedActivity => sheet.star;
         internal ParkSound Sound => sound;
         internal TycoonCamera View => view;
         internal string Folder => folder;
@@ -105,7 +106,13 @@ namespace MobileTycoon.Park
                 bottom = Mathf.Min(bottom,(v-dv)*sin); top = Mathf.Max(top,(v+dv)*sin + h*cos);
             }
             foreach (var f in spec.facilities)
-                if (f.openLevel > 0) Include(f.x, f.z, f.width, f.depth, f.height);
+            {
+                if (f.openLevel <= 0) continue;
+                Include(f.x, f.z, f.width, f.depth, f.height);
+                // Keep the entire stroke of a rising ride below the counters.
+                var peak = OpeningPeak(f);
+                top = Mathf.Max(top, Vector3.Dot(peak, forward)*sin + peak.y*cos);
+            }
             if (World.Information is Bounds info) Include(info.center.x,info.center.z,info.size.x,info.size.z,info.size.y);
             var p = spec.parking;
             var l = p.levels[0];
@@ -117,6 +124,25 @@ namespace MobileTycoon.Park
             home += World.Skyline.Reframe(right,forward);
             float overview = Mathf.Max(width, Mathf.Clamp((x1-x0)*1.38f,66,128));
             return new TycoonCamera(lens,park,tilt,yaw,home,width,9,overview);
+        }
+
+        internal Vector3 OpeningPeak(FacilitySpec f)
+        {
+            var s = Array.Find(sheet.stages, a => a.id == f.id && a.level == f.openLevel);
+            // Local bounds already use Unity axes. With negative yaw the upper left
+            // corner on the far side projects highest on screen.
+            var peak = s?.boite != null && s.boite.Length >= 6
+                ? new Vector3(f.x + s.boite[0], s.boite[4], f.z + s.boite[5])
+                : new Vector3(f.x, f.height, f.z);
+            if (s?.mobiles == null) return peak;
+            var up = Quaternion.Euler(OpeningView.Pitch, OpeningView.Yaw, 0) * Vector3.up;
+            foreach (var m in s.mobiles)
+            {
+                if (m.sorte != "elevation" || m.volume == null || m.volume.Length < 6) continue;
+                var at = new Vector3(f.x + m.volume[0], m.volume[4] + m.vitesse, f.z + m.volume[5]);
+                if (Vector3.Dot(at - peak, up) > 0) peak = at;
+            }
+            return peak;
         }
 
         // ------------------------------------------------------------ profiles and saves
@@ -302,7 +328,7 @@ namespace MobileTycoon.Park
         {
             switch (e.Kind)
             {
-                case ParkEventKind.Sale: hud?.Sold(); return;      // receipts are silent: the wallet moves
+                case ParkEventKind.Sale: if (e.Coins > 0) hud?.Sold(); return;      // receipts are silent: the wallet moves
                 case ParkEventKind.Opened: sound.Play("ouverture"); break;
                 case ParkEventKind.Goal: sound.Play("objectif"); hud?.Notify("Objectif atteint · +" + ParkHud.Money(e.Coins)); break;
                 case ParkEventKind.Season: sound.Play("objectif"); hud?.Notify("Saison " + (Session.State.season + 1)); break;
@@ -426,9 +452,12 @@ namespace MobileTycoon.Park
             if (strip < tall) { width *= tall / strip; height = width / Mathf.Max(.1f, lens.aspect); }
             Vector3 up = Quaternion.Euler(0, OpeningView.Yaw, 0) * Vector3.forward / Mathf.Sin(OpeningView.Pitch * Mathf.Deg2Rad);
             var limits = park;
-            limits.Encapsulate(new Vector3(at.x, 0, at.z) - up * height * cover * .5f);
+            // The camera is constrained to ground level. Project the height of the subject
+            // as well, otherwise the crown of a tall ride disappears behind the counters.
+            var aim = new Vector3(at.x, 0, at.z) + up * (at.y * Mathf.Cos(OpeningView.Pitch * Mathf.Deg2Rad) - height * cover * .5f);
+            limits.Encapsulate(aim);
             view.Limits = limits;
-            view.Aim(new Vector3(at.x, 0, at.z) - up * (height * cover * .5f), width, Session.State.reducedMotion);
+            view.Aim(aim, width, Session.State.reducedMotion);
         }
 
         (Vector3 center, float width, float height) Subject()
@@ -436,7 +465,7 @@ namespace MobileTycoon.Park
             if (targetKind == ParkWorld.Target.Facility)
             {
                 var f = spec.facilities[target];
-                return (new Vector3(f.x, f.height * .3f, f.z), Mathf.Max(15, f.width * 1.35f), f.depth * .72f + f.height * .7f);
+                return (new Vector3(f.x, f.height * .5f, f.z), Mathf.Max(15, f.width * 1.35f), f.depth * .72f + f.height * .7f);
             }
             if (targetKind == ParkWorld.Target.Information && World.Information is Bounds box)
                 return (box.center, 15, box.size.z * .72f + box.size.y * .7f);
@@ -547,6 +576,21 @@ namespace MobileTycoon.Park
             }
         }
 
+#if UNITY_EDITOR || PARK_REVIEW
+        // Render an isolated queue through the normal player. Maximum keeps the trial
+        // transient, even if an autosave is due while the motion is under inspection.
+        internal void ReviewQueue(ParkSession trial)
+        {
+            if (!UnderReview || (trial == null) != Maximum)
+                throw new InvalidOperationException("Profil de contrôle inattendu");
+            if (trial != null) { waiting = Session; Session = trial; }
+            else { Session = waiting; waiting = null; }
+            accumulator = 0;
+            target = followPlace = followed = -1;
+            hud.NewSession();
+            World.Crowd.Capture(Session);
+        }
+#endif
         internal bool UnderReview;
         void OnApplicationFocus(bool focused) { if (started && !focused && !UnderReview) { hud.CancelInput(); gestures.Cancel(); } }
         void OnApplicationQuit() { if (started) Save(false); }

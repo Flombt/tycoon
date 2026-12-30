@@ -508,7 +508,7 @@ namespace MobileTycoon.Park
             bool arm=l.clearings!=null && l.clearings.Length>0;
             if (flat && arm && space) Dock(p,l,south,out mid);
             if (flat && cutout && shore) Pier(p,l,south);
-            if (flat && !cutout && !arm)
+            if (flat && !cutout && !arm && !l.modelForecourt)
                 Forecourt(p,l,south,site.nodes[p.node].x);
 
             // Entire landscaped edge leaves before construction of the next lot.
@@ -522,6 +522,7 @@ namespace MobileTycoon.Park
             Island(mid+3.63f,apron,.064f,3.04f,1.62f,false);
             Beacon(mid-5.98f,apron);
             Marker(mid+5.98f,apron,.064f);
+            if (l.modelForecourt) return mesh;
             foreach (var stall in l.places)
             {
                 var path=stall.arrive;

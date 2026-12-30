@@ -205,7 +205,7 @@
     border-radius: 15px;
     border-width: 1px;
     border-color: #fffaf0;
-    padding: 0 3px;
+    padding: 0 6px;
 }
 .hint-label {
     color: #fffcf2;

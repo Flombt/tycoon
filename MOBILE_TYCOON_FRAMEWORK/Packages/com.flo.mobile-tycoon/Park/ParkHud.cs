@@ -9,6 +9,9 @@ namespace MobileTycoon.Park
     {
         public const float Diameter = 20;
         public int Fraction { get; private set; }=-1;
+        internal int Facility = -1;
+        internal float SilhouetteTop;
+        internal Rect Footprint;
         public ServiceDial()
         {
             name = "temps-restant";
@@ -38,13 +41,15 @@ namespace MobileTycoon.Park
             Disc(new Vector2(10,10.45f),9.35f,new Color32(19,45,65,112));
             Disc(center,9.1f,new Color32(255,251,232,255));
             Disc(center,8.05f,new Color32(16,54,71,255));
-            if(Fraction<=0)return;
-            p.BeginPath();
-            p.MoveTo(center);
-            p.LineTo(new Vector2(10,3.15f));
-            p.Arc(center,6.35f,-90,-90+3.6f*Fraction);
-            p.ClosePath();
-            p.fillColor=(Color)new Color32(255,194,61,255); p.Fill();
+            if(Fraction>0)
+            {
+                p.BeginPath();
+                p.MoveTo(center);
+                p.LineTo(new Vector2(10,3.15f));
+                p.Arc(center,6.35f,-90,-90+3.6f*Fraction);
+                p.ClosePath();
+                p.fillColor=(Color)new Color32(255,194,61,255); p.Fill();
+            }
             Disc(center,1.35f,new Color32(252,251,237,255));
         }
     }
@@ -57,6 +62,7 @@ namespace MobileTycoon.Park
 
         readonly ParkGame host;
         readonly VisualElement root, screen, baseLayer, backdrop, top, dock, notices;
+        readonly VisualElement gems, mapOffer;
         readonly Label amount, message;
         readonly HudIcon infinity;
         readonly HudControl wallet, home, bonusButton, hint;
@@ -181,6 +187,8 @@ namespace MobileTycoon.Park
             var park = Sim.Site;
             Market = new Tycoon.Commerce.TradePanel(screen,top,wallet,()=>host.Session,()=>host.Save(false),Money,Notify,CancelInput,
                 new Tycoon.Commerce.ThemeEvent(park.eventName,park.eventReason,park.eventIcon));
+            gems = top.Q("boutique");
+            mapOffer = screen.Q("escale");
             fixedControls = controls.Count;
             LargeText = host.Preferences.largeText;
             UpdateMargins();
@@ -282,16 +290,65 @@ namespace MobileTycoon.Park
 
         // Les jauges visuelles suivent les positions du lecteur et le temps de simulation.
         readonly List<ServiceDial> timers = new List<ServiceDial>();
-        bool[] cycleTimers = Array.Empty<bool>();
+        struct OccupiedRide
+        {
+            public Visitor first;
+            public float top;
+        }
+        OccupiedRide[] rides = Array.Empty<OccupiedRide>();
+
+        bool Reserved(Rect area)
+        {
+            // The empty spacers of the balance and navigation rows remain usable.
+            area = Rect.MinMaxRect(area.xMin - 2, area.yMin - 2, area.xMax + 2, area.yMax + 2);
+            bool Hit(VisualElement v) => v != null && v.style.display.value != DisplayStyle.None && area.Overlaps(v.worldBound);
+            return Hit(wallet) || Hit(gems) || Hit(mapOffer) || Hit(home) || Hit(bonusButton) || Hit(hint)
+                || (notices.style.display.value != DisplayStyle.None && Hit(message)) || Hit(dock);
+        }
+
+#if UNITY_EDITOR || PARK_REVIEW
+        // Read the real, laid-out element after a panel update, including UI scaling.
+        internal bool TryCycleDial(int facility, out Rect bounds, out float fraction, out float silhouetteTop, out bool obstructed)
+        {
+            bounds = default;
+            fraction = silhouetteTop = 0;
+            obstructed = false;
+            foreach (var dial in timers)
+            {
+                if (dial.Facility != facility || dial.resolvedStyle.display == DisplayStyle.None || !dial.visible) continue;
+                bounds = dial.worldBound;
+                fraction = dial.Fraction * .01f;
+                silhouetteTop = dial.SilhouetteTop;
+                obstructed = Reserved(bounds);
+                foreach (var other in timers)
+                    if (other != dial && other.resolvedStyle.display != DisplayStyle.None &&
+                        (other.Facility == facility || bounds.Overlaps(other.worldBound))) obstructed = true;
+                return true;
+            }
+            return false;
+        }
+#endif
 
         void RefreshTimers(Camera lens)
         {
             int shown = 0;
             if (FreeMap && !Market.Blocking && root.panel != null && host.View.Width < 58)
             {
-                if (cycleTimers.Length != Site.facilities.Length) cycleTimers = new bool[Site.facilities.Length];
-                Array.Clear(cycleTimers, 0, cycleTimers.Length);
+                if (rides.Length != Site.facilities.Length) rides = new OccupiedRide[Site.facilities.Length];
+                Array.Clear(rides, 0, rides.Length);
                 var visitors = Sim.Visitors;
+                var up = lens.transform.up;
+                var origin = baseLayer.worldBound.position;
+                // Open rides may have passengers standing higher than the platform.
+                for (int i = 0; i < visitors.Count; i++)
+                {
+                    var v = visitors[i];
+                    if (v.phase != Phase.Ride || v.goal < 0 || v.until <= Sim.Tick || !Sim.IsCyclicRide(v.goal)) continue;
+                    ref var ride = ref rides[v.goal];
+                    if (ride.first == null) { ride.first = v; ride.top = float.NegativeInfinity; }
+                    if (host.World.Crowd.Position(v.id, out var feet))
+                        ride.top = Mathf.Max(ride.top, Vector3.Dot(up, feet + Vector3.up * 1.72f));
+                }
                 for (int i = 0; i < visitors.Count; i++)
                 {
                     var v = visitors[i];
@@ -300,9 +357,9 @@ namespace MobileTycoon.Park
                     bool cycle = Sim.IsCyclicRide(v.goal);
                     if (cycle)
                     {
-                        if (cycleTimers[v.goal]) continue;
-                        cycleTimers[v.goal] = true;
-                        at = host.World.CycleAnchor(v.goal);
+                        var ride = rides[v.goal];
+                        if (ride.first != v) continue;
+                        at = host.World.CycleAnchor(v.goal, up, ride.top);
                     }
                     else
                     {
@@ -314,22 +371,26 @@ namespace MobileTycoon.Park
                     if (lens.WorldToViewportPoint(at).z <= 0) continue;
                     var point = Point(lens, at);
                     const float size = ServiceDial.Diameter;
-                    float x = point.x - size * .5f, y = point.y - size;
+                    float x = point.x - size * .5f, y = point.y - size - (cycle ? 3f : 0f);
                     if (!(x >= 0 && x + size <= baseLayer.layout.width && y + size <= baseLayer.layout.height)) continue;
                     // Preserve the link to the customer even when projected counters overlap.
                     float scale = Mathf.Clamp(28f / host.View.Width, .62f, 1f);
+                    var footprint = new Rect(origin.x + x, origin.y + y, size * scale, size * scale);
+                    footprint.position += Vector2.one * (size * (1 - scale) * .5f);
+                    if (Reserved(footprint)) continue;
                     bool covered = false;
                     for (int j = 0; j < shown; j++)
                     {
-                        var other = timers[j].style;
-                        if (Mathf.Abs(other.left.value.value - x) >= size * scale ||
-                            Mathf.Abs(other.top.value.value - y) >= size * scale) continue;
+                        if (!footprint.Overlaps(timers[j].Footprint)) continue;
                         covered = true;
                         break;
                     }
                     if (covered) continue;
                     var dial = shown == timers.Count ? CreateTimer() : timers[shown];
                     shown++;
+                    dial.Facility = cycle ? v.goal : -1;
+                    dial.SilhouetteTop = origin.y + point.y;
+                    dial.Footprint = footprint;
                     dial.style.scale = new Scale(new Vector3(scale, scale, 1));
                     dial.style.opacity = Mathf.InverseLerp(58, 46, host.View.Width);
                     dial.style.left = x;
@@ -394,16 +455,20 @@ namespace MobileTycoon.Park
             if (hintIndex < 0) return false;
             var p = Point(lens, host.World.Head(hintIndex));
             float w = baseLayer.layout.width, h = baseLayer.layout.height;
-            if (p.x < 0 || p.x > w || p.y < 0 || p.y > h - 68) return false;
+            const float topMargin = 62, bottomMargin = 68, halfHeight = 22, gap = 29;
+            if (p.x < 0 || p.x > w || p.y < 0 || p.y > h - bottomMargin) return false;
             float width = LargeText ? 130 : 110;
             hint.style.width = width;
             // Leave room for the service dial above the building and the wallet.
             float y = p.y - 62;
             float x = p.x - width * .5f;
-            if (y < 62)
+            bool roomLeft = p.x >= width + gap + 6;
+            bool roomRight = w - p.x >= width + gap + 6;
+            bool besideGate = hintIndex == Sim.Gate && p.y + halfHeight <= h - bottomMargin && (roomLeft || roomRight);
+            if (y < topMargin || besideGate)
             {
-                y = Mathf.Max(62, p.y - 22);
-                x = p.x < w * .5f ? p.x + 22 : p.x - width - 22;
+                y = Mathf.Max(topMargin, p.y - halfHeight);
+                x = roomLeft ? p.x - width - gap : p.x + gap;
             }
             hint.style.translate = new Translate(Mathf.Clamp(x, 6, Mathf.Max(6, w - width - 6)), y, 0);
             return true;

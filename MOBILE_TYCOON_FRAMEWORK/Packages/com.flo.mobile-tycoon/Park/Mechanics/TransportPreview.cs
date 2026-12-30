@@ -10,7 +10,7 @@ using UnityEngine.UIElements;
 namespace MobileTycoon.Mechanics
 {
     [DisallowMultipleComponent]
-    public sealed class TransportPreview : MonoBehaviour
+    public sealed partial class TransportPreview : MonoBehaviour
     {
         public TextAsset layout;
         public ThemeStyleSheet panelTheme;
@@ -21,7 +21,7 @@ namespace MobileTycoon.Mechanics
         [Serializable] sealed class Anchor { public string id; public float x, y, z; }
 
         static readonly string[] Titles = { "Marina", "Ferroviaire", "Aéroport" };
-        static readonly Color Ink = Hue(0x19364b), Cream = Hue(0xfffaf0),
+        static readonly Color Ink = Hue(0x19364b), Cream = Hue(0xfffaf0), Sea = Hue(0x227e94),
             Mint = Hue(0x8dd3c6), Pavement = Hue(0xa6bbb9), Gold = Hue(0xffc74d);
         const int Minute = 60 * TransportPrototype.TicksPerSecond;
         readonly Dictionary<string, Dictionary<string, Vector3>> layouts = new();
@@ -67,6 +67,11 @@ namespace MobileTycoon.Mechanics
                 Application.runInBackground = true;
                 Application.targetFrameRate = 60;
                 AudioListener.volume = 0;
+                if (Argument("-mechanic") == "parc")
+                {
+                    StartPark(Argument("-park-preview"), proofFolder);
+                    return;
+                }
                 if (!layout) throw new InvalidOperationException("Repères de la scène absents.");
                 var file = JsonUtility.FromJson<LayoutFile>(layout.text);
                 foreach (var scene in file.layouts)
@@ -132,13 +137,27 @@ namespace MobileTycoon.Mechanics
                 bottom = Mathf.Min(bottom, y - tall);
                 top = Mathf.Max(top, y + tall);
             }
-            foreach (Vector3 point in anchors.Values) Include(new Bounds(point, new Vector3(2.4f, 1, 2.4f)));
-            foreach (Renderer part in scenery) Include(part.bounds);
             float aspect = Mathf.Max(1, viewWidth) / (float)Mathf.Max(1, viewHeight);
-            // Reserve room for the bottom controls and include the actual quay and extension.
-            lens.orthographicSize = Mathf.Max((rightEdge - left) / (2 * aspect * .91f), (top - bottom) / 1.19f);
+            float usableHeight = 1.19f, offset = .17f;
+            if (park != null)
+            {
+                if (!platform || !ticketBooths) return;
+                IncludePark(Include);
+                Rect area = ParkMapArea();
+                if (area.height > 0 && map.layout.height > 0)
+                {
+                    usableHeight = 2 * area.height / map.layout.height;
+                    offset = 1 - 2 * area.center.y / map.layout.height;
+                }
+            }
+            else
+            {
+                foreach (Vector3 point in anchors.Values) Include(new Bounds(point, new Vector3(2.4f, 1, 2.4f)));
+                foreach (Renderer part in scenery) Include(part.bounds);
+            }
+            lens.orthographicSize = Mathf.Max((rightEdge - left) / (2 * aspect * .91f), (top - bottom) / usableHeight);
             lens.transform.position = right * ((left + rightEdge) * .5f) +
-                up * ((bottom + top) * .5f - lens.orthographicSize * .17f) - lens.transform.forward * 45;
+                up * ((bottom + top) * .5f - lens.orthographicSize * offset) - lens.transform.forward * 45;
         }
 
         void Select(string mode)
@@ -355,13 +374,14 @@ namespace MobileTycoon.Mechanics
 
         void Building(Vector3 at, Vector3 size, Color siding, Color roof)
         {
-            serviceBuildings.Add(at + Vector3.up * size.y);
             Box(world, "Volume", at + Vector3.up * (.5f * size.y), size, siding);
             Box(world, "Toiture", at + Vector3.up * (size.y + .05f),
                 new Vector3(size.x + .21f, .18f, size.z + .16f), roof);
             for (int i = -1; i <= 1; i++)
                 Box(world, "Vitrage", at + new Vector3(i * size.x * .26f, size.y * .57f, -.5f * size.z - .02f),
                     new Vector3(size.x * .19f, size.y * .44f, .075f), Ink);
+            if (park != null) return;
+            serviceBuildings.Add(at + Vector3.up * size.y);
             Box(world, "Corniche", at + Vector3.up * (size.y - .087f), new Vector3(size.x + .16f, .07f, size.z + .11f), Cream);
             Box(world, "Auvent", at + new Vector3(0, .84f * size.y, -.5f * size.z - .16f), new Vector3(size.x, .1f, .36f), roof);
             Box(world, "Faîtage", at + Vector3.up * (size.y + .2f), new Vector3(size.x * .91f, .15f, size.z * .72f), roof);
@@ -469,16 +489,8 @@ namespace MobileTycoon.Mechanics
                         j%2==0 ? roof : Cream).localRotation = Quaternion.Euler(-19,0,0);
                 if (side > 0)
                 {
-                    office = site.TransformPoint(new Vector3(cx,1.88f,-.89f));
                     Box(site, "Support", new Vector3(cx,1.636f,-.89f), new Vector3(.093f,.32f,.11f), Gold);
-                    var sign = Round(site, "Information", new Vector3(cx,1.88f,-.89f), new Vector3(.98f,.98f,.16f), officeBlue);
-                    sign.rotation = lens.transform.rotation;
-                    foreach (var mark in new[] { new Vector3(0,.222f,.132f), new Vector3(0,-.076f,.315f) })
-                    {
-                        var glyph = Box(site, "i", site.InverseTransformPoint(office+sign.up*mark.y-sign.forward*.088f),
-                            new Vector3(.115f, mark.z,.036f), Cream);
-                        glyph.rotation = sign.rotation;
-                    }
+                    OfficeSign(site, new Vector3(cx,1.88f,-.89f), 1, officeBlue);
                 }
                 else entrance = site.TransformPoint(new Vector3(cx,.98f,-.94f));
             }
@@ -487,6 +499,17 @@ namespace MobileTycoon.Mechanics
             for (int j = -2; j <= 2; j++)
                 Box(site, "Fanion", new Vector3(j*.263f,1.324f,-1.53f), new Vector3(.15f,.15f,.032f),
                     j%2 == 0 ? Gold : Cream).localRotation = Quaternion.Euler(0,0,45);
+        }
+
+        void OfficeSign(Transform parent, Vector3 center, float size, Color color)
+        {
+            var sign = Pivot(parent, "Information", center);
+            office = sign.position;
+            sign.rotation = lens.transform.rotation;
+            sign.localScale = Vector3.one * size;
+            Round(sign, "Disque", Vector3.zero, new Vector3(.98f, .98f, .16f), color);
+            Box(sign, "Point", new Vector3(0, .222f, -.088f), new Vector3(.115f, .132f, .036f), Cream);
+            Box(sign, "i", new Vector3(0, -.076f, -.088f), new Vector3(.115f, .315f, .036f), Cream);
         }
 
         void MakeCafe(Transform site)
@@ -501,12 +524,19 @@ namespace MobileTycoon.Mechanics
             for (int j=-3;j<=3;j++)
                 Box(site, "Lambrequin", new Vector3(x+j*.198f,.939f,z-.83f), new Vector3(.198f,.15f,.12f),
                     j%2 == 0 ? terracotta : Cream);
-            Box(site, "Soucoupe", new Vector3(x,1.14f,z), new Vector3(.91f,.044f,.91f), terracotta, PrimitiveType.Cylinder);
-            Box(site, "Tasse", new Vector3(x,1.47f,z), new Vector3(.72f,.28f,.72f), Cream, PrimitiveType.Cylinder);
-            Box(site, "Café chaud", new Vector3(x,1.751f,z), new Vector3(.56f,.007f,.56f), Hue(0x683523), PrimitiveType.Cylinder);
-            Box(site, "Anse", new Vector3(x+.51f,1.49f,z), new Vector3(.09f,.31f,.1f), Cream);
-            foreach (float y in new[] {1.36f,1.62f})
-                Box(site, "Anse", new Vector3(x+.42f,y,z), new Vector3(.23f,.096f,.10f), Cream);
+            Cup(site, new Vector3(x, 1.14f, z), 1, terracotta);
+        }
+
+        void Cup(Transform parent, Vector3 basePoint, float size, Color accent)
+        {
+            var cup = Pivot(parent, "Enseigne", basePoint);
+            cup.localScale = Vector3.one * size;
+            Box(cup, "Soucoupe", Vector3.zero, V(.91f, .044f, .91f), accent, PrimitiveType.Cylinder);
+            Box(cup, "Tasse", V(0, .33f, 0), V(.72f, .28f, .72f), Cream, PrimitiveType.Cylinder);
+            Box(cup, "Café chaud", V(0, .611f, 0), V(.56f, .007f, .56f), Hue(0x683523), PrimitiveType.Cylinder);
+            Box(cup, "Anse", V(.51f, .35f, 0), V(.09f, .31f, .1f), Cream);
+            foreach (float y in new[] { .22f, .48f })
+                Box(cup, "Anse", V(.42f, y, 0), V(.23f, .096f, .10f), Cream);
         }
 
         // Low-poly scenery stays outside the camera bounds. Batch the flat-shaded
@@ -1198,6 +1228,7 @@ namespace MobileTycoon.Mechanics
 
         void Update()
         {
+            if (park != null) { UpdatePark(); return; }
             if (session == null) return;
             if (Screen.width != viewWidth || Screen.height != viewHeight) FrameScene();
             if (proving) return;
@@ -1237,15 +1268,7 @@ namespace MobileTycoon.Mechanics
                 if (!item.gameObject.activeSelf) item.gameObject.SetActive(true);
                 visible.Add(pose.Id);
             }
-            retired.Clear();
-            foreach (var pair in models)
-            {
-                if (visible.Contains(pair.Key)) continue;
-                pair.Value.gameObject.SetActive(false);
-                Destroy(pair.Value.gameObject);
-                retired.Add(pair.Key);
-            }
-            foreach (int id in retired) models.Remove(id);
+            RemoveRetired();
             for (int i = 0; i < waitingVisitors.Count; i++)
                 waitingVisitors[i].gameObject.SetActive(i < session.Waiting);
             extension.gameObject.SetActive(session.Has(TransportUpgrade.Capacity));
@@ -1260,8 +1283,22 @@ namespace MobileTycoon.Mechanics
             RefreshInterface();
         }
 
+        void RemoveRetired()
+        {
+            retired.Clear();
+            foreach (var pair in models)
+            {
+                if (visible.Contains(pair.Key)) continue;
+                pair.Value.gameObject.SetActive(false);
+                Destroy(pair.Value.gameObject);
+                retired.Add(pair.Key);
+            }
+            foreach (int id in retired) models.Remove(id);
+        }
+
         bool Buy(TransportUpgrade upgrade)
         {
+            if (park != null) return (upgrade == TransportUpgrade.Capacity || upgrade == TransportUpgrade.Cadence) && BuyPark(upgrade);
             if (!session.Buy(upgrade)) return false;
             UpdateView();
             return true;
@@ -1274,7 +1311,7 @@ namespace MobileTycoon.Mechanics
         }
 
         string Activity => session.Mode switch { "marina" => "Capitainerie", "ferroviaire" => "Gares", _ => "Aérogare" };
-        string OfficeName => session.Mode switch { "marina" => "Office du port", "ferroviaire" => "Bureau des gares", _ => "Information voyageurs" };
+        string OfficeName => park != null ? "Office du parc" : session.Mode switch { "marina" => "Office du port", "ferroviaire" => "Bureau des gares", _ => "Information voyageurs" };
 
         // A map tap opens a directory. Only a separate, stationary press on an
         // affordable action can spend coins, on the very same simulation.
@@ -1290,6 +1327,13 @@ namespace MobileTycoon.Mechanics
                 if (Mathf.Abs(delta.x) > x || Mathf.Abs(delta.y) > y || delta.sqrMagnitude >= best) return;
                 selected = label;
                 best = delta.sqrMagnitude;
+            }
+            if (park != null)
+            {
+                if (!hasOffice) return null;
+                Consider(office, OfficeName, 1.7f, 1.25f);
+                Consider(office - Vector3.up * 2.1f, OfficeName, 1.8f, 1.85f);
+                return selected;
             }
             Consider(office, OfficeName, 1.15f, .66f);
             Consider(office - Vector3.up * 1.24f, OfficeName, 1.12f, .93f);
@@ -1308,10 +1352,12 @@ namespace MobileTycoon.Mechanics
         bool OpenDirectory(Vector2 position)
         {
             string label = Pick(position);
-            if (label == null) { directory.style.display = DisplayStyle.None; return false; }
+            if (label == null) { CloseDirectory(); return false; }
             ShowDirectory(label);
             return true;
         }
+
+        void CloseDirectory() => directory.style.display = DisplayStyle.None;
 
         void ShowDirectory(string heading)
         {
@@ -1325,8 +1371,11 @@ namespace MobileTycoon.Mechanics
             map.style.position = Position.Absolute;
             map.style.top = map.style.right = map.style.bottom = map.style.left = 0;
             root.Add(map);
-            cafeDial = new ServiceDial();
-            map.Add(cafeDial);
+            if (park == null)
+            {
+                cafeDial = new ServiceDial();
+                map.Add(cafeDial);
+            }
             map.RegisterCallback<PointerDownEvent>(e =>
             {
                 if (proving) return;
@@ -1368,19 +1417,7 @@ namespace MobileTycoon.Mechanics
             top.style.justifyContent = Justify.SpaceBetween;
             top.style.alignItems = Align.Center;
             title = Text("", 21, Ink, true);
-            var book = new Button(() => { if (!proving) ShowDirectory(OfficeName); });
-            SetupButton(book, 46);
-            book.style.flexGrow = 0;
-            book.style.flexBasis = StyleKeyword.Auto;
-            book.style.flexDirection = FlexDirection.Row;
-            book.style.alignItems = Align.Center;
-            book.style.backgroundColor = Cream;
-            Inset(book, 14, 4);
-            Curve(book, 17);
-            book.Add(new HudIcon(HudSymbol.Office, 27));
-            title.style.marginLeft = 6;
-            book.Add(title);
-            top.Add(book);
+            MakeOfficeButton(top);
             var purse = new VisualElement { pickingMode = PickingMode.Ignore };
             purse.style.flexDirection = FlexDirection.Row;
             purse.style.alignItems = Align.Center;
@@ -1399,36 +1436,7 @@ namespace MobileTycoon.Mechanics
             bottom.style.backgroundColor = Cream;
             Curve(bottom, 20);
             Inset(bottom, 13, 11);
-            directory = new VisualElement();
-            directory.style.backgroundColor = Hue(0x235edb);
-            directory.style.marginBottom = 9;
-            Inset(directory, 14, 11);
-            Curve(directory, 16);
-            bottom.Add(directory);
-            var head = Row(directory);
-            head.style.alignItems = Align.Center;
-            directoryTitle = Text("", 21, Cream, true);
-            directoryTitle.style.flexGrow = 1;
-            head.Add(directoryTitle);
-            var close = new Button(() => directory.style.display = DisplayStyle.None);
-            SetupButton(close,44);
-            close.style.flexGrow = 0;
-            close.style.flexBasis = 44;
-            close.style.backgroundColor = Cream;
-            close.Add(new HudIcon(HudSymbol.Close, 26));
-            Curve(close,22);
-            head.Add(close);
-            serviceSummary = Text("", 17, Cream, true);
-            serviceRate = Text("", 16, Cream, false);
-            directory.Add(serviceSummary);
-            directory.Add(serviceRate);
-            var cafeRow = Row(directory);
-            cafeRow.style.marginTop = 8;
-            cafeRow.style.alignItems = Align.Center;
-            cafeReceipts = Text("", 16, Cream, true);
-            cafeReceipts.style.width = 143;
-            cafeRow.Add(cafeReceipts);
-            buyCafe = Action(cafeRow, TransportUpgrade.Cafe, out cafeLabel, out cafeEffect, out cafePrice);
+            MakeDirectory(bottom);
             var stats = Row(bottom);
             stats.style.justifyContent = Justify.SpaceBetween;
             waiting = Text("", 15, Ink, true);
@@ -1442,6 +1450,16 @@ namespace MobileTycoon.Mechanics
             buyCadence = Action(actions, TransportUpgrade.Cadence, out cadenceLabel, out cadenceEffect, out cadencePrice);
             var switcher = Row(bottom);
             switcher.style.marginTop = 7;
+            if (park != null)
+            {
+                ParkControls(switcher);
+                parkHeader = top;
+                parkStats = stats;
+                map.RegisterCallback<GeometryChangedEvent>(_ => FrameScene());
+                top.RegisterCallback<GeometryChangedEvent>(_ => FrameScene());
+                bottom.RegisterCallback<GeometryChangedEvent>(_ => FrameScene());
+                return;
+            }
             for (int i = 0; i < TransportPrototype.Modes.Count; i++)
             {
                 string mode = TransportPrototype.Modes[i];
@@ -1455,6 +1473,59 @@ namespace MobileTycoon.Mechanics
                 switcher.Add(button);
                 modes.Add(button);
             }
+        }
+
+        void MakeOfficeButton(VisualElement top)
+        {
+            var book = new Button(() => { if (!proving) ShowDirectory(OfficeName); });
+            SetupButton(book, 46);
+            book.style.flexGrow = 0;
+            book.style.flexBasis = StyleKeyword.Auto;
+            book.style.flexDirection = FlexDirection.Row;
+            book.style.alignItems = Align.Center;
+            book.style.backgroundColor = Cream;
+            Inset(book, 14, 4);
+            Curve(book, 17);
+            book.Add(new HudIcon(HudSymbol.Office, 27));
+            title.style.marginLeft = 6;
+            book.Add(title);
+            top.Add(book);
+        }
+
+        void MakeDirectory(VisualElement bottom)
+        {
+            directory = new VisualElement();
+            directory.style.backgroundColor = Hue(0x235edb);
+            directory.style.marginBottom = 9;
+            Inset(directory, 14, 11);
+            Curve(directory, 16);
+            bottom.Add(directory);
+            var head = Row(directory);
+            head.style.alignItems = Align.Center;
+            directoryTitle = Text("", 21, Cream, true);
+            directoryTitle.style.flexGrow = 1;
+            head.Add(directoryTitle);
+            var close = new Button(CloseDirectory);
+            SetupButton(close,44);
+            close.style.flexGrow = 0;
+            close.style.flexBasis = 44;
+            close.style.backgroundColor = Cream;
+            close.Add(new HudIcon(HudSymbol.Close, 26));
+            Curve(close,22);
+            head.Add(close);
+            CloseDirectory();
+            if (park != null) { ParkDirectory(); return; }
+            serviceSummary = Text("", 17, Cream, true);
+            serviceRate = Text("", 16, Cream, false);
+            directory.Add(serviceSummary);
+            directory.Add(serviceRate);
+            var cafeRow = Row(directory);
+            cafeRow.style.marginTop = 8;
+            cafeRow.style.alignItems = Align.Center;
+            cafeReceipts = Text("", 16, Cream, true);
+            cafeReceipts.style.width = 143;
+            cafeRow.Add(cafeReceipts);
+            buyCafe = Action(cafeRow, TransportUpgrade.Cafe, out cafeLabel, out cafeEffect, out cafePrice);
         }
 
         static VisualElement Overlay(VisualElement parent, bool top)
@@ -1509,11 +1580,14 @@ namespace MobileTycoon.Mechanics
         {
             Vector2 start = default;
             bool cancelled = false;
-            var button = new Button(() => { if (!proving && !cancelled && pointer < 0) Buy(upgrade); });
+            // UI Toolkit fades both disabled buttons and their labels. Guard the
+            // press and the release in code so the quoted price stays legible.
+            bool Available() => park != null ? CanPay(Offer(upgrade)) : session.CanBuy(upgrade);
+            var button = new Button(() => { if (!proving && !cancelled && pointer < 0 && Available()) Buy(upgrade); });
             button.RegisterCallback<PointerDownEvent>(e =>
             {
                 start = e.position;
-                cancelled = e.button != 0 || !e.isPrimary || pointer >= 0;
+                cancelled = e.button != 0 || !e.isPrimary || pointer >= 0 || !Available();
             }, TrickleDown.TrickleDown);
             button.RegisterCallback<PointerMoveEvent>(e =>
             {
@@ -1521,7 +1595,7 @@ namespace MobileTycoon.Mechanics
             }, TrickleDown.TrickleDown);
             button.RegisterCallback<PointerCancelEvent>(_ => cancelled = true, TrickleDown.TrickleDown);
             button.RegisterCallback<WheelEvent>(_ => cancelled = true, TrickleDown.TrickleDown);
-            SetupButton(button, 72);
+            SetupButton(button, park == null ? 72 : 62);
             Inset(button, 6, 6);
             name = Text("", 15, Cream, true);
             effect = Text("", 14, Cream, false);
@@ -1529,7 +1603,7 @@ namespace MobileTycoon.Mechanics
             name.style.whiteSpace = WhiteSpace.Normal;
             name.style.unityTextAlign = effect.style.unityTextAlign = price.style.unityTextAlign = TextAnchor.MiddleCenter;
             button.Add(name);
-            button.Add(effect);
+            if (park == null) button.Add(effect);
             button.Add(price);
             row.Add(button);
             return button;
@@ -1573,7 +1647,7 @@ namespace MobileTycoon.Mechanics
         void UpgradeButton(Button button, Label name, Label price, TransportUpgrade upgrade)
         {
             bool installed = session.Has(upgrade), available = session.CanBuy(upgrade);
-            button.SetEnabled(available);
+            button.focusable = available;
             button.style.backgroundColor = available ? Hue(0x147a71) : Hue(0xdce9e5);
             name.style.color = price.style.color = available ? Cream : Ink;
             name.text = session.Label(upgrade);
@@ -1588,31 +1662,43 @@ namespace MobileTycoon.Mechanics
         }
 
         [Serializable]
-        sealed class Branch
+        class Branch
         {
-            public int tick, completed, waiting, coins, firstCompletionTick, purchaseTick, waitingTicks;
-            public int transportRevenue, cafeRevenue, cafeSales;
+            public int tick, completed, waiting, firstCompletionTick, purchaseTick, waitingTicks;
+            public long coins;
             public bool purchased;
         }
 
         [Serializable]
-        sealed class Proof
+        sealed class TransportBranch : Branch
+        {
+            public int transportRevenue, cafeRevenue, cafeSales;
+        }
+
+        [Serializable]
+        class Summary
         {
             public int schema = 1;
             public string mechanic;
             public bool passed;
-            public int movementTick, openingTick, openingWaiting, openingMoving, openingCoins;
-            public float rightPerRise;
+            public int movementTick;
             public string[] errors, captures;
             public Result[] checks;
-            public Branch baseline, capacity, cadence, cafe;
         }
 
-        Branch PlayMinute(string mode, int decision, TransportUpgrade? purchase)
+        [Serializable]
+        sealed class Proof : Summary
+        {
+            public int openingTick, openingWaiting, openingMoving, openingCoins;
+            public float rightPerRise;
+            public TransportBranch baseline, capacity, cadence, cafe;
+        }
+
+        TransportBranch PlayMinute(string mode, int decision, TransportUpgrade? purchase)
         {
             session = TransportPrototype.OpenForVisitors(mode);
             int start = session.Tick;
-            var result = new Branch();
+            var result = new TransportBranch();
             while (session.Tick - start < Minute)
             {
                 if (purchase.HasValue && session.Tick - start == decision)
@@ -1652,10 +1738,22 @@ namespace MobileTycoon.Mechanics
 
         IEnumerator RecordProof(string folder)
         {
-            var proof = new Proof { mechanic = session.Mode };
             var failures = new List<string>();
             var captures = new List<string>();
-            var rehearsal = RecordFrames(folder, proof, failures, captures);
+            Summary proof;
+            IEnumerator rehearsal;
+            if (park != null)
+            {
+                var report = new ParkProof { mechanic = "parc", source = preview.source, activity = preview.activity };
+                proof = report;
+                rehearsal = RecordPark(folder, report, failures, captures);
+            }
+            else
+            {
+                var report = new Proof { mechanic = session.Mode };
+                proof = report;
+                rehearsal = RecordFrames(folder, report, failures, captures);
+            }
             while (true)
             {
                 object step;

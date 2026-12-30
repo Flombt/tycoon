@@ -16,7 +16,7 @@ namespace MobileTycoon.Park
     // it measured. Nothing is reported as checked unless the check ran.
     public sealed class ParkReview : MonoBehaviour
     {
-        [Serializable] sealed class Report { public List<string> verifie = new List<string>(), defauts = new List<string>(); public List<Measure> mesures = new List<Measure>(); public bool termine, masquee, premiereMinute; public PurchaseReview achat; }
+        [Serializable] sealed class Report { public List<string> verifie = new List<string>(), defauts = new List<string>(); public List<Measure> mesures = new List<Measure>(); public bool termine, masquee, premiereMinute, integrale; public PurchaseReview achat; }
         [Serializable] sealed class Measure { public string nom; public float valeur; }
         [Serializable] sealed class PurchaseReview
         {
@@ -82,6 +82,89 @@ namespace MobileTycoon.Park
             Finish();
         }
 
+        // Inspect the actual static mesh independently of the placement rectangles.
+        // Test each opened lane once per mesh. Raised parts such as a bridge deck
+        // and animated rotors do not stand in the pedestrians' clearance.
+        internal sealed class LandmarkCheck
+        {
+            readonly HashSet<int> tested = new HashSet<int>();
+            Mesh previous;
+            Vector3[] vertices;
+            internal int Checks { get; private set; }
+
+            internal void Inspect(ParkGame game, Action<string> fault)
+            {
+                var backdrop = game.World.Skyline;
+                if (!backdrop.LandmarkVisible) return;
+                var park = game.Session;
+                if (backdrop.LandmarkBlocks(park, out int way))
+                    fault("Relief visible sur une allée ouverte · " + way);
+                Mesh mesh = backdrop.LandmarkMesh;
+                if (!mesh || !mesh.isReadable) { fault("Maillage de relief absent ou illisible"); return; }
+                if (mesh != previous)
+                {
+                    previous = mesh;
+                    tested.Clear();
+                    vertices = mesh.vertices.Where(p => p.y >= -.25f && p.y < 2).ToArray();
+                    if (vertices.Length == 0) fault("Relief sans appui mesurable");
+                }
+                var spec = park.Site;
+                for (int i = 0; i < spec.edges.Length; i++)
+                {
+                    if (!park.Walked(i) || !tested.Add(i)) continue;
+                    Checks++;
+                    var path = spec.edges[i];
+                    var a = spec.nodes[path.a];
+                    var b = spec.nodes[path.b];
+                    var delta = new Vector2(b.x - a.x, b.z - a.z);
+                    float radius = path.width * .5f;
+                    foreach (var p in vertices)
+                    {
+                        var v = new Vector2(p.x - a.x, p.z - a.z);
+                        float t = Mathf.Clamp01(Vector2.Dot(delta, v) / Mathf.Max(.0001f, delta.sqrMagnitude));
+                        if ((v - t * delta).sqrMagnitude >= radius * radius) continue;
+                        fault($"Appui du relief à hauteur de marche sur l’allée {path.a} → {path.b}");
+                        break;
+                    }
+                }
+            }
+        }
+
+        readonly LandmarkCheck landmarkCheck = new LandmarkCheck();
+        int growthFrames;
+        ParkGround lastLand;
+        int lastVersion = -1;
+
+        void LateUpdate()
+        {
+            if (game == null || report.termine || game.World == null || game.Session == null) return;
+            var land = game.World.Land;
+            if (lastLand == land && lastVersion == land.Version) return;
+            lastLand = land;
+            lastVersion = land.Version;
+            landmarkCheck.Inspect(game, Fault);
+            if (game.World.Scenery == null) return;
+            if (land.Growing) growthFrames++;
+            int obstacle = game.World.Scenery.FirstOnPavement(land);
+            if (obstacle >= 0) Fault("Végétal sur un passage rendu · " + obstacle);
+        }
+
+        IEnumerator WaitForGround()
+        {
+            // Draw first consumes the new level, then advances the actual surface and the plant fade.
+            yield return null;
+            float limit = Time.realtimeSinceStartup + 6;
+            while (game.World.Land.Growing || game.World.Scenery?.Moving == true)
+            {
+                if (Time.realtimeSinceStartup >= limit)
+                {
+                    Fault("Le sol ou les plantes restent en transition");
+                    yield break;
+                }
+                yield return null;
+            }
+        }
+
         void CheckDirection(string moment)
         {
             if (!OpeningView.Matches(game.lens, out float ratio))
@@ -92,6 +175,7 @@ namespace MobileTycoon.Park
         void CheckOpening()
         {
             CheckDirection("ouverture");
+            landmarkCheck.Inspect(game, Fault);
             var scenery = game.World.Skyline;
             int crowd = game.Session.Visitors.Count;
             int moving = game.Session.State.cars.Count(c => c.phase != CarPhase.Parked);
@@ -203,6 +287,9 @@ namespace MobileTycoon.Park
         {
             var sales = new long[park.Site.facilities.Length];
             var simulation = ParkPanorama.Open(park.Site);
+            long start = simulation.Tick;
+            var firstSale = new long[sales.Length];
+            Value("amorce_pas", start);
             // Check the fresh simulation itself. The screenshot follows a few
             // frames later and a trip can legitimately end in the meantime.
             if (!simulation.State.cars.Any(c => c.phase != CarPhase.Parked))
@@ -213,7 +300,9 @@ namespace MobileTycoon.Park
             else Checked("Premier pas · circulation et attraction actives ensemble");
             simulation.Changed += e =>
             {
-                if (e.Kind == ParkEventKind.Sale && e.Coins > 0) sales[e.Index] += e.Coins;
+                if (e.Kind != ParkEventKind.Sale || e.Coins <= 0) return;
+                sales[e.Index] += e.Coins;
+                if (firstSale[e.Index] == 0) firstSale[e.Index] = simulation.Tick - start;
             };
             for (int t = 0; t < 180*ParkSession.Hz; t++) simulation.Step();
             for (int i = 0; i < sales.Length; i++)
@@ -221,16 +310,21 @@ namespace MobileTycoon.Park
                 var f = park.Site.facilities[i];
                 if (f.openLevel <= 0 || f.fare <= 0) continue;
                 int served = simulation.State.facilities[i].served;
+                Value("premiere_vente_pas_" + f.id, firstSale[i]);
                 if (served < 1 || sales[i] < 1) Fault("Aucune vente en 180 s · " + f.id);
                 else Checked(f.id + " · " + served + (served == 1 ? " passage" : " passages")
-                    + " en 180 s · " + sales[i] + " pièces");
+                    + " en 180 s · " + sales[i] + " pièces · première vente à " + (firstSale[i] / (float)ParkSession.Hz).ToString("0.0") + " s");
             }
         }
 
         IEnumerator Run()
         {
             report.premiereMinute = Array.IndexOf(Environment.GetCommandLineArgs(), "-park-first-minute-only") >= 0;
-            if (report.premiereMinute) game.Speed = 0;
+            if (report.premiereMinute)
+            {
+                game.Speed = 0;
+                game.World.Crowd.Capture(game.Session);
+            }
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-park-arrival-only") >= 0)
             {
                 yield return Arrival();
@@ -265,7 +359,18 @@ namespace MobileTycoon.Park
             yield return Saves();
             yield return States();
             yield return Full();
+            yield return Tour(game.Session);
+            yield return LoadedRides();
+            Value("allées contrôlées sous le relief", landmarkCheck.Checks);
+            if (landmarkCheck.Checks == 0) Fault("Aucune allée contrôlée sous le relief");
+            if (game.World.Scenery != null)
+            {
+                Value("images de croissance contrôlées", growthFrames);
+                if (growthFrames == 0) Fault("Aucune transition de terrain observée");
+            }
             yield return Load();
+            // The shorter arrival, directory, commerce, exploration and first-minute runs all exit earlier.
+            report.integrale = true;
         }
 
         static ParkOffer? FirstAffordable(ParkSession park)
@@ -321,33 +426,30 @@ namespace MobileTycoon.Park
             };
             report.achat = mesure;
             bool keepLandmark = offer.Kind == Upgrade.Level && offer.Level > 0 && game.World.Skyline.LandmarkVisible;
-            if (ParkHud.FirstExpansion(park).HasValue)
-            {
-                yield return ExpansionGuide();
-            }
-            else
-            {
-                // La fermeture du répertoire peut encore masquer les commandes de la carte.
-                double limiteParc = Time.realtimeSinceStartupAsDouble + 3;
-                while (Find("facilities") == null)
-                {
-                    if (Time.realtimeSinceStartupAsDouble >= limiteParc)
-                    {
-                        Fault("Le bouton Parc reste masqué après la fermeture du répertoire.");
-                        yield break;
-                    }
-                    yield return null;
-                }
-                yield return TapReview("facilities");
-                if (Hud.Current != ParkHud.Page.Places) { Fault("Le bouton Parc n’ouvre pas la liste."); yield break; }
-                yield return TapReview("voir-" + id);
-            }
+            // Check the dock as the office closes, even when the map offers a shortcut.
+            bool guided = ParkHud.FirstExpansion(park).HasValue;
+            yield return TapReview("facilities");
+            if (Hud.Current != ParkHud.Page.Places) { Fault("Le bouton Parc n’ouvre pas la liste."); yield break; }
+            yield return TapReview("voir-" + id);
             var page = parking ? ParkHud.Page.Parking : terrain ? ParkHud.Page.Zone : ParkHud.Page.Facility;
             if (Hud.Current != page || !parking && Hud.Selection != offer.Index)
             {
                 Fault("Fiche de l’achat introuvable · " + lieu);
                 yield break;
             }
+            if (guided)
+            {
+                Hud.CloseSheet();
+                game.Deselect();
+                game.Recenter();
+                yield return ExpansionGuide();
+                if (Hud.Current != page || Hud.Selection != offer.Index)
+                {
+                    Fault("Le répertoire et le repère n’ouvrent pas la même fiche · " + lieu);
+                    yield break;
+                }
+            }
+            if (park.Coins != mesure.avant) { Fault("Débit avant la confirmation du premier achat."); yield break; }
             string bouton = terrain ? "acheter-terrain" : offer.Kind switch {
                 Upgrade.Speed => "upgrade-1", Upgrade.Fare => "upgrade-2", _ => "upgrade-0"
             };
@@ -374,11 +476,27 @@ namespace MobileTycoon.Park
                 yield break;
             }
             // Occupied rides finish their current cycle before the new level can open.
-            for (int i = 0; i < 90 * ParkSession.Hz && park.Quote(offer.Kind, offer.Index).Level == offer.Level; i++)
+            // Extend the normal deadline only while the old layout is still clearing.
+            bool sawWait = false;
+            int deadline = 90 * ParkSession.Hz;
+            for (int i = 0; i < deadline && park.Quote(offer.Kind, offer.Index).Level == offer.Level; i++)
             {
                 park.Step();
                 game.World.Crowd.Capture(park);
                 if (i % 90 == 89) yield return null;
+                bool draining = offer.Kind == Upgrade.Level && park.State.facilities[offer.Index].draining;
+                bool clearingLot = parking && park.State.parkingAt != 0 && park.Tick >= park.State.parkingAt;
+                if (!sawWait && (draining || clearingLot))
+                {
+                    sawWait = true;
+                    deadline = 240 * ParkSession.Hz;
+                    yield return new WaitForSecondsRealtime(.32f);
+                    Inspect(clearingLot ? "libération du parking" : "attente du dernier client");
+                    float progress = clearingLot ? park.ParkingBuildProgress : park.BuildProgress(offer.Index);
+                    if (progress >= 1 || park.Quote(offer.Kind, offer.Index).Available)
+                        Fault("Un chantier non libéré est déjà annoncé comme terminé.");
+                    yield return Shot("2-fin-travaux");
+                }
             }
             mesure.niveauApres = park.Quote(offer.Kind, offer.Index).Level;
             if (mesure.niveauApres != offer.Level + 1)
@@ -393,12 +511,22 @@ namespace MobileTycoon.Park
             if (keepLandmark && !game.World.Skyline.LandmarkVisible)
                 Fault("Le premier agrandissement a fait disparaître le décor de l’attraction.");
             yield return Shot("3-premier-effet");
+            Hud.CloseSheet();
+            game.Deselect();
+            yield return new WaitForSecondsRealtime(.35f);
+            yield return FirstRides(park);
         }
 
         IEnumerator TapReview(string id)
         {
-            var control = Find(id);
+            // A closing sheet hides its parent controls until the slide has finished.
+            // Wait for the real hit target, also when the simulation is paused.
+            float limit = Time.realtimeSinceStartup + 3;
+            HudControl control;
+            while ((control = Find(id)) == null && Time.realtimeSinceStartup < limit) yield return null;
             if (control == null) { Fault("Commande introuvable · " + id); yield break; }
+            while (id == "facilities" && !Hud.FreeMap && Time.realtimeSinceStartup < limit) yield return null;
+            if (id == "facilities" && !Hud.FreeMap) { Fault("Le répertoire reste bloqué après la fermeture."); yield break; }
             Hud.Sheet?.Q<ScrollView>()?.ScrollTo(control);
             yield return null;
             yield return Click(Center(control));
@@ -434,7 +562,11 @@ namespace MobileTycoon.Park
             float limit=Time.realtimeSinceStartup+13;
             while (!game.World.Stopped && Time.realtimeSinceStartup < limit) yield return null;
             yield return Shot("1-evenement");
-            Vector3 center=new Vector3(10.41f,0,game.Session.Site.parking.roadZ+game.Session.Site.parking.roadWidth*.5f+.99f);
+            if (!(game.World.EventBounds is Bounds bounds)) { Fault("Véhicule de visite absent."); yield break; }
+            Vector3 center = bounds.center;
+            var spot = game.lens.WorldToViewportPoint(center);
+            if (spot.x < .05f || spot.x > .95f || spot.y < .13f || spot.y > .9f)
+                Fault("Arrêt de la visite hors du cadre de départ.");
             game.View.Aim(center,12,true);
             yield return new WaitForSecondsRealtime(.35f);
             yield return Shot("1-vehicule");
@@ -447,6 +579,55 @@ namespace MobileTycoon.Park
             else Checked("Vidéo interrompue sans consommation de l’offre");
             yield return Tap("passer-escale");
             game.Recenter();
+            // The coach can still be parked when the following delivery reaches the gate.
+            // Simulate this short overlap with the actual coach, keeping its passengers on board.
+            limit = Time.realtimeSinceStartup + 14;
+            while (game.World.EventBounds.HasValue && Time.realtimeSinceStartup < limit) yield return null;
+            if (game.World.EventBounds.HasValue) Fault("Le véhicule ne repart pas après le refus.");
+            float speed = game.Speed;
+            game.Speed = 0;
+            wallet = state.wallet;
+            var queue = wallet.queue;
+            var oldArrival = state.coachArrival;
+            try
+            {
+                wallet.queue = Tycoon.Commerce.GuestWallet.CoachSize;
+                state.coachArrival = game.Session.Tick;
+                yield return null;
+                if (!market.BayFree) Fault("La voie du car bloque la visite après le stationnement.");
+                wallet.flightAt = wallet.clock + 1;
+                wallet.MapSecond(game.Session.StandardMinute, game.Session.CoachAvailable, market.BayFree);
+                limit = Time.realtimeSinceStartup + 14;
+                while (!game.World.Stopped && Time.realtimeSinceStartup < limit)
+                {
+                    if (game.World.EventBounds is Bounds moving && game.World.CoachBounds is Bounds bus && moving.Intersects(bus))
+                        Fault("Le véhicule de visite traverse le car.");
+                    yield return null;
+                }
+                yield return Shot("1-visite-et-car");
+                if (!(game.World.EventBounds is Bounds second) || !(game.World.CoachBounds is Bounds coach))
+                    Fault("Les deux véhicules ne sont pas présents ensemble.");
+                else
+                {
+                    if (second.Intersects(coach) || (second.center - center).sqrMagnitude > .01f)
+                        Fault("L’arrêt de la visite dépend du car ou chevauche son quai.");
+                    Vector3 pixel = game.lens.WorldToScreenPoint(second.center);
+                    if (Hud.BlocksWorld(pixel)) Fault("Une commande recouvre le véhicule.");
+                    yield return Click(pixel);
+                    if (market.ScreenId != "escale") Fault("Le toucher du véhicule n’ouvre pas la visite.");
+                    else
+                    {
+                        Checked("Offre identique par le bouton et par le véhicule avec un car à quai");
+                        yield return Tap("passer-escale");
+                    }
+                }
+            }
+            finally
+            {
+                state.coachArrival = oldArrival;
+                wallet.queue = queue;
+                game.Speed = speed;
+            }
             wallet=state.wallet;
             wallet.RememberReturn(120,3600);
             yield return null;
@@ -492,6 +673,9 @@ namespace MobileTycoon.Park
                 float left = game.lens.WorldToViewportPoint(new Vector3(f.x - f.width * .5f, 0, f.z)).x, right = game.lens.WorldToViewportPoint(new Vector3(f.x + f.width * .5f, 0, f.z)).x;
                 float low = game.lens.WorldToViewportPoint(new Vector3(f.x, 0, f.z)).y;
                 if (left < 0 || right > 1 || low < .12f || low > .92f) Fault("Coupé sur le premier écran : " + f.label);
+                float peak = game.lens.WorldToViewportPoint(game.OpeningPeak(f)).y;
+                Value("haut_" + f.id, peak);
+                if (peak > .91f) Fault("Sommet derrière les compteurs : " + f.label);
             }
             var p = spec.parking;
             foreach (float x in new[] { p.levels[0].west + 1.5f, p.levels[0].east - 1.5f })
@@ -499,7 +683,7 @@ namespace MobileTycoon.Park
                 var at = game.lens.WorldToViewportPoint(new Vector3(p.x + x, 0, p.z - 2 + (p.levels[0].South + 7) * .5f));
                 if (at.x < 0 || at.x > 1 || at.y < .11f) Fault("Parking coupé sur le premier écran");
             }
-            Checked("Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran");
+            if (report.defauts.Count == 0) Checked("Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran");
         }
 
         IEnumerator DirectoryFromMap()
@@ -577,9 +761,28 @@ namespace MobileTycoon.Park
         {
             var mid = new Vector2(Screen.width * .5f, Screen.height * .45f);
             yield return Wheel(mid);
+            float previous = game.Speed;
+            game.Speed = 0;
+            yield return FirstRides(game.Session);
             game.ToggleMaximum();
             yield return new WaitForSecondsRealtime(.6f);
-            var sim = game.Session;
+            yield return Tour(game.Session);
+            game.ToggleMaximum();
+            game.Speed = previous;
+        }
+
+        IEnumerator FirstRides(ParkSession opening)
+        {
+            for (int i = 0; i < opening.Site.facilities.Length; i++)
+                if (opening.Site.facilities[i].batch && opening.Site.facilities[i].openLevel > 0)
+                    yield return RideView(opening, i, "2-debut-" + opening.Site.facilities[i].id);
+        }
+
+        IEnumerator Tour(ParkSession sim)
+        {
+            float previous = game.Speed;
+            game.Speed = 0;
+            game.World.Crowd.Capture(sim);
             var p = sim.Site.parking;
             var lot = p.levels[sim.State.parkingLevel - 1];
             game.View.Aim(new Vector3(p.x, 0, p.z + 6), lot.east - lot.west + 14, true);
@@ -590,23 +793,206 @@ namespace MobileTycoon.Park
             yield return null;
             CheckDirection("panorama");
             yield return Shot("4-panorama");
-            int ride = Array.FindIndex(sim.Site.facilities, f => f.batch && f.role == "activity");
-            foreach (int i in new[] { sim.Gate, ride })
+            // Reach the same lateral limits as a drag on the player camera.
+            var bounds = game.View.Limits;
+            foreach (var (side, x) in new[] { ("ouest", bounds.min.x), ("est", bounds.max.x) })
             {
-                if (i < 0) continue;
+                game.View.Aim(new Vector3(x, 0, bounds.center.z), 66, true);
+                yield return null;
+                if (Mathf.Abs(game.View.Center.x - x) > .1f) Fault("Exploration impossible à l’" + side);
+                yield return Shot("4-" + side);
+            }
+            bool first = true;
+            for (int i = 0; i < sim.Site.facilities.Length; i++)
+            {
                 var f = sim.Site.facilities[i];
-                game.View.Aim(new Vector3(f.x, 0, f.z), Mathf.Max(f.width * 1.5f, 20), true);
-                for (int tick = 0; tick < 120 * ParkSession.Hz && !sim.Visitors.Any(v => v.goal == i && v.phase == Phase.Ride &&
-                    (sim.Tick - v.since) * 2 >= v.until - v.since); tick++)
+                if (f.batch)
                 {
-                    sim.Step();
-                    if (tick % 120 == 0) yield return null;
+                    yield return RideView(sim, i, first ? "6-cycle" : "6-cycle-" + f.id);
+                    first = false;
+                    continue;
+                }
+                game.View.Aim(new Vector3(f.x, 0, f.z + .3f * f.height), Mathf.Max(f.width * 1.55f, 15), true);
+                if (i == sim.Gate)
+                {
+                    // Show an actual transaction on the gate dial, with its visitor in place.
+                    for (int tick = 0; tick < 120 * ParkSession.Hz && !sim.Visitors.Any(v => v.goal == i && v.phase == Phase.Ride &&
+                        (sim.Tick - v.since) * 2 >= v.until - v.since); tick++)
+                    {
+                        sim.Step();
+                        game.World.Crowd.Capture(sim);
+                        if (tick % 120 == 0) yield return null;
+                    }
+                    yield return null;
                 }
                 yield return null;
-                yield return null;
-                yield return Shot(i == sim.Gate ? "5-guichet" : "6-cycle");
+                yield return Shot(i == sim.Gate ? "5-guichet" : "5-service-" + f.id);
             }
-            game.ToggleMaximum();
+            game.Speed = previous;
+        }
+
+        // Use the same margins with natural and forced occupancy. A wider ride
+        // needs room for the card on the left when the map offer is active.
+        void FrameRide(FacilitySpec f)
+        {
+            game.View.Aim(new Vector3(f.x, 0, f.z + f.height * .42f), Mathf.Max(14, f.width * 1.65f, f.height), true);
+        }
+
+        IEnumerator RideView(ParkSession sim, int i, string name)
+        {
+            var f = sim.Site.facilities[i];
+            FrameRide(f);
+            // Advance both the crowd and the simulation, including the frame before the crest.
+            bool AtCrest(long since, long until) =>
+                Math.Abs(2 * (sim.Tick - since) - (until - since)) <= 2;
+            int Aboard() => sim.Visitors.Count(v => v.goal == i && v.phase == Phase.Ride && AtCrest(v.since, v.until));
+            for (int tick = 0; tick < 240 * ParkSession.Hz && Aboard() == 0; tick++)
+            {
+                sim.Step();
+                game.World.Crowd.Capture(sim);
+                if (tick % 180 == 0) yield return null;
+            }
+            yield return null;
+            int riders = Aboard();
+            Value(name + " · passagers", riders);
+            if (riders == 0) Fault("Cycle sans passager à mi-parcours · " + f.label);
+            else Checked("Passagers en mouvement · " + f.label);
+            yield return Shot(name);
+        }
+
+        // Keep real population captures above. For each end level, separately saturate the
+        // entrance on an isolated profile, then let the ordinary admission and ride code run.
+        IEnumerator LoadedRides()
+        {
+            bool shortQueueChecked = false;
+            var park = game.Session;
+            float previous = game.Speed;
+            game.Speed = 0;
+            for (int i = 0; i < park.Site.facilities.Length; i++)
+            {
+                if (!park.IsCyclicRide(i)) continue;
+                var f = park.Site.facilities[i];
+                foreach (int n in new[] { 1, f.levels.Length }.Distinct())
+                {
+                    var stage = f.levels[n - 1];
+                    string mode = stage.places?.FirstOrDefault()?.mode;
+                    if (mode != "elevation" && mode != "manege") continue;
+                    var preview = park.Preview(i, n, 1, 1);
+                    yield return QueueTrial(park, i, n, mode, $"6-plein-{f.id}-{n}", preview.Queue, false);
+                    // A saturated queue can be shorter than the physical platform.
+                    // Exercise one small case on a copy, independent of the actual level settings.
+                    if (!shortQueueChecked && n == 1 && preview.Slots >= 4 && preview.Queue > 3)
+                    {
+                        yield return QueueTrial(park, i, n, mode, $"6-file-courte-{f.id}-{n}", 3, true);
+                        shortQueueChecked = true;
+                    }
+                }
+            }
+            game.Speed = previous;
+            yield return null;
+        }
+
+        IEnumerator QueueTrial(ParkSession park, int i, int n, string mode, string key, int line, bool shorten)
+        {
+            var site = park.Site;
+            if (shorten)
+            {
+                site = JsonUtility.FromJson<ParkSpec>(JsonUtility.ToJson(site));
+                site.facilities[i].levels[n - 1].queue = line;
+            }
+            var f = site.facilities[i];
+            var state = JsonUtility.FromJson<ParkState>(JsonUtility.ToJson(park.State));
+            state.nextCarAt = long.MaxValue;
+            state.cars.Clear();
+            state.visitors.Clear();
+            state.goal = park.Site.goals?.Length ?? 0;
+            state.facilities[i] = new FacilityState { id = f.id, level = n };
+            for (int k = 0; k < line; k++)
+                state.visitors.Add(new Visitor {
+                    id = ++state.nextVisitor, phase = Phase.Queue, ticket = ++state.ticket,
+                    look = k, goal = i, from = f.door, to = f.door, epoch = state.zones,
+                    paid = true, wants = 1, since = state.tick, along = k * ParkSession.Pitch
+                });
+            var trial = new ParkSession(site, state);
+            if (trial.QueuePlaces(i) != line)
+            {
+                Fault($"{key} · file prévue de {line} places, {trial.QueuePlaces(i)} disponibles");
+                yield break;
+            }
+            int faults = report.defauts.Count;
+            game.ReviewQueue(trial);
+            try { yield return CheckPlatform(trial, i, mode, key); }
+            finally { game.ReviewQueue(null); }
+            if (shorten && faults == report.defauts.Count)
+                Checked($"{key} · {line} embarqués sur {trial.Slots(i)} places physiques");
+        }
+
+        IEnumerator CheckPlatform(ParkSession sim, int i, string mode, string key)
+        {
+            var f = sim.Site.facilities[i];
+            var world = game.World;
+            FrameRide(f);
+            yield return WaitForGround();
+            yield return new WaitForSecondsRealtime(.55f); // let the scale animation finish
+            var platform = world.ReviewPlatform(i, mode == "elevation" ? mode : "rotation");
+            if (!platform) { Fault(key + " · support mobile absent"); yield break; }
+
+            void Advance() { sim.Step(); world.Crowd.Capture(sim); }
+            for (int t = 0; t < 120 * ParkSession.Hz && sim.State.facilities[i].runUntil == 0; t++)
+                Advance();
+            var riders = sim.Visitors.Where(v => v.goal == i && v.phase == Phase.Ride).ToArray();
+            Value(key + " · capacité", sim.Slots(i));
+            Value(key + " · embarqués", riders.Length);
+            int expected = Math.Min(sim.Slots(i), sim.QueuePlaces(i));
+            Value(key + " · attendus", expected);
+            if (riders.Length == 0 || riders.Length != expected)
+            {
+                Fault($"{key} · file saturée, {riders.Length}/{expected} attendus à bord, {sim.Slots(i)} places physiques");
+                yield break;
+            }
+            var bound = new Dictionary<int, Vector3>();
+            float drift = 0;
+            long start = sim.Tick, end = riders[0].until;
+            int samples = 0;
+            // Do not sample the interpolated access frame as an onboard pose.
+            foreach (long at in new[] { start + 1, start + (end - start) / 8, (start + end) / 2, end - 1 })
+            {
+                while (sim.Tick < at) Advance();
+                yield return null;
+                yield return null;
+                samples++;
+                foreach (var passenger in riders)
+                {
+                    if (passenger.phase != Phase.Ride || !world.Crowd.ReviewPosition(passenger.id, out var pos))
+                    {
+                        Fault(key + " · passager absent du rendu");
+                        continue;
+                    }
+                    var local = platform.InverseTransformPoint(pos);
+                    if (bound.TryGetValue(passenger.id, out var first))
+                        drift = Mathf.Max(drift, Vector3.Distance(first, local));
+                    else bound[passenger.id] = local;
+                }
+                if (game.View.Width < 58)
+                {
+                    if (!Hud.TryCycleDial(i, out var rect, out float fraction, out float top, out bool blocked))
+                        Fault(key + " · cadran invisible en vue rapprochée");
+                    else
+                    {
+                        if (rect.yMax > top || blocked) Fault(key + " · cadran superposé à un passager ou une commande");
+                        if (Mathf.Abs(fraction - (sim.Tick - start) / (float)(end - start)) > .0051f)
+                            Fault(key + " · jauge décalée du tour");
+                    }
+                }
+                if (at == (start + end) / 2) yield return Shot(key);
+            }
+            Value(key + " · positions rendues", samples * bound.Count);
+            Value(key + " · dérive mm", drift * 1000);
+            if (!(drift <= .015f)) Fault($"{key} · écart au support {drift * 1000:0.0} mm");
+            while (sim.Tick < end) Advance();
+            yield return null;
+            yield return null;
+            if (Hud.TryCycleDial(i, out _, out _, out _, out _)) Fault(key + " · cadran restant à la sortie");
         }
 
         // Every way to touch the screen without buying, then the way that buys, once.
@@ -630,30 +1016,31 @@ namespace MobileTycoon.Park
             game.Recenter();
             yield return new WaitForSecondsRealtime(.4f);
 
-            Vector3 door = game.lens.WorldToScreenPoint(new Vector3(game.Session.Site.facilities[0].x, 1.2f, game.Session.Site.facilities[0].z));
+            int gate = game.Session.Gate;
+            Vector3 door = game.lens.WorldToScreenPoint(new Vector3(game.Session.Site.facilities[gate].x, 1.2f, game.Session.Site.facilities[gate].z));
             yield return Click(door);
             yield return new WaitForSecondsRealtime(.7f);
-            if (Hud.Current != ParkHud.Page.Facility || Hud.Selection != 0) { Fault("Toucher un bâtiment n’ouvre pas sa fiche."); game.Select(0); yield return new WaitForSecondsRealtime(.7f); }
+            if (Hud.Current != ParkHud.Page.Facility || Hud.Selection != gate) { Fault("Toucher un bâtiment n’ouvre pas sa fiche."); game.Select(gate); yield return new WaitForSecondsRealtime(.7f); }
             else Checked("Toucher un bâtiment ouvre sa fiche");
             yield return Shot("2-fiche");
             game.Session.State.coins = 100000;
             yield return new WaitForSecondsRealtime(.3f);
             var buy = Find("upgrade-1");
             long before = s.coins;
-            int speed = s.facilities[0].speed;
+            int speed = s.facilities[gate].speed;
             Vector2 at = Center(buy);
             yield return Drag(at, at + new Vector2(0, 110));
             yield return Drag(at + new Vector2(0, 60), at);
             yield return Point(at, false, -120);
             yield return Point(at, false);
-            if (s.facilities[0].speed != speed) Fault("Un défilement a acheté une amélioration."); else Checked("Défiler sur un bouton d’achat n’achète rien");
+            if (s.facilities[gate].speed != speed) Fault("Un défilement a acheté une amélioration."); else Checked("Défiler sur un bouton d’achat n’achète rien");
             yield return new WaitForSecondsRealtime(.3f);
             buy = Find("upgrade-1");
-            var offer = game.Session.Quote(Upgrade.Speed, 0);
+            var offer = game.Session.Quote(Upgrade.Speed, gate);
             before = s.coins;
             yield return Click(Center(buy));
             yield return new WaitForSecondsRealtime(.25f);
-            if (s.facilities[0].speed != speed + 1) Fault("Le bouton d’achat ne répond pas."); else Checked("Un appui achète un seul niveau");
+            if (s.facilities[gate].speed != speed + 1) Fault("Le bouton d’achat ne répond pas."); else Checked("Un appui achète un seul niveau");
             if (s.coins < before - offer.Cost || s.coins > before - offer.Cost + 2000) Fault($"Solde incohérent après achat ({before} → {s.coins}, prix {offer.Cost}).");
             if (game.Purchase(offer)) Fault("Un devis périmé a été payé une seconde fois."); else Checked("Un devis déjà payé est refusé");
             yield return Click(new Vector2(Screen.width * .5f, Screen.height * .93f));
@@ -757,7 +1144,7 @@ namespace MobileTycoon.Park
                     Inspect(where + " · carte déplacée");
                     game.Recenter();
                     var pages = new List<(string, Action)>();
-                    foreach (int i in new[] { 0, Longest(), game.Session.Site.facilities.Length - 1 }.Distinct()) { int at = i; pages.Add(("fiche " + game.Session.Site.facilities[i].label, () => game.Select(at))); }
+                    foreach (int i in new[] { game.Session.Gate, Longest(), game.Session.Site.facilities.Length - 1 }.Distinct()) { int at = i; pages.Add(("fiche " + game.Session.Site.facilities[i].label, () => game.Select(at))); }
                     pages.Add(("parking", game.SelectParking));
                     if (game.Session.State.zones < game.Session.Site.zones.Length) pages.Add(("terrain", () => game.SelectZone(game.Session.State.zones)));
                     foreach (string id in new[] { "journal", "facilities", "bonus", "reglages" }) { string b = id; pages.Add((b, () => { Hud.CloseSheet(); Hud.Controls.First(c => c.name == b).Activate(); })); }
@@ -770,7 +1157,10 @@ namespace MobileTycoon.Park
                         yield return Settle();
                         if (!game.Framed()) Fault($"{where} · {name} · le lieu n’est pas visible au-dessus de sa fiche");
                         sheets++;
-                        if (w == 390 && !large && name is "journal" or "reglages" or "parking") yield return Shot("3-" + name);
+                        if (name == "reglages")
+                            yield return WheelOnSheet(where, w == 390 && !large ? "3-reglages" :
+                                w == 360 && large ? "3-reglages-agrandis" : null);
+                        else if (w == 390 && !large && name is "journal" or "parking") yield return Shot("3-" + name);
                         Hud.CloseSheet();
                         yield return new WaitForSecondsRealtime(.15f);
                     }
@@ -792,6 +1182,65 @@ namespace MobileTycoon.Park
             Checked("Zone sûre avec encoche et barre du bas");
             Hud.PreviewSafe(null);
             yield return Size(486, 864);
+        }
+
+        // Settings has a long list even in a park with only one building. Drive the
+        // input device, then compare the reported offset with an actual row position.
+        IEnumerator WheelOnSheet(string where, string capture)
+        {
+            string key = "molette réglages · " + where;
+            var view = Hud.Sheet?.Q<ScrollView>();
+            var row = Find("renommer");
+            if (Hud.Current != ParkHud.Page.Settings || view == null || row == null ||
+                !(view.contentContainer.layout.height > view.contentViewport.layout.height + 1))
+            {
+                Fault(key + " · liste longue introuvable");
+                yield break;
+            }
+            var park = game.Session;
+            long coins = park.Coins;
+            int gems = park.Wallet.gems, purchases = 0, faults = report.defauts.Count;
+            float speed = game.Speed;
+            void Count(ParkEvent e) { if (e.Kind == ParkEventKind.Purchased) purchases++; }
+            game.Speed = 0; // keep unrelated sales out of the balance
+            park.Changed += Count;
+            try
+            {
+                if (capture != null) yield return Shot(capture);
+                Vector2 at = Center(view.contentViewport);
+                yield return Point(at, false); // UI Toolkit sends the wheel to the last pointer position
+                Vector3 center = game.View.Center;
+                float width = game.View.Width, drift = 0;
+                float start = view.scrollOffset.y, top = row.worldBound.yMin;
+                Value(key + " · avant", start);
+                bool windows = Application.platform is RuntimePlatform.WindowsPlayer or RuntimePlatform.WindowsEditor;
+                float notch = windows && InputSystem.settings.scrollDeltaBehavior ==
+                    InputSettings.ScrollDeltaBehavior.KeepPlatformSpecificInputRange ? 120f : 1f;
+                foreach (bool back in new[] { false, true })
+                {
+                    yield return Point(at, false, back ? notch : -notch);
+                    yield return Point(at, false);
+                    yield return null;
+                    drift = Mathf.Max(drift, Mathf.Abs(game.View.Width - width), Vector3.Distance(center, game.View.Center));
+                    float offset = view.scrollOffset.y;
+                    Value(key + (back ? " · retour" : " · aller"), offset);
+                    if (!(back ? Mathf.Abs(offset - start) < 1 : offset > start + 1) ||
+                        !(Mathf.Abs((top - row.worldBound.yMin) - (offset - start)) < 2))
+                        Fault(key + (back ? " · retour incorrect" : " · liste immobile ou décalée"));
+                    if (Hud.Current != ParkHud.Page.Settings || view.panel == null || row.panel == null ||
+                        game.Session != park || purchases != 0 || park.Coins != coins || park.Wallet.gems != gems)
+                        Fault(key + " · changement de fiche, de profil ou de solde, ou achat");
+                    if (!back && capture != null) yield return Shot(capture + "-defiles");
+                }
+                Value(key + " · dérive caméra m", drift);
+                if (!(drift < .01f)) Fault(key + " · le monde bouge derrière la liste");
+                if (faults == report.defauts.Count) Checked(key + " · aller et retour sans zoom ni achat");
+            }
+            finally
+            {
+                park.Changed -= Count;
+                game.Speed = speed;
+            }
         }
 
         int Longest() { int best = 0; var f = game.Session.Site.facilities; for (int i = 0; i < f.Length; i++) if (f[i].zone == 0 && f[i].label.Length + f[i].speedLabel.Length + f[i].fareLabel.Length > f[best].label.Length + f[best].speedLabel.Length + f[best].fareLabel.Length) best = i; return best; }
@@ -886,15 +1335,16 @@ namespace MobileTycoon.Park
         {
             game.Save(false);
             string before = JsonUtility.ToJson(game.Session.State);
-            int look = game.Session.State.facilities[0].speed;
+            int gate = game.Session.Gate;
+            int look = game.Session.State.facilities[gate].speed;
             game.SwitchProfile();
             yield return new WaitForSecondsRealtime(.3f);
             if (!game.Session.Unlimited) Fault("Le profil Essai ne s’ouvre pas.");
-            game.Session.State.facilities[0].fare = 2;
+            game.Session.State.facilities[gate].fare = 2;
             game.SwitchProfile();
             var after = JsonUtility.FromJson<ParkState>(before);
             var now = game.Session.State;
-            bool same = now.facilities[0].speed == look && now.facilities[0].fare == after.facilities[0].fare && now.served >= after.served && now.visitors.Count > 0 && Math.Abs(now.tick - after.tick) < 60;
+            bool same = now.facilities[gate].speed == look && now.facilities[gate].fare == after.facilities[gate].fare && now.served >= after.served && now.visitors.Count > 0 && Math.Abs(now.tick - after.tick) < 60;
             if (game.Session.Unlimited || !same) Fault("La partie normale n’est pas reprise à l’identique après l’Essai."); else Checked("Deux profils indépendants, partie reprise avec ses visiteurs");
             yield return Showcase();
             string slot = Path.Combine(game.Folder, "partie");
@@ -945,14 +1395,15 @@ namespace MobileTycoon.Park
 
                 long kept = s.coins;
                 s.coins = 0;
-                game.Select(0);
+                int gate = game.Session.Gate;
+                game.Select(gate);
                 yield return new WaitForSecondsRealtime(.42f);
                 Inspect(where + " · solde vide");
                 if (!large) yield return Shot("3-solde-vide");
-                int level = s.facilities[0].speed;
+                int level = s.facilities[gate].speed;
                 var buy = Find("upgrade-1");
                 if (buy != null) yield return Click(Center(buy));
-                if (s.facilities[0].speed != level || s.coins < 0) Fault("Un achat est passé sans argent."); else if (!large) Checked("Sans argent, rien ne s’achète, et le bouton montre seulement le prix");
+                if (s.facilities[gate].speed != level || s.coins < 0) Fault("Un achat est passé sans argent."); else if (!large) Checked("Sans argent, rien ne s’achète, et le bouton montre seulement le prix");
                 s.coins = kept;
                 Hud.CloseSheet();
                 yield return new WaitForSecondsRealtime(.2f);
@@ -1018,8 +1469,22 @@ namespace MobileTycoon.Park
             foreach (var f in g.Site.facilities) { all += f.levels.Length; most = Math.Max(most, f.levels.Length); }
             int Reached() { int n = s.zones + s.parkingLevel; foreach (var f in s.facilities) n += f.level; return n; }
             int lot = 0;
+            var tested = new HashSet<int>();
             for (int round = 0; round < 4000 && (done = Reached()) < all; round++)
             {
+                if (s.parkingLevel != lot) { lot = s.parkingLevel; yield return CarPark(lot); }
+                // Capture each simple platform in service before buying its larger successors.
+                for (int i = 0; i < s.facilities.Length; i++)
+                {
+                    var f = g.Site.facilities[i];
+                    if (!f.batch || s.facilities[i].level != 1 || g.Building(i) || !tested.Add(i)) continue;
+                    float speed = game.Speed;
+                    game.Speed = 0;
+                    yield return WaitForGround();
+                    yield return RideView(g, i, "3-ouverture-" + f.id);
+                    game.Speed = speed;
+                }
+                // A ride can outlast an extension of the car park.
                 if (s.parkingLevel != lot) { lot = s.parkingLevel; yield return CarPark(lot); }
                 int low = most;
                 for (int i = 0; i < s.facilities.Length; i++) if (g.Site.facilities[i].zone < s.zones) low = Math.Min(low, s.facilities[i].level);
@@ -1027,10 +1492,18 @@ namespace MobileTycoon.Park
                 if (s.zones < g.Site.zones.Length) { var o = g.Quote(Upgrade.Zone, s.zones); if (o.Available) bought = g.Buy(o); }
                 if (s.parkingLevel < g.Site.parking.levels.Length) { var o = g.Quote(Upgrade.Parking, 0); if (o.Available) bought |= g.Buy(o); }
                 for (int i = 0; i < s.facilities.Length; i++)
-                    if (s.facilities[i].level <= low) { var o = g.Quote(Upgrade.Level, i); if (o.Available) bought |= g.Buy(o); }
+                {
+                    if (s.facilities[i].level > low) continue;
+                    if (s.facilities[i].level == 1 && g.Site.facilities[i].batch && !tested.Contains(i)) continue;
+                    var offer = g.Quote(Upgrade.Level, i);
+                    if (offer.Available) bought |= g.Buy(offer);
+                }
                 for (int k = 0; k < (bought ? 30 : 60); k++) g.Step();
                 if (round % 4 == 0) yield return null;
             }
+            foreach (var (facility, i) in g.Site.facilities.Select((f, index) => (f, index)))
+                if (facility.batch && facility.openLevel <= 1 && !tested.Contains(i))
+                    Fault("Premier cycle non observé · " + facility.label);
             if (done < all) Fault($"Parc complet inachevé : {done} achats sur {all} en passant par les boutiques du jeu.");
             for (int i = 0; i < 150 * ParkSession.Hz; i++) { g.Step(); if (i % 600 == 0) yield return null; }
             for (int i = 0; i < 40; i++) { g.Step(); game.World.Crowd.Capture(g); }
@@ -1040,6 +1513,24 @@ namespace MobileTycoon.Park
             yield return CarPark(s.parkingLevel);
             yield return Footing("parc complet");
             yield return Shot("4-parc-complet");
+            if (g.CanStartSeason)
+            {
+                foreach (var (w, h) in new[] { (486, 864), (390, 844), (360, 640) })
+                {
+                    yield return Size(w,h);
+                    Hud.LargeText = true;
+                    yield return TapReview("journal");
+                    yield return TapReview("saison");
+                    if (Hud.Current != ParkHud.Page.Season) Fault("Confirmation de saison inaccessible.");
+                    Inspect("saison en grands caractères " + w);
+                    yield return Shot("4-saison-" + w);
+                    yield return TapReview("annuler-saison");
+                    Hud.CloseSheet();
+                    yield return new WaitForSecondsRealtime(.25f);
+                }
+                Hud.LargeText = false;
+                yield return Size(486,864);
+            }
             game.Select(g.Site.facilities.Length - 1);
             yield return new WaitForSecondsRealtime(.5f);
             Inspect("fiche au maximum");
@@ -1063,8 +1554,13 @@ namespace MobileTycoon.Park
             yield return Shot("6-pres");
             // The attraction the whole park is built towards, close enough to judge its model and its riders.
             float Bulk(FacilitySpec f) => f.role == "activity" ? f.width * f.depth * f.height : 0;
-            int star = 0;
-            for (int i = 1; i < g.Site.facilities.Length; i++) if (Bulk(g.Site.facilities[i]) > Bulk(g.Site.facilities[star])) star = i;
+            int star = Array.FindIndex(g.Site.facilities, f => f.id == game.FeaturedActivity && f.role == "activity");
+            if (star < 0)
+            {
+                star = 0;
+                for (int i = 1; i < g.Site.facilities.Length; i++) if (Bulk(g.Site.facilities[i]) > Bulk(g.Site.facilities[star])) star = i;
+            }
+            Checked("Attraction vedette · " + g.Site.facilities[star].label);
             for (int i = 0; i < 120 * ParkSession.Hz && g.Visitors.Count(v => v.goal == star && v.phase == Phase.Ride) < 4; i++) { g.Step(); game.World.Crowd.Capture(g); if (i % 300 == 0) yield return null; }
             at = g.Site.facilities[star];
             game.View.Aim(new Vector3(at.x, at.height * .25f, at.z), Mathf.Max(at.width, at.depth) * 1.15f, true);
@@ -1113,7 +1609,9 @@ namespace MobileTycoon.Park
             Value("mémoire Mo", UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576f);
             Value("lots de foule", game.World.Crowd.Batches);
             Value("sons joués", game.Sound.Played);
-            Checked("Fluidité mesurée sur ce PC avec le parc complet");
+            Value("rendu hors écran", Application.isBatchMode ? 1 : 0);
+            Checked(Application.isBatchMode ? "Temps du lecteur hors écran, sans présentation à l’écran" :
+                "Fluidité mesurée sur ce PC avec le parc complet");
         }
 
         // ------------------------------------------------------------ pictures

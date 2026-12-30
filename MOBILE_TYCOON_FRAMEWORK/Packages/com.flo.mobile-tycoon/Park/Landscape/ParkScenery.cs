@@ -29,6 +29,7 @@ namespace MobileTycoon.Park
         bool moving, first = true;
         public int Drawn { get; private set; }
         public int Standing { get; private set; }
+        internal bool Moving => first || moving;
 
         public ParkScenery(ParkCatalog catalog, ParkSpec site, ParkRoad road)
         {
@@ -206,7 +207,16 @@ namespace MobileTycoon.Park
             if (changed)
             {
                 moving = true;
-                foreach (int i in near) stands[i] = Allowed(plan.plants[i], ground, closed);
+                foreach (int i in near)
+                {
+                    var p = plan.plants[i];
+                    stands[i] = Allowed(p, ground, closed);
+                    // Fade out at the edge. Once actual pavement reaches a foot, never
+                    // draw it on the new path, even if a single long frame grew the ground.
+                    if (!stands[i] && size[i] > 0 &&
+                        ground.Paved(p.x, p.z) <= plan.models[p.model].foot * p.size + .03f)
+                        size[i] = 0;
+                }
             }
             if (!moving && !first) return;
             moving = false;
@@ -223,7 +233,22 @@ namespace MobileTycoon.Park
             first = false;
         }
 
-        public bool Shown(int i) => stands[i];
+        public bool Shown(int i) => size[i] > 0;
+
+#if UNITY_EDITOR || PARK_REVIEW
+        // Check the same size predicate as Draw, independently of the animation target.
+        internal int FirstOnPavement(ParkGround ground)
+        {
+            foreach (int i in near)
+            {
+                if (!Shown(i)) continue;
+                var p = plan.plants[i];
+                float growth = size[i] * size[i] * (3 - 2 * size[i]);
+                if (ground.Paved(p.x, p.z) < plan.models[p.model].foot * p.size * growth) return i;
+            }
+            return -1;
+        }
+#endif
         public Matrix4x4 Pose(int i) => at[i];
 
         public void Draw(Vector3 eye, Vector3 side, Vector3 ahead, float halfWide, float halfDeep, float width)

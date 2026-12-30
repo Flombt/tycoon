@@ -134,6 +134,8 @@
 .market-map .market-head .market-title { -unity-text-align: middle-center; }
 .market-map .dock { bottom: 10px; right: 8px; }
 .market-map.forfait .menu { height: 46px; width: 81px; }
+.market-map.forfait .menu-text { font-size: 12px; margin-left: 1px; }
+.market-map.forfait.large-type .menu-text { font-size: 14px; margin-left: 0; }
 .market-map.forfait .bonus-toggle { width: 94px; height: 46px; bottom: 10px; left: 8px; }
 .market-map.forfait .bonus-labels { margin-left: 0; width: 59px; }
 .market-map.forfait .bonus-heading { font-size: 12px; }

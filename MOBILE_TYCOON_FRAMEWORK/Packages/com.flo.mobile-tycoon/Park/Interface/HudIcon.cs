@@ -12,7 +12,7 @@ namespace MobileTycoon.Park
         People, Barrier, Skis, Board, Type, BusStop, Shuttle, SchoolBus, Meal, Spruce, Trophy,
         // Activities of any park, chosen by the factory from the kind of building.
         Wave, Slide, Umbrella, Ring, Wheel, Paw, Stage, Play, Bath, Cone, Gift, Drop,
-        Dig, Sieve, Cart, Bone, Shell
+        Dig, Sieve, Cart, Bone, Shell, Balloon, Airship, Flower
     }
 
     /// Pictogrammes du domaine, dessinés dans un carré de 48 unités.
@@ -466,6 +466,42 @@ namespace MobileTycoon.Park
                     Dot(ink, 24,24,21); Dot(RGB(0xf2604c), 24,24,18);
                     Line(Ivory, 8, 24,6, 24,14); Line(Ivory, 8, 24,34, 24,42); Line(Ivory, 8, 6,24, 14,24); Line(Ivory, 8, 34,24, 42,24);
                     Dot(ink, 24,24,10); Dot(inverted ? Navy : Ivory, 24,24,7);
+                    break;
+                case HudSymbol.Balloon:
+                    // The rope and basket remain distinct at list size.
+                    Line(ink, 3, 17,29, 21,39, 27,39, 31,29);
+                    Begin(17,32);
+                    pen.BezierCurveTo(V(14,29), V(6,23), V(6,15));
+                    pen.BezierCurveTo(V(6,-3), V(42,-3), V(42,15));
+                    pen.BezierCurveTo(V(42,23), V(34,29), V(31,32));
+                    pen.ClosePath(); Fill(ink);
+                    Begin(19,29);
+                    pen.BezierCurveTo(V(-12,-4), V(60,-4), V(29,29));
+                    pen.ClosePath(); Fill(Gold);
+                    Begin(22,29);
+                    pen.BezierCurveTo(V(8,-4), V(40,-4), V(26,29));
+                    pen.ClosePath(); Fill(inverted ? Navy : Teal);
+                    Box(ink, 17,37,14,9,2);
+                    break;
+                case HudSymbol.Airship:
+                    Poly(ink, 3,6, 9,6, 22,19, 9,34, 3,34, 6,20);
+                    Box(ink, 18,28,16,11,4);
+                    Begin(7,20);
+                    pen.BezierCurveTo(V(16,0), V(46,4), V(46,20));
+                    pen.BezierCurveTo(V(46,36), V(16,40), V(7,20));
+                    pen.ClosePath(); Fill(ink);
+                    Begin(11,20);
+                    pen.BezierCurveTo(V(22,4), V(43,10), V(43,20));
+                    pen.BezierCurveTo(V(43,30), V(22,36), V(11,20));
+                    pen.ClosePath(); Fill(Gold);
+                    Line(inverted ? Navy : Teal, 4, 12,20, 42,20);
+                    break;
+                case HudSymbol.Flower:
+                    Line(ink, 4, 24,23, 24,44);
+                    Poly(highlight, 24,43, 26,35, 40,31, 35,41);
+                    Poly(highlight, 24,43, 20,35, 8,33, 13,41);
+                    Dot(ink, 24,9,8); Dot(ink, 34,16,8); Dot(ink, 30,26,8);
+                    Dot(ink, 18,26,8); Dot(ink, 14,16,8); Dot(Gold, 24,18,8);
                     break;
                 case HudSymbol.Wheel:
                     Line(ink, 4, 13,45, 24,23, 35,45);

@@ -19,7 +19,57 @@ namespace MobileTycoon.Park
             public bool working;
             public MeshRenderer near, far;
             public readonly List<(Transform t, MobileSpec spec, Vector3 rest)> mobiles = new List<(Transform, MobileSpec, Vector3)>();
+            public readonly List<DialPart> outline = new List<DialPart>();
             public float born = -10;
+        }
+
+        // A world-aligned box contains large empty corners above a round canopy.
+        // Cache its real projected crest. Camera translations, zoom and lift travel
+        // do not change the direction of projection in the mesh's local space.
+        sealed class DialPart
+        {
+            readonly MeshRenderer renderer;
+            readonly Mesh mesh;
+            readonly bool spin, swing;
+            Vector3 direction;
+            float support;
+
+            public DialPart(MeshRenderer renderer, Mesh mesh, string motion = null)
+            {
+                this.renderer = renderer;
+                this.mesh = mesh;
+                spin = motion == "rotation" || motion == "toupie";
+                swing = motion == "balance";
+            }
+
+            public float Top(Vector3 up, List<Vector3> scratch)
+            {
+                if (!renderer.enabled || !renderer.gameObject.activeInHierarchy) return float.NegativeInfinity;
+                var matrix = renderer.localToWorldMatrix;
+                var axis = matrix.transpose.MultiplyVector(up);
+                // While a building grows or swings its local axis changes each frame.
+                if (swing || !mesh.isReadable || Mathf.Abs(axis.sqrMagnitude - 1) > .0001f)
+                {
+                    var box = renderer.bounds;
+                    return Vector3.Dot(up, box.center) +
+                        Vector3.Dot(new Vector3(Mathf.Abs(up.x), Mathf.Abs(up.y), Mathf.Abs(up.z)), box.extents);
+                }
+                // A spinning part sweeps a circle. Its envelope keeps the dial steady.
+                if (spin) axis = new Vector3(Mathf.Sqrt(axis.x * axis.x + axis.z * axis.z), axis.y, 0);
+                if (axis != direction)
+                {
+                    direction = axis;
+                    mesh.GetVertices(scratch);
+                    support = float.NegativeInfinity;
+                    foreach (var vertex in scratch)
+                    {
+                        float y = spin ? axis.x * Mathf.Sqrt(vertex.x * vertex.x + vertex.z * vertex.z) + axis.y * vertex.y
+                                       : Vector3.Dot(axis, vertex);
+                        support = Mathf.Max(support, y);
+                    }
+                }
+                return Vector3.Dot(up, matrix.MultiplyPoint3x4(Vector3.zero)) + support;
+            }
         }
 
         sealed class Flock     // one kind of prop
@@ -53,11 +103,15 @@ namespace MobileTycoon.Park
         readonly float half;         // of the road
         GameObject shuttle, charter, eventVehicle;
         float eventDrive;
+        bool turning;
+        MeshRenderer visitMesh, coachMesh;
         public bool Stopped => eventDrive >= 1 && eventVehicle && eventVehicle.activeSelf;
+        internal Bounds? EventBounds => visitMesh && eventVehicle.activeSelf ? visitMesh.bounds : (Bounds?)null;
+        internal Bounds? CoachBounds => coachMesh && charter.activeSelf ? coachMesh.bounds : (Bounds?)null;
         public bool OnEvent(Ray ray)
         {
-            if (!Stopped) return false;
-            var bounds = new Bounds(eventVehicle.transform.position + Vector3.up * 1.15f, new Vector3(4.35f, 2.45f, 1.95f));
+            if (!Stopped || !(EventBounds is Bounds bounds)) return false;
+            bounds.Expand(.18f);
             return bounds.IntersectRay(ray);
         }
         int lotGround, openings, propsVersion = -1;
@@ -72,13 +126,27 @@ namespace MobileTycoon.Park
         ParkRoad road;
         float Straight => road.Turns ? road.From : 400;      // how far the road and its lay-bys go straight
 
-        internal Vector3 CycleAnchor(int i)
+        readonly List<Vector3> crestVertices = new List<Vector3>();
+
+        internal Vector3 CycleAnchor(int i, Vector3 up, float highestRider)
         {
-            var renderer = buildings[i].near;
-            if (!renderer) return Head(i);
-            var box = renderer.bounds;
-            return new Vector3(box.center.x, box.max.y + .45f, box.center.z);
+            var building = buildings[i];
+            var axis = building.root.position;
+            float top = highestRider;
+            foreach (var part in building.outline) top = Mathf.Max(top, part.Top(up, crestVertices));
+            if (float.IsNegativeInfinity(top)) return Head(i);
+            // Orthographic projection: keep the screen X of the attraction's axis.
+            return axis + up * (top - Vector3.Dot(up, axis));
         }
+
+#if UNITY_EDITOR || PARK_REVIEW
+        internal Transform ReviewPlatform(int i, string kind)
+        {
+            foreach (var (part, motion, _) in buildings[i].mobiles)
+                if (motion.sorte == kind) return part;
+            return null;
+        }
+#endif
 
         public ParkWorld(ParkCatalog catalog, ParkSheet sheet, ParkSpec spec, Transform parent, Camera lens, Light sun)
         {
@@ -261,11 +329,26 @@ namespace MobileTycoon.Park
                 if (game.HasEvent)
                 {
                     float start = Node(spec.parking.coachNode).x - 1.7f;
-                    ground.Open(new List<ParkGround.Shape>
+                    var stop = DeliveryStop;
+                    var service = new List<ParkGround.Shape>
                     {
                         ParkGround.Shape.Area(ParkGround.Layer.Soil, start - 1, Orbital ? 21 : Straight, z, z + half + 3.2f, 1),
-                        ParkGround.Shape.Area(ParkGround.Layer.Tarmac, start, Orbital ? 20 : road.Turns ? road.From - 2 : 400, z, z + half + 2.08f, .8f)
-                    },true);
+                        ParkGround.Shape.Area(ParkGround.Layer.Tarmac, start, Orbital ? 20 : road.Turns ? road.From - 2 : 400, z, z + half + 2.08f, .8f),
+                        ParkGround.Shape.Area(ParkGround.Layer.Soil, stop.x - 4.7f, stop.x + 7, stop.z - 2, stop.z + 5.9f, 2),
+                        ParkGround.Shape.Area(ParkGround.Layer.Tarmac, stop.x - 3.7f, stop.x + 5, stop.z - 1.24f, stop.z + 4.34f, 1.55f)
+                    };
+                    foreach (bool leaving in new[] {false, true})
+                    {
+                        Vector3 last = DeliveryRoute(0, leaving);
+                        for (int j = 1; j <= 12; j++)
+                        {
+                            var at = DeliveryRoute(j * 1.25f, leaving);
+                            service.Add(ParkGround.Shape.Path(ParkGround.Layer.Soil, last, at, 5));
+                            service.Add(ParkGround.Shape.Path(ParkGround.Layer.Tarmac, last, at, 2.8f));
+                            last = at;
+                        }
+                    }
+                    ground.Open(service, true);
                 }
             }
             bool now = fresh || reduced;
@@ -298,6 +381,12 @@ namespace MobileTycoon.Park
             float north = gate ? Node(f.leave).z : front + .3f;
             float west = f.east > f.west ? f.west : f.x - side, east = f.east > f.west ? f.east : f.x + side;
             shapes.Add(ParkGround.Shape.Area(ParkGround.Layer.Way, west, east, south, north, .35f));
+            if (stages.TryGetValue(f.id + "/1", out var step) && step.mobiles != null &&
+                Array.Exists(step.mobiles, part => part.sorte == "elevation"))
+            {
+                // Continue the queue under the basket and leave a rounded grass verge.
+                shapes.Add(ParkGround.Shape.Area(ParkGround.Layer.Way, f.x - side, f.x + side, front - .5f, back, 1.25f));
+            }
             shapes.Add(ParkGround.Shape.Area(ParkGround.Layer.Soil, Mathf.Min(west, f.x - side) - 1.8f, Mathf.Max(east, f.x + side) + 1.8f, south - 1.8f, Mathf.Max(back, north) + 1.8f, 2.6f));
         }
 
@@ -399,7 +488,8 @@ namespace MobileTycoon.Park
                     if (road.Distance(px, pz - Approach(px)) < half + 1.8f) continue;
                     if (Orbital && chance < .92f) continue;
                     float beyond = Mathf.Max(Mathf.Max(left - px, px - right), Mathf.Max(street - pz, pz - top));
-                    if (chance < Mathf.Lerp(.08f, .5f, beyond / 40)) continue;
+                    float clearing = Mathf.SmoothStep(.13f, .62f, Mathf.PerlinNoise(px * .084f + 23, pz * .084f + 17));
+                    if (chance < Mathf.Lerp(clearing, .58f, beyond / 40)) continue;
                     bool near = false;       // no trunk inside another
                     foreach (var d in sheet.decor)
                     {
@@ -419,7 +509,13 @@ namespace MobileTycoon.Park
         }
 
         // The lay-by of the visiting coach.
-        bool Bay(float x, float z) => !string.IsNullOrEmpty(spec.eventName) && x >= 5.85f && z >= spec.parking.roadZ && z < spec.parking.roadZ + half + 3.7f;
+        bool Bay(float x, float z)
+        {
+            if (string.IsNullOrWhiteSpace(spec.eventName)) return false;
+            if (x >= 5.85f && z >= spec.parking.roadZ && z < spec.parking.roadZ + half + 3.7f) return true;
+            var stop = DeliveryStop;
+            return x > stop.x - 4.7f && x < stop.x + 16 && z > stop.z - 5 && z < stop.z + 5.9f;
+        }
         bool Closed(float x, float z) => Bay(x, z) || Parked(x, z) || NearArrival(x, z);
 
         // Trees leave before the ground reaches them and never hide a path behind them. Furniture waits for its ground.
@@ -490,7 +586,7 @@ int n = 0;
             return r;
         }
 
-        GameObject Model(string key, Transform parent, out MeshRenderer near, out MeshRenderer away)
+        GameObject Model(string key, Transform parent, out MeshRenderer near, out MeshRenderer away, List<DialPart> outline = null)
         {
             near = away = null;
             var m = catalog.Model(key);
@@ -499,9 +595,13 @@ int n = 0;
             go.transform.SetParent(parent, false);
             near = Part(go.transform, m.near, catalog.palette, "Proche");
             away = Part(go.transform, m.far, catalog.palette, "Loin");
-            Part(go.transform, m.water, catalog.water, "Eau");
+            var water = Part(go.transform, m.water, catalog.water, "Eau");
             var glass = Part(go.transform, m.glass, catalog.glass, "Verre");
             if (glass) glass.shadowCastingMode = ShadowCastingMode.Off;
+            if (near) outline?.Add(new DialPart(near, m.near));
+            if (away) outline?.Add(new DialPart(away, m.far));
+            if (water) outline?.Add(new DialPart(water, m.water));
+            if (glass) outline?.Add(new DialPart(glass, m.glass));
             Detail(near, away);
             return go;
         }
@@ -520,12 +620,14 @@ int n = 0;
             b.model = null;
             b.near = b.far = null;
             b.mobiles.Clear();
+            b.outline.Clear();
             b.level = level;
             stages.TryGetValue(f.id + "/" + level, out var stage);
             crowd.Employ(i, level > 0 ? stage : null, new Vector3(f.x, 0, f.z));
             if (level == 0) return;
             string key = f.id + "_" + level;
-            b.model = Model(key, b.root, out b.near, out b.far);
+            var outline = f.batch ? b.outline : null;
+            b.model = Model(key, b.root, out b.near, out b.far, outline);
             b.born = grow ? now : -10;
             var entry = catalog.Model(key);
             if (entry?.mobiles == null || stage?.mobiles == null || !b.model) return;
@@ -536,6 +638,7 @@ int n = 0;
                 var r = Part(b.model.transform, q.mesh, catalog.palette, "Mobile " + q.name);
                 r.transform.localPosition = q.pivot;
                 b.mobiles.Add((r.transform, s, q.pivot));
+                outline?.Add(new DialPart(r, q.mesh, s.sorte));
             }
         }
 
@@ -558,7 +661,7 @@ int n = 0;
                 Detail(park.near, park.far);
             }
             CarPark(game, now, reduced);
-            for (int i = 0; i < buildings.Length; i++) Building_(game, i, time, now, reduced);
+            for (int i = 0; i < buildings.Length; i++) Building_(game, i, time, now, reduced, t);
             Props(lens);
             Cars(game, time, delta);
             Bus(game, time);
@@ -572,7 +675,7 @@ int n = 0;
             else if (!on && site) { UnityEngine.Object.Destroy(site); site = null; }
         }
 
-        void Building_(ParkSession game, int i, float time, float now, bool reduced)
+        void Building_(ParkSession game, int i, float time, float now, bool reduced, float fraction)
         {
             var b = buildings[i];
             var f = spec.facilities[i];
@@ -586,9 +689,25 @@ int n = 0;
             {
                 // A ride and its passengers share one clock: the angle comes from the simulation.
                 bool batch = f.batch;
-                float run = !batch ? Mathf.Repeat(time / 12, 1) : state.runUntil > 0 ? Progress(game, i, time) : 0;
+                float run = !batch ? Mathf.Repeat(time / 12, 1) : state.runUntil > 0 ? Progress(game, i, fraction) : 0;
                 switch (m.sorte)
                 {
+                    case "elevation":
+                        // Passenger positions interpolate between the preceding and the current tick.
+                        float lift = 0;
+                        if (batch && state.runUntil > 0)
+                        {
+                            foreach (var rider in game.Visitors)
+                            {
+                                if (rider.goal != i || rider.phase != Phase.Ride) continue;
+                                float duration = Math.Max(1, rider.until - rider.since);
+                                long elapsed = game.Tick - rider.since;
+                                lift = Mathf.Lerp(ParkSession.Lift((elapsed - 1) / duration), ParkSession.Lift(elapsed / duration), fraction);
+                                break;
+                            }
+                        }
+                        part.localPosition = rest + Vector3.up * (m.vitesse * lift);
+                        break;
                     case "rotation": part.localRotation = Quaternion.Euler(0, -360 * m.vitesse * run, 0); break;
                     case "toupie": part.localRotation = Quaternion.Euler(0, time * 60 * m.vitesse, 0); break;
                     case "houle":
@@ -626,10 +745,11 @@ int n = 0;
             Works(ref park.site, game.State.parkingAt != 0, park.root, new Vector3(l.west - 1.2f, 0, 4.4f));
         }
 
-        static float Progress(ParkSession game, int i, float time)
+        static float Progress(ParkSession game, int i, float fraction)
         {
             foreach (var v in game.Visitors)
-                if (v.goal == i && v.phase == Phase.Ride) return Mathf.Clamp01((time * ParkSession.Hz - v.since) / Mathf.Max(1, v.until - v.since));
+                if (v.goal == i && (v.phase == Phase.Ride || (v.phase == Phase.Leave && v.until == game.Tick)))
+                    return Mathf.Clamp01((game.Tick - v.since - 1 + fraction) / Mathf.Max(1, v.until - v.since));
             return 0;
         }
 
@@ -688,28 +808,66 @@ int n = 0;
             foreach (int id in gone) { UnityEngine.Object.Destroy(cars[id].go); cars.Remove(id); }
         }
 
+        // Keep the visiting vehicle on the park side of the tourist coach.
+        // A separate loop keeps its stop visible and clears the coach's doors.
+        const float TurnRadius = 1.55f;
+        Vector3 DeliveryStop => new Vector3(Node(spec.parking.coachNode).x + 1.25f, 0,
+            spec.parking.roadZ + half + 5.85f);
+
+        Vector3 DeliveryRoute(float distance, bool leaving)
+        {
+            var stop = DeliveryStop;
+            float t = Mathf.SmoothStep(0, 1, (distance - 4f) / 10f);
+            float start = stop.z + (leaving ? 2 * TurnRadius : 0);
+            float z = Mathf.Lerp(start, spec.parking.roadZ + half + .99f, t);
+            var at = new Vector3(stop.x + distance, 0, z);
+            if (Orbital) at.z += Approach(at.x);
+            else if (road.Turns) at = road.Fold(at, out _);
+            return at;
+        }
+
         void Visit(ParkSession game, float delta, bool entered, bool reduced)
         {
             if (!game.HasEvent) return;
-            var parked = Node(spec.parking.coachNode);
-            parked.x += 2.06f;
-            parked.z = spec.parking.roadZ + half + .99f;
             bool visit = game.Wallet.offer == Tycoon.Commerce.VisitOffer.Flight;
-            if (entered) eventDrive = 0;
+            if (entered) { eventDrive = 0; turning = false; }
+            if (visit) turning = false;
+            else if (eventDrive >= 1) turning = true;
             eventDrive = reduced ? (visit ? 1 : 0) : Mathf.MoveTowards(eventDrive, visit ? 1 : 0, delta / 6f);
-            void Drive(ref GameObject vehicle,string key,float amount)
+            bool Show(ref GameObject vehicle, string key, float amount, ref MeshRenderer mesh)
             {
-                if (amount > 0 && !vehicle) vehicle = Model(key,root,out _,out _);
-                if (!vehicle) return;
+                if (amount > 0 && !vehicle) vehicle = Model(key, root, out mesh, out _);
+                if (!vehicle) return false;
                 if (vehicle.activeSelf != (amount > 0)) vehicle.SetActive(amount > 0);
-                if (amount <= 0) return;
-                float offset = (1-amount)*(1-amount) * (spec.parking.roadHalf+16);
-                PlaceVehicle(vehicle.transform, parked + Vector3.right * offset, Quaternion.Euler(0,-90,0));
+                return amount > 0;
             }
-            if (game.State.coachArrival > 0) parked.x += 6.7f;
-            Drive(ref eventVehicle, "escale", eventDrive);
-            if (game.State.coachArrival > 0) parked.x -= 6.7f;
-            Drive(ref charter, "navette", game.CoachProgress);
+            float reach = spec.parking.roadHalf + 16;
+            if (Show(ref eventVehicle, "escale", eventDrive, ref visitMesh))
+            {
+                float t = 1 - eventDrive;
+                if (turning && t < .34f)
+                {
+                    float angle = Mathf.SmoothStep(0, 1, t / .34f) * Mathf.PI;
+                    Vector3 centre = DeliveryStop + new Vector3(-Mathf.Sin(angle), 0, 1 - Mathf.Cos(angle)) * TurnRadius;
+                    eventVehicle.transform.SetPositionAndRotation(centre, Quaternion.Euler(0, angle * Mathf.Rad2Deg - 90, 0));
+                }
+                else
+                {
+                    if (turning) t = (t - .34f) / .66f;
+                    float distance = t * t * reach;
+                    Vector3 at = DeliveryRoute(distance, turning);
+                    Vector3 axis = DeliveryRoute(distance + .03f, turning) - at;
+                    eventVehicle.transform.SetPositionAndRotation(at, Quaternion.LookRotation(turning ? axis : -axis));
+                }
+            }
+            float coach = game.CoachProgress;
+            if (Show(ref charter, "navette", coach, ref coachMesh))
+            {
+                var parked = Node(spec.parking.coachNode);
+                parked.x += 2.06f + (1 - coach) * (1 - coach) * reach;
+                parked.z = spec.parking.roadZ + half + .99f;
+                PlaceVehicle(charter.transform, parked, Quaternion.Euler(0, -90, 0));
+            }
         }
 
         void Bus(ParkSession game, float time)

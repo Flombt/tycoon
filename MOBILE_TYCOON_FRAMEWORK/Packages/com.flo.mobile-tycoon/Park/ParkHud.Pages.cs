@@ -216,7 +216,7 @@ namespace MobileTycoon.Park
             foreach (var row in rows) row.Gauge.Animate(now, held == row && repeated, Sim.State.reducedMotion, host.Preferences.particles);
         }
 
-        void DrawRow(Row row, int order, string name, string value, string future, int level, int limit, bool works, float progress, bool project)
+        void DrawRow(Row row, int order, string name, string value, string future, int level, int limit, bool works, float progress, bool project, string waitingFor = null)
         {
             var q = row.Offer = Sim.Quote(row.Kind, row.Index);
             bool max = q.Max, poor = q.Reason == "Solde insuffisant", locked = !q.Available && !poor && !works && !max;
@@ -225,8 +225,8 @@ namespace MobileTycoon.Park
             row.Value.text = max ? value : works || value == "" ? future : $"{value} → {future}";
             row.Card.EnableInClassList("active-row", focusedRow == order);
             row.Card.EnableInClassList("construction", project);
-            row.Level.text = works ? "Travaux" : project ? "Projet" : "Niv. " + level;
-            row.Count.text = works ? Mathf.RoundToInt(progress * 100) + " %" : $"{level} / {limit}";
+            row.Level.text = works ? waitingFor ?? "Travaux" : project ? "Projet" : "Niv. " + level;
+            row.Count.text = !works ? $"{level} / {limit}" : waitingFor != null ? "" : Mathf.RoundToInt(progress * 100) + " %";
             row.Gauge.Set(works ? progress : (float)level / limit, now);
             row.Gauge.EnableInClassList("in-progress", works);
             row.Verb.text = max ? "Maximum" : works ? "En cours" : locked ? "Verrouillé" : project ? "Construire" : "Améliorer";
@@ -257,19 +257,22 @@ namespace MobileTycoon.Park
             Metric(0, live ? $"{Sim.Waiting(i)} / {a.Queue}" : "–");
             Metric(1, live ? $"{Sim.Active(i)} / {a.Slots}" : "–");
             Metric(2, live ? Rate(a.PerMinute) : "–");
-            Metric(3, Money(Sim.Income(live ? a.Fare : Sim.Fare(i, 1, 1))));
+            Metric(3, f.fare == 0 ? "Gratuit" : Money(Sim.Income(live ? a.Fare : Sim.Fare(i, 1, 1))));
             var up = Sim.Preview(i, next, s.speed, s.fare);
             string places = up.Slots != a.Slots || level == limit ? "places" : up.Queue != a.Queue ? "file" : "min";
+            string waitingFor = !s.draining ? null : f.batch && s.runUntil > Sim.Tick ? "Fin du tour" : "Derniers clients";
             DrawRow(rows[0], 0, live ? "Agrandir" : "Projet", !live ? "" : places == "places" ? level == limit ? a.Slots + " pl." : a.Slots.ToString() : places == "file" ? "File " + a.Queue : Rate(a.PerMinute),
                 !live ? up.Slots + (up.Slots > 1 ? " places" : " place") : places == "places" ? up.Slots + " pl." : places == "file" ? up.Queue.ToString() : Rate(up.PerMinute),
-                level, limit, works, Sim.BuildProgress(i), !live);
-            for (int k = 1; k < 3; k++) Visible(rows[k].Card, live && !works);
+                level, limit, works, Sim.BuildProgress(i), !live, waitingFor);
+            Visible(rows[1].Card, live && !works);
+            Visible(rows[2].Card, live && !works && f.fare > 0);
             Visible(followButton, live);
             if (live && !works)
             {
                 int top = f.speedCosts.Length + 1;
                 var quick = Sim.Preview(i, level, Math.Min(top, s.speed + 1), s.fare);
                 DrawRow(rows[1], 1, f.speedLabel, Rate(a.PerMinute) + (s.speed >= top ? "/min" : ""), Rate(quick.PerMinute), s.speed, top, false, 0, false);
+                if (f.fare == 0) return;
                 top = f.fareCosts.Length + 1;
                 var rich = Sim.Preview(i, level, s.speed, Math.Min(top, s.fare + 1));
                 DrawRow(rows[2], 2, f.fareLabel, Money(Sim.Income(a.Fare)), Money(Sim.Income(rich.Fare)), s.fare, top, false, 0, false);
@@ -290,8 +293,8 @@ namespace MobileTycoon.Park
             Metric(1, a.shuttleSeats > 0 ? a.shuttleSeats + " pl." : "–");
             Metric(2, Sim.Visitors.Count.ToString());
             Metric(3, HudText.Decimal(1 + Sim.State.rating * 4) + " / 5");
-            float left = works ? (Sim.State.parkingAt - Sim.Tick) * ParkSession.StepSeconds / Mathf.Max(.1f, b.workSeconds) : 0;
-            DrawRow(rows[0], 0, "Places", a.stalls.ToString(), b.stalls + " places", level, limit, works, 1 - Mathf.Clamp01(left), false);
+            string waitingFor = works && Sim.Tick >= Sim.State.parkingAt ? "Voie occupée" : null;
+            DrawRow(rows[0], 0, "Places", a.stalls.ToString(), b.stalls + " places", level, limit, works, Sim.ParkingBuildProgress, false, waitingFor);
         }
 
         // ------------------------------------------------------------ park list and notebook
@@ -342,7 +345,7 @@ namespace MobileTycoon.Park
             // One directory, including future districts. Quote() enforces the land lock.
             for (int i = 0; i < Site.facilities.Length; i++)
                 if (Sim.State.facilities[i].level > 0) Place(i);
-            Entry("parking", HudSymbol.Car, "Parking", () => ($"Niveau {Sim.State.parkingLevel}", true), () => host.SelectParking());
+            Entry("parking", HudSymbol.Car, "Parking", () => (Sim.State.parkingAt != 0 ? "Travaux" : $"Niveau {Sim.State.parkingLevel}", true), () => host.SelectParking());
             // Show one real project on the first screen, even if its district is still locked.
             int next = -1;
             for (int i = 0; i < Site.facilities.Length; i++)
@@ -423,11 +426,16 @@ namespace MobileTycoon.Park
             Open(Page.Season, HudSymbol.Trophy, "Saison", "Saison " + (Sim.State.season + 2), "");
             origin = Page.Journal;
             Visible(rankLine, false);
-            Text(body, $"Recettes +{Site.season.incomePercent} % pour toujours.", "goal");
-            Text(body, "Les bâtiments et les terrains repartent du début.", "description");
+            Text(body, $"Recettes +{(Sim.State.season + 1) * Site.season.incomePercent} % à vie.", "goal");
+            const string reset = "Parc et parking à reconstruire. Solde de pièces réinitialisé.";
+            var consequences = Text(body, reset, "description");
             var go = Action("confirmer-saison", "Commencer", () => { if (host.StartSeason()) { origin = Page.None; CloseSheet(); } });
             Action("annuler-saison", "Annuler", Back, true);
-            draw = () => go.Available = Sim.CanStartSeason;
+            draw = () =>
+            {
+                consequences.text = Sim.BoostTicksLeft > 0 ? reset + " Gains ×2 conservés." : reset;
+                go.Available = Sim.CanStartSeason;
+            };
             draw();
         }
 
