@@ -80,7 +80,7 @@ namespace MobileTycoon.Park
 #endif
         }
 
-        internal bool ExpectsInformation => catalog.Model("point-information") != null || Array.Exists(sheet.decor, d => d.m == "point-information");
+        internal bool ExpectsInformation => World.Information.HasValue;
         Bounds park;      // where the camera may go when no sheet is open
 
         TycoonCamera MakeView()
@@ -88,36 +88,34 @@ namespace MobileTycoon.Park
             float x0 = float.MaxValue, x1 = float.MinValue, z1 = float.MinValue;
             foreach (var z in spec.zones) { x0 = Mathf.Min(x0, z.x0); x1 = Mathf.Max(x1, z.x1); z1 = Mathf.Max(z1, z.z1); }
             park.SetMinMax(new Vector3(x0, 0, spec.parking.z - 17 + spec.parking.levels[0].South), new Vector3(x1, 0, z1));
-            var gate = spec.facilities[0];
-            foreach (var f in spec.facilities) if (f.role == "entrance") gate = f;
-            // The first view holds everything that is open on day one, not only the gate.
-            var right = Quaternion.Euler(0, Yaw, 0) * Vector3.right;
-            float from = float.MaxValue, to = float.MinValue;
+            // The same ground axes drive the first frame, reset, zoom and sheet focus.
+            const float tilt = OpeningView.Pitch, yaw = OpeningView.Yaw;
+            var turn = Quaternion.Euler(0, yaw, 0);
+            Vector3 right = turn * Vector3.right, forward = turn * Vector3.forward;
+            float sin = Mathf.Sin(tilt*Mathf.Deg2Rad), cos = Mathf.Cos(tilt*Mathf.Deg2Rad);
+            float left = float.MaxValue, bottom = float.MaxValue, top = float.MinValue, far = float.MinValue;
+            void Include(float x, float z, float w, float d, float h)
+            {
+                float u = x*right.x + z*right.z, v = x*forward.x + z*forward.z;
+                float du = (w*Mathf.Abs(right.x)+d*Mathf.Abs(right.z))*.5f;
+                float dv = (w*Mathf.Abs(forward.x)+d*Mathf.Abs(forward.z))*.5f;
+                left = Mathf.Min(left,u-du); far = Mathf.Max(far,u+du);
+                bottom = Mathf.Min(bottom,(v-dv)*sin); top = Mathf.Max(top,(v+dv)*sin + h*cos);
+            }
             foreach (var f in spec.facilities)
-            {
-                if (f.openLevel <= 0) continue;
-                float at = f.x * right.x + f.z * right.z, half = (f.width * Mathf.Abs(right.x) + f.depth * Mathf.Abs(right.z)) * .5f;
-                from = Mathf.Min(from, at - half); to = Mathf.Max(to, at + half);
-            }
-            if (World.Information is Bounds info)
-            {
-                float at = Vector3.Dot(info.center, right);
-                float infoReach = info.extents.x * Mathf.Abs(right.x) + info.extents.z * Mathf.Abs(right.z);
-                from = Mathf.Min(from, at - infoReach);
-                to = Mathf.Max(to, at + infoReach);
-            }
-            var lot = spec.parking.levels[0];
-            float mid = (spec.parking.x + (lot.west + lot.east) * .5f) * right.x + spec.parking.z * right.z, reach = ((lot.east - lot.west) * Mathf.Abs(right.x) + 10 * Mathf.Abs(right.z)) * .5f;
-            from = Mathf.Min(from, mid - reach); to = Mathf.Max(to, mid + reach);
-            // From the car park at the bottom of the screen to the first buildings: where people come from is the first thing to see.
-            float width = Mathf.Clamp(to - from + 2, 31, 42), deep = width / Mathf.Max(.1f, lens.aspect) / Mathf.Sin(46 * Mathf.Deg2Rad);
-            var home = new Vector3(gate.x, 0, Mathf.Max(spec.parking.z + lot.South - 2 - deep * .13f + deep * .5f, spec.parking.z + 20));
-            if (to > from) home += right * ((from + to) * .5f - Vector3.Dot(home, right));
-            float overview = Mathf.Clamp((x1 - x0) * 1.38f, 66, 128);
-            return new TycoonCamera(lens, park, 46, Yaw, home, width, 9, overview);
+                if (f.openLevel > 0) Include(f.x, f.z, f.width, f.depth, f.height);
+            if (World.Information is Bounds info) Include(info.center.x,info.center.z,info.size.x,info.size.z,info.size.y);
+            var p = spec.parking;
+            var l = p.levels[0];
+            Include(p.x + (l.west + l.east)*.5f, p.z + (l.South+5.7f)*.5f, l.east-l.west, 5.7f-l.South, 2);
+            // Reserve room for the bottom bar, and the currencies above the first ride.
+            float aspect = Mathf.Max(.1f,lens.aspect);
+            float width = Mathf.Max(29, far-left+1.6f, (top-bottom)*aspect/.795f);
+            var home = right*((left+far)*.5f) + forward*((top+bottom)*.5f - .012f*width/aspect)/sin;
+            home += World.Skyline.Reframe(right,forward);
+            float overview = Mathf.Max(width, Mathf.Clamp((x1-x0)*1.38f,66,128));
+            return new TycoonCamera(lens,park,tilt,yaw,home,width,9,overview);
         }
-
-        const float Yaw = -11.5f;
 
         // ------------------------------------------------------------ profiles and saves
         string Slot(bool trial) => Path.Combine(folder, trial ? "essai" : "partie");
@@ -137,7 +135,7 @@ namespace MobileTycoon.Park
                 store = new RevisionStore(Slot(trial));
                 store.Load<ParkSession>(_ => null);
             }
-            Session = next ?? new ParkSession(spec);
+            Session = next ?? ParkPanorama.Open(spec);
             Session.Unlimited = trial;
             Preferences.trial = trial;
             if (string.IsNullOrEmpty(Session.State.name)) Session.State.name = Label(spec.title);
@@ -215,7 +213,8 @@ namespace MobileTycoon.Park
         {
             if (Maximum) return;
             var kept = Session;
-            var next = new ParkSession(spec) { Unlimited = kept.Unlimited };
+            var next = ParkPanorama.Open(spec);
+            next.Unlimited = kept.Unlimited;
             next.State.name = Label(spec.title);
             next.State.reducedMotion = kept.State.reducedMotion;
             var wallet = kept.Wallet.Copy();
@@ -420,7 +419,7 @@ namespace MobileTycoon.Park
             // What fits in the strip left above the sheet also limits the zoom.
             float strip = height * (1 - cover) * .8f;
             if (strip < tall) { width *= tall / strip; height = width / Mathf.Max(.1f, lens.aspect); }
-            Vector3 up = Quaternion.Euler(0, -11.5f, 0) * Vector3.forward / Mathf.Sin(46 * Mathf.Deg2Rad);
+            Vector3 up = Quaternion.Euler(0, OpeningView.Yaw, 0) * Vector3.forward / Mathf.Sin(OpeningView.Pitch * Mathf.Deg2Rad);
             var limits = park;
             limits.Encapsulate(new Vector3(at.x, 0, at.z) - up * height * cover * .5f);
             view.Limits = limits;
@@ -486,7 +485,7 @@ namespace MobileTycoon.Park
         // Tight clip planes: the shadow map only covers what is on the screen.
         void Depth()
         {
-            float distance = Mathf.Max(104, view.Width * 1.04f), half = lens.orthographicSize / Mathf.Tan(46 * Mathf.Deg2Rad) + 14;
+            float distance = Mathf.Max(104, view.Width * 1.04f), half = lens.orthographicSize / Mathf.Tan(OpeningView.Pitch * Mathf.Deg2Rad) + 14;
             lens.nearClipPlane = Mathf.Max(.1f, distance - half);
             lens.farClipPlane = distance + half;
             QualitySettings.shadowDistance = distance + half;

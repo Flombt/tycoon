@@ -2,6 +2,16 @@
 
 Ski Tycoon désigne ici Snowlift Valley 1.3.0. Prendre sa carte de départ et son office du tourisme comme référence de parcours. Les règles d’interface actuelles s’appliquent aux nouveaux jeux.
 
+## Contrôle de l’ouverture
+
+Depuis le dossier de l’usine, exécuter `python -B validation/premiere-partie/test_ouverture.py` puis `python -B -m usine controle`. Les cas couvrent le service fermé, gratuit, sans palier ou bloqué, le vestiaire obligatoire, l’office unique et le cadrage en 486 × 864, 360 × 640 et 390 × 844.
+
+Sur le lecteur de revue du paquet Park, utiliser `-park-save <profil-vide> -park-review <sortie> -park-arrival-only`. Conserver `1-accueil.png`, `2-office.png` et `revue.json`. Le parcours touche le bâtiment, vérifie le répertoire et les fiches visibles, puis compte les passages sur 180 secondes simulées. Rejouer l’achat séparément avec `-park-first-minute-only` et un autre profil. Une capacité affichée ne prouve pas une vente. Vérifier les temps d’attente si le service est peu fréquenté.
+
+Pour les trois mini-tests, utiliser `python -B -m usine premiere-minute --tout`. Examiner la carte, l’office et le café. Les places y sont décoratives. Comparer les ventes du café et les recettes du transport avant et après amélioration. Pour les jeux à moteur propre, utiliser leurs scénarios Windows. Les constats historiques ci-dessous décrivent les anciennes versions.
+
+## Comparaison et premier achat
+
 Depuis `IDLE_GAME_FACTORY`, `python -B -m usine comparer <jeu> --jouer` produit la planche et rejoue l’achat sur une sauvegarde temporaire normale. Le lecteur cherche la première offre abordable pendant 60 secondes simulées, vérifie le clic et le débit, puis attend le niveau obtenu. Le solde au clic et celui à la fin des éventuels travaux correspondent à deux instants distincts. Les maquettes et le plan viennent de `usine previsualiser`. [Parcours complet](../../.agents/skills/idle-game-factory/references/premier-jeu.md)
 
 ## Comparer deux jeux
@@ -52,3 +62,19 @@ dotnet run --project IDLE_GAME_FACTORY/validation/premiere-partie/Cycles/Cycles.
 ```
 
 Le contrôle couvre la reprise, l’arrivée au dernier pas, le départ à plein, la caisse individuelle et le client trop éloigné pour rejoindre le groupe. Il ne modifie aucune sauvegarde. Pour les captures, ajouter `-park-exploration-only` à la commande du lecteur de revue utilisant `-park-review <sortie> -park-save <dossier-neuf> -park-volume 0`. Examiner les cadrans circulaires en gros plan et l’absence d’empilement en panorama. Vérifier la lisibilité des extensions, le raccord des voies et le zoom dans les deux sens.
+
+## Comparer les images du lecteur
+
+Les revues Windows du paquet Park, du premier achat et des trois mini-tests produisent `premiere-image.html` et `premiere-image.json` à côté de la capture. Pour une autre scène ou un contrôle ciblé, lancer `python -B -m usine.premiere_image chemin/1-accueil.png`. Ajouter `--mini` pour une scène avec panneau de commande bas. Utiliser le Python de l’usine avec Pillow.
+
+Comparer le haut, le centre et le bas hors des commandes. Le quadrillage repère des cases presque uniformes, sans noter le style. Une capture inutilisable, horizontale ou quasiment unie échoue. Examiner visuellement les silhouettes coupées, les terrains en attente, les collisions avec les parcours et la lisibilité des cibles. Rejouer avec puis sans animation réduite. Vérifier dans la vue de départ le mouvement de la circulation et de l’activité. Les ventes sur 180 secondes restent un test séparé. Sur les mini-tests, vérifier les cinq captures et les recettes distinctes du transport et du café.
+
+Les trois mini-tests chargent le premier trajet en cours. Dans chaque rapport, contrôler que openingMoving et openingWaiting sont positifs et que openingCoins vaut 24. Le compteur de la minute démarre à la première vue jouable. La préparation du scénario ne rapporte aucune pièce. Les contrôles unitaires des trajets restent à leur origine temporelle.
+
+## Direction et envie de continuer
+
+Du bas de l’écran vers le fond du parc, la carte monte vers le haut à droite comme dans Snowlift. Rejeter une montée verticale ou vers la gauche, y compris dans les entraînements, les mini-tests et les vues de reprise. Sur le paquet Park, utiliser `OpeningView` en projection orthographique à 46° et −11,5°. Mesurer à l’écran le sens de l’axe de profondeur au sol après ouverture, recentrage et dézoom. La cible est de 28 pixels à droite pour 100 de montée. Dans une capture PNG, cela signifie que x augmente et que y diminue. Le sens de circulation d’un véhicule ne définit pas la perspective.
+
+Conserver aussi `3-agrandissement.png` si un agrandissement est accessible. Vérifier le gain indiqué sur la carte, l’ouverture de la fiche sans débit, le changement de capacité et le projet présenté dans `2-office.png`. Sur une partie distincte, vérifier le débit unique, puis le passage au niveau suivant après les travaux et la sortie des visiteurs déjà à bord. Par exemple, un bassin occupé pendant 26 secondes peut encore fonctionner à l’ancien niveau après 20 secondes. Sur les trois réseaux, le champ `rightPerRise` de `proof.json` garde la pente projetée.
+
+Montrer la carte sans explication à une personne qui découvre le jeu. Recueillir ses réponses à « Que se passe-t-il ici ? », « Que changerais-tu en premier ? » et « Qu’aimerais-tu ouvrir ensuite ? ». Conserver les observations séparément des résultats de simulation.

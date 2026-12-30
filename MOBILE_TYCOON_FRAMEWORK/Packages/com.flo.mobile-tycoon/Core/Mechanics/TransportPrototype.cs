@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace MobileTycoon.Mechanics
 {
-    public enum TransportUpgrade { Capacity, Cadence }
+    public enum TransportUpgrade { Capacity, Cadence, Cafe }
     public enum TransportPhase { Waiting, Boarding, Outbound, Travelling, Inbound, Servicing, Takeoff, Finished }
 
     public readonly struct TransportPose
@@ -33,7 +33,12 @@ namespace MobileTycoon.Mechanics
         public static IReadOnlyList<string> Modes { get; } = Array.AsReadOnly(new[] { "marina", "ferroviaire", "aeroport" });
 
         readonly List<TransportPose> poses = new List<TransportPose>();
-        readonly bool[] bought = new bool[2];
+        readonly bool[] bought = new bool[3];
+        // Each admitted party orders one drink tray independently of boarding.
+        // The price is agreed on admission, including for a queued order.
+        readonly Queue<int> drinkTickets = new Queue<int>();
+        const int Preparation = 3 * TicksPerSecond / 2;
+        int readyAt;
         int nextId;
 
         protected readonly List<Vehicle> Vehicles = new List<Vehicle>();
@@ -48,7 +53,14 @@ namespace MobileTycoon.Mechanics
         internal int DemandLimit { get; set; } = int.MaxValue;
         internal int Accepted { get; private set; }
         internal int Delivered { get; private set; }
-        internal int Revenue { get; private set; }
+        public int Revenue { get; private set; } // Transport only, as in the original comparison.
+        public int CafeRevenue { get; private set; }
+        public int CafeSales { get; private set; }
+        public int CafeOrders { get; private set; }
+        public int CafePrice => Has(TransportUpgrade.Cafe) ? 2 : 1;
+        public int CafeQueue => drinkTickets.Count;
+        public float CafeProgress => CafeQueue == 0 ? 0 : 1 - (readyAt - Tick) / (float)Preparation;
+        public string CafeName => Mode == "marina" ? "Café du port" : Mode == "ferroviaire" ? "Café de la gare" : "Café du terminal";
         internal int Spent { get; private set; }
         internal int CorridorUses { get; private protected set; }
 
@@ -72,15 +84,39 @@ namespace MobileTycoon.Mechanics
             return simulation;
         }
 
+        // The playable scene opens on the first journey. The individual
+        // transport checks still use Create() and start before boarding.
+        public static TransportPrototype OpenForVisitors(string mode)
+        {
+            var simulation = Create(mode);
+            int initial = simulation.Coins;
+            // The second wave reaches all three scenes at or before 4 s.
+            // Move past the exact leg boundary at tick 121, where a new
+            // segment has just been reserved and its progress is still zero.
+            int opening = Seconds(4) + 4;
+            while (simulation.Tick < opening) simulation.Step();
+            if (simulation.Completed != 0 || simulation.Revenue != 0)
+                throw new InvalidOperationException("Trajet terminé avant l’ouverture du scénario.");
+            // Leave all riders, reservations and pending orders in place.
+            // The till only records sales made during the playable minute.
+            simulation.Coins = initial;
+            simulation.CafeRevenue = simulation.CafeSales = 0;
+            simulation.CafeOrders = simulation.CafeQueue;
+            return simulation;
+        }
+
         public int Cost(TransportUpgrade upgrade) => upgrade switch
         {
             TransportUpgrade.Capacity => 24,
             TransportUpgrade.Cadence => 20,
+            TransportUpgrade.Cafe => 12,
             _ => throw new ArgumentOutOfRangeException(nameof(upgrade))
         };
 
         // Upgrade labels describe the change before the player spends.
-        public abstract string Label(TransportUpgrade upgrade);
+        public string Label(TransportUpgrade upgrade) =>
+            upgrade == TransportUpgrade.Cafe ? CafeName : TransportLabel(upgrade);
+        protected abstract string TransportLabel(TransportUpgrade upgrade);
         public bool Has(TransportUpgrade upgrade) => bought[(int)upgrade];
         public bool CanBuy(TransportUpgrade upgrade) => Coins >= Cost(upgrade) && !Has(upgrade);
 
@@ -100,6 +136,14 @@ namespace MobileTycoon.Mechanics
         {
             Tick++;
             Advance();
+            if (drinkTickets.Count > 0 && Tick >= readyAt)
+            {
+                int payment = drinkTickets.Dequeue();
+                CafeRevenue += payment;
+                CafeSales++;
+                Coins += payment;
+                if (drinkTickets.Count > 0) readyAt = Tick + Preparation;
+            }
             RefreshPoses();
         }
 
@@ -126,6 +170,9 @@ namespace MobileTycoon.Mechanics
             int admission = Math.Min(Math.Min(requested, room), DemandLimit - Accepted);
             if (admission <= 0) return 0;
             Accepted += admission;
+            if (drinkTickets.Count == 0) readyAt = Tick + Preparation;
+            drinkTickets.Enqueue(CafePrice);
+            CafeOrders++;
             return admission;
         }
 
@@ -228,7 +275,7 @@ namespace MobileTycoon.Mechanics
 
             public Marina() : base("marina", "Marina") => AddVehicle("ponton-1");
             public override int Waiting => waiting;
-            public override string Label(TransportUpgrade upgrade) => upgrade == TransportUpgrade.Capacity ? "Second ponton" : "Entretien rapide";
+            protected override string TransportLabel(TransportUpgrade upgrade) => upgrade == TransportUpgrade.Capacity ? "Second ponton" : "Entretien rapide";
 
             protected override void OnPurchase(TransportUpgrade upgrade)
             {
@@ -300,7 +347,7 @@ namespace MobileTycoon.Mechanics
             }
 
             public override int Waiting => waiting[West] + waiting[East];
-            public override string Label(TransportUpgrade upgrade) => upgrade == TransportUpgrade.Capacity ? "Doubler la voie" : "Embarquement rapide";
+            protected override string TransportLabel(TransportUpgrade upgrade) => upgrade == TransportUpgrade.Capacity ? "Doubler la voie" : "Embarquement rapide";
             static string Side(int index) => index == West ? "ouest" : "est";
             static string Platform(int index) => $"gare-{Side(index / 2)}-{1 + index % 2}";
             static string TrackEnd(int direction, int track) => $"voie-{Side(direction)}-{track + 1}";
@@ -383,7 +430,7 @@ namespace MobileTycoon.Mechanics
             public Airport() : base("aeroport", "Aéroport") { }
 
             public override int Waiting => waiting;
-            public override string Label(TransportUpgrade upgrade) => upgrade == TransportUpgrade.Capacity ? "Seconde porte" : "Équipe au sol";
+            protected override string TransportLabel(TransportUpgrade upgrade) => upgrade == TransportUpgrade.Capacity ? "Seconde porte" : "Équipe au sol";
 
             protected override void Advance()
             {

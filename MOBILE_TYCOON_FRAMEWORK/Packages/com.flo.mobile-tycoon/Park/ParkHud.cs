@@ -60,6 +60,9 @@ namespace MobileTycoon.Park
         readonly Label amount, message;
         readonly HudIcon infinity;
         readonly HudControl wallet, home, bonusButton, hint;
+        readonly Label hintGain;
+        int hintIndex = -1;
+        double guideAt, nextGuideCheck;
         readonly List<HudControl> controls = new List<HudControl>();
         readonly int fixedControls;
         readonly VisualElement follow;
@@ -123,8 +126,13 @@ namespace MobileTycoon.Park
             Text(labels, "Gains ×2", "bonus-heading");
             bonusTime = Text(labels, "", "bonus-clock");
 
-            hint = Button(baseLayer, "guide", "guichet-guide", "Première amélioration", () => host.Select(0));
-            Text(hint.Face, "Touche", "hint-label");
+            guideAt = now + 9;
+            hint = Button(baseLayer, "guide", "guichet-guide", "Voir l’agrandissement", () =>
+            {
+                if (hintIndex >= 0 && !Sim.State.hintSeen && Sim.Quote(Upgrade.Level, hintIndex).Available)
+                    host.Select(hintIndex);
+            });
+            hintGain = Text(hint.Face, "", "hint-label");
             Icon(hint.Face, HudSymbol.Hand, 21, true).style.rotate = new Rotate(new Angle(90, AngleUnit.Degree));
             Visible(hint, false);
 
@@ -265,6 +273,9 @@ namespace MobileTycoon.Park
         {
             CancelInput();
             Close(true);
+            guideAt = now + 9;
+            hintIndex = -1;
+            Visible(hint, false);
             nextDraw = 0;
             lastBonus = -2;
         }
@@ -338,6 +349,66 @@ namespace MobileTycoon.Park
             return dial;
         }
 
+        // Recommend a visible increase in capacity. The player still chooses
+        // whether to buy after seeing the normal quote on the facility sheet.
+        internal static ParkOffer? FirstExpansion(ParkSession park)
+        {
+            if (park.State.hintSeen) return null;
+            ParkOffer? best = null;
+            int priority = -1;
+            for (int i = 0; i < park.Site.facilities.Length; i++)
+            {
+                var f = park.Site.facilities[i];
+                int level = park.State.facilities[i].level;
+                if (level < 1 || level >= f.levels.Length || f.levels[level].slots <= f.levels[level - 1].slots) continue;
+                int rank = f.role == "activity" ? 2 : f.role != "entrance" && f.fare > 0 ? 1 : 0;
+                if (rank < priority) continue;
+                var offer = park.Quote(Upgrade.Level, i);
+                if (!offer.Available || (rank == priority && best.HasValue && offer.Cost >= best.Value.Cost)) continue;
+                best = offer;
+                priority = rank;
+            }
+            return best;
+        }
+
+        bool PlaceGuide(Camera lens)
+        {
+            if (now < guideAt || IsOpen || closing || host.Following || host.Away || host.Maximum || Market.Blocking || Sim.State.hintSeen)
+                return false;
+            if (now >= nextGuideCheck && !hint.HasInput)
+            {
+                nextGuideCheck = now + .25;
+                var choice = FirstExpansion(Sim);
+                hintIndex = choice?.Index ?? -1;
+                if (choice.HasValue)
+                {
+                    var f = Site.facilities[hintIndex];
+                    int level = choice.Value.Level;
+                    int extra = f.levels[level].slots - f.levels[level - 1].slots;
+                    string unit = KartTrack(hintIndex) ? " pilote" : " place";
+                    hintGain.text = "+" + extra + unit + (extra == 1 ? "" : "s");
+                    hintGain.style.fontSize = LargeText ? 16 : 13;
+                    hint.tooltip = "Agrandir · " + f.label;
+                }
+            }
+            if (hintIndex < 0) return false;
+            var p = Point(lens, host.World.Head(hintIndex));
+            float w = baseLayer.layout.width, h = baseLayer.layout.height;
+            if (p.x < 0 || p.x > w || p.y < 0 || p.y > h - 68) return false;
+            float width = LargeText ? 130 : 110;
+            hint.style.width = width;
+            // Leave room for the service dial above the building and the wallet.
+            float y = p.y - 62;
+            float x = p.x - width * .5f;
+            if (y < 62)
+            {
+                y = Mathf.Max(62, p.y - 22);
+                x = p.x < w * .5f ? p.x + 22 : p.x - width - 22;
+            }
+            hint.style.translate = new Translate(Mathf.Clamp(x, 6, Mathf.Max(6, w - width - 6)), y, 0);
+            return true;
+        }
+
         public void Refresh(Camera lens)
         {
             UpdateMargins();
@@ -348,13 +419,7 @@ namespace MobileTycoon.Park
             Visible(dock, !host.Following);
             Visible(bonusButton, !host.Following);
             Visible(follow, host.Following);
-            bool guide = !IsOpen && !host.Following && !host.Away && !Sim.State.hintSeen && Sim.State.facilities[0].level == 1 && !Sim.Building(0);
-            if (guide)
-            {
-                var p = Point(lens, host.World.Head(0));
-                hint.style.translate = new Translate(Mathf.Clamp(p.x - 40, 6, Mathf.Max(6, baseLayer.layout.width - 86)), p.y - 26, 0);
-            }
-            Visible(hint, guide);
+            Visible(hint, PlaceGuide(lens));
             RefreshTimers(lens);
             if (now < nextDraw) return;
             nextDraw = now + .15;

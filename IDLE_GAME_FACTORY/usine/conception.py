@@ -24,6 +24,35 @@ def identifiant(valeur):
     return isinstance(valeur, str) and re.fullmatch(r"[a-z][a-z0-9-]{0,47}", valeur) is not None
 
 
+SERVICES = ("change", "food", "drink", "shop", "rest")
+
+
+def _payant(i):
+    return isinstance(i.get("prix"), (int, float)) and i["prix"] > 0 and len(i.get("paliers", [])) >= 2
+
+
+def _service(i, requis):
+    return (i.get("role") in SERVICES and _payant(i)
+            and (i.get("role") != "change" or i.get("id") in requis))
+
+
+def ouverture(concept):
+    """Compléter le départ avant le plan, les objectifs et les prix. Garder les indices publiés."""
+    lieux = concept.get("installations", [])
+    if not lieux or not all(isinstance(i, dict) for i in lieux):
+        return concept
+    ouverts = {i.get("id") for i in lieux if i.get("ouvert")}
+    requis = {i.get("requis") for i in lieux if i.get("ouvert") and i.get("role") == "activity"}
+    if any(i.get("ouvert") and _service(i, requis) for i in lieux):
+        return concept
+    candidats = [i for i in lieux if i.get("zone") == 0 and _service(i, requis)
+                 and (not i.get("requis") or i["requis"] in ouverts)]
+    if not candidats:
+        return concept
+    choix = min(candidats, key=lambda i: (i.get("id") not in requis, SERVICES.index(i["role"])))
+    return {**concept, "installations": [{**i, "ouvert": 1} if i is choix else i for i in lieux]}
+
+
 def controler(c):
     """Renvoie la liste des défauts. Vide = concept accepté."""
     d = []
@@ -133,8 +162,16 @@ def controler(c):
     if any(i["id"] in ("parking", "communs", "personnages") for i in inst):
         dire("identifiant réservé : parking, communs ou personnages")
     debut = [i for i in inst if i.get("ouvert")]
-    if not any(i["role"] == "activity" for i in debut):
-        dire("une activité doit être ouverte dès le départ (ouvert: 1)")
+    if not any(i["role"] == "entrance" for i in debut):
+        dire("le guichet doit être ouvert au départ")
+    if not any(i["role"] == "activity" and _payant(i) for i in debut):
+        dire("une activité payante et améliorable doit être ouverte dès le départ")
+    requis = {i.get("requis") for i in debut if i.get("role") == "activity"}
+    if not any(_service(i, requis) for i in debut):
+        dire("prévoir un service payant et améliorable en première zone, distinct du guichet et de l’activité")
+    for i in debut:
+        if i.get("requis") and not any(j["id"] == i["requis"] for j in debut):
+            dire(f"{i['id']} : prérequis fermé au départ ({i['requis']})")
     if any(i["zone"] != 0 for i in debut):
         dire("seules des installations de la première zone peuvent être ouvertes au départ")
     return d

@@ -15,6 +15,7 @@ from pathlib import Path
 from atelier.traces import GABARIT
 
 from . import carte, conception, economie, modeles, parkings, references, unity
+from .premiere_image import REFERENCE as REFERENCE_ACCUEIL
 from .commun import JEUX, SOCLE, USINE, Refus, dire, ecrire, empreinte, lire
 
 ICI = Path(__file__).parent
@@ -42,21 +43,21 @@ class Production:
 
     def _charger(self):
         self.etat = lire(self.f / "etat.json", {"etapes": {}})
-        self.concept = parkings.verser(lire(self.f / "concept.json", {}), self.f)
+        self.concept = conception.ouverture(parkings.verser(lire(self.f / "concept.json", {}), self.f))
 
     # ---------------------------------------------------------------- empreintes
     def cle(self, etape):
         amont = [self.etat["etapes"].get(e, {}).get("cle", "?") for e in ETAPES[etape][1]]
         source = {
             "concept": lambda: [empreinte(self.f / "concept.json", ICI / "conception.py", USINE / "atelier/escales.py", USINE / "atelier/traces.py")] + ([empreinte(self.f / "parking.json")] if self._neuf() else []),
-            "carte": lambda: [empreinte(ICI / "carte.py")] + self._plans(),
+            "carte": lambda: [empreinte(ICI / "carte.py", ICI / "commun.py")] + self._plans(),
             "modeles": lambda: sorted(modeles.attendus(self.concept, self.d).values()),
             "sons": lambda: [empreinte(ICI / "audio.py"), repr(self.concept.get("sons"))],
             "economie": lambda: [empreinte(ICI / "economie.py", ICI / "assemblage.py", USINE / "banc", MOTEUR)] + self._plans(),
             "epreuves": lambda: [empreinte(USINE / "banc", MOTEUR)],
             "compilation": lambda: [empreinte(SOCLE / unity.PAQUET, ICI / "unity.py", SOCLE / "Tools/Commerce/PlayCommerce.cs", SOCLE / "Tools/Commerce/installer.py")]
                 + ([empreinte(self.d / "Assets/Jeu/Donnees/Paysage.json", *sorted((self.d / "Assets/Jeu/Paysage").rglob("*.fbx")))] if (self.d / "Assets/Jeu/Donnees/Paysage.json").exists() else []),
-            "revue": lambda: [],
+            "revue": lambda: [empreinte(ICI / "premiere_image.py", REFERENCE_ACCUEIL)],
             "livraison": lambda: [],
         }[etape]()
         import hashlib
@@ -74,8 +75,12 @@ class Production:
         return e.get("statut") == "faite" and e.get("cle") == self.cle(etape) and self._present(etape)
 
     def _present(self, etape):
+        if etape == "revue":
+            dossier = self.f / "revue"
+            return all((dossier / nom).is_file() and (dossier / nom).stat().st_size > 0
+                       for nom in ("revue.json", "1-accueil.png", "premiere-image.html", "premiere-image.json"))
         temoin = {"carte": self.f / "carte.json", "economie": self.f / "Site.json", "compilation": self.d / "Builds/Revue/Tycoon.exe",
-                  "revue": self.f / "revue/revue.json", "livraison": self.d / "Builds/Windows/Tycoon.exe", "sons": self.d / "Assets/Jeu/Donnees/Sons.json"}.get(etape)
+                  "livraison": self.d / "Builds/Windows/Tycoon.exe", "sons": self.d / "Assets/Jeu/Donnees/Sons.json"}.get(etape)
         return temoin is None or temoin.exists()
 
     def noter(self, etape, statut, **plus):

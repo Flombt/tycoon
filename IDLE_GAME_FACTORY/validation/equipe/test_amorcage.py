@@ -21,6 +21,14 @@ def generer(*args, texte=None):
 
 
 class Amorcage(unittest.TestCase):
+    def test_premiere_vue_et_prochaine_etape(self):
+        for idee in ("Un parc botanique", "Un mini-test ferroviaire"):
+            with self.subTest(idee=idee):
+                prompt = generer("--", idee)
+                for exigence in ("haut à droite", "après recentrage", "bénéfice du premier achat",
+                                 "prochain projet réel", "donne envie de rester"):
+                    self.assertIn(exigence, prompt)
+
     def test_le_readme_et_la_commande_utilisent_le_meme_modele(self):
         accueil = (RACINE / "README.md").read_text(encoding="utf-8")
         modele = re.search(r"### Prompt type à copier\n.*?```text\n(.*?)\n```", accueil, re.S)

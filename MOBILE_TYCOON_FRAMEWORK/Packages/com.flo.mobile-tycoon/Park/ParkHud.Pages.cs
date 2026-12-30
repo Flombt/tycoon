@@ -30,6 +30,20 @@ namespace MobileTycoon.Park
 
         internal static HudSymbol Symbol(string icon) => Enum.TryParse(icon, true, out HudSymbol s) ? s : HudSymbol.Ticket;
 
+        bool KartTrack(int index)
+        {
+            var f = Site.facilities[index];
+            return f.role == "activity" && (f.activity ?? "").IndexOf("kart", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        HudSymbol FacilitySymbol(int index)
+        {
+            var f = Site.facilities[index];
+            if (KartTrack(index)) return HudSymbol.Car;
+            if (f.role == "food" && f.unit == "repas") return HudSymbol.Meal;
+            return Symbol(host.Look(f.id));
+        }
+
         // ------------------------------------------------------------ buildings and car park
         public void ShowFacility(int i)
         {
@@ -37,7 +51,7 @@ namespace MobileTycoon.Park
             returnOffset = scroll?.scrollOffset ?? default;
             selection = i;
             var f = Site.facilities[i];
-            var symbol = Symbol(host.Look(f.id));
+            var symbol = FacilitySymbol(i);
             portrait = new HudPortrait(symbol, i % 4);
             Open(Page.Facility, symbol, Site.zones[f.zone].label, f.label, "", portrait);
             sheet.AddToClassList("service");
@@ -294,6 +308,7 @@ namespace MobileTycoon.Park
             Visible(rankLine, false);
             Visible(hero, false);
             var sync = new System.Collections.Generic.List<Action>();
+            var expansion = FirstExpansion(Sim);
             void Entry(string id, HudSymbol symbol, string name, Func<(string state, bool open)> read, Action go)
             {
                 var card = Box(body, "trail");
@@ -310,28 +325,46 @@ namespace MobileTycoon.Park
                 sync.Add(Sync);
                 Sync();
             }
-            void Place(int at) => Entry(Site.facilities[at].id, Symbol(host.Look(Site.facilities[at].id)), Site.facilities[at].label, () =>
+            void Place(int at)
             {
-                int l = Sim.State.facilities[at].level;
-                return (Sim.Building(at) ? "Travaux" : l > 0 ? "Niveau " + l : "À ouvrir · " + Money(Math.Max(0, Sim.Quote(Upgrade.Level, at).Cost)), l > 0);
-            }, () => host.Select(at));
-            // The map never points at a future building: the next one to open leads this list.
+                var f = Site.facilities[at];
+                Entry(f.id, FacilitySymbol(at), f.label, () =>
+                {
+                    int level = Sim.State.facilities[at].level;
+                    if (expansion?.Index == at)
+                        return ($"Niv. {level} · {f.levels[level - 1].slots} → {f.levels[level].slots} pl.", true);
+                    if (level > 0) return (Sim.Building(at) ? "Travaux" : "Niveau " + level, true);
+                    if (f.zone >= Sim.State.zones) return (Site.zones[f.zone].label, false);
+                    return (Sim.Building(at) ? "Travaux" : "À ouvrir · " + Money(Math.Max(0, Sim.Quote(Upgrade.Level, at).Cost)), false);
+                }, () => host.Select(at));
+            }
+            // One directory, including future districts. Quote() enforces the land lock.
+            for (int i = 0; i < Site.facilities.Length; i++)
+                if (Sim.State.facilities[i].level > 0) Place(i);
+            Entry("parking", HudSymbol.Car, "Parking", () => ($"Niveau {Sim.State.parkingLevel}", true), () => host.SelectParking());
+            // Show one real project on the first screen, even if its district is still locked.
             int next = -1;
             for (int i = 0; i < Site.facilities.Length; i++)
-                if (Site.facilities[i].zone < Sim.State.zones && !Sim.Raised(i) && (next < 0 || Sim.Quote(Upgrade.Level, i).Cost < Sim.Quote(Upgrade.Level, next).Cost)) next = i;
+            {
+                var f = Site.facilities[i];
+                if (f.role != "activity" || Sim.State.facilities[i].level > 0) continue;
+                if (next < 0 || f.zone < Site.facilities[next].zone) next = i;
+            }
             if (next >= 0) Place(next);
-            Entry("parking", HudSymbol.Car, "Parking", () => ($"Niveau {Sim.State.parkingLevel}", true), () => host.SelectParking());
             for (int k = 0; k < Site.zones.Length; k++)
             {
                 int zone = k;
-                if (k >= Sim.State.zones)
-                {
-                    if (k == Sim.State.zones) Entry("terrain-" + k, HudSymbol.Lock, Site.zones[k].label, () => ("Terrain · " + Money(Math.Max(0, Sim.Quote(Upgrade.Zone, zone).Cost)), false), () => host.SelectZone(zone));
-                    continue;
-                }
-                for (int i = 0; i < Site.facilities.Length; i++) if (Site.facilities[i].zone == k && i != next) Place(i);
+                if (zone == Sim.State.zones)
+                    Entry("terrain-" + zone, HudSymbol.Lock, Site.zones[zone].label,
+                        () => ("Terrain · " + Money(Math.Max(0, Sim.Quote(Upgrade.Zone, zone).Cost)), false), () => host.SelectZone(zone));
+                for (int i = 0; i < Site.facilities.Length; i++)
+                    if (i != next && Site.facilities[i].zone == zone && Sim.State.facilities[i].level == 0) Place(i);
             }
-            draw = () => { foreach (var s in sync) s(); };
+            draw = () =>
+            {
+                expansion = FirstExpansion(Sim);
+                foreach (var s in sync) s();
+            };
         }
 
         void ShowJournal()

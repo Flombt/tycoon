@@ -225,6 +225,7 @@
   },
   {
    "id": "gaufres",
+   "ouvert": 1,
    "titre": "Gaufres et crêpes",
    "action": "Prennent un goûter chaud",
    "unite": "goûters",

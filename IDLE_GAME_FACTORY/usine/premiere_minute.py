@@ -19,7 +19,7 @@ ANCRES = {
                     for cote in ("ouest", "est") for voie in (1, 2)},
     "aeroport": {"approche", "seuil-piste", "bretelle", "poste-1", "poste-2", "envol"},
 }
-CAPTURES = ("accueil.png", "en-service.png", "apres-achat.png")
+CAPTURES = ("accueil.png", "office.png", "en-service.png", "cafe.png", "apres-achat.png")
 EXE = "PremiereMinute.exe"
 ARGUMENTS_LECTEUR = ("-noaudio", "-screen-fullscreen", "0", "-screen-width", "486", "-screen-height", "864")
 
@@ -136,12 +136,22 @@ def verifier_lecteur(exe, mecanique, sortie):
         defauts.append(f"Rejeu incomplet ou en échec · code {code}")
     if len(controles) != 2 or not all(c.get("passed") is True for c in controles):
         defauts.append("Les deux épreuves critiques doivent réussir.")
+    direction = r.get("rightPerRise")
+    if type(direction) not in (int, float) or not abs(direction - .283) < .02:
+        defauts.append("Vue attendue vers le haut à droite · 28 pixels à droite pour 100 de montée.")
+    bilan = r.get("baseline", {})
+    if r.get("openingMoving", 0) < 1 or r.get("openingWaiting", 0) < 1 or r.get("openingCoins") != 24:
+        defauts.append("Premier trajet, file ou solde initial non vérifié dès le lancement.")
+    if any(bilan.get(champ, 0) <= 0 for champ in ("transportRevenue", "cafeRevenue", "cafeSales")):
+        defauts.append("Recettes séparées du transport et du café absentes de la première minute.")
     for nom in CAPTURES:
         fichier = sortie / nom
         if not fichier.is_file() or fichier.stat().st_size < 24:
             defauts.append(f"Capture absente ou tronquée · {nom}")
     if defauts:
         raise Refus(f"Témoin {mecanique} · {journal}", defauts)
+    from .premiere_image import comparer
+    comparer(sortie / "accueil.png", mini=True)
     return r
 
 

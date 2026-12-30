@@ -335,16 +335,21 @@ def cadrage_depart(concept, carte, aspect=486 / 864):
     P = parkings.pour(concept)
     (a, b), sud = P.ouest_est(1), P.sud(1)
     ouverts = [T[i["id"]] for i in concept["installations"] if i.get("ouvert")]
-    bandes = [(t["x"] * c + t["z"] * s, (t["width"] * abs(c) + t["depth"] * abs(s)) / 2) for t in ouverts]
-    bandes.append(((pk["x"] + (a + b) / 2) * c + pk["z"] * s, ((b - a) * abs(c) + 10 * abs(s)) / 2))
-    g, d = min(m - r for m, r in bandes), max(m + r for m, r in bandes)
-    large = min(42, max(31, d - g + 2))
-    haut = large / aspect / math.sin(math.radians(CAMERA[0]))
-    porte = next(t for i, t in ((i, T[i["id"]]) for i in concept["installations"]) if i["role"] == "entrance")
-    z0 = max(pk["z"] + sud - 2 + haut * 0.37, pk["z"] + 20)
-    x0 = porte["x"] + c * ((g + d) / 2 - (porte["x"] * c + z0 * s))
-    z0 += s * ((g + d) / 2 - (porte["x"] * c + z0 * s))
-    return x0, z0, large
+    pente = math.radians(CAMERA[0])
+    sin, cos = math.sin(pente), math.cos(pente)
+    volumes = [(t["x"], t["z"], t["width"], t["depth"], t["height"]) for t in ouverts]
+    volumes.append((pk["x"] + (a+b)/2, pk["z"] + (sud+5.7)/2, b-a, 5.7-sud, 2))
+    volumes.extend((q["x"], q["z"], 3.4, 2.62, 2.4) for q in carte.get("decor", []) if q["m"] == "point-information")
+    gauche = bas = math.inf
+    droite = haut = -math.inf
+    for x, z, l, p, h in volumes:
+        u, v = x*c + z*s, z*c - x*s
+        du, dv = (l*abs(c)+p*abs(s))/2, (l*abs(s)+p*abs(c))/2
+        gauche, droite = min(gauche, u-du), max(droite, u+du)
+        bas, haut = min(bas, (v-dv)*sin), max(haut, (v+dv)*sin + h*cos)
+    large = max(29, droite-gauche+1.6, (haut-bas)*aspect/.795)
+    u, v = (gauche+droite)/2, ((haut+bas)/2 - .012*large/aspect)/sin
+    return c*u-s*v, s*u+c*v, large
 
 
 def premier_ecran(concept, carte, aspect=486 / 864):
@@ -470,6 +475,12 @@ def semer(concept, carte):
         decor.append(dict(m="point-information", x=x, z=z, r=0, s=1, zone=0, rayon=rayon))
         break
 
+    else:
+        raise Refus("Accueil sans point d’information", ["Libérer une emprise près du guichet avant de semer le décor."])
+
+    # Gabarits du mobilier permanent de ParkArrival, avant la dispersion des arbres.
+    for sens in (-1, 1):
+        pris.append((porte["x"] + sens*(porte["width"]/2+1.62), porte["front"]-2.5, 3.15))
     # mobilier : le long des allées, alterné, tourné vers le passage
     for a, b, w, zone in segs:
         l = math.dist(a, b)

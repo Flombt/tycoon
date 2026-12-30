@@ -57,6 +57,8 @@ class Preuves(unittest.TestCase):
                 simuler(f"Assets/Jeu/Modeles/{nom}_{n}.fbx")
         for n in range(1, len(parking.NIVEAUX) + 1):
             simuler(f"Fabrique/revue/8-parking-{n:02}.png")
+        simuler("Fabrique/revue/premiere-image.html")
+        simuler("Fabrique/revue/premiere-image.json", {"jeu": {}, "reference": {}})
         for vue in ("1-accueil", "2-fiche", "4-parc-complet", "7-vedette"):
             simuler(f"Fabrique/revue/{vue}.png")
         for nom in ("Builds/Revue/Tycoon.exe", "Builds/Windows/Tycoon.exe", "Jouer.cmd", "START_HERE.md",
