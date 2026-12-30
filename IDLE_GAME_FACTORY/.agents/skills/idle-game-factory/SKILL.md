@@ -9,6 +9,8 @@ Une phrase suffit. Le but est un jeu Windows jouable, pas un plan. Ne pas demand
 
 ## À chaque création ou reprise
 
+À chaque avancée validée de Flo et à toute mention de push, appliquer [tycoon-publication](../tycoon-publication/SKILL.md) avec `suivi-publication`. Enregistrer et vérifier séparément chaque tâche sur GitHub. Respecter les limites explicites du tour.
+
 Avant le concept ou une modification d’interface, regarder les [repères visuels et contre-exemples de Snowlift](references/snowlift.md). Pour une mécanique, retrouver son [scénario de régression](../../../validation/snowlift/README.md). Les captures d’archives servent à l’étude du mouvement et des volumes. Les règles actuelles de la carte et de la boutique priment.
 
 Pour chaque nouveau jeu idle ou tycoon et chaque reprise de ces mécaniques, appliquer par défaut `tycoon-initiative`, `tycoon-evenements`, `tycoon-boutique`, `tycoon-retour`, `tycoon-publicites` et `tycoon-interface`. Adapter l’événement au décor réel du jeu, conserver un parcours gratuit complet et une seule offre latérale discrète. Retirer des écrans les sous-titres explicatifs, les conversions en euros approximatives et les soldes répétés. Respecter les choix explicites de la personne et vérifier visuellement les écrans avant livraison. Les services marchands restent inactifs sans configuration dédiée. Lire les [réglages et références](references/commerce.md) pour appliquer ces compétences dès la conception. Avant de dessiner le premier écran, consulter les [15 cas de boutique et de reprise](../../../validation/commerce/corrections/README.md). Adapter les exemples de décor au lieu et à son public.

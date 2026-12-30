@@ -5,7 +5,7 @@ import re
 
 RACINE = Path(__file__).resolve().parents[2]
 GUIDE = "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/equipe.md"
-LECTEURS = {"qa-capitalisation", "qa-exploration", "qa-parking", "qa-cycles", "regard-exterieur", "performance", "livraison", "coherence-depot", "revue-commit", "revue-push"}
+LECTEURS = {"qa-capitalisation", "qa-exploration", "qa-parking", "qa-cycles", "regard-exterieur", "performance", "livraison", "coherence-depot", "revue-commit", "revue-push", "suivi-publication"}
 
 # Les chemins abrégés sont développés une fois. Pas de priorité implicite entre intervenants.
 PREFIXES = {"u": "IDLE_GAME_FACTORY/usine", "a": "IDLE_GAME_FACTORY/atelier",
@@ -57,7 +57,7 @@ SOURCES = {
     "pilote": "u/qa3d/__init__.py u/qa3d/__main__.py u/qa3d/analyser.py u/qa3d/dossier.py u/qa3d/declarer.py p/Core/ParkSession.cs f/defauts.json u/__init__.py u/__main__.py u/commun.py u/chaine.py u/skills.py u/equipe.py u/lots.py u/garde_git.py",
 }
 ROLES = (set(SOURCES) - {"pilote"}) | LECTEURS
-PROFILS_CIBLES = {"revue-commit", "revue-push", "qa-eau-visuelle", "qa-navigation"}
+PROFILS_CIBLES = {"revue-commit", "revue-push", "suivi-publication", "qa-eau-visuelle", "qa-navigation"}
 
 # Chaque étape automatique a un responsable et un contrôle croisé.
 ETAPES = {
@@ -125,10 +125,11 @@ MISSIONS = {
                   ("Visite, offre et récompense", "evenements interface-son commerce-retour"),
                   ("Vue et refus de l’offre", "regard-exterieur qualite-tests")),
     "depot": (("Conflits et contrôles", "coherence-depot qualite-tests"), ("Relecture", "livraison")),
-    "commit": (("Conflits et contenu indexé", "coherence-depot revue-commit"),),
-    "push": (("Révisions et destination", "coherence-depot revue-push"),),
+    "commit": (("Conflits et contenu indexé", "coherence-depot revue-commit suivi-publication"),),
+    "push": (("Révisions et destination", "coherence-depot revue-push suivi-publication"),),
     "publication": (("Conflits et index", "coherence-depot revue-commit"),
-                    ("Preuves et branche", "qualite-tests revue-push")),
+                    ("Preuves et branche", "qualite-tests revue-push"),
+                    ("Tâches et preuve distante", "suivi-publication")),
     "car": (("Accès, passagers et réservation", "terrain-parking commerce-retour flux-visiteurs"),
             ("Repères du moteur et scénario rejouable", "animation-visiteurs integration-unity reproduction-jeu"),
             ("Contacts et charge à la descente", "qa-integration-unity qualite-tests performance")),

@@ -1,6 +1,6 @@
 # Équipe de production
 
-Le pilote est la conversation principale. Il porte le résultat jusqu’à la remise du jeu. Les trente-deux profils sont des compétences que l’on peut mobiliser sur plusieurs tâches. La capacité de l’outil détermine combien de personnes peuvent travailler en même temps.
+Le pilote est la conversation principale. Il porte le résultat jusqu’à la remise du jeu. Les profils sont des compétences que l’on peut mobiliser sur plusieurs tâches. La capacité de l’outil détermine combien de personnes peuvent travailler en même temps.
 
 ## Lancer le bon travail
 
@@ -69,6 +69,7 @@ Pour une production complète, les deux relectures indépendantes suivent les co
 | `coherence-depot` | Versions, conflits et attributions en lecture seule | Écarts et ordre de résolution avant remise |
 | `revue-commit` | Contenu indexé et périmètre de la modification | Arbre examiné et écarts avant commit |
 | `revue-push` | Destination et révisions réellement envoyées | Avis avant l’envoi et comparaison de la branche après publication |
+| `suivi-publication` | Une fiche et des livrables par tâche confiée | Liste confrontée à l’index puis à la branche GitHub, avec CI séparée |
 | `livraison` | Relecture indépendante du dossier final | Pièces présentes, absentes ou périmées, avis motivé |
 
 ## Éviter les écrasements
@@ -103,7 +104,7 @@ python -B -m usine.lots integrer acces-01
 
 ## Révisions Git
 
-Les deux spécialistes Git supplémentaires interviennent seulement pour des opérations Git. Pour une relecture du contenu indexé, utiliser la mission `commit`. Pour un envoi, utiliser `push` ou `publication` pour la séquence complète. Garder les contrôles de conflits et la revue des changements indépendants. Suivre le [guide des hooks et de confirmation distante](../../../../validation/equipe/GIT.md). Les réservations locales restent distinctes des opérations Git.
+Les spécialistes Git interviennent sur les opérations Git. Pour chaque avancée et toute mention de push, appliquer [tycoon-publication](../../tycoon-publication/SKILL.md) et mobiliser `suivi-publication` avant et après publication. Pour une relecture du contenu indexé, utiliser la mission `commit`. Pour un envoi, utiliser `push` ou `publication` pour la séquence complète. Garder les contrôles de conflits et la revue des changements indépendants. Suivre le [guide des hooks et de confirmation distante](../../../../validation/equipe/GIT.md). Les réservations locales restent distinctes des opérations Git.
 
 ## Contrôle de sortie
 
