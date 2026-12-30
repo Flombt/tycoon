@@ -83,6 +83,10 @@ def parametrer(jeu, nom):
         if info["id"] != k or set(info["niveaux"]) != expected or not expected:
             raise ValueError(f"Niveaux manquants ou inattendus · {k}")
         return dict(footprint=[t["width"],t["depth"]], niveaux=info["niveaux"])
+    def enveloppe(k):
+        """Seule la place occupée par un voisin compte : retoucher sa couleur ou ses trajets ne périme pas cette revue."""
+        q = fiche(k)
+        return dict(q, niveaux={n:{c:v[c] for c in ("boite","volume") if c in v} for n, v in q["niveaux"].items()})
     obj = fiche(nom)
     source = f/"Blender"/(nom+".blend")
     opt = lire(f/"Parametres3D"/(nom+".json"), {})
@@ -91,7 +95,7 @@ def parametrer(jeu, nom):
                camera=camera, camera_height=opt.get("camera_height", vue_initiale(carte,concept,camera[1])),
                origin=[0,0,0], ground=0, step=5, budget=70000, budget_lod1=32000,
                radius=.22, height=1.55, tolerance=.01, weld=.00001,
-               neighbours={k:fiche(k) for k in batiments if k!=nom}, levels={},
+               neighbours={k:enveloppe(k) for k in batiments if k!=nom}, levels={},
                exports={k:digest(root/"Assets/Jeu/Modeles"/f"{nom}_{k}.fbx") for k in obj["niveaux"]})
     for key in ("tolerance","radius","height","budget","budget_lod1","weld","camera_height"):
         val = opt.get(key,cfg[key])
@@ -211,5 +215,6 @@ def exiger_validation(jeu, concept):
             erreurs.append(f"{nom} · preuves invalides · {e}")
     if erreurs:
         raise Refus("Contrôle 3D requis avant intégration",
-                    [f'python -B -m usine.qa3d analyser "{jeu}" tous',
+                    [f'python -B -m usine.qa3d declarer "{jeu}" tous, jusqu\'à zéro point signalé',
+                     f'python -B -m usine.qa3d analyser "{jeu}" tous',
                      "Faire relire les images, compléter vision.json puis lancer conclure.", *erreurs])

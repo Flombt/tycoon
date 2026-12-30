@@ -239,10 +239,18 @@ def extr(P,ep,m,at=(0,0,0),rot=None,face=None):
     return emit(vs,fs,[face or m]+[m]*(n+1),at=at,rot=rot)
 _T={}
 FT=[None]
+def police():
+    """la police des enseignes est celle fournie avec Unity ; elle est cherchée là où Unity peut être installé"""
+    import glob,os
+    bout='Data/Resources/Fonts/Inter-SemiBold.ttf';E=os.environ.get('UNITY_EDITOR','');L=[os.path.join(os.path.dirname(E),bout)] if E else []
+    L+=[q for d in 'CDEFG' for m in ('Program Files/Unity/Hub/Editor','Unity/Hub/Editor','Unity/Editor') for q in sorted(glob.glob(f'{d}:/{m}/*/Editor/{bout}'))]
+    for q in L:
+        if os.path.isfile(q):return q
+    raise RuntimeError('Police des enseignes absente : installer Unity 6000.2.13f1 ou indiquer Unity.exe dans UNITY_EDITOR')
 def texte(t,p,s,m='ivoire',rot=(90,0,0)):
     """lettrage plat, posé 1 cm devant son support"""
     if t not in _T:
-        FT[0]=FT[0] or bpy.data.fonts.load('C:/Program Files/Unity/Hub/Editor/6000.2.13f1/Editor/Data/Resources/Fonts/Inter-SemiBold.ttf')
+        FT[0]=FT[0] or bpy.data.fonts.load(police())
         c=bpy.data.curves.new(t,'FONT');c.body=t;c.font=FT[0];c.size=1;c.offset=.02;c.align_x='CENTER';c.align_y='CENTER';c.space_character=1.05;c.resolution_u=2;c.fill_mode='FRONT'
         o=bpy.data.objects.new('t',c);sc=bpy.context.scene;sc.collection.objects.link(o);bpy.context.view_layer.update();me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
         b=bmesh.new();b.from_mesh(me);bmesh.ops.remove_doubles(b,verts=b.verts,dist=.001);bmesh.ops.dissolve_limit(b,angle_limit=.12,verts=b.verts,edges=b.edges);b.to_mesh(me);b.free()

@@ -40,7 +40,7 @@ Si le modèle peut servir à d'autres thèmes, l'ajouter à `atelier/gabarits.py
 
 1. `python -B -m usine.qa3d declarer <jeu> tous` mesure sans image, en une à deux minutes pour douze bâtiments. La commande déclare les assemblages que la mesure prouve et liste le reste.
 2. Corriger dans le modèle chaque point listé, puis recommencer jusqu'à zéro.
-3. Seulement ensuite, `analyser`, relire les images et `conclure`. Les images coûtent plusieurs minutes par bâtiment : ne pas les produire tant que l'étape 1 signale un point.
+3. Seulement ensuite, `analyser`, relire les images et `conclure`. Les images coûtent plusieurs minutes par bâtiment : ne pas les produire tant que l'étape 1 signale un point. `analyser` s'arrête d'ailleurs avant les images quand un défaut grave est mesuré ; `--images` les force pour comprendre un cas.
 
 ## Contrôles automatiques
 

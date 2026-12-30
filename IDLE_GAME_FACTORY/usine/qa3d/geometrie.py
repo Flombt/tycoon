@@ -157,10 +157,11 @@ def _surface(name, mesh, matrix, config, report):
             elif abs(v) <= eps ** 3:
                 flat.append(i)
         elif shell["boundary"]:
-            # Nappe mince : toutes les faces regardent du même côté. Un volume percé n'en est jamais une.
+            # Nappe mince : toutes les faces regardent du même côté. Un volume percé n'en est jamais une,
+            # même s'il ne lui manque qu'une face : ses flancs sont alors d'équerre avec le fond.
             moyenne = sum(normales[i], Vector())
             shell["sheet"] = moyenne.length > eps ** 2 and all(
-                n.normalized().dot(moyenne.normalized()) > -.11 for n in normales[i]
+                n.normalized().dot(moyenne.normalized()) > .02 for n in normales[i]
                 if n.length > 1e-3 * sum(m.length for m in normales[i]))
             known = shell["materials"] and set(shell["materials"]) <= allowed
             (expected if known else open_faces).append(i)

@@ -8,10 +8,15 @@ Un recouvrement de boîtes ne démontre pas une intersection des triangles.
 """
 from itertools import product
 from math import dist, isfinite
+from pathlib import Path
+import sys
 
 
 # Même séparation entre bâti et décor que dans atelier/batir.py, controler().
-_DECOR = {"palmier", "feuillu", "sapin", "buisson", "herbes", "fougere", "drapeau"}
+sys.path.append(str(Path(__file__).resolve().parents[2] / "atelier"))
+from themes import PLANTES
+
+_DECOR = {*PLANTES, "drapeau"}
 _SIDES = (("+X", 0, 1), ("-X", 0, -1), ("+Y", 1, 1), ("-Y", 1, -1))
 _EPS = 1e-5
 

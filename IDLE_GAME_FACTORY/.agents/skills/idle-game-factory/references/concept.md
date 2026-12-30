@@ -46,7 +46,8 @@ Exemple complet et validé : [parc-aquatique.json](../../../../exemples/parc-aqu
 | `paliers` | cinq niveaux : `nom` et `apport` guident la modélisation et ne s'affichent pas,  `places`, `duree`, `file`, et pour un `circuit` : `intervalle` entre deux départs, `voies` parallèles |
 | `personnel`, `qualite` | facultatif : noms affichés des deux autres améliorations (« Caissiers », « Tarif »), 12 caractères au plus |
 | `tenue` | `maillot` sur le vestiaire quand les visiteurs se changent |
-| `animaux`, `monture`, `totem` | facultatif : habitants d'un `enclos` (mouton, chevre, poney, cheval, vache, lama, girafe), sièges d'un `manege`, d'une `boucle` ou d'un circuit sur mesure (cheval, kart, wagon, bouee, barque), objet géant d'un comptoir (cornet, burger, tasse, sac, bouee, vague, etoile) |
+| `animaux`, `monture`, `totem` | facultatif : habitants d'un `enclos` (mouton, chevre, poney, cheval, vache, lama, girafe), sièges d'un `manege`, d'une `boucle` ou d'un circuit sur mesure (cheval, kart, wagon, bouee, barque), objet géant d'un comptoir (cornet, burger, tasse, verre, sac, bouee, vague, etoile). Le choisir selon ce qui se vend : sans `totem`, un point de vente montre un cornet ou une tasse |
+| `teinte` | facultatif, 0 à 2 : couleurs du bâtiment. Sans ce réglage, deux bâtiments de même gabarit reçoivent d'office des couleurs différentes |
 | `icone`, `son` | facultatif : pictogramme de `HudIcon`, boucle sonore du lieu (`eau`, `activite`, `repas`, `calme`, `caisse`) |
 
 | Mode | Usage | Places max | Durée (s) |

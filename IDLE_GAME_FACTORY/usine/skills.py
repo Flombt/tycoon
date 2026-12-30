@@ -8,7 +8,8 @@ LIEUX = [Path.home() / ".codex/skills", Path.home() / ".agents/skills", Path.hom
          *(p / ".agents/skills" for p in USINE.parent.glob("*") if p != USINE),
          USINE.parent / ".claude/skills", USINE / ".agents/skills"]
 # Le dernier trouvé l’emporte. Le fichier complet du kit prime sur le raccourci Claude du même nom.
-SUJET = re.compile(r"tycoon|\bidle\b|snowlift|jeux? mobile|jeux? unity", re.I)
+SUJET = re.compile(r"tycoon|\bidle\b|jeux? mobile|jeux? unity", re.I)
+D_UN_JEU = re.compile(r"^(snowlift|via-ferrata)-")      # réservés à un jeu qui a ses propres règles : jamais proposés aux autres
 LUS = USINE / "skills.json"
 
 
@@ -17,7 +18,7 @@ def trouver():
     for lieu in LIEUX:
         for f in lieu.glob("*/SKILL.md") if lieu.exists() else ():
             tete = f.read_text(encoding="utf-8", errors="replace")[:1500].split("\n---", 1)[0]
-            if f.parent.name != "idle-game-factory" and (SUJET.search(tete) or f.parent.name == "intent-engine"):
+            if f.parent.name != "idle-game-factory" and not D_UN_JEU.match(f.parent.name) and (SUJET.search(tete) or f.parent.name == "intent-engine"):
                 d[f.parent.name] = f
     return d
 

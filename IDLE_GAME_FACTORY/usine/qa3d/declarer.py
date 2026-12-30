@@ -7,21 +7,25 @@ reste refusé et se corrige dans le modèle ou se justifie à la main. Il ne cha
 et la relecture des images reste due pour chaque niveau.
 
 Sont déclarés :
-- « walkable » : une pièce basse (0,40 m au plus) ou le tablier d'une passerelle, foulé par un trajet. Le contrôle des pieds reste actif ;
+- « walkable » : une pièce basse (une marche de 0,25 m, ou 0,40 m si un trajet passe dessus) ou le tablier d'une passerelle. Le contrôle des pieds reste actif ;
 - « seat » : un siège de 1,15 m au plus : seul le dernier pas du visiteur qui s'y assied, 80 cm au plus, est retiré du trajet ;
 - « ground » : un ancrage de 1 à 25 cm sous le terrain ;
 - « open_materials » : une nappe mince, dont toutes les faces regardent du même côté ;
 - « joint » : deux pièces fixes qui s'emboîtent, quand la zone commune est mince (35 cm au plus dans une direction,
   ou 60 % de la plus petite des deux pièces), ou quand rien ne s'enfonce de plus de 12 cm dans l'autre pièce, et qu'aucun visiteur ne passe dedans.
-Jamais déclarés : une pièce mobile, une pièce cachée dans une autre, un passage bloqué, une sortie de parcelle."""
+Jamais déclarés : une plante qui traverse le bâti, une pièce mobile, une pièce cachée dans une autre, un passage bloqué, une sortie de parcelle."""
 import json
+import hashlib
 from pathlib import Path
+
+from atelier.themes import PLANTES
 
 from ..commun import ecrire, lire
 
 SIEGES = ("Assise", "transat", "banc", "chaise", "table_ronde")
 BAS, HAUT_SIEGE, PAS_SIEGE, ANCRAGE, MINCE, PART, FOND, JEU = .4, 1.15, .8, .25, .35, .6, .12, .002
 GABARIT, TAILLE = .22, 1.55
+MARCHE = .25      # au-dessus, une pièce basse frôlée par un trajet est un obstacle ; il faut marcher dessus pour qu'elle soit un sol
 
 
 def _nom(objet):
@@ -45,6 +49,27 @@ def _loin(boite, trajets, foulees_haut):
     return True
 
 
+def _foule(boite, trajets):
+    """l'axe d'un trajet passe au-dessus de la pièce, il ne fait pas que la frôler"""
+    (x0, y0, _), (x1, y1, _) = boite
+    for chemin in trajets.values():
+        for a, b in zip(chemin, chemin[1:] or chemin):
+            pas = max(1, int(max(abs(b[0] - a[0]), abs(b[1] - a[1])) / .08))
+            if any(x0 < a[0] + (b[0] - a[0]) * k / pas < x1 and y0 < a[1] + (b[1] - a[1]) * k / pas < y1 for k in range(pas + 1)):
+                return True
+    return False
+
+
+def version():
+    """empreinte des règles : une déclaration faite avec d'autres règles est à refaire"""
+    return hashlib.sha256(Path(__file__).read_text(encoding="utf-8").encode()).hexdigest()[:16]
+
+
+def perimees(jeu, noms):
+    """bâtiments dont les déclarations viennent d'une version antérieure des règles"""
+    return [n for n in noms if lire(Path(jeu) / "Fabrique/Parametres3D" / (n + ".json"), {}).get("regles", version()) != version()]
+
+
 def niveau(collisions, trajets):
     """(exceptions, refus) d'un niveau, à partir de collisions-N.json et des trajets du dossier"""
     image = collisions["frames"][0]
@@ -55,7 +80,7 @@ def niveau(collisions, trajets):
             continue
         objet = p["object"].split(" / ")[0]
         haut = bornes[objet][1][2]
-        if objet not in sols and not objet.startswith("Mobile") and (haut <= BAS or _nom(objet) == "Tablier"):
+        if objet not in sols and not objet.startswith("Mobile") and (haut <= MARCHE or haut <= BAS and _foule(bornes[objet], trajets) or _nom(objet) == "Tablier"):
             sols[objet] = haut
             exceptions.append(dict(kind="walkable", object=objet, max_top=round(haut + JEU, 4),
                                    reason=f"Surface foulée par les visiteurs, haute de {100 * haut:.0f} cm. Le contrôle des pieds reste actif."))
@@ -83,6 +108,9 @@ def niveau(collisions, trajets):
             c = contacts.get(tuple(sorted((a, b))))
             if not c or c["kind"] != "traversée" or a.startswith("Mobile") or b.startswith("Mobile"):
                 refus.append(f"{objet} : pièce mobile ou contact incertain")
+                continue
+            if any(_nom(q) in PLANTES and _nom(r) not in (*PLANTES, "Sol", "jardiniere") for q, r in ((a, b), (b, a))):
+                refus.append(f"{objet} : plante au travers du bâti")
                 continue
             zone, petite = _etendue(c["box"]), min((_etendue(bornes[a]), _etendue(bornes[b])), key=lambda e: e[0] * e[1] * e[2])
             fin = min(zone)
@@ -119,7 +147,8 @@ def coutures(remarques, geometries, images):
         if r["code"] != "G_SEAM" or r["status"] != "à vérifier":
             continue
         g = geometries[str(r["level"])]
-        plans = [c for c in g["metrics"]["evaluated"]["coplanar"] if r["object"] in json.dumps(c, ensure_ascii=False) and not c.get("interface")]
+        plans = [c for c in g["metrics"]["evaluated"]["coplanar"] if r["object"] in json.dumps(c, ensure_ascii=False) and not c.get("interface")
+                 and not (c.get("two_sided") and not c.get("same_direction"))]      # l'endroit et l'envers d'une même feuille : une seule face est dessinée à la fois
         autres = [i for i in g["issues"] if i["object"] == r["object"] and i["code"] in ("G_DOUBLE", "G_DUP_FACE", "G_OVERLAP", "G_EDGE", "G_DEGEN", "G_INVERTED")]
         vues = images.get(str(r["level"])) or []
         if plans or autres or not vues:
@@ -144,5 +173,6 @@ def declarer(jeu, nom, mesures, cfg):
         libres = {o: m for o, m in q.get("open_materials", {}).items() if o not in q.get("nappes", [])}
         trouvees = {o: m for o, m in ouvertures(lire(Path(mesures) / f"geometrie-{n}.json")).items() if o not in libres}
         q["nappes"], q["open_materials"] = sorted(trouvees), {**trouvees, **libres}
+    p["regles"] = version()
     ecrire(chemin, p)
     return refus

@@ -4,7 +4,7 @@ import re
 from .commun import Refus
 from .parkings import selection
 from atelier.escales import defauts as defauts_escale
-from atelier import traces
+from atelier import themes, traces
 
 ROLES = {"entrance", "activity", "change", "food", "drink", "toilet", "rest", "shop"}
 
@@ -132,6 +132,14 @@ def controler(c):
         dire("parking : dix noms différents, 40 caractères au plus")
     if any(i["id"] in ("parking", "communs", "personnages") for i in inst):
         dire("identifiant réservé : parking, communs ou personnages")
+    vitrines = {}
+    for i in inst:
+        if i.get("role") in ("food", "shop") and i.get("decor3d") and i.get("id"):
+            forme = themes.FAMILLES.get(i["decor3d"], i["decor3d"])
+            vitrines.setdefault((forme, themes.teinte(c, i), i.get("totem") or i["role"]), []).append(i["id"])
+    for jumeaux in vitrines.values():
+        if len(jumeaux) > 1:
+            dire(f"{' et '.join(jumeaux)} : même forme, mêmes couleurs et même enseigne. Changer « totem », « teinte » ou « decor3d »")
     debut = [i for i in inst if i.get("ouvert")]
     if not any(i["role"] == "activity" for i in debut):
         dire("une activité doit être ouverte dès le départ (ouvert: 1)")

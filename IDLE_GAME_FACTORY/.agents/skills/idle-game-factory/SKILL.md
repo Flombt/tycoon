@@ -80,10 +80,10 @@ Comment les pièces s'emboîtent et quel fichier fait quoi : [squelette](referen
 - `Site.json`, `Vue.json`, la scène et les maillages sont générés. Corriger la source, jamais le résultat.
 - Une correction utile à tous les jeux va dans l'usine ou le framework, avec un contrôle qui l'empêche de revenir et une ligne dans [defauts.json](../../../defauts.json). Une particularité reste dans le jeu.
 - Un essai lancé par un agent joue à faible volume et sur une partie à part : `python -m usine essayer <jeu>`, jamais `Jouer.cmd`. Ne pas créer un jeu de plus pour vérifier une correction.
-- Windows portrait 486 × 864. Ne compiler ni tester un APK sans demande explicite de la personne pour la tâche en cours. Publier ou envoyer uniquement sur demande.
+- Windows portrait 486 × 864. Ne compiler ni tester un APK sans demande explicite de la personne pour la tâche en cours. Publier ou envoyer uniquement sur demande ; une mission qui demande des envois réguliers vaut accord pour sa propre branche, jamais pour `main`.
 - Ne déclarer vérifié que ce que `etat` montre comme fait. Le reste se dit « non vérifié ».
 - Aucune ressource extérieure par défaut. Sons et modèles sont calculés ici.
-- Ni vidéo, ni rendu décoratif, ni rapport : les captures de la revue suffisent.
+- Ni vidéo, ni rendu décoratif, ni rapport : les captures de la revue suffisent. Exception : une mission d'expérimentation qui demande un journal ou un audit. L'écrire dans `validation/experiences/<jeu>/`, et copier le concept et les modèles sources dans `exemples/` : `Futurs_jeux` n'est jamais publié.
 
 ## Répartir le travail
 

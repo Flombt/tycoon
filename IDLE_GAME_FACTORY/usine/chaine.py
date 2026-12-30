@@ -47,6 +47,8 @@ class Production:
     # ---------------------------------------------------------------- empreintes
     def cle(self, etape):
         amont = [self.etat["etapes"].get(e, {}).get("cle", "?") for e in ETAPES[etape][1]]
+        if etape == "economie" and amont[1] != "?":      # l'équilibre lit les places et les trajets, pas l'apparence
+            amont[1] = modeles.places(self.d)
         source = {
             "concept": lambda: [empreinte(self.f / "concept.json", ICI / "conception.py", USINE / "atelier/escales.py", USINE / "atelier/traces.py")] + ([empreinte(self.f / "parking.json")] if self._neuf() else []),
             "carte": lambda: [empreinte(ICI / "carte.py")] + self._plans(),
@@ -172,6 +174,10 @@ class Production:
                 if e == "compilation":
                     # La reprise d'une compilation en cache doit aussi relire les preuves.
                     from .qa3d.dossier import exiger_validation
+                    from .qa3d.declarer import perimees
+                    vieux = perimees(self.d, [i["id"] for i in self.concept["installations"]])
+                    if vieux:
+                        raise Refus("Déclarations 3D à refaire avec les règles actuelles", [f'python -B -m usine.qa3d declarer "{self.d}" {",".join(vieux)}'])
                     exiger_validation(self.d, self.concept)
                 if e not in ("concept", "carte", "modeles", "sons"):
                     self.executer(e)

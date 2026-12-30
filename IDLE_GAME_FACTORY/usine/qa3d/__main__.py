@@ -19,7 +19,8 @@ from .dossier import digest, signature, parametrer, examiner, chemin
 EN_PARALLELE = 4      # comme la fabrique des modèles : au-delà, Blender sature la mémoire du poste
 
 
-def analyser(jeu, cfg, out):
+def analyser(jeu, cfg, out, images=False):
+    """Mesure, puis rend les images. Renvoie les défauts mesurés quand ils rendent les images inutiles."""
     if out.exists():
         raise ValueError(f"Dossier déjà présent. Conserver cette version ou fournir un nouveau dossier · {out}")
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -33,11 +34,14 @@ def analyser(jeu, cfg, out):
         with (dossier/"blender.log").open("wb") as stream:
             res = subprocess.run([modeles.blender(),"-b","--factory-startup","--disable-autoexec",str(copie),
                                   "--python-exit-code","1","-P",str(Path(__file__).with_name("analyser.py")),
-                                  "--",str(dossier)],stdout=stream,stderr=subprocess.STDOUT)
+                                  "--",str(dossier),*(["--images"] if images else [])],stdout=stream,stderr=subprocess.STDOUT)
         if res.returncode:
             raise ValueError((dossier/"blender.log").read_text(encoding="utf-8",errors="replace")[-1700:])
         if digest(copie)!=cfg["sha256"] or parametrer(jeu,cfg["name"])["stamp"]!=cfg["stamp"]:
             raise ValueError("Changement pendant la mesure. Reprendre sur une copie neuve.")
+        if not (dossier/"vues.json").is_file():
+            return [f"N{i['level']} · {i['object']} : {i['problem']}, {i['measure']}" for i in lire(dossier/"mesures.json")["issues"]
+                    if i["status"]=="mesuré" and i["severity"] in ("BLOQUANT","IMPORTANT")]
         (dossier/"blender.log").unlink()
         prouver(dossier,cfg)
         bilan, _, fingerprint = examiner(dossier,cfg)
@@ -45,6 +49,7 @@ def analyser(jeu, cfg, out):
         ecrire(dossier/"chef.json",bilan)
         rapport(dossier,cfg,bilan)
         dossier.rename(out)
+        return []
 
 
 def preparer(jeu, nom):
@@ -155,6 +160,7 @@ def main():
     parser.add_argument("jeu",type=Path)
     parser.add_argument("nom",help="identifiant, plusieurs séparés par des virgules, ou tous")
     parser.add_argument("--sortie",type=Path,help="dossier neuf hors production pour un seul bâtiment")
+    parser.add_argument("--images",action="store_true",help="rendre les images même si un défaut est déjà mesuré")
     args = parser.parse_args()
     jeu = args.jeu.resolve()
     try:
@@ -179,7 +185,9 @@ def main():
                 cfg = parametrer(jeu,nom)
                 dest = args.sortie.resolve() if args.sortie else chemin(jeu,cfg)
                 if args.action=="analyser" and not dest.exists():
-                    analyser(jeu,cfg,dest)
+                    defauts = analyser(jeu,cfg,dest,args.images)
+                    if defauts:
+                        return "À CORRIGER, sans image", defauts
                 bilan, _, _ = examiner(dest,cfg)
                 if args.action=="conclure":
                     rapport(dest,cfg,bilan)
@@ -190,7 +198,9 @@ def main():
             # Chaque bâtiment a sa copie et son dossier : seule la mémoire limite le nombre de Blender ouverts.
             with ThreadPoolExecutor(EN_PARALLELE) as equipe:
                 for nom, (verdict, dest) in zip(noms, equipe.map(traiter, noms)):
-                    print(nom,verdict,dest/"Rapport.html",flush=True)
+                    print(nom,verdict,"" if isinstance(dest,list) else dest/"Rapport.html",flush=True)
+                    for ligne in dest if isinstance(dest,list) else ():
+                        print("  -",ligne,flush=True)
                     ok &= verdict=="VALIDÉ"
         return 0 if ok or args.action=="analyser" else 1
     except (OSError,ValueError,TypeError,KeyError,Refus) as e:

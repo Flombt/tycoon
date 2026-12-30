@@ -21,16 +21,8 @@ def _voie(n):
 
 
 def _rails(L):
-    """deux rails, une poutre centrale et des traverses, tous tirés de la même ligne"""
-    C = s.C; cote = []
-    for i, q in enumerate(L):
-        t = L[min(i + 1, len(L) - 1)] - L[max(i - 1, 0)]; cote.append(V((t.y, -t.x, 0)).normalized())
-    for sg in (-1, 1):
-        tube([q + w * .36 * sg + V((0, 0, .02)) for q, w in zip(L, cote)], .055, C['a'], 6)
-    tube([q - V((0, 0, .2)) for q in L], .085, C['b'], 6)
-    for q, w in list(zip(L, cote))[::2]:
-        poutre(q - w * .4 - V((0, 0, .07)), q + w * .4 - V((0, 0, .07)), .1, .06, 'ivoire', 0)
-    return cote
+    """les rails communs de l'atelier, avec la poutre centrale des grandes voies"""
+    return rails(L, m=s.C['a'], traverses='ivoire', poutre_=s.C['b'], ep=.055)
 
 
 def _charpente(L, cote, m, libre):

@@ -50,6 +50,38 @@ quiet.Step();
 Need(quiet.Visitors[0].phase == Phase.Ride && quiet.Visitors[0].since == 250, "Départ différent de 60 ticks après l'assise");
 Console.WriteLine("OK délai partiel exact et reprise d’un ancien embarquement");
 
+if (spec.facilities[ride].levels.Length > 1)
+{
+    var works = Prepare(200, Person(ride, 0, Phase.Seated, 190));
+    works.facilities[ride].finishAt = 210;
+    var activeWorks = new ParkSession(spec, works);
+    while (activeWorks.Tick < 220)
+    {
+        activeWorks.Step();
+        Need(works.facilities[ride].runUntil == 0, "Fin de chantier : départ partiel anticipé");
+    }
+    Need(works.facilities[ride].draining, "Le chantier devrait attendre la fin du service");
+
+    var fields = new JsonSerializerOptions { IncludeFields = true };
+    var copy = JsonSerializer.Deserialize<ParkState>(JsonSerializer.SerializeToUtf8Bytes(works, fields), fields);
+    var restored = new ParkSession(spec, copy);
+    while (activeWorks.Tick < 249)
+    {
+        activeWorks.Step();
+        restored.Step();
+        Need(works.facilities[ride].runUntil == 0 && copy.facilities[ride].runUntil == 0,
+            "Le délai partiel se termine trop tôt, avec ou sans reprise");
+    }
+    activeWorks.Step();
+    restored.Step();
+    Need(activeWorks.Visitors[0].phase == Phase.Ride && activeWorks.Visitors[0].since == 250 &&
+         restored.Visitors[0].phase == Phase.Ride && restored.Visitors[0].since == 250,
+         "Le chantier ou le rechargement modifie le départ partiel");
+    Need(activeWorks.Building(ride) && restored.Building(ride), "Le niveau a changé pendant le service");
+    Console.WriteLine("OK chantier en attente et délai partiel identique après reprise");
+}
+
+
 var joined = Prepare(259, Person(ride, 0, Phase.Seated, 200), Person(ride, 1, Phase.Access, 259));
 var reset = new ParkSession(spec, joined);
 reset.Step();

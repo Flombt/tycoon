@@ -1,4 +1,5 @@
 """One original event per theme. The generator and Blender read the same brief."""
+import re
 from unicodedata import normalize
 
 ICONES = ("star", "climb", "float", "fair", "cash", "flight", "flower", "harvest")
@@ -34,7 +35,8 @@ def defauts(c):
     default = choix({"theme":c.get("theme","")})
     if default and isinstance(item.get("icone"),str) and item.get("icone") in {"flight", "float", "fair", "harvest", "climb", "flower"} and item.get("icone") != default["icone"]:
         problems.append("Événement · pictogramme étranger au thème.")
-    if not default and item.get("icone") == "flight" and isinstance(item.get("modele"),str) and item.get("modele") in other:
+    vol = re.search(r"\b(vols?|avions?|h[ée]lico\w*|ballons?|montgolfi[èe]res?|fus[ée]es?|vaisseaux?|navettes?|drones?)\b", f"{item.get('titre')} {item.get('raison')} {item.get('modele')}".casefold())      # mots entiers : « volcan » ne vole pas
+    if not default and item.get("icone") == "flight" and (not vol or item.get("modele") in other):
         problems.append("Événement · prévoir un moyen de transport cohérent.")
     if isinstance(item.get("modele"),str) and item.get("modele") in other and (not default or default["modele"] != item["modele"]):
         problems.append("Événement · ce véhicule appartient à un autre univers. Choisir ou créer un modèle adapté.")

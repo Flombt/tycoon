@@ -17,6 +17,17 @@ def faits(*problemes, contacts=()):
 
 
 class Declarer(unittest.TestCase):
+    def test_obstacle_bas_et_plante(self):
+        """une caisse de 35 cm frôlée par le trajet barre le passage ; une plante ne s'assemble jamais avec un mur"""
+        bornes = dict(BORNES, Caisse=[[-3.85, -2.8, 0], [-3.3, -2.3, .35]], Estrade=[[-4.5, -2.8, 0], [-3.3, -2.3, .35]], **{"palmier.001": [[2, 1, 0], [2.4, 1.4, 3]]})
+        def cas(code, objet, contacts=()):
+            f = faits((code, objet), contacts=contacts); f["frames"][0]["bounds"] = bornes
+            return niveau(f, TRAJET)
+        e, refus = cas("PASSAGE", "Caisse / arrivée 1"); self.assertFalse(e); self.assertEqual(len(refus), 1)
+        e, refus = cas("PASSAGE", "Estrade / arrivée 1"); self.assertEqual(e[0]["kind"], "walkable"); self.assertFalse(refus)
+        coin = [[2.1, 1.1, 1], [2.2, 1.2, 1.4]]
+        e, refus = cas("TRAVERSEE", "Toiture / palmier.001", [("Toiture / palmier.001", "traversée", coin)]); self.assertFalse(e); self.assertIn("plante", refus[0])
+
     def test_assemblages_normaux(self):
         e, refus = niveau(faits(("PASSAGE", "Structure.001 / arrivée 1"), ("SOL", "Structure.001"), ("TRAVERSEE", "Structure.001 / Table"), ("TRAVERSEE", "Poteau / Toiture"),
                                 contacts=(("Structure.001 / Table", "traversée", [[-1, 0, .06], [0, .7, .1]]), ("Poteau / Toiture", "traversée", [[2, 1, 2.8], [2.2, 1.2, 3]]))), TRAJET)
@@ -68,6 +79,9 @@ class Declarer(unittest.TestCase):
         self.assertEqual(coutures([r], geo("G_OVERLAP"), vues), {})
         self.assertEqual(coutures([r], geo(plans=[dict(faces=[["Abri", 0], ["Abri", 3]], interface=False)]), vues), {})
         self.assertEqual(coutures([dict(r, code="APPUI")], geo(), vues), {})
+        feuille = dict(faces=[["Abri", 0], ["Abri", 1]], interface=False, two_sided=True, same_direction=False)      # endroit et envers voulus
+        self.assertEqual(list(coutures([r], geo(plans=[feuille]), vues)), ["P001"])
+        self.assertEqual(coutures([r], geo(plans=[dict(feuille, same_direction=True)]), vues), {})
 
 
 if __name__ == "__main__":

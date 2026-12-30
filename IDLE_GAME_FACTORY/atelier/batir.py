@@ -1,7 +1,7 @@
 """Construit, contrôle et exporte les modèles d'un jeu.
 blender -b --factory-startup --python batir.py -- <dossier du jeu> <id|communs|personnages> [...] [vue=<dossier>] [n=1,5] [sans-export]
 Sort une ligne RESULTAT <json> par modèle : triangles, défauts. Aucune image n'est produite sans vue=."""
-import json, math, os, random, sys
+import hashlib, json, math, os, random, sys
 ICI = os.path.dirname(os.path.abspath(sys.argv[sys.argv.index('--python') + 1])); sys.path[:0] = [ICI, ICI + '/noyau']
 import bpy
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -15,9 +15,10 @@ from allege import leger
 ARG = sys.argv[sys.argv.index('--') + 1:]; OPT = dict(a.split('=', 1) for a in ARG if '=' in a); JEU = ARG[0].replace('\\', '/'); FAB = JEU + '/Fabrique'
 sys.path.append(ICI + '/..')
 from usine import parkings as BIB
+from usine.carte import TAILLES
 CONCEPT = BIB.verser(json.load(open(FAB + '/concept.json', encoding='utf-8-sig')), FAB); SORTIE = JEU + '/Assets/Jeu/Modeles'; BLEND = FAB + '/Blender'; FICHES = FAB + '/fiches'
 if 'modele' in OPT: CONCEPT['parking'] = dict(CONCEPT['parking'], modele=OPT['modele'], taille=OPT.get('taille', 'moyen')); CONCEPT['parking'].pop('choix', None)
-sc = bpy.context.scene; s = G.s; s.C = themes.couleurs(CONCEPT['ambiance']); s.titre = CONCEPT.get('enseigne', CONCEPT['titre'].upper())[:24]
+sc = bpy.context.scene; s = G.s; TEINTES = themes.couleurs(CONCEPT['ambiance']); s.C = TEINTES; s.titre = CONCEPT.get('enseigne', CONCEPT['titre'].upper())[:24]
 vf.COUL.update(CONCEPT['ambiance'].get('palette_retouches', {})); COUL, NOMS, LUM, lin = vf.COUL, vf.NOMS, vf.LUM, vf.lin
 if os.path.isdir(FAB + '/modeles'):     # modèles propres au jeu, même contrat que le catalogue
     import importlib.util
@@ -146,7 +147,7 @@ def controler(i, n, q, col, R_, inconnues):
     if len(P) != k: d.append(f'{len(P)} places modelées pour {k} prévues')
     if i['mode'] == 'circuit' and len({x['lane'] for x in P}) != voies: d.append(f"{len({x['lane'] for x in P})} voies pour {voies} prévues")
     if inconnues: d.append('couleurs absentes de la palette : ' + ', '.join(inconnues))
-    veg = ('palmier', 'feuillu', 'sapin', 'buisson', 'herbes', 'fougere', 'drapeau'); bati = [o for o in col.objects if o.type == 'MESH' and o.name.split('.')[0] not in veg]
+    veg = (*themes.PLANTES, 'drapeau'); bati = [o for o in col.objects if o.type == 'MESH' and o.name.split('.')[0] not in veg]
     pts = np.concatenate([np.array([o.matrix_world @ v.co for v in o.data.vertices]) for o in bati if len(o.data.vertices)]); b0, b1 = pts.min(0), pts.max(0)
     dep = max(-l / 2 - b0[0], b1[0] - l / 2, -p / 2 - b0[1], b1[1] - p / 2)
     if dep > .5: d.append(f'dépasse de son emprise de {dep:.1f} m')
@@ -190,20 +191,33 @@ def controler(i, n, q, col, R_, inconnues):
 
 def construire(i, n):
     col = bpy.data.collections.new(f"{i['id']} N{n}"); sc.collection.children.link(col); vf.COLL[0] = col; vf.ANCS[:] = [[]]; random.seed(n); G.PLACES.clear(); G.MOBILES.clear(); q = i['paliers'][n - 1]; nb = len(i['paliers'])
-    s.i = i; s.l, s.p = i['emprise']; s.F, s.h, s.k, s.v = -s.p / 2, i['hauteur'], q['places'], q.get('voies', 1); s.n = n; f = G.GABARITS[i['decor3d']]
+    s.C = themes.nuancer(TEINTES, themes.teinte(CONCEPT, i)); s.i = i; s.l, s.p = i['emprise']; s.F, s.h, s.k, s.v = -s.p / 2, i['hauteur'], q['places'], q.get('voies', 1); s.n = n; f = G.GABARITS[i['decor3d']]
     g = n if nb == 5 else max(1, min(5, round(1 + (n - 1) * 4 / max(1, nb - 1))))
     with vf.part('Structure'): f(g)
     bpy.context.view_layer.update(); bilan = finition.finir(col, i['emprise'], G.PLACES); bilan.get('reste') and print(f"FINITION {i['id']} N{n} {bilan}", flush=True)
     return col, q
 
 
+def signature(objets):
+    """empreinte de ce qu'on voit : formes, places, couleurs. Deux constructions identiques ont la même, même si l'atelier a changé entre-temps"""
+    h = hashlib.sha256()
+    for o in sorted(objets, key=lambda o: o.name.replace('_', ' ')):
+        me = o.data; P = np.empty(len(me.vertices) * 3, 'f'); me.vertices.foreach_get('co', P); M = np.array(o.matrix_world); P = P.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
+        F = np.empty(len(me.loops), 'i'); me.loops.foreach_get('vertex_index', F); K = np.empty(len(me.polygons), 'i'); me.polygons.foreach_get('material_index', K); T = np.empty(len(me.polygons), 'i'); me.polygons.foreach_get('loop_total', T)
+        h.update(repr((o.name.split('.')[0], [m.name if m else '' for m in me.materials])).encode())
+        for A in (np.round(P, 4) + 0., F, K, T): h.update(A.tobytes())
+        for u in me.uv_layers: A = np.empty(len(me.loops) * 2, 'f'); u.data.foreach_get('uv', A); h.update((np.round(A, 4) + 0.).tobytes())
+    return h.hexdigest()[:24]
+
+
 def batiment(i):
+    ancienne = f"{FICHES}/{i['id']}.json"; ancienne = json.load(open(ancienne, encoding='utf-8')).get('formes', {}) if os.path.exists(ancienne) else {}; formes = {}
     niveaux = [int(x) for x in OPT['n'].split(',')] if 'n' in OPT else range(1, len(i['paliers']) + 1); fiche = dict(id=i['id'], niveaux={}); defauts = []; avant = None; tout = {}; cols = []; larg = i['emprise'][0]
     for n in niveaux:
         try: col, q = construire(i, n)
         except Exception as e:
             import traceback; defauts.append(f'N{n} : {type(e).__name__} {e} ({traceback.extract_tb(e.__traceback__)[-1].lineno})'); continue
-        nom = f"{i['id']}_{n}"; objs = [o for o in col.objects if o.type == 'MESH']; R_, inconnues = fusion(objs, nom, G.MOBILES); d, tri, boite, H = controler(i, n, q, col, R_, inconnues); defauts += [f'N{n} : {x}' for x in d]; tout[n] = tri
+        nom = f"{i['id']}_{n}"; objs = [o for o in col.objects if o.type == 'MESH']; pieces = signature(objs); R_, inconnues = fusion(objs, nom, G.MOBILES); d, tri, boite, H = controler(i, n, q, col, R_, inconnues); defauts += [f'N{n} : {x}' for x in d]; tout[n] = tri
         if avant is not None:
             change = float(((np.abs(H - avant)[..., 0] > .22) | (H[..., 1] != avant[..., 1])).mean())
             if change < .12: defauts.append(f'N{n} : silhouette presque identique au niveau précédent ({change:.0%} changé)')
@@ -216,7 +230,9 @@ def batiment(i):
         volume = [[round(float(v), 3) for v in U(tour.min(0))], [round(float(v), 3) for v in U(tour.max(0))]]     # tout ce qui est exporté, végétation comprise : comparé à l'import
         fiche['niveaux'][n] = dict(triangles=tri, boite=boite, volume=volume, employes=emp, mobiles=[dict(nom=m['nom'], sorte=m['sorte'], pivot=U(m['pivot']), vitesse=m['vitesse']) for m in G.MOBILES],
                                    places=[dict(lane=x['lane'], mode=x['mode'], pose=x['pose'], prop=x['prop'], cap=round(x['cap']) % 360, access=plat(x['access']), ride=plat(x['ride']), leave=plat(x['leave'])) for x in G.PLACES])
-        if 'sans-export' not in ARG: exporter(nom, list(R_.values()))
+        formes[str(n)] = pieces + signature(R_.values())
+        # une forme identique garde son fichier : la revue 3D déjà faite reste valable
+        if 'sans-export' not in ARG and (formes[str(n)] != ancienne.get(str(n)) or not os.path.exists(f'{SORTIE}/{nom}.fbx')): exporter(nom, list(R_.values()))
         if 'vue' in OPT:     # des mannequins vérifient aussi les points donnés au jeu
             vf.COLL[0] = col
             for j, x in enumerate(G.PLACES):
@@ -228,9 +244,10 @@ def batiment(i):
         for o in col.objects: o.matrix_world = Matrix.Translation((dx, 0, 0)) @ o.matrix_world
     if 'sans-export' not in ARG and 'n' in OPT and os.path.exists(f"{FICHES}/{i['id']}.json"):     # construction partielle : les autres niveaux restent en place
         fiche['niveaux'] = {**json.load(open(f"{FICHES}/{i['id']}.json", encoding='utf-8'))['niveaux'], **{str(k): v for k, v in fiche['niveaux'].items()}}
+    fiche['formes'] = {**(ancienne if 'n' in OPT else {}), **formes}; inchange = fiche['formes'] == ancienne and os.path.exists(f"{BLEND}/{i['id']}.blend")
     if 'sans-export' not in ARG:
         os.makedirs(BLEND, exist_ok=True); os.makedirs(FICHES, exist_ok=True); json.dump(fiche, open(f"{FICHES}/{i['id']}.json.part", 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); os.replace(f"{FICHES}/{i['id']}.json.part", f"{FICHES}/{i['id']}.json")
-        if 'n' not in OPT: bpy.ops.wm.save_as_mainfile(filepath=f"{BLEND}/{i['id']}.blend", compress=True, copy=True)
+        if 'n' not in OPT and not inchange: bpy.ops.wm.save_as_mainfile(filepath=f"{BLEND}/{i['id']}.blend", compress=True, copy=True)
     if 'vue' in OPT: vue(OPT['vue'] + f"/{i['id']}.png", sum(dx for _, dx in cols) / max(1, len(cols)), (larg + 2.5) * len(cols), i['emprise'][1], i['hauteur'])
     for col, _ in cols:
         for o in list(col.objects): bpy.data.objects.remove(o)
@@ -326,6 +343,9 @@ def communs_():
             if tri[k].get("LOD0", 0) > 16000:
                 raise ValueError(f"Alléger le véhicule {tri[k]}")
         if inc: absents.append(f'{k} : couleurs {inc}')
+        if k in CONCEPT['ambiance'].get('decor', {}).get('repere', []):      # la carte et la forêt réservent ce rayon
+            large = max((math.hypot(*(o.matrix_world @ v.co)[:2]) for o in col.objects if o.type == 'MESH' for v in o.data.vertices), default=0)
+            if large > TAILLES['repere'][0] + .3: absents.append(f"{k} : rayon de {large:.1f} m, {TAILLES['repere'][0]:.0f} m au plus")
         if 'sans-export' not in ARG: exporter(k, list(R_.values()))
         for o in R_.values(): bpy.data.objects.remove(o)
         for o in col.objects: o.matrix_world = Matrix.Translation((x, 0, 0)) @ o.matrix_world
@@ -372,6 +392,7 @@ bpy.ops.preferences.addon_enable(module='io_scene_fbx'); 'vue' in OPT and bpy.op
 if not os.path.exists(JEU + '/Assets/Jeu/Textures/Palette.png') or 'palette' in ARG: palette()
 PAR_ID = {i['id']: i for i in CONCEPT['installations']}
 for a in ARG[1:]:
+    s.C = TEINTES
     if a == 'communs': communs_()
     elif a == 'personnages': personnages()
     elif a == 'parking': parking()

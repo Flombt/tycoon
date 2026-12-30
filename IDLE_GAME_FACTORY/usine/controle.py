@@ -8,7 +8,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import audio, carte, conception, economie, equipe, parking, references, unity
+from . import audio, carte, conception, economie, equipe, modeles, parking, references, unity
 from .commun import CACHE, SOCLE, USINE, Refus, dire, ecrire, lire
 
 
@@ -93,6 +93,9 @@ def commerce():
             d.append("Événement invalide accepté · " + str(change))
     if not defauts(dict(theme="jardin botanique")):
         d.append("Un nouveau thème reçoit un événement arbitraire")
+    volcan = dict(fixture["evenement"], titre="Fête du volcan", raison="Les bénévoles mesurent la lave du volcan.", icone="flight")
+    if not defauts(dict(theme="île volcanique", evenement=volcan)):
+        d.append("« volcan » passe pour un vol")
     for example in (USINE / "exemples").glob("*.json"):
         c = lire(example)
         c["evenement"] = dict(c["evenement"], icone="flight")
@@ -176,10 +179,21 @@ def plans_parkings():
     return plans.controler()
 
 
+def tests_atelier():
+    """les tests des règles 3D et de l'atelier. Sans Blender, ils ne prouvent rien : le dire, au lieu de les sauter en silence"""
+    try:
+        modeles.blender()
+    except Refus as e:
+        return [f"atelier non vérifié : {e}"]
+    r = subprocess.run([sys.executable, "-B", "-m", "unittest", "-q", "test_finition", "test_declarer", "test_modeles_propres", "test_reperes", "test_reprise"],
+                       cwd=USINE / "validation/equipe", capture_output=True, encoding="utf-8", errors="replace", timeout=400)
+    return [l for l in r.stderr.splitlines() if "Error" in l or l.startswith("FAIL")][:6] or ["tests de l'atelier en échec"] if r.returncode else []
+
+
 def tout():
     import concurrent.futures as cf
     economie.compiler()
-    essais = {"équipe": equipe.controle, "références et libellés": controle_references, "code C#": code, "boutique et retours": commerce, "parking": parking.controler, "bibliothèque de parkings": plans_parkings, "concepts": concepts, "cartes": cartes, "écritures": ecritures, "sons": sons, "registre": registre, "liens": liens}
+    essais = {"équipe": equipe.controle, "références et libellés": controle_references, "code C#": code, "atelier 3D": tests_atelier, "boutique et retours": commerce, "parking": parking.controler, "bibliothèque de parkings": plans_parkings, "concepts": concepts, "cartes": cartes, "écritures": ecritures, "sons": sons, "registre": registre, "liens": liens}
     t, defauts = time.time(), []
     with cf.ThreadPoolExecutor(4) as x:
         for nom, a in {n: x.submit(f) for n, f in essais.items()}.items():

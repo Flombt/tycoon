@@ -44,12 +44,14 @@ def toile(x0, x1, y0, y1, za, zb, m1=None, m2='creme', pas=.55, feston=True):
     """auvent rayé, de l'avant (za) vers l'arrière (zb), bord en festons"""
     m1 = m1 or s.C['a']
     n = max(3, round((x1 - x0) / pas)); n += 1 - n % 2; w = (x1 - x0) / n
+    # une seule nappe épaisse et fermée : de profil comme par-dessous, elle reste visible
+    vs = [(x0 + i * w, y, z - e) for i in range(n + 1) for y, z, e in ((y0, za, 0), (y1, zb, 0), (y1, zb, .05), (y0, za, .05))]; fs, ms = [], []
     for i in range(n):
-        a, b, m = x0 + i * w, x0 + (i + 1) * w, m2 if i % 2 else m1
-        emit([(a, y0, za), (b, y0, za), (b, y1, zb), (a, y1, zb)], [(0, 1, 2, 3)], m, sens=(0, 0, 1), detail=0)
-        emit([(a, y0, za - .05), (b, y0, za - .05), (b, y1, zb - .05), (a, y1, zb - .05)], [(0, 1, 2, 3)], 'creme', sens=(0, 0, -1), detail=0)
-        if feston:
-            extr([(a, za), (b, za), (b, za - .2), ((a + b) / 2, za - .32), (a, za - .2)], .04, m, at=(0, y0, 0))
+        m, q = m2 if i % 2 else m1, 4 * i
+        for k in range(4): fs.append((q + k, q + 4 + k, q + 4 + (k + 1) % 4, q + (k + 1) % 4)); ms.append('creme' if k == 2 else m)
+    emit(vs, fs + [(0, 1, 2, 3), (4 * n + 3, 4 * n + 2, 4 * n + 1, 4 * n)], ms + [m1, m1], detail=0)
+    for i in range(n if feston else 0):
+        a, b = x0 + i * w + .001, x0 + (i + 1) * w - .001; extr([(a, za - .004), (b, za - .004), (b, za - .2), ((a + b) / 2, za - .32), (a, za - .2)], .04, m2 if i % 2 else m1, at=(0, y0, 0))
 
 
 def coursive(L, demi=.72, ep=.12, m=None, m2=None, rive=None, ouvert=2, appui=1.9, libre=None):
@@ -101,7 +103,7 @@ def chapiteau(x, y, r, z, h, m1=None, m2='creme', n=12, bord=.35):
 
 def fanion(x, y, z, m=None):
     tube([(x, y, z), (x, y, z + 1.1)], .025, 'ivoire', 5)
-    emit([(x, y, z + 1.08), (x + .62, y, z + .88), (x, y, z + .68)], [(0, 1, 2), (0, 2, 1)], m or s.C['b'], sens=None, detail=0)
+    for dy, sg in ((-.012, -1), (.012, 1)): emit([(x, y + dy, z + 1.08), (x + .62, y + dy, z + .88), (x, y + dy, z + .68)], [(0, 1, 2)], m or s.C['b'], sens=(0, sg, 0), detail=0)
 
 
 def totem(sorte, p, t=1.0):
@@ -118,6 +120,10 @@ def totem(sorte, p, t=1.0):
     elif sorte == 'tasse':
         loft([(0, .3 * t, .3 * t, 0), (.35 * t, .46 * t, .46 * t, 0), (.85 * t, .5 * t, .5 * t, 0)], 'ivoire', 14, at=(x, y, z)); cyl((x, y, z + .84 * t), .44 * t, .03, 'sombre', 14)
         tube([(x + .46 * t, y, z + .65 * t), (x + .8 * t, y, z + .6 * t), (x + .78 * t, y, z + .3 * t), (x + .42 * t, y, z + .25 * t)], .06 * t, 'ivoire', 6)
+    elif sorte == 'verre':      # un grand verre à paille, sa rondelle de citron au bord
+        cyl((x, y, z), .30 * t, 1.0 * t, 'citron', 14, r2=.42 * t); cyl((x, y, z + 1.0 * t), .45 * t, .07 * t, 'ivoire', 14)
+        tube([(x + .1 * t, y, z + .95 * t), (x + .22 * t, y, z + 1.5 * t), (x + .42 * t, y, z + 1.62 * t)], .045 * t, C['a'], 6)
+        for r, e, m in ((.27, .08, 'citron'), (.2, .11, 'ivoire')): extr([(r * t * math.cos(TAU * i / 14), r * t * math.sin(TAU * i / 14)) for i in range(14)], e * t, m, at=(x - .24 * t, y, z + 1.2 * t))
     elif sorte == 'sac':
         box((x, y, z + .5 * t), (.95 * t, .5 * t, 1.0 * t), C['a'], b=.05); box((x, y - .26 * t, z + .5 * t), (.5 * t, .02, .5 * t), 'creme', b=0)
         tube([(x - .22 * t, y, z + t), (x - .2 * t, y, z + 1.35 * t), (x + .2 * t, y, z + 1.35 * t), (x + .22 * t, y, z + t)], .04 * t, 'ivoire', 5)
@@ -167,17 +173,28 @@ def fougere(seed=0):
 
 def verdure(L, seed=0):
     """végétation du thème : (x, y, taille) ; >2 arbre, >1 arbuste, sinon fleurs"""
-    A, B = s.C['arbres'], s.C['arbustes']
+    A, B = s.C['arbres'], s.C['arbustes']      # l'espèce dépend de la place, pas du niveau : un palmier ne devient pas un cactus à l'amélioration
     for i, (x, y, t) in enumerate(L):
         if t > 2:
-            VEGETAUX[A[(i + seed) % len(A)]](t, (i + seed) % 4, (x, y, 0), i * 67)
+            VEGETAUX[A[i % len(A)]](t, (i + seed) % 4, (x, y, 0), i * 67)
         elif t > 1:
-            VEGETAUX[B[(i + seed) % len(B)]](t - .7, (i + seed) % 3, (x, y, 0), i * 50)
+            VEGETAUX[B[i % len(B)]](t - .7, (i + seed) % 3, (x, y, 0), i * 50)
         else:
             jardiniere(1.1 * t, seed=i % 3, fleur=('rose', 'citron', 'framboise')[(i + seed) % 3], m=s.C['bo'], at=(x, y, 0))
 
 
+@module
+def cactus(t=2.9, seed=0):
+    """cactus candélabre, bras à des hauteurs différentes selon la graine"""
+    e = t / 2.9; r = random.Random(seed + 11)
+    tube(crv([(0, 0, 0), (0, 0, 1.4 * e), (0, 0, t)], 6), [.24, .27, .27, .26, .25, .2, .07], 'pin2', 9)
+    for sg in (-1, 1):
+        z, h = r.uniform(.95, 1.5) * e, r.uniform(.8, 1.2) * e; tube(crv([(sg * .18, 0, z), (sg * .56, 0, z + .08), (sg * .68, 0, z + .45 * e), (sg * .68, 0, z + h)], 8), [.13, .15, .16, .16, .16, .15, .14, .11, .04], 'pin3', 8)
+    boule((0, 0, t + .02), .11, 'framboise', 7, 4)
+
+
 VEGETAUX = dict(
+    cactus=lambda t, k, at, yaw: cactus(round(t, 1), k, at=at, yaw=yaw),
     palmier=lambda t, k, at, yaw: palmier(round(t * 1.15, 1), k, at=at, yaw=yaw),
     feuillu=lambda t, k, at, yaw: feuillu(t, k, at=at, yaw=yaw), pin=lambda t, k, at, yaw: sapin(t, k, at=at, yaw=yaw),
     sapin=lambda t, k, at, yaw: sapin(t, k, at=at, yaw=yaw),
@@ -300,7 +317,7 @@ def accueil(n):
                 cote = 5.25
                 poutre((a, y, H + .35), (cote, y, H + .35), .45, .54, C['bo'])
                 poutre((cote, F + .75, H + .35), (cote, y, H + .35), .38, .44, C['bo'])
-                enseigne(s.titre, 4.2, .8, C['nuit'], at=((a + cote) / 2, y - .35, H + .45))
+                enseigne(s.titre, 4.2, .8, C['nuit'], at=((a + cote) / 2, y - .1, H + 1.03))      # debout sur la poutre : le portail ne la coupe pas
         else:
             murs(a, a + .3, y - .3, y + 1.2, .06, H, C['bs'], C['bo'], C['bm'])
             poteaux([(b, y - .35), (b, y + 1.15), (a + .15, y - .35)], 0, H, C['bs'], .16)
@@ -323,7 +340,7 @@ def accueil(n):
     with part('Portail'):
         if n < 4:
             poteaux([(X0, py), (X1, py)], 0, Z, C['bs'], .22 + .03 * n); poutre((X0 - .25, py, Z - .1), (X1 + .25, py, Z - .1), .24, .26, C['bo'])
-            enseigne(s.titre, 3.1, .56, C['nuit'], at=((X0 + X1) / 2, py - .16, Z - .48))
+            if n > 1 or C['monde'].get('dalle'): enseigne(s.titre, 3.1, .56, C['nuit'], at=((X0 + X1) / 2, py - .16, Z - .48))      # au départ, le fronton porte déjà le nom
             if n > 1:
                 guirlande((X0, py - .1, Z), (X1, py - .1, Z), .3, 9, True)
         else:
@@ -348,7 +365,8 @@ def cabines(n):
     C, F, l, p, k = s.C, s.F, s.l, s.p, s.k
     e = 1.3; fond = min(k, int((l - .5) / e)); cote = k - fond; g, d = (cote + 1) // 2, cote // 2
     yb = p / 2 - .75; H = (2.1, 2.2, 2.35, 2.5, 2.6)[n - 1]; larg = max(fond * e, 2.6); bx = larg / 2
-    sol(-l / 2 + .15 if cote else -bx - .4, l / 2 - .15 if cote else bx + .4, F + .5 if n > 2 else yb - 2.6, p / 2 - .05, n)
+    lave = s.i['role'] == 'toilet' and n > 2 and not d      # les lavabos restent sur le plancher
+    sol(-l / 2 + .15 if cote else -bx - .4, l / 2 - .15 if cote or lave else bx + .4, F + .5 if n > 2 else yb - 2.6, p / 2 - .05, n)
     m = [C['a'], C['b'], C['c']]; eau = s.i['role'] == 'toilet'
 
     def cabine(x, y, yaw, c):
@@ -377,16 +395,18 @@ def cabines(n):
                 place((xa, y, 0), [(sg * (l / 2 - 2.5), y, 0), (xa, y, 0)], [(sg * (l / 2 - 2.5), y, 0)], cap=-90 * sg, mode='cabine')
     with part('Toiture'):
         if n >= 3:
-            y0 = yb - .95; (toit_pente if n == 3 else verriere)(-bx - .2, bx + .2, y0, p / 2, H + .12, H + .75, **(dict(m=C['toit'], joint=C['toitj']) if n == 3 else dict(n=max(3, fond))))
+            y0 = yb - .95; (verriere if n == 4 else toit_pente)(-bx - .2, bx + .2, y0, p / 2, H + .12, H + .75, **(dict(n=max(3, fond)) if n == 4 else dict(m=C['toit'] if n == 3 else C['a'], joint=C['toitj'] if n == 3 else 'ivoire')))
             for q, sg in ((g, -1), (d, 1)):
                 if q:
                     x = sg * (l / 2 - .8); y1 = yb - 2.36 + e / 2; y0 = y1 - q * e
                     toile(x - .85, x + .85, y0, y1, H + .1, H + .35, C['a'] if n == 3 else C['b'], pas=.42, feston=False)
-        if n == 5:
-            t = max(1.1, s.h - H - .35); murs(-1.1, 1.1, yb - .6, p / 2 - .05, H + .2, H + .2 + t * .5, 'ivoire', 'ivoire', 'creme'); fenetre(1.2, t * .3, at=(0, yb - .66, H + .2 + t * .28)); chapiteau(0, yb - .3, 1.15, H + .2 + t * .5, t * .5, C['a'], n=8, bord=.2)
+        if n == 5:      # un fronton et des fanions, posés devant la toiture : rien ne la traverse
+            y0 = yb - 1.12; poutre((-bx - .25, y0, H + .06), (bx + .25, y0, H + .06), .12, .2, 'ivoire', 0); t = max(.9, min(1.5, s.h - H - .7))
+            extr([(-1.9, H + .17), (1.9, H + .17), (0, H + .17 + t)], .14, C['b'], at=(0, y0 + .07, 0)); extr([(t * .2 * math.cos(TAU * i / 16), t * .2 * math.sin(TAU * i / 16)) for i in range(16)], .06, 'ivoire', at=(0, y0 - .03, H + .17 + t * .36))
+            [fanion(x, y0, z, C[c]) for x, z, c in ((-bx + .1, H + .15, 'c'), (0, H + .1 + t, 'a'), (bx - .5, H + .15, 'c'))]
     with part('Équipement'):
         if n > 1:
-            enseigne(s.i['titre'].upper()[:20], 2.6, .46, C['nuit'], at=(0, yb - .75 - (.3 if n > 2 else 0), H + (.45 if n < 3 else .0)))
+            enseigne(s.i['titre'].upper()[:20], 2.6, .46, C['nuit'], at=(0, yb - .75 - (0, .3, .3, .48)[max(0, n - 2)], H + (.45 if n < 3 else .0 if n < 5 else -.26)))
         if n > 2 and not eau:
             casier(3 if l < 10 else 4, 2, n, C['a'], C['c'], C['b'], at=(-l / 2 + 1.0, F + 2.2, .1)) if not cote else None
         if n > 2:
@@ -544,7 +564,9 @@ def transats(n):
                 P = [a, b, c, d, ((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, 2.75)]; f = [(3, 2, 4), (2, 1, 4), (1, 0, 4), (0, 3, 4)]; emit(P, f, (C['a'], 'creme', C['b'])[j], sens=(0, 0, 1), detail=0); emit([(u, v, h - .04) for u, v, h in P], f, (C['a'], 'creme', C['b'])[j], sens=(0, 0, -1), detail=0)
             poteaux([(-w / 2, y1 + .5), (-w / 6, y1 + .5), (w / 6, y1 + .5), (w / 2, y1 + .5)], 0, 3.45, 'ivoire', .09)
     if n > 1:
-        verdure([(-l / 2 + .5, y1 - .4, 1.2 if n < 3 else 3.0), (l / 2 - .5, y1 - .4, 1.2 if n < 4 else 3.4)] + ([(w / 2 + .5, bas + .2, .7)] if l - w > 1.6 else []), n)
+        # un arbre seulement s'il pousse à côté du plancher : jamais au travers des parasols ni des voiles
+        arbre = lambda t: t if l / 2 - .5 > w / 2 + .9 else .7
+        verdure([(-l / 2 + .5, y1 - .4, 1.2 if n < 3 else arbre(3.0)), (l / 2 - .5, y1 - .4, 1.2 if n < 4 else arbre(3.4))] + ([(w / 2 + .5, bas + .2, .7)] if l - w > 1.6 else []), n)
 
 
 # ---------------------------------------------------------------- eau
@@ -836,7 +858,7 @@ def boucle(n):
         for i in range(0, 44, 3):
             q, t = decale(P, -larg * (.3 + .4 * ((i * 7) % 3) / 2))[i], None; u = decale(P, -larg / 2); d = V((u[(i - 1) % 44][0] - u[i][0], u[(i - 1) % 44][1] - u[i][1], 0)); onde(q, d, .7, .08, .115, 'ecume' if i % 2 else 'onde1')
     else:
-        prisme(decale(P, .12), -.05, .05, 'beton2', 'beton2'); aplat(P, .06, C.get('piste', 'gravier')); [boule((*q, .12), .14, C['a'] if i % 2 else 'ivoire', 7, 4) for i, q in enumerate(decale(P, .02)) if i % 2 == 0]
+        prisme(decale(P, .12), -.05, .05, 'beton2', 'beton2'); aplat(P, .06, C.get('piste', 'gravier')); [boule((*q, .12), .14, C['a'] if i % 2 else 'ivoire', 7, 4) for i, q in enumerate(decale(P, .02)) if i % 2 == 0 and q[1] > cy - b * .72]
     prisme(I, -.05, .2, 'sable', 'sable', b=.04); prisme(decale(I, -.22), .1, .38, C['herbe'], C['herbe'], b=.12)
     c = decale(P, -larg / 2); m = len(c); ang = lambda q: math.degrees(math.atan2((q[1] - cy) / b, q[0] / a)) % 360
     G = sorted(((230 - ang(q)) % 360, q) for q in c); L = [q for g, q in G if g <= 281]; z = .09 - .42 if eau else .06
@@ -949,6 +971,33 @@ def manege(n):
     if n >= 4:
         for sg in (-1, 1): guirlande((sg * X, F + .35, z), (sg * (l / 2 - .2), p / 2 - .3, 2.4), .4, 11, True); poteaux([(sg * (l / 2 - .2), p / 2 - .3)], 0, 2.5, C['bs'], .1)
     verdure([(-l / 2 + .5, p / 2 - .6, 3), (l / 2 - .5, p / 2 - .6, 3)][:n] + [(-l / 2 + .5, F + .9, .7), (l / 2 - .5, F + .9, .7)][:max(0, n - 2)], n)
+
+
+def cotes(L):
+    """pour chaque point d'une ligne, la direction horizontale vers sa droite"""
+    return [V((t.y, -t.x, 0)).normalized() for i in range(len(L)) for t in [L[min(i + 1, len(L) - 1)] - L[max(i - 1, 0)]]]
+
+
+def rails(L, ecart=.36, m='argent', traverses='sombre', pas=2, poutre_=None, ep=.05):
+    """deux rails et leurs traverses le long d'une ligne ; la même ligne sert de trajet aux wagons. poutre_ : couleur d'une poutre centrale"""
+    W = cotes(L)
+    for sg in (-1, 1): tube([q + w * ecart * sg + V((0, 0, .02)) for q, w in zip(L, W)], ep, m, 6)
+    if poutre_: tube([q - V((0, 0, .2)) for q in L], .085, poutre_, 6)
+    for q, w in list(zip(L, W))[::pas]: poutre(q - w * (ecart + .14) - V((0, 0, .06)), q + w * (ecart + .14) - V((0, 0, .06)), .16, .07, traverses, 0)
+    return W
+
+
+def chevalets(L, W, m, libre=lambda x, y, z: True, pas=1.75, haut=.7):
+    """appuis à croisillons sous les parties hautes d'une voie. libre(x, y, z) écarte les pieds gênants"""
+    d = 9
+    for i, (q, w) in enumerate(zip(L, W)):
+        d += (q - L[i - 1]).length if i else 0
+        if q.z < haut or d < pas: continue
+        A, B = q - w * .8, q + w * .8
+        if not all(libre(x, y, q.z) for x, y in ((A.x, A.y), (B.x, B.y))): continue
+        d = 0; h = q.z - .21; a, b = q - w * .4, q + w * .4
+        for bas, haut_ in ((A, a), (B, b)): poutre((bas.x, bas.y, 0), (haut_.x, haut_.y, h), .13, .13, m, 0)
+        poutre((A.x + (a.x - A.x) * .1, A.y + (a.y - A.y) * .1, h * .1), (B.x + (b.x - B.x) * .9, B.y + (b.y - B.y) * .9, h * .9), .06, .06, m, 0); poutre((a.x, a.y, h), (b.x, b.y, h), .12, .12, m, 0)
 
 
 @gabarit('spectacle')

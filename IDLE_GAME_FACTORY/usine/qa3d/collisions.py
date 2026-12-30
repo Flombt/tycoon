@@ -4,9 +4,14 @@ La configuration utilise XYZ, Z vertical. Les exceptions sont bornées et consig
 from collections import defaultdict
 from itertools import combinations
 from math import hypot
+from pathlib import Path
+import sys
 import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+
+sys.path.append(str(Path(__file__).resolve().parents[2] / "atelier"))
+from themes import PLANTES
 
 EPS = 1.e-5
 
@@ -346,7 +351,7 @@ def _frame(world, cfg, frame):
             if margin < -tol:
                 issue("EMPRISE_"+"XY"[axis], o.name, "Dépassement de l’emprise", v,
                       f"Axe {'XY'[axis]} de {-margin*100:.2f} cm",
-                      "IMPORTANT" if o.name.split(".")[0] in ("palmier","feuillu","sapin","buisson","herbes","fougere","drapeau") else "BLOQUANT",
+                      "IMPORTANT" if o.name.split(".")[0] in (*PLANTES,"drapeau") else "BLOQUANT",
                       "Vérifier la référence d’implantation avant de modifier la forme.")
 
     for a,b in combinations(world,2):

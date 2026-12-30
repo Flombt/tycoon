@@ -93,7 +93,9 @@ def main():
     bilan = mesurer(levels,cfg,out)
     ecrire(out/"mesures.json", bilan)
     print("Signalements",len(bilan["issues"]),flush=True)
-    if "--mesures" not in args:
+    # Un défaut mesuré refuse déjà le bâtiment : ses images seraient à refaire après la correction.
+    graves = [i for i in bilan["issues"] if i["status"]=="mesuré" and i["severity"] in ("BLOQUANT","IMPORTANT")]
+    if "--mesures" not in args and (not graves or "--images" in args):
         photos = vues.rendre(levels,cfg,bilan["issues"],out)
         ecrire(out/"vues.json", photos)
 

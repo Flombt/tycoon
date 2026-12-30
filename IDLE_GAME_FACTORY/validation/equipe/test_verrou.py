@@ -1,4 +1,4 @@
-"""Vérifier le partage du même dossier, sans jeu ni éditeur Unity."""
+"""Contrôler les verrous de production et de revue sans exécuter Unity."""
 import json
 import os
 from pathlib import Path
@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 USINE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(USINE))
+from usine import unity
 from usine.chaine import Production, Refus, Verrou
 
 
@@ -98,6 +99,36 @@ except Refus as e:
             executer.assert_called_once_with("concept")
         self.assertEqual(production.etat, dernier)
         self.assertEqual(production.concept, {"titre": "Parc"})
+
+
+@unittest.skipUnless(os.name == "nt", "La revue du lecteur se lance sous Windows.")
+class ExclusiviteRevue(unittest.TestCase):
+    def test_deux_caches_partagent_le_verrou_ecran(self):
+        code = """
+import sys
+from unittest.mock import patch
+from usine import unity
+
+# Signaler le premier refus de Windows sans attendre dix minutes.
+with patch.object(unity.time, "sleep", side_effect=lambda _: sys.exit(2)):
+    with unity._tour_de_revue():
+        pass
+"""
+        with tempfile.TemporaryDirectory() as dossier:
+            racine = Path(dossier)
+            appdata = racine / "LocalAppData"
+            premier_cache = racine / "cache-premier"
+            second_env = dict(os.environ, LOCALAPPDATA=str(appdata), USINE_CACHE=str(racine / "cache-second"))
+
+            def enfant():
+                return subprocess.run([sys.executable, "-B", "-S", "-c", code],
+                                      cwd=USINE, env=second_env, timeout=10).returncode
+
+            with patch.dict(os.environ, {"LOCALAPPDATA": str(appdata), "USINE_CACHE": str(premier_cache)}):
+                with patch.object(unity, "CACHE", premier_cache):
+                    with unity._tour_de_revue():
+                        self.assertEqual(enfant(), 2, "Les deux revues ont pu acquérir le verrou.")
+                    self.assertEqual(enfant(), 0, "Le verrou n’a pas été rendu en fin de revue.")
 
 
 if __name__ == "__main__":

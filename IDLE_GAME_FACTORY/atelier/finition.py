@@ -15,9 +15,12 @@ import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
-VEGETAUX = ('palmier', 'feuillu', 'sapin', 'buisson', 'herbes', 'fougere', 'jardiniere')
+from themes import PLANTES
+
+VEGETAUX = (*PLANTES, 'jardiniere')
 SOUS_SOL = -.008      # en dessous, une pièce passe réellement sous le terrain
 PLANCHER = .4         # plus haut, ce n'est plus un sol
+MARCHE = .25           # une pièce basse plus haute qu'une marche n'est un sol que si un trajet passe dessus
 SIEGE, PORTEE = 1.15, .5
 ASSISES = ('assis', 'allonge', 'pilote', 'cavalier', 'bouee')
 DECALAGE = .003       # invisible à l'œil, suffisant pour départager deux faces
@@ -109,12 +112,14 @@ def _detacher(o, coques, R, nom, col):
 
 def ranger(col, places):
     """sépare planchers et sièges des pièces bâties ; un objet réutilisable (nom en minuscules) ou mobile reste entier"""
-    sieges = [p['ride'][0] for p in places if p['pose'] in ASSISES]
+    sieges = [p['ride'][0] for p in places if p['pose'] in ASSISES]; S = _segments(places)
+    pas = np.concatenate([a + (b - a) * np.linspace(0, 1, 2 + int(np.linalg.norm(b - a) / .1))[:, None] for a, b in zip(S[:, :2], S[:, 2:])]) if len(S) else np.zeros((0, 2))
+    foule = lambda a, b: bool(((pas > a[:2]) & (pas < b[:2])).all(1).any())
     for o in [o for o in col.objects if o.type == 'MESH' and o.name[0].isupper() and not o.name.startswith('Mobile')]:
         P = _points(o); R, _ = _coques(o.data); sols, assises = set(), set()
         for r in np.unique(R):
             q = P[R == r]; a, b = q.min(0), q.max(0)
-            if b[2] <= PLANCHER and a[2] <= .15: sols.add(r)
+            if b[2] <= PLANCHER and a[2] <= .15 and (b[2] <= MARCHE or foule(a, b)): sols.add(r)
             elif b[2] <= SIEGE and any(max(a[0] - x, x - b[0], 0) ** 2 + max(a[1] - y, y - b[1], 0) ** 2 < PORTEE ** 2 for x, y, *_ in sieges): assises.add(r)
         for nom, L in (('Sol', sols), ('Assise', assises)):
             if not L: continue
@@ -128,7 +133,7 @@ def ranger(col, places):
 def nappe(N):
     """une toile, une feuille ou une lettre : toutes ses faces regardent du même côté. Un tube ou un coffre ouvert n'en est pas une."""
     m = N.sum(0); l = np.linalg.norm(m); aires = np.linalg.norm(N, axis=1); vraies = aires > aires.sum() * 1e-3      # une lame de surface nulle n'a pas de sens
-    return bool(l > 1e-12 and ((N[vraies] @ (m / l)) / aires[vraies]).min() > -.1)
+    return bool(l > 1e-12 and ((N[vraies] @ (m / l)) / aires[vraies]).min() > .03)      # un flanc d'équerre : c'est une boîte sans couvercle
 
 
 def fermer(me):
@@ -136,7 +141,12 @@ def fermer(me):
     R, ouvertes = _coques(me)
     if not ouvertes: return 0
     b = bmesh.new(); b.from_mesh(me); b.verts.ensure_lookup_table()
-    bmesh.ops.remove_doubles(b, verts=[v for v in b.verts if R[v.index] in ouvertes], dist=1.2e-5); b.normal_update(); vus, n = set(), 0
+    # l'endroit et l'envers posés au même endroit ne se soudent jamais ensemble : le dos disparaîtrait
+    lieux = defaultdict(list)
+    for f in b.faces: lieux[tuple(round(v, 4) for v in f.calc_center_median())].append(R[f.verts[0].index])
+    doubles = {r for q in lieux.values() if len(q) > 1 for r in q}
+    bmesh.ops.remove_doubles(b, verts=[v for v in b.verts if R[v.index] in ouvertes and R[v.index] not in doubles], dist=1.2e-5)
+    b.normal_update(); vus, n = set(), 0
     for f0 in list(b.faces):
         if f0 in vus: continue
         coque, pile = [], [f0]; vus.add(f0)
@@ -149,6 +159,10 @@ def fermer(me):
         if bord and not nappe(np.array([(f.normal * f.calc_area())[:] for f in coque])):
             neuves = bmesh.ops.holes_fill(b, edges=list(bord), sides=0)['faces']; n += len(neuves)
             for f in neuves: f.material_index = coque[0].material_index; f.smooth = False; vus.add(f)
+            # un bord festonné n'est pas plan : une face unique se plierait sur les festons, on ferme en éventail
+            for f in neuves: f.normal_update()
+            gauches = [f for f in neuves if len(f.verts) > 3 and max(abs(f.normal.dot(v.co - f.calc_center_median())) for v in f.verts) > .001]
+            if gauches: vus.update(bmesh.ops.poke(b, faces=gauches)['faces'])
     b.to_mesh(me); b.free(); me.update()
     return n
 
@@ -165,21 +179,33 @@ def _ecart(Q, S):
 
 
 def degager(O, places, demi):
-    """une plante posée dans un passage glisse vers la place libre la plus proche, sinon elle s'en va"""
-    S = _segments(places); n = 0
-    if not len(S): return 0
+    """une plante posée dans un passage ou qui traverse le bâti glisse vers la place libre la plus proche, sinon elle s'en va"""
+    S = _segments(places); n = 0; faces = lambda o: [tuple(f.vertices) for f in o.data.polygons]
+    bati = [(P.min(0), P.max(0), BVHTree.FromPolygons(P.tolist(), faces(o))) for o in O if o.name.split('.')[0] not in (*VEGETAUX, 'Sol') for P in [_points(o)] if len(P)]
+
+    def touche(P, F):
+        a, b = P.min(0), P.max(0); arbre = None
+        for lo, hi, t in bati:
+            if (a < hi).all() and (lo < b).all():
+                arbre = arbre or BVHTree.FromPolygons(P.tolist(), F)
+                if arbre.overlap(t): return True
+        return False
+    libre = lambda Q: not len(S) or _ecart(Q, S) > .26
     pots = {q.name: o.name for q in O if q.name.split('.')[0] in VEGETAUX for P in [_points(q)] if len(P) and P[:, 2].min() > .15      # une plante suit sa jardinière
             for o in O if o.name.startswith('jardiniere') and o is not q for J in [_points(o)] if (J[:, :2].min(0) < P[:, :2].mean(0)).all() and (P[:, :2].mean(0) < J[:, :2].max(0)).all()}
     boites = {o.name: (P.min(0), P.max(0)) for o in O for P in [_points(o)] if len(P) and P[:, 2].max() > PLANCHER}
     for o in [o for o in O if o.name.split('.')[0] in VEGETAUX and o.name not in pots]:
         P = _points(o); Q = P[P[:, 2] < 1.6][:, :2]; T0, T1 = P[:, :2].min(0), P[:, :2].max(0); suite = [q for q in O if pots.get(q.name) == o.name]
-        if not len(Q) or _ecart(Q, S) > .26: continue
+        if not len(Q): continue
+        F = faces(o); heurte = touche(P, F)
+        if libre(Q) and not heurte: continue
         a, b = Q.min(0), Q.max(0); autres = [v for k, v in boites.items() if k != o.name and pots.get(k) != o.name and v[0][2] < 1.6]; choix = None
-        for r in np.arange(.1, 1.7, .1):
+        for r in np.arange(.1, 2.5 if heurte else 1.7, .1):
             for i in range(16):
                 d = r * np.array([np.cos(i * np.pi / 8), np.sin(i * np.pi / 8)])
-                if (T0 + d < np.minimum(T0, -demi)).any() or (T1 + d > np.maximum(T1, demi)).any() or _ecart(Q + d, S) < .27: continue
+                if (T0 + d < np.minimum(T0, -demi)).any() or (T1 + d > np.maximum(T1, demi)).any() or not libre(Q + d): continue
                 if any((a + d < v[1][:2]).all() and (b + d > v[0][:2]).all() for v in autres): continue
+                if touche(P + (*d, 0), F): continue
                 choix = d; break
             if choix is not None: break
         n += 1

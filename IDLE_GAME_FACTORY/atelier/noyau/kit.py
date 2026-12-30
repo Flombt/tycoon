@@ -162,7 +162,7 @@ def bac_arbre(seed=0):box((0,0,.28),(.95,.95,.56),'beton');box((0,0,.56),(.8,.8,
 @module
 def drapeau(m='corail',h=4.2,m2='ivoire'):
     cyl((0,0,0),.10,.14,'beton2',8);cyl((0,0,0),.04,h,'argent',6);boule((0,0,h+.04),.07,'or_',6,4);n=4;w=1.15;H=.7;vs=[(.04+w*i/n,.10*math.sin(i*1.7),h-.1-H*k-.05*i) for k in(0,1) for i in range(n+1)]
-    emit(vs+[v for v in vs],[(i,i+n+1,i+n+2,i+1) for i in range(n)]+[(i+2*n+2,i+2*n+3,i+3*n+4,i+3*n+3) for i in range(n)],([m,m,m2,m])*2,sens=None,detail=0)
+    emit(vs+[(x,y+.012,z) for x,y,z in vs],[(i,i+n+1,i+n+2,i+1) for i in range(n)]+[(i+2*n+2,i+2*n+3,i+3*n+4,i+3*n+3) for i in range(n)],([m,m,m2,m])*2,sens=None,detail=0)
 @module
 def oriflamme(m='corail',t='',h=3.1):
     cyl((-.24,0,0),.2,.07,'anthracite',8);tube([(-.24,0,.05),(-.24,0,h-.5),(-.12,0,h-.12),(.18,0,h)],.025,'argent',5);extr([(-.22,.5),(.3,.62),(.34,h-.35),(.2,h-.03),(-.05,h-.12),(-.22,h-.5)],.03,m)

@@ -8,6 +8,7 @@ import subprocess
 import time
 from pathlib import Path
 
+from atelier import themes
 from . import parkings
 from .commun import CACHE, USINE, Refus, dire, ecrire, empreinte, lire
 
@@ -90,7 +91,8 @@ def attendus(concept, dossier):
     cle = lambda *v: hashlib.sha256((source + json.dumps(v, sort_keys=True, ensure_ascii=False)).encode()).hexdigest()[:16]
     decor, titre = concept["ambiance"], concept.get("enseigne", concept["titre"])
     utiles = lambda i: {k: v for k, v in i.items() if k not in ("prix", "attrait", "accroche")}
-    r = {i["id"]: cle(utiles(i), decor, titre, propres.get(i.get("decor3d"), "")) for i in concept["installations"]}
+    teinte = lambda i: themes.teinte(concept, i)
+    r = {i["id"]: cle({**utiles(i), **({"teinte": teinte(i)} if teinte(i) else {})}, decor, titre, propres.get(i.get("decor3d"), "")) for i in concept["installations"]}
     r["communs"] = cle(decor_propre, decor, concept.get("evenement"), concept["theme"], sorted({(i.get("decor3d"), i.get("monture")) for i in concept["installations"]}, key=str))
     P = parkings.pour(concept)
     # l'ancien grand parking ne dépend que des couleurs ; un parking de la bibliothèque dépend aussi de son plan et de son style

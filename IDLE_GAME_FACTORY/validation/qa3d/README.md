@@ -10,10 +10,11 @@ Depuis `IDLE_GAME_FACTORY`, sur un projet dont la carte et les modèles sont pro
 
 ~~~powershell
 python -B -m usine equipe --mission qa3d --places 3
+python -B -m usine.qa3d declarer ../Futurs_jeux/parc billetterie
 python -B -m usine.qa3d analyser ../Futurs_jeux/parc billetterie
 ~~~
 
-1. Le pilote choisit le dossier du jeu et lance la mesure. L’outil appelle Blender en arrière-plan sur une copie identifiée par SHA-256. L’exécution automatique des scripts embarqués est désactivée. Le chemin du rapport imprimé mène au dossier `Fabrique/Qualite3D/<identifiant>/<empreinte>/`. Il conserve les anciennes versions. Une nouvelle exécution des mêmes entrées vérifie le dossier existant. L’option `--sortie` crée un dossier de diagnostic séparé pour un bâtiment, sans autoriser la mise en production.
+1. Le pilote choisit le dossier du jeu et lance `declarer`, sans image, jusqu’à ce qu’aucun point ne reste, puis la mesure complète. L’outil appelle Blender en arrière-plan sur une copie identifiée par SHA-256. L’exécution automatique des scripts embarqués est désactivée. Le chemin du rapport imprimé mène au dossier `Fabrique/Qualite3D/<identifiant>/<empreinte>/`. Il conserve les anciennes versions. Une nouvelle exécution des mêmes entrées vérifie le dossier existant. L’option `--sortie` crée un dossier de diagnostic séparé pour un bâtiment, sans autoriser la mise en production.
 2. Déléguer la relecture des mesures aux trois premiers agents. Transmettre à l’agent Vision les images de `vues.json`, les références du jeu et la taille d’affichage. La commande Python produit les vues. Le pilote appelle ensuite une IA capable de voir les images. Sans lecture effective, laisser les niveaux en attente. Aucun appel de service payant ou de modèle par le script.
 3. Compléter `vision.json` à partir de la relecture. Garder la valeur générée de `stamp`. Le pilote rassemble les résultats, puis confie au chef la relecture de la décision et du tableau après les commandes suivantes.
 
@@ -47,7 +48,7 @@ Les scripts couvrent les bâtiments de `concept.installations` exportés avec `a
 
 | Déclaré quand la mesure le prouve | Toujours refusé |
 | --- | --- |
-| Plancher de 40 cm au plus foulé par un trajet (`walkable`), avec contrôle des pieds conservé | Obstacle dans un passage, même bas de plafond |
+| Marche de 25 cm au plus, ou plancher de 40 cm au plus sur lequel un trajet passe (`walkable`), avec contrôle des pieds conservé | Obstacle dans un passage, même bas ; plante au travers du bâti |
 | Dernier pas vers un siège (`seat`), 80 cm au plus | Reste du trajet vers ce siège |
 | Ancrage de 25 cm au plus sous le terrain (`ground`) | Pièce enterrée plus bas |
 | Emboîtement mince ou peu profond de deux pièces fixes (`joint`) | Pièce mobile, pièce cachée dans une autre, volumes mélangés |

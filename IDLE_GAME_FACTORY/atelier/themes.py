@@ -10,12 +10,29 @@ THEMES = dict(
                monde=dict(sol='7DB450', bord='639B45', chemin='E3CDA2', bordure='B69B6C', route='59636E', eau='2EB8C8', ciel='CDE6E2', soleil='FFEFCF', ombre='7690A8', lisiere='519542')),
     ferme=dict(embleme='epi', a='rouge', b='bleu', c='or_', toit='rouge', toitj='corail2', pave='gravier', totem='etoile', arbres=['feuillu'], arbustes=['buisson', 'herbes'],
                monde=dict(sol='9CCB5A', bord='82B548', chemin='EAD2A0', bordure='BF9F68', route='5C6672', eau='3FB6D8', ciel='D3EAF4', soleil='FFF0CC', ombre='8398B4', lisiere='79B046')),
-    desert=dict(embleme='soleil', a='framboise', b='turquoise', c='or_', toit='ocre4', toitj='ocre2', pave='calcaire3', totem='etoile', arbres=['palmier'], arbustes=['herbes', 'buisson'],
+    desert=dict(embleme='soleil', a='framboise', b='turquoise', c='or_', toit='ocre4', toitj='ocre2', pave='calcaire3', totem='etoile', arbres=['palmier', 'cactus'], arbustes=['herbes', 'buisson'],
                 monde=dict(sol='EBC284', bord='D9A965', chemin='F8E5BE', bordure='C99A5A', route='655F63', eau='2EC4B6', ciel='F6E3C5', soleil='FFE9C0', ombre='A39ABF', lisiere='DDB26E')),
     fete=dict(embleme='etoile', a='framboise', b='violet', c='citron', toit='violet', toitj='rose', pave='creme', totem='etoile', arbres=['feuillu'], arbustes=['hibiscus', 'buisson'],
               monde=dict(sol='8FCB72', bord='74B45C', chemin='F6DCCB', bordure='D3A590', route='565C74', eau='4FC3E8', ciel='D9DDF6', soleil='FFEEDC', ombre='8A8CC4', lisiere='74AE50')),
     neige=dict(embleme='flocon', a='corail', b='bleu', c='jaune', toit='sombre', toitj='bois', pave='calcaire3', totem='etoile', arbres=['sapin'], arbustes=['buisson'], herbe='neige',
                monde=dict(sol='E9F1F7', bord='CBDCE8', chemin='D9C6A4', bordure='B7A27E', route='5A6675', eau='69C5DE', ciel='D4E6F3', soleil='FFF3E2', ombre='8FA9CF', lisiere='DCE8F0')))
+
+
+# seule liste des plantes : l'atelier, la finition et la revue 3D la lisent ici
+PLANTES = ('palmier', 'cactus', 'feuillu', 'sapin', 'buisson', 'herbes', 'fougere')
+FAMILLES = dict(boutique='kiosque')      # gabarits qui donnent la même silhouette
+
+
+def teinte(concept, i):
+    """rang d'un bâtiment parmi ceux de même silhouette : deux kiosques voisins ne portent pas les mêmes couleurs"""
+    if 'teinte' in i: return int(i['teinte']) % 3
+    forme = lambda q: FAMILLES.get(q.get('decor3d'), q.get('decor3d'))
+    return [q['id'] for q in concept['installations'] if forme(q) == forme(i)].index(i['id']) % 3
+
+
+def nuancer(c, rang):
+    """les trois couleurs vives du thème, tournées d'un cran par rang"""
+    v = (c['a'], c['b'], c['c']); return {**c, 'a': v[rang % 3], 'b': v[(rang + 1) % 3], 'c': v[(rang + 2) % 3]}
 
 
 def couleurs(ambiance):
