@@ -33,6 +33,7 @@ Pour une production complète, les deux relectures indépendantes suivent les co
 | --- | --- | --- |
 | `exploration` | [Carte et zoom](../../tycoon-exploration/SKILL.md). Confier le plan à `terrain-parking`, les lointains à `direction-artistique`, les gestes à `interface-son` et les bornes du moteur à `integration-unity`. | `qa-exploration` compare les quartiers ouverts et la molette en jeu. |
 | `accueil` | [Entrée et parking](../../tycoon-accueil/SKILL.md). `terrain-parking` choisit l’implantation avec la route. `modeleur` réalise l’entrée et `flux-visiteurs` suit les arrivants. | `qa-exploration` examine l’arrivée au niveau 1 et l’extension. `qa-collisions` contrôle les passages. Pour un modèle modifié, ajouter le protocole 3D complet. |
+| `premiere-minute` | [Témoin jouable](../../../../mecaniques/README.md). `concepteur` choisit le cycle, `flux-visiteurs` vérifie les réservations et `integration-unity` assemble la scène. | `reproduction-jeu`, `qualite-tests` et `regard-exterieur` observent l’effet du premier achat et le rendu. |
 | `capitalisation` | [Prévention](../../tycoon-capitalisation/SKILL.md). `reproduction-jeu` isole le cas et `qualite-tests` vérifie le témoin. | `qa-capitalisation` confirme la prise en charge par défaut et la preuve du spécialiste. |
 | `cycles` | [Embarquement et jauges](../../tycoon-cycles/SKILL.md). `flux-visiteurs` fixe les états, `interface-son` projette les indicateurs et `reproduction-jeu` prépare les cas plein et partiel. | `qa-cycles` rapproche la trace et les images du même groupe. |
 

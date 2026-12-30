@@ -38,6 +38,14 @@ Commencer par les [captures de Snowlift 1.3.0 et du parc](snowlift.md). Les rég
 | ![Parc aquatique terminé](captures/usine/parc-aquatique-complet.jpg) | Propre et vivant, mais tout vient du catalogue : deux jeux faits ainsi se ressembleraient. |
 | ![Dix niveaux de parking](captures/usine/parking-dix-niveaux.jpg) | Exemple de progression du parking, à adapter au site et à l’emprise disponible. |
 
+## Références de finition pour une première livraison
+
+- **Snowlift Valley** donne la référence de densité du relief, de lisibilité du guichet et de circulation des personnages. Examiner le [premier écran](captures/snowlift-130/accueil.png) et la [vue de domaine](captures/ski/domaine.jpg).
+- **Via Ferrata** donne la référence d’intégration du parking et des installations au relief. Examiner [le départ](captures/via-ferrata/depart.jpg) et [l’installation en progression](captures/via-ferrata/accrobranche-niveau-5.jpg).
+- **La Belle Étoile** donne la référence d’un univers reconnaissable à son arrivée et à ses lointains. Examiner [l’arrivée orbitale](captures/espace/accueil.png) et [les quartiers ouverts](captures/espace/panorama.png).
+
+Pour la revue du jeu livré, regarder un premier écran et une vue après amélioration avec la caméra du jeu. Relever les silhouettes propres au thème, l’intégration des voies et du décor, les mouvements observés et la lisibilité du HUD. Un environnement encore composé de volumes provisoires est au stade du témoin. Reprendre le niveau de finition des références en l’adaptant au lieu.
+
 ## Franchir l'écart
 
 1. **Deux à quatre modèles faits pour ce jeu**, au moins l'attraction vedette de la dernière zone et celle qu'on voit au départ. Partir de [montagnes_russes.py](../../../../exemples/modeles/montagnes_russes.py) : une centaine de lignes, cinq niveaux, tous les contrôles passés. Méthode dans [modeles.md](modeles.md).

@@ -21,6 +21,8 @@ Appliquer [tycoon-capitalisation](../tycoon-capitalisation/SKILL.md) dès tout b
 
 Comparer le premier lancement à Ski Tycoon avec la [recette de la première partie](../../../validation/premiere-partie/README.md). Cadrer l’arrivée, le parking et l’activité ouverte. Le point d’information ouvre le même répertoire Parc que le bouton sur l’écran.
 
+Avant la liste complète des bâtiments et les modèles définitifs, appliquer [tycoon-premiere-minute](../tycoon-premiere-minute/SKILL.md). Rejouer le cycle choisi, constater les premiers gains et mesurer l'effet d'un achat sur la cadence ou la capacité.
+
 ## Démarrer
 
 Se placer dans le dossier `IDLE_GAME_FACTORY` (deux niveaux au-dessus de `.agents/skills`). La première fois sur un PC, `python -m usine poste` dit quels outils manquent et comment les installer.

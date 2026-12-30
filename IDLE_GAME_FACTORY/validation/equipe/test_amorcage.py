@@ -42,3 +42,16 @@ class Amorcage(unittest.TestCase):
         self.assertIn(guide, generer("--stdin", texte="Crée-moi un tycoon de tram."))
         self.assertNotIn(guide, generer("--stdin", texte="Je suis en train de créer un tycoon spatial."))
         self.assertNotIn(guide, generer("--stdin", texte="Crée-moi un tycoon de fête foraine avec un train fantôme."))
+
+    def test_le_premier_prompt_selectionne_une_mecanique_adaptee(self):
+        for idee, mode in (
+            ("Crée un tycoon de location de yachts.", "marina"),
+            ("Fais un tycoon ferroviaire.", "ferroviaire"),
+            ("Je veux gérer un aéroport.", "aeroport"),
+        ):
+            with self.subTest(mode=mode):
+                prompt = generer("--stdin", texte=idee)
+                self.assertIn(f"premiere-minute --mecanique {mode}", prompt)
+                self.assertEqual(prompt.count("premiere-minute --mecanique"), 1)
+        for idee in ("Gérer une station spatiale.", "Un parc aquatique.", "Une marina et un aéroport."):
+            self.assertNotIn("premiere-minute --mecanique", generer("--stdin", texte=idee))

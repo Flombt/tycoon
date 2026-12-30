@@ -71,6 +71,12 @@ Ne pas lire tout le dépôt : le skill dit quoi ouvrir et quand. Pour comprendre
 - Pour une opération Git demandée, suivre le [contrôle des commits et des envois](IDLE_GAME_FACTORY/validation/equipe/GIT.md). Le pilote vérifie les conflits, l’index exact et les révisions sortantes avec les profils de relecture, puis confirme la révision distante après un envoi autorisé. Une relecture seule n’autorise ni commit ni publication.
 - Ne déclarer vérifié que ce que `python -m usine etat` montre comme fait.
 
+## Première minute et comparaison
+
+Pour un jeu neuf, appliquer [tycoon-premiere-minute](IDLE_GAME_FACTORY/.agents/skills/tycoon-premiere-minute/SKILL.md) avant les modèles définitifs. Rejouer l’exemple de marina, de réseau ferroviaire ou d’aéroport si son cycle convient. Sinon, faire une scène de départ centrée sur la mécanique demandée. Relier la première décision à un effet mesurable sur le jeu livré.
+
+Pour comparer deux révisions du kit sur des demandes identiques, suivre le [comparatif du premier prompt](IDLE_GAME_FACTORY/validation/premier-prompt/README.md).
+
 ## Prévenir les récidives
 
 Appliquer [tycoon-capitalisation](IDLE_GAME_FACTORY/.agents/skills/tycoon-capitalisation/SKILL.md) dès qu’un bug ou une idée automatisable apparaît. Créer ou renforcer le skill pour toute procédure reproductible. Pour un problème important, créer un agent spécialisé si la responsabilité manque. Intégrer la prévention par défaut, inscrire le contrôle dans le registre et transmettre la preuve à `qa-capitalisation` avant livraison.

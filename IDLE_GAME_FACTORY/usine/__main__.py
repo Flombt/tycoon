@@ -3,6 +3,7 @@ python -m usine nouveau <id> "<demande>" [--ou DOSSIER_PARENT]
 python -m usine produire [jeu] [--jusque etape]     reprend toujours au bon endroit
 python -m usine etat [jeu]                          où en est la production
 python -m usine essayer [jeu] [--volume 0.08]       ouvrir le jeu à faible volume, sur une partie d'essai
+python -m usine premiere-minute [jeu]              rejouer une mécanique dans son témoin Windows
 python -m usine modeles <jeu> <id...> [--vue DOSSIER]   refaire ou regarder quelques modèles
 python -m usine controle                            l'usine elle-même : moteur, code, exemples
 python -m usine equipe [--mission jeu] [sources...]  répartir les tâches et vérifier les profils
@@ -11,7 +12,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import chaine, equipe, modeles, skills
+from . import chaine, equipe, modeles, premiere_minute, skills
 from .commun import Refus, dire
 
 
@@ -24,6 +25,7 @@ def main():
     q = s.add_parser("produire"); q.add_argument("jeu", nargs="?"); q.add_argument("--jusque", default="livraison", choices=list(chaine.ETAPES))
     q = s.add_parser("etat"); q.add_argument("jeu", nargs="?")
     q = s.add_parser("essayer"); q.add_argument("jeu", nargs="?"); q.add_argument("--volume", type=float)
+    premiere_minute.ajouter_arguments(s.add_parser("premiere-minute", help="jouer et contrôler le premier choix de gestion"))
     q = s.add_parser("modeles"); q.add_argument("jeu"); q.add_argument("noms", nargs="+"); q.add_argument("--vue")
     q = s.add_parser("controle"); q = s.add_parser("poste")
     q = s.add_parser("skills"); q.add_argument("--lu", nargs="*")
@@ -47,6 +49,8 @@ def main():
         elif o.quoi == "essayer":
             from . import essai
             essai.ouvrir(chaine.trouver(o.jeu), o.volume)
+        elif o.quoi == "premiere-minute":
+            premiere_minute.commande(o)
         elif o.quoi == "equipe":
             equipe.commande(o)
         elif o.quoi == "modeles":
