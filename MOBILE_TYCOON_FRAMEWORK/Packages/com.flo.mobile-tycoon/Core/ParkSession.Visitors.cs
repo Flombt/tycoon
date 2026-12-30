@@ -50,9 +50,11 @@ namespace MobileTycoon.Park
                     if (Tick >= v.until) Finish(v);
                     break;
                 case Phase.Leave:
+                    var leaving = Set(v.goal, v.level);
+                    if (v.along == 0 && leaving.LeaveDelay != null && Tick - v.until <= leaving.LeaveDelay[v.slot]) break;
                     v.along += step;
                     v.walked += step;
-                    if (v.along < Set(v.goal, v.level).Leave[v.slot].Length) break;
+                    if (v.along < leaving.Leave[v.slot].Length) break;
                     v.from = Site.facilities[v.goal].leave;
                     v.slot = -1;
                     Decide(v);
@@ -206,6 +208,13 @@ namespace MobileTycoon.Park
             // The phase changes before anyone hears about the sale: a reload cannot pay twice.
             v.phase = Phase.Leave;
             v.along = v.Before = 0;
+            if (IsCyclicRide(i))
+            {
+                var set = Set(i, v.level);
+                int delay = set.LeaveDelay[v.slot];
+                // The next group cannot claim this lane until the current guest has moved off it.
+                if (delay > 0) f.lanes[set.Lane[v.slot]] = Math.Max(f.lanes[set.Lane[v.slot]], Tick + delay + 1);
+            }
             occupied[i] &= ~(1u << v.slot);
             active[i]--;
             v.done |= 1L << i;
@@ -215,10 +224,12 @@ namespace MobileTycoon.Park
             {
                 case "entrance": v.paid = true; break;
                 case "activity": v.wants--; v.mood += .025f + .006f * spec.appeal + .008f * v.level; break;
-                case "food": v.hunger = 0; v.thirst *= .3f; v.mood += .03f; if (Random() < .35f) v.wants++; break;
+                // An organised group keeps its itinerary. Take the normal draw for
+                // stable replays even when the coach prevents an extra ride.
+                case "food": v.hunger = 0; v.thirst *= .3f; v.mood += .03f; if (Random() < .35f && v.car != Excursion) v.wants++; break;
                 case "drink": v.thirst = 0; v.mood += .02f; break;
                 case "toilet": v.relief = 0; v.mood += .02f; break;
-                case "rest": v.mood += .04f; if (Random() < .5f) v.wants++; break;
+                case "rest": v.mood += .04f; if (Random() < .5f && v.car != Excursion) v.wants++; break;
                 default: v.mood += .02f; break;
             }
             v.mood = Math.Clamp(v.mood, 0, 1);
@@ -320,8 +331,8 @@ namespace MobileTycoon.Park
         {
             if (string.IsNullOrEmpty(id)) return false;
             for (int i = 0; i < Site.facilities.Length; i++)
-                if (Site.facilities[i].id == id) return state.facilities[i].level > 0 && (v.done & 1L << i) == 0;
-            return false;
+                if (Site.facilities[i].id == id) return state.facilities[i].level == 0 || (v.done & 1L << i) == 0;
+            return true;
         }
 
         void Go(Visitor v, int facility)
@@ -400,6 +411,7 @@ namespace MobileTycoon.Park
                 }
                 case Phase.Leave:
                 {
+                    if (v.along == 0 && IsCyclicRide(v.goal)) goto case Phase.Ride;
                     var l = Set(v.goal, v.level).Leave[v.slot];
                     return new Stance(l.At(v.along), l.Heading(v.along), "marche", true);
                 }
@@ -410,6 +422,19 @@ namespace MobileTycoon.Park
                     var places = Site.facilities[v.goal].levels[v.level - 1].places;
                     var p = places != null && v.slot < places.Length ? places[v.slot] : null;
                     float t = v.phase == Phase.Seated ? 0 : Math.Clamp((float)(Tick - v.since) / Math.Max(1, v.until - v.since), 0, 1);
+                    if (p?.mode == "elevation")
+                        return new Stance(l.At(0) + new P3(0, Lift(t) * l.Length * .5f, 0), Compass(p.cap), p.pose ?? "debout", false);
+                    if (p?.mode == "manege" && p.turns != 0)
+                    {
+                        // Rigid rotation, even between two samples of the exported path.
+                        var axis = Site.facilities[v.goal].Origin + new P3(p.axisX, 0, p.axisZ);
+                        var seat = l.At(0) - axis;
+                        float angle = 2 * MathF.PI * p.turns * t;
+                        float c = MathF.Cos(angle), s = MathF.Sin(angle);
+                        var arm = new P3(seat.x * c - seat.z * s, seat.y, seat.x * s + seat.z * c);
+                        var facing = new P3(-arm.z, 0, arm.x) * MathF.Sign(p.turns);
+                        return new Stance(axis + arm, facing.Flat(), p.pose ?? "debout", false);
+                    }
                     int laps = Math.Max(1, p?.laps ?? 1);
                     float d = laps == 1 ? t * l.Length : t * laps % 1 * l.Length;
                     string pose = p?.pose ?? "debout";
@@ -427,6 +452,9 @@ namespace MobileTycoon.Park
                 }
             }
         }
+
+        // A vertical round trip has zero velocity at the station and at its highest point.
+        public static float Lift(float progress) => .5f - .5f * MathF.Cos(2 * MathF.PI * Math.Clamp(progress, 0, 1));
 
         public float RideProgress(Visitor v) => v.phase == Phase.Ride ?
             Math.Clamp((float)(Tick - v.since) / Math.Max(1, v.until - v.since), 0, 1) : 0;

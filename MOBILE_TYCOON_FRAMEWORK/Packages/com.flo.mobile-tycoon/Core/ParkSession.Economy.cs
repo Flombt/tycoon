@@ -19,8 +19,14 @@ namespace MobileTycoon.Park
         public int Reserved(int i) => reserved[i];
         public int Active(int i) => active[i];
         public bool Building(int i) => state.facilities[i].finishAt != 0;
-        public float BuildProgress(int i) => !Building(i) ? 1 : Math.Clamp(1 - (state.facilities[i].finishAt - Tick) * StepSeconds /
-            Spec(i, state.facilities[i].level + 1).workSeconds, 0, 1);
+        // The build timer is a minimum. Works and Enlarge can keep the old layout
+        // in use until the last guest, car or shuttle has cleared it.
+        float WorkProgress(long finishAt, float seconds) =>
+            Math.Clamp(1f - (finishAt - Tick) / (float)Ticks(seconds), 0f, .99f);
+        public float BuildProgress(int i) => !Building(i) ? 1f :
+            WorkProgress(state.facilities[i].finishAt, Spec(i, state.facilities[i].level + 1).workSeconds);
+        public float ParkingBuildProgress => state.parkingAt == 0 ? 1f :
+            WorkProgress(state.parkingAt, Site.parking.levels[state.parkingLevel].workSeconds);
 
         // Staff make an activity a little shorter and its departures closer, never absurdly so.
         float Seconds(int i, int level, int speed) => MathF.Max(.5f, Spec(i, level).seconds * (1 - .07f * (speed - 1)));
@@ -86,6 +92,8 @@ namespace MobileTycoon.Park
             var f = state.facilities[i];
             var spec = Site.facilities[i];
             int level = kind == Upgrade.Level ? f.level : kind == Upgrade.Speed ? f.speed : f.fare;
+            if (kind == Upgrade.Fare && spec.fare == 0)
+                return new ParkOffer(kind, i, level, -1, "Service gratuit");
             int[] steps = kind == Upgrade.Speed ? spec.speedCosts : spec.fareCosts;
             bool max = kind == Upgrade.Level ? level >= spec.levels.Length : level > steps.Length;
             if (max) return new ParkOffer(kind, i, level, -1, "Niveau maximum");

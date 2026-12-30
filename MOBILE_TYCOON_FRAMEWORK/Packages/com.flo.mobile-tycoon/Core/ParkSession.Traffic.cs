@@ -281,7 +281,9 @@ namespace MobileTycoon.Park
 
         // Everyone ready to leave books the first moment their way clears within half a minute, whoever has waited longest first.
         // Whoever can go now goes now, if every earlier booking still holds within two seconds: one car never holds back a free way.
-        // After fifty seconds a booking no longer moves, so nobody is pushed back for ever.
+        // Stop admitting new traffic early enough to drain a full aisle.
+        // A rigid time slot too soon would block crossing traffic instead.
+        const int ExitPriority = 12 * Hz, CrossingPriority = 20 * Hz, FixedSlot = 50 * Hz;
         void Empty()
         {
             foreach (var c in state.cars)
@@ -301,7 +303,7 @@ namespace MobileTycoon.Park
                     if (Holds()) { SetOff(c); continue; }
                     moving.RemoveAt(moving.Count - 1);
                 }
-                if (booked.Count < 5) booked.Add((trip, at, Tick > c.until + Ticks(50) ? at : at + Ticks(2)));
+                if (booked.Count < 5) booked.Add((trip, at, Tick > c.until + FixedSlot ? at : at + Ticks(2)));
             }
             turns.Clear();
             moving.Clear();
@@ -341,21 +343,23 @@ namespace MobileTycoon.Park
         }
 
         // ---------------------------------------------------------------- comings and goings
+        // Stop new groups during the evacuation test while keeping booked returns.
+        internal bool ArrivalsClosed { get; set; }
         void Arrivals()
         {
             bool beat = Tick % Beat == 0, hold = Closing;
             // A full car park first lets out who has waited long enough: nobody new comes in, and nobody leaves in their way.
             Car first = null;
-            foreach (var c in state.cars) if (Ready(c) && Tick > c.until + Ticks(15) && (first == null || c.until < first.until)) first = c;
+            foreach (var c in state.cars) if (Ready(c) && Tick > c.until + ExitPriority && (first == null || c.until < first.until)) first = c;
             bool yield = first != null;
             // Whoever has stood at the crossing for long goes before the cars that have not started yet.
             Visitor patient = null;
-            foreach (var v in waiting) if (Tick > v.since + Ticks(20) && (patient == null || v.since < patient.since)) patient = v;
+            foreach (var v in waiting) if (Tick > v.since + CrossingPriority && (patient == null || v.since < patient.since)) patient = v;
             bool people = patient != null && (first == null || patient.since < first.until);
             bool turn = !yield || Tick % (2 * Beat) == 0;
             booked.Clear();
             if (yield && turn && !hold && !people) Empty();
-            if (beat && !hold && !yield && !people && Tick >= state.nextCarAt)
+            if (!ArrivalsClosed && beat && !hold && !yield && !people && Tick >= state.nextCarAt)
             {
                 bool room = state.visitors.Count < Site.maxVisitors, any = false;
                 Stall place = null;
@@ -420,16 +424,22 @@ namespace MobileTycoon.Park
             var lot = Lot;
             if (lot.shuttleSeats <= 0) return;
             int phase = (int)((Tick - state.shuttleAt) % Ticks(lot.shuttleSeconds));
-            if (phase >= Ticks(8)) return;
-            if (phase % Ticks(.6f) == 0 && phase / Ticks(.6f) < lot.shuttleSeats && phase / Ticks(.6f) < 12 &&
+            int stay = StayTicks(lot);
+            if (phase < 0 || phase >= stay) return;
+            // Both doors use the same stop as the visible vehicle. Schedule one opportunity
+            // per seat in each direction, derived from the saved timetable even after reload.
+            if (!ArrivalsClosed && phase % DropStep == 0 && phase / DropStep < lot.shuttleSeats &&
                 state.visitors.Count < Site.maxVisitors) Decide(Newcomer(Site.parking.shuttleNode, -1));
-            if (phase % Ticks(.4f) == 0)
+            int toDeparture = stay - phase - DoorClose;
+            if (toDeparture >= 0 && toDeparture % BoardStep == 0 && toDeparture / BoardStep < lot.shuttleSeats)
                 foreach (var v in state.visitors)
                     if (v.phase == Phase.Shuttle && v.until == 0) { v.until = Tick; break; }
         }
 
         const float Ride = 5.5f;
-        static float Stay(ParkingLevel level) => MathF.Max(3.5f, MathF.Min(12, level.shuttleSeats) * .6f + 1.2f);
+        static readonly int DropStep = Ticks(.6f), BoardStep = Ticks(.4f), DoorClose = Ticks(.3f);
+        static int StayTicks(ParkingLevel level) => Math.Max(Ticks(3.5f), level.shuttleSeats * DropStep + Ticks(1.2f));
+        static float Stay(ParkingLevel level) => StayTicks(level) / (float)Hz;
         static float Row(int rank) => rank / 2 * .66f;
         static float File(int rank) => .3f + rank % 2 * .62f;
 

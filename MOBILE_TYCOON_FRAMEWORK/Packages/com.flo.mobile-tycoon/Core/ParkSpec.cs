@@ -24,6 +24,16 @@ namespace MobileTycoon.Park
         public GoalSpec[] goals;
         public SeasonSpec season = new SeasonSpec();
 
+        // Only the opening instance uses the staggered arrival schedule.
+        // Leave the recipe shared by the editor and simultaneous profiles untouched.
+        public ParkSession OpenForVisitors()
+        {
+            if (warmSeconds <= 0 || warmSeconds > 180) return new ParkSession(this);
+            var opening = (ParkSpec)MemberwiseClone();
+            opening.arrival = arrival.Copy();
+            return ParkSession.OpenForVisitors(opening);
+        }
+
         public void Validate()
         {
             Need(schema == 2, "schéma 2 attendu");
@@ -82,6 +92,7 @@ namespace MobileTycoon.Park
     {
         public float carSeconds = 9, appealGain = .11f;
         public int groupMin = 1, groupMax = 4;
+        internal ArrivalSpec Copy() => (ArrivalSpec)MemberwiseClone();
     }
 
     [Serializable]
@@ -163,6 +174,7 @@ namespace MobileTycoon.Park
     public sealed class PlaceSpec
     {
         public int lane, laps = 1;       // laps: a closed ride is run several times during a long stay
+        public float axisX, axisZ, turns; // rigid carousel pivot in building space, turns per cycle
         public string mode, pose, prop;   // prop: what the visitor rides or holds, a model name
         public float cap;
         public float[] access, ride, leave;

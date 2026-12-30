@@ -78,6 +78,9 @@ if (spec.facilities[ride].levels.Length > 1)
          restored.Visitors[0].phase == Phase.Ride && restored.Visitors[0].since == 250,
          "Le chantier ou le rechargement modifie le départ partiel");
     Need(activeWorks.Building(ride) && restored.Building(ride), "Le niveau a changé pendant le service");
+    Need(works.facilities[ride].runUntil == old.facilities[ride].runUntil &&
+         copy.facilities[ride].runUntil == old.facilities[ride].runUntil,
+         "Durée du dernier tour modifiée par les travaux ou la reprise");
     Console.WriteLine("OK chantier en attente et délai partiel identique après reprise");
 }
 
@@ -143,3 +146,21 @@ foreach (int level in new[] { 1, spec.facilities[ride].levels.Length })
     Need(packed.Active(ride) == inLine, $"Niveau {level} : départ avec {packed.Active(ride)} personnes alors que {inLine} attendaient");
 }
 Console.WriteLine("OK file pleine embarquée en un seul départ");
+
+// La file construite n'a que deux places pour trois sièges ou plus.
+spec.facilities[ride].levels[0].queue = 2;
+var shortQueue = Prepare(200, Person(ride, 0, Phase.Queue, 200), Person(ride, 1, Phase.Queue, 200));
+foreach (var guest in shortQueue.visitors) { guest.slot = -1; guest.ticket = ++shortQueue.ticket; }
+var partial = new ParkSession(spec, shortQueue) { ArrivalsClosed = true };
+Need(partial.QueuePlaces(ride) == 2, "File témoin plus courte que prévu");
+long lastSeat = 0;
+for (int n = 0; n < 60 * ParkSession.Hz && shortQueue.facilities[ride].runUntil == 0; n++)
+{
+    partial.Step();
+    foreach (var guest in partial.Visitors)
+        if (guest.phase == Phase.Seated) lastSeat = Math.Max(lastSeat, guest.since);
+}
+Need(lastSeat > 0 && shortQueue.facilities[ride].runUntil > partial.Tick &&
+     partial.Tick - lastSeat == 2 * ParkSession.Hz && partial.Active(ride) == 2,
+     "Le dernier siège disponible dans la file doit être servi, avec le délai du départ partiel");
+Console.WriteLine("OK file limitée à deux personnes et départ partiel");
