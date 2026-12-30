@@ -12,6 +12,8 @@ Le brief inclut la phrase d’origine, les pistes déjà utilisées par le gén�
 
 Ouvrir les références, consulter les fiches liées aux mécaniques du thème et choisir un ou deux essais prioritaires. Avant d’écrire [le concept](concept.md), décider du premier geste, du premier achat jouable et de son effet, de l’attraction qui identifie le lieu à l’ouverture et de la vedette du parc développé. Choisir les détails délégués dans le même chat.
 
+Pour rejouer un exemple de référence, lancer `python -B -m usine exemple --help` puis `python -B -m usine exemple <nom>` dans `IDLE_GAME_FACTORY`. L’exemple reçoit un dossier neuf avec sa demande de démonstration, son concept, ses modules propres, sa [recette de paysage](terrain.md) éventuelle et la trame d’audit. Pour essayer une variante, préciser `--id <nouvel-identifiant>`. Les jeux, les parties et les lecteurs générés restent locaux.
+
 ## 2. Prévisualiser avant de construire
 
 Après `usine nouveau` et la rédaction du premier `Fabrique/concept.json`, lancer ce contrôle avant la modélisation.

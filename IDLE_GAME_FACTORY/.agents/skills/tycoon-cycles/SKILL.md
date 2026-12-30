@@ -19,7 +19,15 @@ Pour chaque attraction à départ collectif, compter les visiteurs réellement e
 
 Traiter les embarquements du pas courant avant d’évaluer la condition de départ. Ne pas redémarrer le délai à chaque image ni à chaque arrivée en file. Utiliser l’horloge de simulation pour l’attente et le cycle. Préserver le temps écoulé après pause et recharge. Vérifier la migration si la sauvegarde change. Le service individuel en caisse garde son propre temps. Les équipements continus ou les services sans départ collectif conservent leur cadence.
 
-Asseoir d’abord les places du fond, parmi les plus proches qui suffisent à la file. Tout le monde s’assoit alors dans les mêmes deux secondes. Commencer par la place la plus proche ferme l’embarquement sur elle : un manège de 18 places partait avec 2 personnes devant une file de 20.
+## Places et sorties
+
+Tester chaque palier avec une file saturée. Relever les places réellement atteintes avant le départ. Sélectionner les places proches suffisant à la file et desservir d’abord le fond de cette sélection. Préserver les numéros à la reprise. Avec une file courte, contrôler aussi le départ sans détour inutile. Deux personnes qui rejoignent une même allée au même instant doivent sortir en décalé, à vitesse de marche constante. Préserver l’ancien trajet jusqu’au dernier sortant pendant des travaux.
+
+Dans `Fabrique/epreuves.json`, examiner le nombre de passagers, l’écart de position à la reprise, le délai de sortie et la durée maximale de rapprochement à moins de 34 cm. Distinguer une traversée brève et une marche superposée. Pour un support mobile, comparer la pose du voyageur à un repère de la pièce à l’aller, au point haut et au retour. Vérifier la vente unique, même si la partie est rechargée à l’instant du paiement.
+
+Sur les départs collectifs, comparer le nombre de passagers au minimum entre les places et la file réellement disponible. Rejouer aussi une file de deux devant au moins trois sièges. Dans une pente immergée, examiner le trajet horizontal avant de décaler les sorties. Le recalage sur une marche sèche ne doit pas introduire de contremarche sous l’eau.
+
+Pour les rotations et les élévations, la revue du lecteur remplit les niveaux extrêmes et compare les positions affichées à quatre instants du mouvement. Lire les six vues de charge quand le parc comporte trois manèges. Au premier niveau admissible, la vue supplémentaire `6-file-courte` isole trois visiteurs sur une copie de la configuration. Contrôler séparément les places physiques, les passagers attendus et les passagers embarqués. Le contrôle automatique porte sur le point d’appui du personnage. Relire le contact des pieds, les mains et les occlusions en mouvement.
 
 ## Afficher le temps utile
 
@@ -27,6 +35,7 @@ Asseoir d’abord les places du fond, parmi les plus proches qui suffisent à la
 - Pendant le tour, afficher une petite jauge **au-dessus du manège** du début à la fin du cycle. Masquer celle du tour pendant le chargement. Suivre la progression réelle, y compris après un changement de vitesse. Aucun second minuteur lié à la fréquence du rendu.
 - Réutiliser le cadran circulaire `ServiceDial` du [HUD Unity](../../../../MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkHud.cs) pour chaque temporisation dans le monde. Reprendre le diamètre de 20 unités, l’ombre douce, le fin cercle ivoire, le fond bleu nuit, le secteur doré qui progresse depuis midi dans le sens horaire et le moyeu clair de Snowlift. Refuser les barres droites et les compteurs textuels. À distance, réduire puis masquer les cadrans devenus illisibles. Les réafficher à l’approche sans déplacer leur ancrage.
 - Employer des repères projetés depuis le monde, sans texte explicatif. Borner la progression, préserver la lisibilité au zoom et masquer les indicateurs hors champ. Les jauges ne captent ni clic, ni molette, ni geste tactile. Libérer les indicateurs d’un groupe terminé ou d’un personnage réaffecté.
+- Un chantier peut attendre le dernier voyageur ou une voiture après la durée prévue. Garder la jauge sous 100 % jusqu’à l’ouverture et indiquer la cause de l’attente dans la fiche. Vérifier le palier, le devis et la reprise avant et après le départ du dernier client.
 
 ## Trois essais courts
 

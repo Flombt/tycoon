@@ -30,7 +30,8 @@ Pendant un essai lancé par Claude, le jeu joue à 8 % du volume normal. La pers
 
 ## Une seule fenêtre à la fois
 
-- La revue ouvre une fenêtre pendant deux à trois minutes. Prévenir la personne avant.
+- Le lecteur récent permet la revue hors écran, avec le GPU actif. La variable `USINE_REVUE=fenetre` demande une fenêtre. Les anciens lecteurs dépourvus de composition hors écran l’emploient aussi. Prévenir la personne avant de l’ouvrir.
+- Seul le parcours complet inscrit `integrale` dans le rapport de revue à la fin de la mesure de charge. Les visites limitées au démarrage, au répertoire, à la boutique ou à l’exploration servent au diagnostic. Une ancienne copie du paquet dépourvue de cet indicateur demande une mise à jour explicite du lecteur de revue pour une nouvelle validation.
 - Fenêtre masquée : les gestes sont perdus et l'essai recommence, trois fois au plus.
 - Ne rien lancer de lourd en même temps, ni Blender ni une autre compilation : le jeu ralentit et des gestes échouent sans vrai défaut.
 - Fermer seulement les programmes qu'on a lancés soi-même.
@@ -47,14 +48,22 @@ Pendant un essai lancé par Claude, le jeu joue à 8 % du volume normal. La pers
 
 Ne pas fabriquer un nouveau jeu pour vérifier une correction : reprendre un jeu existant. `produire` ne refait que les étapes touchées.
 
+Si le jeu conserve une version propre du paquet, vérifier `paquet_fige` dans `Fabrique/etat.json` et la présence de `Packages/com.flo.mobile-tycoon/Core`. Le banc et le lecteur doivent utiliser les mêmes règles. Préserver les modifications locales quand une mise à jour est proposée. Les résultats d’étape et les lecteurs sont comparés par contenu. Une date ou un exécutable isolé ne suffisent pas à réutiliser une preuve.
+
+Lors d’un changement de shader, vérifier le journal Unity de la plateforme visée. Le contrôle C# ne compile pas les programmes graphiques. Conserver le nom du matériau, le moteur graphique et la ligne de l’erreur dans l’historique.
+
+Si le jeu conserve son paquet local, le banc commence par compiler avec ce moteur. Deux propriétés requises par le module de charge et absentes des anciens moteurs peuvent limiter la reprise aux commandes économiques. Conserver alors le projet original et rapprocher le paquet sur une copie avant d’exécuter les épreuves. Les profils et la première minute portent alors la mention `ouverture_approximative`, même après une réutilisation du cache. Les anciens lecteurs pouvaient modifier les arrivées pendant l’ouverture de la scène. Une simulation économique ne valide jamais la charge du moteur.
+
+En revue complète, vérifier les temps moyens et au 95e centile en vue proche et large, la mémoire, les lots de foule et les sons joués. Ces sept mesures sont obligatoires. Les deux compteurs peuvent être nuls. Si `rendu hors écran` vaut 1, les durées excluent la présentation à l’écran. Un geste simulé dans le lecteur ne valide pas le tactile sur appareil.
+
 ## Ce que chaque contrôle prouve
 
 | Contrôle | Prouve | Ne prouve pas |
 | --- | --- | --- |
 | Modèles | places, tailles, trajets qui évitent les murs, niveaux différents | que c'est beau |
-| Économie | achats possibles pour cinq profils de joueur | que c'est amusant |
-| Épreuves | aucun visiteur figé, aucun contact, sauvegarde fidèle | l'image |
-| Revue | gestes, fiches, tailles d'écran, reprise, fluidité sur ce PC | un téléphone |
+| Économie | progression gratuite de sept profils, dont cinq chronométrés, et comparaison des premiers achats au témoin sans achat | plaisir et lisibilité de l’arbitrage |
+| Épreuves | absence de blocage et de contact prolongé au-delà du seuil sur les trajets testés, reprise des états contrôlés | l'image |
+| Revue | gestes, fiches, tailles d’écran, bords de carte, premier et dernier cycle des attractions collectives, reprise et temps mesurés sur ce PC | un téléphone |
 | Captures regardées | thème, sol, chemins, lisibilité | le mouvement |
 
 Ce qui n'est dans aucune ligne se dit « non vérifié » : sons écoutés, téléphone, autre PC.

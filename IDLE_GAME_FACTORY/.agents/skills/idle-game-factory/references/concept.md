@@ -18,11 +18,13 @@ Exemple complet et validé : [parc-aquatique.json](../../../../exemples/parc-aqu
 | `id` | minuscules et tirets, identique au dossier |
 | `titre` | 24 caractères au plus, 18 conseillés |
 | `theme`, `univers` | le thème, puis une phrase qui fixe lieu, matières et couleurs |
-| `ambiance` | `palette`, `sol`, `ciel`, `decor`, et si besoin `monde` et `couleurs` |
+| `ambiance` | `palette`, `sol`, `ciel`, `decor`, et si besoin `monde`, `couleurs` et `palette_retouches` pour remplacer une teinte de matière par son code `#RRGGBB` |
 | `zones` | `titre`, `accroche` (une phrase, pour fixer l'idée : elle ne s'affiche pas), `nouveaute` |
 | `installations` | les bâtiments |
 | `parking` | `titre`, et si l'on veut `noms` : dix noms de niveaux. `terrain` oriente le choix automatique : `relief` (`plat`, `pente`, `ville`, `littoral`, `espace`), `largeur` de 32 à 90 m, `profondeur` de 23 à 60 m, `visiteurs` de 40 à 400. `modele` et `taille` (`compact`, `moyen`, `grand`) imposent un plan de la [bibliothèque](parking.md). Voir [le site et les accès](../../tycoon-accueil/SKILL.md) |
 | `sons` | facultatif : `tempo`, `gamme`, `instrument` (marimba, guitare, boite), `fond` (mer, oiseaux, vent, foule) |
+| `arrivees` | Facultatif. `avance` en secondes entières de simulation avant l’ouverture, de 0 à 600. `cadence` en secondes entre deux groupes, positive et au plus égale à 600. |
+| `premier_choix` | Facultatif. `capacite` identifie une activité ouverte qui gagne des places au prochain palier. `guichet` vaut `vitesse` ou `places`. `billets` fixe le coût commun des deux offres entre 1 et 10 billets. Au départ la caisse est vide. Comparer les temps d’attente et les soldes à 60 et 180 secondes avec et sans achat. |
 | `duree_h` | facultatif : durée visée pour un joueur actif, 3 par défaut |
 
 `palette` : `lagon`, `foret`, `ferme`, `desert`, `fete`, `neige`. Pour un univers différent, partir de la plus proche et redéfinir `monde` (sol, bord, chemin, bordure, route, eau, ciel, soleil, ombre, lisiere en `#RRGGBB`) et `couleurs`.
@@ -37,9 +39,10 @@ Exemple complet et validé : [parc-aquatique.json](../../../../exemples/parc-aqu
 | `role` | `entrance` (une seule), `activity`, `change`, `food`, `drink`, `toilet`, `rest`, `shop` |
 | `mode` | façon d'utiliser le lieu, tableau ci-dessous |
 | `decor3d` | modèle de l'atelier, tableau ci-dessous |
+| `mouvement` | Facultatif. `elevation` avec le mode `groupe` annonce une montée et une descente collectives, à synchroniser avec les [repères du modèle](modeles.md). |
 | `zone` | 0 pour la première |
 | `emprise`, `hauteur` | mètres du plus grand niveau : largeur 6 à 22, profondeur 5 à 18, hauteur 2 à 16 |
-| `attrait`, `prix` | 1 à 5, puis prix d'origine ; l'économie les ajuste |
+| `attrait`, `prix` | Attrait strictement positif, généralement de 1 à 5. Le prix initial est ajusté par le banc. |
 | `ouvert` | 1 si le bâtiment existe au départ (première zone seulement) |
 | `requis` | bâtiment à visiter avant, par exemple les vestiaires |
 | `vedette` | vrai pour l'attraction phare d'une zone |

@@ -46,6 +46,12 @@ Un seul arbre répété sur une grille, un bord nu au zoom large ou un carré de
 - Retoucher dans Unity avec **Mobile Tycoon → Paysage**, pas en changeant la graine.
 - Regarder trois vues au même cadrage (avant, avant l’achat, après l’achat), les quatre coins au zoom le plus large, puis un travelling. Relever le coût avant et après.
 
+### Conserver une composition
+
+Pour joindre une composition à un exemple, enregistrer `exemples/paysages/<nom-du-catalogue>.json`. La commande `usine exemple` contrôle les recettes, les secteurs et les références aux modèles livrés puis copie le fichier dans `Fabrique/Paysage.json`, même avec `--id`. Sans recette, le premier assemblage conserve le choix de départ avant la préparation de Unity.
+
+Une fois installé, **`Assets/Jeu/Donnees/Paysage.json` fait foi**. Reporter les nouvelles retouches dans la recette du catalogue si elles doivent aussi s’appliquer aux futures copies. La reprise complète les modèles absents. Elle conserve les variantes de `Assets/Jeu/Paysage/Locaux` et les FBX déjà présents. Les vues de composition donnent les essences et les teintes par secteur. Seul le lecteur contrôle les emplacements, les reliefs et les dégagements.
+
 ## Contrôles qui l'empêchent de revenir
 
 - Épreuves : trois ordres d'achat au hasard, chaque visiteur marche sur un chemin ouvert, un chemin ouvert ne se referme pas.

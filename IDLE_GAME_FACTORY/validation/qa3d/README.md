@@ -6,7 +6,9 @@ Chaque installation de la fabrique passe cinq contrôles avant la compilation Un
 
 ## Procédure du pilote
 
-Depuis `IDLE_GAME_FACTORY`, sur un projet dont la carte et les modèles sont produits, lancer les commandes suivantes. Remplacer le dossier du jeu et l’identifiant. Utiliser `tous` pour parcourir les installations du concept.
+Pour inspecter une première géométrie ou une correction avant les rendus, utiliser `python -B -m usine.qa3d mesurer ../Futurs_jeux/parc tous`. Les mesures seules vont dans `Fabrique/Mesures3D`. Cette étape de diagnostic facultative ne donne aucun avis et ne remplace jamais l’admission complète.
+
+Depuis `IDLE_GAME_FACTORY`, sur un projet dont la carte et les modèles sont produits, lancer les commandes suivantes. Pour un ancien projet, conserver une copie de `Fabrique/Parametres3D` et identifier les exceptions manuelles avec `"manuel": true` avant `declarer`. Les autres exceptions seront recalculées. Remplacer le dossier du jeu et l’identifiant. Utiliser `tous` pour parcourir les installations du concept ou une liste sans doublon comme `billetterie,kiosque`. Le traitement répartit les bâtiments entre quatre processus Blender au maximum, avec une copie par bâtiment.
 
 ~~~powershell
 python -B -m usine equipe --mission qa3d --places 3
@@ -14,8 +16,8 @@ python -B -m usine.qa3d declarer ../Futurs_jeux/parc billetterie
 python -B -m usine.qa3d analyser ../Futurs_jeux/parc billetterie
 ~~~
 
-1. Le pilote choisit le dossier du jeu et lance `declarer`, sans image, jusqu’à ce qu’aucun point ne reste, puis la mesure complète. L’outil appelle Blender en arrière-plan sur une copie identifiée par SHA-256. L’exécution automatique des scripts embarqués est désactivée. Le chemin du rapport imprimé mène au dossier `Fabrique/Qualite3D/<identifiant>/<empreinte>/`. Il conserve les anciennes versions. Une nouvelle exécution des mêmes entrées vérifie le dossier existant. L’option `--sortie` crée un dossier de diagnostic séparé pour un bâtiment, sans autoriser la mise en production.
-2. Déléguer la relecture des mesures aux trois premiers agents. Transmettre à l’agent Vision les images de `vues.json`, les références du jeu et la taille d’affichage. La commande Python produit les vues. Le pilote appelle ensuite une IA capable de voir les images. Sans lecture effective, laisser les niveaux en attente. Aucun appel de service payant ou de modèle par le script.
+1. Le pilote lance `declarer` sans image. Examiner les points restants, les corriger ou les justifier avant la mesure complète, dans la limite des trois essais. L’outil appelle Blender en arrière-plan sur une copie identifiée par SHA-256. L’exécution automatique des scripts embarqués est désactivée. Le chemin du rapport imprimé mène au dossier `Fabrique/Qualite3D/<identifiant>/<empreinte>/`. Il conserve les anciennes versions. Une nouvelle exécution des mêmes entrées vérifie le dossier existant. L’option `--sortie` crée un dossier de diagnostic séparé pour un bâtiment, sans autoriser la mise en production.
+2. Déléguer la relecture des mesures aux trois premiers agents. Transmettre à l’agent Vision les images de `vues.json`, les références du jeu et la taille d’affichage. La commande Python produit les vues. Le pilote appelle ensuite une IA capable de voir les images. Sans lecture effective, laisser les niveaux en attente. Aucun appel de service payant ou de modèle par le script. Pour rapprocher les sept vues natives d’un même niveau sans les redimensionner, utiliser un environnement avec Pillow et lancer `python -B -m usine.qa3d planches ../Futurs_jeux/parc tous`. Examiner aussi les zooms d’anomalie. Une réserve de lisibilité peut indiquer sa vue exacte sans attribuer de coordonnées fictives.
 3. Compléter `vision.json` à partir de la relecture. Garder la valeur générée de `stamp`. Le pilote rassemble les résultats, puis confie au chef la relecture de la décision et du tableau après les commandes suivantes.
 
 ~~~powershell
@@ -26,9 +28,27 @@ python -B -m usine.qa3d verifier ../Futurs_jeux/parc billetterie
 4. Ouvrir `Rapport.html`. Le tableau exporté dans `problemes.csv` contient objet, problème, position, mesure, gravité, image et correction, ainsi que l’identifiant, l’agent, le statut et le niveau. Les preuves regroupées restent dans `chef.json`. Les fichiers bruts conservent les positions détaillées. Les mesures d’un groupe de faces renvoient à une position représentative.
 5. Pour une nouvelle création, préparer le jeu avec `python -B -m usine produire ../Futurs_jeux/parc --jusque modeles`. Suivre ce protocole pour toutes les installations, puis reprendre la production avec la même commande sans `--jusque modeles`. Les étapes indépendantes déjà vérifiées restent acquises. En cas de refus, reprendre uniquement les versions affectées.
 
-La commande `analyser` renvoie 0 si l’audit a pu être produit. Les commandes `conclure` et `verifier` renvoient 0 pour VALIDÉ et 1 pour À CORRIGER ou REJETÉ. Un dossier invalide renvoie 2. La production relit la décision et les preuves, y compris les empreintes des fichiers Blender, FBX, paramètres, diagnostics, vues et zooms. Une relecture périmée ne donne aucune autorisation. En cas de dossier incomplet, conserver le dossier sous un autre nom et relancer l’analyse.
+| Commande | Interprétation du résultat |
+| --- | --- |
+| `mesurer` | 0 si aucun signalement, 1 si un point est à examiner. La commande laisse les paramètres et les avis intacts. |
+| `declarer` | 0 lorsque les déclarations sont écrites. Lire aussi le nombre de points restant à examiner. |
+| `analyser` | 0 lorsque la mesure réussit. Un défaut grave mesuré peut interrompre cette étape avant les images. Pour étudier ce cas, relancer avec `--images`. |
+| `planches` | 0 lorsque les vues sont assemblées. Les images sources et les zooms restent les preuves à lire. |
+| `conclure`, `verifier` | 0 pour VALIDÉ, 1 pour À CORRIGER ou REJETÉ. |
+
+Un dossier invalide renvoie 2. La production relit la décision et les preuves, y compris les empreintes des fichiers Blender, FBX, paramètres, diagnostics, vues et zooms. Le cadrage tient compte des niveaux ouverts et de la course des mobiles. Pour les autres bâtiments, seules les enveloppes utiles au voisinage sont conservées dans les paramètres. Une relecture périmée ne donne aucune autorisation. En cas de dossier incomplet, conserver le dossier sous un autre nom et relancer l’analyse.
 
 Après l’assemblage Unity, le [contrôle dans le moteur](../unity/README.md) permet de retrouver un risque signalé par Blender avec les maillages importés et les poses réellement utilisées.
+
+## Comparer deux fabrications
+
+Les octets d’un FBX peuvent différer entre deux exports qui donnent le même modèle. Pour comparer le résultat géométrique de deux jeux régénérés, exécuter depuis `IDLE_GAME_FACTORY` avec la même version de Blender et un chemin de rapport neuf.
+
+~~~powershell
+blender --background --factory-startup --python-exit-code 1 --python validation/qa3d/comparer_imports.py -- PROJET_A PROJET_B RAPPORT.json
+~~~
+
+Le contrôle réimporte chaque paire de fichiers dans des scènes vides. Il compare strictement les objets, leur parent, la matrice monde, les sommets, les indices de triangles, les normales des coins, les UV et les affectations de matériaux. Un fichier manquant ou une différence fait échouer la commande. Un simple réordonnancement peut donc demander une inspection. Le test ne compare ni les pixels des textures ni les animations jouées. Conserver les empreintes des fichiers bruts pour l’admission individuelle et la reprise de fabrication.
 
 ## Les cinq responsabilités
 

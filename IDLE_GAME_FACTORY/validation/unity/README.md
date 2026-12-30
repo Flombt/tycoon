@@ -28,6 +28,8 @@ Le contrôle vérifie les maillages assemblés dans `ParkWorld`, les LOD proche 
 
 Le script est une vérification d’intégration de la scène en cours. Les contrôles séparés de livraison, de performances et de flux sous affluence s’appliquent à leurs risques propres. La fabrique mobilise les profils via `python -B -m usine equipe --mission qa-unity`. Pour un défaut de gameplay plus large, demander `--mission reproduction` et garder le point de départ, la révision, le tick du premier écart et les valeurs observées avant et après correction.
 
+**Rotations des visiteurs.** Le contrôle utilise `ParkCrowd.SamplePose` du paquet du jeu. Avant de vérifier une ancienne version, actualiser la copie du paquet dans un projet d’essai. Le calcul refuse une rotation nulle ou non finie et normalise le produit avant le calcul des matrices. Une seule alerte de conversion de quaternion dans `Unity.log` fait refuser le contrôle, même avec un code de sortie Unity égal à zéro. Vérifier séparément le nombre de sorties et les intersections avec la billetterie.
+
 ## Exécution de référence dans Lagon Tycoon
 
 Avec Unity 6000.2.13f1, le pivot est à l’origine du terrain aux niveaux 1 et 5. Les modèles proches et lointains basculent correctement. Les écarts d’enveloppe par rapport aux cotes importées sont inférieurs à 5 mm. Les six visiteurs ont acheté leur entrée une seule fois et terminé leurs trajets. Les maillages animés se croisent avec la billetterie sur les six sorties, notamment avec deux montants au niveau 1 et entre les caisses au niveau 5.

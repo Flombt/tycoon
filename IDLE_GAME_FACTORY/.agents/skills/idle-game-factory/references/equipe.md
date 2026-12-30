@@ -1,6 +1,6 @@
 # Équipe de production
 
-Le pilote est la conversation principale. Il porte le résultat jusqu’à la remise du jeu. Les profils sont des compétences que l’on peut mobiliser sur plusieurs tâches. La capacité de l’outil détermine combien de personnes peuvent travailler en même temps.
+Le pilote est la conversation principale. Il porte le résultat jusqu’à la remise du jeu. La commande `python -B -m usine equipe` dénombre les profils actuels. Chacun peut intervenir sur plusieurs tâches. La capacité de l’outil détermine combien de personnes peuvent travailler en même temps.
 
 ## Lancer le bon travail
 
@@ -31,7 +31,7 @@ Pour une production complète, les deux relectures indépendantes suivent les co
 
 | Mission | Skill et lot | Contrôle indépendant |
 | --- | --- | --- |
-| `exploration` | [Carte et zoom](../../tycoon-exploration/SKILL.md). Confier le plan à `terrain-parking`, les lointains à `direction-artistique`, les gestes à `interface-son` et les bornes du moteur à `integration-unity`. | `qa-exploration` compare les quartiers ouverts et la molette en jeu. |
+| `exploration` | [Carte et zoom](../../tycoon-exploration/SKILL.md). Confier le plan à `terrain-parking`, les lointains à `direction-artistique`, les gestes à `interface-son` et les bornes du moteur à `integration-unity`. | `qa-exploration` compare les quartiers ouverts et la molette en jeu. Dans les réglages, contrôler aussi le déplacement réel d’une ligne, le retour à sa position, la stabilité de la caméra et l’absence d’achat aux trois formats de revue. |
 | `accueil` | [Entrée et parking](../../tycoon-accueil/SKILL.md). `terrain-parking` choisit l’implantation avec la route. `modeleur` réalise l’entrée et `flux-visiteurs` suit les arrivants. | `qa-exploration` examine l’arrivée au niveau 1 et l’extension. `qa-collisions` contrôle les passages. Pour un modèle modifié, ajouter le protocole 3D complet. |
 | `parking` | [Bibliothèque de parkings](../../tycoon-parking/SKILL.md). `terrain-parking` tient le plan, `modeleur` l’habillage, `flux-visiteurs` les priorités. | `qa-parking` relit le choix, les niveaux et les trajets. `qa-integration-unity` rejoue les trajets sur les modèles importés. |
 | `premiere-minute` | [Témoin jouable](../../../../mecaniques/README.md). `concepteur` choisit le cycle, `flux-visiteurs` vérifie les réservations et `integration-unity` assemble la scène. | `reproduction-jeu`, `qualite-tests` et `regard-exterieur` observent l’effet du premier achat et le rendu. |
@@ -88,6 +88,8 @@ Le pilote ouvre un lot par intervenant pour les fichiers gérés par [la répart
 python -B -m usine.lots etat
 python -B -m usine.lots ouvrir acces-01 terrain-parking IDLE_GAME_FACTORY/usine/carte.py
 ```
+
+Vérifier le code de sortie de chaque réservation avant toute écriture. Un script PowerShell peut poursuivre après une erreur d’un programme externe. Utiliser `if ($LASTEXITCODE -ne 0) { throw 'Réservation refusée' }` juste après la commande. Après un refus, lire l’état et reprendre une fois le travail concurrent terminé.
 
 Attendre la fin du travail et la liste des fichiers effectivement changés. Le pilote marque alors la remise, examine la différence, puis accepte la révision retenue.
 

@@ -17,9 +17,13 @@ python -B -m usine premiere-minute --mecanique marina --ouvrir
 python -B -m usine premiere-minute --tout
 ```
 
-Le lecteur est compilé dans un projet dédié du cache et réutilisé tant que ses sources restent identiques. Les trois modes sont accessibles dans le même lecteur. Le mode normal laisse le joueur cliquer sur les achats. Le rejeu part de l’état initial et compare soixante secondes simulées avec les deux achats et sans achat. Le dossier affiché contient le JSON et les captures de l’accueil, du service et de l’après-achat. `--sortie` permet de choisir un dossier neuf pour les conserver. Examiner les captures à la taille du jeu.
+Le lecteur est compilé dans un projet dédié du cache et réutilisé tant que ses sources restent identiques. `--tout` rejoue les trois transports du catalogue. Le mode normal laisse le joueur cliquer sur les achats. Chaque transport compare quatre parties de soixante secondes depuis le même état. Observer la rotation de référence, puis les achats de capacité, de cadence et de tarif au café. Le dernier doit augmenter les recettes sans changer le nombre de ventes ou les trajets. Le tarif d’une boisson déjà commandée est conservé. Le JSON accompagne cinq vues du transport (accueil, office, service, café et après achat) et trois du parc (accueil, service et après achat). `--sortie` permet de choisir un dossier neuf pour les conserver. Examiner les captures à la taille du jeu.
 
-Avec un dossier créé par `usine nouveau`, `python -B -m usine premiere-minute "<dossier du jeu>"` choisit la mécanique si la demande correspond à un seul exemple. Le rapport est enregistré dans `Fabrique`. On peut préciser `--mecanique` si la demande mélange plusieurs activités. Pour un univers sans correspondance, concevoir une scène équivalente centrée sur son propre cycle de gestion.
+Dès que le jeu possède un concept et une carte à jour, `python -B -m usine premiere-minute "<dossier du jeu>"` choisit le mode `parc`. On peut aussi le préciser avec `--mecanique parc`. Le lecteur utilise des volumes et des tarifs provisoires. Examiner le premier gain, le coût des deux choix et l’effet de chacun face au témoin sans achat. Confirmer ensuite ces effets avec les modèles et les tarifs réels du jeu.
+
+La maquette sans Blender utilise la durée de préparation du concept. Après tarification, `ParkSpec.OpenForVisitors()` cherche une arrivée animée et conserve le même calendrier pour le banc et le joueur. Les sept profils partent d’une copie de cet état. La simulation à 60 et 180 secondes de `Fabrique/equilibre.json` donne `amorce_s` et la première vente de chaque métier. La revue les compare aux pas du lecteur. Un premier paiement ne correspond pas nécessairement à un billet. Une prestation peut être encaissée avant le prochain passage au guichet.
+
+Avant la création de la carte, le mode automatique cherche une correspondance unique entre la demande et les trois transports. En cas d’ambiguïté, indiquer `--mecanique`. Les preuves restent dans `Fabrique` ou dans le dossier neuf indiqué par `--sortie`.
 
 Les contrôles logiques sont aussi exécutables sur un poste avec .NET 10, sans ouvrir l’éditeur.
 

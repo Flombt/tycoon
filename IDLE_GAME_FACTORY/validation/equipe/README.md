@@ -4,13 +4,13 @@
 
 ## Conclusion
 
-L’équipe existait déjà. La [version examinée](https://github.com/Flombt/tycoon/tree/5e740d2036cde66e3ff590c3345052c3984a8221) proposait cinq profils Claude Code. La coordination était décrite dans un guide. La nouvelle version fournit **trente-deux spécialités communes à Claude Code et Codex**. La conversation principale coordonne le travail. Utiliser un seul des deux outils suffit.
+L’équipe existait déjà. La [version examinée](https://github.com/Flombt/tycoon/tree/5e740d2036cde66e3ff590c3345052c3984a8221) proposait cinq profils Claude Code. La coordination était décrite dans un guide. Les spécialités sont communes à Claude Code et Codex. Leur nombre est vérifié à chaque appel de `python -B -m usine equipe`. La conversation principale coordonne le travail. Utiliser un seul des deux outils suffit.
 
 Un exemple donne le fonctionnement attendu. Si des visiteurs traversent une barrière, le spécialiste du terrain examine les emprises pendant que celui des flux suit les réservations. À partir du même trajet, l’animation examine les contacts et la qualité prépare un test. Le pilote fait vérifier la version corrigée et la performance compare le coût sous la même charge. Si ce trajet commence dans le car offert, la mission `car` inclut la remise de la récompense et la position du véhicule dans Unity. La [mission eau ou navigation](../maritime/README.md) complète ces métiers lorsqu’une scène contient un bassin, des quais ou des embarcations.
 
 | Point audité | Avant | Maintenant |
 | --- | --- | --- |
-| Profils du projet | 5 pour Claude Code, aucun profil TOML de projet pour Codex | 32 pour chacun, avec les mêmes missions et limites |
+| Profils du projet | 5 pour Claude Code, aucun profil TOML de projet pour Codex | Profils en nombre identique, avec les mêmes missions et limites |
 | Propriété des sources | Répartition par grands dossiers | Inventaire recalculé par `python -B -m usine equipe` pour le code, les tests, les styles, les shaders et les définitions techniques. Un seul responsable par fichier contrôlé |
 | Étapes de la fabrique | Rôles généraux, sans vérification contre la liste réelle | 9 étapes avec un responsable et un autre intervenant chargé de les examiner |
 | Parallélisme | Plusieurs rôles invités à déclencher des commandes concurrentes | Écriture sur des sources distinctes, validation centralisée et verrou par jeu sur le poste |
@@ -45,7 +45,7 @@ Après remise, le pilote traite la compatibilité des versions avec la persistan
 
 ## Relecture des commits et des envois
 
-La mission `jeu` réunit 27 profils. Deux rôles ciblent les scènes maritimes et deux autres les opérations Git. Le [guide des commits et des envois](GIT.md) explique la mission des trois relecteurs, le contrôle local avant commit et avant push, ainsi que la vérification distante. La présence d’un profil ne signifie jamais qu’un agent a été lancé.
+La mission `jeu` suit les étapes de la réalisation. Les missions `maritime` et `publication` mobilisent les spécialistes de ces domaines. Le [guide des commits et des envois](GIT.md) distingue les contrôles de cohérence, de l’index, de la branche et des fiches de publication. La présence d’un profil ne signifie jamais qu’un agent a été lancé.
 
 ## Contrôles reproductibles
 
@@ -61,12 +61,10 @@ python -B -m usine equipe IDLE_GAME_FACTORY/usine/carte.py IDLE_GAME_FACTORY/usi
 python -I -S -B -m unittest discover -s validation/equipe -v
 ```
 
-- **10 tests d’organisation** vérifient les étapes, profils, permissions déclarées, limites de concurrence, périmètres, doublons et blocage de l’annonce finale.
-- **6 tests Git** vérifient l’index et les envois vers une copie locale temporaire, y compris les commits intermédiaires et la conservation des hooks existants.
-- **4 tests du dépôt** simulent notamment un index Git non fusionné, des noms qui diffèrent par la casse et des fiches de rôle dupliquées.
-- **6 tests de réservation** vérifient les attributions, le changement de fichier après remise, la conservation du travail abandonné et l’exclusion entre un lot et la production.
-- **5 tests du verrou** couvrent notamment l’arrivée simultanée avant l’écriture du numéro de processus, la coupure et la relecture d’un lot terminé.
-- **8 tests de livraison** couvrent des dossiers temporaires complets ou corrompus, des pièces perdues, un exécutable sans bibliothèque, des résultats anciens et une revue inachevée.
+- L’organisation, la concurrence et les verrous sont testés sur des registres temporaires. Une réservation ouverte dans un autre projet ne doit pas influencer les tests locaux.
+- Le contrôle Git utilise les chemins suivis. Avant la suite complète, vérifier les nouveaux modules avec `git status --short`. Pour inclure un nouveau fichier du lot dans la copie d’essai sans ajouter son contenu au prochain commit, utiliser `git add --intent-to-add -- <chemin exact>`. Vérifier ensuite `git diff --cached --stat`. Ne pas inclure les projets privés.
+- Les essais de publication et de conservation des hooks utilisent des dépôts jetables. Une variable d’environnement temporaire doit être simulée sur une copie du dictionnaire. Éviter la restauration globale de l’environnement sous Windows, qui peut supprimer des valeurs vides de Git.
+- Les essais de livraison contrôlent en particulier l’exécutable, ses bibliothèques, les fichiers de démarrage, les rapports et la correspondance des premiers paiements entre banc et lecteur. Les dates seules ne suffisent pas.
 
 Deux anciens dossiers de travail, parc aquatique et fête foraine, ont également été examinés en lecture seule. Le contrôle a écarté ces copies partielles dont la revue de production et le lanceur final étaient absents. Aucune conclusion n’en est tirée sur les autres versions des jeux.
 

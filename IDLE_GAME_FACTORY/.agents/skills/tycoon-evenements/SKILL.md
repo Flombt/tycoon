@@ -21,6 +21,10 @@ Avant de choisir un objet, décrire dans le dossier de fabrication qui arrive, p
 4. Dès la première zone, l'objet à l'arrêt et sa petite icône ouvrent la même offre. Le contexte reste dans le décor. Afficher uniquement le nom, le gain et les actions. Survoler les scènes de jour et en mouvement. Vérifier la fermeture, le refus, la réussite, l'expiration et l'absence de doublon après rechargement.
 5. Capturer la scène générale et le détail en jeu sur deux univers distincts. Refuser un véhicule sans lien, une simple recoloration, un trajet à travers le mobilier ou une scène qui nécessite une phrase pour être comprise.
 
+## Visite en car
+
+Si le parc accueille aussi un car, vérifier les 50 identifiants du quai au retour et compter les passagers encore en visite, même après la dernière vente. Recharger à 19 et 43 secondes en conservant les places, les envies et la suite des tirages. Les repas et pauses améliorent le confort sans rallonger le programme du groupe. Vérifier en parallèle les prolongations des visiteurs individuels avec les mêmes tirages. Contrôler le départ puis la nouvelle disponibilité du car au lancement et à pleine charge.
+
 ## Contrat de construction
 
 La fonction enregistrée dans `communs.ESCALES` se lance sans argument. Le véhicule regarde vers +Y. Rester entre −1,01 et +1,01 m sur X et −2,84 et +2,84 m sur Y. La base touche le sol à ±2 cm, le sommet reste sous 3,40 m, le premier niveau de détail sous 16 000 triangles. Les limites exactes d'export sont dans [batir.py](../../../atelier/batir.py).

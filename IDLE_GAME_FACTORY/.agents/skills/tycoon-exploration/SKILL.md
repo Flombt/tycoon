@@ -19,8 +19,12 @@ Définir un repère de départ et, pour chaque extension, une nouvelle vue ou un
 - En montagne, préserver la succession de crêtes et le dégradé atmosphérique de Via Ferrata. Ne pas remplacer ses lointains par ceux d’un autre jeu.
 - Pour un autre univers, choisir des indices qui lui appartiennent, par exemple les îlots et les voiles d’une côte.
 
+Distinguer le plan, les voies ouvertes au sol et celles des itinéraires déjà engagés. Un tronçon choisi ne prouve pas une traversée terminée. Pour un pont ou un relief généré dans Unity, vérifier les appuis bas sur les voies réellement ouvertes, à l’entrée puis après extension. Centrer la travée sur l’axe utile, laisser la largeur de passage et un recul de chaque côté. Donner priorité aux nouvelles allées si les deux volumes ne peuvent coexister. Contrôler aussi les rochers et les sapins de plain-pied. Un tablier élevé peut surplomber le chemin.
+
 ## Vérifier la caméra
 
 Faire tester la **molette réelle** sur la carte Windows dans les deux sens depuis une distance intermédiaire. Relever la taille orthographique ou le cadrage avant et après. Vérifier le retour depuis un panneau, un défilement dans la liste et les deux limites du zoom. Un élément transparent ne doit pas intercepter le geste sur le monde. Un menu ouvert garde son défilement. Aucun geste de caméra ne confirme un achat. Préserver le pincement et le déplacement tactile. Recalculer les bornes selon la carte ouverte et le format pour atteindre les côtés sans révéler le vide.
+
+La revue complète conserve `4-ouest.png`, `4-est.png` et `4-panorama.png` avec le parc ouvert. Les rapprocher de `5-route.png`, de la première vue et des vues de cycle dans `Fabrique/revue`. Les limites de déplacement ne garantissent pas la qualité du décor au bord du cadre.
 
 Le pilote utilise la mission `exploration` du [plan d’équipe](../idle-game-factory/references/equipe.md). Remettre à `qa-exploration` la vue initiale, les extrêmes latéraux après extension, une vue large et la preuve du geste dans la même version. Une capture fixe seule laisse le zoom à vérifier.

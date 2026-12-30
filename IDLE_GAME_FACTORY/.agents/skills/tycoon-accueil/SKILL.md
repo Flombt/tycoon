@@ -9,6 +9,8 @@ description: Concevoir une entrée identifiable au niveau 1, choisir des modules
 
 Dès le premier niveau, dessiner une silhouette ample et reconnaissable à la caméra du jeu. Encadrer la traversée par un portique, un pavillon ou une structure propre à l’univers. Intégrer le guichet au bâtiment et garder la caisse, le visiteur servi et son indicateur visibles. Tester le chemin du trottoir à la première activité et le retour. Le modèle garde le passage libre aux épaules, y compris au virage. Un changement de couleur, un nom au-dessus d’une caisse isolée ou un grand panneau ne suffisent pas.
 
+Comparer un achat avant et après à la taille du joueur. Vérifier les éléments de façade sous le store, la position du guide de départ sur l’écran et les sommets en mouvement. Une nacelle doit rester visible malgré les compteurs. Partir de la hauteur prévue dans la maquette et mesurer l’enveloppe réellement exportée après Blender.
+
 ## Choisir une implantation réalisable
 
 La [bibliothèque de parkings](../tycoon-parking/SKILL.md) choisit le plan pendant l’étape `concept`. Lui décrire le terrain réel dans `parking.terrain` : relief, largeur, profondeur, visiteurs attendus. Lire ensuite la raison du choix et les trois plans suivants avec `python -m usine parkings choisir JEU`.
@@ -47,6 +49,8 @@ Aménager les emprises libres avec des jardins ou des infrastructures réversibl
 Le paquet Park compose ces éléments dans `ParkPanorama` et `ParkArrival`. Pour une nouvelle famille, concevoir un relief, un geste animé et des accessoires propres au site. Relire le décor de repli avant de l’accepter. Sur partie neuve, décaler les premières arrivées pendant la mise en route et conserver les coûts, le solde de départ et les trajets réels. Reprendre directement une sauvegarde existante. Contrôler à l’écran les visiteurs et l’attraction en service, les mouvements des véhicules, puis les trois encaissements séparés. Distinguer toute animation de décor de la simulation.
 
 Comparer la capture initiale au jeu de ski et à la version précédente, avec les commandes visibles. Examiner aussi un écran étroit. La grille de contraste aide à repérer les zones à revoir. La densité seule ne valide ni la composition, ni les occultations, ni la qualité des modèles. Appliquer la [recette visuelle](../../../validation/premiere-partie/README.md) aux jeux, copies, entraînements et scénarios courts.
+
+Dans la prévisualisation, contrôler aussi l’échelle des visiteurs. Un pavillon éloigné ou un volume trop haut peut faire reculer la caméra alors que tous les bâtiments entrent dans le cadre. Si l’échelle passe sous 9 pixels par mètre à 486 × 864 ou si l’office impose un recul excessif, comparer la silhouette à un visiteur sur la vraie capture avant de modifier le plan. Conserver un diagnostic distinct du contrôle de débordement.
 
 ## Sens de la carte
 

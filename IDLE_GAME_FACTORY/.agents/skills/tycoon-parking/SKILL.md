@@ -23,9 +23,13 @@ Un plan décrit d'un coup la chaussée, les places, les marches à pied, la ramp
 
 Une place ouverte garde son emplacement et ses trajets jusqu'au niveau 10. Les extensions s'ouvrent autour des voitures sans arrêter la circulation.
 
-Aux heures de sortie, chaque voiture prête réserve son créneau dans l'ordre d'attente. Les autres partent aussitôt si ces créneaux tiennent à deux secondes près, et les piétons respectent les deux premiers. Ne jamais arrêter tout le parking pour une seule voiture. Une allée droite sans issue vise 16 places au plus avant l'ouverture de la voie suivante (`relais`). Juger l'attente sur plusieurs tirages : un seul peut être chanceux. Mesurer aussi le pas de simulation le plus lent, le jeu tourne sur téléphone.
+Aux heures de sortie, chaque voiture prête réserve son créneau dans l'ordre d'attente. Les autres partent aussitôt si ces créneaux tiennent à deux secondes près, et les piétons respectent les deux premiers. À 12 s d'attente, donner la priorité de sortie aux véhicules. Garder la priorité des piétons à 20 s et figer le créneau du véhicule au-delà de 50 s. Ne jamais arrêter tout le parking pour une seule voiture. Une allée droite sans issue vise 16 places au plus avant l'ouverture de la voie suivante (`relais`). Juger l'attente sur plusieurs tirages : un seul peut être chanceux. Mesurer aussi le pas de simulation le plus lent, le jeu tourne sur téléphone.
+
+Pour contrôler un jeu déjà exporté, utiliser `python -B validation/parkings/lancer.py --jeu "<jeu>" --sortie "<dossier neuf>"`. Vérifier les dix niveaux, les quatre appuis de roue et les trois défauts témoins par palier. Le test du catalogue seul ne prouve pas la conformité du jeu. Rapprocher les attentes de celles relevées sur le site terminé avec son économie et ses trajets.
 
 ## Règles mesurées
+
+Lorsqu’un modèle apporte déjà le sol aménagé et la peinture de son parvis, le signaler dans le plan du premier niveau avec `modelForecourt`. Vérifier en vue rapprochée les plantations, la continuité des marquages et le mobilier extérieur aux niveaux 1 et 2. Contrôler aussi une carte antérieure dépourvue du champ. La famille du modèle porte cette information indépendamment de la couleur du thème.
 
 | Règle | Raison |
 | --- | --- |
@@ -39,7 +43,7 @@ Aux heures de sortie, chaque voiture prête réserve son créneau dans l'ordre d
 
 1. Écrire son tracé dans `catalogue.py` avec `Voie` et l'inscrire dans `CONFIGS`.
 2. `python -m usine parkings controle famille/nom` : pentes, virages, manœuvres, capacités, ressemblance avec les autres plans.
-3. `python -m usine parkings circulation famille/nom --taille grand` : le vrai moteur, parc plein, aux dix niveaux.
+3. `python -m usine parkings circulation famille/nom --taille grand` : le vrai moteur, parc plein, aux dix niveaux. Lire dans `Fabrique/epreuves.json` les temps d’attente des voitures prêtes à sortir et des piétons à chaque niveau. Une amélioration d’un seul flux peut dégrader l’autre. Rejouer aussi les quatre tirages sur le site après le recalcul complet des tarifs. Le nombre de visites et les horaires de retour peuvent changer. Conserver les identifiants des places occupées lors d’une reprise.
 4. `python -m usine parkings exporter famille/nom DOSSIER --vue DOSSIER_VUES` : les dix modèles et le contrôle par rayons. Regarder les niveaux 1, 5 et 10.
 5. Demander la relecture de `qa-parking`, puis lancer l'[essai dans Unity](../../../validation/parkings/README.md).
 
