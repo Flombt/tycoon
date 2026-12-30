@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from usine import chaine, equipe
+from usine import chaine, equipe, skills
 
 
 class Equipe(unittest.TestCase):
@@ -43,6 +43,27 @@ class Equipe(unittest.TestCase):
         self.assertIn("qa-eau-visuelle", {r for _, g in equipe.plan("eau", 3) for r in g})
         with self.assertRaises(ValueError):
             list(equipe.plan("jeu", 0))
+
+    def test_exploration_accueil_et_cycles(self):
+        jeu = [r for _, groupe in equipe.plan("jeu", 3) for r in groupe]
+        for mission, responsables, controle in (
+            ("exploration", {"terrain-parking", "integration-unity", "interface-son"}, "qa-exploration"),
+            ("accueil", {"terrain-parking", "modeleur", "flux-visiteurs"}, "qa-exploration"),
+            ("cycles", {"flux-visiteurs", "interface-son", "reproduction-jeu"}, "qa-cycles"),
+        ):
+            noms = [r for _, groupe in equipe.plan(mission, 2) for r in groupe]
+            self.assertIn(controle, equipe.LECTEURS)
+            for role in responsables:
+                self.assertLess(noms.index(role), noms.index(controle))
+                self.assertLess(jeu.index(role), jeu.index(controle))
+            skill = "tycoon-" + mission
+            guide = equipe.RACINE / equipe.GUIDE
+            self.assertIn(skill, guide.read_text(encoding="utf-8"))
+            self.assertIn(skill, (guide.parents[1] / "SKILL.md").read_text(encoding="utf-8"))
+            contrat = guide.parents[2] / skill / "SKILL.md"
+            self.assertTrue(contrat.is_file())
+            self.assertEqual(skills.trouver()[skill], contrat)
+            self.assertTrue((equipe.depot() / ".claude/skills" / skill / "SKILL.md").is_file())
 
     def test_son_et_decor_separes(self):
         for chemin, nom in {

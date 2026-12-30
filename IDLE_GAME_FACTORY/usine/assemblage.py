@@ -116,6 +116,9 @@ def assembler(c, carte, fiches=None, prix=None):
     noms = p.get("noms") or [q[0] for q in parking.NIVEAUX]
     paliers = [dict(stage=noms[k], stalls=parking.capacite(k + 1), cost=(prix.get("parking") or [0] * 10)[k], shuttleSeats=NAVETTE[k][0], shuttleSeconds=NAVETTE[k][1],
                     workSeconds=3 + 1.5 * k, west=parking.OUEST[k], east=parking.EST[k], places=parking.donnees(k + 1)) for k in range(len(parking.NIVEAUX))]
+    if c["ambiance"].get("monde", {}).get("dalle"):
+        for n, niveau in enumerate(paliers, 1):
+            niveau["west"], niveau["east"] = parking.ailes_orbitales(n)
     zones = []
     for z, (q, r) in enumerate(zip(c["zones"], carte["zones"])):
         avant = sum(1 for i in c["installations"] if i["zone"] < z)

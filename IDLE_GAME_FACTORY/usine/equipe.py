@@ -5,7 +5,7 @@ import re
 
 RACINE = Path(__file__).resolve().parents[2]
 GUIDE = "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/equipe.md"
-LECTEURS = {"regard-exterieur", "performance", "livraison", "coherence-depot", "revue-commit", "revue-push"}
+LECTEURS = {"qa-exploration", "qa-cycles", "regard-exterieur", "performance", "livraison", "coherence-depot", "revue-commit", "revue-push"}
 
 # Les chemins abrégés sont développés une fois. Pas de priorité implicite entre intervenants.
 PREFIXES = {"u": "IDLE_GAME_FACTORY/usine", "a": "IDLE_GAME_FACTORY/atelier",
@@ -46,7 +46,7 @@ SOURCES = {
                          "p/Runtime/TycoonWorld.cs p/Editor/** p/Core/ParkSpec.cs p/Core/*.asmdef p/Park/*.asmdef "
                          "p/Runtime/*.asmdef t/NewTycoon.py t/Build-Windows.ps1 v/Editor/DemoAuthoring.cs "
                          "v/Editor/TycoonBuild.cs Integrations/Snowlift/appliquer.py",
-    "qualite-tests": "f/banc/** f/validation/**/test_*.py u/controle.py u/references.py u/preuves.py u/coherence.py "
+    "qualite-tests": "f/banc/** f/validation/premiere-partie/Cycles/** f/validation/**/test_*.py u/controle.py u/references.py u/preuves.py u/coherence.py "
                      "p/Park/ParkReview.cs v/Tests/** v/Editor/TycoonChecks.cs t/Commerce/test_*.py t/Commerce/serveur/test_*.py",
     "pilote": "u/qa3d/__init__.py u/qa3d/__main__.py u/qa3d/analyser.py u/qa3d/dossier.py p/Core/ParkSession.cs f/defauts.json u/__init__.py u/__main__.py u/commun.py u/chaine.py u/skills.py u/equipe.py u/lots.py u/garde_git.py",
 }
@@ -81,11 +81,21 @@ PHASES = (
     ("Mouvement, écrans et gestes", "animation-visiteurs interface-son"),
     ("Préparation du scénario reproductible", "reproduction-jeu qualite-tests"),
     ("Assemblage et contrôle dans le moteur", "integration-unity qa-integration-unity"),
+    ("Contrôle des quartiers, des accès et des départs", "qa-exploration qa-cycles"),
     ("Revue sur la même version", "regard-exterieur performance"),
     ("Contrôle des pièces livrées", "coherence-depot livraison"),
 )
 MISSIONS = {
     "jeu": PHASES,
+    "exploration": (("Quartiers et lointains", "concepteur terrain-parking direction-artistique"),
+                    ("Cadre et gestes", "integration-unity interface-son"),
+                    ("Contrôle du déplacement et de la molette", "qa-exploration performance")),
+    "accueil": (("Choix du site et de la famille", "concepteur terrain-parking direction-artistique"),
+                ("Portique et trajets", "modeleur flux-visiteurs"),
+                ("Raccords, circulation et accueil au premier niveau", "qa-collisions qa-exploration qualite-tests")),
+    "cycles": (("Embarquement et reprise", "flux-visiteurs sauvegardes simulation-economie"),
+               ("Jauges et mouvement", "interface-son animation-visiteurs"),
+               ("Cas plein et partiel", "reproduction-jeu qualite-tests"), ("Relecture des traces", "qa-cycles")),
     "qa3d": CONTROLES_3D,
     "eau": (("Surfaces et lecture des images", "qa-eau-visuelle qa-vision"),
             ("Contrôle dans le moteur", "qa-integration-unity")),

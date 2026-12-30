@@ -13,6 +13,8 @@ Avant le concept ou une modification d’interface, regarder les [repères visue
 
 Pour chaque nouveau jeu idle ou tycoon et chaque reprise de ces mécaniques, appliquer par défaut `tycoon-initiative`, `tycoon-evenements`, `tycoon-boutique`, `tycoon-retour`, `tycoon-publicites` et `tycoon-interface`. Adapter l’événement au décor réel du jeu, conserver un parcours gratuit complet et une seule offre latérale discrète. Retirer des écrans les sous-titres explicatifs, les conversions en euros approximatives et les soldes répétés. Respecter les choix explicites de la personne et vérifier visuellement les écrans avant livraison. Les services marchands restent inactifs sans configuration dédiée. Lire les [réglages et références](references/commerce.md) pour appliquer ces compétences dès la conception. Avant de dessiner le premier écran, consulter les [15 cas de boutique et de reprise](../../../validation/commerce/corrections/README.md). Adapter les exemples de décor au lieu et à son public.
 
+Dès le concept, appliquer [tycoon-exploration](../tycoon-exploration/SKILL.md), [tycoon-accueil](../tycoon-accueil/SKILL.md) et [tycoon-cycles](../tycoon-cycles/SKILL.md). En reprise, rouvrir le contrat touché. Confier la relecture des vues, gestes et traces aux profils du [plan d’équipe](references/equipe.md).
+
 **Tests critiques en premier.** À chaque création, reprise ou correction, [choisir un ou deux scénarios à risque](references/essais.md) avant les essais complémentaires. Réutiliser les résultats encore valables. Ne prolonger les tests que si la durée peut révéler un défaut précis ou si la personne le demande.
 
 Comparer le premier lancement à Ski Tycoon avec la [recette de la première partie](../../../validation/premiere-partie/README.md). Cadrer l’arrivée, le parking et l’activité ouverte. Le point d’information ouvre le même répertoire Parc que le bouton sur l’écran.
@@ -45,6 +47,9 @@ Comment les pièces s'emboîtent et quel fichier fait quoi : [squelette](referen
 | Cadrage, choix délégués et amélioration utile | [tycoon-initiative](../tycoon-initiative/SKILL.md) |
 | Demande dictée, ambiguë ou mêlant plusieurs idées | [intent-engine](../../../../.claude/skills/intent-engine/SKILL.md) |
 | Toute modification d'écran, de fiche, de bouton ou de réglage | [tycoon-interface](../../../../.claude/skills/tycoon-interface/SKILL.md) |
+| Quartiers latéraux, décors progressifs et zoom | [tycoon-exploration](../tycoon-exploration/SKILL.md) |
+| Route, parking extensible et entrée au premier niveau | [tycoon-accueil](../tycoon-accueil/SKILL.md) |
+| Départs en groupe et jauges de service ou de tour | [tycoon-cycles](../tycoon-cycles/SKILL.md) |
 | Sol, chemins, forêt, emplacements, ouverture d'une zone | [terrain.md](references/terrain.md) |
 | Demande courte ou sans idée précise | [idees.md](references/idees.md) |
 | Choisir les tests critiques, ouvrir un jeu ou régler le volume | [essais.md](references/essais.md) |
@@ -63,7 +68,7 @@ Comment les pièces s'emboîtent et quel fichier fait quoi : [squelette](referen
 ## Règles fixes
 
 - Le terrain s'agrandit avec chaque bâtiment. Aucun emplacement annoncé, ni parcelle, ni pancarte « + ». Un seul sol, sans morceaux de chemin superposés, avec des chemins droits et un parvis net devant chaque bâtiment.
-- Chaque jeu a son grand parking : dix niveaux, dix modèles différents, visible en bas du premier écran.
+- Adapter l’entrée, la route et les dix niveaux du parking au site. Montrer l’arrivée dès le premier écran. Ouvrir les quartiers latéraux avec leurs propres lointains.
 - Personne ne traverse le décor, aucun modèle ne rentre dans un autre. Un contact trouvé se corrige à la source, jamais en relâchant le contrôle.
 - Chaque jeu garde dans ses réglages « Tout au maximum » : la personne y regarde le jeu terminé, sans toucher à sa partie.
 - Ne jamais afficher la différence entre un prix et le solde (« −123 », « Il manque… ») : bouton gris et prix seul.

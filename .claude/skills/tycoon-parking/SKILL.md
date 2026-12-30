@@ -9,7 +9,7 @@ Lire [parking.md](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/re
 
 À retenir si l'on ne lit que ceci :
 
-1. Chaque jeu a un vrai parking, visible en bas du premier écran. Dix améliorations, dix modèles différents. Il est fourni, ne pas en refaire un petit.
+1. Appliquer [tycoon-accueil](../tycoon-accueil/SKILL.md) dès le concept. Choisir le modèle et la voie qui conviennent au site. Prévoir dix niveaux et une extension réalisable.
 2. On arrive en voiture, on descend, on traverse au passage piéton, on repart avec sa voiture.
 3. Un trajet se calcule en entier et ne part que si la voie est libre.
 4. Changer une place ou un trajet dans `usine/parking.py`, puis refaire le modèle : tout le reste suit.

@@ -32,6 +32,8 @@ namespace MobileTycoon.Park
         public long Tick => state.tick;
         public long Coins => state.coins;
         public int Gate => gate;
+        public bool IsCyclicRide(int i) => Site.facilities[i].batch && Site.facilities[i].role == "activity";
+        int BoardingTicks(int i, int speed) => IsCyclicRide(i) ? 2 * Hz : Ticks(Board(i, speed));
         public event Action<ParkEvent> Changed;
 
         public ParkSession(ParkSpec site, ParkState saved = null)
@@ -186,8 +188,15 @@ namespace MobileTycoon.Park
             }
             if (f.level == 0 || !Site.facilities[i].batch || f.boardAt == 0 || f.runUntil > Tick) return;
             if (f.runUntil != 0) { if (active[i] == 0) f.runUntil = f.boardAt = 0; return; }
-            // A group leaves when the seats are full or when the first guest has waited long enough.
-            if (active[i] < Slots(i) && !f.draining && Tick - f.boardAt < Ticks(Board(i, f.speed))) return;
+            StartCycle(i);
+        }
+
+        void StartCycle(int i)
+        {
+            var f = state.facilities[i];
+            if (active[i] == 0 || f.runUntil != 0 || f.boardAt == 0) return;
+            // A full ride leaves as soon as the last guest sits. A partial ride leaves after a quiet interval.
+            if (active[i] < Slots(i) && !f.draining && Tick - f.boardAt < BoardingTicks(i, f.speed)) return;
             foreach (var v in state.visitors) if (v.goal == i && v.phase == Phase.Access) return;
             f.runUntil = Tick + Ticks(Seconds(i, f.level, f.speed));
             foreach (var v in state.visitors)
@@ -329,6 +338,7 @@ namespace MobileTycoon.Park
                 Need(f.speed >= 1 && f.speed <= spec.speedCosts.Length + 1 && f.fare >= 1 && f.fare <= spec.fareCosts.Length + 1, "améliorations " + spec.id);
                 Need(f.finishAt == 0 || f.level < spec.levels.Length, "travaux " + spec.id);
                 if (f.level > 0 && (f.lanes == null || f.lanes.Length != Set(i, f.level).Lanes)) f.lanes = new long[Set(i, f.level).Lanes];
+                if (IsCyclicRide(i) && f.runUntil == 0) f.boardAt = 0;
             }
             int passengers = 0;
             var away = new Dictionary<int, int>();
@@ -357,6 +367,9 @@ namespace MobileTycoon.Park
                         (occupied[v.goal] & 1u << v.slot) == 0, "place réservée");
                     occupied[v.goal] |= 1u << v.slot;
                     active[v.goal]++;
+                    var f = state.facilities[v.goal];
+                    if (v.phase == Phase.Seated && IsCyclicRide(v.goal) && f.runUntil == 0)
+                        f.boardAt = Math.Max(f.boardAt, v.since);
                 }
             }
             Need(state.coachArrival >= 0 && state.coachEnd >= 0 && state.nextPassenger >= 0 &&

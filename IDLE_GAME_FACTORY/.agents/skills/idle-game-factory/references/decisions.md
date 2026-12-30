@@ -19,8 +19,8 @@ Partir du [guide des captures actuelles](snowlift.md). Les exemples de textes su
 
 - **Le terrain s'agrandit en même temps que les bâtiments.** Pas d'emplacement prédéfini, pas de petite pancarte « + », pas de parcelle : la forêt couvre tout jusqu'à l'achat. Détail dans [terrain](terrain.md).
 - **Sol d'un seul tenant, fluide à l'œil.** Jamais des morceaux de chemin superposés.
-- **Chemins droits et réguliers.** Une avenue, des rues perpendiculaires, un parvis rectangulaire devant chaque bâtiment. Des chemins ondulés ou décalés ont été jugés « très mal faits ».
-- **Toujours un vrai parking, dix améliorations, dix modèles différents.** Son absence a été jugée « faute grave ». Il est fourni : [parking](parking.md).
+- **Explorer la largeur et la profondeur.** Relier des quartiers latéraux par des segments francs, ouvrir progressivement les lointains et vérifier la molette. Voir [exploration](../../tycoon-exploration/SKILL.md).
+- **Accès adaptés au lieu.** Concevoir une entrée forte dès le premier niveau, dix évolutions du parking et une route intégrée au décor. Voir [accueil](../../tycoon-accueil/SKILL.md).
 
 ## Progression
 
@@ -31,6 +31,8 @@ Partir du [guide des captures actuelles](snowlift.md). Les exemples de textes su
 - La durée d'un séjour doit remplir les bâtiments : si quatre visiteurs arrivent par minute, un bain de dix secondes reste vide.
 
 ## Visiteurs
+
+- Chaque groupe embarqué part à pleine capacité ou deux secondes après la dernière montée. Afficher les jauges du client servi et du manège selon le [contrat des cycles](../../tycoon-cycles/SKILL.md).
 
 - Les personnages articulés du jeu, jamais des pions.
 - On arrive en voiture ou en navette, on descend, on passe au guichet, on va à l'activité, on repart.

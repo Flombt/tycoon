@@ -25,6 +25,8 @@ Shader "Mobile Tycoon/Park Ground"
         #pragma target 3.0
         sampler2D _Field;
         float4 _Frame, _Road;
+        float4 _Orbit0, _Orbit1, _Orbit2;
+        float _Explored;
         half4 _Forest, _Rim, _Soil, _Way, _Curb, _Tarmac;
         half _Grain, _Deck;
         half4 _Seam;
@@ -43,15 +45,44 @@ Shader "Mobile Tycoon/Park Ground"
             float pick = hash(i + 19.1), r = max(w * .9, size * .035 * (.5 + pick));
             return step(rare, pick) * saturate(1.5 - length(f) / r) * (.35 + .65 * hash(i + 3.9));
         }
-        // A deck floating in space: straight hull, lit rim, plates in line with the world, stars all around.
+        // Project a lit sphere and its tilted rings into the same view as the station.
+        half3 planet(half3 sky, float2 p, float4 orbit, float w, half3 baseColor, float bands)
+        {
+            if (orbit.z <= 0) return sky;
+            float2 d = (p - orbit.xy) / orbit.z;
+            float2 q = float2(dot(d, float2(.98, .199)), dot(d, float2(-.199, .98)) * .72);
+            float radius = length(q);
+            if (radius > 1.86) return sky;
+            float aa = w / orbit.z;
+            float2 ring = float2(dot(q, float2(.93, .37)), dot(q, float2(-.37, .93)) * 3.8);
+            float r = length(ring);
+            half dust = cover(abs(r - 1.42) - .16, aa * 3) * .63 + cover(abs(r - 1.68) - .035, aa * 3) * .86;
+            half3 ice = lerp(baseColor, half3(1,.95,.8), .65);
+            half3 behind = lerp(sky + baseColor * (.34 * exp(-max(radius - 1, 0) * 7)), ice, dust);
+            float3 normal = float3(q, sqrt(saturate(1 - dot(q, q))));
+            float latitude = dot(q, float2(-.37,.93)) + .07 * normal.z + .032 * noise(q * 8);
+            half stripe = smoothstep(.1,.9, noise(float2(latitude * bands, 5)));
+            half3 shade = lerp(baseColor * .48, baseColor + .23, stripe);
+            half light = saturate(dot(normal, float3(-.57,.65,.5)) + .12);
+            half3 globe = shade * (.2 + light) + ice * (.26 * pow(1 - normal.z, 3));
+            globe = lerp(globe, ice, dust * step(ring.y, 0));
+            return lerp(behind, globe, cover(radius - 1, aa));
+        }
         void deck (float2 p, float4 d, float road, float w, float broad, float fine, inout SurfaceOutput o)
         {
             float edge = min(d.r, road - 1.3), walk = min(d.g, d.b), hard = min(walk, d.a);
             half cloud = noise(p * .035 + 11), veil = noise(p * .09 + 5);
             half3 space = _Forest.rgb * (.75 + .9 * cloud * veil) + half3(.10,.03,.13) * smoothstep(.45, .95, cloud) * (.4 + veil);
-            space += half3(.85,.92,1) * star(p, 1.5, w, .45) * .75 + half3(1,.93,.78) * star(p + 3.7, 5.5, w, .5);
+            // Reduce the smallest stars continuously as more sky enters the frame.
+            half fineStars = 1 - smoothstep(.08, .27, w);
+            space += half3(.85,.92,1) * star(p, 1.65, w, .57) * (.49 * fineStars);
+            space += half3(1,.93,.78) * star(p + 3.7, 5.5, w, .6) * .74;
+            space = planet(space, p, _Orbit0, w, half3(.19,.62,1), 8);
+            if (_Explored >= 2) space = planet(space, p, _Orbit1, w, half3(1,.43,.18), 17);
+            if (_Explored >= 3) space = planet(space, p, _Orbit2, w, half3(.58,.29,.97), 11);
             half hull = cover(edge - .55, w);
-            space += _Seam.rgb * .42 * exp(-max(edge - .55, 0) * 2.1);
+            half approach = 1 - smoothstep(38, 63, abs(p.x)) * (1 - smoothstep(_Road.x + 3, _Road.x + 12, p.y));
+            space += approach * _Seam.rgb * .42 * exp(-max(edge - .55, 0) * 2.1);
             float2 cell = p / 2.4, near = (.5 - abs(frac(cell) - .5)) * 2.4;
             half joint = saturate(1 - min(near.x, near.y) / max(w, .05)), tone = hash(floor(cell)) - .5;
             half3 c = _Soil.rgb * (1 + tone * .07) * (1 - .16 * joint) * (1 - .07 * saturate(1 - hard / .8));
@@ -62,16 +93,23 @@ Shader "Mobile Tycoon/Park Ground"
             c = lerp(c, _Tarmac.rgb * (1 + (broad * .65 + fine * .35 - .5) * _Grain), cover(d.a, w));
             c = lerp(c, _Curb.rgb, cover(walk - .21, w));
             c = lerp(c, s, cover(walk, w));
+            float run = abs(p.x);
+            half guidance = cover(abs(road + .4) - .08, w) * (.45 + .55 * smoothstep(13, 21, run));
+            half lights = cover(abs(road + 1.18) - .06, w) * cover(abs(frac(run / 3) - .5) - .15, w / 3);
+            guidance += lights * .48 * smoothstep(6, 9, run);
+            c += _Seam.rgb * guidance;
+            hull *= approach;
             half lit = cover(abs(edge - .32) - .07, w) * step(0, hard);
             o.Albedo = lerp(0, c, hull) * (1 - lit);
-            o.Emission = lerp(space, 0, hull) + _Seam.rgb * lit;
+            o.Emission = lerp(space, 0, hull) + _Seam.rgb * lit * approach;
         }
         void surf (Input IN, inout SurfaceOutput o)
         {
             float2 p = IN.worldPos.xz;
             float broad = noise(p * .16), fine = noise(p * .9);
             float4 d = tex2D(_Field, (p - _Frame.xy) * _Frame.zw) * 4 - 2;
-            float road = abs(p.y - _Road.x) - _Road.y;
+            float bend = _Deck > .5 ? 18 * smoothstep(21, 63, abs(p.x)) : 0;
+            float road = abs(p.y + bend - _Road.x) - _Road.y;
             d.a = min(d.a, road);
             float walk = min(d.g, d.b), hard = min(walk, d.a), w = max(length(fwidth(p)), .035);
             if (_Deck > .5) { deck(p, d, road, w, broad, fine, o); return; }

@@ -4,8 +4,10 @@ from pathlib import Path
 
 from .commun import USINE, ecrire, empreinte, lire
 
-LIEUX = [Path.home() / ".codex/skills", Path.home() / ".agents/skills", Path.home() / ".claude/skills", *(p / ".agents/skills" for p in USINE.parent.glob("*")),
-         USINE.parent / ".claude/skills"]          # le dernier trouvé l'emporte : ceux livrés avec l'usine
+LIEUX = [Path.home() / ".codex/skills", Path.home() / ".agents/skills", Path.home() / ".claude/skills",
+         *(p / ".agents/skills" for p in USINE.parent.glob("*") if p != USINE),
+         USINE.parent / ".claude/skills", USINE / ".agents/skills"]
+# Le dernier trouvé l’emporte. Le fichier complet du kit prime sur le raccourci Claude du même nom.
 SUJET = re.compile(r"tycoon|\bidle\b|snowlift|jeux? mobile|jeux? unity", re.I)
 LUS = USINE / "skills.json"
 

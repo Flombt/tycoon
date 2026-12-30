@@ -39,3 +39,13 @@ La revue Windows de la fabrique couvre le point d’information au démarrage, l
 ```
 
 [Repères visuels du ski](../../.agents/skills/idle-game-factory/references/snowlift.md) · [Choix des essais](../../.agents/skills/idle-game-factory/references/essais.md)
+
+## Départ des manèges et cadrans
+
+Pour un jeu avec un manège collectif d’au moins trois places au premier niveau, depuis la racine du dépôt avec .NET 10, effectuer ce contrôle sans ouvrir Unity.
+
+```sh
+dotnet run --project IDLE_GAME_FACTORY/validation/premiere-partie/Cycles/Cycles.csproj -- "<jeu>/Fabrique/Site.json"
+```
+
+Le contrôle couvre la reprise, l’arrivée au dernier pas, le départ à plein, la caisse individuelle et le client trop éloigné pour rejoindre le groupe. Il ne modifie aucune sauvegarde. Pour les captures, ajouter `-park-exploration-only` à la commande du lecteur de revue utilisant `-park-review <sortie> -park-save <dossier-neuf> -park-volume 0`. Examiner les cadrans circulaires en gros plan et l’absence d’empilement en panorama. Vérifier la lisibilité des extensions, le raccord des voies et le zoom dans les deux sens.

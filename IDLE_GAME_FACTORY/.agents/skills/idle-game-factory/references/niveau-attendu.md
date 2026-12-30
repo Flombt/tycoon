@@ -36,7 +36,7 @@ Commencer par les [captures de Snowlift 1.3.0 et du parc](snowlift.md). Les rég
 | ![Fête foraine terminée](captures/usine/fete-foraine-complet.jpg) | « Tout au maximum ». Les autres bâtiments viennent du catalogue. |
 | ![Parc aquatique, départ](captures/usine/parc-aquatique-depart.jpg) | Même commande, autre thème, aucun modèle fait pour ce jeu. |
 | ![Parc aquatique terminé](captures/usine/parc-aquatique-complet.jpg) | Propre et vivant, mais tout vient du catalogue : deux jeux faits ainsi se ressembleraient. |
-| ![Dix niveaux de parking](captures/usine/parking-dix-niveaux.jpg) | Le parking livré avec chaque jeu : dix modèles, du pré à la terrasse sur deux étages. |
+| ![Dix niveaux de parking](captures/usine/parking-dix-niveaux.jpg) | Exemple de progression du parking, à adapter au site et à l’emprise disponible. |
 
 ## Franchir l'écart
 

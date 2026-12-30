@@ -88,6 +88,11 @@ namespace MobileTycoon.Park
                 if (directoryOnly) yield break;
                 yield return new WaitForSecondsRealtime(.45f);
             }
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-park-exploration-only") >= 0)
+            {
+                yield return Explore();
+                yield break;
+            }
             if (game.Session.HasEvent) yield return Commerce();
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-market-only") >= 0) yield break;
             yield return Gestures();
@@ -266,6 +271,41 @@ namespace MobileTycoon.Park
             return true;
         }
 
+        IEnumerator Explore()
+        {
+            var mid = new Vector2(Screen.width * .5f, Screen.height * .45f);
+            yield return Wheel(mid);
+            game.ToggleMaximum();
+            yield return new WaitForSecondsRealtime(.6f);
+            var sim = game.Session;
+            var p = sim.Site.parking;
+            var lot = p.levels[sim.State.parkingLevel - 1];
+            game.View.Aim(new Vector3(p.x, 0, p.z + 6), lot.east - lot.west + 14, true);
+            yield return null;
+            yield return Shot("3-quai");
+            var zones = sim.Site.zones;
+            game.View.Aim(new Vector3(0, 0, (zones[0].z0 + zones[zones.Length - 1].z1) / 2), 128, true);
+            yield return null;
+            yield return Shot("4-panorama");
+            int ride = Array.FindIndex(sim.Site.facilities, f => f.batch && f.role == "activity");
+            foreach (int i in new[] { sim.Gate, ride })
+            {
+                if (i < 0) continue;
+                var f = sim.Site.facilities[i];
+                game.View.Aim(new Vector3(f.x, 0, f.z), Mathf.Max(f.width * 1.5f, 20), true);
+                for (int tick = 0; tick < 120 * ParkSession.Hz && !sim.Visitors.Any(v => v.goal == i && v.phase == Phase.Ride &&
+                    (sim.Tick - v.since) * 2 >= v.until - v.since); tick++)
+                {
+                    sim.Step();
+                    if (tick % 120 == 0) yield return null;
+                }
+                yield return null;
+                yield return null;
+                yield return Shot(i == sim.Gate ? "5-guichet" : "6-cycle");
+            }
+            game.ToggleMaximum();
+        }
+
         // Every way to touch the screen without buying, then the way that buys, once.
         IEnumerator Gestures()
         {
@@ -283,10 +323,7 @@ namespace MobileTycoon.Park
             var home = Find("recentrer");
             if (home == null) Fault("Le bouton de recentrage n’apparaît pas après un déplacement.");
             else { yield return Click(Center(home)); yield return new WaitForSecondsRealtime(.5f); if (game.Away) Fault("Le recentrage ne ramène pas à l’entrée."); else Checked("Recentrage"); }
-            float width = game.View.Width;
-            yield return Point(mid, false, 120);
-            yield return Point(mid, false);
-            if (Mathf.Abs(game.View.Width - width) < .05f) Fault("La molette ne change pas l’échelle."); else Checked("Zoom");
+            yield return Wheel(mid);
             game.Recenter();
             yield return new WaitForSecondsRealtime(.4f);
 
@@ -650,6 +687,23 @@ namespace MobileTycoon.Park
         }
 
         // ------------------------------------------------------------ the finished park
+        IEnumerator Wheel(Vector2 mid)
+        {
+            float width = game.View.Width;
+            int before = report.defauts.Count;
+            foreach (float notch in new[] { 1f, 120f })
+            {
+                yield return Point(mid, false, notch);
+                yield return Point(mid, false);
+                Value($"Largeur après un cran {notch}", game.View.Width);
+                if (game.View.Width > width * .9f) Fault($"Zoom avant imperceptible · molette {notch}");
+                yield return Point(mid, false, -notch);
+                yield return Point(mid, false);
+                if (Mathf.Abs(game.View.Width - width) > .1f) Fault($"Zoom arrière incorrect · molette {notch}");
+            }
+            if (report.defauts.Count == before) Checked("Zoom dans les deux sens · molette 1 et 120");
+        }
+
         IEnumerator Full()
         {
             game.SwitchProfile();
@@ -716,7 +770,7 @@ namespace MobileTycoon.Park
             var p = g.Site.parking;
             var l = p.levels[level - 1];
             for (int i = 0; i < 60 * ParkSession.Hz; i++) { g.Step(); game.World.Crowd.Capture(g); if (i % 300 == 0) yield return null; }
-            game.View.Aim(new Vector3(p.x + (l.west + l.east) * .5f, 0, p.z + 5), Mathf.Clamp(l.east - l.west + 5, 24, 42), true);
+            game.View.Aim(new Vector3(p.x + (l.west + l.east) * .5f, 0, p.z + 5), Mathf.Max(l.east - l.west + 5, 24), true);
             yield return new WaitForSecondsRealtime(1.6f);
             float least = 9;
             for (int n = 0; n < 6; n++)

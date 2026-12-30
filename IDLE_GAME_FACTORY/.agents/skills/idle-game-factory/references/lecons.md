@@ -39,7 +39,7 @@ Ce qui a coûté des allers-retours sur la station de ski et Via Ferrata. Lire l
 ## Caméra et lisibilité
 
 - Le bâtiment choisi reste visible au-dessus de sa fiche, enseigne comprise. Adapter la largeur de vue à la hauteur restante.
-- Les véhicules apparaissent et disparaissent hors de la vue la plus large possible. Limiter la caméra plutôt que construire un décor pour cacher le bout de la route.
+- Les véhicules apparaissent et disparaissent hors de la vue la plus large possible. Vérifier les bornes, la couverture du paysage et le raccord de la route sans condamner un quartier latéral.
 - Un personnage suivi peut passer derrière un toit : atténuer seulement ce qui le cache.
 - Une grande surface unie fait croire que rien ne bouge. Deux repères discrets suffisent.
 

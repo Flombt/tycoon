@@ -106,7 +106,8 @@ namespace MobileTycoon.Park
             float width = Mathf.Clamp(to - from + 2, 31, 42), deep = width / Mathf.Max(.1f, lens.aspect) / Mathf.Sin(46 * Mathf.Deg2Rad);
             var home = new Vector3(gate.x, 0, Mathf.Max(spec.parking.z - 9 - deep * .13f + deep * .5f, spec.parking.z + 20));
             if (to > from) home += right * ((from + to) * .5f - Vector3.Dot(home, right));
-            return new TycoonCamera(lens, park, 46, Yaw, home, width, 9, 66);
+            float overview = Mathf.Clamp((x1 - x0) * 1.38f, 66, 128);
+            return new TycoonCamera(lens, park, 46, Yaw, home, width, 9, overview);
         }
 
         const float Yaw = -11.5f;
@@ -382,7 +383,9 @@ namespace MobileTycoon.Park
             for (int k = 0; k < Session.State.zones; k++) z1 = Mathf.Max(z1, spec.nodes[Session.FirstNode(k)].z);
             float half = Mathf.Max(12, spec.parking.shuttleX < 0 ? -spec.parking.shuttleX : spec.parking.shuttleX);
             var limits = new Bounds();
-            limits.SetMinMax(new Vector3(Mathf.Min(-half, SoilWest()), 0, spec.parking.z - 24), new Vector3(Mathf.Max(half, SoilEast()), 0, z1));
+            float west = Mathf.Min(spec.parking.x + LotLevel.west, -half, SoilWest());
+            float east = Mathf.Max(spec.parking.x + LotLevel.east, half, SoilEast());
+            limits.SetMinMax(new Vector3(west, 0, spec.parking.z - 24), new Vector3(east, 0, z1));
             park = limits;
             if (target < 0) view.Limits = park;
         }
@@ -426,7 +429,7 @@ namespace MobileTycoon.Park
             }
             if (targetKind == ParkWorld.Target.Information && World.Information is Bounds box)
                 return (box.center, 15, box.size.z * .72f + box.size.y * .7f);
-            return (Lot, Mathf.Clamp(LotWidth + 3, 24, 38), 13);
+            return (Lot, Mathf.Max(LotWidth + 3, 24), 13);
         }
 
         // Review: the place the sheet talks about is really visible above it.

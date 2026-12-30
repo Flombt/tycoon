@@ -33,7 +33,16 @@ namespace MobileTycoon.Park
                     if (v.along < Set(v.goal, v.level).Access[v.slot].Length) break;
                     v.along = 0;
                     v.since = Tick;
-                    if (Site.facilities[v.goal].batch) { v.phase = Phase.Seated; break; }
+                    if (Site.facilities[v.goal].batch)
+                    {
+                        v.phase = Phase.Seated;
+                        if (IsCyclicRide(v.goal))
+                        {
+                            state.facilities[v.goal].boardAt = Tick;
+                            StartCycle(v.goal);
+                        }
+                        break;
+                    }
                     v.phase = Phase.Ride;
                     v.until = Tick + Ticks(Seconds(v.goal, v.level, state.facilities[v.goal].speed));
                     break;
@@ -127,11 +136,36 @@ namespace MobileTycoon.Park
             var f = state.facilities[i];
             var spec = Site.facilities[i];
             if (f.draining || Tick < f.readyAt || spec.batch && f.runUntil != 0) return;
-            if (spec.batch && f.boardAt != 0 && Tick - f.boardAt >= Ticks(Board(i, f.speed))) return;
+            if (spec.batch && f.boardAt != 0 && Tick - f.boardAt >= BoardingTicks(i, f.speed)) return;
             var set = Set(i, f.level);
+            if (active[i] >= set.Lane.Length) return;
+            // Do not admit someone who would still be walking through the ride at departure.
+            // Keep them at the head of the queue for the next cycle instead.
+            float earliest = float.PositiveInfinity, latest = float.NegativeInfinity;
+            if (IsCyclicRide(i) && active[i] > 0)
+            {
+                if (f.boardAt != 0) latest = f.boardAt - Tick;
+                foreach (var other in state.visitors)
+                {
+                    if (other.goal != i || other.phase != Phase.Access) continue;
+                    float remaining = (set.Access[other.slot].Length - other.along) / step;
+                    earliest = MathF.Min(earliest, remaining);
+                    latest = MathF.Max(latest, remaining);
+                }
+            }
             int slot = -1;
-            for (int s = 0; s < set.Lane.Length && slot < 0; s++)
-                if ((occupied[i] & 1u << s) == 0 && Tick >= f.lanes[set.Lane[s]]) slot = s;
+            for (int s = 0; s < set.Lane.Length; s++)
+            {
+                if ((occupied[i] & 1u << s) != 0 || Tick < f.lanes[set.Lane[s]]) continue;
+                if (latest != float.NegativeInfinity)
+                {
+                    float reach = set.Access[s].Length / step;
+                    // One tick of margin for the visitor update order.
+                    if (reach > latest + 2 * Hz - 1 || reach < earliest - 2 * Hz + 1 && f.boardAt == 0) continue;
+                }
+                slot = s;
+                break;
+            }
             if (slot < 0) return;
             if (i == gate)
             {
@@ -147,7 +181,7 @@ namespace MobileTycoon.Park
             lines[i].RemoveAt(0);
             f.lanes[set.Lane[slot]] = Tick + Ticks(Headway(i, f.level, f.speed));
             f.readyAt = Tick + Ticks(.5f);
-            if (spec.batch && f.boardAt == 0) f.boardAt = Tick;
+            if (spec.batch && !IsCyclicRide(i) && f.boardAt == 0) f.boardAt = Tick;
             float waited = (Tick - v.since) * StepSeconds;
             if (waited > 25) v.mood -= MathF.Min(.2f, (waited - 25) * .004f);
             v.phase = Phase.Access;

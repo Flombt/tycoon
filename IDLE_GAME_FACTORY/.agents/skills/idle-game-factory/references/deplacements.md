@@ -6,7 +6,7 @@ Trois demandes de la personne : **personne ne traverse le décor**, **les modèl
 
 1. **Un trajet, une seule source.** La ligne qui guide le personnage est celle qui dessine le chemin et celle qu'on contrôle. Jamais une copie « à peu près » dans l'affichage.
 2. **L'image ne décide rien.** Position et orientation viennent de la simulation (`Core/`). `Park/` les dessine.
-3. **Des chemins droits.** Une avenue du passage piéton jusqu'au fond, des rues perpendiculaires, deux promenades extérieures toujours aux mêmes abscisses. Une ondulation ou un décalage de quelques mètres paraît raté.
+3. **Des segments réguliers.** Une avenue droite relie les seuils des quartiers latéraux. Contrôler chaque boucle, sa promenade droite, l’accès au parvis et le retour. Conserver la continuité des allées dans les deux sens.
 4. **Un parvis rectangulaire devant chaque bâtiment**, de la rue à la façade. La file y tient en entier. Pas de ruban qui serpente, pas de bout de chemin isolé.
 5. **Chaque objet compte avec sa taille réelle** : couronne de l'arbre, banc, lampe, bâtiment avec sa cour. Le centre seul ne suffit pas.
 6. **Réserver avant de bouger.** On part quand tout le trajet est libre ; on n'improvise pas un évitement au milieu.

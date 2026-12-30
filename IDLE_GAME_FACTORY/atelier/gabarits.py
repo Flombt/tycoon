@@ -229,9 +229,48 @@ def accueil(n):
         # le visiteur paie devant, puis passe par le couloir à droite de son guichet
         place((x, y - .62, 0), [(x, y - .62, 0)], [(x + pas / 2 + .16, y - .5, 0), (x + pas / 2 + .16, y + 1.6, 0)], cap=0, mode='guichet')
     PLACES[:] = [q | dict(leave=q['leave'][:-1]) for q in PLACES]
+    if C['monde'].get('dalle'):
+        # Le sas et le bandeau couvrent aussi le passage de sortie, libre au sol.
+        with part('Portique orbital'):
+            haut = min(s.h - .95, 3.32 + .27 * (n - 1))
+            largeur = l / 2 - .7
+            for cote in (-1, 1):
+                pied = cote * largeur
+                bloc(pied - .32, pied + .32, y - .78, y + 1.15, 0, haut, 'ivoire', b=.12)
+                for h in (.48, haut - .6):
+                    box((pied, y - .01, h), (.73, 2.04, .35), C['a'], b=.07)
+                box((pied, y - .81, haut / 2), (.24, .12, haut - 1.6), C['b'])
+                poutre((pied, y, haut - 1), (pied * .69, y, haut), .45, .6, C['toit'])
+            for h, epaisseur, bord, couleur in ((haut - .19, .23, .36, C['toit']), (haut, .16, .45, C['b']), (haut + .23, .36, .55, 'ivoire')):
+                box((0, y + .17, h), (2 * (largeur + bord), 2.65 + n * .15, epaisseur), couleur, b=.1)
+            enseigne(s.titre, 6.4, .94, C['nuit'], lum=True, at=(0, y - 1.24 - .08 * n, haut))
+            with part('Insigne de la station'):
+                cyl((0, y + .17, haut + .4), 1.43, .14, C['a'], 32)
+                cyl((0, y + .17, haut + .54), 1.21, .08, C['nuit'], 32)
+                etoile = []
+                for j in range(10):
+                    rayon = 1.04 if j % 2 == 0 else .47
+                    angle = TAU * j / 10 + math.pi / 2
+                    etoile.append((rayon * math.cos(angle), y + .17 + rayon * math.sin(angle)))
+                prisme(etoile, haut + .62, haut + .72, 'or_', 'citron')
+                for signe in (-1, 1):
+                    for j in range(3):
+                        box((signe * (2.18 + j * 1.52), y + .17, haut + .455),
+                            (1.34, 1.97, .1), C['toit'], b=.04)
+                    box((signe * (largeur - .03), y + .17, haut + .45),
+                        (.5, 2.64, .1), C['a'], b=.04)
+            for cote in (-1, 1):
+                for j in range(1 + n):
+                    box((cote * (3.6 + j * .37), y - 1.21 - .08 * n, haut + .2), (.19, .14, .29), C['a'])
+        return
     with part('Structure'):
         if n == 1:
             poteaux([(a, y + .95), (b, y + .95), (a, y - .3), (b, y - .3)], 0, H)
+            with part('Fronton d’entrée'):
+                cote = 5.25
+                poutre((a, y, H + .35), (cote, y, H + .35), .45, .54, C['bo'])
+                poutre((cote, F + .75, H + .35), (cote, y, H + .35), .38, .44, C['bo'])
+                enseigne(s.titre, 4.2, .8, C['nuit'], at=((a + cote) / 2, y - .35, H + .45))
         else:
             murs(a, a + .3, y - .3, y + 1.2, .06, H, C['bs'], C['bo'], C['bm'])
             poteaux([(b, y - .35), (b, y + 1.15), (a + .15, y - .35)], 0, H, C['bs'], .16)

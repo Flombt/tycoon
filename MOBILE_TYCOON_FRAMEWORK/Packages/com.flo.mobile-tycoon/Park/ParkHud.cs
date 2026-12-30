@@ -5,6 +5,50 @@ using UnityEngine.UIElements;
 
 namespace MobileTycoon.Park
 {
+    public sealed class ServiceDial : VisualElement
+    {
+        public const float Diameter = 20;
+        public int Fraction { get; private set; }=-1;
+        public ServiceDial()
+        {
+            name = "temps-restant";
+            pickingMode=PickingMode.Ignore;
+            style.position=Position.Absolute;
+            style.display=DisplayStyle.None;
+            style.left=style.top=0;
+            style.width=style.height=Diameter;
+            generateVisualContent+=Render;
+        }
+        public void Set(float fraction)
+        {
+            int next=Mathf.Clamp(Mathf.RoundToInt(fraction*100),0,100);
+            if(next==Fraction)return;
+            Fraction=next;
+            MarkDirtyRepaint();
+        }
+        void Render(MeshGenerationContext ctx)
+        {
+            var p=ctx.painter2D;
+            var center=new Vector2(10,9.5f);
+            void Disc(Vector2 point,float size,Color32 color)
+            {
+                p.BeginPath(); p.Arc(point,size,0,360); p.ClosePath();
+                p.fillColor=color; p.Fill();
+            }
+            Disc(new Vector2(10,10.45f),9.35f,new Color32(19,45,65,112));
+            Disc(center,9.1f,new Color32(255,251,232,255));
+            Disc(center,8.05f,new Color32(16,54,71,255));
+            if(Fraction<=0)return;
+            p.BeginPath();
+            p.MoveTo(center);
+            p.LineTo(new Vector2(10,3.15f));
+            p.Arc(center,6.35f,-90,-90+3.6f*Fraction);
+            p.ClosePath();
+            p.fillColor=(Color)new Color32(255,194,61,255); p.Fill();
+            Disc(center,1.35f,new Color32(252,251,237,255));
+        }
+    }
+
     // Wallet at the top right, commands at the bottom, one blue sheet that slides up.
     // Placement, art and thresholds come from the validated ski and via ferrata games.
     public sealed partial class ParkHud
@@ -225,6 +269,75 @@ namespace MobileTycoon.Park
             lastBonus = -2;
         }
 
+        // Les jauges visuelles suivent les positions du lecteur et le temps de simulation.
+        readonly List<ServiceDial> timers = new List<ServiceDial>();
+        bool[] cycleTimers = Array.Empty<bool>();
+
+        void RefreshTimers(Camera lens)
+        {
+            int shown = 0;
+            if (FreeMap && !Market.Blocking && root.panel != null && host.View.Width < 58)
+            {
+                if (cycleTimers.Length != Site.facilities.Length) cycleTimers = new bool[Site.facilities.Length];
+                Array.Clear(cycleTimers, 0, cycleTimers.Length);
+                var visitors = Sim.Visitors;
+                for (int i = 0; i < visitors.Count; i++)
+                {
+                    var v = visitors[i];
+                    if (v.phase != Phase.Ride || v.goal < 0 || v.until <= Sim.Tick) continue;
+                    Vector3 at;
+                    bool cycle = Sim.IsCyclicRide(v.goal);
+                    if (cycle)
+                    {
+                        if (cycleTimers[v.goal]) continue;
+                        cycleTimers[v.goal] = true;
+                        at = host.World.CycleAnchor(v.goal);
+                    }
+                    else
+                    {
+                        var places = Site.facilities[v.goal].levels[v.level - 1].places;
+                        if (places == null || v.slot < 0 || v.slot >= places.Length || places[v.slot].mode != "guichet" ||
+                            !host.World.Crowd.Position(v.id, out at)) continue;
+                        at += Vector3.up * 1.66f;
+                    }
+                    if (lens.WorldToViewportPoint(at).z <= 0) continue;
+                    var point = Point(lens, at);
+                    const float size = ServiceDial.Diameter;
+                    float x = point.x - size * .5f, y = point.y - size;
+                    if (!(x >= 0 && x + size <= baseLayer.layout.width && y + size <= baseLayer.layout.height)) continue;
+                    // Preserve the link to the customer even when projected counters overlap.
+                    float scale = Mathf.Clamp(28f / host.View.Width, .62f, 1f);
+                    bool covered = false;
+                    for (int j = 0; j < shown; j++)
+                    {
+                        var other = timers[j].style;
+                        if (Mathf.Abs(other.left.value.value - x) >= size * scale ||
+                            Mathf.Abs(other.top.value.value - y) >= size * scale) continue;
+                        covered = true;
+                        break;
+                    }
+                    if (covered) continue;
+                    var dial = shown == timers.Count ? CreateTimer() : timers[shown];
+                    shown++;
+                    dial.style.scale = new Scale(new Vector3(scale, scale, 1));
+                    dial.style.opacity = Mathf.InverseLerp(58, 46, host.View.Width);
+                    dial.style.left = x;
+                    dial.style.top = y;
+                    dial.Set((float)(Sim.Tick - v.since) / Math.Max(1L, v.until - v.since));
+                    Visible(dial, true);
+                }
+            }
+            for (int i = shown; i < timers.Count; i++) Visible(timers[i], false);
+        }
+
+        ServiceDial CreateTimer()
+        {
+            var dial = new ServiceDial();
+            baseLayer.Insert(0, dial);
+            timers.Add(dial);
+            return dial;
+        }
+
         public void Refresh(Camera lens)
         {
             UpdateMargins();
@@ -242,6 +355,7 @@ namespace MobileTycoon.Park
                 hint.style.translate = new Translate(Mathf.Clamp(p.x - 40, 6, Mathf.Max(6, baseLayer.layout.width - 86)), p.y - 26, 0);
             }
             Visible(hint, guide);
+            RefreshTimers(lens);
             if (now < nextDraw) return;
             nextDraw = now + .15;
             Visible(infinity, Sim.Unlimited);

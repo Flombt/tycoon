@@ -39,6 +39,12 @@ POTEAUX = {6: [(x, False, SOL) for x in (5.125, 9.225, 15.375)], 7: [(x, False, 
 POTEAUX[10] = POTEAUX[9]
 
 
+def ailes_orbitales(n):
+    """Limites des docks, y compris les deux ailes techniques."""
+    largeur = (2.6, 3.2, 4.0, 4.6, 5.2, 6.2, 7.3, 8.0, 9.5, 11.0)[n - 1]
+    return OUEST[n - 1] - largeur, EST[n - 1] + largeur
+
+
 def places(n):
     """[(identifiant, x, y, z, vers le nord)] ; l'identifiant d'une place reste le même d'un niveau à l'autre"""
     r = []

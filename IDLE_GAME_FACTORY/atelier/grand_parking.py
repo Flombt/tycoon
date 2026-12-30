@@ -155,7 +155,73 @@ def tour(z1,style='bois',x0=3.12,x1=5.0,y0=-5.18,y1=-3.1):
     pass
 
 # ---------------------------------------------------------------- les dix niveaux
+def amarrage(n):
+    """Pont à baies d’amarrage et ailes solaires. Les accès restent aux coordonnées de la simulation."""
+    gauche, droite = T.ailes_orbitales(n)
+    a, b = T.OUEST[n - 1], T.EST[n - 1]
+    if n < 8:
+        with part('Sol'):
+            sol(plan(a, b), 'calcaire4', 'panneau3', r=.26)
+            box(((a + b) / 2, 0, Z + .003), (b - a - .7, 3.34, .008), 'nuit', b=0)
+            box((AX, 3.6, Z + .003), (3.8, 3.97, .008), 'nuit', b=0)
+        baies(n, 0, m='turquoise')
+        zebre(PX, -1.6, 2, m='turquoise')
+        for _, x, y, _, nord in T.places(n):
+            cap = 1 if nord else -1
+            box((x, y + cap * 1.49, .11), (1.72, .12, .12), 'orange')
+            box((x, y - cap * 1.33, .064), (1.17, .14, .022), 'turquoise', b=0)
+        for x in (-5.1, -3.1):
+            fleche(x, 3.7, 180 if x < AX else 0, m='ivoire')
+        if n >= 5:
+            for x in (-6.62, -1.55):
+                box((x, 4.55, 1.56), (.32, .62, 3.12), 'ivoire')
+            enseigne('DOCK', 5.45, .74, 'nuit', lum=True, at=(AX, 4.55, 3.2))
+        if n >= 6:
+            with part('Recharge des capsules'):
+                for debut, fin in ([(10, 14)] if n == 6 else [(0, 4), (5, 8), (10, 14)]):
+                    milieu = (BX[debut] + BX[fin]) / 2
+                    for x in (BX[debut] - 1.025, BX[fin] + 1.025):
+                        box((x, -4.92, 1.24), (.14, .22, 2.48), 'ivoire')
+                    longueur = BX[fin] - BX[debut] + 2.03
+                    box((milieu, -3.72, 2.51), (longueur, 2.8, .21), 'ivoire', b=.07)
+                    for i in range(debut, fin + 1):
+                        box((BX[i], -3.72, 2.64), (1.91, 2.42, .07), 'cobalt')
+                        box((BX[i], -2.32, 2.52), (1.5, .15, .16), 'turquoise')
+    else:
+        # Conservation des rampes, des ascenseurs et des places aux étages.
+        parking_etage(n)
+    with part('Proue'):
+        box(((a + b) / 2, -5.48, .12), (b - a, .55, .4), 'ivoire', b=.09)
+        for x in range(math.ceil(a) + 1, math.floor(b), 2):
+            box((x, -5.56, .34), (1.36, .22, .08), 'turquoise')
+    for origine, bout in ((a, gauche), (b, droite)):
+        cote = 1 if bout > origine else -1
+        milieu = (origine + bout) * .5
+        largeur = abs(bout - origine)
+        with part('Aile solaire'):
+            box((milieu - cote * .25, 0, .13), (largeur + .5, .82, .46), 'orange', b=.12)
+            for y in (-2.32, 2.32):
+                box((milieu, y, .43), (largeur, 4.45, .32), 'ivoire', b=.11)
+                for k in range(3):
+                    for j in range(4):
+                        x = origine + cote * (.16 + (k + .5) * (largeur - .32) / 3)
+                        box((x, y + (j - 1.5) * 1.02, .615), ((largeur - .32) / 3 - .06, .95, .06), 'cobalt' if j % 2 else 'bleu', b=.015)
+        with part('Balise orbitale'):
+            x = bout - cote * .51
+            hauteur = 1.08 + .19 * n
+            cyl((x, 0, .4), .42, hauteur, 'ivoire', 10)
+            cyl((x, 0, hauteur + .4), .45, .2, 'orange', 10)
+            boule((x, 0, hauteur + .6), .33, 'turquoise', 10, 5)
+
+
 def niveau(n):
+    if TON['monde'].get('dalle'):
+        amarrage(n)
+    else:
+        parking_etage(n)
+
+
+def parking_etage(n):
     if n==1:
         with part('Pré'):
             r=random.Random(3);P=[(x+r.uniform(-.14,.14),y+r.uniform(-.12,.12)) for x,y in((-8.0,-4.6),(-6.2,-5.0),(-3.4,-5.1),(-.6,-4.95),(2.6,-4.4),(3.1,-2.2),(2.9,.9),(-.4,1.7),(-1.9,2.3),(-2.35,4.2),(-2.2,5.75),(-6.0,5.75),(-5.9,4.0),(-6.4,2.3),(-8.3,1.7),(-9.4,-.4),(-9.3,-2.9))];prisme(P,-.12,.035,'terre2','terre',b=.05)

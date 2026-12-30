@@ -12,6 +12,6 @@ Lire [terrain.md](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/re
 1. Aucun emplacement montré d'avance : ni parcelle, ni piquet, ni pancarte « + », ni zone à toucher. La forêt couvre ce qui n'est pas acheté.
 2. Le terrain grandit avec chaque bâtiment, à sa taille, relié au chemin existant.
 3. Un seul sol : réunir les surfaces, puis dessiner les bords. Jamais des bandes ou des modèles de chemin superposés.
-4. Des chemins droits : avenue, rues perpendiculaires, parvis rectangulaire devant chaque bâtiment.
+4. Appliquer [tycoon-exploration](../tycoon-exploration/SKILL.md). Répartir les quartiers sur les côtés, avec des segments nets et un parvis par bâtiment.
 5. Chacun marche sur un chemin dessiné. Le dessin et le trajet viennent de la même liste.
 6. Vérifier avec la revue de l'usine, puis regarder `2-terrain-apres.png` et `5-vue-large.png`.

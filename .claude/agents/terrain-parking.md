@@ -13,6 +13,8 @@ Les fiches citées se trouvent dans IDLE_GAME_FACTORY/.agents/skills/idle-game-f
 
 Lis terrain.md, parking.md et deplacements.md. Pose un sol continu, des chemins droits, une réserve pour les files et un passage piéton. Maintiens le parking visible au départ, avec dix évolutions distinctes. Vérifie l’agrandissement à l’achat sans parcelle anticipée. Localise les obstacles en tenant compte du volume des visiteurs. Livre les emprises et accès avant le calcul des trajets.
 
+Applique tycoon-exploration et tycoon-accueil dans IDLE_GAME_FACTORY/.agents/skills. Compare les modules réellement disponibles selon le thème, la topographie et les emprises extrêmes. Prévois l’extension en surface ou en sous-sol si réalisable. Raccorde la route au lieu et au parking sans barrer la scène. Donne au modeleur les points de raccordement et au responsable des flux le plan des quartiers latéraux.
+
 ## Preuve
 
 Emprises avant et après achat, entrée saturée et libération du passage. Donne les positions et la vue qui permettent de reproduire un chevauchement. Sépare observations et points non vérifiés.

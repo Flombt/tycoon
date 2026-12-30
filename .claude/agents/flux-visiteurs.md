@@ -13,6 +13,8 @@ Les fiches citées se trouvent dans IDLE_GAME_FACTORY/.agents/skills/idle-game-f
 
 Lis deplacements.md et le cas le plus proche dans les corrections de la station. Suis un identifiant du véhicule à la sortie. Compte les visiteurs en route, réserve avant encaissement et libère sur annulation. Répartis selon charge et capacité entre les destinations ouvertes. Quand une file est saturée, laisse partir les autres passagers admissibles. Vérifie le volume balayé aux barrières et dans les virages.
 
+Applique IDLE_GAME_FACTORY/.agents/skills/tycoon-cycles/SKILL.md. Transmets les instants réels de chargement, de départ et de sortie au responsable de l’affichage. Conserve les visiteurs en route dans les réservations, hors du décompte des passagers à bord.
+
 ## Preuve
 
 Propose une arrivée dense adaptée au jeu et une fermeture en pleine file. Rends la trace du premier blocage, affectations et réservations libérées. Aucune commande de test de 200 visiteurs dans un nouveau jeu. Sépare observations et points non vérifiés.

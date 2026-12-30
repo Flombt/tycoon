@@ -9,6 +9,11 @@ Au premier message d’une nouvelle conversation, lire cette page une fois. Elle
 - **Premier écran.** Ski Tycoon est le nom employé par Flo pour Snowlift Valley. Comparer la première partie du nouveau jeu à la station et vérifier le trajet du point d’information vers la fiche d’une installation. [Recette de la première partie](IDLE_GAME_FACTORY/validation/premiere-partie/README.md)
 - **Reprise.** Identifier le jeu visé et vérifier son état local. Pour un jeu de la fabrique, lancer `python -m usine etat` depuis `IDLE_GAME_FACTORY` et consulter le journal du jeu. Repartir du dernier résultat vérifié. Préserver les modifications locales et les sauvegardes. Une partie, un dossier de travail ou une conversation privée ne se reconstitue pas depuis ce dépôt.
 
+## Accueil, découverte et temps de service
+
+- Appliquer [Accueil](IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md), [Exploration](IDLE_GAME_FACTORY/.agents/skills/tycoon-exploration/SKILL.md) et [Cycles](IDLE_GAME_FACTORY/.agents/skills/tycoon-cycles/SKILL.md) dès la conception. Choisir ensemble l’arrivée et son accès, ouvrir des quartiers latéraux avec des repères lointains et afficher les cadrans circulaires de Snowlift au guichet et sur les manèges.
+- Pour une création ambitieuse, la préférence de projet est d’essayer Astra 6.3 en réflexion élevée s’il est disponible, avant 6.2 seul. Garder le réglage demandé par la personne. Comparer les résultats à brief, durée et critères identiques avant de conclure sur leur qualité.
+
 ## Travail en équipe
 
 Pour une création ou une correction de jeu, appliquer le [plan d’équipe](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/equipe.md). Le pilote délègue les lots indépendants à plusieurs agents dans la limite des places disponibles. Il vérifie le partage des sources avec `python -B -m usine equipe` depuis `IDLE_GAME_FACTORY`, réserve les sources avec `python -B -m usine.lots` avant les écritures parallèles, rassemble les preuves et garde seul la main sur les validations partagées. Si la délégation est indisponible, couvrir les mêmes responsabilités et le signaler. Une simple consultation de contexte ne lance aucune équipe.

@@ -11,11 +11,17 @@
  "simulation-unity": {
   "empreinte": "12529e44a40acc78"
  },
+ "tycoon-accueil": {
+  "empreinte": "1537a892567088c0"
+ },
  "tycoon-boutique": {
-  "empreinte": "37231f8f4d0579e1"
+  "empreinte": "adcc37f25765fb13"
  },
  "tycoon-bugs": {
   "empreinte": "02d1ee542ecddb7c"
+ },
+ "tycoon-cycles": {
+  "empreinte": "993a4245c63bedfc"
  },
  "tycoon-deplacements": {
   "empreinte": "d484071d1374678b"
@@ -24,24 +30,27 @@
   "empreinte": "1beb398bb73aeb8d"
  },
  "tycoon-evenements": {
-  "empreinte": "c2df84dea71f5a1c"
+  "empreinte": "e6a9d239db5817e4"
+ },
+ "tycoon-exploration": {
+  "empreinte": "a991edfc59382bba"
  },
  "tycoon-initiative": {
-  "empreinte": "d35e4569c061ba17"
+  "empreinte": "06eeccd3a7e21cc1"
  },
  "tycoon-interface": {
   "empreinte": "5adfcdd4ca6470ad"
  },
  "tycoon-parking": {
-  "empreinte": "78ae3a441db4d08f"
+  "empreinte": "df0f35b8e403d5b4"
  },
  "tycoon-publicites": {
-  "empreinte": "460b1479a0cea79d"
+  "empreinte": "2cb7c140c79f5e8f"
  },
  "tycoon-retour": {
-  "empreinte": "473ec1816465aa80"
+  "empreinte": "be0f6a178d091229"
  },
  "tycoon-terrain": {
-  "empreinte": "13abac701fb2445c"
+  "empreinte": "4957a78c13fc7f96"
  }
 }

@@ -18,7 +18,7 @@ Les [cinq agents qualité 3D](IDLE_GAME_FACTORY/validation/qa3d/README.md) contr
 
 La [revue dans Unity](IDLE_GAME_FACTORY/validation/unity/README.md) prolonge le contrôle du modèle importé et permet de rejouer un trajet problématique avec une graine fixe.
 
-Pour un nouveau jeu, le pilote répartit la création entre les spécialistes disponibles. Il regroupe les tests et contrôle le dossier livré. Les deux outils disposent des mêmes vingt-neuf spécialités. Un seul outil suffit. Ouvrir le dépôt à sa racine dans une nouvelle session. Pour voir la répartition sans lancer de modèle ni de jeu, exécuter `python -B -m usine equipe` depuis `IDLE_GAME_FACTORY`.
+Pour un nouveau jeu, le pilote répartit la création entre les spécialistes disponibles. Il regroupe les tests et contrôle le dossier livré. Les deux outils disposent des mêmes trente et une spécialités. Un seul outil suffit. Ouvrir le dépôt à sa racine dans une nouvelle session. Pour voir la répartition sans lancer de modèle ni de jeu, exécuter `python -B -m usine equipe` depuis `IDLE_GAME_FACTORY`.
 
 [Activer les contrôles Git et vérifier une publication](IDLE_GAME_FACTORY/validation/equipe/GIT.md)
 
@@ -64,6 +64,11 @@ Fais une première minute jouable avec un objectif clair, des gains, un premier
 achat et des améliorations. Adapte les modèles, le décor, les visiteurs et les
 événements à mon univers. Prévois une interface concise, un parcours gratuit
 complet et une sauvegarde qui reprend correctement.
+
+Dessine une entrée reconnaissable et un parking extensible avec un accès adapté
+au thème et au terrain. Déploie des quartiers décalés et des décors lointains
+à découvrir au zoom. Reprends les cadrans circulaires de Snowlift au guichet et
+sur les manèges. Départ collectif à plein ou 2 s après la dernière montée.
 
 Teste dans Unity ce qui risque le plus de casser. Choisis un ou deux scénarios
 critiques et vérifie aussi le rendu à la taille de jeu. Corrige les défauts
@@ -116,7 +121,7 @@ tycoon
 ├─ docs/                        source du générateur de prompts
 ├─ CLAUDE.md                    ce que Claude lit en premier
 ├─ .claude/skills               les savoir-faire : terrain, parking, déplacements, interface, bugs…
-├─ .claude/agents               vingt-neuf profils Claude Code
+├─ .claude/agents               trente et un profils Claude Code
 ├─ .codex/agents                les mêmes responsabilités pour Codex
 ├─ IDLE_GAME_FACTORY            l'usine : elle transforme la phrase en jeu
 ├─ MOBILE_TYCOON_FRAMEWORK      le squelette Unity commun à tous les jeux

@@ -1,6 +1,6 @@
 # Équipe de production
 
-Le pilote est la conversation principale. Il porte le résultat jusqu’à la remise du jeu. Les vingt-neuf profils sont des compétences que l’on peut mobiliser sur plusieurs tâches. La capacité de l’outil détermine combien de personnes peuvent travailler en même temps.
+Le pilote est la conversation principale. Il porte le résultat jusqu’à la remise du jeu. Les trente et un profils sont des compétences que l’on peut mobiliser sur plusieurs tâches. La capacité de l’outil détermine combien de personnes peuvent travailler en même temps.
 
 ## Lancer le bon travail
 
@@ -25,6 +25,16 @@ Après l’assemblage, `qa-integration-unity` reprend un écart Blender ou un ch
 
 Confier les raccords de rive, les accès et le rendu de la surface à `qa-eau-visuelle`. Confier les trajectoires entre relevés, les vagues et les contacts d’accostage à `qa-navigation`. Appliquer le [protocole eau et navigation](../../../../validation/maritime/README.md) à l’échelle et à la caméra du jeu.
 
+## Exploration, accueil et cycles
+
+Pour une production complète, les deux relectures indépendantes suivent les contrôles du moteur dans la mission `jeu`. Pour une correction, utiliser la mission ciblée et transmettre les preuves dès qu’elles sont disponibles.
+
+| Mission | Skill et lot | Contrôle indépendant |
+| --- | --- | --- |
+| `exploration` | [Carte et zoom](../../tycoon-exploration/SKILL.md). Confier le plan à `terrain-parking`, les lointains à `direction-artistique`, les gestes à `interface-son` et les bornes du moteur à `integration-unity`. | `qa-exploration` compare les quartiers ouverts et la molette en jeu. |
+| `accueil` | [Entrée et parking](../../tycoon-accueil/SKILL.md). `terrain-parking` choisit l’implantation avec la route. `modeleur` réalise l’entrée et `flux-visiteurs` suit les arrivants. | `qa-exploration` examine l’arrivée au niveau 1 et l’extension. `qa-collisions` contrôle les passages. Pour un modèle modifié, ajouter le protocole 3D complet. |
+| `cycles` | [Embarquement et jauges](../../tycoon-cycles/SKILL.md). `flux-visiteurs` fixe les états, `interface-son` projette les indicateurs et `reproduction-jeu` prépare les cas plein et partiel. | `qa-cycles` rapproche la trace et les images du même groupe. |
+
 ## Qui s’occupe de quoi ?
 
 | Intervenant | Responsabilité | À transmettre |
@@ -32,7 +42,9 @@ Confier les raccords de rive, les accès et le rendu de la surface à `qa-eau-vi
 | Pilote | Priorités, interfaces entre lots, contrats partagés, contrôle des versions, arbitrage et remise | Liste des décisions, résultats intégrés et limites |
 | `concepteur` | Lieu, première minute, rythme, événement, paliers et concept | Concept accepté, capacités et identifiants stables |
 | `direction-artistique` | Palette, silhouettes, décor et visite du lieu | Gabarits et cadrages, avant et après amélioration |
-| `terrain-parking` | Sol, parvis, accès et dix niveaux du parking | Emprises et passages dégagés |
+| `terrain-parking` | Quartiers, parvis, route et dix niveaux du parking | Choix du module, emprises et passages dégagés |
+| `qa-exploration` | Orientation, accès, lointains et zoom | Vues aux extrêmes, déplacement et résultat de la molette |
+| `qa-cycles` | Départs et synchronisation des jauges | Horodatage du premier écart et image associée |
 | `evenements` | Gabarit, arrivée et départ de la visite thématique | Implantation, enveloppe du mouvement et comportement après refus |
 | `modeleur` | Attractions et ancrages 3D | Une source par modèle, planche des cinq niveaux |
 | `flux-visiteurs` | Arrivées, affectations, files, réservations, trafic | Trace d’un visiteur jusqu’à la sortie sous charge |

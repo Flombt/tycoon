@@ -2,7 +2,8 @@
 
 Repère : x vers l'est, z vers le nord, en mètres. La caméra regarde vers le nord : toutes les façades sont au sud
 de leur terrain, donc visibles, et les visiteurs font la queue devant. Le parc monte rangée par rangée :
-rue droite, parvis avec la file, bâtiment, puis la rue suivante. Chaque terrain est réservé à la taille du dernier niveau.
+rue droite, parvis avec la file, bâtiment, puis la rue suivante. Les quartiers latéraux se greffent sur l'avenue.
+Chaque terrain est réservé à la taille du dernier niveau.
 Tout au sud, la route et le grand parking en dix niveaux (`parking.py`)."""
 import math
 import random
@@ -91,29 +92,28 @@ class Plan:
             self.aretes.append({"a": a, "b": b, "zone": zone, "width": largeur})
 
 
-def _rangees(lots, largeur, r):
-    """répartit les terrains d'une zone en rangées gauche/droite, vedette au fond"""
+def _rangees(lots, largeur, r, cotes):
+    """Les bâtiments ouverts se placent en tête, les vedettes des quartiers au fond."""
     ordre = lots[:]
     r.shuffle(ordre)
-    ordre.sort(key=lambda i: (bool(i.get("vedette")), i["hauteur"] > 7))
+    ordre.sort(key=lambda i: (not i.get("ouvert", 0), bool(i.get("vedette")), i["hauteur"] > 7))
     rangs, rang = [], ([], [])
     for i in ordre:
-        cotes = sorted((0, 1), key=lambda c: (sum(j["emprise"][0] + MARGE for j in rang[c]), r.random()))
-        for c in cotes:
+        priorites = sorted(cotes, key=lambda c: (sum(j["emprise"][0] + MARGE for j in rang[c]), r.random()))
+        for c in priorites:
             if sum(j["emprise"][0] + MARGE for j in rang[c]) + i["emprise"][0] <= largeur and len(rang[c]) < 3:
                 rang[c].append(i)
                 break
         else:
             rangs.append(rang)
             rang = ([], [])
-            rang[r.randrange(2)].append(i)
+            rang[r.choice(cotes)].append(i)
     rangs.append(rang)
     return rangs
 
 
 def _dessiner(concept, graine, largeur):
-    """Un plan net, comme un vrai parc : une avenue droite du passage piéton jusqu'au fond, des rues perpendiculaires,
-    deux promenades extérieures aux mêmes abscisses sur toute la hauteur. Rien n'ondule, rien ne se décroche."""
+    """Une avenue droite relie l'entrée et les quartiers, chacun avec ses propres rues et promenades."""
     r = random.Random(graine)
     plan, terrains, zones = Plan(), {}, []
     par_zone = {}
@@ -131,20 +131,16 @@ def _dessiner(concept, graine, largeur):
     porte, parvis = plan.noeud(bout, seuil), plan.noeud(AXE, seuil)
     plan.relier(hall, parvis, 0, AVENUE)
     plan.relier(parvis, porte, 0)
-    # --- les rangées, puis leurs mesures communes : l'avenue et les promenades ne changent jamais d'abscisse
-    dernier = len(concept["zones"]) - 1
-    rangs = [(z, rang) for z in range(dernier + 1) for rang in _rangees([i for i in par_zone.get(z, []) if i["role"] != "entrance"], largeur, r)]
     prise = lambda lots: sum(i["emprise"][0] + MARGE for i in lots)
-    aile = [max(prise(rang[c]) for _, rang in rangs) for c in (0, 1)]
     borne = AVENUE / 2 + 0.5
-    promenades = [round(AXE + s * (borne + aile[c] + RUE / 2 + 0.4), 2) for c, s in ((0, -1), (1, 1)) if aile[c] > 0]
+    premier_cote = r.randrange(2)
     z_rue = PORTE_NORD + 0.9                      # la sortie des guichets donne directement sur la première rue
     sortie = plan.noeud(-l * 0.12 + l * 0.155, z_rue)
     precedent = parvis
     terrains[entree["id"]] = dict(x=0.0, z=0.0, width=l, depth=p, height=entree["hauteur"], door=porte, leave=sortie,
                                   queue=[round(v, 2) for q in pts for v in q], cour=cour, zone=0, front=facade, west=round(-l / 2 + 0.2, 2), east=round(l / 2 - 0.2, 2))
 
-    def rue(zone, xs, bas):
+    def rue(zone, xs, bas, promenades):
         """une rue droite passant par les abscisses xs, reliée à l'avenue et aux promenades du rang du dessous"""
         k = sorted({plan.noeud(x, z_rue) for x in [*xs, *promenades]}, key=lambda k: plan.noeuds[k]["x"])
         for a, b in zip(k, k[1:]):
@@ -154,45 +150,55 @@ def _dessiner(concept, graine, largeur):
             if bas is not None:
                 plan.relier(plan.noeud(x, bas), plan.noeud(x, z_rue), zone)
 
-    # Le parc monte rangée par rangée. La première rue d'une zone appartient à la précédente : aucune rue ne finit en impasse avant l'achat.
-    bas, debut = None, TROTTOIR_Z - 1.6
-    for q, (z, rang) in enumerate(rangs):
-        ouvre = q == 0 or rangs[q - 1][0] != z
-        proprio = z - 1 if ouvre and z else z
-        if ouvre and z:
-            debut = z_rue + RUE / 2 + 0.4
-        xs, fond = [AXE] + ([plan.noeuds[sortie]["x"]] if q == 0 else []), z_rue
-        # toutes les façades d'une rangée sont alignées : la rue et les parvis forment une seule bande droite
-        cour = max(file_attente(0, 0, i["emprise"][0], i["paliers"][-1]["file"])[1] for c in (0, 1) for i in rang[c])
-        facade = round(z_rue + RUE / 2 + cour, 2)
-        for cote, signe in ((0, -1), (1, 1)):
-            jeu = min(2.5, (aile[cote] - prise(rang[cote])) / (len(rang[cote]) + 1))      # une rangée courte s'aère au lieu de se tasser
-            x = AXE + signe * borne
-            for i in rang[cote]:
-                l, p = i["emprise"]
-                cx = round(x + signe * (jeu + l / 2), 2)
-                pts, _, bout = file_attente(cx, facade, l, i["paliers"][-1]["file"])
-                a, b = plan.noeud(bout, z_rue), plan.noeud(cx + l / 4, z_rue)
-                xs += [plan.noeuds[a]["x"], plan.noeuds[b]["x"]]
-                terrains[i["id"]] = dict(x=cx, z=round(facade + p / 2, 2), width=l, depth=p, height=i["hauteur"], door=a, leave=b,
-                                         queue=[round(v, 2) for u in pts for v in u], cour=cour, zone=z, front=facade)
-                fond = max(fond, facade + p + max(1.4, min(5.0, i["hauteur"] * OMBRE * 0.45)))
-                x += signe * (jeu + l + MARGE)
-            # chaque parvis va jusqu'au milieu de l'intervalle avec son voisin, et couvre l'avenue d'un côté, la promenade de l'autre
-            poses = [terrains[i["id"]] for i in rang[cote]]
-            coupes = [AXE - signe * AVENUE / 2] + [((a["x"] + signe * a["width"] / 2) + (b["x"] - signe * b["width"] / 2)) / 2 for a, b in zip(poses, poses[1:])]
-            coupes.append((min if signe < 0 else max)(promenades) + signe * RUE / 2 if poses else 0)
-            for t, a, b in zip(poses, coupes, coupes[1:]):
-                t["west"], t["east"] = round(min(a, b), 2), round(max(a, b), 2)
+    # Les promenades bouclent dans leur quartier. Seule l'avenue franchit le seuil suivant.
+    debut = TROTTOIR_Z - 1.6
+    for z in range(len(concept["zones"])):
+        lots = [i for i in par_zone.get(z, []) if i["role"] != "entrance"]
+        cotes = (0, 1) if z == 0 else ((premier_cote + z - 1) % 2,)
+        rangs = _rangees(lots, largeur if z == 0 else 1.9 * largeur, r, cotes)
+        aile = [max(prise(rang[c]) for rang in rangs) for c in (0, 1)]
+        promenades = [round(AXE + signe * (borne + aile[c] + RUE / 2 + 0.4), 2)
+                      for c, signe in ((0, -1), (1, 1)) if aile[c] > 0]
+        bas = None
+        for q, rang in enumerate(rangs):
+            xs, fond = [AXE] + ([plan.noeuds[sortie]["x"]] if z == 0 and q == 0 else []), z_rue
+            # toutes les façades d'une rangée sont alignées : la rue et les parvis forment une seule bande droite
+            cour = max(file_attente(0, 0, i["emprise"][0], i["paliers"][-1]["file"])[1] for c in (0, 1) for i in rang[c]) if lots else 0
+            facade = round(z_rue + RUE / 2 + cour, 2)
+            for cote, signe in ((0, -1), (1, 1)):
+                jeu = min(2.5, (aile[cote] - prise(rang[cote])) / (len(rang[cote]) + 1))      # une rangée courte s'aère au lieu de se tasser
+                x = AXE + signe * borne
+                for i in rang[cote]:
+                    l, p = i["emprise"]
+                    cx = round(x + signe * (jeu + l / 2), 2)
+                    pts, _, bout = file_attente(cx, facade, l, i["paliers"][-1]["file"])
+                    a, b = plan.noeud(bout, z_rue), plan.noeud(cx + l / 4, z_rue)
+                    xs += [plan.noeuds[a]["x"], plan.noeuds[b]["x"]]
+                    terrains[i["id"]] = dict(x=cx, z=round(facade + p / 2, 2), width=l, depth=p, height=i["hauteur"], door=a, leave=b,
+                                             queue=[round(v, 2) for u in pts for v in u], cour=cour, zone=z, front=facade)
+                    fond = max(fond, facade + p + max(1.4, min(5.0, i["hauteur"] * OMBRE * 0.45)))
+                    x += signe * (jeu + l + MARGE)
+                # chaque parvis va jusqu'au milieu de l'intervalle avec son voisin, et couvre l'avenue d'un côté, la promenade de l'autre
+                poses = [terrains[i["id"]] for i in rang[cote]]
+                coupes = [AXE - signe * AVENUE / 2] + [((a["x"] + signe * a["width"] / 2) + (b["x"] - signe * b["width"] / 2)) / 2 for a, b in zip(poses, poses[1:])]
+                coupes.append((min if signe < 0 else max)(promenades) + signe * RUE / 2 if poses else 0)
+                for t, a, b in zip(poses, coupes, coupes[1:]):
+                    t["west"], t["east"] = round(min(a, b), 2), round(max(a, b), 2)
+            croix = plan.noeud(AXE, z_rue, pause=True)
+            rue(z, xs, bas, promenades)
+            plan.relier(precedent, croix, z, AVENUE)
+            precedent, bas, z_rue = croix, z_rue, round(fond + RUE / 2 + 0.4, 2)
+
+        # Le carrefour de fond ferme la boucle. Un parvis entre les rues signale le passage au quartier suivant.
+        rue(z, [AXE], bas, promenades)
         croix = plan.noeud(AXE, z_rue, pause=True)
-        rue(proprio, xs, bas)
-        plan.relier(precedent, croix, proprio, AVENUE)
-        precedent, bas, z_rue = croix, z_rue, round(fond + RUE / 2 + 0.4, 2)
-        if q == len(rangs) - 1:
-            rue(z, [AXE], bas)
-            plan.relier(precedent, plan.noeud(AXE, z_rue, pause=True), z, AVENUE)
-        if q == len(rangs) - 1 or rangs[q + 1][0] != z:
-            zones.append(dict(x0=round(min(min(promenades) - RUE, -14), 1), x1=round(max(max(promenades) + RUE, 14), 1), z0=round(debut, 1), z1=round(z_rue + RUE / 2 + 0.4, 1)))
+        plan.relier(precedent, croix, z, AVENUE)
+        gauche = min([AXE, *promenades]) - RUE
+        droite = max([AXE, *promenades]) + RUE
+        fin = z_rue + RUE / 2 + 0.4
+        zones.append(dict(x0=round(min(gauche, -14), 1), x1=round(max(droite, 14), 1),
+                          z0=round(debut, 1), z1=round(fin, 1)))
+        precedent, debut, z_rue = croix, fin, round(z_rue + 2 * RUE, 2)
     # Append after all ordinary nodes so previously saved route indices keep their meaning.
     excursion = plan.noeud(8.35, TROTTOIR_Z)
     plan.relier(hall, excursion, 0)
@@ -311,6 +317,35 @@ def _longueur(q):
     return sum(math.hypot(q[i + 2] - q[i], q[i + 3] - q[i + 1]) for i in range(0, len(q) - 2, 2))
 
 
+def premier_ecran(concept, carte, aspect=486 / 864):
+    """débord, en fraction d'écran, de ce qui est ouvert au départ et du parking ; même cadrage que ParkGame.MakeView et ParkReview.FirstView"""
+    lacet, T, pk = math.radians(-11.5), carte["terrains"], carte["parking"]
+    c, s = math.cos(lacet), -math.sin(lacet)
+    a, b = parking.ailes_orbitales(1) if concept["ambiance"].get("monde", {}).get("dalle") else (parking.OUEST[0], parking.EST[0])
+    ouverts = [T[i["id"]] for i in concept["installations"] if i.get("ouvert")]
+    bandes = [(t["x"] * c + t["z"] * s, (t["width"] * abs(c) + t["depth"] * abs(s)) / 2) for t in ouverts]
+    bandes.append(((pk["x"] + (a + b) / 2) * c + pk["z"] * s, ((b - a) * abs(c) + 10 * abs(s)) / 2))
+    g, d = min(m - r for m, r in bandes), max(m + r for m, r in bandes)
+    large = min(42, max(31, d - g + 2))
+    haut = large / aspect / math.sin(math.radians(46))
+    porte = next(t for i, t in ((i, T[i["id"]]) for i in concept["installations"]) if i["role"] == "entrance")
+    z0 = max(pk["z"] - 9 + haut * 0.37, pk["z"] + 20)
+    x0 = porte["x"] + c * ((g + d) / 2 - (porte["x"] * c + z0 * s))
+    z0 += s * ((g + d) / 2 - (porte["x"] * c + z0 * s))
+    vue = lambda x, z: (0.5 + ((x - x0) * c + (z - z0) * s) / large, 0.5 + (-(x - x0) * s + (z - z0) * c) / haut)
+    trop = 0
+    for t in ouverts:
+        for sg in (-0.5, 0.5):
+            u = vue(t["x"] + sg * t["width"], t["z"])[0]
+            trop += max(0, 0.01 - u, u - 0.99)
+        v = vue(t["x"], t["z"])[1]
+        trop += max(0, 0.13 - v, v - 0.91)
+    for x in (a + 1.5, b - 1.5):
+        u, v = vue(pk["x"] + x, pk["z"] - 2)
+        trop += max(0, 0.01 - u, u - 0.99, 0.12 - v)
+    return trop
+
+
 def _note(concept, carte, m):
     """composition : équilibre gauche/droite, compacité, services près des activités, variété des voisins"""
     T, roles = carte["terrains"], {i["id"]: i["role"] for i in concept["installations"]}
@@ -319,7 +354,7 @@ def _note(concept, carte, m):
     loin = sum(min((math.hypot(a["x"] - s["x"], a["z"] - s["z"]) for s in services if s["zone"] <= a["zone"]), default=80) for a in act) / max(1, len(act))
     poids = abs(sum(t["x"] * t["width"] * t["depth"] for t in T.values())) / sum(t["width"] * t["depth"] for t in T.values())
     voisins = sum(1 for a in T for b in T if a < b and roles[a] == roles[b] != "activity" and math.hypot(T[a]["x"] - T[b]["x"], T[a]["z"] - T[b]["z"]) < 16)
-    return m["longueur"] * 0.35 + m["largeur"] * 0.3 + loin * 0.5 + poids * 1.6 + voisins * 6 + m["chemins_caches"] * 120 + m["detour_max"] * 6
+    return m["longueur"] * 0.35 + m["largeur"] * 0.3 + loin * 0.5 + poids * 1.6 + voisins * 6 + m["chemins_caches"] * 120 + m["detour_max"] * 6 + premier_ecran(concept, carte) * 400
 
 
 def generer(concept, essais=500):

@@ -2,9 +2,9 @@
 
 Trois demandes de la personne, valables pour tous les jeux.
 
-1. **Le terrain s'agrandit en même temps que les bâtiments.** Aucun emplacement prédéfini, aucune petite pancarte « + ». Avant l'achat, c'est de la forêt comme partout ailleurs. À l'achat, la forêt recule, la clairière et le chemin arrivent avec le bâtiment.
+1. **Le terrain s'agrandit en même temps que les bâtiments.** Aucun emplacement prédéfini, aucune petite pancarte « + ». Le décor du lieu masque les futures implantations et recule à l’achat pour laisser place au bâtiment et à son accès.
 2. **Le sol est d'un seul tenant, fluide à l'œil.** Jamais des bandes de chemin posées les unes sur les autres : elles clignotent, laissent des bords au milieu des carrefours et faussent les collisions.
-3. **Des chemins droits, réguliers et propres.** Une avenue du passage piéton jusqu'au fond du parc, des rues perpendiculaires, deux promenades extérieures alignées sur toute la hauteur, un parvis rectangulaire devant chaque bâtiment.
+3. **Des segments réguliers dans une carte non linéaire.** Le premier quartier reste compact. Une avenue axiale droite dessert les seuils des ailes latérales. Chaque quartier a sa boucle et sa propre promenade droite, avec des parvis nets. Garder les parcelles contiguës sur l’axe Z. Suivre [tycoon-exploration](../../tycoon-exploration/SKILL.md).
 
 ![Avant l'achat, pendant les travaux, après](captures/usine/terrain-agrandi.jpg)
 
@@ -18,15 +18,15 @@ Trois demandes de la personne, valables pour tous les jeux.
 | Appui sur la forêt qui ouvre une fiche | idem | la forêt ne répond pas |
 | Un modèle Blender par morceau de chemin | raccords visibles, scintillement, visiteurs à côté du dessin | une seule surface calculée |
 | Bordure autour de chaque chemin | un liseré coupe le carrefour en deux | la bordure suit le contour de l'ensemble |
-| Rues ondulées, promenades décalées d'un rang à l'autre | « un peu bizarres, très mal fait » | des droites, toujours aux mêmes abscisses |
+| Rues ondulées ou promenade mal raccordée à sa boucle | « un peu bizarres, très mal fait » | une promenade rectiligne par quartier, reliée à l’avenue |
 | File dessinée en ruban coloré, bout de chemin devant la sortie | un serpentin qui ne ressemble à rien | un parvis rectangulaire de la rue à la façade |
 | Couleurs par case, parvis polygonal indépendant | carte découpée en carreaux | teinte continue, bords calculés à l'écran |
 
 ## Comment le squelette le fait
 
-Rien à écrire pour un nouveau jeu : la carte est générée et ces règles s'appliquent seules.
+Vérifier sur la carte générée la diversité des parcours et la cohérence des raccords.
 
-- `usine/carte.py` trace le plan : avenue, rues, promenades, parvis, route et parking. Tout y est droit.
+- `usine/carte.py` détaille les rues, promenades, parvis et les raccords du parking.
 - `Core/ParkSession.Paths.cs` tient la liste des chemins ouverts : ceux qui relient l'arrivée, les bâtiments debout ou en travaux, et le premier carrefour de chaque terrain acheté. Personne ne se promène ailleurs.
 - `Park/ParkGround.cs` mesure, tous les 25 cm, la distance au bord de chaque forme : clairière, allées et parvis, goudron. Il **réunit** les formes puis arrondit les angles.
 - `Park/Shaders/ParkGround.shader` dessine tout sur une seule surface à partir de ces distances. Les bords restent nets à tous les zooms.

@@ -104,7 +104,11 @@ namespace MobileTycoon
             var point = m.position.ReadValue();
             float scroll = m.scroll.ReadValue().y;
             if (Mathf.Abs(scroll) > .01f && !blocked(point))
-                camera.Zoom(point, Mathf.Exp(-Mathf.Clamp(scroll, -240, 240) * .0016f));
+            {
+                // Input System normalizes a notch to 1. Native Windows events can still use 120.
+                float steps = Mathf.Abs(scroll) >= 12f ? scroll / 120f : scroll;
+                camera.Zoom(point, Mathf.Exp(-Mathf.Clamp(steps, -3f, 3f) * .18f));
+            }
         }
 
         void Pinch(Touch a, Touch b)

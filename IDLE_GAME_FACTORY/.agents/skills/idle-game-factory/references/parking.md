@@ -1,6 +1,6 @@
 # Parking
 
-Un jeu livré sans vrai parking a été jugé « faute grave ». Chaque jeu a donc **un grand parking en dix niveaux, avec dix modèles différents**, prêt dans l'usine. Rien à concevoir : dans le concept, il suffit d'un `titre`.
+Choisir l’implantation, la structure, les raccords et les extensions selon [tycoon-accueil](../../tycoon-accueil/SKILL.md). Les dix niveaux ci-dessous décrivent le modèle existant. Ils servent de référence de capacité et de circulation. Adapter le modèle au site avant de produire un autre jeu.
 
 ![Les dix niveaux](captures/usine/parking-dix-niveaux.jpg)
 
@@ -19,7 +19,7 @@ Un jeu livré sans vrai parking a été jugé « faute grave ». Chaque jeu a do
 
 Pour renommer les niveaux selon le thème : `"parking": {"titre": "Parking du port", "noms": [dix noms différents]}`. Les couleurs suivent déjà la palette du jeu.
 
-## Comment il fonctionne
+## Fonctionnement du modèle de référence
 
 - Il est au sud de la route, en bas du premier écran. Les gens traversent au **passage piéton**, dans l'axe de l'avenue du parc.
 - Les voitures entrent par l'ouest et ressortent vers l'ouest : elles ne coupent jamais le passage piéton. Seule la navette le croise.

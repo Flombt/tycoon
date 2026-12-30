@@ -41,7 +41,11 @@ namespace MobileTycoon.Park
             var spec = Spec(i, level);
             var set = Set(i, level);
             float use = set.Walk / Site.walkSpeed + Seconds(i, level, speed), rate;
-            if (Site.facilities[i].batch) rate = 60f * spec.slots / (MathF.Min(Board(i, speed), spec.slots * .5f) + use + .5f);
+            if (Site.facilities[i].batch)
+            {
+                float boarding = IsCyclicRide(i) ? (spec.slots - 1) * .5f : MathF.Min(Board(i, speed), spec.slots * .5f);
+                rate = 60f * spec.slots / (boarding + use + .5f);
+            }
             else rate = MathF.Min(MathF.Min(60f * spec.slots / use, 60f * set.Lanes / Headway(i, level, speed)), 60 / .5f);
             return new Figures(spec.slots, Math.Min(spec.queue, (int)(queues[i].Length / Pitch)), MathF.Max(.1f, MathF.Round(rate * 10) / 10), Fare(i, level, fare));
         }
