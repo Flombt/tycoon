@@ -101,6 +101,25 @@ class Lots(unittest.TestCase):
         with self.assertRaises(Refus), lots.production(self.autre):
             self.fail("Le socle a un lot actif")
 
+    def test_maquette_pendant_les_essais_sans_desserer_la_production(self):
+        mesures = "IDLE_GAME_FACTORY/banc/Epreuves.cs"
+        lots.modifier("ouvrir", "vol", "qualite-tests", [mesures])
+        self.assertTrue(lots.blocages(self.jeu))
+        with self.assertRaises(Refus), lots.production(self.jeu):
+            self.fail("Le banc est réservé")
+        with lots.production(self.jeu, maquette=True):
+            with self.assertRaises(ValueError):
+                lots.modifier("ouvrir", "plan", "terrain-parking", [CARTE])
+        lots.modifier("ouvrir", "plan", "terrain-parking", [CARTE])
+        with self.assertRaises(Refus), lots.production(self.jeu, maquette=True):
+            self.fail("La carte est réservée")
+
+    def test_maquette_bloquee_si_une_seule_source_est_partagee(self):
+        lots.modifier("ouvrir", "outils", "pilote",
+                      ["IDLE_GAME_FACTORY/defauts.json", "IDLE_GAME_FACTORY/usine/chaine.py"])
+        self.assertTrue(lots.blocages(self.jeu, maquette=True))
+        self.assertFalse(lots._hors_maquette("IDLE_GAME_FACTORY/banc/../usine/chaine.py"))
+
     def test_commandes_interprocessus(self):
         def cli(*args):
             return subprocess.run([sys.executable, "-B", "-S", "-m", "usine.lots", *args],

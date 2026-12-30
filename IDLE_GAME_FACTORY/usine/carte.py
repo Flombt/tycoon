@@ -8,6 +8,8 @@ Tout au sud, la route et le grand parking en dix niveaux (`parking.py`)."""
 import math
 import random
 
+from atelier import themes
+
 from . import parking, parkings
 from .commun import CAMERA, PAS_FILE, Refus
 
@@ -328,14 +330,14 @@ def _longueur(q):
     return sum(math.hypot(q[i + 2] - q[i], q[i + 3] - q[i + 1]) for i in range(0, len(q) - 2, 2))
 
 
-def cadrage_depart(concept, carte, aspect=486 / 864):
-    """Centre et largeur du cadrage de départ, d'après ParkGame.MakeView."""
-    lacet, T, pk = math.radians(CAMERA[1]), carte["terrains"], carte["parking"]
+def cadrage_depart(concept, carte, aspect=486 / 864, *, niveaux=None, camera=CAMERA):
+    """Cadre de ParkGame.MakeView. Avant export, réserver l'enveloppe annoncée."""
+    lacet, T, pk = math.radians(camera[1]), carte["terrains"], carte["parking"]
     c, s = math.cos(lacet), -math.sin(lacet)
     P = parkings.pour(concept)
     (a, b), sud = P.ouest_est(1), P.sud(1)
     ouverts = [T[i["id"]] for i in concept["installations"] if i.get("ouvert")]
-    pente = math.radians(CAMERA[0])
+    pente = math.radians(camera[0])
     sin, cos = math.sin(pente), math.cos(pente)
     volumes = [(t["x"], t["z"], t["width"], t["depth"], t["height"]) for t in ouverts]
     volumes.append((pk["x"] + (a+b)/2, pk["z"] + (sud+5.7)/2, b-a, 5.7-sud, 2))
@@ -347,9 +349,33 @@ def cadrage_depart(concept, carte, aspect=486 / 864):
         du, dv = (l*abs(c)+p*abs(s))/2, (l*abs(s)+p*abs(c))/2
         gauche, droite = min(gauche, u-du), max(droite, u+du)
         bas, haut = min(bas, (v-dv)*sin), max(haut, (v+dv)*sin + h*cos)
+    # Même sommet de vol que ParkGame.OpeningPeak, en axes Unity.
+    for i in concept["installations"]:
+        if not i.get("ouvert"):
+            continue
+        t = T[i["id"]]
+        niveau = (niveaux or {}).get(i["id"], {})
+
+        def sommet(volume, course=0):
+            loin = (t["z"]*c - t["x"]*s + max(c*q[2] for q in volume)
+                    + max(-s*q[0] for q in volume))
+            return loin*sin + (volume[1][1]+course)*cos
+
+        if niveau.get("volume"):
+            haut = max(haut, sommet(niveau["volume"]))
+        for m in niveau.get("mobiles", ()):
+            if m["sorte"] == "elevation" and m.get("volume"):
+                haut = max(haut, sommet(m["volume"], m["vitesse"]))
     large = max(29, droite-gauche+1.6, (haut-bas)*aspect/.795)
     u, v = (gauche+droite)/2, ((haut+bas)/2 - .012*large/aspect)/sin
     return c*u-s*v, s*u+c*v, large
+
+
+def marge_laterale(cadrage, x, z, rayon):
+    """Marge en mètres avant de couper le disque à gauche ou à droite de la vue."""
+    x0, z0, largeur = cadrage
+    cap = math.radians(CAMERA[1])
+    return largeur / 2 - abs((x - x0) * math.cos(cap) - (z - z0) * math.sin(cap)) - rayon
 
 
 def premier_ecran(concept, carte, aspect=486 / 864):
@@ -411,6 +437,9 @@ def generer(concept, essais=500):
     note, carte, m = meilleur
     carte["mesures"] = m | dict(note=round(note, 1), essais=essais)
     carte["decor"] = semer(concept, carte)
+    defauts = verifier_decor(carte)
+    if defauts:
+        raise Refus("Décor à corriger", defauts)
     return carte
 
 
@@ -450,9 +479,7 @@ def semer(concept, carte):
     segs = [((N[e["a"]]["x"], N[e["a"]]["z"]), (N[e["b"]]["x"], N[e["b"]]["z"]), e["width"] / 2, e["zone"]) for e in carte["aretes"]]
     cours = [(t["x"] - t["width"] / 2, t["x"] + t["width"] / 2, t["front"] - t["cour"], t["z"] + t["depth"] / 2) for t in carte["terrains"].values()]
     cours += [(t["west"], t["east"], t["front"] - t["cour"], t["front"]) for t in carte["terrains"].values()]
-    palette = concept["ambiance"].get("decor", {})
-    choix = {f: palette.get(f) or [f] for f in TAILLES}
-    autour = palette.get("lisiere") or choix["arbre"]
+    choix = themes.decor(concept["ambiance"])
 
     def libre(x, z, rayon, haut):
         for a, b, w, _ in segs:
@@ -477,7 +504,7 @@ def semer(concept, carte):
         if not force and not libre(x, z, rayon * s, haut * s):
             return False
         pris.append((x, z, rayon * s))
-        decor.append(dict(m=r.choice(autour if zone < 0 and famille == "arbre" else choix[famille]), x=round(x, 2), z=round(z, 2), r=round(r.uniform(0, 360) if cap is None else cap), s=round(s, 2), zone=zone, rayon=round(rayon * s, 2)))
+        decor.append(dict(m=r.choice(choix["lisiere" if zone < 0 and famille == "arbre" else famille]), x=round(x, 2), z=round(z, 2), r=round(r.uniform(0, 360) if cap is None else cap), s=round(s, 2), zone=zone, rayon=round(rayon * s, 2)))
         return True
 
     # Le pavillon est réservé avant le mobilier et la végétation, à portée de l’entrée.
@@ -486,14 +513,15 @@ def semer(concept, carte):
     accueil = carte["zones"][0]
     rayon = 2.25
     cote = porte["width"] / 2 + rayon + .8
-    for dx in (cote, -cote, cote + 2, -cote - 2):
-        x = round(porte["x"] + dx, 2)
-        candidats_z = (round(porte["z"] + dz, 2) for dz in (0, -2.5, 2.5, -4, 4))
-        z = next((z for z in candidats_z
-                  if accueil["x0"] + rayon <= x <= accueil["x1"] - rayon
-                  and accueil["z0"] + rayon <= z <= accueil["z1"] - rayon
-                  and libre(x, z, rayon, 2.40)), None)
-        if z is None:
+    cadre = cadrage_depart(concept, carte)
+    emplacements = [(round(porte["x"] + dx, 2), round(porte["z"] + dz, 2))
+                    for dx in (cote, -cote, cote + 2, -cote - 2) for dz in (0, -2.5, 2.5, -4, 4)]
+    # Préférer un pavillon entièrement visible. Préserver l’ordre initial à visibilité égale.
+    emplacements.sort(key=lambda p: marge_laterale(cadre, *p, rayon) < 0)
+    for x, z in emplacements:
+        if not (accueil["x0"] + rayon <= x <= accueil["x1"] - rayon
+                and accueil["z0"] + rayon <= z <= accueil["z1"] - rayon
+                and libre(x, z, rayon, 2.40)):
             continue
         pris.append((x, z, rayon))
         decor.append(dict(m="point-information", x=x, z=z, r=0, s=1, zone=0, rayon=rayon))
@@ -528,7 +556,7 @@ def semer(concept, carte):
     x0, x1 = min(q["x0"] for q in carte["zones"]), max(q["x1"] for q in carte["zones"])
     z0, z1 = carte["zones"][0]["z0"] + 4, carte["zones"][-1]["z1"]
     # grands reliefs propres à l'univers, facultatifs : posés avant la couronne, assez loin pour que le terrain ne les atteigne jamais
-    if palette.get("repere"):
+    if choix.get("repere"):
         rr = TAILLES["repere"][0]
         n = max(2, int((z1 - z0) / 21))
         for k in range(n):

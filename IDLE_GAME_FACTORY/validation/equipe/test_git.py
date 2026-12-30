@@ -6,13 +6,30 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 RACINE = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(RACINE / "IDLE_GAME_FACTORY"))
+from usine.garde_git import dossier_inspection
+
 GARDE = "IDLE_GAME_FACTORY/usine/garde_git.py"
 CONFLIT = b"\n" + b"<" * 7 + b" HEAD\nA\n" + b"=" * 7 + b"\nB\n" + b">" * 7 + b" lot\n"
 
 
-class GardeGit(unittest.TestCase):
+class CheminsGit(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == "win32", "Préfixes Windows")
+    def test_prefixes_windows(self):
+        for saisie, attendu in ((r"C:\Temp", r"\\?\C:\Temp"),
+                                (r"\\serveur\partage\Temp", r"\\?\UNC\serveur\partage\Temp"),
+                                (r"\\?\C:\Temp", r"\\?\C:\Temp"),
+                                (r"\\?\UNC\serveur\partage", r"\\?\UNC\serveur\partage")):
+            with self.subTest(saisie=saisie), patch.object(tempfile, "gettempdir", return_value=saisie), \
+                    patch.object(tempfile, "TemporaryDirectory") as creation:
+                dossier_inspection()
+                creation.assert_called_once_with(prefix="tycoon-git-", dir=attendu)
+
+
+class DepotJetable(unittest.TestCase):
     @classmethod
     def lancer(cls, dossier, *args, succes=True):
         sortie = subprocess.run(args, cwd=dossier, env=cls.env, capture_output=True,
@@ -25,9 +42,11 @@ class GardeGit(unittest.TestCase):
     def setUpClass(cls):
         if (RACINE / "IDLE_GAME_FACTORY/depot").is_dir():
             raise unittest.SkipTest("Lancer les tests Git depuis le kit assemblé")
-        temporaire = tempfile.TemporaryDirectory(prefix="kit-git-")
+        temporaire = dossier_inspection("kit-git-")
         cls.addClassCleanup(temporaire.cleanup)
-        cls.base = Path(temporaire.name).resolve()
+        # Python utilise le chemin étendu pour copier et nettoyer. Git gère son propre préfixe.
+        cls.base_longue = Path(temporaire.name)
+        cls.base = Path(tempfile.gettempdir()) / cls.base_longue.name
         cls.source = cls.base / "source"
         cls.source.mkdir()
         # Ne jamais reprendre le dépôt, l'index, les hooks ou les réécritures d'URL du poste.
@@ -37,6 +56,9 @@ class GardeGit(unittest.TestCase):
                        GIT_AUTHOR_NAME="Kit", GIT_COMMITTER_NAME="Kit",
                        GIT_AUTHOR_EMAIL="kit@localhost", GIT_COMMITTER_EMAIL="kit@localhost",
                        USINE_CACHE=str(cls.base / "cache"), HOME=str(cls.base), USERPROFILE=str(cls.base))
+        if sys.platform == "win32":
+            # Uniquement les processus des clones jetables. Aucun réglage Git du poste.
+            cls.env.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.longpaths", GIT_CONFIG_VALUE_0="true")
         suivis = None
         if (RACINE / ".git").exists():
             suivis = set(cls.lancer(RACINE, "git", "ls-files", "-z").split("\0"))
@@ -61,18 +83,34 @@ class GardeGit(unittest.TestCase):
                 if (nom == ".git" or origine.is_symlink() or nom.endswith(".pyc")
                         or (suivis is not None and relatif.as_posix() not in suivis)):
                     continue
-                cible = cls.source / relatif
+                cible = cls.base_longue / cls.source.name / relatif
                 cible.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(origine, cible)
         cls.lancer(cls.source, "git", "init", "-q", "-b", "main")
         cls.lancer(cls.source, "git", "add", "--all")
         cls.lancer(cls.source, "git", "commit", "-qm", "Base de test")
 
+
+class InspectionGit(DepotJetable):
+    def test_index_temporaire_profond(self):
+        # TEMP reste accessible en Win32 classique, mais TEMP/tycoon-git-…/README.md dépasse 260.
+        parent = self.base / ("t" * max(1, 237 - len(str(self.base))))
+        parent.mkdir()
+        arbre = self.lancer(self.source, "git", "write-tree")
+        with patch.dict(self.env, TEMP=str(parent), TMP=str(parent), TMPDIR=str(parent)):
+            sortie = self.lancer(self.source, sys.executable, "-I", "-S", "-B", GARDE, "commit")
+        self.assertIn(arbre[:12], sortie)
+        self.assertEqual(self.lancer(self.source, "git", "write-tree"), arbre)
+        self.assertEqual(list(parent.iterdir()), [])
+
+
+class GardeGit(DepotJetable):
     def setUp(self):
-        dossier = tempfile.TemporaryDirectory(dir=self.base)
+        dossier = tempfile.TemporaryDirectory(dir=self.base_longue)
         self.addCleanup(dossier.cleanup)
-        self.origine = Path(dossier.name) / "origine.git"
-        self.clone = Path(dossier.name) / "kit local"
+        racine = self.base / Path(dossier.name).name
+        self.origine = racine / "origine.git"
+        self.clone = racine / "kit local"
         self.lancer(self.base, "git", "clone", "-q", "--local", "--bare", str(self.source), str(self.origine))
         self.lancer(self.base, "git", "clone", "-q", "--local", str(self.origine), str(self.clone))
         # Une éventuelle protection du serveur masquerait un hook local inopérant.

@@ -3,6 +3,8 @@
 Une ambiance de fond, une musique en boucle, des boucles propres aux lieux et quelques effets courts.
 Le thème choisit la gamme, le tempo, l'instrument et le fond sonore ; le concept peut tout redéfinir
 dans "sons" : {"tempo": 92, "gamme": "majeur", "instrument": "marimba", "fond": "mer", "volumes": {"clic": 0.3}}."""
+import hashlib
+import json
 import wave
 from pathlib import Path
 
@@ -185,13 +187,35 @@ def composer(concept, dossier):
     dossier = Path(dossier)
     q = {**THEMES.get(concept["ambiance"].get("palette"), THEMES["lagon"]), **concept.get("sons", {})}
     volumes = q.pop("volumes", {})
+    erreurs = []
+    for k, choix in (("gamme", tuple(GAMMES)), ("instrument", ("marimba", "guitare", "boite")),
+                     ("fond", ("oiseaux", "vent", "mer", "foule"))):
+        if q[k] not in choix:
+            erreurs.append(f"sons.{k} · valeurs possibles · {', '.join(choix)}")
+    for k, minimum, maximum in (("tempo", 30, 240), ("tonique", 0, 127)):
+        if type(q[k]) not in (int, float) or not minimum <= q[k] <= maximum:
+            erreurs.append(f"sons.{k} · nombre de {minimum} à {maximum} attendu")
+    if not isinstance(volumes, dict) or any(c not in REGLAGES or type(v) not in (int, float)
+                                            or not 0 <= v <= 1 for c, v in volumes.items()):
+        erreurs.append("sons.volumes · clés du catalogue et volumes entre 0 et 1 attendus")
+    if erreurs:
+        raise Refus("Réglages sonores à corriger", erreurs)
     registre = dossier / "Fabrique" / "sons.json"
     signature = empreinte(__file__) + repr(sorted(q.items())) + repr(sorted(volumes.items())) + concept["id"]
     sortie = dossier / "Assets/Jeu/Sons"
-    ancien = lire(registre, {})
-    if ancien.get("signature") == signature and all((sortie / f"{c}.wav").exists() for c in REGLAGES):
+    catalogue = dossier / "Assets/Jeu/Donnees/Sons.json"
+    fichiers = [catalogue] + [sortie / f"{c}.wav" for c in REGLAGES]
+    try:
+        ancien = lire(registre, {})
+    except (ValueError, UnicodeError):
+        ancien = {}
+    if (isinstance(ancien, dict) and ancien.get("signature") == signature and
+            all(f.is_file() for f in fichiers) and ancien.get("contenu") == empreinte(*fichiers)
+            and isinstance(ancien.get("mesures"), dict) and set(ancien["mesures"]) == set(REGLAGES)):
         return ancien["mesures"]
-    g = np.random.default_rng(int(empreinte(__file__), 16) % 2 ** 31)
+    # Un changement de commentaire dans le générateur ne réécrit pas la partition.
+    graine = json.dumps([concept["id"], q], sort_keys=True).encode()
+    g = np.random.default_rng(int.from_bytes(hashlib.sha256(graine).digest()[:8], "big"))
     sons = {"musique": musique(q, g), "ambiance": ambiance(q, g), **{"lieu-" + s: lieu(s, g) for s in ("eau", "activite", "repas", "calme")}, **effets(q)}
     defauts, mesures = [], {}
     sortie.mkdir(parents=True, exist_ok=True)
@@ -204,6 +228,6 @@ def composer(concept, dossier):
         mesures[cle] = round(len(y) / HZ, 2)
     if defauts:
         raise Refus("Sons à reprendre", defauts)
-    ecrire(dossier / "Assets/Jeu/Donnees/Sons.json", {"sons": [dict(cle=c, volume=volumes.get(c, v), repos=r, voix=n) for c, (v, r, n) in REGLAGES.items()]})
-    ecrire(registre, dict(signature=signature, mesures=mesures))
+    ecrire(catalogue, {"sons": [dict(cle=c, volume=volumes.get(c, v), repos=r, voix=n) for c, (v, r, n) in REGLAGES.items()]})
+    ecrire(registre, dict(signature=signature, mesures=mesures, contenu=empreinte(*fichiers)))
     return mesures

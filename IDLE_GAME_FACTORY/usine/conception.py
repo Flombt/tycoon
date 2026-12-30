@@ -24,11 +24,194 @@ def identifiant(valeur):
     return isinstance(valeur, str) and re.fullmatch(r"[a-z][a-z0-9-]{0,47}", valeur) is not None
 
 
+def _texte(v):
+    return isinstance(v, str) and bool(v.strip())
+
+
+def _nombre(v):
+    # Le lecteur reçoit des flottants simples. Un booléen JSON n'est pas un nombre.
+    return type(v) in (int, float) and -3.4e38 <= v <= 3.4e38
+
+
+def _liste(v, valide):
+    return isinstance(v, list) and bool(v) and all(valide(x) for x in v)
+
+
+def _ambiance(a, dire):
+    if "palette" in a and not _texte(a["palette"]):
+        dire("ambiance.palette · nom de palette attendu")
+    if "visiteurs" in a and (type(a["visiteurs"]) is not int or a["visiteurs"] <= 0):
+        dire("ambiance.visiteurs · entier positif attendu")
+    for cle in ("decor", "couleurs", "monde", "palette_retouches"):
+        valeurs = a.get(cle, {})
+        if not isinstance(valeurs, dict):
+            dire(f"ambiance.{cle} · objet attendu")
+            continue
+        for nom, v in valeurs.items():
+            champ = f"ambiance.{cle}.{nom}"
+            if cle == "decor" or cle == "couleurs" and nom in ("arbres", "arbustes"):
+                if not _liste(v, _texte):
+                    dire(f"{champ} · liste non vide de noms de modèles attendue")
+            elif cle == "couleurs":
+                if nom == "monde":
+                    dire("Déplacer couleurs.monde dans ambiance.monde pour conserver les valeurs de la palette")
+                elif nom in themes.BASE and not _texte(v):
+                    dire(f"{champ} · nom attendu")
+            elif cle == "palette_retouches" or nom in themes.BASE["monde"] or nom == "dalle":
+                if isinstance(v, str) and re.fullmatch(r"#?[a-fA-F0-9]{6}", v):
+                    continue
+                if cle == "monde":
+                    if nom == "dalle" and isinstance(v, bool):
+                        continue
+                    if isinstance(v, list) and len(v) in (3, 4) and all(_nombre(x) and 0 <= x <= 1 for x in v):
+                        continue
+                dire(f"{champ} · couleur RRGGBB attendue, avec ou sans #")
+
+
+def _acces(inst, dire):
+    """Le guichet réserve la prochaine visite avant d'encaisser le billet."""
+    par_id = {i["id"]: i for i in inst}
+    traites = set()
+    for i in inst:
+        n, requis = i["id"], i.get("requis", "")
+        if not requis:
+            continue
+        if requis not in par_id:
+            dire(f"{n} : prérequis inconnu ({requis})")
+        elif par_id[requis]["role"] == "entrance":
+            dire(f"{n} : l'entrée ne peut pas être un prérequis avant la réservation")
+        elif i.get("ouvert") and not par_id[requis].get("ouvert"):
+            dire(f"{n} : prérequis fermé au départ ({requis} doit être ouvert)")
+        chaine = []
+        while n in par_id and n not in traites:
+            if n in chaine:
+                dire("Cycle de prérequis · " + " → ".join(chaine[chaine.index(n):] + [n]))
+                break
+            chaine.append(n)
+            n = par_id[n].get("requis", "")
+        traites.update(chaine)
+
+
+def _parking(p, dire):
+    if "paliers" in p:
+        dire("parking : retirer « paliers ». Les dix niveaux sont fournis, il suffit d'un titre et, si l'on veut, de dix « noms »")
+    for chemin, parametres in (("parking", p), ("parking.choix", p.get("choix", {}))):
+        if not isinstance(parametres, dict):
+            dire(f"{chemin} · objet attendu")
+            continue
+        if any(not _texte(parametres[cle]) for cle in ("modele", "taille") if cle in parametres):
+            dire(f"{chemin} · le modèle (modele) et la taille doivent être des noms")
+            continue
+        for erreur in selection.defauts(parametres):
+            dire(erreur.replace("parking.", chemin + ".", 1))
+    choix = p.get("choix")
+    if isinstance(choix, dict) and ("modele" not in choix or choix["modele"] != "classique" and "taille" not in choix):
+        dire("parking.choix · modèle et taille du parking sélectionné attendus")
+    if "noms" in p and (not _liste(p["noms"], _texte) or len(p["noms"]) != 10
+                        or len(set(p["noms"])) != 10 or any(len(n) > 40 for n in p["noms"])):
+        dire("parking : dix noms différents, 40 caractères au plus")
+    if "titre" in p and not _texte(p["titre"]):
+        dire("parking.titre · texte non vide attendu")
+
+
+def _installation(i, index, zones, dire):
+    n = i.get("id")
+    if not identifiant(n):
+        n = f"installations[{index}]"
+        dire(f"{n} : id invalide")
+    if not isinstance(i.get("role"), str) or i["role"] not in ROLES:
+        dire(f"{n} : role inconnu ({i.get('role')}), choisir parmi {', '.join(sorted(ROLES))}")
+    mode = i.get("mode")
+    if not isinstance(mode, str) or mode not in MODES:
+        dire(f"{n} : mode inconnu ({mode}), choisir parmi {', '.join(MODES)}")
+        return
+    if type(i.get("zone")) is not int or not 0 <= i["zone"] < len(zones):
+        dire(f"{n} : zone inconnue")
+    if "mouvement" in i and (i["mouvement"] != "elevation" or mode != "groupe"):
+        dire(f"{n} · mouvement attendu · elevation avec le mode groupe")
+    if i.get("requis", "") != "" and not identifiant(i["requis"]):
+        dire(f"{n} : identifiant du prérequis invalide")
+    for cle, taille in (("titre", 26), ("action", 48), ("unite", 16)):
+        if not _texte(i.get(cle)) or len(i[cle]) > taille:
+            dire(f"{n} : {cle} obligatoire, {taille} caractères au plus")
+    for cle in ("personnel", "qualite"):
+        if cle in i and (not _texte(i[cle]) or len(i[cle]) > 12):
+            dire(f"{n} : {cle}, 12 caractères au plus, le libellé partage sa ligne avec deux valeurs")
+    for cle in ("decor3d", "monture", "icone", "son", "totem"):
+        if (cle == "decor3d" or cle in i) and not _texte(i.get(cle)):
+            dire(f"{n} : nom attendu pour {cle}")
+    if "teinte" in i:
+        try:
+            if type(i["teinte"]) not in (int, str):
+                raise ValueError
+            int(i["teinte"])
+        except ValueError:
+            dire(f"{n} : rang de teinte entier attendu")
+    if not _nombre(i.get("prix")) or not 0 <= i["prix"] <= 2**31 - 1:
+        dire(f"{n} : prix positif ou nul attendu dans les limites du lecteur")
+    if not _nombre(i.get("attrait")) or i["attrait"] <= 0:
+        dire(f"{n} : attrait strictement positif attendu")
+    emprise = i.get("emprise")
+    dimensions = _liste(emprise, _nombre) and len(emprise) == 2
+    if not dimensions or not (6 <= emprise[0] <= 22 and 5 <= emprise[1] <= 18):
+        dire(f"{n} : emprise du plus grand niveau hors limites (largeur 6 à 22, profondeur 5 à 18)")
+    if not _nombre(i.get("hauteur")) or not 2 <= i["hauteur"] <= 16:
+        dire(f"{n} : hauteur maximale entre 2 et 16 m")
+    paliers = i.get("paliers")
+    niveaux = i.get("niveaux", 5)
+    if (not _liste(paliers, lambda q: isinstance(q, dict)) or type(niveaux) is not int
+            or not 3 <= len(paliers) <= 10 or len(paliers) != niveaux):
+        dire(f"{n} : cinq paliers attendus (ou niveaux = nombre voulu)")
+        return
+    ouvert = i.get("ouvert", 0)
+    if type(ouvert) is not int or not 0 <= ouvert <= len(paliers):
+        dire(f"{n} : ouvert doit être un entier de 0 à {len(paliers)}")
+    elif i.get("role") == "entrance" and not ouvert:
+        dire(f"{n} : entrée obligatoire au départ (ouvert: 1)")
+    if i.get("decor3d") == traces.GABARIT and dimensions and _nombre(i.get("hauteur")):
+        for erreur in traces.verifier(i):
+            dire(f"{n} : {erreur}")
+    places_max, court, long_, ecart = MODES[mode]
+    noms, avant = set(), None
+    for k, q in enumerate(paliers, 1):
+        if not _texte(q.get("nom")) or q["nom"] in noms or len(q["nom"]) > 40:
+            dire(f"{n} N{k} : nom de palier absent, répété ou trop long")
+        else:
+            noms.add(q["nom"])
+        if not _texte(q.get("apport")) or len(q["apport"]) > 60:
+            dire(f"{n} N{k} : apport (ce que le joueur gagne) absent ou trop long")
+        if not _nombre(q.get("duree")) or not court <= q["duree"] <= long_:
+            dire(f"{n} N{k} : duree entre {court} et {long_} secondes")
+        places, file, intervalle = q.get("places"), q.get("file"), q.get("intervalle", ecart)
+        if type(places) is not int or not 1 <= places <= places_max:
+            dire(f"{n} N{k} : places entières entre 1 et {places_max} en mode {mode}")
+        if type(file) is not int or not 3 <= file <= 24:
+            dire(f"{n} N{k} : file entre 3 et 24 personnes")
+        if not _nombre(intervalle) or intervalle < ecart:
+            dire(f"{n} N{k} : intervalle minimal de {ecart} s")
+        if type(places) is not int or type(file) is not int or not _nombre(intervalle):
+            avant = None
+            continue
+        voies = q.get("voies", 1)
+        if mode == "circuit" and (type(voies) is not int or not 1 <= voies <= places):
+            dire(f"{n} N{k} : voies entières entre 1 et le nombre de places")
+        if dimensions and 0 < places <= places_max and places * SECONDES_PAR_PLACE[mode] > emprise[0] * emprise[1]:
+            dire(f"{n} N{k} : trop de monde pour {emprise[0]} × {emprise[1]} m")
+        if avant:
+            a, b, t = avant
+            if places < a or file < b:
+                dire(f"{n} N{k} : un palier ne peut pas réduire la capacité")
+            elif places == a and file == b and (mode != "circuit" or intervalle >= t):
+                dire(f"{n} N{k} : le palier n'améliore ni les places, ni la file, ni la cadence")
+        avant = places, file, intervalle
+
+
 SERVICES = ("change", "food", "drink", "shop", "rest")
 
 
 def _payant(i):
-    return isinstance(i.get("prix"), (int, float)) and i["prix"] > 0 and len(i.get("paliers", [])) >= 2
+    return (_nombre(i.get("prix")) and i["prix"] > 0
+            and isinstance(i.get("paliers"), list) and len(i["paliers"]) >= 2)
 
 
 def _service(i, requis):
@@ -38,8 +221,9 @@ def _service(i, requis):
 
 def ouverture(concept):
     """Compléter le départ avant le plan, les objectifs et les prix. Garder les indices publiés."""
-    lieux = concept.get("installations", [])
-    if not lieux or not all(isinstance(i, dict) for i in lieux):
+    lieux = concept.get("installations") if isinstance(concept, dict) else None
+    if not _liste(lieux, lambda i: (isinstance(i, dict) and _texte(i.get("id"))
+                                    and isinstance(i.get("requis", ""), str))):
         return concept
     ouverts = {i.get("id") for i in lieux if i.get("ouvert")}
     requis = {i.get("requis") for i in lieux if i.get("ouvert") and i.get("role") == "activity"}
@@ -55,6 +239,8 @@ def ouverture(concept):
 
 def controler(c):
     """Renvoie la liste des défauts. Vide = concept accepté."""
+    if not isinstance(c, dict):
+        return ["concept · objet JSON attendu"]
     d = []
     dire = d.append
     for cle in ("id", "titre", "theme", "univers", "ambiance", "zones", "installations", "parking"):
@@ -62,131 +248,123 @@ def controler(c):
             dire(f"clé manquante : {cle}")
     if d:
         return d
-    d.extend(defauts_escale(c))
     if not identifiant(c["id"]):
         dire("id : minuscules, chiffres et tirets")
-    if not 1 <= len(c["titre"]) <= 24:
+    if not _texte(c["titre"]) or len(c["titre"]) > 24:
         dire("titre : 24 caractères au plus, il doit tenir dans l'en-tête")
+    for cle in ("theme", "univers", "enseigne", "monnaie"):
+        if cle in c and not _texte(c[cle]):
+            dire(f"{cle} · texte non vide attendu")
+    if "duree_h" in c and (not _nombre(c["duree_h"]) or c["duree_h"] <= 0):
+        dire("duree_h · nombre positif attendu")
+    for cle in ("parking", "ambiance", "sons", "arrivees"):
+        if cle in c and not isinstance(c[cle], dict):
+            dire(f"{cle} · objet attendu")
+    for cle in ("zones", "installations"):
+        if not _liste(c[cle], lambda v: isinstance(v, dict)):
+            dire(f"{cle} · liste d'objets attendue")
+    if d:
+        return d
+    a = c.get("arrivees", {})
+    if set(a) - {"avance", "cadence"}:
+        dire("arrivees · seules avance et cadence sont réglables dans le concept")
+    if type(a.get("avance", 80)) is not int or not 0 <= a.get("avance", 80) <= 600:
+        dire("arrivees.avance · de 0 à 600 secondes entières de simulation avant ouverture")
+    if not _nombre(a.get("cadence", 9)) or not 0 < a.get("cadence", 9) <= 600:
+        dire("arrivees.cadence · intervalle positif en secondes, jusqu’à 600")
+    d.extend(defauts_escale(c))
+    _ambiance(c["ambiance"], dire)
     zones, inst = c["zones"], c["installations"]
     if not 2 <= len(zones) <= 7:
         dire("zones : entre 2 et 7")
     if not 6 <= len(inst) <= 40:
         dire("installations : entre 6 et 40")
-    ids = [i.get("id") for i in inst]
-    for k in {k for k in ids if ids.count(k) > 1}:
-        dire(f"{k} : identifiant en double")
-    roles = [i.get("role") for i in inst]
-    if roles.count("entrance") != 1:
-        dire("il faut exactement une entrée (role entrance)")
-    vus_modes, vus_roles = set(), set()
     for z, zone in enumerate(zones):
-        ici = [i for i in inst if i.get("zone") == z]
-        if len(ici) < 2:
-            dire(f"zone {zone.get('titre', z)} : au moins deux installations")
-        if not zone.get("nouveaute"):
-            dire(f"zone {zone.get('titre', z)} : écrire ce qu'elle apporte de nouveau (nouveaute)")
-        neuf = ({i.get("mode") for i in ici} - vus_modes) | ({i.get("role") for i in ici} - vus_roles)
-        if z and not neuf and not any(i.get("vedette") for i in ici):
-            dire(f"zone {zone.get('titre', z)} : aucun nouveau type d'activité ou de service, ni attraction vedette")
-        if not any(i.get("role") == "activity" for i in ici):
-            dire(f"zone {zone.get('titre', z)} : aucune activité")
-        vus_modes |= {i.get("mode") for i in ici}
-        vus_roles |= {i.get("role") for i in ici}
-    tot = [i for i in inst if i.get("zone", 9) <= 1]
-    for role, nom in (("toilet", "des toilettes"), ("food", "de quoi manger")):
-        if not any(i.get("role") == role for i in tot):
-            dire(f"prévoir {nom} dans les deux premières zones : les visiteurs repartent mécontents sinon")
-    for i in inst:
-        n = i.get("id", "?")
-        if not identifiant(i.get("id")):
-            dire(f"{n} : identifiant invalide")
-            continue
-        if i.get("role") not in ROLES:
-            dire(f"{n} : role inconnu ({i.get('role')}), choisir parmi {', '.join(sorted(ROLES))}")
-        if i.get("mode") not in MODES:
-            dire(f"{n} : mode inconnu ({i.get('mode')}), choisir parmi {', '.join(MODES)}")
-            continue
-        if not isinstance(i.get("zone"), int) or not 0 <= i["zone"] < len(zones):
-            dire(f"{n} : zone inconnue")
-        if i.get("requis") and i["requis"] not in ids:
-            dire(f"{n} : prérequis inconnu ({i['requis']})")
-        for cle, taille in (("titre", 26), ("action", 48), ("unite", 16)):
-            if not i.get(cle) or len(i[cle]) > taille:
-                dire(f"{n} : {cle} obligatoire, {taille} caractères au plus")
-        for cle in ("personnel", "qualite"):
-            if len(i.get(cle, "")) > 12:
-                dire(f"{n} : {cle}, 12 caractères au plus, le libellé partage sa ligne avec deux valeurs")
-        l, p = i.get("emprise", (0, 0))
-        if not (6 <= l <= 22 and 5 <= p <= 18):
-            dire(f"{n} : emprise du plus grand niveau hors limites (largeur 6 à 22, profondeur 5 à 18)")
-        if not 2 <= i.get("hauteur", 0) <= 16:
-            dire(f"{n} : hauteur maximale entre 2 et 16 m")
-        from .unity import ICONES, pictogrammes
-        if i.get("icone") and i["icone"] not in pictogrammes():
-            dire(f"{n} : pictogramme inconnu ({i['icone']}). Choix : {', '.join(sorted(pictogrammes()))}")
-        elif not i.get("icone") and i.get("role") == "activity" and i.get("decor3d") not in ICONES:
-            dire(f"{n} : modèle original sans « icone », il porterait une balançoire. Choix : {', '.join(sorted(pictogrammes()))}")
-        paliers = i.get("paliers", [])
-        if i.get("decor3d") == traces.GABARIT:
-            d.extend(f"{n} : {erreur}" for erreur in traces.verifier(i))
-        if len(paliers) != i.get("niveaux", 5) or not 3 <= len(paliers) <= 10:
-            dire(f"{n} : cinq paliers attendus (ou niveaux = nombre voulu)")
-            continue
-        places_max, court, long_, ecart = MODES[i["mode"]]
-        noms = set()
-        avant = None
-        for k, q in enumerate(paliers, 1):
-            if not q.get("nom") or q["nom"] in noms or len(q["nom"]) > 40:
-                dire(f"{n} N{k} : nom de palier absent, répété ou trop long")
-            noms.add(q.get("nom"))
-            if not q.get("apport") or len(q["apport"]) > 60:
-                dire(f"{n} N{k} : apport (ce que le joueur gagne) absent ou trop long")
-            if not 1 <= q.get("places", 0) <= places_max:
-                dire(f"{n} N{k} : {q.get('places')} places, maximum réaliste {places_max} en mode {i['mode']}")
-            if not court <= q.get("duree", 0) <= long_:
-                dire(f"{n} N{k} : durée {q.get('duree')} s hors de {court} à {long_} s")
-            if q.get("intervalle", ecart) < ecart:
-                dire(f"{n} N{k} : départs trop rapprochés (minimum {ecart} s)")
-            if not 3 <= q.get("file", 0) <= 24:
-                dire(f"{n} N{k} : file entre 3 et 24 personnes")
-            if q.get("places", 1) * SECONDES_PAR_PLACE[i["mode"]] > l * p:
-                dire(f"{n} N{k} : trop de monde pour {l} × {p} m")
-            if avant:
-                mieux = (q["places"] > avant["places"], q["file"] > avant["file"], q.get("intervalle", 1) < avant.get("intervalle", 1))
-                if not any(mieux):
-                    dire(f"{n} N{k} : le palier n'améliore ni les places, ni la file, ni la cadence")
-                if q["places"] < avant["places"] or q["file"] < avant["file"]:
-                    dire(f"{n} N{k} : un palier ne peut pas réduire la capacité")
-            avant = q
-    p = c["parking"]
-    if "paliers" in p:
-        dire("parking : retirer « paliers ». Les dix niveaux sont fournis, il suffit d'un titre et, si l'on veut, de dix « noms »")
-    d.extend(selection.defauts(p))
-    if "noms" in p and (len(p["noms"]) != 10 or len(set(p["noms"])) != 10 or any(len(n) > 40 for n in p["noms"])):
-        dire("parking : dix noms différents, 40 caractères au plus")
-    if any(i["id"] in ("parking", "communs", "personnages") for i in inst):
+        for cle in ("titre", "accroche", "nouveaute"):
+            if not _texte(zone.get(cle)):
+                dire(f"zones[{z}].{cle} · texte non vide attendu")
+    for index, i in enumerate(inst):
+        _installation(i, index, zones, dire)
+    _parking(c["parking"], dire)
+    champs_invalides = bool(d)
+    # Signaler aussi le second métier manquant si sa liste de niveaux est vide.
+    # Les identifiants erronés ne peuvent pas encore servir de clés de dictionnaire.
+    actifs = [i for i in inst if i.get("ouvert") and i.get("zone") == 0]
+    requis = tuple(i.get("requis") for i in actifs if i.get("role") == "activity")
+    if not any(_service(i, requis) for i in actifs):
+        dire("prévoir un service payant et améliorable en première zone, distinct du guichet et de l’activité")
+    if champs_invalides:
+        return d
+
+    # Les relations entre objets ne sont évaluées qu'une fois les champs utilisables.
+    ids = [i["id"] for i in inst]
+    for k in sorted({k for k in ids if ids.count(k) > 1}):
+        dire(f"{k} : identifiant en double")
+    if any(n in ("parking", "communs", "personnages") for n in ids):
         dire("identifiant réservé : parking, communs ou personnages")
+    if sum(i["role"] == "entrance" for i in inst) != 1:
+        dire("il faut exactement une entrée (role entrance)")
+    _acces(inst, dire)
+
+    # La liste des symboles du lecteur ne concerne que les installations.
+    # Les pictogrammes de visite sont vérifiés séparément avec l'escale.
+    from .unity import ICONES, pictogrammes
+    symboles = pictogrammes()
     vitrines = {}
     for i in inst:
-        if i.get("role") in ("food", "shop") and i.get("decor3d") and i.get("id"):
+        n = i["id"]
+        if "icone" in i and i["icone"] not in symboles:
+            dire(f"{n} : pictogramme inconnu ({i['icone']}). Choix : {', '.join(sorted(symboles))}")
+        elif "icone" not in i and i["role"] == "activity" and i["decor3d"] not in ICONES:
+            dire(f"{n} : modèle original sans « icone », il porterait une balançoire. Choix : {', '.join(sorted(symboles))}")
+        if i["role"] in ("food", "shop"):
             forme = themes.FAMILLES.get(i["decor3d"], i["decor3d"])
-            vitrines.setdefault((forme, themes.teinte(c, i), i.get("totem") or i["role"]), []).append(i["id"])
+            vitrines.setdefault((forme, themes.teinte(c, i), i.get("totem") or i["role"]), []).append(n)
     for jumeaux in vitrines.values():
         if len(jumeaux) > 1:
             dire(f"{' et '.join(jumeaux)} : même forme, mêmes couleurs et même enseigne. Changer « totem », « teinte » ou « decor3d »")
     debut = [i for i in inst if i.get("ouvert")]
+    if "premier_choix" in c:
+        if any(i["role"] == "entrance" and i.get("prix") == 0 for i in debut):
+            dire("premier_choix · un coût en billets demande une entrée payante")
+        choix = c["premier_choix"]
+        if not isinstance(choix, dict) or type(choix.get("billets", 2)) is not int or not 1 <= choix.get("billets", 2) <= 10:
+            dire("premier_choix · indiquer une activité et 1 à 10 billets")
+        else:
+            if choix.get("guichet", "vitesse") not in ("vitesse", "places"):
+                dire("premier_choix.guichet · choisir vitesse ou places")
+            elif choix.get("guichet") == "places":
+                entree = next((i for i in debut if i["role"] == "entrance"), None)
+                k = entree["ouvert"] if entree else 0
+                if (not entree or k == len(entree["paliers"])
+                        or entree["paliers"][k]["places"] <= entree["paliers"][k-1]["places"]):
+                    dire("premier_choix.guichet · le prochain niveau doit ouvrir un comptoir")
+            cible = next((i for i in debut if i["id"] == choix.get("capacite") and i["role"] == "activity"), None)
+            if not cible or cible["ouvert"] == len(cible["paliers"]):
+                dire("premier_choix.capacite · activité ouverte et améliorable attendue")
+            elif cible["paliers"][cible["ouvert"]]["places"] <= cible["paliers"][cible["ouvert"]-1]["places"]:
+                dire("premier_choix.capacite · le prochain niveau doit ajouter des places")
     if not any(i["role"] == "entrance" for i in debut):
         dire("le guichet doit être ouvert au départ")
     if not any(i["role"] == "activity" and _payant(i) for i in debut):
         dire("une activité payante et améliorable doit être ouverte dès le départ")
-    requis = {i.get("requis") for i in debut if i.get("role") == "activity"}
-    if not any(_service(i, requis) for i in debut):
-        dire("prévoir un service payant et améliorable en première zone, distinct du guichet et de l’activité")
-    for i in debut:
-        if i.get("requis") and not any(j["id"] == i["requis"] for j in debut):
-            dire(f"{i['id']} : prérequis fermé au départ ({i['requis']})")
     if any(i["zone"] != 0 for i in debut):
         dire("seules des installations de la première zone peuvent être ouvertes au départ")
+    vus_modes, vus_roles = set(), set()
+    for z, zone in enumerate(zones):
+        ici = [i for i in inst if i["zone"] == z]
+        if len(ici) < 2:
+            dire(f"zone {zone['titre']} : au moins deux installations")
+        modes, roles = {i["mode"] for i in ici}, {i["role"] for i in ici}
+        if z and not (modes - vus_modes or roles - vus_roles) and not any(i.get("vedette") for i in ici):
+            dire(f"zone {zone['titre']} : aucun nouveau type d'activité ou de service, ni attraction vedette")
+        if "activity" not in roles:
+            dire(f"zone {zone['titre']} : aucune activité")
+        vus_modes |= modes
+        vus_roles |= roles
+    for role, nom in (("toilet", "des toilettes"), ("food", "de quoi manger")):
+        if not any(i["role"] == role and i["zone"] <= 1 for i in inst):
+            dire(f"prévoir {nom} dans les deux premières zones : les visiteurs repartent mécontents sinon")
     return d
 
 

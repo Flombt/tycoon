@@ -112,6 +112,7 @@ def tonneau():
 
 
 COMMUNS = {
+    'cactus-simple': lambda: cactus(2.9, 1),
     'palmier': lambda: palmier(4.2, 0), 'palmier-haut': lambda: palmier(5.4, 2), 'pin': lambda: sapin(3.8, 1), 'sapin': lambda: sapin(4.4, 0), 'feuillu': lambda: feuillu(3.9, 0), 'feuillu-rond': lambda: feuillu(3.2, 2),
     'fougere': lambda: fougere(0), 'hibiscus': lambda: buisson(.48, 0, 'framboise'), 'buisson': lambda: buisson(.5, 1), 'buisson-fleuri': lambda: buisson(.45, 2, 'citron'), 'herbes': lambda: herbes(0, 'citron', s=1.5),
     'rocher': lambda: rocher((0, 0, 0), .75, .6, .7, seed=3), 'massif': massif_fleuri, 'banc': lambda: banc(1.6, s.C['bo']), 'lampadaire': lambda: lampadaire(2.8), 'poubelle': poubelle, 'parasol': lambda: parasol(s.C['a'], 1.2, 2.3),

@@ -9,7 +9,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import audio, carte, conception, economie, equipe, modeles, parking, references, unity
+from . import carte, conception, economie, equipe, modeles, parking, references, unity
 from .commun import CACHE, SOCLE, USINE, Refus, dire, ecrire, lire
 
 
@@ -30,7 +30,10 @@ def code():
             rsp = t / f"{nom}.rsp"
             rsp.write_text("\n".join([*base, f"-define:UNITY_STANDALONE,UNITY_STANDALONE_WIN,UNITY_6000_0_OR_NEWER{plus}", f'-out:"{t / nom}.dll"', *(f'-r:"{t / r}.dll"' for r in refs), *(f'"{f}"' for f in fichiers)]), encoding="utf-8")
             r = subprocess.run([*csc, f"@{rsp}"], capture_output=True, text=True, encoding="utf-8", errors="replace")
-            defauts += sorted({l.split("com.flo.mobile-tycoon")[-1].strip("\\/")[:220] for l in r.stdout.splitlines() if "error" in l})
+            diagnostic = (r.stdout + "\n" + r.stderr).strip()
+            defauts += sorted({l.split("com.flo.mobile-tycoon")[-1].strip("\\/")[:220] for l in diagnostic.splitlines() if "error" in l})
+            if not defauts and (r.returncode or not (t / f"{nom}.dll").is_file()):
+                defauts.append(f"{nom} · compilateur arrêté avec le code {r.returncode} · {diagnostic[-300:]}")
             if defauts:
                 break
         return defauts[:20]
@@ -38,10 +41,19 @@ def code():
 
 def concepts():
     """chaque exemple passe ; chaque faute glissée exprès est refusée"""
+    from .premier_jeu import paysage_exemple, sources_exemple
     d = []
     for f in sorted((USINE / "exemples").glob("*.json")):
         c = lire(f)
-        d += [f"{f.name} : {x}" for x in conception.controler(c)]
+        erreurs = conception.controler(c)
+        if erreurs:
+            d += [f"{f.name} : {x}" for x in erreurs]
+            continue
+        try:
+            sources_exemple(c, f.parent)
+            paysage_exemple(f)
+        except Refus as e:
+            d += [f"{f.name} · {e.titre} · {x}" for x in e.defauts]
         sans_service = copy.deepcopy(c)
         for i in sans_service["installations"]:
             if i["role"] in conception.SERVICES:
@@ -82,10 +94,39 @@ def cartes():
     return d
 
 
+def _evenements(exemples):
+    """Un thème inédit peut avoir son propre moyen de transport."""
+    from atelier.escales import choix, defauts
+    d = []
+    fixture = dict(theme="jardin botanique", evenement=dict(titre="Foire aux orchidées", modele="triporteur-orchidees",
+                   icone="flower", raison="La pépiniériste achète les jeunes orchidées de la serre."))
+    d.extend(defauts(fixture))
+    for change in (dict(icone="inconnu"), dict(modele="parade"), dict(raison=""), dict(titre="x"*22)):
+        if not defauts(dict(fixture, evenement={**fixture["evenement"],**change})):
+            d.append("Événement invalide accepté · " + str(change))
+    if not defauts(dict(theme="jardin botanique")):
+        d.append("Un nouveau thème reçoit un événement arbitraire")
+    volcan = dict(fixture["evenement"], titre="Fête du volcan", raison="Les bénévoles mesurent la lave du volcan.", icone="flight")
+    if not defauts(dict(theme="île volcanique", evenement=volcan)):
+        d.append("« volcan » passe pour un vol")
+    vol = dict(titre="Baptême de l’air", modele="biplan", icone="flight",
+               raison="Le club réserve la piste pour les premiers vols des élèves.")
+    for erreur in defauts(dict(theme="École de pilotage", evenement=vol)):
+        d.append("École de pilotage · " + erreur)
+    for exemple in exemples:
+        c = lire(exemple)
+        reference = choix({"theme": c.get("theme")})
+        if reference and reference["icone"] != "flight":
+            essai = dict(c, evenement=dict(reference, icone="flight"))
+            if not defauts(essai):
+                d.append(exemple.name + " reçoit un hélicoptère sans lien")
+    return d
+
+
 def commerce():
     """Contrôle les exemples, les commandes, les pictogrammes et la reprise des paiements."""
     import sys
-    from atelier.escales import defauts, ICONES
+    from atelier.escales import ICONES
     d = []
     package = SOCLE / unity.PAQUET / "Park/Commerce"
     pages = (package / "TradePages.cs").read_text(encoding="utf-8")
@@ -103,22 +144,7 @@ def commerce():
     for name in ("absence-simple", "absence-double", "absence-triple", "payer-triple", "annuler-video", "passer-escale", "valider-change", "valider-achat"):
         if f'"{name}"' not in pages:
             d.append("Action absente · " + name)
-    fixture = dict(theme="jardin botanique", evenement=dict(titre="Foire aux orchidées", modele="triporteur-orchidees",
-                   icone="flower", raison="La pépiniériste achète les jeunes orchidées de la serre."))
-    d.extend(defauts(fixture))
-    for change in (dict(icone="inconnu"), dict(modele="parade"), dict(raison=""), dict(titre="x"*22)):
-        if not defauts(dict(fixture, evenement={**fixture["evenement"],**change})):
-            d.append("Événement invalide accepté · " + str(change))
-    if not defauts(dict(theme="jardin botanique")):
-        d.append("Un nouveau thème reçoit un événement arbitraire")
-    volcan = dict(fixture["evenement"], titre="Fête du volcan", raison="Les bénévoles mesurent la lave du volcan.", icone="flight")
-    if not defauts(dict(theme="île volcanique", evenement=volcan)):
-        d.append("« volcan » passe pour un vol")
-    for example in (USINE / "exemples").glob("*.json"):
-        c = lire(example)
-        c["evenement"] = dict(c["evenement"], icone="flight")
-        if not defauts(c):
-            d.append(example.name + " reçoit un hélicoptère sans lien")
+    d.extend(_evenements((USINE / "exemples").glob("*.json")))
     tests = SOCLE / "Tools/Commerce/serveur"
     result = subprocess.run([sys.executable, "-B", "-m", "unittest", "-q", "test_service"], cwd=tests,
                             capture_output=True, encoding="utf-8", errors="replace", timeout=40)
@@ -158,6 +184,7 @@ def ecritures():
 
 
 def sons():
+    from . import audio  # Garder le contrôle des exemples indépendant de NumPy.
     d = []
     with tempfile.TemporaryDirectory() as t:
         for palette in ("lagon", "foret", "fete"):

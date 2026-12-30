@@ -1,0 +1,305 @@
+"""Une date conservée, un nom de fichier ou un seul exécutable ne valent pas une livraison."""
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from usine import chaine, economie, skills, unity
+from usine.commun import ecrire, Refus
+
+
+class Scelles(unittest.TestCase):
+    def setUp(self):
+        cache = tempfile.TemporaryDirectory()
+        self.addCleanup(cache.cleanup)
+        self.d = Path(cache.name)
+        ecrire(self.d / "Fabrique/concept.json", {"titre": "Démo", "ambiance": {}, "installations": []})
+        self.p = chaine.Production(self.d)
+
+    def test_vue_perimee_malgre_la_meme_date(self):
+        image = self.d / "Fabrique/revue/a.png"
+        image.parent.mkdir()
+        for nom in ("revue.json", "1-accueil.png", "premiere-image.html", "premiere-image.json"):
+            (image.parent / nom).write_bytes(b"temoin")
+        image.write_bytes(b"aaa")
+        tampon = image.stat().st_mtime_ns
+        self.p.noter("revue", "faite", cle=self.p.cle("revue"), sorties=self.p.sorties("revue"))
+        (image.parent / "joueur.log").write_bytes(b"journal")
+        self.assertTrue(self.p.faite("revue"))
+        image.write_bytes(b"bbb")
+        os.utime(image, ns=(tampon, tampon))
+        self.assertFalse(self.p.faite("revue"))
+        image.unlink()
+        self.assertFalse(self.p.faite("revue"))
+
+    def test_dependance_binaire(self):
+        base = self.d / "Builds/Revue"
+        base.mkdir(parents=True)
+        fichier = base / "Tycoon.exe"
+        fichier.write_bytes(b"version-1")
+        self.p.noter("compilation", "faite", cle=self.p.cle("compilation"), sorties=self.p.sorties("compilation"))
+        cle = self.p.cle("revue")
+        fichier.write_bytes(b"version-2")
+        self.assertFalse(self.p.faite("compilation"))
+        self.p.noter("compilation", "faite", cle=self.p.cle("compilation"), sorties=self.p.sorties("compilation"))
+        self.assertNotEqual(cle, self.p.cle("revue"))
+
+    def test_moteur_fige_du_banc_a_la_compilation(self):
+        local = self.d / unity.PAQUET / "Core"
+        local.mkdir(parents=True)
+        parc = local / "Session.cs"
+        parc.write_bytes(b"v1")
+        self.p.etat["paquet_fige"] = True
+        ecrire(self.d / "Fabrique/etat.json", self.p.etat)
+        etapes = ("economie", "epreuves", "compilation")
+        avant = {e: self.p.cle(e) for e in etapes}
+        parc.write_bytes(b"v2")
+        for e in etapes:
+            self.assertNotEqual(avant[e], self.p.cle(e))
+        with patch.object(economie, "compiler", return_value="banc") as construire, \
+                patch.object(economie.subprocess, "run") as run:
+            run.return_value.returncode = 0
+            run.return_value.stdout = "[]"
+            economie.banc("jouer", self.d / "Fabrique/Site.json")
+            construire.assert_called_once_with(local.resolve(), commande="jouer")
+        self.p.etat["paquet_fige"] = False
+        autre = self.p.cle("epreuves")
+        compilation = self.p.cle("compilation")
+        parc.write_bytes(b"v3")
+        self.assertEqual(autre, self.p.cle("epreuves"))
+        self.assertNotEqual(compilation, self.p.cle("compilation"))
+
+    def _copie_figee(self):
+        local = self.d / unity.PAQUET / "Core"
+        local.mkdir(parents=True)
+        (local / "Session.cs").write_bytes(b"modification locale")
+        ecrire(self.d / "Fabrique/etat.json", {"paquet_fige": True})
+        return local.resolve()
+
+    def test_banc_fige_economie_seule(self):
+        local = self._copie_figee()
+        site = self.d / "Fabrique/Site.json"
+        avant = site.with_name("etat.json").read_bytes()
+        diagnostics = ("Epreuves.cs(134,15): error CS1061: 'ParkSession' sans 'ArrivalsClosed'\n"
+                       "Epreuves.cs(223,40): error CS1061: 'ParkSession' sans 'ParkingBuildProgress'\n"
+                       "Epreuves.cs(522,54): error CS0117: 'ParkSession' sans 'ArrivalsClosed'\n")
+        cibles, appels = [], []
+
+        def lancer(args, **options):
+            if args[0] != "dotnet":
+                appels.append((args[0], args[1]))
+                resultat = '[{"profil":"actif"}]' if args[1] == "jouer" else "{}"
+                return economie.subprocess.CompletedProcess(args, 0, resultat, "")
+            self.assertIn(f"-p:Core={local}{os.sep}", args)
+            cible = Path(next(a.split("=", 1)[1] for a in args if a.startswith("-p:Sorties=")))
+            cibles.append(cible)
+            if "-p:EconomieSeule=true" not in args:
+                return economie.subprocess.CompletedProcess(args, 1, diagnostics, diagnostics + "    3 Erreur(s)")
+            (cible / "bin").mkdir(parents=True)
+            (cible / "bin/banc.exe").write_bytes(b"banc limite")
+            return economie.subprocess.CompletedProcess(args, 0, "", "")
+
+        with patch.object(economie, "CACHE", self.d / "cache"), patch.object(economie.subprocess, "run", lancer):
+            commandes = ["tarifer", "occuper", "jouer", "minute"]
+            for commande in commandes:
+                resultat = economie.banc(commande, site)
+                if commande in ("tarifer", "occuper"):
+                    self.assertEqual(resultat, {})
+                else:
+                    mesure = resultat[0] if commande == "jouer" else resultat
+                    self.assertEqual(mesure["mode_banc"], "economie_seule")
+                    self.assertIs(mesure["ouverture_approximative"], True)
+                    self.assertIs(mesure["epreuves_disponibles"], False)
+            self.assertEqual(len(cibles), 2)
+            self.assertNotEqual(cibles[0], cibles[1])
+            with self.assertRaisesRegex(Refus, "figé") as erreur:
+                economie.banc("eprouver", site)
+            self.assertIn("copie", str(erreur.exception))
+            self.assertIn("paquet_fige", str(erreur.exception))
+            for diagnostic in diagnostics.splitlines():
+                self.assertEqual(erreur.exception.defauts.count(diagnostic), 1)
+        self.assertEqual(appels, [(str(cibles[1] / "bin/banc.exe"), c) for c in commandes])
+        self.assertFalse((cibles[0] / "empreinte.txt").exists())
+        self.assertEqual(site.with_name("etat.json").read_bytes(), avant)
+        self.assertEqual((local / "Session.cs").read_bytes(), b"modification locale")
+
+    def test_bilan_ouverture_du_banc_fige(self):
+        self._copie_figee()
+        dossier = self.d / "Fabrique"
+        concept = dict(installations=[], zones=["entrée", "suite"])
+        profils = [dict(profil=nom, fin=160, premier=10, achats3=12, zones=[0, 9], revenu10=100, revenuFin=350,
+                        erreurs=[], secheresse=60, secheresse10=30, gainAbsence=0, usage={}, note=4.5)
+                   for nom in economie.CHRONOMETRES + economie.SURETE]
+        sorties = dict(occuper={"_marche": .3, "_file": .1}, tarifer={"journal": []}, jouer=profils,
+                       minute={"choix": [], "defauts": []})
+
+        def simuler(args, **options):
+            return economie.subprocess.CompletedProcess(args, 0, json.dumps(sorties[args[1]]), "")
+
+        for reduit in (True, False):
+            exe = self.d / ("economie" if reduit else "complet") / "bin/banc.exe"
+            with patch.object(economie, "compiler", return_value=exe), patch.object(economie, "dire"), \
+                    patch.object(economie, "assembler", return_value={}), patch.object(economie.subprocess, "run", simuler):
+                economie.equilibrer(concept, {}, dossier)
+            bilan = json.loads((dossier / "equilibre.json").read_bytes())
+            for mesure in [bilan, bilan["premiere_minute"], *bilan["mesures_par_profil"].values()]:
+                if reduit:
+                    self.assertEqual(mesure["mode_banc"], "economie_seule")
+                    self.assertIs(mesure["ouverture_approximative"], True)
+                    self.assertIs(mesure["epreuves_disponibles"], False)
+                else:
+                    self.assertFalse({"mode_banc", "ouverture_approximative", "epreuves_disponibles"} & mesure.keys())
+            legende = bilan["unites"]["premiere_minute"]
+            self.assertEqual("ouverture approximative" in legende, reduit)
+            self.assertEqual("même ouverture que le joueur" in legende, not reduit)
+
+    def test_banc_aucun_repli_sur_erreur_distincte_ou_socle(self):
+        local = self._copie_figee()
+        connu = "Epreuves.cs(134,15): error CS1061: 'ParkSession' sans 'ArrivalsClosed'"
+        autre = "Session.cs(1,1): error CS1002: ; attendu"
+        for moteur, diagnostic in ((local, connu.replace("Epreuves.cs", "Session.cs")),
+                                   (local, connu.replace("ArrivalsClosed", "Autre")),
+                                   (local, (connu + "\n") * 9 + autre), (economie.MOTEUR, connu)):
+            with patch.object(economie, "CACHE", self.d / "cache"), patch.object(economie.subprocess, "run") as run:
+                run.return_value = economie.subprocess.CompletedProcess([], 1, "", diagnostic)
+                with self.assertRaisesRegex(Refus, "Le moteur ne compile pas") as erreur:
+                    economie.compiler(moteur, commande="jouer")
+                run.assert_called_once()
+                self.assertIn(diagnostic.splitlines()[-1], erreur.exception.defauts)
+
+    def test_banc_fige_refuse_aussi_un_repli_en_echec(self):
+        local = self._copie_figee()
+        connu = "Epreuves.cs(522,54): error CS0117: 'ParkSession' sans 'ArrivalsClosed'"
+        autre = "Banc.cs(8,5): error CS1061: 'ParkSession' sans 'Autre'"
+        with patch.object(economie, "CACHE", self.d / "cache"), patch.object(economie.subprocess, "run") as run:
+            run.side_effect = [economie.subprocess.CompletedProcess([], 1, e, "") for e in (connu, autre)]
+            with self.assertRaisesRegex(Refus, "Le moteur ne compile pas") as erreur:
+                economie.compiler(local, commande="minute")
+            self.assertEqual(erreur.exception.defauts, [autre])
+            self.assertIn("-p:EconomieSeule=true", run.call_args.args[0])
+        self.assertFalse(list((self.d / "cache").rglob("empreinte.txt")))
+
+    def test_copie_sans_registre_et_travaux_locaux(self):
+        self.addCleanup(sys.path.__setitem__, slice(None), sys.path[:])
+        (self.d / "Assets").mkdir()
+        (self.d / "ProjectSettings").mkdir()
+        local = self.d / unity.PAQUET / "Core"
+        local.mkdir(parents=True)
+        fichier = local / "Session.cs"
+        fichier.write_bytes(b"jeu")
+        unity.preparer({}, self.d, False)
+        self.assertEqual(fichier.read_bytes(), b"jeu")
+        with self.assertRaisesRegex(Refus, "Modifications locales"):
+            unity.preparer({}, self.d)
+        self.assertEqual(fichier.read_bytes(), b"jeu")
+        ecrire(self.d / "Fabrique/paquet.json", {"empreinte": "precedente"})
+        local.rename(local.with_name("en_attente"))
+        with self.assertRaisesRegex(Refus, "figé introuvable"):
+            unity.preparer({}, self.d, False)
+
+    def test_ancienne_production_a_verifier(self):
+        self.p.noter("concept", "faite", cle=self.p.cle("concept"))
+        self.assertFalse(self.p.faite("concept"))
+
+    def test_mauvais_types_avant_parking(self):
+        for valeur in (None, 0, "en épi", {"choix": {"modele": {}}}):
+            self.p.concept["parking"] = valeur
+            with self.assertRaises(Refus):
+                self.p.executer("concept")
+            self.assertEqual(self.p.etat["etapes"]["concept"]["statut"], "à corriger")
+
+    def test_revue_avec_et_sans_composition_hors_ecran(self):
+        source = self.d / unity.PAQUET / "Park/ParkReview.cs"
+        source.parent.mkdir(parents=True)
+        for valeur, resultat in ((None, ()), ("ancien", ()), ("TycoonCommerce/ReadPanel", ("-batchmode",))):
+            if valeur:
+                source.write_text(valeur, encoding="utf-8")
+            with patch.object(os, "environ", dict(os.environ, USINE_REVUE="auto")):
+                self.assertEqual(unity.mode_revue(self.d), resultat)
+        with patch.object(os, "environ", dict(os.environ, USINE_REVUE="fenetre")):
+            self.assertEqual(unity.mode_revue(self.d), ())
+        with patch.object(os, "environ", dict(os.environ, USINE_REVUE="autre")):
+            with self.assertRaises(Refus):
+                unity.mode_revue(self.d)
+
+    def test_rejeu_garde_la_trace_de_l_echec(self):
+        sortie = self.d / "Fabrique/revue"
+        ecrire(sortie / "revue.json", dict(termine=True, defauts=["témoin"], masquee=True))
+        avant = (sortie / "revue.json").read_bytes()
+        with patch.object(unity.subprocess, "Popen"), self.assertRaises(Refus):
+            unity._jouer("lecteur", sortie, 1)
+        archives = list((sortie.parent / "revues-interrompues/revue").glob("*.json"))
+        self.assertEqual([p.read_bytes() for p in archives], [avant])
+        self.assertFalse((sortie / "revue.json").exists())
+
+    def test_declaration_du_lecteur_et_code_de_sortie(self):
+        ok = dict(termine=True, defauts=[])
+        ko = dict(termine=True, defauts=["Défaut mesuré"])
+        unity.verifier_sortie(ok, 0)
+        unity.verifier_sortie(ko, 3)
+        for rapport, code in (({}, 0), (None, 0), (dict(ok, termine=False), 0), (ok, 1), (ko, 0), (ko, 9)):
+            with self.assertRaises(Refus):
+                unity.verifier_sortie(rapport, code)
+
+    def test_lecture_inconnue_sans_validation_partielle(self):
+        local = self.d / "lectures.json"
+        ecrire(local, {"deja-lu": {}})
+        avant = local.read_bytes()
+        with patch.object(skills, "LECTURES", local), patch.object(
+                skills, "trouver", return_value={"maison": self.d / "Fabrique/concept.json"}):
+            with self.assertRaisesRegex(Refus, "guide principal") as erreur:
+                skills.marquer(["maison", "idle-game-factory", "inconnu"])
+            self.assertIn("inconnu · skill inconnu", str(erreur.exception))
+            self.assertEqual(local.read_bytes(), avant)
+
+    def test_reference_modifiee_sans_changer_le_skill(self):
+        skill = self.d / ".claude/skills/tycoon-demo/SKILL.md"
+        skill.parent.mkdir(parents=True)
+        guide = self.d / "IDLE_GAME_FACTORY/aide aux tests.md"
+        guide.parent.mkdir()
+        guide.write_text("A", encoding="utf-8")
+        voisin = guide.with_name("autre.md")
+        voisin.write_text("A", encoding="utf-8")
+        skill.write_text("[guide](<../../../IDLE_GAME_FACTORY/aide aux tests.md#cas>) "
+                         "[aussi](../../../IDLE_GAME_FACTORY/aide%20aux%20tests.md) "
+                         "[ailleurs](https://exemple.invalid/a.md) [hors](../../../../hors.md)",
+                         encoding="utf-8")
+        with patch.object(skills, "LUS", self.d / "base.json"), patch.object(
+                skills, "LECTURES", self.d / "local.json"), patch.object(
+                skills, "USINE", guide.parent), patch.object(skills, "trouver", return_value={"demo": skill}):
+            skills.marquer(["demo"])
+            voisin.write_text("B", encoding="utf-8")
+            self.assertEqual(skills.etat(), [])
+            date = guide.stat().st_mtime_ns
+            guide.write_text("B", encoding="utf-8")
+            os.utime(guide, ns=(date, date))
+            self.assertEqual(skills.etat(), [("demo", "modifié", skill)])
+            self.assertEqual(skills.references(skill), [guide.resolve()])
+            self.assertIn("IDLE_GAME_FACTORY/aide aux tests.md", skills.annonce())
+            self.assertNotIn("autre.md", skills.annonce())
+            skills.marquer(["demo"])
+            self.assertEqual(skills.etat(), [])
+            guide.unlink()
+            self.assertEqual(skills.etat(), [("demo", "modifié", skill)])
+
+    def test_lectures_privees(self):
+        base, local, skill = (self.d / nom for nom in ("kit.json", "local.json", "SKILL.md"))
+        skill.write_text("test", encoding="utf-8")
+        ecrire(base, {"autre": {}})
+        avant = base.read_bytes()
+        with patch.object(skills, "LUS", base), patch.object(skills, "LECTURES", local), \
+                patch.object(skills, "trouver", return_value={"maison": skill}):
+            self.assertTrue(skills.etat())
+            skills.marquer(["maison"])
+            self.assertEqual(skills.etat(), [])
+            self.assertEqual(base.read_bytes(), avant)
+            skill.write_text("v2", encoding="utf-8")
+            self.assertEqual(skills.etat()[0][1], "modifié")
+
+
+if __name__ == "__main__":
+    unittest.main()

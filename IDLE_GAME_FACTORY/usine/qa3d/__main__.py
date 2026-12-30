@@ -9,18 +9,31 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 from .. import modeles
 from ..commun import lire, ecrire, Refus
 from ..chaine import Verrou
 from .declarer import coutures, declarer
-from .dossier import digest, signature, parametrer, examiner, chemin
-
-EN_PARALLELE = 4      # comme la fabrique des modèles : au-delà, Blender sature la mémoire du poste
+from .dossier import digest, parametrer, examiner, chemin, exiger_declarations
 
 
-def analyser(jeu, cfg, out, images=False):
-    """Mesure, puis rend les images. Renvoie les défauts mesurés quand ils rendent les images inutiles."""
+def publier_dossier(dossier, out):
+    """Un indexeur Windows peut retenir brièvement le dossier que Blender vient de fermer."""
+    for pause in (.05, .1, .2, .4, .8, None):
+        if out.exists():
+            raise FileExistsError(f"Conserver le dossier existant · {out}")
+        try:
+            dossier.rename(out)
+            return
+        except PermissionError as exc:
+            if pause is None or getattr(exc, "winerror", None) not in (5, 32):
+                raise
+            time.sleep(pause)
+
+
+def analyser(jeu, cfg, out, images=False, *, mesures=False):
+    """Conserve le diagnostic seul, ou prépare une revue sur les vues effectivement rendues."""
     if out.exists():
         raise ValueError(f"Dossier déjà présent. Conserver cette version ou fournir un nouveau dossier · {out}")
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -34,21 +47,29 @@ def analyser(jeu, cfg, out, images=False):
         with (dossier/"blender.log").open("wb") as stream:
             res = subprocess.run([modeles.blender(),"-b","--factory-startup","--disable-autoexec",str(copie),
                                   "--python-exit-code","1","-P",str(Path(__file__).with_name("analyser.py")),
-                                  "--",str(dossier),*(["--images"] if images else [])],stdout=stream,stderr=subprocess.STDOUT)
+                                  "--",str(dossier),*(["--mesures"] if mesures else []),
+                                  *(["--images"] if images else [])],stdout=stream,stderr=subprocess.STDOUT)
         if res.returncode:
             raise ValueError((dossier/"blender.log").read_text(encoding="utf-8",errors="replace")[-1700:])
         if digest(copie)!=cfg["sha256"] or parametrer(jeu,cfg["name"])["stamp"]!=cfg["stamp"]:
             raise ValueError("Changement pendant la mesure. Reprendre sur une copie neuve.")
-        if not (dossier/"vues.json").is_file():
-            return [f"N{i['level']} · {i['object']} : {i['problem']}, {i['measure']}" for i in lire(dossier/"mesures.json")["issues"]
-                    if i["status"]=="mesuré" and i["severity"] in ("BLOQUANT","IMPORTANT")]
         (dossier/"blender.log").unlink()
+        if mesures:
+            # Sauvegarder avant le cas « vues absentes » du contrôle complet.
+            publier_dossier(dossier, out)
+            return []
+        if not (dossier/"vues.json").is_file():
+            graves = [f"N{i['level']} · {i['object']} : {i['problem']}, {i['measure']}" for i in lire(dossier/"mesures.json")["issues"]
+                      if i["status"]=="mesuré" and i["severity"] in ("BLOQUANT","IMPORTANT")]
+            if not graves or images:
+                raise ValueError(f"{cfg['name']} · vues attendues mais absentes")
+            return graves
         prouver(dossier,cfg)
         bilan, _, fingerprint = examiner(dossier,cfg)
         ecrire(dossier/"vision.json",dict(stamp=fingerprint,levels={},issues=[]))
         ecrire(dossier/"chef.json",bilan)
         rapport(dossier,cfg,bilan)
-        dossier.rename(out)
+        publier_dossier(dossier, out)
         return []
 
 
@@ -68,6 +89,8 @@ def preparer(jeu, nom):
                               "--",str(dossier),"--mesures"],capture_output=True,text=True,encoding="utf-8",errors="replace")
         if res.returncode:
             raise ValueError((res.stdout+res.stderr)[-1700:])
+        if digest(copie)!=cfg["sha256"] or parametrer(jeu,nom)["stamp"]!=cfg["stamp"]:
+            raise ValueError("Changement pendant la mesure. Reprendre avant de déclarer les assemblages.")
         return declarer(jeu,nom,dossier,cfg)
 
 
@@ -79,6 +102,12 @@ def prouver(out, cfg):
     vues = {n:[v["jeu"]] for n, v in lire(out/"vues.json")["views"].items()}
     geometries = {n:lire(out/f"geometrie-{n}.json") for n in cfg["levels"]}
     ecrire(out/"contre-mesures.json",dict(stamp=stamp,points=coutures(lire(out/"mesures.json")["issues"],geometries,vues) | points))
+
+
+def budgets(export):
+    """Les vitres, l'eau et les mobiles sont affichés à toutes les distances."""
+    permanents = sum(v for k, v in export.items() if k not in ("LOD0", "LOD1"))
+    return tuple(export.get(k, 0) + permanents for k in ("LOD0", "LOD1")) + (permanents,)
 
 
 def rapport(out,cfg,bilan):
@@ -124,10 +153,12 @@ Caméra de {cfg['camera'][0]}° et cap de {fmt(cfg['camera'][1])}°. Échelle su
         writer.writerow(["Niveau","ID","Agent",*cols,"État"])
         for k, view in vues.items():
             s=mesures["levels"][k]
+            proche, loin, fixes = budgets(s["export"])
             rows=[r for r in bilan["issues"] if str(r["level"])==k]
             note=bilan["reviews"].get(k,{"status":"à vérifier","note":"Relecture visuelle manquante."})
             html+=f"""<section id="n{k}"><h2>Niveau {k}　·　{len(rows)} points</h2>
-<p>{s['objects']} objets · {s['pairs_per_frame']} paires · {s['paths']} parcours · {s['triangles']} triangles Blender · {s['export'].get('LOD0','?')} triangles exportés au LOD0</p>
+<p>{s['objects']} objets · {s['pairs_per_frame']} paires · {s['paths']} parcours · {s['triangles']} triangles Blender</p>
+<p>Triangles visibles · {fmt(proche)} de près (LOD0) · {fmt(loin)} de loin (LOD1) · dont {fmt(fixes)} aux deux distances</p>
 <div class="views">"""
             for key, title in zip(("jeu","avant","arriere","gauche","droite","dessus","echelle"),
                                   ("Vue du jeu","Avant","Arrière","Gauche","Droite","Dessus","Échelle initiale, ouvrir à 100 %")):
@@ -135,7 +166,7 @@ Caméra de {cfg['camera'][0]}° et cap de {fmt(cfg['camera'][1])}°. Échelle su
             html+=f'</div><p><b>Vision · {escape(note["status"])}</b>　{escape(note["note"])}</p>'
             html+='<div class="scroll"><table><thead><tr>'+''.join(f'<th>{x}</th>' for x in cols)+'</tr></thead><tbody>'
             for r in rows:
-                pos=" / ".join(f"{z:.3f}" for z in r["position"]) if r["position"] is not None else "À vérifier"
+                pos=" / ".join(f"{z:.3f}" for z in r["position"]) if r.get("position") is not None else "Voir image"
                 cells=[r['object'],r['problem'],pos,r['measure'],r['severity'],r['image'],r['correction']]
                 writer.writerow([k,r['id'],r['agent'],*cells,r['status']])
                 t=list(map(escape,cells))
@@ -154,9 +185,35 @@ Caméra de {cfg['camera'][0]}° et cap de {fmt(cfg['camera'][1])}°. Échelle su
     (out/"Rapport.html").write_text(html,encoding="utf-8")
 
 
+def planches(out, cible):
+    """Un index visuel à taille native. Ne produit ni avis ni décision.
+
+    Les zooms sont à ouvrir séparément. Tout fichier source manquant ou illisible
+    interrompt la préparation. Les PNG originaux restent les preuves de référence.
+    """
+    from PIL import Image, ImageDraw, ImageFont
+    vues = lire(out/"vues.json")
+    cible.mkdir(parents=True, exist_ok=True)
+    police = ImageFont.load_default(size=17)
+    ordre = ("jeu", "avant", "arriere", "dessus", "gauche", "droite", "echelle")
+    for k, images in vues["views"].items():
+        planche = Image.new("RGB", (1958, 1472), "#133845")
+        dessin = ImageDraw.Draw(planche)
+        for i, cle in enumerate(ordre):
+            x, y = (8 + 728*(i%2), 8 + 488*(i//2)) if i < 6 else (1464, 8)
+            dessin.text((x, y), f"N{k}   {cle}", "#ffedb9", font=police)
+            with Image.open(out/images[cle]) as vue:
+                if vue.size != ((486, 864) if cle == "echelle" else (720, 456)):
+                    raise ValueError(f"Taille de rendu inattendue · {images[cle]}")
+                planche.paste(vue, (x, y+24))
+        planche.save(cible/f"n{k}.png")
+    for nom in sorted(set(vues["zooms"].values())):
+        print(f"  Zone à relire séparément · {out / nom}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=("declarer","analyser","conclure","verifier"))
+    parser.add_argument("action",choices=("mesurer","declarer","analyser","planches","conclure","verifier"))
     parser.add_argument("jeu",type=Path)
     parser.add_argument("nom",help="identifiant, plusieurs séparés par des virgules, ou tous")
     parser.add_argument("--sortie",type=Path,help="dossier neuf hors production pour un seul bâtiment")
@@ -166,44 +223,69 @@ def main():
     try:
         if not (jeu/"Fabrique").is_dir():
             raise ValueError("Projet de la fabrique attendu")
-        noms = args.nom.split(",")
+        if args.images and args.action != "analyser":
+            raise ValueError("--images est réservé à analyser")
+        if args.sortie and args.action in ("declarer", "mesurer"):
+            raise ValueError("Les mesures et les déclarations sont conservées dans Fabrique.")
+        noms = [n.strip() for n in args.nom.split(",")]
         if args.sortie and (args.nom=="tous" or len(noms)>1):
             raise ValueError("Une sortie spécifique exige un seul modèle")
         if args.nom=="tous":
             noms = [x["id"] for x in lire(jeu/"Fabrique/concept.json")["installations"]]
+        if not noms or not all(noms) or len(noms) != len(set(noms)):
+            raise ValueError("Identifiant vide ou répété dans le lot")
         ok = True
         with Verrou(jeu/"Fabrique"):
             if args.action=="declarer":
-                with ThreadPoolExecutor(EN_PARALLELE) as equipe:
+                with ThreadPoolExecutor(max_workers=modeles.paralleles()) as equipe:
                     for nom, refus in zip(noms, equipe.map(lambda n: preparer(jeu,n), noms)):
                         reste = [f"N{n} · {r}" for n, L in refus.items() for r in L]
                         print(nom,"assemblages déclarés,",len(reste),"point(s) à corriger ou à justifier",flush=True)
                         for ligne in reste:
                             print("  -",ligne,flush=True)
                 return 0
+            if args.action in ("conclure", "verifier"):
+                exiger_declarations(jeu, noms)
+
             def traiter(nom):
                 cfg = parametrer(jeu,nom)
                 dest = args.sortie.resolve() if args.sortie else chemin(jeu,cfg)
+                if args.action == "mesurer":
+                    dest = jeu/"Fabrique/Mesures3D"/nom/cfg["stamp"]
+                    if not dest.exists():
+                        analyser(jeu,cfg,dest,mesures=True)
+                    releve = lire(dest/"mesures.json")
+                    if (lire(dest/"entree.json") != cfg or releve.get("stamp") != cfg["stamp"]
+                            or digest(dest/"copie.blend") != cfg["sha256"]
+                            or set(releve["levels"]) != set(cfg["levels"])):
+                        raise ValueError("Diagnostic incomplet ou modifié")
+                    nb = len(releve["issues"])
+                    return nb == 0, f"{nb} signalement(s) · sans admission", dest/"mesures.json"
                 if args.action=="analyser" and not dest.exists():
-                    defauts = analyser(jeu,cfg,dest,args.images)
+                    defauts = analyser(jeu,cfg,dest,images=args.images)
                     if defauts:
-                        return "À CORRIGER, sans image", defauts
+                        return False, "À CORRIGER, sans image", defauts
                 bilan, _, _ = examiner(dest,cfg)
+                if args.action == "planches":
+                    cible = dest / "planches"
+                    planches(dest, cible)
+                    return True, "aide à la lecture, sans admission", cible
                 if args.action=="conclure":
                     rapport(dest,cfg,bilan)
                     ecrire(dest/"chef.json",bilan)
                 elif lire(dest/"chef.json") != bilan:
                     raise ValueError("Avis modifié. Relancer conclure.")
-                return bilan["verdict"], dest
-            # Chaque bâtiment a sa copie et son dossier : seule la mémoire limite le nombre de Blender ouverts.
-            with ThreadPoolExecutor(EN_PARALLELE) as equipe:
-                for nom, (verdict, dest) in zip(noms, equipe.map(traiter, noms)):
-                    print(nom,verdict,"" if isinstance(dest,list) else dest/"Rapport.html",flush=True)
+                return bilan["verdict"]=="VALIDÉ", bilan["verdict"], dest/"Rapport.html"
+            # La lecture des rapports existants ne dépend pas du réglage de Blender.
+            limite = modeles.paralleles() if args.action in ("mesurer", "analyser") else modeles.EN_PARALLELE
+            with ThreadPoolExecutor(max_workers=limite) as equipe:
+                for nom, (succes, verdict, dest) in zip(noms, equipe.map(traiter, noms)):
+                    print(nom,verdict,"" if isinstance(dest,list) else dest,flush=True)
                     for ligne in dest if isinstance(dest,list) else ():
                         print("  -",ligne,flush=True)
-                    ok &= verdict=="VALIDÉ"
+                    ok &= succes
         return 0 if ok or args.action=="analyser" else 1
-    except (OSError,ValueError,TypeError,KeyError,Refus) as e:
+    except (OSError,ValueError,TypeError,KeyError,ImportError,Refus) as e:
         print(f"Contrôle 3D incomplet · {e}",file=sys.stderr)
         return 2
 

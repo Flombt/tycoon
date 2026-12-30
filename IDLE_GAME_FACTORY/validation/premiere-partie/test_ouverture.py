@@ -18,18 +18,27 @@ def charger(nom):
 class Ouverture(unittest.TestCase):
     def test_reprise_apres_perte_du_comparatif(self):
         import tempfile
-        from types import SimpleNamespace
         from usine.chaine import Production
         with tempfile.TemporaryDirectory() as tmp:
-            p = SimpleNamespace(f=Path(tmp), d=Path(tmp).parent)
+            p = Production(Path(tmp))
             revue = p.f / "revue"
-            revue.mkdir()
-            for nom in ("revue.json", "1-accueil.png", "premiere-image.html", "premiere-image.json"):
-                self.assertFalse(Production._present(p, "revue"))
+            revue.mkdir(parents=True)
+            pieces = ("revue.json", "1-accueil.png", "premiere-image.html", "premiere-image.json")
+            for nom in pieces:
                 (revue / nom).write_bytes(b"temoin")
-            self.assertTrue(Production._present(p, "revue"))
-            (revue / "premiere-image.html").write_bytes(b"")
-            self.assertFalse(Production._present(p, "revue"))
+            p.noter("revue", "faite", sorties=p.sorties("revue"))
+            self.assertTrue(p._present("revue"))
+            for nom in pieces:
+                with self.subTest(nom=nom):
+                    piece = revue / nom
+                    piece.unlink()
+                    self.assertFalse(p._present("revue"))
+                    piece.write_bytes(b"")
+                    self.assertFalse(p._present("revue"))
+                    piece.write_bytes(b"modif.")
+                    self.assertFalse(p._present("revue"))
+                    piece.write_bytes(b"temoin")
+                    self.assertTrue(p._present("revue"))
 
     def test_comparaison_sans_changer_la_capture(self):
         import tempfile

@@ -17,6 +17,13 @@ static class Banc
     static int Main(string[] a)
     {
         Console.OutputEncoding = Console.OutputEncoding.CodePage == 65001 ? Console.OutputEncoding : new System.Text.UTF8Encoding(false);
+#if ECONOMIE_SEULE
+        if (a[0] == "eprouver")
+        {
+            Console.Error.WriteLine("Paquet figé en mode économie seule. Les épreuves nécessitent le moteur associé au banc.");
+            return 2;
+        }
+#endif
         var site = Lire(a[1]);
         object sortie = a[0] switch
         {
@@ -24,7 +31,9 @@ static class Banc
             "jouer" => Jouer(site, double.Parse(a[2])),
             "minute" => PremiereMinute(site),
             "occuper" => Occuper(site),
+#if !ECONOMIE_SEULE
             "eprouver" => Epreuves.Tout(site, Copie),
+#endif
             _ => throw new ArgumentException(a[0])
         };
         Console.Out.Write(Ecrire(sortie));

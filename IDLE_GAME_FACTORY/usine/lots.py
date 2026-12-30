@@ -54,13 +54,29 @@ def _jeu(chemin):
     return None  # socle commun
 
 
-def blocages(dossier_jeu):
+def _hors_maquette(chemin):
+    """Seules les sources connues comme indépendantes du plan sont admises.
+
+    On ne lance ni simulation, ni export 3D, ni contrôles partagés depuis
+    previsualiser. Tout nouveau chemin est bloquant par défaut.
+    """
+    p = PureWindowsPath(chemin)
+    if ".." in p.parts or p.anchor:
+        return False
+    return (p.is_relative_to("IDLE_GAME_FACTORY/banc")
+            or p.is_relative_to("IDLE_GAME_FACTORY/validation/equipe")
+            or p == PureWindowsPath("IDLE_GAME_FACTORY/defauts.json")
+            or p.match("Futurs_jeux/*/Fabrique/audit.json"))
+
+
+def blocages(dossier_jeu, *, maquette=False):
     """Liste les lots en cours de ce jeu ou du socle, sans modifier le registre."""
     try:
         jeu = _cle(dossier_jeu)
         return [f"Lot {nom} · {lot['role']} · {lot['statut']} · {', '.join(lot['fichiers'])}"
                 for nom, lot in etat().items() if lot["statut"] in ACTIFS
-                and any(_jeu(f) in (None, jeu) for f in lot["fichiers"])]
+                and any(_jeu(f) in (None, jeu) and not (maquette and _hors_maquette(f))
+                        for f in lot["fichiers"])]
     except (OSError, ValueError, IndexError) as e:
         return [f"Réservations à vérifier · {e}"]
 
@@ -74,12 +90,12 @@ def _transaction():
 
 
 @contextmanager
-def production(dossier_jeu):
+def production(dossier_jeu, *, maquette=False):
     """Réserver ce jeu sous verrou du registre, puis laisser travailler les autres jeux."""
     with ExitStack() as activite:
         try:
             with _transaction() as dossier:
-                refus = blocages(dossier_jeu)
+                refus = blocages(dossier_jeu, maquette=maquette)
                 if refus:
                     raise Refus("Lots à intégrer ou abandonner", refus)
                 marque = dossier / _cle(dossier_jeu)

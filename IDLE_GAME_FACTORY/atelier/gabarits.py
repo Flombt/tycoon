@@ -22,15 +22,19 @@ def gabarit(*noms):
     return d
 
 
-def place(ride, acces=(), sortie=(), lane=None, pose='debout', cap=0, mode='', prop=''):
-    """ride : un point (on reste) ou une ligne (on avance). acces et sortie complètent le trajet depuis l'entrée et vers la sortie."""
+def place(ride, acces=(), sortie=(), lane=None, pose='debout', cap=0, mode='', prop='', vers_parc=False):
+    """Un point fixe ou une ligne. Pour la billetterie, vers_parc relie le dernier
+    repère au parvis intérieur sans renvoyer le visiteur sur la façade d'entrée."""
+    if vers_parc and (s.i.get('role') != 'entrance' or not sortie):
+        raise ValueError('vers_parc exige une entrée et un repère de sortie vers le parc')
     ride = [ride] if isinstance(ride[0], (int, float)) else list(ride)
     PLACES.append(dict(lane=len(PLACES) if lane is None else lane, mode=mode, pose=pose, cap=cap, prop=prop,
-                       access=[(-s.l / 4, s.F + .15, 0), *acces], ride=ride, leave=[*sortie, (s.l / 4, s.F + .15, 0)]))
+                       access=[(-s.l / 4, s.F + .15, 0), *acces], ride=ride,
+                       leave=list(sortie) if vers_parc else [*sortie, (s.l / 4, s.F + .15, 0)]))
 
 
 def mobile(nom, sorte, pivot=(0, 0, 0), vitesse=1.0):
-    """pièce animée par le jeu : rotation (tourne avec l'activité), houle, balance, toupie (tourne sans arrêt)"""
+    """Rotation (tours par cycle), élévation (course en m), houle, balance ou toupie."""
     MOBILES.append(dict(nom=nom, sorte=sorte, pivot=pivot, vitesse=vitesse))
     return _Mobile('Mobile ' + nom)
 
@@ -280,8 +284,7 @@ def accueil(n):
         with part('Guichet'):
             guichet(.86, C['a'] if i % 2 == 0 else C['b'], at=(x, y, .06)); employe(x, y + .55, .06)
         # le visiteur paie devant, puis passe par le couloir à droite de son guichet
-        place((x, y - .62, 0), [(x, y - .62, 0)], [(x + pas / 2, y - .66, 0), (x + pas / 2, fond + .25, 0), (x + pas / 2, fond + .5, 0)], cap=0, mode='guichet')
-    PLACES[:] = [q | dict(leave=q['leave'][:-1]) for q in PLACES]
+        place((x, y - .62, 0), [(x, y - .62, 0)], [(x + pas / 2, y - .66, 0), (x + pas / 2, fond + .25, 0), (x + pas / 2, fond + .5, 0)], cap=0, mode='guichet', vers_parc=True)
     if C['monde'].get('dalle'):
         # Le sas et le bandeau couvrent aussi le passage de sortie, libre au sol.
         with part('Portique orbital'):
@@ -896,7 +899,17 @@ def boucle(n):
             rocher(((x0 + x1) / 2, yy, 1.75), 1.35, .75, .8, seed=4, dessus=C['herbe'])
             if n == 5 and eau:
                 cascade((x0 + x1) / 2, yy - .7, .12, 1.9, 1.3, .3)
-    if n == 5:
+    if n == 5 and not eau:
+        # Laisser le pont et les trajectoires en périphérie. Le pavillon suit la taille de l'îlot.
+        with part('Pavillon des pilotes'):
+            x, y = (A + B) / 2, (y0 + y1) / 2 - .25
+            r = min(2.15, (B - A) * .23, (y1 - y0) * .32)
+            cyl((x, y, .38), r * .88, .24, C['bo'], 12)
+            poteaux([(x + sx * .51 * r, y + sy * .51 * r) for sx in (-1, 1) for sy in (-1, 1)], .62, 2.1, C['bs'], .14)
+            cyl((x, y, 2.1), r, .12, C['bs'], 12)
+            chapiteau(x, y, r, 2.22, .85, C['a'], 'creme', 12, .23)
+            totem(C.get('totem'), (x, y, 3.07), .65)
+    elif n == 5:
         with part('Phare de l’île'):
             x, y = (A + B) / 2 - .3, (y0 + y1) / 2; loft([(.3, .75, .75, 0), (1.6, .6, .6, 0), (2.7, .5, .5, 0)], 'ivoire', 14, at=(x, y, 0)); [cyl((x, y, t), .66 - .05 * i, .4, C['a'], 14) for i, t in enumerate((.9, 1.9))]; cyl((x, y, 2.7), .62, .1, C['bs'], 14); cyl((x, y, 2.8), .34, .5, 'lueur', 10); chapiteau(x, y, .55, 3.3, .6, C['a'], C['a'], 8, .12)
     if n >= 2:
@@ -950,6 +963,20 @@ def vagues(n):
     verdure([(l / 2 - .5, F + .7, .7), (-l / 2 + .5, F + .7, .7)] + ([(l / 2 - .4, y0 + 2.2, 3.0), (-l / 2 + .4, y1 - 1, 3.2)] if f < .95 else []), n)
 
 
+def allees_manege(angle, entree, sortie, cy=0):
+    """Accès depuis la gauche, retour à droite. Les deux flux contournent le plateau
+    dans le même sens, sur deux anneaux. Les passagers éloignés embarquent d'abord
+    sans dupliquer les positions de sortie des deux places symétriques.
+    """
+    depart = -math.pi / 2
+    approche = (depart - angle) % TAU
+    def arc(rayon, debut, course):
+        pas = max(1, math.ceil(course / .21))
+        return [(rayon*math.cos(debut-course*j/pas), cy+rayon*math.sin(debut-course*j/pas), 0)
+                for j in range(pas+1)]
+    return arc(entree, depart, approche), arc(sortie, angle, TAU-approche)
+
+
 @gabarit('manege')
 def manege(n):
     C, F, l, p, k = s.C, s.F, s.l, s.p, s.k
@@ -966,12 +993,11 @@ def manege(n):
     P_ = lambda rayon, angle, z=0: (rayon * math.cos(angle), cy + rayon * math.sin(angle), z)
     for q, i, m in S:
         a = -math.pi / 2 + TAU * (i + .5) / m; T = [P_(q, a + TAU * j / 24, .22) for j in range(24 * tours + 1)]
-        # on longe le plateau par le côté le plus court ; la rangée intérieure se rejoint entre deux montures de la rangée extérieure
+        # La rangée intérieure se rejoint entre deux montures de la rangée extérieure.
         e = a if m == ext and q > r - 1 else -math.pi / 2 + TAU * round((a + math.pi / 2) / TAU * ext) / ext
-        d = e + math.pi / 2; d -= TAU if d > math.pi else 0; pas = max(1, math.ceil(abs(d) / R(20)))
-        arc = [P_(R0, -math.pi / 2 + d * j / pas) for j in range(pas + 1)]
-        if e != a: arc += [P_(r - 1.15, e, .22), P_(r - 1.15, a, .22)]
-        place(T, [*arc, T[0]], [*arc[::-1]], pose='cavalier', mode='manege')
+        acces, sortie = allees_manege(e, R0, r+.25, cy)
+        couloir = [] if e == a else [P_(r - 1.15, e, .22), P_(r - 1.15, a, .22)]
+        place(T, [*acces, *couloir, T[0]], [*couloir[::-1], *sortie], pose='cavalier', mode='manege')
     employe(-r * .2, cy - r - .55, .05)
     if n >= 2:          # portique devant l'entrée, hors du tour des cavaliers
         X, z = min(l / 4 + .9, l / 2 - .3), H - .1; poteaux([(-X, F + .35), (X, F + .35)], 0, z + .1, 'ivoire', .14); poutre((-X, F + .35, z), (X, F + .35, z), .12, .16, C['a']); enseigne(s.i['titre'].upper()[:20], 3.2, .5, C['nuit'], lum=n > 3, at=(0, F + .26, z + .02))

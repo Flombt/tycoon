@@ -1,10 +1,14 @@
 """Planche de comparaison entre archives, objectifs visuels et preuve Windows."""
 from base64 import b64encode
 from html import escape
+import json
 from pathlib import Path
 
-from . import chaine, premier_jeu, previsualisation, unity
-from .commun import Refus, ecrire, empreinte, lire
+from . import chaine, comparaison, premier_jeu, previsualisation, preuves, scelles, unity
+from .commun import Refus, ecrire, lire
+
+
+CAPTURES = ("1-accueil.png", "2-premier-achat.png", "3-premier-effet.png")
 
 
 def a_jour(production, limite):
@@ -13,11 +17,107 @@ def a_jour(production, limite):
 
 
 def lecteur(production):
-    exe = production.d / "Builds/Revue/Tycoon.exe"
-    base = exe.parent / "Tycoon_Data"
-    cle = production.etat["etapes"].get("compilation", {}).get("cle", "")
-    return cle + empreinte(exe, base / "Managed", production.f / "Site.json",
-                           production.d / "Assets/Jeu/Donnees/Vue.json") if exe.is_file() else ""
+    """a_jour a déjà comparé les fichiers au relevé de compilation sur disque."""
+    etape = production.etat["etapes"]["compilation"]
+    return comparaison.empreinte(json.dumps([etape["cle"], etape["sorties"]], sort_keys=True).encode())
+
+
+def offres_initiales(site):
+    """Libellés de ParkReview et prix de la partie neuve, avant toute saison."""
+    ouverts = 0
+    for lieu in site["facilities"]:
+        if lieu["zone"] != 0:
+            continue
+        n = lieu["openLevel"]
+        if n < len(lieu["levels"]):
+            yield lieu["label"], "Améliorer" if n else "Ouvrir", n, lieu["levels"][n]["cost"]
+        if n:
+            ouverts += 1
+            for action, cle in (("Personnel", "speedCosts"), ("Tarif", "fareCosts")):
+                if lieu[cle]:
+                    yield lieu["label"], action, 1, lieu[cle][0]
+    parking = site["parking"]["levels"]
+    if len(parking) > 1:
+        yield "Parking", "Agrandir le parking", 1, parking[1]["cost"]
+    zones = site["zones"]
+    if len(zones) > 1 and ouverts >= zones[1]["needOpen"]:
+        yield zones[1]["label"], "Acheter le terrain", 1, zones[1]["cost"]
+
+
+def verifier_achat(rapport, fab):
+    if (not isinstance(rapport, dict) or rapport.get("termine") is not True
+            or rapport.get("premiereMinute") is not True or not isinstance(rapport.get("defauts"), list)):
+        return ["Revue de première minute inachevée ou illisible."]
+    if rapport["defauts"]:
+        return list(map(str, rapport["defauts"]))
+    controles = rapport.get("verifie")
+    if not isinstance(controles, list) or not controles or not all(map(comparaison.texte, controles)):
+        return ["Aucun contrôle lisible dans le rapport de première minute."]
+    a = rapport.get("achat")
+    if not isinstance(a, dict) or a.get("verifie") is not True:
+        return ["Premier achat non vérifié par le lecteur."]
+    montants = ("prix", "avant", "apres", "apresEffet", "niveauAvant", "niveauApres")
+    if (not all(type(a.get(k)) is int and a[k] >= 0 for k in montants)
+            or not all(comparaison.texte(a.get(k)) for k in ("lieu", "action"))
+            or type(a.get("secondes")) not in (int, float) or not 0 <= a["secondes"] <= 60):
+        return ["Premier achat incomplet ou hors de la première minute."]
+    if a["prix"] <= 0 or a["avant"] - a["apres"] != a["prix"] or a["apresEffet"] < a["apres"]:
+        return ["Le débit du premier achat ne correspond pas au prix affiché."]
+    if a["niveauApres"] != a["niveauAvant"] + 1:
+        return ["Le premier achat doit faire gagner exactement un niveau."]
+    offre = (a["lieu"], a["action"], a["niveauAvant"], a["prix"])
+    if offre not in offres_initiales(lire(fab / "Site.json")):
+        return ["Le lieu, l’action, le niveau ou le prix ne correspondent pas aux offres de Site.json."]
+    return []
+
+
+def premiere_partie(production, preuve, jouer):
+    """Publier le résultat uniquement après le contrôle du lecteur, du rapport et des trois vues."""
+    marqueur = preuve / "lecteur.json"
+    fichier = preuve / "revue.json"
+    if not jouer and not marqueur.exists() and not fichier.exists():
+        return {}, []
+    try:
+        if jouer:
+            marqueur.unlink(missing_ok=True)
+            resultat = unity.premiere_minute(production.d)
+            if not a_jour(production, "compilation"):
+                return {}, ["Le jeu a changé pendant la revue de première minute."]
+        rapport = lire(fichier)
+        if jouer and resultat != rapport:
+            return {}, ["Le rapport enregistré diffère des résultats du lecteur."]
+        erreurs = verifier_achat(rapport, production.f)
+        if erreurs:
+            return {}, erreurs
+        images = set()
+        for nom in CAPTURES:
+            image = comparaison.empreinte_vue_portrait(preuve, nom)
+            if not image or image in images:
+                return {}, [f"Capture portrait absente, invalide ou dupliquée · {nom}"]
+            images.add(image)
+        cache = dict(cle=lecteur(production), sorties={
+            nom: scelles.contenu(preuve / nom) for nom in ("revue.json", *CAPTURES)})
+        if jouer:
+            ecrire(marqueur, cache)
+        elif lire(marqueur, {}) != cache:
+            return {}, ["Le lecteur ou les preuves de première minute ont changé. Rejouer avec --jouer."]
+        return rapport, []
+    except Refus as exc:
+        return {}, [exc.titre, *exc.defauts]
+    except (OSError, ValueError, TypeError, KeyError, IndexError) as exc:
+        return {}, [f"Preuve de première minute illisible · {exc}"]
+
+
+def revue_integrale(production):
+    if production.faite("revue"):
+        dossier = production.f / "revue"
+        try:
+            if (preuves.revue_complete(lire(dossier / "revue.json"))
+                    and all(comparaison.empreinte_vue_portrait(dossier, n)
+                            for n in ("1-accueil.png", "4-parc-complet.png"))):
+                return dossier
+        except (OSError, ValueError):
+            return None
 
 
 def figure(label, image=None):
@@ -61,19 +161,11 @@ def generer(production, reference=None, jouer=False):
                         and all((maquettes / n).is_file() for n in ("plan.svg", "accueil.png", "parc.png")))
     preuve = fab / "revue-premiere-minute"
     produit = a_jour(production, "compilation")
-    if jouer:
-        if not produit:
-            raise Refus("La première minute demande un lecteur actuel",
-                        [f'Produire "{production.d}" jusqu’à compilation avant de jouer la revue.'])
-        rapport = unity.premiere_minute(production.d)
-        ecrire(preuve / "lecteur.json", {"cle": lecteur(production)})
-    else:
-        rapport = {}
-        if produit and lire(preuve / "lecteur.json", {}).get("cle") == lecteur(production):
-            rapport = lire(preuve / "revue.json", {})
-    if not rapport.get("termine") or not rapport.get("premiereMinute"):
-        rapport = {}
-    revue = fab / "revue" if produit and a_jour(production, "revue") else None
+    if jouer and not produit:
+        raise Refus("La première minute demande un lecteur actuel",
+                    [f'Produire "{production.d}" jusqu’à compilation avant de jouer la revue.'])
+    rapport, erreurs = premiere_partie(production, preuve, jouer) if produit else ({}, [])
+    revue = revue_integrale(production) if produit else None
 
     def reference_image(cadre):
         image = archives.get(cadre)
@@ -122,7 +214,7 @@ img,.attente{{display:block;width:100%;max-width:270px;aspect-ratio:9/16;object-
 </style>
 <main><h1>{titre} · Première partie</h1>{plan}
 {"".join(sections)}
-<h2>Résultat du scénario Windows</h2>{bilan(rapport)}
+<h2>Résultat du scénario Windows</h2>{bilan({"defauts": erreurs} if erreurs else rapport)}
 <p>Comparer les captures dans leur cadrage d’origine. Les archives montrent les repères visuels. Le prix, le débit et l’effet sont relevés dans l’essai Windows.</p>
 </main></html>
 """
@@ -130,4 +222,4 @@ img,.attente{{display:block;width:100%;max-width:270px;aspect-ratio:9/16;object-
     temporaire = chemin.with_suffix(".html.tmp")
     temporaire.write_text(page, encoding="utf-8")
     temporaire.replace(chemin)
-    return chemin, rapport.get("defauts", [])
+    return chemin, erreurs

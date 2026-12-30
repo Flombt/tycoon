@@ -89,7 +89,8 @@ def audit(projet, sortie, installation, niveaux, graine):
               f"{r['sortiesTerminees']}/{r['visitesAttendues']} sorties · {contacts} trajets avec intersection")
     print(sortie/"resultat.json")
     if rotations:
-        print(f"{rotations} conversions de quaternion signalées. Détail dans Unity.log.")
+        print(f"Contrôle refusé · {rotations} conversions de quaternion invalides dans Unity.log.", file=sys.stderr)
+        return 1 if sonde.returncode in (0, 1) else 2
     return sonde.returncode if sonde.returncode in (0,1,2) else 2
 
 

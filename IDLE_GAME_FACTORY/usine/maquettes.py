@@ -2,22 +2,16 @@
 import math
 import random
 
-from atelier import traces
+from atelier import themes, traces
+from atelier.noyau import palette
 
 from . import carte, parking, parkings
-from .commun import CAMERA
+from .commun import CAMERA, IDLE, lire
 
 FORMAT = (486, 864)
-PALETTES = {
-    "foret": ("#a9bf75", "#427461", "#e7d2a4", "#bf6145", "#347e82"),
-    "neige": ("#e0eaf2", "#426e77", "#dfc5a2", "#bf6145", "#577dba"),
-    "lagon": ("#94be9e", "#326f66", "#eee0b1", "#eb805b", "#077a9a"),
-    "ferme": ("#b1be78", "#537350", "#e5cca0", "#aa5145", "#698354"),
-    "desert": ("#dac49e", "#68826c", "#e8d7bf", "#b8644d", "#63848a"),
-    "fete": ("#a6bc85", "#397867", "#e9cfa7", "#d65b64", "#287a88"),
-}
-BATIMENTS_BAS = {"aire", "enclos", "bains", "bassin", "transats", "repos", "vagues", "riviere", "boucle"}
-TEINTES_VOITURES = ("#d97856", "#51a4a8", "#e5ba60", "#8097bc", "#eee4cc")
+BIBLIOTHEQUE = IDLE / "KIT_PAYSAGE/bibliotheque.json"
+BASSINS = {"bains", "bassin", "vagues", "riviere"}
+BATIMENTS_BAS = BASSINS | {"aire", "enclos", "transats", "repos", "boucle"}
 
 
 class Cadrage:
@@ -36,7 +30,7 @@ class Cadrage:
                          for y in (0, max(t["height"] for t in plan["terrains"].values()))))
             largeur = max(max(u) - min(u), (max(v) - min(v)) * self.w / self.h) * 1.15
         else:
-            self.x0, self.z0, largeur = carte.cadrage_depart(concept, plan)
+            self.x0, self.z0, largeur = carte.cadrage_depart(concept, plan, self.w / self.h)
         self.m = self.w / largeur
 
     def axes(self, x, z, y=0):
@@ -49,8 +43,42 @@ class Cadrage:
         return self.w / 2 + u * self.m, self.h / 2 - v * self.m
 
 
+def teintes(ambiance):
+    """Les surfaces reprennent Vue.json et l’accent suit le matériau principal Blender."""
+    c = themes.couleurs(ambiance)
+    nuances = {k: "#" + v for k, v in c["monde"].items() if k in themes.BASE["monde"] or k == "dalle"}
+    materiaux = palette.COUL | themes.retouches(ambiance)
+    nuances["accent"] = "#" + materiaux.get(c["a"], materiaux["corail"])
+    nuances["secondaire"] = "#" + materiaux.get(c["b"], materiaux["turquoise"])
+    nuances["voitures"] = ["#" + materiaux[k] for k in ("corail", "bleu", "ivoire", "jaune", "turquoise", "violet")]
+    return nuances
+
+
 def corriger_couleur(couleur, facteur):
     return tuple(round(int(couleur[k:k + 2], 16) * facteur) for k in (1, 3, 5))
+
+
+def silhouette(g, modele, x, y, r, sol, feuille):
+    """Masses de la lisière à l’échelle de la maquette."""
+    ombre = corriger_couleur(feuille, .74)
+    g.ellipse((x - r, y - .4*r, x + r, y + .4*r), fill=corriger_couleur(sol, .84))
+    if modele == "rocher":
+        g.ellipse((x - r, y - r, x + r, y), fill="#83919b")
+    elif modele in ("sapin", "pin") or modele.startswith(("epicea-", "cypres-")):
+        g.polygon([(x - r, y), (x, y - 2.85*r), (x + r, y)], fill=feuille)
+        g.polygon([(x - r, y), (x, y - 2.85*r), (x - .12*r, y)], fill=ombre)
+    elif modele.startswith("palmier"):
+        haut = y - r * (3 if modele == "palmier-haut" else 2.4)
+        g.line([(x, y), (x, haut)], fill="#805737", width=max(1, round(.18*r)))
+        for k in range(7):
+            angle = math.tau * k / 7
+            dx, dy = math.cos(angle) * r, math.sin(angle) * r
+            g.polygon([(x, haut), (x + .7*dx - .28*dy, haut + .5*dy + .22*dx),
+                       (x + 1.4*dx, haut + dy + .26*r), (x + .7*dx + .28*dy, haut + .5*dy - .22*dx)],
+                      fill=feuille if k % 2 else ombre)
+    else:
+        g.ellipse((x - r, y - 2.2*r, x + r, y), fill=ombre)
+        g.ellipse((x - .78*r, y - 2.35*r, x + .93*r, y - .67*r), fill=feuille)
 
 
 def toit(g, cadre, x, z, l, p, haut, couleur, forme):
@@ -114,18 +142,38 @@ def parc_en_plan(g, cadre, parcelle, lieu, niveau, pk, enrobe, eau, pave):
     return [(p["id"], p["arrive"][-3], p["arrive"][-1], p["arrive"][-2]) for p in places]
 
 
-def scene(concept, plan, complet):
+def essences(composition, teinte):
+    """Indications pour la maquette. Les emprises exactes restent calculées par LandscapePlan."""
+    if not composition:
+        return []
+    arbres = {m["id"] for m in lire(BIBLIOTHEQUE, {}).get("modeles", []) if m["strate"] == "arbre"}
+    recettes = {r["id"]: r for r in composition.get("recettes", [])}
+    tons = [q["tons"][len(q["tons"]) // 2] for q in composition.get("palette", [])
+            if q.get("role", "").startswith("feuillage") and q.get("tons")]
+    secteurs = []
+    for s in composition.get("secteurs", []):
+        especes = list(s.get("isoles", []))
+        for choix in s.get("recettes", []):
+            groupe = recettes.get(choix["m"], {})
+            especes.extend(groupe.get("coeur", []))
+        liste = [q["m"] for q in especes if q["m"] in arbres]
+        secteurs.append((s, liste, tons or [teinte]))
+    return secteurs
+
+
+def scene(concept, plan, complet, composition=None):
     from PIL import Image, ImageDraw, ImageFont
 
     format_double = tuple(v * 2 for v in FORMAT)
     cadre = Cadrage(concept, plan, complet, format_double)
     ambiance = concept["ambiance"]
-    # le reste de la chaîne accepte les couleurs avec ou sans dièse ; Pillow exige le dièse
-    monde = {k: "#" + v.lstrip("#") if isinstance(v, str) else v for k, v in ambiance.get("monde", {}).items()}
-    sol, arbre, pave, accent, eau = PALETTES.get(ambiance.get("palette"), PALETTES["foret"])
-    sol, pave = monde.get("sol", sol), monde.get("chemin", pave)
+    monde = teintes(ambiance)
+    sol, arbre, pave, accent, eau = (monde[k] for k in ("sol", "lisiere", "chemin", "accent", "eau"))
+    decor = themes.decor(ambiance)
+    arbres = set(decor["arbre"] + decor["lisiere"])
+    secteurs = essences(composition, arbre)
     orbital = bool(monde.get("dalle"))
-    image = Image.new("RGB", format_double, monde.get("ciel", "#1b2840") if orbital else sol)
+    image = Image.new("RGB", format_double, monde["ciel"] if orbital else sol)
     g = ImageDraw.Draw(image)
     r = random.Random(plan["graine"])
     w, h = format_double
@@ -145,7 +193,7 @@ def scene(concept, plan, complet):
             parcelle(q["x0"], q["x1"], q["z0"], q["z1"], sol)
 
     ouverture = [i for i in concept["installations"] if complet or i.get("ouvert")]
-    front = monde.get("route", "#384e5d")
+    front = monde["route"]
     if lieu.neuf:
         voitures = parc_en_plan(g, cadre, parcelle, lieu, niveau, pk, front, eau, pave)
     else:
@@ -173,7 +221,7 @@ def scene(concept, plan, complet):
     objets += [(pk["x"] + x, pk["z"] + z, "voiture", (j, y))
                for j, x, z, y in voitures if y < 1 and j % 4 != 0]
     objets += [(d["x"], d["z"], "decor", d) for d in plan["decor"]
-               if complet or d["zone"] in (-1, 0)]
+               if (complet or d["zone"] in (-1, 0)) and (not secteurs or d["zone"] >= 0)]
     if not orbital:
         bois = [(x, z) for x, z, genre, _ in objets if genre == "decor"]
         zone = plan["zones"][-1]
@@ -186,8 +234,15 @@ def scene(concept, plan, complet):
             if any(carte.distance_segment(x, z, *a, *b) < larg / 2 + 1.1 for a, b, larg in segments):
                 continue
             if all(math.hypot(x - a, z - b) >= 1.85 for a, b in bois):
+                essences_zone, nuances = decor["lisiere"], [arbre]
+                if secteurs:
+                    _, essences_zone, nuances = min(secteurs, key=lambda a:
+                        math.hypot(x - a[0].get("x", 0), z - a[0].get("z", 0)) / max(1, a[0].get("portee", 1)))
+                    if not essences_zone:
+                        continue
                 bois.append((x, z))
-                objets.append((x, z, "decor", {"m": "sapin", "s": r.uniform(.55, 1.12)}))
+                objets.append((x, z, "decor", dict(m=r.choice(essences_zone), s=r.uniform(.55, 1.12),
+                                                    teinte=r.choice(nuances) if secteurs else arbre)))
 
     for x, z, genre, objet in sorted(objets, key=lambda a: cadre(a[0], a[1])[1]):
         u, v = cadre(x, z)
@@ -195,7 +250,8 @@ def scene(concept, plan, complet):
             continue
         if genre == "voiture":
             j, y = objet
-            toit(g, cadre, x, z, 1.27, 2.58, y + .66, TEINTES_VOITURES[j % len(TEINTES_VOITURES)], "plat")
+            couleur = monde["voitures"][j % len(monde["voitures"])]
+            toit(g, cadre, x, z, 1.27, 2.58, y + .66, couleur, "plat")
         elif genre == "batiment":
             i, t = objet
             l, p, haut = t["width"], t["depth"], t["height"]
@@ -208,22 +264,18 @@ def scene(concept, plan, complet):
                 for a, b, y in traces.points(i, n)[2:-2]:
                     g.line([cadre(x + a, z + b), cadre(x + a, z + b, y)], fill="#816249", width=2)
             elif type_modele in BATIMENTS_BAS:
-                toit(g, cadre, x, z, l, p, .6, eau if i["role"] == "activity" else pave, "plat")
+                toit(g, cadre, x, z, l, p, .6, eau if type_modele in BASSINS else monde["secondaire"], "plat")
             elif type_modele == "manege":
                 manege(g, cadre, x, z, min(l, p) * .46, haut, accent, "#eddbb6")
             else:
-                toit(g, cadre, x, z, l, p, haut, accent if i["role"] in ("activity", "entrance") else eau, "pignon")
+                toit(g, cadre, x, z, l, p, haut, accent if i["role"] in ("activity", "entrance") else monde["secondaire"], "pignon")
         elif objet["m"] == "point-information":
-            toit(g, cadre, x, z, 2.5, 2, 1.65, eau, "pignon")
-            g.ellipse((u - 12, v - 50, u + 12, v - 26), fill="#f3ead4")
-            g.text((u, v - 38), "i", fill="#213a45", font=ImageFont.load_default(size=17), anchor="mm")
-        elif objet["m"] in ("sapin", "feuillu", "palmier"):
-            taille = max(3, px * objet["s"])
-            g.ellipse((u - taille, v - taille * .4, u + taille, v + taille * .4),
-                      fill=corriger_couleur(sol, .84))
-            g.polygon([(u - taille, v), (u, v - taille * 2.85), (u + taille, v)], fill=arbre)
-            g.polygon([(u - taille, v), (u, v - taille * 2.85), (u - taille * .12, v)],
-                      fill=corriger_couleur(arbre, .79))
+            toit(g, cadre, x, z, 3.40, 2.62, 2.33, accent, "plat")
+            u, v = cadre(x, z, 2.4)
+            g.ellipse((u - 12, v - 12, u + 12, v + 12), fill="#f3ead4")
+            g.text((u, v), "i", fill="#213a45", font=ImageFont.load_default(size=17), anchor="mm")
+        elif "teinte" in objet or objet["m"] in arbres:
+            silhouette(g, objet["m"], u, v, max(3, px * objet["s"]), sol, objet.get("teinte", arbre))
 
     g.rounded_rectangle((w - 253, 22, w - 24, 93), 28, fill="#fbf4df")
     for cx, couleur in ((w - 213, "#3ab6bc"), (w - 109, "#e0a544")):

@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 USINE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(USINE))
-from usine import unity
+from usine import lots, unity
 from usine.chaine import Production, Refus, Verrou
 
 
@@ -21,6 +21,14 @@ class Exclusivite(unittest.TestCase):
         self.f = Path(dossier.name) / "Fabrique"
         self.f.mkdir()
         self.temoin = self.f / "production.verrou"
+        # Une production fictive ne doit pas lire les réservations du vrai projet.
+        cache = patch.object(lots, "CACHE", self.f.parent / "cache")
+        cache.start()
+        self.addCleanup(cache.stop)
+
+    def test_registre_de_la_copie(self):
+        self.assertIn(self.f.parent.resolve(), lots._registre().parents)
+        self.assertEqual(lots.etat(), {})
 
     def test_arrivee_avant_le_pid(self):
         # Figer exactement la fenêtre critique, sans temporisation aléatoire.

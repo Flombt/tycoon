@@ -24,11 +24,34 @@ class Equipe(unittest.TestCase):
         self.assertIn("attendu commerce-retour", str(equipe.prevention([dict(cas, source=source)])))
         self.assertEqual(equipe.prevention([dict(cas, source=source, agent="commerce-retour")]), [])
 
+    def test_prevention_des_sources_du_pilote_reste_independante(self):
+        cas = dict(vu="Lot", origine="Essai", cause="Verrou", prevention="Réservation", controle="Simulation",
+                   skill="tycoon-capitalisation", source="IDLE_GAME_FACTORY/usine/lots.py")
+        for nom in ("coherence-depot", "qa-capitalisation"):
+            self.assertEqual(equipe.prevention([dict(cas, agent=nom)]), [])
+        for nom in ("pilote", "modeleur", "revue-push"):
+            self.assertTrue(equipe.prevention([dict(cas, agent=nom)]))
+
+    def test_repere_de_prevention_dans_la_source_attribuee(self):
+        cas = dict(vu="Partage", origine="Essai", cause="Verrou", prevention="Réservation", controle="Simulation",
+                   skill="tycoon-capitalisation", agent="qa-capitalisation",
+                   source="IDLE_GAME_FACTORY/usine/lots.py", repere="modifier")
+        self.assertEqual(equipe.prevention([cas]), [])
+        # Deux fichiers réels et de même responsable ne portent pas le même symbole.
+        for autre in (dict(cas, source="IDLE_GAME_FACTORY/usine/equipe.py"),
+                      dict(cas, repere="modifi"), dict(cas, repere=""), dict(cas, repere=4),
+                      {k: v for k, v in cas.items() if k != "source"}):
+            self.assertIn("Repère", str(equipe.prevention([autre])))
+
     def test_inventaire(self):
         self.assertEqual(equipe.controle(), [])
         racine = equipe.RACINE
         sources = equipe.inventaire(racine)
         self.assertTrue(sources)
+        for f in ("KIT_PAYSAGE/installer.py", "KIT_BILLETTERIE/Sources/ControleUnity.cs",
+                  "KIT_RESTAURATION/Sources/batir.py", "IDLE_GAME_FACTORY/exemples/ferme.json"):
+            if (racine / f).is_file():
+                self.assertIn(f, sources)
         actifs = {nom for nom, _ in equipe.repartir(sources)}
         self.assertEqual(actifs, set(equipe.SOURCES))
 

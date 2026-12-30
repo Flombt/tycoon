@@ -255,12 +255,11 @@ namespace MobileTycoon.Park.Qualite
             }
         }
 
-        // Les matrices des tenues proviennent du même calcul Motion que le rendu.
+        // Les matrices des tenues proviennent du même calcul de pose que le rendu.
         // On réévalue côté CPU l'interpolation bilinéaire de la texture RGBAHalf
         // et le mélange de poses de ParkCrowd.shader pour mesurer les triangles.
         sealed class PoseVisiteur
         {
-            delegate void Mouvement(string pose, string part, float angle, out Vector3 turn, out Vector3 shift);
             const BindingFlags Prive = BindingFlags.NonPublic;
             readonly FieldInfo instances = typeof(ParkCrowd).GetField("places", Prive | BindingFlags.Instance);
             readonly FieldInfo etats = typeof(ParkCrowd).GetField("states", Prive | BindingFlags.Instance);
@@ -269,9 +268,7 @@ namespace MobileTycoon.Park.Qualite
 
             public PoseVisiteur(ParkSheet sheet)
             {
-                var t = typeof(ParkCrowd);
-                int frames = (int)t.GetField("Frames", Prive | BindingFlags.Static).GetRawConstantValue();
-                var motion = (Mouvement)t.GetMethod("Motion", Prive | BindingFlags.Static).CreateDelegate(typeof(Mouvement));
+                const int frames = ParkCrowd.Frames;
                 int parts = sheet.articulations.Length;
                 os = new Matrix4x4[sheet.poses.Length * (frames + 1), parts];
                 transformees = new Matrix4x4[parts];
@@ -281,16 +278,10 @@ namespace MobileTycoon.Park.Qualite
                     var compos = sheet.poses[p];
                     for (int f = 0; f <= frames; f++)
                     {
-                        float angle = f / (float)frames * Mathf.PI * 2;
+                        ParkCrowd.SamplePose(sheet, compos, f, posesMonde);
                         for (int j = 0; j < parts; j++)
                         {
-                            var a = sheet.articulations[j];
-                            var r = compos.rotations;
-                            var q = new Quaternion(r[4*j], r[4*j+1], r[4*j+2], r[4*j+3]);
-                            motion(compos.nom, a.nom, angle, out var turn, out var shift);
-                            var local = Matrix4x4.TRS(new Vector3(a.x, a.y, a.z) + shift, q * Quaternion.Euler(turn), Vector3.one);
-                            var m = a.parent < 0 ? local : posesMonde[a.parent] * local;
-                            posesMonde[j] = m;
+                            var m = posesMonde[j];
                             for (int k = 0; k < 3; k++)
                                 for (int col = 0; col < 4; col++)
                                     m[k,col] = Mathf.HalfToFloat(Mathf.FloatToHalf(m[k,col]));

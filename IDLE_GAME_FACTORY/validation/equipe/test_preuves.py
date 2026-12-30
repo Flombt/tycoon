@@ -4,39 +4,80 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from usine import chaine, modeles, parking, preuves
+from usine import chaine, modeles, parking, premier_jeu, preuves
+from usine.commun import ecrire
 
 
-class Preuves(unittest.TestCase):
+# Mesures de ParkReview.Load, indépendantes du jeu, de la taille et de la caméra.
+CHARGE = {"image moyenne ms · vue proche": 0.3, "image 95e centile ms · vue proche": 0.4,
+          "image moyenne ms · vue large": 0.3, "image 95e centile ms · vue large": 0.4,
+          "mémoire Mo": 213.8, "lots de foule": 7, "sons joués": 54}
+
+
+class Charge(unittest.TestCase):
+    def valide(self, mesures):
+        return preuves.revue_complete(dict(termine=True, integrale=True, defauts=[], verifie=["Charge"],
+                                           mesures=[dict(nom=k, valeur=v) for k, v in mesures.items()]))
+
+    def test_sondes_obligatoires_meme_avec_le_marqueur_integral(self):
+        self.assertTrue(self.valide(CHARGE))  # avant l'indicateur de rendu hors écran
+        rapport = CHARGE | {"rendu hors écran": 1, "amorce_pas": 0, "lots de foule": 0, "sons joués": 0}
+        self.assertTrue(self.valide(rapport))
+        for absent in CHARGE:
+            with self.subTest(absent=absent):
+                self.assertFalse(self.valide({k: v for k, v in rapport.items() if k != absent}))
+
+    def test_charge_invalide_et_limite_du_lecteur(self):
+        p95 = "image 95e centile ms · vue large"
+        self.assertTrue(self.valide(CHARGE | {p95: 16.600000381469727, "rendu hors écran": 0}))
+        for nom, valeur in ((p95, 16.61), (p95, 0), (p95, float("nan")), ("image moyenne ms · vue proche", 0),
+                            ("mémoire Mo", 0), ("mémoire Mo", float("inf")), ("mémoire Mo", True),
+                            ("lots de foule", 2.5), ("sons joués", -1), ("rendu hors écran", 2)):
+            with self.subTest(nom=nom, valeur=valeur):
+                self.assertFalse(self.valide(CHARGE | {nom: valeur}))
+
+
+class DossierFictif:
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.d = Path(temp.name) / "Vérification fictive"
+        self.d = Path(temp.name).resolve() / "Vérification fictive"
+        # Vrais PNG portrait distincts. La scène de ces références n'est pas évaluée ici.
+        captures = premier_jeu.CAPTURES / "snowlift-130"
 
         def simuler(nom, valeur=None):
             p = self.d / nom
             p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(json.dumps(valeur) if valeur else "témoin", encoding="utf-8")
+            if p.suffix == ".png":
+                p.write_bytes((captures / f"{valeur}.png").read_bytes())
+            else:
+                p.write_text(json.dumps(valeur) if valeur else "témoin", encoding="utf-8")
 
         concept = dict(titre="A", theme="A", ambiance={}, installations=[dict(id="roue", paliers=[{}])])
         simuler("Fabrique/concept.json", concept)
-        p = chaine.Production(self.d)
+        self.production = p = chaine.Production(self.d)
         self.etat = p.etat
         etapes = self.etat["etapes"]
         for nom in chaine.ETAPES:
-            etapes[nom] = dict(statut="faite", cle=p.cle(nom))
+            etapes[nom] = dict(statut="faite")
         for nom, champ, valeur in (("economie", "profils", {"actif": 43}),
                                     ("epreuves", "mesures", {"visiteurs": 75}),
                                     ("revue", "verifie", ["Fluidité"])):
             etapes[nom]["mesures"] = valeur if nom == "epreuves" else {champ: valeur}
-        simuler("Fabrique/etat.json", self.etat)
-        simuler("Fabrique/equilibre.json", dict(defauts=[], profils={"actif": 43}))
+        self.mesures = dict(temps=1, amorce_pas=0, premiere_vente_pas_roue=90) | CHARGE
+        etapes["revue"]["mesures"]["mesures"] = self.mesures
+        self.liste = [dict(nom=nom, valeur=v) for nom, v in self.mesures.items()]
+        ventes = {"roue": dict(tarif=2, premiereVente_s=3)}
+        minute = dict(amorce_s=0, pas_par_seconde=30, suite=dict(sansAchat=dict(installations=ventes)))
+        simuler("Fabrique/equilibre.json", dict(defauts=[], profils={"actif": 43}, premiere_minute=minute))
         simuler("Fabrique/epreuves.json", dict(defauts=[], mesures={"visiteurs": 75}))
-        simuler("Fabrique/revue/revue.json", dict(termine=True, defauts=[], verifie=["Fluidité"],
-                                                  mesures=[dict(nom="temps", valeur=1)]))
-        for nom in ("Fabrique/Site", "Fabrique/carte", "Fabrique/prix", "Fabrique/fiches/personnages"):
+        simuler("Fabrique/revue/revue.json", dict(termine=True, integrale=True, defauts=[], verifie=["Fluidité"],
+                                                  mesures=self.liste))
+        simuler("Fabrique/Site.json", dict(facilities=[dict(id="roue", openLevel=1, fare=2)]))
+        for nom in ("Fabrique/carte", "Fabrique/prix", "Fabrique/fiches/personnages"):
             simuler(nom + ".json", {"présent": True})
         cles = modeles.attendus(p.concept, p.d)
         registre = {nom: dict(cle=cle) for nom, cle in cles.items()}
@@ -55,19 +96,65 @@ class Preuves(unittest.TestCase):
             simuler(f"Fabrique/fiches/{nom}.json", dict(niveaux=niveaux))
             for n in niveaux:
                 simuler(f"Assets/Jeu/Modeles/{nom}_{n}.fbx")
-        for n in range(1, len(parking.NIVEAUX) + 1):
-            simuler(f"Fabrique/revue/8-parking-{n:02}.png")
+        parkings = ("parking", "arrivee", "billetterie", "approche", "quai-libere",
+                    "guichet", "affluence", "car50", "guichet-120", "debut-parc")
+        self.assertEqual(len(parkings), len(parking.NIVEAUX))
+        for n, source in enumerate(parkings, 1):
+            simuler(f"Fabrique/revue/8-parking-{n:02}.png", source)
         simuler("Fabrique/revue/premiere-image.html")
-        simuler("Fabrique/revue/premiere-image.json", {"jeu": {}, "reference": {}})
-        for vue in ("1-accueil", "2-fiche", "4-parc-complet", "7-vedette"):
-            simuler(f"Fabrique/revue/{vue}.png")
+        simuler("Fabrique/revue/premiere-image.json", dict(schema=1, capture="1-accueil.png", mini=False, jeu={}, reference={}))
+        for vue, source in (("1-accueil", "accueil"), ("2-fiche", "fiche"), ("4-parc-complet", "fin-parc"),
+                            ("4-panorama", "carte"), ("4-ouest", "abri"), ("4-est", "engin"), ("7-vedette", "vol")):
+            simuler(f"Fabrique/revue/{vue}.png", source)
         for nom in ("Builds/Revue/Tycoon.exe", "Builds/Windows/Tycoon.exe", "Jouer.cmd", "START_HERE.md",
+                    "Builds/Revue/Tycoon_Data/Managed/MobileTycoon.dll",
                     "Builds/Windows/UnityPlayer.dll", "Builds/Windows/Tycoon_Data/globalgamemanagers"):
             simuler(nom)
-        # l'économie dépend des places des fiches : les empreintes se notent une fois les modèles écrits, comme en production
+        self.sceller()
+
+    def sceller(self):
+        p = self.production
+        etapes = self.etat["etapes"]
         for nom in chaine.ETAPES:
-            etapes[nom]["cle"] = p.cle(nom)
-        simuler("Fabrique/etat.json", self.etat)
+            etapes[nom].update(cle=p.cle(nom), sorties=p.sorties(nom))
+        ecrire(p.f / "etat.json", self.etat)
+
+
+class Preuves(DossierFictif, unittest.TestCase):
+
+    def test_ouverture_separee_du_prix_et_du_premier_encaissement(self):
+        ventes = {"manege": dict(tarif=8, premiereVente_s=13.533),
+                  "service": dict(tarif=2, premiereVente_s=13.867),
+                  "parvis": dict(tarif=0, premiereVente_s=None)}
+        minute = dict(amorce_s=136, pas_par_seconde=30, suite=dict(sansAchat=dict(installations=ventes)))
+        mesures = dict(amorce_pas=4080, premiere_vente_pas_manege=406, premiere_vente_pas_service=416)
+        self.assertEqual(preuves.confronter_ouverture(minute, mesures), [])
+        for nom in mesures:
+            with self.subTest(nom=nom):
+                modifie = mesures.copy()
+                modifie[nom] -= 1
+                self.assertTrue(preuves.confronter_ouverture(minute, modifie))
+                del modifie[nom]
+                self.assertTrue(preuves.confronter_ouverture(minute, modifie))
+        ventes["service"]["premiereVente_s"] = None
+        self.assertTrue(preuves.confronter_ouverture(minute, mesures))
+        self.assertEqual(preuves.confronter_ouverture(minute, {}, fige=True), [])
+
+    def test_vente_omise_ou_dupliquee(self):
+        minute = json.loads((self.d / "Fabrique/equilibre.json").read_bytes())["premiere_minute"]
+        site = json.loads((self.d / "Fabrique/Site.json").read_bytes())
+        self.assertEqual(preuves.confronter_ouverture(minute, self.mesures, site=site), [])
+        site["facilities"].append(dict(id="cafe", openLevel=1, fare=3))
+        self.assertIn("cafe", str(preuves.confronter_ouverture(minute, self.mesures, site=site)))
+        for absent in (None, {}, dict(minute, suite={}), dict(minute, suite={"sansAchat": {"installations": {}}})):
+            self.assertTrue(preuves.confronter_ouverture(absent, self.mesures))
+        self.assertEqual(preuves.confronter_ouverture(None, {}, fige=True), [])
+        self.assertTrue(preuves.confronter_ouverture(None, self.mesures, fige=True))
+        self.assertTrue(preuves.confronter_ouverture(minute, dict(self.mesures, premiere_vente_pas_cafe=90)))
+        self.assertTrue(preuves.confronter_ouverture(minute, dict(self.mesures, amorce_pas=False)))
+        revue = dict(termine=True, integrale=True, defauts=[], verifie=["OK"], mesures=self.liste)
+        self.assertTrue(preuves.revue_complete(revue))
+        self.assertFalse(preuves.revue_complete(dict(revue, mesures=self.liste + [self.liste[1]])))
 
     def test_economie_suit_les_places(self):
         f = self.d / "Fabrique/fiches/roue.json"
@@ -78,8 +165,62 @@ class Preuves(unittest.TestCase):
         def instantane():
             return {p: p.read_bytes() for p in self.d.rglob("*") if p.is_file()}
         avant = instantane()
-        self.assertEqual(preuves.verifier(self.d), [])
+        with patch("usine.qa3d.dossier.exiger_validation") as qa:
+            self.assertEqual(preuves.verifier(self.d), [])
+            qa.assert_called_once_with(self.d, self.production.concept)
         self.assertEqual(instantane(), avant)
+
+    def test_refus_3d_reel_meme_avec_toutes_les_sorties(self):
+        erreurs = preuves.verifier(self.d)
+        self.assertEqual(len(erreurs), 1, erreurs)
+        self.assertIn("Contrôle 3D requis", erreurs[0])
+        self.assertIn("roue", erreurs[0])
+
+    def test_captures_dupliquees_avant_calcul_des_empreintes(self):
+        revue = self.d / "Fabrique/revue"
+        with patch("usine.qa3d.dossier.exiger_validation"):
+            for source, cible in (("8-parking-01.png", "8-parking-10.png"), ("1-accueil.png", "2-fiche.png"),
+                                  ("4-ouest.png", "4-est.png")):
+                with self.subTest(cible=cible):
+                    distincte = (revue / cible).read_bytes()
+                    (revue / cible).write_bytes((revue / source).read_bytes())
+                    self.sceller()
+                    erreurs = preuves.verifier(self.d)
+                    (revue / cible).write_bytes(distincte)
+                    self.sceller()
+                    self.assertEqual(preuves.verifier(self.d), [])
+                    self.assertEqual(len(erreurs), 1, erreurs)
+                    for motif in ("dupliquée", source, cible):
+                        self.assertIn(motif, erreurs[0])
+
+    def test_revue_partielle_et_mesures_falsifiees(self):
+        chemin = self.d / "Fabrique/revue/revue.json"
+        rapport = json.loads(chemin.read_text(encoding="utf-8"))
+        for motif, changement in (("partielle", dict(premiereMinute=True)),
+                                  ("partielle", dict(integrale=False)),
+                                  ("partielle", dict(integrale=1)),
+                                  ("partielle", dict(mesures=[dict(nom="temps", valeur=True)])),
+                                  ("mesures différentes", dict(mesures=[dict(nom="temps", valeur=999)] + self.liste[1:]))):
+            with self.subTest(motif=motif):
+                ecrire(chemin, rapport | changement)
+                self.assertIn(motif, str(preuves.verifier(self.d)))
+
+    def test_un_controle_isole_ne_valide_pas_la_chaine(self):
+        ancien = dict(termine=True, defauts=[], verifie=["Plan"], mesures=[dict(nom="temps", valeur=1)])
+        for r in [ancien, dict(ancien, integrale=False), dict(ancien, integrale=True,
+                  mesures=[dict(nom="temps", valeur=float("nan"))])]:
+            with patch.object(chaine.unity, "reviser", return_value=r):
+                with self.assertRaisesRegex(chaine.Refus, "Revue partielle"):
+                    self.production._revue()
+        with patch.object(chaine.unity, "reviser", return_value=dict(ancien, integrale=True, mesures=self.liste)):
+            self.assertEqual(self.production._revue()["mesures"], self.mesures)
+
+    def test_lanceur_sans_double_retour_chariot(self):
+        with patch.object(chaine.unity, "compiler"), patch.object(chaine, "guide"):
+            self.production._livraison()
+        lanceur = (self.d / "Jouer.cmd").read_bytes()
+        self.assertNotIn(b"\r\r", lanceur)
+        self.assertEqual(lanceur.count(b"\r\n"), 2)
 
     def test_son_et_personnage_perdus(self):
         for chemin in ("Assets/Jeu/Modeles/ville-1.fbx", "Assets/Jeu/Sons/clic.wav"):
@@ -90,8 +231,9 @@ class Preuves(unittest.TestCase):
 
     def test_etat_refuse_un_faux_termine(self):
         (self.d / "Jouer.cmd").unlink()
+        self.assertIn("suite", chaine.resume(chaine.Production(self.d)))
         with self.assertRaisesRegex(chaine.Refus, "Jouer.cmd"):
-            chaine.resume(chaine.Production(self.d))
+            chaine.resume(chaine.Production(self.d), livrer=True)
 
     def test_exe_isole(self):
         (self.d / "Builds/Windows/UnityPlayer.dll").unlink()
@@ -125,6 +267,9 @@ class Preuves(unittest.TestCase):
         self.assertIn("livraison · étape", erreurs)
 
     def test_invalide_ou_inexistant(self):
+        self.assertTrue(preuves.verifier(None))
+        ecrire(self.d / "Fabrique/etat.json", {"etapes": []})
+        self.assertIn("etat.json", str(preuves.verifier(self.d)))
         (self.d / "Fabrique/etat.json").write_text("{", encoding="utf-8")
         self.assertTrue(preuves.verifier(self.d))
         inconnu = self.d / "inconnu"

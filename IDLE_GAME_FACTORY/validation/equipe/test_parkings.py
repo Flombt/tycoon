@@ -46,7 +46,7 @@ class Parkings(unittest.TestCase):
 
     def test_places_et_trajets_stables(self):
         """condition pour ouvrir une extension sans arrêter la circulation"""
-        for ref in ("souterrain/patio", "etages/helice", "montagnard/lacets"):
+        for ref in ("etendu/epis", "souterrain/patio", "etages/helice", "montagnard/lacets"):
             avant = {}
             for n in (1, 5, 10):
                 P = parkings.Bibliotheque(ref, "moyen", {}).donnees(n)
@@ -54,6 +54,47 @@ class Parkings(unittest.TestCase):
                 for i, p in avant.items():
                     self.assertEqual(p, ici[i], f"{ref} place {i}")
                 avant = ici
+
+    def test_parvis_fourni_par_le_modele(self):
+        """Le sol planté et les marquages du modèle restent visibles dès le premier niveau."""
+        plantes = ("vegetalise/verger", "vegetalise/clairieres", "vegetalise/canopee")
+        for ref in (*plantes, "etendu/epis", "portuaire/quais", "orbital/bras", "classique"):
+            with self.subTest(ref=ref):
+                c = jeu("route", theme="jardin", modele=ref, taille="compact")
+                niveaux = assembler(c, carte.generer(c, essais=8))["parking"]["levels"]
+                self.assertEqual([i for i, n in enumerate(niveaux, 1) if n.get("modelForecourt")],
+                                 [1] if ref in plantes else [])
+                if ref in plantes:
+                    places = {p["id"]: p for p in niveaux[1]["places"]}
+                    for p in niveaux[0]["places"]:
+                        self.assertEqual(places[p["id"]], p)
+
+    def test_appui_du_virage_en_epi(self):
+        """Les quatre centres de pneus signalés par Unity doivent reposer sur la dalle."""
+        import runpy
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        # Évaluer le champ réel en un point, sans charger Blender ni NumPy en CI.
+        scalaire = SimpleNamespace(abs=abs, minimum=min, maximum=max, hypot=math.hypot)
+        atelier = SimpleNamespace(module=lambda f: f, delaunay_2d_cdt=None)
+        modules = {"numpy": scalaire, "gabarits": atelier, "grand_parking": atelier, "mathutils.geometry": atelier}
+        with patch.dict(sys.modules, modules), patch.object(sys, "path", sys.path.copy()):
+            modele = runpy.run_path(str(USINE / "atelier/parkings3d.py"))
+        champ = modele["Champ"].__new__(modele["Champ"])
+        champ.vide = lambda: 99.
+
+        def distance(niveau, x, y, marge):
+            champ.gx, champ.gy = x, y
+            lieu = SimpleNamespace(C=champ, N=niveau)
+            return modele["Lieu"].champ(lieu, trace.SOL, marge, voies=False, pied=False)
+
+        epis = parkings.Bibliotheque("etendu/epis", "moyen", {})
+        for n, x, y in ((1, -2.79, -4.77), (1, -2.86, -4.68), (1, -2.68, -4.78), (5, 14.11, -6.12)):
+            self.assertLess(distance(epis.niveau(n), x, y, .2 if n == 1 else .34), -.1, (n, x, y))
+        # Une place perpendiculaire garde sa profondeur initiale.
+        p = parkings.Bibliotheque("etendu/quartiers", "moyen", {}).niveau(1).places[0]
+        self.assertGreater(distance(SimpleNamespace(places=[p]), p.x - p.ax * 2.2, p.y - p.ay * 2.2, .2), 0)
 
     def test_deux_voies_superposees_refusees(self):
         def voie(nom, pts):

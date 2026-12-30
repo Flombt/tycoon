@@ -27,7 +27,7 @@ MATIERES = {
     'portuaire':  (('bois', 'sombre', 'tronc', 'bois', 'clair', None), ('clair', 'bois', 'panneau2', 'clair', 'creme', 'ivoire'), ('calcaire3', 'calcaire2', 'calcaire2', 'calcaire3', 'clair', 'bleu')),
     'futuriste':  (('calcaire2', 'calcaire', 'calcaire4', 'calcaire2', 'calcaire3', 'ivoire'), ('calcaire3', 'ivoire', 'calcaire4', 'calcaire3', 'vitre2', 'turquoise'), ('calcaire3', 'ivoire', 'ardoise', 'calcaire', 'vitre2', 'turquoise')),
     'orbital':    (('acier', 'argent', 'ardoise', 'acier', 'argent', 'orange'), ('calcaire4', 'ivoire', 'ardoise', 'acier', 'argent', 'turquoise'), ('calcaire4', 'ivoire', 'nuit', 'ardoise', 'argent', 'turquoise')),
-    'vegetalise': (('terre', 'terre2', 'terre2', 'terre', 'sable', None), ('gazon2', 'bois', 'gravier2', 'gazon2', 'sable', 'clair'), ('gazon2', 'clair', 'gravier', 'gazon', 'panneau3', 'ivoire')),
+    'vegetalise': (('gravier', 'bois', 'beton3', 'gravier2', 'sable', 'creme'), ('gazon2', 'bois', 'gravier2', 'gazon2', 'sable', 'clair'), ('gazon2', 'clair', 'gravier', 'gazon', 'panneau3', 'ivoire')),
 }
 FLANCS = {'terrasses': 'calcaire2', 'montagnard': 'roche', 'souterrain': 'beton2', 'etages': 'beton2', 'portuaire': 'calcaire4', 'orbital': 'acier'}
 BLOCS = {'terrasses': ('calcaire3', 'calcaire2', 'sable'), 'montagnard': ('calcaire4', 'roche', 'calcaire2')}
@@ -212,7 +212,15 @@ class Lieu:
                 if abs(a[2] - z) < d: F = np.minimum(F, C.seg(a, b, w + marge) if marge else np.minimum(C.carre(a, b, w), C.seg(a, b, w * .96) if v.unique else 99))
         if places:
             for p in self.N.places:
-                if abs(p.z - z) < d: F = np.minimum(F, C.boite(p.x, p.y, (p.ax, p.ay), 1.62 + marge * .65, 1.03 + marge * .65))
+                if abs(p.z - z) >= d: continue
+                demi = 1.62 + marge * .65
+                # En épi, une roue coupe le coin entre place et voie. Prolonger seulement
+                # l'arrière de la dalle jusqu'à l'axe de la voie, sans déplacer le nez.
+                recul = 0.
+                if marge > 0 and p.voie.angle != 90:
+                    distance = math.dist((p.x, p.y), p.voie.ligne.a(p.t)[:2])
+                    recul = max(0., distance - demi) / 2
+                F = np.minimum(F, C.boite(p.x - recul * p.ax, p.y - recul * p.ay, (p.ax, p.ay), demi + recul, 1.03 + marge * .65))
         if pied:
             for a, b in self.pas.values():
                 if abs(a[2] - z) < d:
@@ -250,7 +258,7 @@ def dessus(l, z, D, m):
     dedans = D + (.16 if l.n > 1 else .3)
     couches = [(np.maximum(l.champ(z, .02, places=False, pied=False), dedans), voie)]
     couches.append((dans_, place))
-    if l.n > 1: couches.append((np.maximum(l.champ(z, voies=False, places=False), dedans), allee))
+    if l.n > 1 or l.fam == 'vegetalise': couches.append((np.maximum(l.champ(z, voies=False, places=False), dedans), allee))
     couches.append((dedans, sol_)); surface_une(C, D, z, couches, bord, rects)
 
 
@@ -265,7 +273,8 @@ def marquage(l):
                 for c in (1, -1):
                     if c == sg: continue
                     if l.fam == 'orbital': continue
-                    trait((p.x + n_[0] * 1.02 * c - p.ax * 1.5, p.y + n_[1] * 1.02 * c - p.ay * 1.5), (p.x + n_[0] * 1.02 * c + p.ax * 1.5, p.y + n_[1] * 1.02 * c + p.ay * 1.5), .08, p.z + .012, m)
+                    largeur = .13 if l.fam == 'vegetalise' and l.n == 1 else .08
+                    trait((p.x + n_[0] * 1.02 * c - p.ax * 1.5, p.y + n_[1] * 1.02 * c - p.ay * 1.5), (p.x + n_[0] * 1.02 * c + p.ax * 1.5, p.y + n_[1] * 1.02 * c + p.ay * 1.5), largeur, p.z + .012, m)
                 if l.fam == 'orbital':
                     for c in (1, -1):
                         for d in (1.45, -1.4): trait((p.x + n_[0] * .9 * c + p.ax * d, p.y + n_[1] * .9 * c + p.ay * d), (p.x + n_[0] * .45 * c + p.ax * d, p.y + n_[1] * .45 * c + p.ay * d), .12, p.z + .012, m)

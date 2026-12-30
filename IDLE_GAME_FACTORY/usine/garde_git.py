@@ -72,6 +72,15 @@ def sources(arbre):
     return noms
 
 
+def dossier_inspection(prefixe="tycoon-git-"):
+    """Garder le TEMP du poste, y compris pour le nettoyage au-delà de MAX_PATH."""
+    parent = tempfile.gettempdir()
+    if sys.platform == "win32" and not parent.startswith(("\\\\?\\", "\\\\.\\")):
+        # Le préfixe étendu doit précéder la création pour couvrir aussi rmtree.
+        parent = "\\\\?\\UNC\\" + parent[2:] if parent.startswith("\\\\") else "\\\\?\\" + parent
+    return tempfile.TemporaryDirectory(prefix=prefixe, dir=parent)
+
+
 def trace_personnelle(data):
     """Un .blend ou un .fbx garde le dossier d'origine, parfois sous compression."""
     if data[:4] == b"\x28\xb5\x2f\xfd":
@@ -93,7 +102,7 @@ def controle(arbre, vus, complet):
         ext = Path(nom).suffix.lower()
         if complet or (ext in coherence.TEXTES and (oid, ext == ".md") not in vus):
             a_lire.setdefault(oid, []).append(nom)
-    with tempfile.TemporaryDirectory(prefix="tycoon-git-") as t:
+    with dossier_inspection() as t:
         racine = Path(t)
         for oid, data in contenu(a_lire):
             for nom in a_lire[oid]:

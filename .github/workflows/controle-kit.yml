@@ -38,5 +38,7 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/preview"
           "$RUNNER_TEMP/preview/bin/python" -m pip install 'Pillow>=10.1'
-          "$RUNNER_TEMP/preview/bin/python" -B -m unittest discover -s IDLE_GAME_FACTORY/validation/equipe -p test_premier_jeu.py
+          for suite in test_premier_jeu.py test_palettes.py test_qa3d.py; do
+            "$RUNNER_TEMP/preview/bin/python" -B -m unittest discover -s IDLE_GAME_FACTORY/validation/equipe -p "$suite"
+          done
           "$RUNNER_TEMP/preview/bin/python" -B IDLE_GAME_FACTORY/validation/premiere-partie/test_ouverture.py

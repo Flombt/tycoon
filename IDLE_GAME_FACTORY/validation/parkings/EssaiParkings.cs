@@ -11,14 +11,24 @@ namespace MobileTycoon.Park.Qualite
     // les obstacles sont les triangles des FBX importés par ParkImport.
     public static class EssaiParkings
     {
-        const float Large = .72f, Long = 1.44f, Corps = .17f, Rue = 3.9f;
+        const float Large = .72f, Long = 1.44f, Corps = .17f, Rue = 3.9f, JeuVoiture = .2f;
 
-        [Serializable] sealed class Rapport { public string versionUnity; public bool temoinMur, temoinSol; public List<Palier> paliers = new List<Palier>(); }
+        // atelier/communs.py, voiture() : les trois carrosseries ont les mêmes pneus.
+        // Centre de bande à (0,56 + 0,76)/2, hauteur d'axe et rayon de 0,28 m.
+        static readonly Vector3[] pneus = {
+            new Vector3(-.66f, 0, -.92f), new Vector3(.66f, 0, -.92f),
+            new Vector3(-.66f, 0,  .94f), new Vector3(.66f, 0,  .94f)
+        };
+
+        [Serializable] sealed class Rapport { public string versionUnity; public bool temoinMur, temoinSol, temoinRoues; public List<Palier> paliers = new List<Palier>(); }
         [Serializable] sealed class Palier
         {
             public string parking;
             public int niveau, places, voitures, posesVoiture, posesMarcheur, triangles;
-            public float ecartMinimal = 99, ecartFicheM;
+            public int appuisVoiture, appuisMarcheur;
+            public int sondesRoues, appuisRoues, horsRueRoues;
+            public bool temoinMur, temoinSol, temoinRoues;
+            public float ecartMinimal = 99, ecartFicheM, ecartRoueMax;
             public List<string> defauts = new List<string>();
         }
 
@@ -39,10 +49,13 @@ namespace MobileTycoon.Park.Qualite
                     string cle = Path.GetFileNameWithoutExtension(fichier);
                     var spec = JsonUtility.FromJson<ParkSpec>(File.ReadAllText(fichier));
                     spec.Validate();
-                    foreach (int n in niveaux) r.paliers.Add(Jouer(cle, spec, n, r));
+                    foreach (int n in niveaux) r.paliers.Add(Jouer(cle, spec, n));
                 }
+                r.temoinMur = r.paliers.Count > 0 && r.paliers.All(p => p.temoinMur);
+                r.temoinSol = r.paliers.Count > 0 && r.paliers.All(p => p.temoinSol);
+                r.temoinRoues = r.paliers.Count > 0 && r.paliers.All(p => p.temoinRoues);
                 File.WriteAllText(sortie, JsonUtility.ToJson(r, true));
-                code = r.temoinMur && r.temoinSol && r.paliers.Count > 0 && r.paliers.All(p => p.defauts.Count == 0) ? 0 : 1;
+                code = r.temoinMur && r.temoinSol && r.temoinRoues && r.paliers.All(p => p.defauts.Count == 0) ? 0 : 1;
             }
             catch (Exception e) { Debug.LogException(e); }
             EditorApplication.Exit(code);
@@ -62,7 +75,7 @@ namespace MobileTycoon.Park.Qualite
             return new ParkSession(s, JsonUtility.FromJson<ParkState>(JsonUtility.ToJson(j.State)));
         }
 
-        static Palier Jouer(string cle, ParkSpec s, int niveau, Rapport rapport)
+        static Palier Jouer(string cle, ParkSpec s, int niveau)
         {
             var p = new Palier { parking = cle, niveau = niveau, places = s.parking.levels[niveau - 1].places.Length };
             string chemin = $"Assets/Jeu/Modeles/{cle}/parking_{niveau}.fbx";
@@ -100,7 +113,7 @@ namespace MobileTycoon.Park.Qualite
                 var marches = new HashSet<(int, int, int, int, int)>();
                 var parties = new HashSet<int>();
                 (Vector3 at, Quaternion cap)? premiere = null;
-                Vector3? etage = null;
+                (Vector3 at, Quaternion cap)? sol = null;
                 var cages = new List<Vector2>();
                 foreach (var w in l.places.Select(q => q.walk))
                     for (int i = 3; i + 2 < w.Length; i += 3)
@@ -124,42 +137,66 @@ namespace MobileTycoon.Park.Qualite
                         Vector3 at = V(pose.At), nez = V(pose.Nose), ici = at - origine;
                         if (ici.z > Rue || !vues.Add(Cle(ici, nez, 8))) continue;
                         var cap = Quaternion.LookRotation(nez, Vector3.up);
-                        premiere ??= (at, cap);
                         if (Voiture(at, cap, out var mur)) Noter(p, $"voiture dans « {mur} » en {ici:F1}");
-                        if (Mathf.Abs(ici.y) > .3f) { etage ??= at; if (!Appui(at, .2f)) Noter(p, $"voiture sans sol en {ici:F2}, {Ecart(at)}"); }
+                        else premiere ??= (at, cap);
+                        // Un parking plat doit prouver ses appuis autant qu’une rampe.
+                        bool complet = SonderRoues(p, at, cap, origine);
+                        if (Appui(at, JeuVoiture))
+                        {
+                            p.appuisVoiture++;
+                            if (complet) sol ??= (at, cap);
+                        }
+                        else Noter(p, $"voiture sans sol en {ici:F2}, {Ecart(at)}");
                     }
                     foreach (var v in j.Visitors)
                     {
                         if (v.phase == Phase.Shuttle || v.phase == Phase.Seated || v.phase == Phase.Ride) continue;
                         var stance = j.Where(v);
                         Vector3 at = V(stance.At), ici = at - origine;
-                        if (ici.z > Rue || ici.z < l.South - 1 || ici.x < l.west - 1 || ici.x > l.east + 1 || !marches.Add(Cle(ici, V(stance.Facing), 6))) continue;
+                        if (ici.z > Rue || ici.z < l.South - 1 || ici.x < l.west - 1 || ici.x > l.east + 1) continue;
                         if (cages.Any(c => Mathf.Abs(c.x - at.x) < 1.15f && Mathf.Abs(c.y - at.z) < 1.15f)) continue;     // dans la cabine ou sa porte, dont le contrôle des plans garantit qu'elle ne barre aucune allée
+                        if (!marches.Add(Cle(ici, V(stance.Facing), 6))) continue;
                         if (Marcheur(at, out var mur)) Noter(p, $"marcheur dans « {mur} » en {ici:F1}");
-                        if (Mathf.Abs(ici.y) > .3f && !Appui(at, .32f)) Noter(p, $"marcheur sans sol en {ici:F2}, {Ecart(at)}");
+                        if (Appui(at, .32f)) p.appuisMarcheur++;
+                        else Noter(p, $"marcheur sans sol en {ici:F2}, {Ecart(at)}");
                     }
                 }
                 p.voitures = parties.Count; p.posesVoiture = vues.Count; p.posesMarcheur = marches.Count;
-                if (p.voitures == 0 || p.posesMarcheur == 0) p.defauts.Add("aucune circulation, le contrôle ne prouve rien");
+                if (p.posesVoiture == 0 || p.posesMarcheur == 0) p.defauts.Add("aucune circulation, le contrôle ne prouve rien");
+                if (p.sondesRoues == 0 || p.sondesRoues + p.horsRueRoues != 4 * p.posesVoiture || p.appuisRoues != p.sondesRoues)
+                    Noter(p, $"appuis des roues incomplets · {p.appuisRoues}/{p.sondesRoues}, {p.horsRueRoues} côté rue");
 
                 // témoins : un mur posé sur un trajet et un sol retiré doivent être vus
-                if (premiere is var (ou, sens) && !rapport.temoinMur)
+                if (premiere is var (ou, sens))
                 {
                     var bloc = GameObject.CreatePrimitive(PrimitiveType.Cube);
                     ajouts.Add(bloc);
                     bloc.transform.position = ou + Vector3.up;
                     bloc.transform.localScale = new Vector3(.2f, 2, .2f);
                     Physics.SyncTransforms();
-                    rapport.temoinMur = Voiture(ou, sens, out _);
+                    p.temoinMur = Voiture(ou, sens, out _);
                     bloc.SetActive(false);
                 }
-                if (etage is Vector3 haut && !rapport.temoinSol)
+                if (sol is var (appui, rotation))
                 {
-                    bool avant = Appui(haut, .2f);
+                    bool avant = Appui(appui, JeuVoiture);
                     modele.SetActive(false);
                     Physics.SyncTransforms();
-                    rapport.temoinSol = avant && !Appui(haut, .2f);
+                    p.temoinSol = avant && !Appui(appui, JeuVoiture);
+
+                    // Même pose initialement soutenue aux quatre roues. Ne laisser du sol que sous le pivot.
+                    var plot = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    ajouts.Add(plot);
+                    plot.transform.localScale = new Vector3(.3f, .1f, .3f);
+                    plot.transform.position = appui - .05f * Vector3.up;
+                    Physics.SyncTransforms();
+                    var essai = new Palier();
+                    p.temoinRoues = Appui(appui, JeuVoiture) && !SonderRoues(essai, appui, rotation, origine)
+                        && essai.sondesRoues == 4 && essai.appuisRoues == 0 && essai.defauts.Count > 0;
                 }
+                if (!p.temoinMur) Noter(p, "témoin manqué · mur sur une voie libre");
+                if (!p.temoinSol) Noter(p, "témoin manqué · sol retiré");
+                if (!p.temoinRoues) Noter(p, "témoin manqué · appui sous le seul centre de la voiture");
             }
             finally { foreach (var g in ajouts) UnityEngine.Object.DestroyImmediate(g); }
             return p;
@@ -169,6 +206,27 @@ namespace MobileTycoon.Park.Qualite
             (Mathf.RoundToInt(a.x * pas), Mathf.RoundToInt(a.y * pas), Mathf.RoundToInt(a.z * pas), Mathf.RoundToInt(n.x * 5), Mathf.RoundToInt(n.z * 5));
 
         static void Noter(Palier p, string defaut) { if (p.defauts.Count < 12 && !p.defauts.Contains(defaut)) p.defauts.Add(defaut); }
+
+        static bool SonderRoues(Palier p, Vector3 at, Quaternion cap, Vector3 origine)
+        {
+            int appuis = 0;
+            foreach (var pneu in pneus)
+            {
+                // Même rotation que ParkWorld.Facing, y compris le tangage en rampe.
+                Vector3 roue = at + cap * pneu;
+                // À la jonction, le pivot est encore au parking et un essieu peut déjà être côté rue.
+                if (roue.z - origine.z > Rue) { p.horsRueRoues++; continue; }
+                p.sondesRoues++;
+                if (Physics.Raycast(roue + Vector3.up * .5f, Vector3.down, out var sol, 1.2f))
+                {
+                    float ecart = Mathf.Abs(sol.point.y - roue.y);
+                    p.ecartRoueMax = Mathf.Max(p.ecartRoueMax, ecart);
+                    if (ecart <= JeuVoiture) { p.appuisRoues++; appuis++; continue; }
+                }
+                Noter(p, $"roue {pneu:F2} en {roue - origine:F2}, {Ecart(roue)}");
+            }
+            return appuis == 4;
+        }
 
         // La caisse au-dessus des roues, puis l'habitacle, plus court et plus étroit.
         static bool Voiture(Vector3 at, Quaternion cap, out string qui) =>

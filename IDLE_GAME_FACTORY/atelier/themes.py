@@ -18,6 +18,17 @@ THEMES = dict(
                monde=dict(sol='E9F1F7', bord='CBDCE8', chemin='D9C6A4', bordure='B7A27E', route='5A6675', eau='69C5DE', ciel='D4E6F3', soleil='FFF3E2', ombre='8FA9CF', lisiere='DCE8F0')))
 
 
+def _rgb(valeur):
+    """RRGGBB sans dièse pour le noyau Blender, y compris les triplets Unity de 0 à 1."""
+    if isinstance(valeur, str):
+        return valeur.removeprefix('#').upper()
+    return '%02X%02X%02X' % tuple(round(255 * v) for v in valeur[:3])
+
+
+def retouches(ambiance):
+    return {nom: _rgb(v) for nom, v in ambiance.get('palette_retouches', {}).items()}
+
+
 # seule liste des plantes : l'atelier, la finition et la revue 3D la lisent ici
 PLANTES = ('palmier', 'cactus', 'feuillu', 'sapin', 'buisson', 'herbes', 'fougere')
 FAMILLES = dict(boutique='kiosque')      # gabarits qui donnent la même silhouette
@@ -37,6 +48,29 @@ def nuancer(c, rang):
 
 def couleurs(ambiance):
     c = {**BASE, **THEMES.get(ambiance.get('palette'), {})}
-    c['monde'] = {**BASE['monde'], **c['monde'], **ambiance.get('monde', {})}
-    c.update(ambiance.get('couleurs', {}))
+    roles = ambiance.get('couleurs', {})
+    monde = {**BASE['monde'], **c['monde'], **ambiance.get('monde', {})}
+    # Le témoin orbital accepte un simple drapeau. Le shader demande la teinte des joints.
+    if monde.get('dalle') is True:
+        monde['dalle'] = monde['bordure']
+    if not monde.get('dalle'):
+        monde.pop('dalle', None)
+    c.update(roles)
+    # Une extension du jeu peut ajouter ses propres données au monde.
+    c['monde'] = {k: _rgb(v) if k in BASE['monde'] or k == 'dalle' else v for k, v in monde.items()}
     return c
+
+
+def decor(ambiance):
+    """Même sélection pour le semis, le catalogue Blender et la lisière dans Unity."""
+    c = couleurs(ambiance)
+    # Les espèces de verdure des bâtiments et les identifiants FBX du catalogue
+    # peuvent différer. Un décor explicite du projet conserve ses propres noms.
+    objets = {'cactus': 'cactus-simple'}
+    arbres = [objets.get(nom, nom) for nom in c['arbres']]
+    familles = dict(arbre=arbres, arbuste=c['arbustes'], rocher=['rocher'],
+                    fleur=['massif'], banc=['banc'], lampe=['lampadaire'],
+                    poubelle=['poubelle'], objet=['jardiniere'])
+    familles.update(ambiance.get('decor', {}))
+    familles.setdefault('lisiere', familles['arbre'])
+    return {k: list(modeles) for k, modeles in familles.items()}

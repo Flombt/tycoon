@@ -8,15 +8,104 @@ import argparse
 from pathlib import Path
 import sys
 
-from . import chaine, conception, modeles, parking
-from .commun import lire
+from . import chaine, comparaison, conception, modeles, parking
+from .commun import Refus, lire
+from .qa3d import dossier as qa3d
+
+
+def confronter_ouverture(minute, mesures, fige=False, site=None):
+    """Confronter le premier paiement de chaque métier sur deux exécutions indépendantes."""
+    prefixe = "premiere_vente_pas_"
+    if not isinstance(mesures, dict):
+        return ["Relevé des premières ventes du lecteur illisible"]
+    observees = {k[len(prefixe):] for k in mesures if isinstance(k, str) and k.startswith(prefixe)}
+    if fige and "amorce_pas" not in mesures and not observees:
+        # Seule une copie explicitement figée sans instrumentation peut précéder ce protocole.
+        return []
+    if not isinstance(minute, dict) or not minute:
+        return ["Première minute absente du banc"]
+    hz = minute.get("pas_par_seconde")
+    if (type(hz) is not int or hz <= 0 or not comparaison.nombre(minute.get("amorce_s"))
+            or minute["amorce_s"] < 0):
+        return ["Fréquence ou préparation de la simulation absente du banc"]
+    erreurs = []
+    def meme_pas(nom, secondes):
+        valeur = mesures.get(nom)
+        return comparaison.nombre(valeur) and valeur == round(secondes * hz)
+    if not meme_pas("amorce_pas", minute["amorce_s"]):
+        erreurs.append("Ouverture différente entre le banc et le lecteur")
+    ventes = minute
+    for cle in ("suite", "sansAchat", "installations"):
+        ventes = ventes.get(cle)
+        if not isinstance(ventes, dict) or not ventes:
+            return erreurs + ["Installations du parcours sans achat absentes du banc"]
+    attendues = set()
+    for identifiant, bilan in ventes.items():
+        if (not comparaison.texte(identifiant) or not isinstance(bilan, dict)
+                or not comparaison.nombre(bilan.get("tarif")) or bilan["tarif"] < 0):
+            erreurs.append(f"Métier ou tarif illisible · {identifiant}")
+            continue
+        if bilan["tarif"] == 0:
+            continue
+        attendues.add(identifiant)
+        vente = bilan.get("premiereVente_s")
+        if (not comparaison.nombre(vente) or not 0 < vente <= 180
+                or not meme_pas(prefixe + identifiant, vente)):
+            erreurs.append(f"Première vente absente ou décalée dans le lecteur · {identifiant}")
+    if site is not None:
+        metiers = site.get("facilities") if isinstance(site, dict) else None
+        if not isinstance(metiers, list) or not metiers or any(
+                not isinstance(f, dict) or not comparaison.texte(f.get("id"))
+                or not comparaison.nombre(f.get("openLevel")) or not comparaison.nombre(f.get("fare"))
+                for f in metiers):
+            erreurs.append("Installations du site absentes ou incomplètes")
+        else:
+            requis = {f["id"] for f in metiers if f["openLevel"] > 0 and f["fare"] > 0}
+            if len({f["id"] for f in metiers}) != len(metiers):
+                erreurs.append("Identifiant de métier répété dans le site")
+            for nom in sorted(requis ^ attendues):
+                erreurs.append(f"Métiers payants différents entre le site et le banc · {nom}")
+    for nom in sorted(observees - attendues):
+        erreurs.append(f"Métier payant du lecteur absent du banc · {nom}")
+    return erreurs
+
+
+def revue_complete(rapport):
+    """Un scénario abrégé ne tient pas lieu de revue de livraison."""
+    if (not isinstance(rapport, dict) or rapport.get("termine") is not True
+            or rapport.get("integrale") is not True or rapport.get("premiereMinute", False) is not False
+            or rapport.get("defauts") != [] or not isinstance(rapport.get("mesures"), list)
+            or not isinstance(rapport.get("verifie"), list) or not rapport["verifie"]
+            or not all(map(comparaison.texte, rapport["verifie"]))):
+        return False
+    mesures = {}
+    for m in rapport["mesures"]:
+        if (not isinstance(m, dict) or not comparaison.texte(m.get("nom"))
+                or not comparaison.nombre(m.get("valeur")) or m["nom"] in mesures):
+            return False
+        mesures[m["nom"]] = m["valeur"]
+
+    # ParkReview.Load émet les deux vues avant la fin. Le 16.6f du lecteur
+    # devient 16.600000381469727 en double précision dans certains journaux.
+    for vue in ("proche", "large"):
+        if (mesures.get("image moyenne ms · vue " + vue, 0) <= 0
+                or not 0 < mesures.get("image 95e centile ms · vue " + vue, 0) <= 16.600001):
+            return False
+    # Les petits parcs et les lecteurs silencieux peuvent avoir des compteurs nuls.
+    # Les paquets antérieurs ne renseignaient pas le mode de présentation.
+    return (mesures.get("mémoire Mo", 0) > 0
+            and all(k in mesures and mesures[k] % 1 == 0 for k in ("lots de foule", "sons joués"))
+            and mesures.get("rendu hors écran", 0) in (0, 1))
 
 
 def verifier(dossier):
     """Liste les preuves absentes, périmées, illisibles ou en échec."""
-    racine = Path(dossier)
-    if not (racine / "Fabrique").is_dir():
-        return [f"Dossier de production introuvable · {racine / 'Fabrique'}"]
+    try:
+        racine = Path(dossier).resolve()
+        if not (racine / "Fabrique").is_dir():
+            return [f"Dossier de production introuvable · {racine / 'Fabrique'}"]
+    except (OSError, ValueError, TypeError, RuntimeError) as exc:
+        return [f"Chemin de production invalide · {exc}"]
     erreurs = []
 
     def fichier(nom):
@@ -43,12 +132,15 @@ def verifier(dossier):
             return ["Fabrique/etat.json absent ou sans étapes"]
         for nom in chaine.ETAPES:
             etape = etapes.get(nom, {})
-            if etape.get("statut") != "faite" or etape.get("defauts"):
+            if not isinstance(etape, dict) or etape.get("statut") != "faite" or etape.get("defauts"):
                 erreurs.append(f"{nom} · étape absente, incomplète ou en échec")
             elif etape.get("cle") != p.cle(nom):
                 erreurs.append(f"{nom} · empreinte périmée")
+            elif not p._present(nom):
+                erreurs.append(f"{nom} · sorties absentes ou modifiées depuis la validation")
 
-        for nom in ("carte", "Site", "prix"):
+        site = rapport("Fabrique/Site.json")
+        for nom in ("carte", "prix"):
             rapport(f"Fabrique/{nom}.json")
         sons = rapport("Assets/Jeu/Donnees/Sons.json").get("sons", [])
         cles = [s.get("cle") for s in sons]
@@ -84,6 +176,7 @@ def verifier(dossier):
                     erreurs.append(f"Fiche incomplète · {nom} · niveau {n}")
                 fichier(f"Assets/Jeu/Modeles/{nom}_{n}.fbx")
 
+        minute = None
         for etape, nom, champ in (("economie", "equilibre", "profils"),
                                   ("epreuves", "epreuves", "mesures"),
                                   ("revue", "revue/revue", "verifie")):
@@ -93,21 +186,46 @@ def verifier(dossier):
                 continue
             if r.get("defauts") != []:
                 erreurs.append(f"{chemin} · échec ou liste de défauts absente · {str(r.get('defauts'))[:180]}")
-            if etape == "revue" and (r.get("termine") is not True or not r.get("mesures")):
-                erreurs.append(f"{chemin} · revue inachevée ou sans mesures")
             mesures = etapes.get(etape, {}).get("mesures", {})
+            if etape == "economie":
+                minute = r.get("premiere_minute")
+            if etape == "revue":
+                if not revue_complete(r):
+                    erreurs.append(f"{chemin} · revue inachevée, partielle ou sans mesures")
+                elif {m["nom"]: round(m["valeur"], 1) for m in r["mesures"]} != mesures.get("mesures"):
+                    erreurs.append(f"{chemin} · mesures différentes de l’état enregistré")
+                else:
+                    erreurs.extend(confronter_ouverture(minute, mesures["mesures"], p.etat.get("paquet_fige"), site))
             attendu = mesures if etape == "epreuves" else mesures.get(champ)
             if not r.get(champ) or r[champ] != attendu:
                 erreurs.append(f"{chemin} · {champ} absent ou différent de l’état enregistré")
 
-        for vue in ("1-accueil", "2-fiche", "4-parc-complet", "7-vedette"):
-            fichier(f"Fabrique/revue/{vue}.png")
-        for n in range(1, len(parking.NIVEAUX) + 1):
-            fichier(f"Fabrique/revue/8-parking-{n:02}.png")
+        fichier("Fabrique/revue/premiere-image.html")
+        bilan = rapport("Fabrique/revue/premiere-image.json")
+        if (bilan.get("schema") != 1 or bilan.get("capture") != "1-accueil.png"
+                or bilan.get("mini") is not False
+                or not all(isinstance(bilan.get(k), dict) for k in ("jeu", "reference"))):
+            erreurs.append("Comparaison de la première image incomplète ou étrangère à la revue")
+        vues = ["1-accueil", "2-fiche", "4-parc-complet", "4-panorama", "4-ouest", "4-est", "7-vedette"]
+        vues.extend(f"8-parking-{n:02}" for n in range(1, len(parking.NIVEAUX) + 1))
+        # Une même vue peut avoir été enregistrée sous deux noms avant le calcul des scellés.
+        images = {}
+        for vue in vues:
+            chemin = f"Fabrique/revue/{vue}.png"
+            image = comparaison.empreinte_vue_portrait(racine, chemin)
+            if not image:
+                erreurs.append(f"Capture PNG portrait absente ou invalide · {chemin}")
+            elif image in images:
+                erreurs.append(f"Capture PNG dupliquée · {chemin} et {images[image]}")
+            else:
+                images[image] = chemin
         for nom in ("Builds/Revue/Tycoon.exe", "Builds/Windows/Tycoon.exe", "Jouer.cmd", "START_HERE.md",
                     "Builds/Windows/UnityPlayer.dll", "Builds/Windows/Tycoon_Data/globalgamemanagers"):
             fichier(nom)
-    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        qa3d.exiger_validation(p.d, p.concept)
+    except Refus as exc:
+        erreurs.append(str(exc))
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError, OverflowError) as exc:
         erreurs.append(f"Preuves de production illisibles · {exc}")
     return erreurs
 

@@ -4,6 +4,8 @@ python -m usine attraction <jeu> <id> <famille>      créer un tracé original d
 python -m usine comparer <jeu> [--jouer]             rapprocher les cibles et le jeu Windows
 python -m usine poste                               ce PC a-t-il tous les outils ? à lancer en premier
 python -m usine nouveau <id> "<demande>" [--ou DOSSIER_PARENT]
+python -m usine exemple <nom>                      installer un exemple dans un dossier neuf
+python -m usine audit <jeu> [--partage]            actualiser les rapports HTML et Markdown des dix domaines
 python -m usine produire [jeu] [--jusque etape]     reprend toujours au bon endroit
 python -m usine etat [jeu]                          où en est la production
 python -m usine essayer [jeu] [--volume 0.08]       ouvrir le jeu à faible volume, sur une partie d'essai
@@ -28,7 +30,7 @@ def outils_premier_jeu(o):
     from . import conception, lots, planche_premiere_partie, previsualisation
 
     dossier = chaine.trouver(o.jeu)
-    with lots.production(dossier), chaine.Verrou(dossier / "Fabrique"):
+    with lots.production(dossier, maquette=o.quoi == "previsualiser"), chaine.Verrou(dossier / "Fabrique"):
         p = chaine.Production(dossier)
         if o.quoi == "previsualiser":
             p.executer("concept")
@@ -85,8 +87,15 @@ def main():
     q.add_argument("--reference", choices=premier_jeu.MODELES)
     q.add_argument("--jouer", action="store_true", help="rejouer la première minute sur un profil temporaire")
     q = s.add_parser("nouveau"); q.add_argument("id"); q.add_argument("demande"); q.add_argument("--ou")
+    q = s.add_parser("exemple", help="copier le concept et ses seuls modèles spécifiques dans un projet neuf")
+    q.add_argument("nom", choices=sorted(premier_jeu.exemples()))
+    q.add_argument("--ou", type=Path, help="dossier parent des jeux")
+    q.add_argument("--id", help="nouvel identifiant en cas de variante")
     q = s.add_parser("produire"); q.add_argument("jeu", nargs="?"); q.add_argument("--jusque", default="livraison", choices=list(chaine.ETAPES))
     q = s.add_parser("etat"); q.add_argument("jeu", nargs="?")
+    q = s.add_parser("audit", help="actualiser les rapports locaux HTML et Markdown des dix domaines de production")
+    q.add_argument("jeu")
+    q.add_argument("--partage", action="store_true", help="préparer aussi une copie Markdown sans le journal, à relire avant publication")
     q = s.add_parser("essayer"); q.add_argument("jeu", nargs="?"); q.add_argument("--volume", type=float)
     premiere_minute.ajouter_arguments(s.add_parser("premiere-minute", help="jouer et contrôler le premier choix de gestion"))
     q = s.add_parser("modeles"); q.add_argument("jeu"); q.add_argument("noms", nargs="+"); q.add_argument("--vue")
@@ -111,9 +120,16 @@ def main():
             dire(premier_jeu.brief(sys.stdin.read() if o.stdin else o.idee or "", o.reference))
         elif o.quoi in {"previsualiser", "attraction", "comparer"}:
             outils_premier_jeu(o)
+        elif o.quoi == "exemple":
+            d = premier_jeu.instancier(o.nom, o.ou, o.id)
+            dire(f'Exemple prêt · {d}\nPlan et maquettes · python -m usine previsualiser "{d}"\n'
+                 f'Premier essai · python -m usine premiere-minute "{d}" --mecanique parc')
         elif o.quoi == "nouveau":
             d = chaine.nouveau(o.id, o.demande, o.ou)
-            dire(f"Dossier prêt : {d}\nÉcrire maintenant {d / 'Fabrique/concept.json'} (contrat : references/concept.md), puis : python -m usine produire \"{d}\"")
+            dire(f'Dossier prêt · {d}\nÉcrire {d / "Fabrique/concept.json"} avec references/concept.md.\n'
+                 f'Plan et maquettes · python -m usine previsualiser "{d}"\n'
+                 f'Premier essai · python -m usine premiere-minute "{d}" --mecanique parc\n'
+                 'Puis préparer les modèles et leur revue 3D avant la compilation.')
             dire(skills.annonce() or "  Skills : aucun changement depuis la dernière production")
         elif o.quoi == "produire":
             p = chaine.Production(chaine.trouver(o.jeu))
@@ -121,6 +137,17 @@ def main():
             dire(chaine.resume(p, livrer=o.jusque == "livraison"))
         elif o.quoi == "etat":
             dire(chaine.resume(chaine.Production(chaine.trouver(o.jeu))))
+        elif o.quoi == "audit":
+            from . import audit
+            p = chaine.Production(chaine.trouver(o.jeu))
+            with chaine.Verrou(p.f):
+                p._charger()
+                bilan = audit.generer(p, partage=o.partage)
+                dire(f"Bilan de production · {bilan.with_suffix('.html')}")
+                dire(f"Version Markdown · {bilan}")
+                if o.partage:
+                    dire(f"Brouillon sans journal · {p.f / 'AUDIT-partage.md'}")
+                    dire("Relire les textes et les sources avant toute copie dans docs/experiences/<jeu>/.")
         elif o.quoi == "essayer":
             from . import essai
             essai.ouvrir(chaine.trouver(o.jeu), o.volume)

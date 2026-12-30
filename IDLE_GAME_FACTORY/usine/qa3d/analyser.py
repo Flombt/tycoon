@@ -48,20 +48,27 @@ def mesurer(levels, cfg, out):
         local = {**cfg, **cfg["levels"][str(n)]}
         local["pivots"] = dict(local["pivots"])
         for obj in objets:
-            # Origine commune des structures. Une pièce articulée peut avoir son propre pivot.
-            if obj.name.split(".")[0] in ("Structure","Portail","Toiture"):
+            # Les modules déplacés ont leur propre origine. Les paramètres du
+            # modeleur priment, y compris pour les modèles antérieurs au marquage.
+            if "usine_origine" in obj:
+                local["pivots"].setdefault(obj.name, list(obj["usine_origine"]))
+            elif obj.name.split(".")[0] in ("Structure","Portail","Toiture"):
                 local["pivots"].setdefault(obj.name, cfg["origin"])
         local["origin"] = None
         print("Mesures N", n, flush=True)
         geo = geometrie.audit(objets,local)
+        geo["metrics"]["origins"] = {obj.name:dict(expected=local["pivots"].get(obj.name),
+            actual=[round(v,6) for v in obj.matrix_world.translation]) for obj in objets}
         local["origin"] = cfg["origin"]
         col = collisions.audit(objets,local)
         g = geo["metrics"]["evaluated"]
         exp = cfg["niveaux"][str(n)]["triangles"]
+        permanents = sum(v for k,v in exp.items() if k not in ("LOD0","LOD1"))
         for lod,limit in (("LOD0",cfg["budget"]),("LOD1",cfg["budget_lod1"])):
-            if exp.get(lod,0)>limit:
+            total = exp.get(lod,0)+permanents
+            if total>limit:
                 geo["issues"].append(dict(code="BUDGET_"+lod,object="Export "+lod,
-                    problem="Budget de triangles dépassé",position=[0,0,0],measure=f"{exp[lod]} / {limit}",
+                    problem="Budget de triangles dépassé",position=[0,0,0],measure=f"{total} / {limit}",
                     severity="BLOQUANT",status="mesuré",correction="Proposer une réduction ciblée sur accord."))
         for probe in col["frames"][0].get("shoulders",[])[:1]:
             for hit in probe["cross_sections"]:

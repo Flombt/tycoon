@@ -15,9 +15,10 @@ PREFIXES = {"u": "IDLE_GAME_FACTORY/usine", "a": "IDLE_GAME_FACTORY/atelier",
 SOURCES = {
     "qa-eau-visuelle": "f/validation/maritime/eau_blender.py f/validation/maritime/lancer_eau.py f/validation/maritime/VuesEau.cs",
     "qa-navigation": "f/validation/maritime/navigation.py",
-    "qa-integration-unity": "f/validation/unity/ControleImport.cs f/validation/unity/ContactMaillage.cs f/validation/unity/lancer.py f/validation/parkings/EssaiParkings.cs f/validation/parkings/lancer.py",
+    "qa-integration-unity": "KIT_BILLETTERIE/Sources/ControleUnity.cs KIT_RESTAURATION/Sources/ControleUnity.cs "
+                            "f/validation/unity/ControleImport.cs f/validation/unity/ContactMaillage.cs f/validation/unity/lancer.py f/validation/parkings/EssaiParkings.cs f/validation/parkings/lancer.py",
     "reproduction-jeu": "f/validation/unity/RejeuParc.cs",
-    "qa-geometrie": "u/qa3d/geometrie.py",
+    "qa-geometrie": "u/qa3d/geometrie.py f/validation/qa3d/comparer_imports.py",
     "qa-collisions": "u/qa3d/collisions.py",
     "qa-compatibilite": "u/qa3d/compatibilite.py",
     "qa-vision": "u/qa3d/vues.py u/premiere_image.py",
@@ -27,9 +28,11 @@ SOURCES = {
                             "p/Park/Shaders/ParkGlass.shader p/Park/Shaders/ParkPalette.shader p/Park/Shaders/ParkWater.shader",
     "evenements": "a/escales.py a/heliport.py Integrations/Snowlift/Heliport/**",
     "audio-jeu": "u/audio.py p/Park/ParkLoudness.cs p/Park/ParkSound.cs",
-    "modeleur": "KIT_PAYSAGE/Sources/** a/reperes_mecaniques.py Futurs_jeux/*/Fabrique/modeles/*.py f/exemples/modeles/*.py "
+    "modeleur": "KIT_BILLETTERIE/Sources/*.py KIT_RESTAURATION/Sources/*.py "
+                "KIT_PAYSAGE/Sources/** a/reperes_mecaniques.py Futurs_jeux/*/Fabrique/modeles/*.py f/exemples/modeles/*.py "
                  "a/noyau/** a/finition.py a/batir.py a/gabarits.py a/traces.py a/attractions.py u/modeles.py u/aide_atelier.py",
-    "terrain-parking": "u/carte.py u/parking.py u/parkings/** a/grand_parking.py a/parkings3d.py p/Park/ParkGround.cs p/Park/ParkArrival.cs "
+    "terrain-parking": "f/exemples/paysages/*.json Futurs_jeux/*/Fabrique/Paysage.json "
+                       "u/carte.py u/parking.py u/parkings/** a/grand_parking.py a/parkings3d.py p/Park/ParkGround.cs p/Park/ParkArrival.cs "
                        "p/Park/Shaders/ParkGround.shader p/Park/Shaders/ParkMarks.shader p/Park/Shaders/ParkLandscape.shader "
                        "p/Park/Landscape/LandscapeLand.cs p/Park/Landscape/LandscapePlan.cs p/Park/Landscape/LandscapeSpec.cs p/Park/Landscape/LandscapeMark.cs "
                        "p/Park/Landscape/ParkScenery.cs KIT_PAYSAGE/Configurations/** KIT_PAYSAGE/installer.py",
@@ -58,8 +61,9 @@ SOURCES = {
                      "f/validation/notifications/ReminderPolicyTest.java "
                      "u/controle.py u/references.py u/preuves.py u/coherence.py "
                      "f/validation/unity/verifier_archive_windows.py p/Park/ParkReview.cs p/Park/Landscape/LandscapeReview.cs v/Tests/** "
-                     "v/Editor/TycoonChecks.cs t/Commerce/test_*.py t/Commerce/serveur/test_*.py",
-    "pilote": "u/qa3d/__init__.py u/qa3d/__main__.py u/qa3d/analyser.py u/qa3d/dossier.py u/qa3d/declarer.py p/Core/ParkSession.cs f/defauts.json u/__init__.py u/__main__.py u/commun.py u/chaine.py u/skills.py u/equipe.py u/lots.py u/garde_git.py",
+                     "v/Editor/TycoonChecks.cs t/Commerce/test_*.py t/Commerce/serveur/test_*.py "
+                     ".github/workflows/controle-kit.yml",
+    "pilote": "u/qa3d/__init__.py u/qa3d/__main__.py u/qa3d/analyser.py u/qa3d/dossier.py u/qa3d/declarer.py p/Core/ParkSession.cs f/defauts.json u/__init__.py u/__main__.py u/commun.py u/chaine.py u/skills.py u/equipe.py u/lots.py u/garde_git.py u/audit.py u/scelles.py Futurs_jeux/*/Fabrique/audit.json",
 }
 ROLES = (set(SOURCES) - {"pilote"}) | LECTEURS
 PROFILS_CIBLES = {"revue-commit", "revue-push", "suivi-publication", "qa-eau-visuelle", "qa-navigation"}
@@ -267,10 +271,12 @@ def inventaire(racine):
     """Aucune écriture ni inspection des jeux privés ou des caches Unity."""
     chemins = []
     for dossier in ("f/usine", "f/validation", "f/banc", "f/atelier", "f/exemples",
-                    "MOBILE_TYCOON_FRAMEWORK/Assets", "t", "p", "Integrations/Snowlift", "KIT_PAYSAGE/Sources", "KIT_PAYSAGE/Configurations"):
+                    "MOBILE_TYCOON_FRAMEWORK/Assets", "t", "p", "Integrations/Snowlift",
+                    "KIT_BILLETTERIE/Sources", "KIT_RESTAURATION/Sources", "KIT_PAYSAGE"):
         debut, _, reste = dossier.partition("/")
         for p in (racine / PREFIXES.get(debut, debut) / reste).rglob("*"):
-            if p.suffix.lower() not in {".cs", ".java", ".py", ".ps1", ".asmdef", ".csproj", ".uss", ".uxml", ".shader", ".tss"}:
+            donnees = p.suffix.lower() == ".json" and (dossier == "f/exemples" or p.parent == racine / "KIT_PAYSAGE/Configurations")
+            if not donnees and p.suffix.lower() not in {".cs", ".java", ".py", ".ps1", ".asmdef", ".csproj", ".uss", ".uxml", ".shader", ".tss"}:
                 continue
             if set(p.relative_to(racine).parts) & {"obj", "bin", "__pycache__", ".venv", "Library"}:
                 continue
@@ -296,13 +302,25 @@ def prevention(fiches):
         vus.add(cle)
         if fiche["skill"] not in skills:
             erreurs.append(f"Skill inconnu · fiche {i} · {fiche['skill']}")
+        if "repere" in fiche and "source" not in fiche:
+            erreurs.append(f"Repère sans source · fiche {i}")
         if "source" in fiche:
             chemin = fiche["source"]
             try:
                 attendu = responsable(chemin)
-                if not (RACINE / chemin).is_file() or attendu != fiche["agent"]:
-                    erreurs.append(f"Source ou attribution incohérente · fiche {i} · {chemin} · attendu {attendu}")
-            except (TypeError, ValueError):
+                # Le pilote garde seul ses écritures. Une fiche de prévention
+                # sur ses sources désigne un lecteur indépendant de ces outils.
+                permis = ("coherence-depot", "qa-capitalisation") if attendu == "pilote" else (attendu,)
+                if not (RACINE / chemin).is_file() or fiche["agent"] not in permis:
+                    erreurs.append(f"Source ou attribution incohérente · fiche {i} · {chemin} · attendu {' ou '.join(permis)}")
+                elif "repere" in fiche:
+                    # Un nom entier et stable résiste aux changements de lignes.
+                    # La revue indépendante vérifie le sens de la référence.
+                    repere = fiche["repere"]
+                    if (not isinstance(repere, str) or not repere.isidentifier()
+                            or not re.search(rf"\b{re.escape(repere)}\b", (RACINE / chemin).read_text(encoding="utf-8-sig"))):
+                        erreurs.append(f"Repère absent ou invalide · fiche {i} · {chemin} · {repere}")
+            except (OSError, TypeError, ValueError):
                 erreurs.append(f"Source invalide · fiche {i}")
         if fiche["agent"] not in ROLES:
             erreurs.append(f"Agent inconnu · fiche {i} · {fiche['agent']}")

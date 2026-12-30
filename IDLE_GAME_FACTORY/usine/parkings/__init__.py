@@ -46,6 +46,8 @@ class Bibliotheque:
         from . import catalogue
         self.cat, self.ref, self.taille, self.style = catalogue, ref, taille, style
         self.famille = ref.split("/")[0]
+        # L'atelier y dessine dès le premier niveau l'allée, les plantations et les bandes des places.
+        self.parvis_integre = self.famille == "vegetalise"
         self.noms = list(catalogue.FAMILLES[self.famille]["niveaux"])
 
     def niveau(self, n):
@@ -114,16 +116,22 @@ def pour(concept):
 def _accorder(concept, choix):
     """le plan est figé, pas les arbres : ils suivent la palette du parc. Fait à la lecture, car l'étape concept,
     déjà faite, n'est pas rejouée quand seul l'atelier change."""
-    if choix.get("style"):
+    if isinstance(choix, dict) and isinstance(choix.get("style"), dict) and choix["style"]:
         from . import selection
-        choix["style"]["essence"] = selection.style(concept, choix["modele"])["essence"]
+        try:
+            choix["style"]["essence"] = selection.style(concept, choix["modele"])["essence"]
+        except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+            # La lecture précède le contrôle de forme. Laisser celui-ci nommer les champs invalides.
+            from .. import conception
+            if not conception.controler(concept):
+                raise
     return choix
 
 
 def verser(concept, fabrique):
     """ajoute au concept lu le choix figé du jeu, sans rien écrire"""
     f = Path(fabrique) / "parking.json"
-    if concept.get("parking") is not None and "modele" not in concept["parking"] and f.exists():
+    if isinstance(concept, dict) and isinstance(concept.get("parking"), dict) and "modele" not in concept["parking"] and f.exists():
         concept["parking"]["choix"] = _accorder(concept, json.loads(f.read_text(encoding="utf-8-sig")))
     return concept
 

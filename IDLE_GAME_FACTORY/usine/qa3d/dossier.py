@@ -5,7 +5,7 @@ import math
 import re
 from pathlib import Path
 
-from .. import parkings
+from .. import conception, parkings
 from ..commun import lire, Refus
 
 
@@ -21,21 +21,9 @@ def signature(obj):
     return hashlib.sha256(json.dumps(obj, sort_keys=True, ensure_ascii=False, allow_nan=False).encode()).hexdigest()
 
 
-def vue_initiale(carte, concept, yaw):
-    # Même largeur initiale que ParkGame.MakeView, à l'échelle 486 × 864.
-    x, z = math.cos(math.radians(yaw)), -math.sin(math.radians(yaw))
-    def bords(t, width, depth):
-        centre = t["x"]*x + t["z"]*z
-        rayon = (width*abs(x) + depth*abs(z))/2
-        return [centre-rayon, centre+rayon]
-    pk = carte["parking"]
-    a, b = parkings.pour(concept).ouest_est(1)
-    points = bords(dict(x=pk["x"]+(a+b)/2, z=pk["z"]), b-a, 10)
-    for i in concept["installations"]:
-        if i.get("ouvert", 0) > 0:
-            t = carte["terrains"][i["id"]]
-            points.extend(bords(t, t["width"], t["depth"]))
-    return min(42, max(31, max(points)-min(points)+2))*864/486
+def vue_initiale(carte, concept, yaw, niveaux=None, pitch=46):
+    from ..carte import cadrage_depart
+    return cadrage_depart(concept, carte, niveaux=niveaux, camera=(pitch, yaw))[2] * 864 / 486
 
 
 def trajets(carte, nom, niveau):
@@ -72,7 +60,7 @@ def trajets(carte, nom, niveau):
 def parametrer(jeu, nom):
     root = Path(jeu).resolve()
     f = root/"Fabrique"
-    carte, concept = lire(f/"carte.json"), parkings.verser(lire(f/"concept.json"), f)
+    carte, concept = lire(f/"carte.json"), conception.ouverture(parkings.verser(lire(f/"concept.json"), f))
     batiments = {item["id"]: item for item in concept["installations"]}
     if nom not in batiments or not all(re.fullmatch(r"[a-zA-Z0-9_-]+", k) for k in batiments):
         raise ValueError("Identifiant de bâtiment absent ou invalide")
@@ -83,19 +71,21 @@ def parametrer(jeu, nom):
         if info["id"] != k or set(info["niveaux"]) != expected or not expected:
             raise ValueError(f"Niveaux manquants ou inattendus · {k}")
         return dict(footprint=[t["width"],t["depth"]], niveaux=info["niveaux"])
-    def enveloppe(k):
-        """Seule la place occupée par un voisin compte : retoucher sa couleur ou ses trajets ne périme pas cette revue."""
-        q = fiche(k)
+    def enveloppe(q):
+        """Garder les fiches complètes pour le cadrage, seulement les volumes pour les contacts entre voisins."""
         return dict(q, niveaux={n:{c:v[c] for c in ("boite","volume") if c in v} for n, v in q["niveaux"].items()})
     obj = fiche(nom)
     source = f/"Blender"/(nom+".blend")
     opt = lire(f/"Parametres3D"/(nom+".json"), {})
     camera = opt.get("camera", [46, -11.5])
+    voisins = {k:fiche(k) for k in batiments if k!=nom}
+    ouverts = {k:(obj if k==nom else voisins[k])["niveaux"][str(i["ouvert"])]
+               for k,i in batiments.items() if i.get("ouvert")}
     cfg = dict(name=nom, **obj, title=batiments[nom]["titre"], sha256=digest(source),
-               camera=camera, camera_height=opt.get("camera_height", vue_initiale(carte,concept,camera[1])),
+               camera=camera, camera_height=opt.get("camera_height", vue_initiale(carte,concept,camera[1],ouverts,camera[0])),
                origin=[0,0,0], ground=0, step=5, budget=70000, budget_lod1=32000,
                radius=.22, height=1.55, tolerance=.01, weld=.00001,
-               neighbours={k:enveloppe(k) for k in batiments if k!=nom}, levels={},
+               neighbours={k:enveloppe(q) for k,q in voisins.items()}, levels={},
                exports={k:digest(root/"Assets/Jeu/Modeles"/f"{nom}_{k}.fbx") for k in obj["niveaux"]})
     for key in ("tolerance","radius","height","budget","budget_lod1","weld","camera_height"):
         val = opt.get(key,cfg[key])
@@ -110,7 +100,10 @@ def parametrer(jeu, nom):
         if par.get("shoulder_probe"):
             cfg["levels"][k]["shoulder_probe"] = par["shoulder_probe"]
     cfg["tools"] = {p:signature(Path(__file__).with_name(p+".py").read_text(encoding="utf-8")) for p in
-                    ("analyser","geometrie","collisions","compatibilite","vues","chef","dossier")}
+                    ("analyser","geometrie","collisions","compatibilite","vues","chef","dossier","declarer")}
+    # Compatibilité et déclarations utilisent la même classification des végétaux.
+    from atelier.themes import PLANTES
+    cfg["tools"]["plantes"] = signature(sorted(PLANTES))
     cfg["stamp"] = signature(cfg)
     return cfg
 
@@ -140,7 +133,9 @@ def examiner(out,cfg):
             data=lire(out/name)
             fichiers[name]=digest(out/name)
             if agent=="geometrie":
-                exiger(bool(data["metrics"]["evaluated"]["objects"]), "Maillage absent")
+                objets = data["metrics"]["evaluated"]["objects"]
+                exiger(bool(objets), "Maillage absent")
+                exiger(set(data["metrics"]["origins"]) == set(objets), "Relevé des origines incomplet")
             else:
                 metrics=data["metrics"]
                 exiger(metrics["paths"]==len(cfg["levels"][k]["paths"]) and metrics["objects"]>0
@@ -151,6 +146,7 @@ def examiner(out,cfg):
     fichiers["compatibilite.json"]=digest(out/"compatibilite.json")
     attendu=len(keys)*64*sum(len(z["niveaux"]) for z in cfg["neighbours"].values())
     exiger(comp["metrics"]["cases"]==m["cases"]==attendu, "Voisinages incomplets")
+    exiger_voisins(comp["metrics"], cfg)
     brutes.extend(dict(r,agent="compatibilite") for r in comp["issues"])
     exiger(m["issues"]==[dict(r,id=f"P{n:03}") for n,r in enumerate(brutes,1)], "Mesures divergentes")
     exiger(set(v["zooms"])=={r["id"] for r in m["issues"]}, "Localisations manquantes")
@@ -197,8 +193,33 @@ def examiner(out,cfg):
     return bilan, par_n, stamp
 
 
+def exiger_voisins(metrics, cfg):
+    """Un total juste ne suffit pas lorsqu'un voisin a été compté deux fois."""
+    attendus = {nom: 64 * len(v["niveaux"]) for nom, v in cfg["neighbours"].items()}
+    if set(metrics["levels"]) != set(cfg["levels"]):
+        raise ValueError(f"{cfg['name']} · niveaux de voisinage incomplets")
+    for k, niveau in metrics["levels"].items():
+        p = niveau["placements"]
+        effectifs = {nom: v["cases"] for nom, v in p["by_neighbour"].items()}
+        if effectifs != attendus or p["cases"] != sum(attendus.values()):
+            raise ValueError(f"{cfg['name']} N{k} · voisin manquant ou nombre de rotations incorrect")
+
+
+def exiger_declarations(jeu, noms):
+    """Un avis ancien peut être intact alors que ses règles de déclaration ont changé."""
+    from .declarer import perimees
+    noms = list(noms)
+    if not all(re.fullmatch(r"[a-zA-Z0-9_-]+", nom) for nom in noms):
+        raise ValueError("Identifiant de bâtiment invalide")
+    vieux = perimees(jeu, noms)
+    if vieux:
+        raise Refus("Déclarations 3D à refaire avec les règles actuelles",
+                    [f'python -B -m usine.qa3d declarer "{jeu}" {",".join(vieux)}'])
+
+
 def exiger_validation(jeu, concept):
     """Contrôle avant l'entrée en production, y compris lors de la reprise du cache."""
+    exiger_declarations(jeu, (item["id"] for item in concept["installations"]))
     erreurs=[]
     for item in concept["installations"]:
         nom=item["id"]

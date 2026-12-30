@@ -68,6 +68,9 @@ def boucle(place):
 
 def tours(place, secondes):
     """un long séjour refait la boucle au lieu de la parcourir au ralenti"""
+    if place.get("mode") in ("elevation", "manege"):
+        # Le tracé d'un mobile décrit déjà le cycle complet, tours compris.
+        return 1
     return max(1, round(secondes * CROISIERE.get(place.get("mode"), 1) / longueur(place))) if boucle(place) else 1
 
 
@@ -84,6 +87,19 @@ def duree(i, k, facteur, places=()):
     return round(s, 1)
 
 
+def tarif_unitaire(prix, coefficient=1):
+    """Le plancher d’une pièce concerne seulement les tarifs strictement positifs."""
+    return 0 if prix == 0 else max(1, round(prix * coefficient))
+
+
+def cout_choix(concept):
+    """Nombre de billets au prix du guichet au niveau déjà ouvert (ParkSession.Fare)."""
+    entree = next(i for i in concept["installations"] if i["role"] == "entrance")
+    base = tarif_unitaire(entree["prix"])
+    billet = round(base * (10 + 3 * (entree["ouvert"] - 1)) / 10)
+    return concept.get("premier_choix", {}).get("billets", 2) * billet
+
+
 def affluence(c):
     """assez de visiteurs pour que les attractions finies vivent, sans dépasser ce qu'un téléphone peut animer"""
     return max(80, min(240, round(1.02 * sum(i["paliers"][-1]["places"] for i in c["installations"] if i["role"] == "activity"))))
@@ -98,19 +114,23 @@ def assembler(c, carte, fiches=None, prix=None):
     inst = []
     for i in c["installations"]:
         t, cout = T[i["id"]], tarifs.get(i["id"], {})
+        montant = tarif_unitaire(i["prix"], pente ** (i["zone"] / max(1, len(c["zones"]) - 1)))
+        # Conserver les indices de qualité des anciennes sauvegardes. Une halte
+        # gratuite ne vend aucun cran de tarif, y compris avec un vieux prix.json.
+        qualite = cout.get("tarif", [0] * CRANS) if montant else [0] * CRANS
         niveaux = []
         for k, q in enumerate(i["paliers"], 1):
             place = fiches.get(i["id"], {}).get(str(k)) or places_provisoires(i, q)
             s = duree(i, k, prix.get("durees", {}).get(i["id"], 1), place)
             place = [dict(p, laps=tours(p, s)) for p in place]
             niveaux.append(dict(stage=q["nom"], benefit=q["apport"], cost=(cout.get("niveaux") or [0] * 10)[k - 1], slots=q["places"], queue=q["file"],
-                                seconds=s, headway=q.get("intervalle", 1) if i["mode"] == "circuit" else MODES[i["mode"]][3],
+                                seconds=s, headway=q.get("intervalle", MODES["circuit"][3]) if i["mode"] == "circuit" else MODES[i["mode"]][3],
                                 workSeconds=1.5 + 1.5 * k, places=place))
         inst.append(dict(id=i["id"], label=i["titre"], activity=i["action"], unit=i["unite"], role=i["role"], requires=i.get("requis", ""),
-                         sound=i.get("son", SONS[i["role"]]), zone=i["zone"], door=t["door"], leave=t["leave"], openLevel=i.get("ouvert", 0), fare=max(1, round(i["prix"] * pente ** (i["zone"] / max(1, len(c["zones"]) - 1)))),
+                         sound=i.get("son", SONS[i["role"]]), zone=i["zone"], door=t["door"], leave=t["leave"], openLevel=i.get("ouvert", 0), fare=montant,
                          x=t["x"], z=t["z"], width=t["width"], depth=t["depth"], west=t["west"], east=t["east"], height=t["height"], appeal=round(i["attrait"] * prix.get("attraits", {}).get(i["id"], 1), 3),
                          batch=i["mode"] == "groupe", wear=bool(i.get("tenue")), boardSeconds=max(4, i["paliers"][0].get("intervalle", 8)),
-                         queue=t["queue"], levels=niveaux, speedCosts=cout.get("vitesse", [0] * CRANS), fareCosts=cout.get("tarif", [0] * CRANS),
+                         queue=t["queue"], levels=niveaux, speedCosts=cout.get("vitesse", [0] * CRANS), fareCosts=qualite,
                          speedLabel=i.get("personnel", VITESSE[i["role"]]), fareLabel=i.get("qualite", TARIF[i["role"]])))
     p, pk = c["parking"], carte["parking"]
     P = parkings.pour(c)
@@ -120,6 +140,8 @@ def assembler(c, carte, fiches=None, prix=None):
     if P.neuf:
         for n, niveau in enumerate(paliers, 1):
             niveau.update(south=P.sud(n), pits=[v for f in P.fosses(n) for v in f], clearings=[v for f in P.clairieres(n) for v in f])
+        if P.parvis_integre:
+            paliers[0]["modelForecourt"] = True
     route = dict(bendFrom=pk["coude"], bendRadius=pk["rayon"], bendAngle=pk["angle"]) if "coude" in pk else {}
     zones = []
     for z, (q, r) in enumerate(zip(c["zones"], carte["zones"])):
@@ -127,10 +149,11 @@ def assembler(c, carte, fiches=None, prix=None):
         zones.append(dict(id=f"zone-{z + 1}", label=q["titre"], tagline=q["accroche"], cost=(prix.get("zones") or [0] * 10)[z],
                           needOpen=max(0, avant - 1), x0=r["x0"], x1=r["x1"], z0=r["z0"], z1=r["z1"]))
     but = prix.get("objectifs") or objectifs(c)
-    a = prix.get("arrivees", {})
+    a = {**c.get("arrivees", {}), **prix.get("arrivees", {})}
     event = choix(c)
     return dict(eventName=event["titre"], eventIcon=event["icone"], eventReason=event["raison"], schema=2, id=c["id"], title=c["titre"], theme=c["theme"], currency=c.get("monnaie", "pièces"), startingCoins=prix.get("depart", 100),
                 offlineLimitSeconds=7200, offlineRate=0.2, walkSpeed=1.48, maxVisitors=a.get("visiteurs", affluence(c)),
+                warmSeconds=a.get("avance", 80),
                 arrival=dict(carSeconds=a.get("cadence", 9), appealGain=a.get("attrait", 0.11), groupMin=1, groupMax=4),
                 parking=dict(label=p.get("titre", "Parking"), x=pk["x"], z=pk["z"], roadZ=pk["route"], roadWidth=6.6, roadHalf=pk["demi"], carSpeed=7, lotSpeed=3.6,
                              coachNode=pk["excursion"], node=pk["noeud"], shuttleNode=pk["navette"], shuttleX=pk["arret"], **route, levels=paliers),

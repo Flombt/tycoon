@@ -1,5 +1,5 @@
 """Construit, contrôle et exporte les modèles d'un jeu.
-blender -b --factory-startup --python batir.py -- <dossier du jeu> <id|communs|personnages> [...] [vue=<dossier>] [n=1,5] [sans-export]
+blender -b --factory-startup --python-exit-code 1 --python batir.py -- <dossier du jeu> <id|communs|personnages> [...] [vue=<dossier>] [n=1,5] [sans-export]
 Sort une ligne RESULTAT <json> par modèle : triangles, défauts. Aucune image n'est produite sans vue=."""
 import hashlib, json, math, os, random, sys
 ICI = os.path.dirname(os.path.abspath(sys.argv[sys.argv.index('--python') + 1])); sys.path[:0] = [ICI, ICI + '/noyau']
@@ -19,7 +19,7 @@ from usine.carte import TAILLES
 CONCEPT = BIB.verser(json.load(open(FAB + '/concept.json', encoding='utf-8-sig')), FAB); SORTIE = JEU + '/Assets/Jeu/Modeles'; BLEND = FAB + '/Blender'; FICHES = FAB + '/fiches'
 if 'modele' in OPT: CONCEPT['parking'] = dict(CONCEPT['parking'], modele=OPT['modele'], taille=OPT.get('taille', 'moyen')); CONCEPT['parking'].pop('choix', None)
 sc = bpy.context.scene; s = G.s; TEINTES = themes.couleurs(CONCEPT['ambiance']); s.C = TEINTES; s.titre = CONCEPT.get('enseigne', CONCEPT['titre'].upper())[:24]
-vf.COUL.update(CONCEPT['ambiance'].get('palette_retouches', {})); COUL, NOMS, LUM, lin = vf.COUL, vf.NOMS, vf.LUM, vf.lin
+vf.COUL.update(themes.retouches(CONCEPT['ambiance'])); COUL, NOMS, LUM, lin = vf.COUL, vf.NOMS, vf.LUM, vf.lin
 if os.path.isdir(FAB + '/modeles'):     # modèles propres au jeu, même contrat que le catalogue
     import importlib; sys.dont_write_bytecode = True
     sys.path.insert(1, FAB + '/modeles')      # un modèle du jeu peut en importer un autre
@@ -36,7 +36,8 @@ def palette():
         a = np.zeros((32, 64, 4), np.float32); a[..., 3] = 1
         for k, n in enumerate(NOMS):
             x, y = k % 16 * 4, 28 - k // 16 * 4; a[y:y + 4, x:x + 4, :3] = f(n)
-        im = bpy.data.images.new(nom, 64, 32); im.pixels.foreach_set(a.ravel()); im.filepath_raw = d + nom + '.png'; im.file_format = 'PNG'; im.save()
+        im = bpy.data.images.new(nom, 64, 32); im.pixels.foreach_set(a.ravel()); im.filepath_raw = d + nom + '.part.png'; im.file_format = 'PNG'; im.save()
+        os.replace(d + nom + '.part.png', d + nom + '.png')
 
 
 def matiere(nom):
@@ -88,11 +89,23 @@ def fusion(objets, nom, pivots=()):
     return R_, inconnues
 
 
-def exporter(nom, objs):
+def enregistrer(nom):
+    os.makedirs(BLEND, exist_ok=True)
+    if 'FINISHED' not in bpy.ops.wm.save_as_mainfile(filepath=f'{BLEND}/{nom}.blend', compress=True, copy=True):
+        raise RuntimeError(f'Échec de l’enregistrement de {nom}.blend')
+
+
+def exporter(nom, objs, bake=True):
     os.makedirs(SORTIE, exist_ok=True); q = bpy.data.scenes.new('x'); [q.collection.objects.link(o) for o in objs]; bpy.context.window.scene = q; tmp = f'{SORTIE}/{nom}.fbx.part'
-    with bpy.context.temp_override(scene=q, view_layer=q.view_layers[0]):
-        [o.select_set(True) for o in objs]; bpy.ops.export_scene.fbx(filepath=tmp, check_existing=False, use_selection=True, object_types={'MESH', 'EMPTY'}, axis_forward='Z', axis_up='Y', use_space_transform=True, bake_space_transform=True, apply_scale_options='FBX_SCALE_UNITS', mesh_smooth_type='FACE', bake_anim=False, add_leaf_bones=False, path_mode='STRIP')
-    os.replace(tmp, f'{SORTIE}/{nom}.fbx'); bpy.context.window.scene = sc; bpy.data.scenes.remove(q)
+    try:
+        with bpy.context.temp_override(scene=q, view_layer=q.view_layers[0]):
+            for o in objs: o.select_set(True)
+            statut = bpy.ops.export_scene.fbx(filepath=tmp, check_existing=False, use_selection=True, object_types={'MESH', 'EMPTY'}, axis_forward='Z', axis_up='Y', use_space_transform=True, bake_space_transform=bake, apply_scale_options='FBX_SCALE_UNITS', mesh_smooth_type='FACE', bake_anim=False, add_leaf_bones=False, path_mode='STRIP')
+            if 'FINISHED' not in statut:
+                raise RuntimeError(f'Échec de l’export de {nom}.fbx')
+        os.replace(tmp, f'{SORTIE}/{nom}.fbx')
+    finally:
+        bpy.context.window.scene = sc; bpy.data.scenes.remove(q)
 
 
 # ---------------------------------------------------------------- contrôles
@@ -122,7 +135,10 @@ def caler(L, B, assis, leve=False):
                 h = _pas(B, p.x, p.y, p.z + .42, .85)
                 if h is not None and abs(h - p.z) < .34 and (not Q or abs(h - Q[-1].z) < .30) and (not pres or p.z < h < .3): p = V((p.x, p.y, max(h, 0)))
             # bord d'un plancher : on monte la marche là où elle est, sans enfoncer les pieds sur les derniers centimètres
-            if Q and not pres and .009 < abs(p.z - Q[-1].z) < .30 and (p.xy - Q[-1].xy).length > .03:
+            # Sous la berge, garder la pente dessinée pour les nageurs. Ramener
+            # chaque segment immergé au niveau zéro produirait un escalier fictif.
+            if (Q and not pres and min(p.z, Q[-1].z) > -.06
+                    and .009 < abs(p.z - Q[-1].z) < .30 and (p.xy - Q[-1].xy).length > .03):
                 u, v = Q[-1].copy(), p.copy(); bas, haut = u.z, v.z
                 for _ in range(6):
                     m = (u + v) / 2; z = max(_pas(B, m.x, m.y, max(bas, haut) + .3, .8) or 0, 0)
@@ -153,7 +169,9 @@ def controler(i, n, q, col, R_, inconnues):
     if dep > .5: d.append(f'dépasse de son emprise de {dep:.1f} m')
     if b1[2] > i['hauteur'] * 1.12 + .3: d.append(f"monte à {b1[2]:.1f} m pour {i['hauteur']} prévus")
     tri = {a[1:]: len(o.data.polygons) for a, o in R_.items()}
-    if tri.get('LOD0', 0) > 70000 or tri.get('LOD1', 0) > 32000: d.append(f'trop de triangles {tri}')
+    fixes = sum(v for a, v in tri.items() if a not in ('LOD0', 'LOD1'))
+    if tri.get('LOD0', 0) + fixes > 70000 or tri.get('LOD1', 0) + fixes > 32000:
+        d.append(f'trop de triangles en comptant les parties visibles aux deux distances {tri}')
     murs = set(); sol_ = 0
     for x in P:
         en_eau = x['mode'] in ('nage', 'barbote', 'vague', 'bain'); fixe = en_eau or x['pose'] in ('assis', 'allonge')
@@ -181,8 +199,12 @@ def controler(i, n, q, col, R_, inconnues):
     for x in dormeurs:
         a = V(x['ride'][0]); h = B.ray_cast(a + V((0, 0, .75)), V((0, 0, -1)), 1.2)[0]
         if not h or abs(h.z - a.z - .51) > .14: d.append(f'visiteur allongé à {((h.z if h else 0) - a.z - .51) * 100:.0f} cm de son siège'); break
-    # silhouette vue du dessus, pièces animées comprises, pour comparer un niveau au suivant
-    Bt, qui = surface(col, True, True); eau = {o.name for o in col.objects if o.type == 'MESH' and any(m.name[3:6] == 'eau' for m in o.data.materials)}; H = np.zeros((int(p * 2), int(l * 2), 2))
+    # silhouette vue du dessus, pour comparer un niveau au suivant
+    # La silhouette comporte la nacelle et le toit du manège. Le sol de marche
+    # calculé plus haut continue d'ignorer ces volumes mobiles.
+    Bt, qui = surface(col, eau=True, mobiles=True)
+    eau = {o.name for o in col.objects if o.type == 'MESH' and any(m.name[3:6] == 'eau' for m in o.data.materials)}
+    H = np.zeros((int(p * 2), int(l * 2), 2))
     for y in range(H.shape[0]):
         for x in range(H.shape[1]):
             h = Bt.ray_cast(V((-l / 2 + x / 2 + .25, -p / 2 + y / 2 + .25, 40)), V((0, 0, -1))); H[y, x] = (h[0].z, 1 + (qui[h[2]] in eau)) if h[0] else (0, 0)
@@ -194,24 +216,44 @@ def construire(i, n):
     s.C = themes.nuancer(TEINTES, themes.teinte(CONCEPT, i)); s.i = i; s.l, s.p = i['emprise']; s.F, s.h, s.k, s.v = -s.p / 2, i['hauteur'], q['places'], q.get('voies', 1); s.n = n; f = G.GABARITS[i['decor3d']]
     g = n if nb == 5 else max(1, min(5, round(1 + (n - 1) * 4 / max(1, nb - 1))))
     with vf.part('Structure'): f(g)
-    bpy.context.view_layer.update(); bilan = finition.finir(col, i['emprise'], G.PLACES); bilan.get('reste') and print(f"FINITION {i['id']} N{n} {bilan}", flush=True)
+    bpy.context.view_layer.update()
+    # La finition peut déplacer un module entier pour libérer un passage. Reporter
+    # seulement sa translation, en conservant tout écart d'origine déjà présent.
+    avant = {o.name: o.matrix_world.translation.copy() for o in col.objects if 'usine_origine' in o}
+    bilan = finition.finir(col, i['emprise'], G.PLACES)
+    bpy.context.view_layer.update()
+    for o in col.objects:
+        if o.name in avant and 'usine_origine' in o:
+            delta = o.matrix_world.translation - avant[o.name]
+            if delta.length > 1e-6:
+                o['usine_origine'] = list(V(o['usine_origine']) + delta)
+    if bilan.get('reste'):
+        print(f"FINITION {i['id']} N{n} {bilan}", flush=True)
     return col, q
 
 
 def signature(objets):
     """empreinte de ce qu'on voit : formes, places, couleurs. Deux constructions identiques ont la même, même si l'atelier a changé entre-temps"""
-    h = hashlib.sha256()
+    # Une scène visuellement proche peut modifier la projection des normales,
+    # le pivot d'une pièce ou les réglages de l'export.
+    import inspect
+    h = hashlib.sha256((bpy.app.version_string + inspect.getsource(exporter)).encode())
     for o in sorted(objets, key=lambda o: o.name.replace('_', ' ')):
         me = o.data; P = np.empty(len(me.vertices) * 3, 'f'); me.vertices.foreach_get('co', P); M = np.array(o.matrix_world); P = P.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
         F = np.empty(len(me.loops), 'i'); me.loops.foreach_get('vertex_index', F); K = np.empty(len(me.polygons), 'i'); me.polygons.foreach_get('material_index', K); T = np.empty(len(me.polygons), 'i'); me.polygons.foreach_get('loop_total', T)
         h.update(repr((o.name.split('.')[0], [m.name if m else '' for m in me.materials])).encode())
-        for A in (np.round(P, 4) + 0., F, K, T): h.update(A.tobytes())
+        h.update(repr([tuple(m.diffuse_color) if m else None for m in me.materials]).encode())
+        S = np.empty(len(me.polygons), bool); me.polygons.foreach_get('use_smooth', S)
+        for A in (M, np.round(P, 4) + 0., F, K, T, S): h.update(A.tobytes())
         for u in me.uv_layers: A = np.empty(len(me.loops) * 2, 'f'); u.data.foreach_get('uv', A); h.update((np.round(A, 4) + 0.).tobytes())
     return h.hexdigest()[:24]
 
 
 def batiment(i):
-    ancienne = f"{FICHES}/{i['id']}.json"; ancienne = json.load(open(ancienne, encoding='utf-8')).get('formes', {}) if os.path.exists(ancienne) else {}; formes = {}
+    from pathlib import Path
+    from usine.modeles import formes_valides
+    ancienne = formes_valides(CONCEPT, Path(JEU), i['id'])
+    formes = {}
     niveaux = [int(x) for x in OPT['n'].split(',')] if 'n' in OPT else range(1, len(i['paliers']) + 1); fiche = dict(id=i['id'], niveaux={}); defauts = []; avant = None; tout = {}; cols = []; larg = i['emprise'][0]
     for n in niveaux:
         try: col, q = construire(i, n)
@@ -228,31 +270,40 @@ def batiment(i):
             if a.get('t') == 'employe' and all(math.dist(e['at'], b['at']) > .3 for b in emp): emp.append(e)
         tour = np.concatenate([np.array([v.co for v in o.data.vertices]) + (np.array(next(m['pivot'] for m in G.MOBILES if a == '_Mobile_' + m['nom'])) if a.startswith('_Mobile_') else 0) for a, o in R_.items() if a != '_LOD1'])
         volume = [[round(float(v), 3) for v in U(tour.min(0))], [round(float(v), 3) for v in U(tour.max(0))]]     # tout ce qui est exporté, végétation comprise : comparé à l'import
-        fiche['niveaux'][n] = dict(triangles=tri, boite=boite, volume=volume, employes=emp, mobiles=[dict(nom=m['nom'], sorte=m['sorte'], pivot=U(m['pivot']), vitesse=m['vitesse']) for m in G.MOBILES],
+        mobiles = []
+        for m in G.MOBILES:
+            piece = R_.get('_Mobile_' + m['nom'])
+            if piece is None:
+                defauts.append(f"N{n} · pièce mobile sans géométrie exportée · {m['nom']}")
+                continue
+            coords = np.array([v.co for v in piece.data.vertices]) + np.array(m['pivot'])
+            mobiles.append(dict(nom=m['nom'], sorte=m['sorte'], pivot=U(m['pivot']), vitesse=m['vitesse'],
+                                volume=[U(coords.min(0)), U(coords.max(0))]))
+        fiche['niveaux'][n] = dict(triangles=tri, boite=boite, volume=volume, employes=emp, mobiles=mobiles,
                                    places=[dict(lane=x['lane'], mode=x['mode'], pose=x['pose'], prop=x['prop'], cap=round(x['cap']) % 360, access=plat(x['access']), ride=plat(x['ride']), leave=plat(x['leave'])) for x in G.PLACES])
-        formes[str(n)] = pieces + signature(R_.values())
+        formes[str(n)] = pieces + signature(R_.values()) + hashlib.sha256(repr(G.MOBILES).encode()).hexdigest()[:16]
         # une forme identique garde son fichier : la revue 3D déjà faite reste valable
         if 'sans-export' not in ARG and (formes[str(n)] != ancienne.get(str(n)) or not os.path.exists(f'{SORTIE}/{nom}.fbx')): exporter(nom, list(R_.values()))
-        if 'vue' in OPT:     # des mannequins vérifient aussi les points donnés au jeu
-            vf.COLL[0] = col
-            for j, x in enumerate(G.PLACES):
-                r = V(x['ride'][(j * 7) % len(x['ride'])]) if len(x['ride']) > 1 else V(x['ride'][0]); L = x['ride']; t = (j * 7) % len(L); u = V(L[min(t + 1, len(L) - 1)]) - V(L[max(t - 1, 0)]); cap = math.degrees(math.atan2(u.x, u.y)) if len(L) > 1 else x['cap']
-                h = communs.HABITANTS[j % 6]; kit.perso(x['pose'], h[0], h[1], h[2], None, h[3], at=r, yaw=180 - cap)
-                if x['prop']: kit_prop = G.monture(x['prop'], s.C['a'], at=r, yaw=180 - cap)
         for o in R_.values(): bpy.data.objects.remove(o)
-        dx = (n - niveaux[0]) * (larg + 2.5); cols.append((col, dx))
+        dx = (n - niveaux[0]) * (larg + 2.5); cols.append((col, dx, list(G.PLACES) if 'vue' in OPT else []))
         for o in col.objects: o.matrix_world = Matrix.Translation((dx, 0, 0)) @ o.matrix_world
     if 'sans-export' not in ARG and 'n' in OPT and os.path.exists(f"{FICHES}/{i['id']}.json"):     # construction partielle : les autres niveaux restent en place
         fiche['niveaux'] = {**json.load(open(f"{FICHES}/{i['id']}.json", encoding='utf-8'))['niveaux'], **{str(k): v for k, v in fiche['niveaux'].items()}}
     fiche['formes'] = {**(ancienne if 'n' in OPT else {}), **formes}; inchange = fiche['formes'] == ancienne and os.path.exists(f"{BLEND}/{i['id']}.blend")
     if 'sans-export' not in ARG:
-        os.makedirs(BLEND, exist_ok=True); os.makedirs(FICHES, exist_ok=True); json.dump(fiche, open(f"{FICHES}/{i['id']}.json.part", 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); os.replace(f"{FICHES}/{i['id']}.json.part", f"{FICHES}/{i['id']}.json")
-        if 'n' not in OPT and not inchange: bpy.ops.wm.save_as_mainfile(filepath=f"{BLEND}/{i['id']}.blend", compress=True, copy=True)
-    if 'vue' in OPT: vue(OPT['vue'] + f"/{i['id']}.png", sum(dx for _, dx in cols) / max(1, len(cols)), (larg + 2.5) * len(cols), i['emprise'][1], i['hauteur'])
-    for col, _ in cols:
-        for o in list(col.objects): bpy.data.objects.remove(o)
-        bpy.data.collections.remove(col)
-    vf.CACHE.clear(); print('RESULTAT ' + json.dumps(dict(id=i['id'], defauts=defauts, triangles=tout), ensure_ascii=False), flush=True)
+        os.makedirs(FICHES, exist_ok=True); json.dump(fiche, open(f"{FICHES}/{i['id']}.json.part", 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); os.replace(f"{FICHES}/{i['id']}.json.part", f"{FICHES}/{i['id']}.json")
+        if 'n' not in OPT and not inchange: enregistrer(i['id'])
+    if 'vue' in OPT and cols:
+        # Le .blend éditable est déjà enregistré. Les figurants ne servent qu'à l'image.
+        for col, dx, places in cols:
+            vf.COLL[0] = col
+            for j, x in enumerate(places):
+                L = x['ride']; t = (j * 7) % len(L); r = V(L[t]) + V((dx, 0, 0))
+                u = V(L[min(t + 1, len(L) - 1)]) - V(L[max(t - 1, 0)]); cap = math.degrees(math.atan2(u.x, u.y)) if len(L) > 1 else x['cap']
+                h = communs.HABITANTS[j % 6]; kit.perso(x['pose'], h[0], h[1], h[2], None, h[3], at=r, yaw=180 - cap)
+                if x['prop']: G.monture(x['prop'], s.C['a'], at=r, yaw=180 - cap)
+        vue(OPT['vue'] + f"/{i['id']}.png", sum(dx for _, dx, _ in cols) / len(cols), (larg + 2.5) * len(cols), i['emprise'][1], i['hauteur'])
+    print('RESULTAT ' + json.dumps(dict(id=i['id'], defauts=defauts, triangles=tout), ensure_ascii=False), flush=True)
 
 
 def parking():
@@ -287,21 +338,23 @@ def parking():
         fiche['niveaux'][n] = dict(triangles=tri, volume=[[round(float(v), 3) for v in U(pts.min(0))], [round(float(v), 3) for v in U(pts.max(0))]], employes=emp, mobiles=[])
         if 'sans-export' not in ARG: exporter(f'parking_{n}', list(R_.values()))
         for o in R_.values(): bpy.data.objects.remove(o)
-        if 'vue' in OPT:     # quelques voitures à leur place, pour juger l'échelle
-            vf.COLL[0] = col; garees = [(p.x, p.y, p.z, -p.cap) for p in choix.niveau(n).places] if neuf else [(x, y, z, 0 if nord else 180) for _, x, y, z, nord in P.T.places(n)]
-            [communs.voiture(('corail', 'bleu', 'ivoire', 'jaune', 'turquoise', 'violet')[k % 6], k % 3, at=q[:3], yaw=q[3]) for k, q in enumerate(garees) if k % 4 != 3]; bpy.context.view_layer.update()
         k = len(cols); dx, dy = (k % 2) * L_, -(k // 2) * P_
         for o in col.objects: o.matrix_world = Matrix.Translation((dx, dy, 0)) @ o.matrix_world
-        cols.append(col)
+        cols.append((n, col, dx, dy))
     if 'n' not in OPT and 'sans-export' not in ARG:
         os.makedirs(FICHES, exist_ok=True); json.dump(fiche, open(FICHES + '/parking.json.part', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); os.replace(FICHES + '/parking.json.part', FICHES + '/parking.json')
-        os.makedirs(BLEND, exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=f'{BLEND}/parking.blend', compress=True, copy=True)
+        enregistrer('parking')
     if 'vue' in OPT:
-        for k, (n, col) in enumerate(zip(niveaux, cols)):
-            for j, c in enumerate(cols): c.hide_render = j != k
-            dx, dy = (k % 2) * L_, -(k // 2) * P_; trous = [(a + dx, b + dx, c + dy, d + dy) for a, b, c, d in choix.fosses(n)]; q, r = choix.ouest_est(n) if neuf else (-19, 19); fond = choix.sud(n) if neuf else -5
+        for n, col, dx, dy in cols:
+            for _, c, _, _ in cols: c.hide_render = c != col
+            vf.COLL[0] = col
+            garees = [(p.x, p.y, p.z, -p.cap) for p in choix.niveau(n).places] if neuf else [(x, y, z, 0 if nord else 180) for _, x, y, z, nord in P.T.places(n)]
+            for k, (x, y, z, cap) in enumerate(garees):
+                if k % 4 != 3:
+                    communs.voiture(('corail', 'bleu', 'ivoire', 'jaune', 'turquoise', 'violet')[k % 6], k % 3, at=(x + dx, y + dy, z), yaw=cap)
+            trous = [(a + dx, b + dx, c + dy, d + dy) for a, b, c, d in choix.fosses(n)]; q, r = choix.ouest_est(n) if neuf else (-19, 19); fond = choix.sud(n) if neuf else -5
             vue(OPT['vue'] + f'/{OPT.get("nom", "parking")}_{n:02}.png', dx + (q + r) / 2, max(38 if not neuf else 26, r - q + 3), 13 - fond - 5 if neuf else 13, 5, dy + (fond + 7) / 2 + (2 if neuf else 0), trous)
-    vf.CACHE.clear(); print('RESULTAT ' + json.dumps(dict(id='parking', defauts=defauts, triangles=tout), ensure_ascii=False), flush=True)
+    print('RESULTAT ' + json.dumps(dict(id='parking', defauts=defauts, triangles=tout), ensure_ascii=False), flush=True)
 
 
 def vue(chemin, cx, large, prof, haut, cy=0, trous=()):
@@ -321,7 +374,7 @@ def vue(chemin, cx, large, prof, haut, cy=0, trous=()):
 
 
 def communs_():
-    voulu = {m for L in CONCEPT['ambiance'].get('decor', {}).values() for m in L}; absents = sorted(voulu - set(communs.COMMUNS)); L = {k: communs.COMMUNS[k] for k in sorted(voulu & set(communs.COMMUNS))}; L.update(communs.TOUJOURS); tri = {}; s.i = {}
+    voulu = {m for L in themes.decor(CONCEPT['ambiance']).values() for m in L}; absents = sorted(voulu - set(communs.COMMUNS)); L = {k: communs.COMMUNS[k] for k in sorted(voulu & set(communs.COMMUNS))}; L.update(communs.TOUJOURS); tri = {}; s.i = {}
     from escales import choix
     evenement = choix(CONCEPT)["modele"]
     if evenement not in communs.ESCALES:
@@ -329,8 +382,8 @@ def communs_():
     L["escale"] = communs.ESCALES[evenement]
     props = {i.get('monture') for i in CONCEPT['installations'] if i.get('decor3d') == 'boucle'} | {'kart' for i in CONCEPT['installations'] if i.get('decor3d') == 'boucle' and not i.get('monture')}
     props |= {i.get('monture') for i in CONCEPT['installations'] if i.get('mode') == 'circuit'}      # modèles sur mesure compris
-    for a in props - {None}: L[a] = lambda a=a: G.monture(a, s.C['a'])
-    x = 0; cols = []
+    for a in sorted(props - {None}): L[a] = lambda a=a: G.monture(a, s.C['a'])
+    x = 0
     for k, f in L.items():
         col = bpy.data.collections.new(k); sc.collection.children.link(col); vf.COLL[0] = col; vf.ANCS[:] = [[]]; G.MOBILES.clear()
         with vf.part(k): f()
@@ -349,10 +402,10 @@ def communs_():
         if 'sans-export' not in ARG: exporter(k, list(R_.values()))
         for o in R_.values(): bpy.data.objects.remove(o)
         for o in col.objects: o.matrix_world = Matrix.Translation((x, 0, 0)) @ o.matrix_world
-        x += 3 if k not in ('navette', 'chantier', 'escale') else 6; cols.append(col)
-    os.makedirs(BLEND, exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=f'{BLEND}/communs.blend', compress=True, copy=True)
+        x += 3 if k not in ('navette', 'chantier', 'escale') else 6
+    if 'sans-export' not in ARG: enregistrer('communs')
     if 'vue' in OPT: vue(OPT['vue'] + '/communs.png', x / 2, x, 6, 5)
-    [bpy.data.collections.remove(c) for c in cols]; print('RESULTAT ' + json.dumps(dict(id='communs', defauts=[f'élément de décor inconnu : {a}' for a in absents], triangles=tri), ensure_ascii=False), flush=True)
+    print('RESULTAT ' + json.dumps(dict(id='communs', defauts=[f'élément de décor inconnu : {a}' for a in absents], triangles=tri), ensure_ascii=False), flush=True)
 
 
 def personnages():
@@ -374,24 +427,42 @@ def personnages():
                 me.transform(C_); me.update(); n_ += sum(len(g.vertices) - 2 for g in me.polygons)
             ob = bpy.data.objects.new(j, me); sc.collection.objects.link(ob); E_[j] = ob; ob.location = C_ @ V(o)
             if par: ob.parent = E_[par]
-        rac = bpy.data.objects.new('Corps', None); rac.matrix_world = G_.inverted(); sc.collection.objects.link(rac); E_['Hip'].parent = rac; E_['Corps'] = rac; bpy.context.view_layer.update(); q = bpy.data.scenes.new('x'); [q.collection.objects.link(o) for o in E_.values()]; bpy.context.window.scene = q
-        with bpy.context.temp_override(scene=q, view_layer=q.view_layers[0]):
-            [o.select_set(True) for o in E_.values()]; bpy.ops.export_scene.fbx(filepath=f'{SORTIE}/{nom}.fbx', check_existing=False, use_selection=True, object_types={'MESH', 'EMPTY'}, axis_forward='Z', axis_up='Y', use_space_transform=True, bake_space_transform=False, apply_scale_options='FBX_SCALE_UNITS', mesh_smooth_type='FACE', bake_anim=False, add_leaf_bones=False, path_mode='STRIP')
-        bpy.context.window.scene = sc; bpy.data.scenes.remove(q); tri[nom] = n_
+        rac = bpy.data.objects.new('Corps', None); rac.matrix_world = G_.inverted(); sc.collection.objects.link(rac); E_['Hip'].parent = rac; E_['Corps'] = rac; bpy.context.view_layer.update()
+        if 'sans-export' not in ARG: exporter(nom, list(E_.values()), bake=False)
+        tri[nom] = n_
         for o in E_.values(): o.name = f'{nom}.{o.name.split(".")[0]}'
         rac.matrix_world = Matrix.Translation((x, 0, 0)) @ C_.inverted(); x += 1.2
 
     def quat(e):
         q = Euler([math.radians(a) for a in e]).to_quaternion(); return [round(v, 4) for v in (q.x, -q.z, q.y, q.w)]     # Blender -> Unity, regard +Z
     noms = list(JOINTS); d = dict(articulations=[dict(nom=j, parent=noms.index(p) if p else -1, x=round(-o[0], 4), y=round(o[2], 4), z=round(-o[1], 4)) for j, (p, o) in JOINTS.items()], poses=[dict(nom=k, rotations=[c for j in noms for c in quat(P.get(j, (0, 0, 0)))]) for k, P in POSES.items()])
-    os.makedirs(FICHES, exist_ok=True); json.dump(d, open(FICHES + '/personnages.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); os.makedirs(BLEND, exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=f'{BLEND}/personnages.blend', compress=True, copy=True)
+    if 'sans-export' not in ARG:
+        os.makedirs(FICHES, exist_ok=True); json.dump(d, open(FICHES + '/personnages.json.part', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); os.replace(FICHES + '/personnages.json.part', FICHES + '/personnages.json')
+        enregistrer('personnages')
     print('RESULTAT ' + json.dumps(dict(id='personnages', defauts=[], triangles=tri)), flush=True)
 
 
-bpy.ops.preferences.addon_enable(module='io_scene_fbx'); 'vue' in OPT and bpy.ops.preferences.addon_enable(module='cycles')
-if not os.path.exists(JEU + '/Assets/Jeu/Textures/Palette.png') or 'palette' in ARG: palette()
+def isoler():
+    """Un nouveau fichier par modèle du lot, sans références au précédent dans le noyau."""
+    global sc
+    vf.CACHE.clear(); vf._m.clear(); vf.FT[0] = None; vf.COLL[0] = None
+    vf.PILE[:] = [vf.Buf()]; vf.MOD[0] = 0; vf.ANCS[:] = [[]]; vf.APPUIS.clear()
+    G.PLACES.clear(); G.MOBILES.clear()
+    s.i = {}; s.l = s.p = s.F = s.E = s.X = s.n = s.k = s.v = s.h = 0
+    if 'FINISHED' not in bpy.ops.wm.read_factory_settings(use_empty=True) or len(bpy.data.objects):
+        raise RuntimeError('La scène Blender du modèle précédent n’a pas été vidée')
+    sc = bpy.context.scene
+
+
 PAR_ID = {i['id']: i for i in CONCEPT['installations']}
-for a in ARG[1:]:
+if OPT.get('palette') or ('palette' in ARG and 'palette' not in PAR_ID) or not os.path.exists(JEU + '/Assets/Jeu/Textures/Palette.png'):
+    palette()
+lot = [a for a in ARG[1:] if a in PAR_ID or a in ('communs', 'personnages', 'parking')]
+for index, a in enumerate(lot):
+    if index: isoler()
+    bpy.ops.preferences.addon_enable(module='io_scene_fbx')
+    if 'vue' in OPT: bpy.ops.preferences.addon_enable(module='cycles')
+    random.seed(0)
     s.C = TEINTES
     if a == 'communs': communs_()
     elif a == 'personnages': personnages()
