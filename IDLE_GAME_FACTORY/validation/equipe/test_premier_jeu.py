@@ -89,6 +89,19 @@ class PremierJeu(unittest.TestCase):
         self.assertIn("121 pièces", html)
 
     @unittest.skipUnless(importlib.util.find_spec("PIL"), "Pillow requis pour les PNG")
+    def test_maquettes_rgb_avec_et_sans_diese(self):
+        concept = lire(USINE / "exemples/fete-foraine.json")
+        couleurs = {"sol": "EDB899", "chemin": "EBD3A0", "route": "5C6672", "ciel": "CFE8F2"}
+        avec_diese = {cle: "#" + valeur for cle, valeur in couleurs.items()}
+        for orbital in (False, True):
+            with self.subTest(orbital=orbital):
+                concept["ambiance"]["monde"] = {**avec_diese, "dalle": orbital}
+                plan = carte.generer(concept, essais=24)
+                attendu = maquettes.scene(concept, plan, complet=False).tobytes()
+                concept["ambiance"]["monde"] = {**couleurs, "dalle": orbital}
+                self.assertEqual(maquettes.scene(concept, plan, complet=False).tobytes(), attendu)
+
+    @unittest.skipUnless(importlib.util.find_spec("PIL"), "Pillow requis pour les PNG")
     def test_maquettes_et_planche_invalides_apres_changement_du_concept(self):
         from PIL import Image
 

@@ -49,7 +49,7 @@ class GardeGit(unittest.TestCase):
                 # Un ZIP extrait à côté d'autres projets ne doit pas les importer.
                 dossiers[:] = [n for n in dossiers if n in {".claude", ".codex", ".github", ".githooks",
                                "BUGS-ET-CORRECTIONS", "Futurs_jeux", "IDLE_GAME_FACTORY", "Integrations",
-                               "MOBILE_TYCOON_FRAMEWORK"}]
+                               "MOBILE_TYCOON_FRAMEWORK", "docs"}]
                 fichiers = [n for n in fichiers if n in {".gitattributes", ".gitignore", "AGENTS.md", "AIDE.md",
                             "CLAUDE.md", "MEMOIRE.md", "README.md"}]
             if ici == RACINE / "Futurs_jeux":

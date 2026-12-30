@@ -12,6 +12,7 @@ static class Epreuves
         var defauts = new List<string>();
         var mesures = new Dictionary<string, double>();
         void Non(bool faute, string quoi) { if (faute && !defauts.Contains(quoi)) defauts.Add(quoi); }
+        CyclesPendantTravaux(s, Non);
 
         // Chaque niveau de chaque installation, sous forte affluence, avec des travaux lancés en plein service.
         var plein = Riche(s);
@@ -316,6 +317,38 @@ static class Epreuves
         Non(saison.State.served < 10, "la nouvelle saison reste vide");
         new ParkSession(s, copie(saison.State));
         return new { defauts, mesures };
+    }
+
+    static void CyclesPendantTravaux(ParkSpec site, Action<bool, string> non)
+    {
+        const int maintenant = 200, assise = 190, finTravaux = 210;
+        for (int i = 0; i < site.facilities.Length; i++)
+        {
+            var manège = site.facilities[i];
+            if (!manège.batch || manège.role != "activity" || manège.levels.Length < 2 || manège.levels[0].slots < 2)
+                continue;
+            var état = new ParkState
+            {
+                site = site.id, tick = maintenant, zones = site.zones.Length,
+                nextCarAt = long.MaxValue, nextVisitor = 1,
+                facilities = Array.ConvertAll(site.facilities, f => new FacilityState { id = f.id, level = f.openLevel })
+            };
+            var étatManège = état.facilities[i];
+            étatManège.level = 1;
+            étatManège.finishAt = finTravaux;
+            var visiteur = new Visitor
+            {
+                id = 1, goal = i, slot = 0, level = 1, phase = Phase.Seated,
+                since = assise, from = manège.door, to = manège.door, epoch = 1, paid = true, wants = 1
+            };
+            état.visitors.Add(visiteur);
+            var parc = new ParkSession(site, état);
+            long départ = assise + 2 * ParkSession.Hz;
+            while (parc.Tick < départ && visiteur.phase == Phase.Seated)
+                parc.Step();
+            non(visiteur.phase != Phase.Ride || visiteur.since != départ || !parc.Building(i),
+                $"{manège.id} : un chantier modifie le départ partiel");
+        }
     }
 
     static bool Pareil(ParkSession.Figures a, ParkSession.Figures b) => a.Slots == b.Slots && a.Queue == b.Queue && a.PerMinute == b.PerMinute && a.Fare == b.Fare;
