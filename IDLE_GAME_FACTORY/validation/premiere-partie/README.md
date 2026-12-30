@@ -18,6 +18,7 @@ Ski Tycoon désigne ici Snowlift Valley 1.3.0. Prendre sa carte de départ et so
 | Ski Tycoon | Le chalet fléché ouvre les chantiers et cadre le lieu. | Donner un accès physique au répertoire dès la carte de départ. |
 | Clairvent Aéroport | Le terminal visible s’ouvre par le menu Terminal. La carte ne déclenche pas la fiche. Une ligne achetable ressort avec un prix clair, et le suivi de vol montre des phases réelles. | Toute installation identifiable en ouverture doit mener à sa fiche depuis la carte ou son repère. Montrer la première décision viable et l’effet d’une rotation. |
 | La Belle Étoile | Parc ouvre la Porte d’embarquement. Le retour restitue la liste. La porte ouvre la même fiche sur la carte. | Réutiliser Parc et les identifiants des fiches pour le point d’information. Garder les deux accès raccordés au même état. |
+| Les Lignes d’Aubier | Réseau et la carte ouvrent la même fiche de gare. La fiche donne accès à la desserte et au suivi de la rame. Les gares se trouvent sous les chantiers et la fermeture ramène à la carte. | Placer les destinations ouvertes avant les chantiers, restituer la liste au retour et relier la fiche au service actif. |
 
 Le point d’information emploie la palette du lieu et une enseigne lisible. Son emprise est réservée avant le mobilier et la végétation, à portée de l’entrée. Il ouvre Parc. Sur un jeu avec un HUD personnalisé, reprendre ce parcours et le vérifier dans son propre lecteur.
 
@@ -26,6 +27,8 @@ Un écart remonte dans la fabrique quand il change une décision, un parcours, u
 Les modèles sur mesure peuvent partager un module local dans `Fabrique/modeles/`. La revue de La Belle Étoile a éprouvé cette convention en chargeant son catalogue avant d’exporter les modèles communs.
 
 La Belle Étoile fournit aussi deux options de décor à réutiliser. `ambiance.monde.dalle` teinte le liseré d’une plateforme sur fond étoilé. `ambiance.decor.lisiere` choisit les modèles hors de la zone aménagée, par exemple des satellites. Les concepts terrestres gardent leur réglage de sol et leur lisière habituels.
+
+Pour une carte avec des gares, des dessertes ou des véhicules qui partagent un passage, appliquer aussi la [recette des réseaux de transport](RESEAUX-DE-TRANSPORT.md).
 
 ## Contrôle ciblé de l’annuaire
 

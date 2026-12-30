@@ -29,6 +29,10 @@ const donneesPrompt = {
         {
             "motif": "\\b(?:ports?|marinas?|yachts?|bateaux?|peche|bassins?|parcs? aquatiques?)\\b",
             "texte": "Pour l’eau ou les bateaux, applique les contrôles pertinents du guide suivant.\nhttps://github.com/Flombt/tycoon/tree/main/IDLE_GAME_FACTORY/validation/maritime"
+        },
+        {
+            "motif": "\\b(?:ferroviaires?|chemins? de fer|trams?|tramways?|funiculaires?|metros?|railways?|railroads?|(?<!\\ben )trains?(?! fantomes?\\b))\\b",
+            "texte": "Pour un réseau ferroviaire, rends les gares accessibles depuis la carte et le répertoire. Teste le croisement, les aiguillages et le retour au terminus dans le lecteur.\nhttps://github.com/Flombt/tycoon/blob/main/IDLE_GAME_FACTORY/validation/premiere-partie/RESEAUX-DE-TRANSPORT.md"
         }
     ]
 };

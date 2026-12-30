@@ -35,3 +35,10 @@ class Amorcage(unittest.TestCase):
         self.assertIn("modules orbitaux", prompt)
         self.assertIn("https://github.com/Flombt/tycoon/blob/main/AGENTS.md", prompt)
         self.assertIn("Jouer.cmd", prompt)
+
+    def test_le_guide_ferroviaire_s_applique_au_transport(self):
+        guide = "validation/premiere-partie/RESEAUX-DE-TRANSPORT.md"
+        self.assertIn(guide, generer("--stdin", texte="Crée-moi un tycoon de trains."))
+        self.assertIn(guide, generer("--stdin", texte="Crée-moi un tycoon de tram."))
+        self.assertNotIn(guide, generer("--stdin", texte="Je suis en train de créer un tycoon spatial."))
+        self.assertNotIn(guide, generer("--stdin", texte="Crée-moi un tycoon de fête foraine avec un train fantôme."))
