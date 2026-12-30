@@ -281,6 +281,59 @@ namespace MobileTycoon.Park
             Debug.Log("PARC PRET · " + result.summary.outputPath);
         }
 
+        // Only on explicit request, in a disposable copy prepared by "usine telephone".
+        // No menu, no call from Produce, no shared output or release signature.
+        public static void ProducePhoneDiagnostic()
+        {
+            string root = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            string signal = Path.Combine(root, "Diagnostic.txt");
+            string mark = Path.Combine(root, "Assets/Resources/ParkDiagnostic.txt");
+            string[] args = Environment.GetCommandLineArgs();
+            int pos = Array.IndexOf(args, "-park-phone-diagnostic");
+            if (!Application.isBatchMode || pos < 0 || pos + 1 == args.Length ||
+                Directory.Exists(Path.Combine(root, "Fabrique")) || Directory.Exists(Path.Combine(root, "Assets/TycoonPlay")) ||
+                !File.Exists(signal) || !File.Exists(mark))
+                throw new BuildFailedException("Copie de diagnostic séparée et demande explicite requises.");
+            string label = File.ReadAllText(mark).Trim();
+            if (label.Length != 64 || label.Any(c => !Uri.IsHexDigit(c)) || args[pos + 1] != label)
+                throw new BuildFailedException("Empreinte de préparation différente.");
+            ParkPhoneInputs.Verify(root, label);
+            var android = NamedBuildTarget.Android;
+            string initial = PlayerSettings.GetApplicationIdentifier(android);
+            string identity = initial + ".diagnostic";
+            if (string.IsNullOrEmpty(initial) || initial.EndsWith(".diagnostic", StringComparison.Ordinal) ||
+                File.ReadAllText(signal).Trim() != identity ||
+                EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android ||
+                EditorUserBuildSettings.buildAppBundle || EditorUserBuildSettings.exportAsGoogleAndroidProject ||
+                PlayerSettings.Android.useCustomKeystore || PlayerSettings.GetScriptingBackend(android) != ScriptingImplementation.IL2CPP ||
+                (PlayerSettings.Android.targetArchitectures & AndroidArchitecture.ARM64) == 0 ||
+                PlayerSettings.defaultInterfaceOrientation != UIOrientation.Portrait ||
+                PlayerSettings.GetScriptingDefineSymbols(android).Split(';').Any(d =>
+                    d == "TYCOON_PLAY" || d == "PARK_REVIEW" || d == "PARK_PHONE_DIAGNOSTIC"))
+                throw new BuildFailedException("Réglages incompatibles avec un diagnostic Android isolé.");
+            string output = Path.Combine(root, "Builds/Diagnostic");
+            if (Directory.Exists(output)) throw new BuildFailedException("Sortie existante. Utiliser une nouvelle copie.");
+            Directory.CreateDirectory(output);
+            try
+            {
+                PlayerSettings.SetApplicationIdentifier(android, identity);
+                Assemble();
+                if (PlayerSettings.GetApplicationIdentifier(android) != identity || PlayerSettings.Android.useCustomKeystore)
+                    throw new BuildFailedException("Identité du diagnostic non isolée.");
+                var result = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = new[] { ScenePath },
+                    locationPathName = Path.Combine(output, "Parc.apk"),
+                    target = BuildTarget.Android,
+                    options = BuildOptions.StrictMode | BuildOptions.Development,
+                    extraScriptingDefines = new[] { "PARK_PHONE_DIAGNOSTIC" }
+                });
+                if (result.summary.result != BuildResult.Succeeded)
+                    throw new BuildFailedException("Diagnostic Android · " + result.summary.result);
+            }
+            finally { PlayerSettings.SetApplicationIdentifier(android, initial); }
+        }
+
         [MenuItem("Mobile Tycoon/Parc/Compiler Windows")]
         public static void Windows() => Produce();
     }

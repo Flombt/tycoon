@@ -51,7 +51,7 @@ SOURCES = {
     "integration-unity": "u/premiere_minute.py u/assemblage.py u/unity.py u/poste.py u/essai.py p/Park/ParkCatalog.cs p/Park/ParkGame.cs "
                          "p/Park/ParkGeometry.cs p/Park/ParkWorld.cs p/Runtime/SiteDefinition.cs p/Runtime/TycoonGame.cs "
                          "p/Runtime/TycoonWorld.cs p/Editor/** p/Core/ParkSpec.cs p/Core/*.asmdef p/Park/*.asmdef "
-                         "p/Core/Notifications/** "
+                         "p/Core/Notifications/** u/telephone.py p/Park/ParkPhoneProbe.cs "
                          "p/Runtime/*.asmdef t/NewTycoon.py t/Build-Windows.ps1 v/Editor/DemoAuthoring.cs "
                          "v/Editor/TycoonBuild.cs Integrations/Snowlift/appliquer.py Integrations/Snowlift/Visiteurs/appliquer.py "
                          "Integrations/Snowlift/Notifications/appliquer.py Integrations/Snowlift/Notifications/EssaiAndroid.cs "

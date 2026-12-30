@@ -6,6 +6,7 @@ python -m usine poste                               ce PC a-t-il tous les outils
 python -m usine nouveau <id> "<demande>" [--ou DOSSIER_PARENT]
 python -m usine exemple <nom>                      installer un exemple dans un dossier neuf
 python -m usine audit <jeu> [--partage]            actualiser les rapports HTML et Markdown des dix domaines
+python -m usine telephone <jeu> [--copie <dossier> | --trace <csv>]   vérifier les entrées hors ligne
 python -m usine produire [jeu] [--jusque etape]     reprend toujours au bon endroit
 python -m usine etat [jeu]                          où en est la production
 python -m usine essayer [jeu] [--volume 0.08]       ouvrir le jeu à faible volume, sur une partie d'essai
@@ -96,6 +97,11 @@ def main():
     q = s.add_parser("audit", help="actualiser les rapports locaux HTML et Markdown des dix domaines de production")
     q.add_argument("jeu")
     q.add_argument("--partage", action="store_true", help="préparer aussi une copie Markdown sans le journal, à relire avant publication")
+    q = s.add_parser("telephone", help="contrôler le projet ou une trace locale sans lancer Unity ou un appareil")
+    q.add_argument("jeu")
+    choix = q.add_mutually_exclusive_group()
+    choix.add_argument("--copie", type=Path, help="préparer un dossier de diagnostic neuf, sans compilation")
+    choix.add_argument("--trace", type=Path, help="analyser un CSV fourni pour cette révision du jeu")
     q = s.add_parser("essayer"); q.add_argument("jeu", nargs="?"); q.add_argument("--volume", type=float)
     premiere_minute.ajouter_arguments(s.add_parser("premiere-minute", help="jouer et contrôler le premier choix de gestion"))
     q = s.add_parser("modeles"); q.add_argument("jeu"); q.add_argument("noms", nargs="+"); q.add_argument("--vue")
@@ -149,6 +155,29 @@ def main():
                 if o.partage:
                     dire(f"Brouillon sans journal · {p.f / 'AUDIT-partage.md'}")
                     dire("Relire les textes et les sources avant toute copie dans docs/experiences/<jeu>/.")
+        elif o.quoi == "telephone":
+            from . import telephone
+            dossier = chaine.trouver(o.jeu)
+            with chaine.Verrou(dossier / "Fabrique"):
+                try:
+                    projet, mesures = telephone.diagnostiquer(dossier, trace=o.trace, copie=o.copie)
+                except (OSError, ValueError) as exc:
+                    raise Refus("Contrôle téléphone", ["Fichiers illisibles ou incomplets. Revoir la copie du projet."]) from exc
+            dire(f"Préparation locale · {dossier / 'Fabrique/telephone/preparation.json'}")
+            for remarque in projet["remarques"]:
+                dire("  · " + remarque)
+            if o.copie:
+                dire(f"Copie de diagnostic sans compilation · {o.copie}")
+                dire("Empreinte de préparation · " + projet["empreinte"])
+            if mesures:
+                dire(f"Relevé {mesures['source']} · {mesures['duree_s']} s · {mesures['images']} intervalles")
+                if mesures["rythme"]:
+                    r = mesures["rythme"]
+                    dire(f"{r['fps']} images/s · 95e centile {r['p95_ms']} ms · 99e centile {r['p99_ms']} ms")
+                for remarque in mesures["alertes"]:
+                    dire("  · " + remarque)
+                dire("Mesures · " + str(dossier / "Fabrique/telephone" / ("mesures-" + mesures["trace"] + ".json")))
+            dire("Contrôle hors ligne. Appareil, signature et distribution non vérifiés.")
         elif o.quoi == "essayer":
             from . import essai
             essai.ouvrir(chaine.trouver(o.jeu), o.volume)

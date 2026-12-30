@@ -57,6 +57,10 @@ namespace MobileTycoon.Park
             spec.Validate();
             sheet = JsonUtility.FromJson<ParkSheet>(catalog.sheet.text);
             HudTheme.Emblem = string.IsNullOrEmpty(sheet.emblem) ? "etoile" : sheet.emblem;
+#if UNITY_ANDROID && DEVELOPMENT_BUILD && PARK_PHONE_DIAGNOSTIC && !UNITY_EDITOR
+            string fingerprint = ParkPhoneProbe.Prepare();
+            folder = Path.Combine(Application.temporaryCachePath, "diagnostic", Guid.NewGuid().ToString("N"));
+#else
             folder = Path.Combine(Application.persistentDataPath, "parc");
             string[] args = Environment.GetCommandLineArgs();
             int k = Array.IndexOf(args, "-park-save");
@@ -67,6 +71,7 @@ namespace MobileTycoon.Park
             k = Array.IndexOf(args, "-park-landscape-data");
             if (k >= 0 && k + 1 < args.Length) { catalog = Instantiate(catalog); catalog.landscape = new TextAsset(File.ReadAllText(args[k + 1])); }
 #endif
+#endif
             World = new ParkWorld(catalog, sheet, spec, transform, lens, sun);
             view = MakeView();
             sound = new ParkSound(gameObject, catalog, spec);
@@ -74,12 +79,16 @@ namespace MobileTycoon.Park
             hud = new ParkHud(document.rootVisualElement, catalog.style, this);
             gestures = new WorldGestures(view, hud.BlocksWorld, Tap);
             started = true;
+#if UNITY_ANDROID && DEVELOPMENT_BUILD && PARK_PHONE_DIAGNOSTIC && !UNITY_EDITOR
+            gameObject.AddComponent<ParkPhoneProbe>().Begin(this, fingerprint);
+#else
             ResumeReminder();
 #if UNITY_EDITOR || PARK_REVIEW
             int r = Array.IndexOf(args, "-park-review");
             if (r >= 0 && r + 1 < args.Length) gameObject.AddComponent<ParkReview>().Begin(this, args[r + 1]);
             r = Array.IndexOf(args, "-park-landscape");
             if (r >= 0 && r + 1 < args.Length) gameObject.AddComponent<LandscapeReview>().Begin(this, args[r + 1]);
+#endif
 #endif
         }
 
