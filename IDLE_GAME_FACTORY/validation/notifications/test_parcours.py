@@ -4,8 +4,9 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import call, patch
+from unittest.mock import Mock, call, patch
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -27,6 +28,7 @@ ALARME = (
     f"      tag=*walarm*:{REJEU.PACKAGE}/com.flo.tycoon.notifications.ReminderReceiver\n"
 )
 TRACE_OUVERTURE = "I Unity : SNOWLIFT RAPPEL piste-noire fiche=office-3 niveau=0 solde=3005800 dépensé=0"
+NOTIFICATION = f"    NotificationRecord(0x01: pkg={REJEU.PACKAGE} user=UserHandle{{0}} id=1830 tag=null)"
 
 
 class AppareilSimule:
@@ -42,6 +44,10 @@ class AppareilSimule:
         self.etapes.append(args)
         if args == ("dumpsys", "alarm"):
             return ALARME
+        if args == ("dumpsys", "notification"):
+            return NOTIFICATION
+        if args == ("date", "-u", "+%Y-%m-%dT%H:%M:%SZ"):
+            return "2026-12-30T18:30:15Z"
         if args[:2] == ("uiautomator", "dump"):
             return f"UI hierchary dumped to: {args[2]}"
         if args[:2] == ("am", "kill"):
@@ -119,6 +125,11 @@ class ParcoursNotificationTest(unittest.TestCase):
         self.assertFalse(REJEU.alarme_programmee(ALARME.splitlines()[1], CRENEAU))
         self.assertFalse(REJEU.alarme_programmee(ALARME.replace("ReminderReceiver", "AutreReceiver"), CRENEAU))
 
+    def test_notification_active_correspond_au_jeu_et_au_rappel(self):
+        self.assertTrue(REJEU.notification_active(NOTIFICATION))
+        self.assertFalse(REJEU.notification_active(NOTIFICATION.replace(REJEU.PACKAGE, "com.exemple.autre")))
+        self.assertFalse(REJEU.notification_active(NOTIFICATION.replace("id=1830", "id=183")))
+
     def test_sdk_enfant_et_avd_du_poste(self):
         with patch.dict(REJEU.os.environ, {"ANDROID_AVD_HOME": "avd-standard"}, clear=True):
             sdk = Path("sdk-fictif")
@@ -158,6 +169,64 @@ class ParcoursNotificationTest(unittest.TestCase):
             call(*client, "kill-server", delai=10),
         ])
 
+    def test_retour_du_transport_distinct_d_un_processus_absent(self):
+        indisponible = REJEU.subprocess.CompletedProcess(
+            [], 1, b"", b"adb.exe: device '127.0.0.1:5555' not found\r\n"
+        )
+        reconnexion = REJEU.subprocess.CompletedProcess([], 0, b"connected to 127.0.0.1:5555", b"")
+        aucun_pid = REJEU.subprocess.CompletedProcess([], 1, b"", b"")
+        appareil = REJEU.Appareil(("adb",), 5554)
+        with (
+            patch.object(REJEU.subprocess, "run", side_effect=[indisponible, reconnexion, aucun_pid]) as lancer,
+            patch.object(REJEU.time, "sleep"),
+        ):
+            self.assertEqual(appareil.shell("pidof", REJEU.PACKAGE, codes=(0, 1)), "")
+        appel = ("adb", "-s", "127.0.0.1:5555", "shell", "pidof", REJEU.PACKAGE)
+        self.assertEqual([resultat.args[0] for resultat in lancer.call_args_list], [
+            appel, ("adb", "connect", "127.0.0.1:5555"), appel,
+        ])
+
+    def test_delai_depasse_au_toucher_sans_nouvelle_tentative(self):
+        appareil = REJEU.Appareil(("adb",), 5554)
+        panne = REJEU.subprocess.TimeoutExpired("adb", 25)
+        with patch.object(REJEU.subprocess, "run", side_effect=panne) as lancer:
+            with self.assertRaisesRegex(REJEU.ErreurRejeu, "shell input tap"):
+                appareil.shell("input", "tap", "62", "60")
+        self.assertEqual(lancer.call_count, 1)
+
+    def test_instance_arretee_interdit_une_nouvelle_connexion(self):
+        processus = Mock()
+        processus.poll.return_value = 1
+        appareil = REJEU.Appareil(("adb",), 6000, processus)
+        with patch.object(REJEU, "commande") as commande:
+            with self.assertRaisesRegex(REJEU.ErreurRejeu, "instance d’essai s’est arrêté"):
+                appareil.shell("input", "tap", "62", "60")
+        commande.assert_not_called()
+
+    def test_lancement_normal_attend_le_chargement_du_jeu(self):
+        args = self.arguments()
+        appareil = Mock()
+        reponses = {("id", "-u"): "0", ("pm", "clear", REJEU.PACKAGE): "Success",
+                    ("pidof", REJEU.PACKAGE): "1960"}
+        appareil.shell.side_effect = lambda *a, **_: (
+            "Status: ok" if a[:2] == ("am", "start") else reponses.get(a, "")
+        )
+        appareil.journal.side_effect = [
+            "SetGameState: isLoading: false, mode: UNKNOWN, label: -1",
+            "SetGameState: isLoading: false, mode: UNKNOWN, label: 0",
+        ]
+        activite = f"{REJEU.PACKAGE}/com.unity3d.player.UnityPlayerGameActivity"
+        pause = Mock()
+        appareil.attach_mock(pause, "pause")
+        with patch.object(REJEU.time, "sleep", pause):
+            REJEU.preparer_appareil(appareil, args, activite, REJEU.creer_plan(args))
+        lancement = call.shell(
+            "am", "start", "-W", "-a", "android.intent.action.MAIN",
+            "-c", "android.intent.category.LAUNCHER", "-n", activite, delai=60,
+        )
+        self.assertLess(appareil.mock_calls.index(call.pause(6)), appareil.mock_calls.index(lancement))
+        self.assertEqual(appareil.journal.call_args_list, [call(1960), call(1960)])
+
     def test_identite_de_l_avd_avant_toute_mutation(self):
         class AutreAppareil:
             def shell(self, *args, **options):
@@ -175,16 +244,50 @@ class ParcoursNotificationTest(unittest.TestCase):
                 AutreAppareil(), REJEU.argparse.Namespace(poll=lambda: None), "AOSP-Test"
             )
 
+    def test_lancement_de_l_avd_isole_avec_un_fuseau_zoneinfo(self):
+        args = self.arguments()
+        outils = (Path("adb"), Path("emulator"), Path("aapt"))
+        with TemporaryDirectory() as dossier:
+            racine = Path(dossier)
+            args.apk = racine / "jeu.apk"
+            args.profil = racine / "normale.sav"
+            args.sortie = racine / "preuves"
+            args.apk.touch()
+            args.profil.touch()
+            plan = REJEU.creer_plan(args)
+            with (
+                patch.object(REJEU, "outils", return_value=outils),
+                patch.object(REJEU, "commande", return_value=BADGING.encode()),
+                patch.object(REJEU, "port_libre", return_value=6000),
+                patch.object(REJEU, "serveur_adb_prive", return_value=contextlib.nullcontext(((), 49173))),
+                patch.object(REJEU.subprocess, "Popen") as ouvrir,
+                patch.object(REJEU, "attendre_demarrage", side_effect=REJEU.ErreurRejeu("Arrêt témoin")),
+            ):
+                ouvrir.return_value.poll.return_value = 1
+                with self.assertRaisesRegex(REJEU.ErreurRejeu, "Arrêt témoin"):
+                    REJEU.executer(args, plan)
+        lancement = ouvrir.call_args.args[0]
+        self.assertIn("-read-only", lancement)
+        self.assertIn("-no-snapshot", lancement)
+        self.assertIn("-no-direct-adb", lancement)
+        self.assertEqual(lancement[lancement.index("-ports") + 1], "6000,6001")
+        self.assertEqual(lancement[lancement.index("-gpu") + 1], "host")
+        self.assertEqual(lancement[lancement.index("-timezone") + 1], "Etc/UTC")
+
     def test_toucher_simule_demarrage_froid_et_absence_de_debit(self):
         appareil = AppareilSimule()
         args = self.arguments()
         plan = REJEU.creer_plan(args)
         with patch.object(REJEU.time, "sleep"):
             resultat = REJEU.rejouer(appareil, args, plan)
-        self.assertEqual(resultat, {"pid": 207, "fiche": "office-3", "niveau": 0, "solde_centimes": 3005800,
+        self.assertEqual(resultat, {"pid": 207, "affichage_utc": "2026-12-30T18:30:15Z",
+                                    "fiche": "office-3", "niveau": 0, "solde_centimes": 3005800,
                                     "depense_centimes": 0})
         etapes = appareil.etapes
-        self.assertLess(etapes.index(("horloge", "18:29:55")), etapes.index(("am", "kill", REJEU.PACKAGE)))
+        self.assertEqual(etapes[0], ("horloge", "18:29:15"))
+        self.assertEqual(etapes[1], ("input", "keyevent", "KEYCODE_HOME"))
+        self.assertLess(etapes.index(("dumpsys", "notification")),
+                        etapes.index(("cmd", "statusbar", "expand-notifications")))
         arbre = ("exec-out", "cat", "/data/local/tmp/snowlift-rappel.xml")
         arret = etapes.index(("am", "kill", REJEU.PACKAGE))
         self.assertIn(arbre, etapes[:arret])
