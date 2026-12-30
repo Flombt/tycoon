@@ -4,6 +4,8 @@ En carrière, **« On ouvre la piste noire ? »** est programmé à 18 h 30 si l
 
 Le joueur active **Rappels à 18 h 30** dans les réglages. Le toucher restaure la partie, crédite l’absence et cadre la Noire avec sa fiche d’ouverture. Le bouton d’achat reste sous le contrôle du joueur. [Règles communes des tycoons](../../../IDLE_GAME_FACTORY/.agents/skills/tycoon-notifications/SKILL.md)
 
+Pour vérifier les deux ouvertures sur un téléphone en quelques minutes, utiliser la [variante d’essai Snowlift](Telephone/README.md).
+
 ## Rejouer sur un émulateur isolé
 
 Avec l’APK de développement et la partie d’essai déjà préparés, une commande lance une instance en lecture seule de l’AVD avec son propre serveur ADB. Utiliser un AVD Android 15 AOSP x86-64 débogable, le rendu GPU hôte et un SDK avec `emulator`, `adb` et les outils de build Android. Si les outils de build se trouvent dans le SDK de Unity, indiquer leur exécutable `aapt` avec `--aapt`.

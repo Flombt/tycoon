@@ -52,7 +52,7 @@ SOURCES = {
                          "p/Runtime/*.asmdef t/NewTycoon.py t/Build-Windows.ps1 v/Editor/DemoAuthoring.cs "
                          "v/Editor/TycoonBuild.cs Integrations/Snowlift/appliquer.py Integrations/Snowlift/Visiteurs/appliquer.py "
                          "Integrations/Snowlift/Notifications/appliquer.py Integrations/Snowlift/Notifications/EssaiAndroid.cs "
-                         "Integrations/Snowlift/Notifications/verifier_android.py",
+                         "Integrations/Snowlift/Notifications/verifier_android.py Integrations/Snowlift/Notifications/Telephone/**",
     "qualite-tests": "u/comparaison.py u/planche_premiere_partie.py f/validation/premier-prompt/** f/validation/mecaniques/** "
                      "f/banc/** f/validation/premiere-partie/Cycles/** f/validation/**/test_*.py f/validation/equipe/controle_*.py "
                      "f/validation/notifications/ReminderPolicyTest.java "
