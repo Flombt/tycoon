@@ -45,6 +45,8 @@ class Charge(unittest.TestCase):
 
     def test_coordonnees_signees_sans_relacher_les_compteurs(self):
         vue = {f"paysage_{etat}_{axe}": -35.1 for etat in ("accueil", "parc") for axe in ("x", "z")}
+        vue.update({f"portrait_{taille}_{axe}": -7 for taille in ("360_640", "390_844") for axe in ("x", "z")})
+        self.assertFalse(self.valide(CHARGE | dict(portrait_360_640_largeur=-2)))
         self.assertTrue(self.valide(CHARGE | vue))
         for cle, valeur in (("paysage_parc_x", True), ("paysage_parc_z", float("-inf")),
                             ("paysage_accueil_x", "2"), ("paysage_parc_elements", -1),
@@ -114,6 +116,84 @@ class Passages(unittest.TestCase):
             ancien = {"allées contrôlées sous le relief": 2}
             self.assertEqual(preuves.verifier_captures(".", {}, ancien, True), [])
             self.assertTrue(preuves.verifier_captures(".", {}, ancien))
+
+
+class Interface(unittest.TestCase):
+    def setUp(self):
+        self.site = dict(schema=2, eventName="Tournée", zones=[{}, {}], facilities=[
+            dict(id="cafe", role="food", zone=0, levels=[{}, {}]),
+            dict(id="roue", role="activity", zone=1, batch=True, levels=[dict(slots=3)] * 5)],
+            parking=dict(levels=[{}, dict(shuttleSeats=4, shuttleSeconds=60)] + [{}] * 8))
+        self.lecture = dict(
+            commandes_formats=6, commandes_cibles=24, commandes_points=120, commandes_defilement=3,
+            commandes_texte_486_normal=16, commandes_texte_486_agrandi=18,
+            commandes_texte_390_normal=16, commandes_texte_390_agrandi=18,
+            commandes_texte_360_normal=16, commandes_texte_360_agrandi=18,
+            commandes_libelles=57, commandes_agrandis=26, lumiere_initiale=2, lumiere_douce=1.6,
+            lumiere_forte=2.4000001, visite_arrivee_images=16, visite_depart_images=32,
+            visite_cadrages=7, visite_recouvrements=13, visite_ecart_px=3.25,
+            visite_navette_niveau=2, visite_navette_pas=1800, visite_navette_positions=140,
+            visite_navette_recouvrements=3, visite_navette_ecart_px=130,
+            quartier_1_batiments=1, quartier_1_cadres=1, quartier_1_masques=1,
+            quartier_1_largeur=34.5, quartier_1_marge_px=3, quartier_1_debord_px=0,
+            quartier_2_batiments=1, quartier_2_cadres=0, quartier_2_masques=0,
+            quartier_2_largeur=56, quartier_2_marge_px=0, quartier_2_debord_px=1.75,
+            travaux_installation_niveau=1, travaux_installation_limite=5, travaux_installation_cycle=1,
+            travaux_installation_attente_pct=99, travaux_installation_sortie_pct=99,
+            travaux_installation_fin_pct=40, travaux_installation_pas=60,
+            travaux_parking_niveau=2, travaux_parking_limite=10, travaux_parking_navette=1,
+            travaux_parking_attente_pct=99, travaux_parking_fin_pct=30, travaux_parking_pas=24)
+
+    def test_incomplet_meme_sur_copie_figee(self):
+        vues, erreurs = preuves.vues_interface(self.site, self.lecture)
+        self.assertEqual(erreurs, [])
+        self.assertEqual(len(set(vues)), 17)
+        self.assertEqual(preuves.vues_interface(self.site, {}, fige=True), ([], []))
+        self.assertTrue(preuves.vues_interface(self.site, {})[1])
+        for cle in self.lecture:
+            m = self.lecture.copy()
+            del m[cle]
+            with self.subTest(manque=cle):
+                self.assertTrue(preuves.vues_interface(self.site, m, fige=True)[1])
+                self.assertTrue(preuves.vues_interface(self.site, self.lecture | {cle: True})[1])
+
+    def test_quartier_coupe_signale_et_non_bloquant(self):
+        for cle, valeur in dict(quartier_1_cadres=0, quartier_2_cadres=1, quartier_2_marge_px=.1,
+                                quartier_2_masques=1, quartier_1_batiments=2, quartier_1_largeur=0,
+                                commandes_formats=5, commandes_agrandis=57, commandes_points=119,
+                                commandes_texte_486_normal=18, commandes_texte_390_agrandi=15,
+                                commandes_texte_360_agrandi=16, visite_navette_pas=1799,
+                                visite_navette_positions=1801, visite_navette_recouvrements=141,
+                                visite_navette_niveau=1, visite_navette_ecart_px=0,
+                                commandes_defilement=0, visite_cadrages=6, visite_depart_images=0,
+                                visite_recouvrements=49, visite_ecart_px=0, lumiere_douce=2.4,
+                                travaux_installation_sortie_pct=100, travaux_installation_fin_pct=99,
+                                travaux_installation_niveau=2, travaux_installation_cycle=0,
+                                travaux_parking_fin_pct=20, travaux_parking_navette=0, travaux_parking_pas=0,
+                                travaux_parking_niveau=3, travaux_parking_attente_pct=100).items():
+            with self.subTest(cle=cle):
+                self.assertTrue(preuves.vues_interface(self.site, self.lecture | {cle: valeur})[1])
+
+    def test_vente_individuelle_sans_navette_ni_escale(self):
+        del self.site["eventName"]
+        self.site["parking"]["levels"][1].clear()
+        self.site["facilities"][1]["batch"] = False
+        m = {k: v for k, v in self.lecture.items() if not k.startswith(("visite_", "travaux_parking_"))}
+        m.update(travaux_installation_limite=2, travaux_installation_fin_pct=100, travaux_installation_cycle=0)
+        vues, erreurs = preuves.vues_interface(self.site, m)
+        self.assertEqual(erreurs, [])
+        self.assertEqual(len(vues), 11)
+        self.assertTrue(preuves.vues_interface(self.site, m | dict(travaux_parking_niveau=1))[1])
+
+    def test_aucun_ecran_de_comparaison_substituable(self):
+        vues, _ = preuves.vues_interface(self.site, self.lecture)
+        for repere in vues:
+            def cle(racine, image):
+                return "même vue" if Path(image).stem in (repere, "1-accueil") else image
+            with self.subTest(repere=repere), patch.object(preuves.comparaison, "empreinte_vue_portrait", cle):
+                erreurs = preuves.verifier_captures(".", self.site, PASSAGES | self.lecture)
+                self.assertIn("dupliquée", str(erreurs))
+                self.assertIn(repere + ".png", str(erreurs))
 
 
 class DossierFictif:

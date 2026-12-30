@@ -75,7 +75,8 @@ def confronter_ouverture(minute, mesures, fige=False, site=None):
 def _mesure_lecteur(nom, valeur):
     # L’origine est le centre de la carte. Seules les coordonnées du plan
     # peuvent changer de signe. Les compteurs, durées et largeurs restent positifs ou nuls.
-    if nom in ("paysage_accueil_x", "paysage_accueil_z", "paysage_parc_x", "paysage_parc_z"):
+    if nom in ("paysage_accueil_x", "paysage_accueil_z", "paysage_parc_x", "paysage_parc_z",
+               "portrait_390_844_x", "portrait_390_844_z", "portrait_360_640_x", "portrait_360_640_z"):
         return type(valeur) in (int, float) and comparaison.nombre(abs(valeur))
     return comparaison.nombre(valeur)
 
@@ -214,6 +215,93 @@ def vues_groupes(site, mesures, fige=False):
     return list(essais), erreurs
 
 
+def vues_interface(site, mesures, fige=False):
+    """Recouper les preuves de l'écran avec les niveaux et les quartiers du site."""
+    vues, erreurs = [], []
+    prefixes = ("commandes_", "travaux_", "visite_", "lumiere_", "quartier_")
+    presente = any(k.startswith(prefixes) for k in mesures)
+    if not presente and (fige or not any(k in site for k in ("schema", "zones", "parking", "eventName"))):
+        return vues, erreurs
+
+    def valeurs(prefixe, noms):
+        return tuple(mesures.get(prefixe + nom) for nom in noms.split())
+
+    formats, cibles, points, defiles, textes, grands = valeurs(
+        "commandes_", "formats cibles points defilement libelles agrandis")
+    if (not all(_compteur(n, 1) for n in (formats, cibles, points, defiles, textes, grands))
+            or formats != 6 or points != 5 * cibles or defiles > cibles or grands >= textes):
+        erreurs.append("Cibles, défilement ou textes incomplets sur les six formats d’interface.")
+    for largeur in (486, 390, 360):
+        petit, grand = valeurs(f"commandes_texte_{largeur}_", "normal agrandi")
+        if not (comparaison.nombre(petit) and comparaison.nombre(grand) and 0 < petit < grand):
+            erreurs.append(f"Le libellé de réglage n’a pas été agrandi en largeur {largeur}.")
+    vues.extend(("3-reglages", "3-reglages-agrandis", "1-accueil-390x844", "1-accueil-360x640"))
+
+    lumiere, douce, forte = valeurs("lumiere_", "initiale douce forte")
+    if (not all(comparaison.nombre(v) and v > 0 for v in (lumiere, douce, forte))
+            or not math.isclose(douce, .8 * lumiere, rel_tol=1e-5)
+            or not math.isclose(forte, 1.2 * lumiere, rel_tol=1e-5)):
+        erreurs.append("Éclairages de comparaison absents ou incohérents.")
+    vues.extend(("1-lumiere-douce", "1-lumiere-forte"))
+
+    niveaux = site.get("parking", {}).get("levels", [])
+    if site.get("eventName") or any(k.startswith("visite_") for k in mesures):
+        arrivee, depart, commun, cadres, ecart = valeurs(
+            "visite_", "arrivee_images depart_images recouvrements cadrages ecart_px")
+        if (not all(_compteur(n, 1) for n in (arrivee, depart, cadres)) or cadres != 7
+                or not _compteur(commun) or commun > arrivee + depart
+                or not comparaison.nombre(ecart) or ecart <= 0):
+            erreurs.append("Visite et car · trajet, séparation à quai ou cadrages incomplets.")
+        vues.extend(("1-visite-et-car", "1-visite-proche", "1-visite-large"))
+        service = next((i for i, p in enumerate(niveaux, 1) if p.get("shuttleSeats", 0) > 0), None)
+        if service or any(k.startswith("visite_navette_") for k in mesures):
+            etage, pas, visibles, partiels, ecart = valeurs(
+                "visite_navette_", "niveau pas positions recouvrements ecart_px")
+            periode = niveaux[service - 1].get("shuttleSeconds") if service else None
+            if (not _compteur(etage, 1) or etage != service or not comparaison.nombre(periode)
+                    or not _compteur(pas, 1) or pas != math.ceil(periode * 30)
+                    or not _compteur(visibles, 2) or not _compteur(partiels) or not partiels <= visibles <= pas
+                    or not comparaison.nombre(ecart) or ecart <= 0):
+                erreurs.append("Navette régulière · niveau, horaire, positions ou écart incohérents.")
+            vues.append("1-visite-navette")
+
+    lieux = site.get("facilities", [])
+    for i, _ in enumerate(site.get("zones", []), 1):
+        attendu = sum(f.get("zone") == i - 1 for f in lieux)
+        n, inclus, masques, largeur, marge, debord = valeurs(
+            f"quartier_{i}_", "batiments cadres masques largeur marge_px debord_px")
+        if (not _compteur(n, 1) or n != attendu or not _compteur(inclus) or not _compteur(masques)
+                or not masques <= inclus <= n or not all(map(comparaison.nombre, (largeur, marge, debord)))
+                or largeur <= 0 or marge * debord != 0 or (inclus < n) != (debord > 0)):
+            erreurs.append(f"Quartier {i} · cadrage incomplet ou mesures contradictoires.")
+        vues.append(f"4-quartier-{i}")
+
+    def chantiers(famille, niveaux, initial, temoin, valeur):
+        cle = "travaux_" + famille + "_"
+        n, limite, attente, fin, pas, mode = valeurs(
+            cle, "niveau limite attente_pct fin_pct pas " + temoin)
+        if (not _compteur(n, 1) or not _compteur(limite, 2) or n >= limite
+                or limite != len(niveaux) or initial is not None and n != initial
+                or not _compteur(mode) or mode != int(valeur) or not _compteur(pas, 1)
+                or attente != 99 or not comparaison.nombre(fin)
+                or abs(fin - 100 * (n + 1) / limite) > .05):
+            erreurs.append(f"Travaux · {famille} · niveau, échéance ou réouverture incohérents.")
+        vues.extend(("3-travaux-" + famille, "3-travaux-" + famille + "-fin"))
+
+    disponibles = [f for f in lieux if f.get("role") != "entrance" and len(f.get("levels", [])) > 1]
+    if disponibles:
+        choix = next((f for f in disponibles if f.get("batch") and f.get("role") == "activity"
+                      and f["levels"][0].get("slots", 1) > 1), disponibles[0])
+        chantiers("installation", choix["levels"], 1, "cycle", bool(choix.get("batch")))
+        if mesures.get("travaux_installation_sortie_pct") != 99:
+            erreurs.append("Travaux · la jauge doit encore attendre la sortie du dernier client à 99 %.")
+        vues.append("3-travaux-sortie")
+    navette = next((i for i, p in enumerate(niveaux[:-1], 1) if p.get("shuttleSeats", 0) > 0), None)
+    if navette or any(k.startswith("travaux_parking_") for k in mesures):
+        chantiers("parking", niveaux, navette, "navette", bool(navette))
+    return vues, erreurs
+
+
 def verifier_captures(racine, site, mesures, fige=False):
     """Contrôler les mêmes vues avant les empreintes de l'étape et à la relecture du dossier."""
     groupes, erreurs = vues_groupes(site, mesures, fige)
@@ -225,6 +313,9 @@ def verifier_captures(racine, site, mesures, fige=False):
             if not _compteur(mesures.get(cle), minimum):
                 erreurs.append(f"Contrôle de passage absent ou incomplet · {cle}")
     vues = ["1-accueil", "2-fiche", "4-parc-complet", "4-panorama", "4-ouest", "4-est", "7-vedette"]
+    interface, anomalies = vues_interface(site, mesures, fige)
+    erreurs.extend(anomalies)
+    vues.extend(interface)
     vues.extend(f"8-parking-{n:02}" for n in range(1, len(parking.NIVEAUX) + 1))
     images = {}
     for vue in vues + groupes:
@@ -342,9 +433,10 @@ def verifier(dossier):
                     erreurs.extend(confronter_ouverture(minute, mesures["mesures"], fige, site))
                     brutes = {m["nom"]: m["valeur"] for m in r["mesures"]}
                     erreurs.extend(verifier_captures(racine, site, brutes, fige))
-                    from . import previsualisation
+                    from . import direction, previsualisation
                     try:
                         previsualisation.mesurer(p, fige=fige, relecture=True)
+                        direction.mesurer(p, brutes, fige=fige, relecture=True)
                     except Refus as exc:
                         erreurs.extend(exc.defauts)
             attendu = mesures if etape == "epreuves" else mesures.get(champ)

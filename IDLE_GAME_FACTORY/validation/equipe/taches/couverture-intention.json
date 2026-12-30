@@ -1,0 +1,23 @@
+{
+  "titre": "Comparer l’accueil, les quartiers et trois éclairages aux volumes et aux intentions",
+  "controle": "Revue réelle de trois formats et trois quartiers. Vérifier les références absentes ou antérieures, les mesures et la relecture des vues sans écriture.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-exploration/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/chaine.py",
+    "IDLE_GAME_FACTORY/usine/comparaison.py",
+    "IDLE_GAME_FACTORY/usine/direction.py",
+    "IDLE_GAME_FACTORY/usine/equipe.py",
+    "IDLE_GAME_FACTORY/usine/preuves.py",
+    "IDLE_GAME_FACTORY/usine/previsualisation.py",
+    "IDLE_GAME_FACTORY/usine/scelles.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_direction.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_palettes.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_preuves.py",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkGame.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkReview.Districts.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkReview.Districts.cs.meta",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkReview.cs"
+  ]
+}

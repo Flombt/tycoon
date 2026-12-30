@@ -44,3 +44,11 @@ Appliquer le même contrôle aux écrans nouveaux et existants, y compris les on
 - Contrôler la capture au format normal et agrandi sur 360 × 640, 390 × 844 et 486 × 864. Tester les contacts réels, le glissement annulé, les montants longs, la fermeture hors carte et le retour sans dépense. Un exemple ancien ne justifie jamais de rétablir les textes retirés.
 
 Comparer aux [captures de référence](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/commerce.md).
+
+## Cibles et textes sur les trois tailles
+
+Le lecteur contrôle les fiches et la carte à 486 × 864, 390 × 844 et 360 × 640, avec texte normal et agrandi. Pour chaque commande active examinée, il interroge le panneau au centre puis à 18 unités du centre dans les quatre directions. Une cible hors de la zone de défilement doit pouvoir être ramenée dans la vue. La sonde de ciblage ne déclenche aucun achat.
+
+Contrôler `commandes_*` dans `Fabrique/revue/revue.json`. Exiger cinq points par cible, six combinaisons de format et de texte, au moins une commande rejointe par défilement et des libellés dans les deux réglages. Vérifier séparément les gestes, les noms longs, la hiérarchie visuelle et le contraste à taille réelle.
+
+La sonde bascule le vrai réglage « Texte agrandi » sur le profil temporaire. Elle lit son état et la taille effective du libellé témoin sur chaque format. Les mesures `commandes_texte_*_agrandi` doivent dépasser leurs équivalents `*_normal`. Les totaux cumulent les observations sur les différents écrans. Un bouton revu dans plusieurs tailles compte plusieurs fois.

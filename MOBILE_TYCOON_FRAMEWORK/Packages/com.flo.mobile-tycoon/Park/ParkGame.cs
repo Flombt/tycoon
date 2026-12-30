@@ -577,6 +577,17 @@ namespace MobileTycoon.Park
         }
 
 #if UNITY_EDITOR || PARK_REVIEW
+        // The player computes its opening framing at startup. A window resize
+        // alone keeps the original home. Re-evaluate the startup calculation
+        // on this lens and retain it until the asynchronous capture completes.
+        internal TycoonCamera ReviewOpening(TycoonCamera restore = null)
+        {
+            var previous = view;
+            view = restore ?? MakeView();
+            view.Draw();
+            return previous;
+        }
+
         // Render an isolated queue through the normal player. Maximum keeps the trial
         // transient, even if an autosave is due while the motion is under inspection.
         internal void ReviewQueue(ParkSession trial)

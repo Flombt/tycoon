@@ -50,3 +50,9 @@ Le pilote utilise la mission `cycles` du [plan d’équipe](../idle-game-factory
 Le banc conserve les poses au pas et suit aussi le segment linéaire entre deux poses de chaque paire, jusqu’au retour sur l’allée. Dans `epreuves.json`, vérifier `sorties_interruptions` à zéro. Pour chaque palier, rapprocher `_superposition_s`, `_continu_s`, `_segments` et `_marge_continue_s` de `sorties_limite_s`. Le seuil temporel dérive de l’écart d’une rangée, de la vitesse de marche et de la fréquence de simulation. Une série trop longue à l’une des deux mesures suffit au refus.
 
 `_croisements_entre_pas` compte les passages brefs qui échapperaient aux poses prises seules. Observer les plus faibles marges dans le lecteur. Le test porte sur les positions simulées à moins de 34 cm, avec un écart de hauteur d’un mètre au plus. Les gestes des personnages et l’épaisseur des accessoires restent à regarder dans la vue animée.
+
+## Suivre le dernier occupant à l’écran
+
+Le lecteur de revue monte une partie jetable, avance après l’échéance et lit la jauge rendue, le texte et le bouton dans la fiche. Pour l’installation, vérifier `3-travaux-installation.png` puis `3-travaux-sortie.png`. Même à zéro place occupée, le dernier client peut encore sortir. Le chantier reste à 99 %. Pour le parking, la revue provoque un arrêt de navette ou cherche une voiture qui retarde réellement le passage au niveau supérieur. Une extension immédiate sans navette ni voiture bloquante n’a pas de preuve d’attente.
+
+Sur les captures `3-travaux-*-fin.png`, la barre mesure à nouveau le niveau courant divisé par le nombre de niveaux. L’essai fournit le prix du palier suivant et contrôle que l’amélioration redevient possible, sauf au maximum. Rapprocher ces vues des valeurs `travaux_*` de `revue.json` et du scénario de charge du banc. Le nombre de pas part du constat d’attente et non du début des travaux.

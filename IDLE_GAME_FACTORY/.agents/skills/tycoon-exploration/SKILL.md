@@ -34,3 +34,9 @@ Le pilote utilise la mission `exploration` du [plan d’équipe](../idle-game-fa
 En revue Unity, `WalkClearance` vérifie les triangles des pièces actives sur l’emprise pavée de chaque nouvelle allée, du sol inclus à deux mètres exclus. Une pale passe sur une voie entre deux poses. Vérifier tout son tour, y compris si le lecteur ne s’y est jamais arrêté. Un contact indécis après subdivision reste bloquant. Ouvrir le diagnostic de la face, de la voie et de la rotation en cause, puis déplacer le support ou la pièce.
 
 Suivre les compteurs des allées sous le relief, des pièces fixes et des rotations dans `revue.json`. Les fichiers importés, les files et le parvis gardent leurs propres contrôles. Une surface entièrement sous terre et un pont haut doivent rester autorisés.
+
+## Détail par quartier
+
+Après le panorama, lire les vues `4-quartier-1.png` et suivantes dans `Fabrique/revue/direction.html`. La caméra du joueur cherche un cadre pour les emprises, les volumes exportés au niveau atteint et le sommet des élévations. Elle essaie de dégager l’offre latérale sans franchir les limites de déplacement. Le lecteur reprend ensuite sa vue précédente.
+
+Pour chaque zone, recouper `quartier_*_batiments` avec le site. Contrôler le nombre d’enveloppes dans la bande utile, les centres couverts par des commandes et le débord en pixels. Une façade partiellement masquée par un bâtiment voisin demande toujours une lecture de l’image, même lorsque tous les centres sont libres.

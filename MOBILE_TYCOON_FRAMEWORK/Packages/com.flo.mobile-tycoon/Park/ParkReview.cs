@@ -14,7 +14,7 @@ namespace MobileTycoon.Park
 {
     // Plays the real game with a throwaway save, with real pointer events, and writes what
     // it measured. Nothing is reported as checked unless the check ran.
-    public sealed class ParkReview : MonoBehaviour
+    public sealed partial class ParkReview : MonoBehaviour
     {
         [Serializable] sealed class Report { public List<string> verifie = new List<string>(), defauts = new List<string>(); public List<Measure> mesures = new List<Measure>(); public bool termine, masquee, premiereMinute, integrale; public PurchaseReview achat; }
         [Serializable] sealed class Measure { public string nom; public float valeur; }
@@ -312,6 +312,24 @@ namespace MobileTycoon.Park
             yield return Shot("1-accueil");
             FirstView();
             CheckOpening();
+            if (!report.premiereMinute)
+            {
+                // Bracket exposure at the same opening pose. The two alternatives
+                // only belong to the review, never to the saved preferences.
+                float power = game.sun.intensity, initialSpeed = game.Speed;
+                game.Speed = 0;
+                try
+                {
+                    Value("lumiere_initiale", power);
+                    foreach (var (suffix, factor) in new[] { ("douce", .8f), ("forte", 1.2f) })
+                    {
+                        game.sun.intensity = power * factor;
+                        Value("lumiere_" + suffix, game.sun.intensity);
+                        yield return Shot("1-lumiere-" + suffix);
+                    }
+                }
+                finally { game.sun.intensity = power; game.Speed = initialSpeed; }
+            }
             if (report.premiereMinute)
             {
                 yield return DirectoryFromMap();
@@ -321,6 +339,30 @@ namespace MobileTycoon.Park
             bool directoryOnly = Array.IndexOf(Environment.GetCommandLineArgs(), "-park-directory-only") >= 0;
             yield return DirectoryFromMap();
             if (directoryOnly) yield break;
+            float openingSpeed = game.Speed;
+            game.Speed = 0;
+            try
+            {
+                foreach (var (w, h) in new[] { (390, 844), (360, 640) })
+                {
+                    yield return Size(w, h);
+                    var original = game.ReviewOpening();
+                    try
+                    {
+                        yield return Settle();
+                        var v = game.View;
+                        string prefix = $"portrait_{w}_{h}_";
+                        Value(prefix + "x", v.Center.x);
+                        Value(prefix + "z", v.Center.z);
+                        Value(prefix + "largeur", v.Width);
+                        FirstView(prefix);
+                        yield return Shot($"1-accueil-{w}x{h}");
+                    }
+                    finally { game.ReviewOpening(original); }
+                }
+                yield return Size(486, 864);
+            }
+            finally { game.Speed = openingSpeed; }
             yield return new WaitForSecondsRealtime(.45f);
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-park-exploration-only") >= 0)
             {
@@ -332,6 +374,7 @@ namespace MobileTycoon.Park
             yield return Gestures();
             yield return Growth();
             yield return Screens();
+            yield return ReviewWorks();
             yield return Saves();
             yield return States();
             yield return Full();
@@ -511,8 +554,168 @@ namespace MobileTycoon.Park
             yield return new WaitForSecondsRealtime(.42f);
         }
 
+        Rect OnScreen(Bounds vehicle)
+        {
+            Vector2 first = game.lens.WorldToScreenPoint(vehicle.center);
+            Vector2 low = first, high = first;
+            for (int i = 0; i < 8; i++)
+            {
+                var sign = new Vector3((i & 1) == 0 ? 1 : -1, (i & 2) == 0 ? 1 : -1, (i & 4) == 0 ? 1 : -1);
+                Vector2 pixel = game.lens.WorldToScreenPoint(vehicle.center + Vector3.Scale(sign, vehicle.extents));
+                low = Vector2.Min(low, pixel);
+                high = Vector2.Max(high, pixel);
+            }
+            return Rect.MinMaxRect(low.x, low.y, high.x, high.y);
+        }
+
+        // Orthographic projection of a world box is the sum of three projected
+        // half-edges. The normals to those edges are all the separating axes.
+        // A positive margin is a lower bound on the gap between the two meshes.
+        static float BoxMargin(Vector2 delta, Vector2 x, Vector2 y, Vector2 z)
+        {
+            float gap = float.NegativeInfinity;
+            void Test(Vector2 edge)
+            {
+                if (edge.sqrMagnitude < 1e-12f) return;
+                var axis = Vector2.Perpendicular(edge).normalized;
+                float radius = Mathf.Abs(Vector2.Dot(x, axis)) + Mathf.Abs(Vector2.Dot(y, axis))
+                    + Mathf.Abs(Vector2.Dot(z, axis));
+                gap = Mathf.Max(gap, Mathf.Abs(Vector2.Dot(delta, axis)) - radius);
+            }
+            Test(x); Test(y); Test(z);
+            return gap;
+        }
+
+        void CheckProjection()
+        {
+            // The two diamond tips overlap on each screen axis, but miss along
+            // the diagonal. Keep an actual intersection and a contact as controls.
+            Vector2 a = new Vector2(1, 1), b = new Vector2(1, -1);
+            float Gap(float s, float height = 0) => BoxMargin(s * a, a, b, height * Vector2.up);
+            if (!game.lens.orthographic || Mathf.Abs(Gap(1.5f) - Mathf.Sqrt(.5f)) > .001f ||
+                Mathf.Abs(Gap(1)) > .001f || Gap(.99f) >= 0 || Gap(1.5f, 1.1f) >= 0 || Gap(-1.5f) <= 0)
+                Fault("Projection des véhicules · séparation, contact ou chevauchement mal classé");
+            else Checked("Véhicules · cinq témoins de séparation à l’écran");
+        }
+
+        float ScreenMargin(Vector2 delta, Vector3 extent)
+        {
+            Vector2 origin = game.lens.WorldToScreenPoint(Vector3.zero);
+            Vector2 x = (Vector2)game.lens.WorldToScreenPoint(Vector3.right) - origin;
+            Vector2 y = (Vector2)game.lens.WorldToScreenPoint(Vector3.up) - origin;
+            Vector2 z = (Vector2)game.lens.WorldToScreenPoint(Vector3.forward) - origin;
+            return BoxMargin(delta, x * extent.x, y * extent.y, z * extent.z);
+        }
+
+        int vehicleFrames, vehicleOverlap, vehicleStops;
+        float minStopGap = float.PositiveInfinity;
+        void CheckVehicles(string phase, bool atStop = false)
+        {
+            if (!(game.World.EventBounds is Bounds van) || !(game.World.CoachBounds is Bounds coach))
+            {
+                if (atStop) Fault("Deux véhicules attendus à l’arrêt · " + phase);
+                return;
+            }
+            if (van.Intersects(coach)) Fault("Le véhicule de visite traverse le car · " + phase);
+            var a = OnScreen(van);
+            var b = OnScreen(coach);
+            var frame = new Rect(0, 0, Screen.width, Screen.height);
+            if (!frame.Overlaps(a) || !frame.Overlaps(b))
+            {
+                if (atStop) Fault("Véhicule hors du cadre · " + phase);
+                return;
+            }
+            float Margin(Vector3 extent) => ScreenMargin(a.center - b.center, extent);
+            float gap = Margin(van.extents + coach.extents);
+            if (!atStop)
+            {
+                vehicleFrames++;
+                if (gap < 0) vehicleOverlap++;
+            }
+            if (Margin(van.extents) <= 0 || Margin(coach.extents) <= 0)
+                Fault("Un véhicule masque le centre de l’autre · " + phase);
+            if (!atStop) return;
+            vehicleStops++;
+            minStopGap = Mathf.Min(minStopGap, Mathf.Max(0, gap));
+            if (gap <= 0 || !frame.Contains(a.min) || !frame.Contains(a.max) ||
+                !frame.Contains(b.min) || !frame.Contains(b.max))
+                Fault("Silhouettes de véhicules coupées ou superposées à l’arrêt · " + phase);
+            if (!game.World.OnEvent(game.lens.ScreenPointToRay(a.center)) || Hud.BlocksWorld(a.center)
+                || game.World.OnEvent(game.lens.ScreenPointToRay(b.center)))
+                Fault("Cible de visite masquée ou confondue avec le car · " + phase);
+        }
+
+        IEnumerator VehicleViews(Vector3 at)
+        {
+            foreach (var (w, h) in new[] { (486, 864), (390, 844), (360, 640) })
+            {
+                yield return Size(w, h);
+                foreach (float width in new[] { 22f, 66f })
+                {
+                    game.View.Aim(at, width, true);
+                    yield return Settle();
+                    CheckVehicles($"{w}×{h} · largeur {width}", true);
+                    if (w == 360)
+                        yield return Shot(width < 30 ? "1-visite-proche" : "1-visite-large");
+                }
+            }
+            yield return Size(486, 864);
+            game.View.Reset(true);
+            yield return Settle();
+        }
+
+        IEnumerator ScheduledBus(Bounds van)
+        {
+            var site = game.Session.Site;
+            int level = Array.FindIndex(site.parking.levels, x => x.shuttleSeats > 0);
+            if (level < 0) yield break;
+            var state = WorksState(site);
+            state.parkingLevel = level + 1;
+            var timetable = new ParkSession(site, state);
+            float period = site.parking.levels[level].shuttleSeconds;
+            int ticks = Mathf.CeilToInt(period * ParkSession.Hz), seen = 0, overlap = 0;
+            var frame = new Rect(0, 0, Screen.width, Screen.height);
+            Rect delivery = OnScreen(van);
+            float stopGap = 0;
+            try
+            {
+                for (int k = 0; k < ticks; k++)
+                {
+                    float time = state.shuttleAt * ParkSession.StepSeconds + k * ParkSession.StepSeconds;
+                    if (!(game.World.ReviewBus(timetable, time) is Bounds bus)) continue;
+                    if (bus.Intersects(van)) Fault("Navette régulière · collision avec la visite à quai");
+                    Rect box = OnScreen(bus);
+                    if (!frame.Overlaps(box)) continue;
+                    seen++;
+                    var delta = delivery.center - box.center;
+                    float gap = ScreenMargin(delta, van.extents + bus.extents);
+                    if (gap < 0) overlap++;
+                    if (ScreenMargin(delta, bus.extents) <= 0 ||
+                        game.World.OnEvent(game.lens.ScreenPointToRay(box.center)))
+                        Fault("Navette régulière · confusion ou masquage de la visite");
+                    if (k == 0)
+                    {
+                        if (!frame.Contains(box.min) || !frame.Contains(box.max))
+                            Fault("Navette régulière coupée à l’arrêt");
+                        stopGap = gap;
+                        yield return Settle();
+                        yield return Shot("1-visite-navette");
+                    }
+                }
+                if (!(stopGap > 0) || seen < 2) Fault("Navette régulière et visite non vérifiées");
+                Value("visite_navette_niveau", level + 1);
+                Value("visite_navette_pas", ticks);
+                Value("visite_navette_positions", seen);
+                Value("visite_navette_recouvrements", overlap);
+                Value("visite_navette_ecart_px", stopGap);
+            }
+            finally { game.World.ReviewBus(null, 0); }
+            yield return null;
+        }
+
         IEnumerator Commerce()
         {
+            CheckProjection();
             IEnumerator Tap(string id)
             {
                 yield return null;
@@ -578,8 +781,7 @@ namespace MobileTycoon.Park
                 limit = Time.realtimeSinceStartup + 14;
                 while (!game.World.Stopped && Time.realtimeSinceStartup < limit)
                 {
-                    if (game.World.EventBounds is Bounds moving && game.World.CoachBounds is Bounds bus && moving.Intersects(bus))
-                        Fault("Le véhicule de visite traverse le car.");
+                    CheckVehicles("arrivée");
                     yield return null;
                 }
                 yield return Shot("1-visite-et-car");
@@ -589,6 +791,10 @@ namespace MobileTycoon.Park
                 {
                     if (second.Intersects(coach) || (second.center - center).sqrMagnitude > .01f)
                         Fault("L’arrêt de la visite dépend du car ou chevauche son quai.");
+                    CheckVehicles("ouverture", true);
+                    int entering = vehicleFrames;
+                    yield return ScheduledBus(second);
+                    yield return VehicleViews((second.center + coach.center) * .5f);
                     Vector3 pixel = game.lens.WorldToScreenPoint(second.center);
                     if (Hud.BlocksWorld(pixel)) Fault("Une commande recouvre le véhicule.");
                     yield return Click(pixel);
@@ -597,6 +803,19 @@ namespace MobileTycoon.Park
                     {
                         Checked("Offre identique par le bouton et par le véhicule avec un car à quai");
                         yield return Tap("passer-escale");
+                        limit = Time.realtimeSinceStartup + 14;
+                        while (game.World.EventBounds.HasValue && Time.realtimeSinceStartup < limit)
+                        {
+                            CheckVehicles("départ");
+                            yield return null;
+                        }
+                        if (entering == 0 || vehicleFrames <= entering || vehicleStops != 7 || game.World.EventBounds.HasValue)
+                            Fault("Visite et car · trajet incomplet ou cadrage non vérifié");
+                        Value("visite_arrivee_images", entering);
+                        Value("visite_depart_images", vehicleFrames - entering);
+                        Value("visite_recouvrements", vehicleOverlap);
+                        Value("visite_cadrages", vehicleStops);
+                        Value("visite_ecart_px", vehicleStops == 0 ? 0 : minStopGap);
                     }
                 }
             }
@@ -641,7 +860,7 @@ namespace MobileTycoon.Park
         }
 
         // A half-hidden attraction on the very first screen reads as a mistake.
-        void FirstView()
+        void FirstView(string prefix = "")
         {
             var spec = game.Session.Site;
             for (int i = 0; i < spec.facilities.Length; i++)
@@ -652,7 +871,7 @@ namespace MobileTycoon.Park
                 float low = game.lens.WorldToViewportPoint(new Vector3(f.x, 0, f.z)).y;
                 if (left < 0 || right > 1 || low < .12f || low > .92f) Fault("Coupé sur le premier écran : " + f.label);
                 float peak = game.lens.WorldToViewportPoint(game.OpeningPeak(f)).y;
-                Value("haut_" + f.id, peak);
+                Value(prefix + "haut_" + f.id, peak);
                 if (peak > .91f) Fault("Sommet derrière les compteurs : " + f.label);
             }
             var p = spec.parking;
@@ -772,6 +991,7 @@ namespace MobileTycoon.Park
             CheckDirection("panorama");
             RecordLandscape("parc");
             yield return Shot("4-panorama");
+            yield return ReviewDistricts();
             // Reach the same lateral limits as a drag on the player camera.
             var bounds = game.View.Limits;
             foreach (var (side, x) in new[] { ("ouest", bounds.min.x), ("est", bounds.max.x) })
@@ -1105,19 +1325,112 @@ namespace MobileTycoon.Park
         }
 
         // ------------------------------------------------------------ every sheet, every size
+        int hitTargets, hitPoints, scrollTargets, visibleLabels, largeLabels;
+
+        // Use the same UI Toolkit picking tree as a real pointer. Never invoke
+        // the command here: purchases and profile changes have their own trials.
+        void CheckTarget(VisualElement control, string where)
+        {
+            string key = control.name;
+            if (!Shown(control)) { Fault($"{where} · commande disparue · {key}"); return; }
+            var box = control.worldBound;
+            if (Mathf.Min(box.width, box.height) < 43.4f)
+                Fault($"{where} · cible trop petite · {key}");
+            var root = control.panel.visualTree.worldBound;
+            foreach (var direction in new[] { Vector2.zero, Vector2.left, Vector2.right, Vector2.up, Vector2.down })
+            {
+                var at = box.center + direction * 18;
+                var picked = control.panel.Pick(at);
+                hitPoints++;
+                if (!root.Contains(at) || picked == null || picked != control && !control.Contains(picked))
+                    Fault($"{where} · cible non atteignable · {key} · {direction} · reçu {picked?.name}");
+            }
+            hitTargets++;
+        }
+
+        IEnumerator Reachable(string where, bool large)
+        {
+            if (Hud.LargeText != large || game.Preferences.largeText != large ||
+                Hud.Screen_.ClassListContains("large-type") != large)
+                Fault(where + " · réglage de taille de texte incohérent");
+            var scroll = Hud.Sheet?.Q<ScrollView>();
+            var start = scroll?.scrollOffset ?? Vector2.zero;
+            var controls = Hud.Controls.Where(c => Shown(c) && c.Available).Cast<VisualElement>().ToList();
+            Hud.Screen_.Query<Button>().ForEach(b => {
+                if (b.enabledInHierarchy && Shown(b) && b.pickingMode == PickingMode.Position) controls.Add(b);
+            });
+            Hud.Screen_.Query<Label>().ForEach(label => {
+                if (!Shown(label) || string.IsNullOrWhiteSpace(label.text)) return;
+                visibleLabels++;
+                if (Hud.LargeText) largeLabels++;
+            });
+            foreach (var control in controls)
+            {
+                if (scroll != null && scroll.contentContainer.Contains(control))
+                {
+                    var box = control.worldBound;
+                    var window = scroll.contentViewport.worldBound;
+                    if (box.yMin < window.yMin - .5f || box.yMax > window.yMax + .5f)
+                    {
+                        scroll.ScrollTo(control);
+                        yield return null;
+                        yield return null;
+                        scrollTargets++;
+                    }
+                }
+                CheckTarget(control, where);
+            }
+            if (scroll != null && scroll.scrollOffset != start)
+            {
+                scroll.scrollOffset = start;
+                yield return null;
+                yield return null;
+            }
+        }
+
+        float TypeSize(string where, bool large)
+        {
+            var control = Find("texte-agrandi");
+            var label = control?.Q<Label>(className: "option-label");
+            var state = control?.Q<Label>(className: "switch");
+            if (label == null || !Shown(label) || state == null || !Shown(state) ||
+                state.text != (large ? "Oui" : "Non") || state.ClassListContains("on") != large ||
+                Hud.LargeText != large || game.Preferences.largeText != large || !(label.resolvedStyle.fontSize > 0))
+            {
+                Fault(where + " · taille ou état du réglage Texte agrandi incorrect");
+                return 0;
+            }
+            return label.resolvedStyle.fontSize;
+        }
+
         IEnumerator Screens()
         {
-            int sheets = 0;
+            var saved = game.Preferences.largeText;
+            try { yield return ScreenLayouts(); }
+            finally
+            {
+                Hud.LargeText = game.Preferences.largeText = saved;
+                game.KeepPreferences();
+            }
+        }
+
+        IEnumerator ScreenLayouts()
+        {
+            int sheets = 0, layouts = 0;
             foreach (var (w, h) in new[] { (486, 864), (390, 844), (360, 640) })
             {
                 yield return Size(w, h);
+                float normal = 0;
                 foreach (bool large in new[] { false, true })
                 {
-                    Hud.LargeText = large;
+                    if (game.Preferences.largeText != large)
+                        Fault($"Le réglage de texte n’a pas persisté en {w}×{h}");
                     string where = $"{w}×{h}{(large ? " texte agrandi" : "")}";
                     Hud.CloseSheet();
                     yield return new WaitForSecondsRealtime(.25f);
                     Inspect(where + " · carte");
+                    yield return Reachable(where + " · carte", large);
+                    layouts++;
                     game.View.Pan(new Vector2(200, 0));
                     yield return null; yield return null;
                     Inspect(where + " · carte déplacée");
@@ -1133,19 +1446,31 @@ namespace MobileTycoon.Park
                         yield return new WaitForSecondsRealtime(.42f);
                         if (!Hud.IsOpen) { Fault($"{where} · {name} ne s’ouvre pas"); continue; }
                         Inspect($"{where} · {name}");
+                        yield return Reachable($"{where} · {name}", large);
                         yield return Settle();
                         if (!game.Framed()) Fault($"{where} · {name} · le lieu n’est pas visible au-dessus de sa fiche");
                         sheets++;
                         if (name == "reglages")
+                        {
+                            float size = TypeSize(where, large);
+                            Value($"commandes_texte_{w}_" + (large ? "agrandi" : "normal"), size);
+                            if (!large) normal = size;
+                            else if (!(size > normal)) Fault(where + " · la taille réelle du texte ne change pas");
                             yield return WheelOnSheet(where, w == 390 && !large ? "3-reglages" :
                                 w == 360 && large ? "3-reglages-agrandis" : null);
+                            // Switch from the actual settings page for the following
+                            // pass and restore the normal setting before resizing.
+                            yield return TapReview("texte-agrandi");
+                            float after = TypeSize(where, !large);
+                            if (large ? Mathf.Abs(after - normal) > .01f : !(after > size))
+                                Fault(where + " · le toucher ne change pas le corps du texte");
+                        }
                         else if (w == 390 && !large && name is "journal" or "parking") yield return Shot("3-" + name);
                         Hud.CloseSheet();
                         yield return new WaitForSecondsRealtime(.15f);
                     }
                 }
             }
-            Hud.LargeText = false;
             Value("fiches contrôlées", sheets);
             Checked($"{sheets} fiches lues sur 3 formats, texte normal et agrandi");
             yield return Size(390, 844);
@@ -1159,6 +1484,16 @@ namespace MobileTycoon.Park
                 if (top < 46.5f || bottom > 844 - 33.5f) Fault("Zone sûre · " + c.name + " passe sous l’encoche ou la barre du bas.");
             }
             Checked("Zone sûre avec encoche et barre du bas");
+            yield return Reachable("zone sûre", false);
+            if (layouts != 6 || hitTargets == 0 || hitPoints != hitTargets * 5 ||
+                scrollTargets == 0 || largeLabels == 0 || visibleLabels <= largeLabels)
+                Fault("Contrôle incomplet des textes, des cibles ou du défilement");
+            Value("commandes_formats", layouts);
+            Value("commandes_cibles", hitTargets);
+            Value("commandes_points", hitPoints);
+            Value("commandes_defilement", scrollTargets);
+            Value("commandes_libelles", visibleLabels);
+            Value("commandes_agrandis", largeLabels);
             Hud.PreviewSafe(null);
             yield return Size(486, 864);
         }
@@ -1367,7 +1702,7 @@ namespace MobileTycoon.Park
             foreach (var (w, h, large) in new[] { (390, 844, false), (360, 640, true) })
             {
                 yield return Size(w, h);
-                Hud.LargeText = large;
+                Hud.LargeText = game.Preferences.largeText = large;
                 string where = $"{w}×{h}{(large ? " texte agrandi" : "")}";
                 Hud.CloseSheet();
                 yield return new WaitForSecondsRealtime(.2f);
@@ -1414,7 +1749,7 @@ namespace MobileTycoon.Park
                     yield return new WaitForSecondsRealtime(.2f);
                 }
             }
-            Hud.LargeText = false;
+            Hud.LargeText = game.Preferences.largeText = false;
             if (game.Session.State != s) Fault("La partie a changé pendant la visite des réglages."); else Checked("Renommer et réinitialiser demandent une confirmation, le retour fonctionne");
             yield return Size(486, 864);
         }
@@ -1498,7 +1833,7 @@ namespace MobileTycoon.Park
                 foreach (var (w, h) in new[] { (486, 864), (390, 844), (360, 640) })
                 {
                     yield return Size(w,h);
-                    Hud.LargeText = true;
+                    Hud.LargeText = game.Preferences.largeText = true;
                     yield return TapReview("journal");
                     yield return TapReview("saison");
                     if (Hud.Current != ParkHud.Page.Season) Fault("Confirmation de saison inaccessible.");
@@ -1508,7 +1843,7 @@ namespace MobileTycoon.Park
                     Hud.CloseSheet();
                     yield return new WaitForSecondsRealtime(.25f);
                 }
-                Hud.LargeText = false;
+                Hud.LargeText = game.Preferences.largeText = false;
                 yield return Size(486,864);
             }
             game.Select(g.Site.facilities.Length - 1);

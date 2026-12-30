@@ -874,10 +874,36 @@ int n = 0;
             }
         }
 
+#if UNITY_EDITOR || PARK_REVIEW
+        // Exercise the scheduled bus on the actual road, independently from
+        // the charter. The live parking level and timetable never change.
+        ParkSession previewBus;
+        float previewTime;
+        MeshRenderer previewBody;
+        internal Bounds? ReviewBus(ParkSession probe, float time)
+        {
+            previewBus = probe;
+            previewTime = time;
+            if (probe == null) return null;
+            Bus(probe, time);
+            if (!shuttle || !shuttle.activeSelf) return null;
+            return previewBody ? previewBody.bounds : (Bounds?)null;
+        }
+#endif
+
         void Bus(ParkSession game, float time)
         {
+#if UNITY_EDITOR || PARK_REVIEW
+            if (previewBus != null) { game = previewBus; time = previewTime; }
+#endif
             bool runs = game.Shuttle(time, out var pose);
-            if (runs && !shuttle) shuttle = Model("navette", root, out _, out _);
+            if (runs && !shuttle)
+            {
+                shuttle = Model("navette", root, out var body, out _);
+#if UNITY_EDITOR || PARK_REVIEW
+                previewBody = body;
+#endif
+            }
             if (!shuttle) return;
             shuttle.SetActive(runs);
             if (runs) PlaceVehicle(shuttle.transform, pose.At.V(), Facing(pose.Nose));

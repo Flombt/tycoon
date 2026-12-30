@@ -70,3 +70,15 @@ Avant Blender, examiner les trois projections portrait de l’enveloppe prévue.
 Contrôler la marge au-dessus des pièces mobiles avec les dimensions des fiches exportées. Sur l’accueil, le lecteur indique une hauteur relative depuis le bas et la maquette une distance depuis le haut. Après conversion, un écart de plus d’un demi-pixel déclenche un refus. Le point culminant à l’écran dépend aussi de la profondeur. Pour une ancienne copie figée sans relevé, signaler que la concordance reste à examiner.
 
 Faire correspondre la vue d’accueil à `1-accueil.png` et le plan dézoomé à `4-panorama.png`. Dans le relevé, comparer les modèles, les densités par quartier et les arbres susceptibles de cacher le point d’information. La [procédure du terrain](../../../../.claude/skills/tycoon-terrain/SKILL.md) distingue les pieds dans le cadre du feuillage réellement visible. Le contrôleur d’archive relit les deux maquettes, les relevés et les empreintes des captures sans les recréer.
+
+## Comparer l’intention et la scène jouée
+
+Au terme de `usine produire <jeu> --jusque revue`, ouvrir `Fabrique/revue/direction.html`. La comparaison conserve d’abord l’illustration associée à chaque vue dans `previsualisation/vues.json`, sinon la maquette de départ. Le rapport signale une référence antérieure lorsque le plan, son décor ou les outils ont changé. Sans intention enregistrée, il présente uniquement la maquette recalée et le lecteur. Toute retouche d’une référence retenue invalide la revue.
+
+1. Lire ensemble l’image prévue, la projection des positions relevées et la capture. Activer le quadrillage pour retrouver les écarts de clarté. Une différence de palette, de cadrage ou de textures mérite une explication, sans imposer aux nouveaux thèmes les couleurs de la référence.
+2. Examiner les trois intensités sur le même accueil. Comparer les ombres, les toits, les lisières et le premier visuel d’attraction. La part de tons extrêmes et les arbres par quartier aident à choisir une variante. L’essai restaure l’éclairage du jeu.
+3. Vérifier `projection.json` pour le départ en 486 × 864 et les mesures `portraits_lecteur` en 390 × 844 et 360 × 640. Le lecteur recalcule la caméra de départ sur chaque format. Tout sommet au-delà de la bande réservée aux compteurs ou à plus d’un demi-pixel des volumes exportés bloque la revue.
+
+Les deux rapports sont relus à partir des chiffres bruts et des pixels des images. Ne pas modifier une maquette pour qu’elle concorde avec le lecteur après coup.
+
+Les deux vues d’ouverture complémentaires sont `1-accueil-390x844.png` et `1-accueil-360x640.png`. Le rapport vérifie leurs dimensions et les associe aux mesures de caméra. Sur un paquet figé antérieur à ces deux essais, conserver le relevé disponible. Le CSV du parc accompagne `4-panorama.png` et non la vue du parking `4-parc-complet.png`.

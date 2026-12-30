@@ -30,3 +30,11 @@ Si le parc accueille aussi un car, vérifier les 50 identifiants du quai au reto
 La fonction enregistrée dans `communs.ESCALES` se lance sans argument. Le véhicule regarde vers +Y. Rester entre −1,01 et +1,01 m sur X et −2,84 et +2,84 m sur Y. La base touche le sol à ±2 cm, le sommet reste sous 3,40 m, le premier niveau de détail sous 16 000 triangles. Les limites exactes d'export sont dans [batir.py](../../../atelier/batir.py).
 
 Pour un nouveau symbole, ajouter simultanément son nom à `ICONES` dans [escales.py](../../../atelier/escales.py) et son dessin dans [TradeArt.cs](../../../../MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/Commerce/TradeArt.cs). Pour un jardin botanique, `flower` représente une fleur. Contrôler le dessin à 20 et 34 unités. Exécuter le contrôle de l'usine puis l'export Blender du jeu. Un fichier JSON valide ne prouve ni la présence du modèle ni son dégagement.
+
+## Coexistence avec un car à quai
+
+Sur la revue intégrale, lire les trois captures `1-visite-et-car.png`, `1-visite-proche.png` et `1-visite-large.png`. Le lecteur contrôle l’arrêt dans le cadre d’accueil, puis à deux zooms sur les trois formats portrait. Il teste la cible du véhicule de visite et s’assure que le centre du car n’ouvre pas l’offre.
+
+Deux rectangles alignés sur l’écran peuvent se chevaucher par leurs coins vides. Projeter les demi-arêtes des volumes et vérifier leurs axes de séparation. À quai, exiger un écart strictement positif. En approche et au départ, relever séparément les images où les deux volumes sont dans le champ et les recouvrements partiels. Une intersection dans le monde ou un centre couvert reste bloquant. La marge de `visite_ecart_px` est une borne inférieure sur les volumes, pas une mesure du vide entre textures.
+
+Le car affrété et la navette du parking suivent deux trajets distincts. Lorsqu’une navette est prévue, vérifier aussi `1-visite-navette.png`. Sur une partie jetable, la revue garde la visite à quai durant un cycle de desserte. Lire `visite_navette_*` pour le nombre de pas, les positions observées dans le champ, les recouvrements et la marge minimale. La navette au quai doit rester libre et le véhicule de l’offre doit être sélectionnable.

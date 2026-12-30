@@ -325,6 +325,16 @@ class Plans(unittest.TestCase):
                 t = plan["terrains"][id_]
                 y = cadre(t["x"] - 1, t["z"] + 1, 10 if id_ == ident else 4)[1]
                 mesures["haut_" + id_] = 1 - y / cadre.h
+            for w, h in previsualisation.PORTRAITS[1:]:
+                autre = maquettes.Cadrage(c, plan, False, (w, h), niveaux=niveaux)
+                Image.new("RGB", (w, h)).save(revue / f"1-accueil-{w}x{h}.png")
+                prefixe = f"portrait_{w}_{h}_"
+                mesures.update({prefixe + k: v for k, v in
+                                dict(x=autre.x0, z=autre.z0, largeur=autre.w / autre.m).items()})
+                for id_ in niveaux:
+                    t = plan["terrains"][id_]
+                    y = autre(t["x"] - 1, t["z"] + 1, 10 if id_ == ident else 4)[1]
+                    mesures[prefixe + "haut_" + id_] = 1 - y / autre.h
             ecrire(f / "carte.json", plan)
             ecrire(f / "Paysage.json", dict(poses=[dict(m="olivier-a")]))
             ecrire(f / "previsualisation/vues.json", dict(cle="avant"))
@@ -339,8 +349,27 @@ class Plans(unittest.TestCase):
                 ecrire(revue / "revue.json", dict(mesures=[dict(nom=k, valeur=v) for k, v in valeurs.items()]))
                 previsualisation.mesurer(production, fige=fige)
 
+            anciennes = {k: v for k, v in mesures.items() if not k.startswith("portrait_")}
+            # Dès le premier paquet publié avec un relevé de paysage, le CSV
+            # correspond au panorama, jamais à la vue du parking entièrement ouvert.
+            parking = revue / "4-parc-complet.png"
+            Image.new("RGB", maquettes.FORMAT, "red").save(parking)
+            verifier(anciennes, fige=True)
+            ancien = lire(revue / "projection.json")
+            self.assertNotIn("portraits_lecteur", ancien)
+            self.assertEqual(ancien["vues"]["parc"]["capture"], "4-panorama.png")
+            Image.new("RGB", maquettes.FORMAT, "blue").save(parking)
+            previsualisation.mesurer(production, fige=True, relecture=True)
+            with self.assertRaisesRegex(Refus, "portrait_390_844_x"):
+                verifier(anciennes)
+            for w, h in previsualisation.PORTRAITS[1:]:
+                erreur = mesures.copy()
+                erreur[f"portrait_{w}_{h}_haut_" + ident] -= 1 / h
+                with self.assertRaisesRegex(Refus, "Projection initiale incohérente"):
+                    verifier(erreur, fige=True)
             verifier(mesures)
             rapport = lire(revue / "projection.json")
+            self.assertEqual([x["format"] for x in rapport["portraits_lecteur"]], [[390, 844], [360, 640]])
             self.assertTrue(rapport["paysage_compose"])
             self.assertEqual(rapport["vues"]["parc"]["capture"], "4-panorama.png")
             fichiers = [revue / f for f in ("maquette-accueil.png", "maquette-parc.png", "paysage-accueil.csv",

@@ -294,7 +294,7 @@ def _densite(plan, plantes):
                    arbres_par_100m2=round(100 * arbres / aire, 3))
 
 
-def _ouverture(production, plan, cadre, mesures):
+def _ouverture(production, plan, cadre, mesures, prefixe=""):
     niveaux = {}
     for i in production.concept["installations"]:
         if i.get("ouvert"):
@@ -306,7 +306,7 @@ def _ouverture(production, plan, cadre, mesures):
     for ligne in resultats:
         # Le moteur rapporte une ordonnée relative depuis le bas, les PNG depuis le haut.
         ident = ligne["id"]
-        moteur = _valeur(mesures, "haut_" + ident)
+        moteur = _valeur(mesures, prefixe + "haut_" + ident)
         ecart = abs((1 - moteur) * cadre.h - ligne["sommet_px"])
         if not 0 <= moteur <= .91 or ecart > .5:
             raise Refus("Projection initiale incohérente", [
@@ -341,7 +341,7 @@ def mesurer(production, *, fige=False, relecture=False):
         mesures = {}
         for mesure in lire(dossier / "revue.json")["mesures"]:
             nom = mesure["nom"]
-            if not isinstance(nom, str) or (nom.startswith(("paysage_", "haut_")) and nom in mesures):
+            if not isinstance(nom, str) or (nom.startswith(("paysage_", "haut_", "portrait_")) and nom in mesures):
                 raise ValueError(f"Nom de mesure invalide ou dupliqué · {nom}")
             mesures[nom] = mesure["valeur"]
         composition = paysage(production.f, avant=False)
@@ -380,6 +380,21 @@ def mesurer(production, *, fige=False, relecture=False):
                 if nom == "accueil":
                     vue["sommets"], niveaux = _ouverture(production, plan, cadre, mesures)
                     rapport["apres_export"] = list(cadres_depart(production.concept, plan, niveaux))
+                    if not fige or any(k.startswith("portrait_") for k in mesures):
+                        rapport["portraits_lecteur"] = []
+                        for w, h in PORTRAITS[1:]:
+                            prefixe = f"portrait_{w}_{h}_"
+                            autre = {k: _valeur(mesures, prefixe + k) for k in ("x", "z", "largeur")}
+                            if autre["largeur"] <= 0:
+                                raise ValueError(f"Largeur de caméra invalide · {prefixe}")
+                            objectif = maquettes.Cadrage(production.concept, plan, False, (w, h), vue=autre)
+                            autre["sommets"], _ = _ouverture(production, plan, objectif, mesures, prefixe)
+                            autre["format"] = [w, h]
+                            autre["capture"] = f"1-accueil-{w}x{h}.png"
+                            autre["pixels_capture"], taille = _image(dossier, autre["capture"])
+                            if taille != (w, h):
+                                raise ValueError(f"Taille du portrait inattendue · {autre['capture']}")
+                            rapport["portraits_lecteur"].append(autre)
                 plantes = []
                 if composition:
                     poses, plantes, vue["groupes"] = _releve(releves[nom], modeles, vue, cadre)

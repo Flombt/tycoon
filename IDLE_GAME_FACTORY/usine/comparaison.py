@@ -257,7 +257,7 @@ def _donnees_png(image, mode, canaux, bits, attendu):
     return None
 
 
-def _pixels_png(image):
+def _pixels_png(image, observer=None):
     """PNG fixe non entrelacé, huit bits par canal ou gris et indices sur 1, 2 ou 4 bits."""
     if len(image) < 33 or image[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR":
         return None
@@ -317,10 +317,12 @@ def _pixels_png(image):
                 if not rgba[i]:
                     rgba[i - 3:i] = bytes(3)
         h.update(rgba)
+        if observer is not None:
+            observer(largeur, hauteur, pos // (taille + 1), rgba)
     return h.hexdigest()
 
 
-def empreinte_vue_portrait(dossier, chemin):
+def empreinte_vue_portrait(dossier, chemin, *, observer=None):
     """Comparer les pixels décodés des captures PNG portrait, même après réencodage."""
     if not preuve(dossier, chemin):
         return None
@@ -330,9 +332,9 @@ def empreinte_vue_portrait(dossier, chemin):
             return None
         image = fichier.read_bytes()
         cle = empreinte(image)
-        if (connue := _VUES.get(cle)) is not None:
+        if observer is None and (connue := _VUES.get(cle)) is not None:
             return connue
-        resultat = _pixels_png(image)
+        resultat = _pixels_png(image, observer)
         if resultat is not None:
             if len(_VUES) >= 128:
                 _VUES.clear()

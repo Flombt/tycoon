@@ -15,6 +15,7 @@ FICHIERS = {
     "compilation": ("Builds/Revue/**/*", "Assets/Jeu/Donnees/Site.json", "Assets/Jeu/Donnees/Vue.json"),
     "revue": ("Fabrique/revue/revue.json", "Fabrique/revue/*.png",
               "Fabrique/revue/paysage-accueil.csv", "Fabrique/revue/paysage-parc.csv", "Fabrique/revue/projection.json",
+              "Fabrique/revue/direction.html", "Fabrique/revue/direction.json",
               "Fabrique/revue/premiere-image.html", "Fabrique/revue/premiere-image.json"),
     "livraison": ("Builds/Windows/**/*", "Jouer.cmd", "START_HERE.md"),
 }

@@ -1,0 +1,13 @@
+{
+  "titre": "Séparer la visite du car affrété et de la navette régulière",
+  "controle": "Rejouer les essais de projection à quai, sept cadrages, les centres en mouvement et un cycle de navette distinct. Vérifier les relevés incomplets.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-evenements/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/preuves.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_preuves.py",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkReview.Works.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkReview.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkWorld.cs"
+  ]
+}

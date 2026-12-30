@@ -15,7 +15,7 @@ from pathlib import Path
 
 from atelier.traces import GABARIT
 
-from . import carte, conception, economie, modeles, parkings, references, scelles, unity
+from . import carte, conception, direction, economie, modeles, parkings, references, scelles, unity
 from .premiere_image import REFERENCE as REFERENCE_ACCUEIL
 from .commun import JEUX, USINE, Refus, dire, ecrire, empreinte, lire
 
@@ -77,7 +77,8 @@ class Production:
             "compilation": lambda: unity.sources_compilation(self.d, fige),
             "revue": lambda: [empreinte(ICI / "preuves.py", ICI / "comparaison.py",
                                          ICI / "maquettes.py", ICI / "previsualisation.py",
-                                         ICI / "premiere_image.py", REFERENCE_ACCUEIL)],
+                                         ICI / "direction.py", ICI / "premiere_image.py", REFERENCE_ACCUEIL),
+                              direction.signature(self.f)],
             "livraison": lambda: [],
         }[etape]()
         import hashlib
@@ -202,6 +203,7 @@ class Production:
             raise Refus("Vues de revue à reprendre", erreurs)
         from . import previsualisation
         previsualisation.mesurer(self, fige=fige)
+        direction.mesurer(self, brutes, fige=fige)
         return dict(verifie=r["verifie"], mesures=mesures)
 
     def _livraison(self):

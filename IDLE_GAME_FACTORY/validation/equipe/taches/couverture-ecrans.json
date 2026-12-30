@@ -1,0 +1,15 @@
+{
+  "titre": "Mesurer les commandes et suivre les travaux jusqu’à la libération réelle",
+  "controle": "Vérifier six réglages rendus, les cinq points de chaque commande, le défilement, l’attente puis la reprise sur une installation et le parking.",
+  "livrables": [
+    ".claude/skills/tycoon-interface/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-cycles/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/equipe.py",
+    "IDLE_GAME_FACTORY/usine/preuves.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_preuves.py",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkReview.Works.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkReview.Works.cs.meta",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkReview.cs"
+  ]
+}
