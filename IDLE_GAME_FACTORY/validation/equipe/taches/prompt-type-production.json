@@ -1,6 +1,6 @@
 {
   "titre": "Actualiser le prompt type de production et les liens vers les outils",
-  "controle": "Le bloc à copier dans le README est comparé au prompt issu des mêmes données par Python et JavaScript. Les scénarios existants de préparation du premier jeu ont été rejoués.",
+  "controle": "Le README et les générateurs Python et JavaScript donnent le même prompt. Les tests d’amorçage couvrent les liens, le repère de caméra après recentrage et la prochaine étape visible. Les 13 scénarios de préparation du premier jeu ont aussi été rejoués.",
   "livrables": [
     "README.md",
     "docs/prompt.js"

@@ -83,18 +83,23 @@ Claude Code à la racine. Suis le skill de la fabrique, son index des défauts e
 références visuelles. Choisis pour moi les détails que je délègue. Crée le projet dans
 Futurs_jeux/ et poursuis dans ce chat jusqu’à la version jouable.
 
+Mémoire https://github.com/Flombt/tycoon/blob/main/MEMOIRE.md
+Codex https://github.com/Flombt/tycoon/blob/main/AGENTS.md
+Claude Code https://github.com/Flombt/tycoon/blob/main/CLAUDE.md
+
 Depuis IDLE_GAME_FACTORY, lance python -B -m usine demarrer avec ma demande d’origine.
 Produis le plan et les vues cibles avec usine previsualiser. Consulte le catalogue de
 mécaniques. Avant les modèles définitifs, joue une première minute avec le cycle propre
 au thème. Vérifie la capacité réelle, le premier gain, le premier achat et son effet
 visible. Calibre le premier investissement sur le débit observé dans ce scénario.
 
-Montre un lieu reconnaissable et occupé dès l’ouverture. Cadre son accès, le parking en
-dix niveaux choisi pour le site, les visiteurs et deux sources de revenus en plus du
-guichet. Fais découvrir le prochain aménagement et sa condition de déblocage depuis
-l’office. Fais monter le parc vers le haut à droite à l’ouverture, au recentrage et au
-dézoom. Ouvre des quartiers latéraux avec des repères lointains. Laisse la carte libre
-au lancement.
+Dès la première image, donne envie de rester. Montre un lieu reconnaissable en activité.
+Cadre son accès, le parking en dix niveaux choisi pour le site, ses visiteurs et deux
+sources de revenus en plus du guichet. Rends le bénéfice du premier achat visible en jeu.
+Fais découvrir le prochain projet réel et sa condition de déblocage depuis l’office.
+Vérifie que le parc monte vers le haut à droite à l’ouverture, après recentrage et au
+dézoom, y compris dans un mini-test. Ouvre des quartiers latéraux avec des repères
+lointains et laisse la carte libre au lancement.
 
 Crée une attraction vedette et une première installation propres à mon thème. Rends
 leurs cinq niveaux distincts et garde les sources 3D éditables. Utilise les mêmes
