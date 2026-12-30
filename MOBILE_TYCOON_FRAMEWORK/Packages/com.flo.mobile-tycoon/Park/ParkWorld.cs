@@ -41,6 +41,7 @@ namespace MobileTycoon.Park
         readonly Building[] buildings;
         readonly List<Flock> flocks = new List<Flock>();
         readonly ParkGround ground;
+        readonly ParkScenery scenery;       // absent: the former forest, one model beside the other
         readonly bool[] courts, ways;
         readonly Dictionary<int, Vehicle> cars = new Dictionary<int, Vehicle>();
         readonly Dictionary<string, StageSpec> stages = new Dictionary<string, StageSpec>();
@@ -65,6 +66,7 @@ namespace MobileTycoon.Park
         long season = -1;
         public ParkCrowd Crowd => crowd;
         public ParkGround Land => ground;
+        public ParkScenery Scenery => scenery;
         internal Bounds? Information { get; private set; }
         bool Orbital => !string.IsNullOrEmpty(c.dalle);
         ParkRoad road;
@@ -123,7 +125,9 @@ namespace MobileTycoon.Park
             park.root.localPosition = new Vector3(spec.parking.x, 0, spec.parking.z);
             courts = new bool[spec.facilities.Length];
             ways = new bool[spec.edges.Length];
+            if (catalog.landscape) scenery = new ParkScenery(catalog, spec, road);
             ground = Ground();
+            if (scenery != null) ground.Wander = scenery.land.Wander;
             Decorate();
         }
 
@@ -131,6 +135,7 @@ namespace MobileTycoon.Park
         {
             crowd.Dispose();
             ground.Dispose();
+            scenery?.Dispose();
             foreach (var m in meshes) UnityEngine.Object.Destroy(m);
             if (root) UnityEngine.Object.Destroy(root.gameObject);
         }
@@ -172,9 +177,12 @@ namespace MobileTycoon.Park
             if (road.Turns) { x0 = Mathf.Min(x0, -road.From - 6); x1 = Mathf.Max(x1, road.From + 6); }
             float z0 = spec.parking.z - 14;
             foreach (var q in spec.parking.levels) z0 = Mathf.Min(z0, spec.parking.z + q.South - 7);
+            m.SetFloat("_HasLand", 0);
             var plane = new ParkShapes();
             plane.Rect(-320, 320, -340, z1 + 320, -.012f, Color.white);
-            Flat(plane, "Sol").GetComponent<MeshRenderer>().sharedMaterial = m;
+            var floor = Flat(plane, "Sol");
+            floor.GetComponent<MeshRenderer>().sharedMaterial = m;
+            if (scenery != null) floor.GetComponent<MeshFilter>().sharedMesh = scenery.Ground(m);
             var marks = new ParkShapes();
             var paint = new Color(1, .97f, .88f, 0);
             float walk = Node(spec.parking.node).x;
@@ -341,7 +349,7 @@ namespace MobileTycoon.Park
                     booth.transform.localScale = Vector3.one * d.s;
                     Information = near.bounds;
                 }
-                else Get(d.m, d.zone < 0)?.places.Add(new Vector4(d.x, d.z, d.r, d.s));
+                else if (d.zone >= 0 || scenery == null) Get(d.m, d.zone < 0)?.places.Add(new Vector4(d.x, d.z, d.r, d.s));
             }
             // One forest everywhere: what has not been built yet looks like the rest of it.
             uint seed = 7919;
@@ -349,7 +357,7 @@ namespace MobileTycoon.Park
             float street = spec.parking.roadZ;
             float left = float.MaxValue, right = float.MinValue, top = float.MinValue;
             foreach (var q in spec.zones) { left = Mathf.Min(left, q.x0); right = Mathf.Max(right, q.x1); top = Mathf.Max(top, q.z1); }
-            for (float z = street - 78; z < top + 62; z += 3.2f)
+            for (float z = street - 78; scenery == null && z < top + 62; z += 3.2f)
                 for (float x = left - 46; x < right + 46; x += 3.2f)
                 {
                     float px = x + (Next() - .5f) * 1.6f, pz = z + (Next() - .5f) * 1.6f, pick = Next(), turn = Next() * 360, size = .82f + .42f * Next(), chance = Next();
@@ -375,11 +383,14 @@ namespace MobileTycoon.Park
             }
         }
 
+        // The lay-by of the visiting coach.
+        bool Bay(float x, float z) => !string.IsNullOrEmpty(spec.eventName) && x >= 5.85f && z >= spec.parking.roadZ && z < spec.parking.roadZ + half + 3.7f;
+        bool Closed(float x, float z) => Bay(x, z) || Parked(x, z);
+
         // Trees leave before the ground reaches them and never hide a path behind them. Furniture waits for its ground.
         bool Stands(Flock f, Vector4 p)
         {
-            if (!string.IsNullOrEmpty(spec.eventName) && p.x >= 5.85f && p.y >= spec.parking.roadZ &&
-                p.y < spec.parking.roadZ + half + 3.7f) return false;
+            if (Bay(p.x, p.y)) return false;
             if (!f.wild) return ground.At(ParkGround.Layer.Soil, p.x, p.y) < -.35f;
             if (ground.At(ParkGround.Layer.Soil, p.x, p.y) < 1 || Parked(p.x, p.y)) return false;
             for (float k = 1.5f; k < 5; k += 1.5f) if (ground.Paved(p.x + .2f * k, p.y + k) < .3f) return false;
@@ -390,6 +401,7 @@ namespace MobileTycoon.Park
         {
             bool changed = propsVersion != ground.Version;
             propsVersion = ground.Version;
+            scenery?.Settle(ground, changed, Closed, delta, now);
             foreach (var f in flocks)
             {
                 if (changed) { f.moving = true; for (int i = 0; i < f.stands.Length; i++) f.stands[i] = Stands(f, f.places[i]); }
@@ -414,6 +426,7 @@ namespace MobileTycoon.Park
             var turn = lens.transform;
             Vector3 eye = turn.position + turn.forward * (turn.position.y / Mathf.Max(.1f, -turn.forward.y)), side = turn.right, ahead = new Vector3(turn.forward.x, 0, turn.forward.z).normalized;
             float halfWide = lens.orthographicSize * lens.aspect + 5, halfDeep = lens.orthographicSize / Mathf.Max(.2f, -turn.forward.y) + 11;
+            scenery?.Draw(eye, side, ahead, halfWide, halfDeep, 2 * lens.orthographicSize * lens.aspect);
             foreach (var f in flocks)
             {
                 var mesh = far && f.model.far ? f.model.far : f.model.near;

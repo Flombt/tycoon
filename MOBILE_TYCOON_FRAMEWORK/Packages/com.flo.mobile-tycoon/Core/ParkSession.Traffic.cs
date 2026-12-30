@@ -208,8 +208,13 @@ namespace MobileTycoon.Park
 
         static bool Meet(P3[] a, int na, long sa, P3[] b, int nb, long sb, float gap)
         {
-            int shift = (int)((sa - sb) / Beat), la = a.Length / na, lb = b.Length / nb;
+            int shift = (int)((sa - sb) / Beat), la = a.Length / na, lb = b.Length / nb, ma = na / 4, mb = nb / 4;
+            float far = gap + 1.5f * (ma + mb);      // from its second disc, a car never reaches further than this
+            far *= far;
             for (int k = Math.Max(0, -shift); k < la && k + shift < lb; k++)
+            {
+                float mx = a[k * na + ma].x - b[(k + shift) * nb + mb].x, mz = a[k * na + ma].z - b[(k + shift) * nb + mb].z;
+                if (mx * mx + mz * mz > far) continue;
                 for (int i = 0; i < na; i++)
                     for (int j = 0; j < nb; j++)
                     {
@@ -217,6 +222,7 @@ namespace MobileTycoon.Park
                         float x = p.x - q.x, z = p.z - q.z;
                         if (x * x + z * z < gap * gap && MathF.Abs(p.y - q.y) < 1.5f) return true;
                     }
+            }
             return false;
         }
 
@@ -232,20 +238,34 @@ namespace MobileTycoon.Park
             if (car)
                 foreach (var v in state.visitors)
                     if (v.phase == Phase.Lot && Meet(trip, 4, Tick, v.leaving ? StallOf(CarOf(v)).returning : StallOf(CarOf(v)).walking, 1, v.since, CarDisc + Person)) return false;
-            if (Lot.shuttleSeats <= 0) return true;
+            return !Bus(trip, n, Tick);
+        }
+
+        readonly List<Pose?> buses = new List<Pose?>();       // the timetable from now on, worked out once per tick
+        long busTick = -1;
+
+        bool Bus(P3[] trip, int n, long at)
+        {
+            if (Lot.shuttleSeats <= 0) return false;
+            if (busTick != Tick) { buses.Clear(); busTick = Tick; }
+            bool car = n > 1;
             float gap = BusDisc + (car ? CarDisc + .2f : 1.2f);
             for (int h = 0; h < 2 * (trip.Length / n); h++)      // the shuttle covers metres between two beats: look in between too
             {
                 int k = h / 2;
-                if (!Shuttle((Tick + h * Beat * .5f) * StepSeconds, out var bus)) continue;
+                int ahead = (int)((at - Tick) / Beat * 2) + h;
+                while (buses.Count <= ahead) buses.Add(Shuttle((Tick + buses.Count * Beat * .5f) * StepSeconds, out var pose) ? pose : (Pose?)null);
+                if (!(buses[ahead] is Pose bus)) continue;
+                P3 near = trip[k * n + n / 4] - bus.At;
+                if (near.x * near.x + near.z * near.z > 36) continue;
                 for (int j = -1; j < 2; j++)
                     for (int i = 0; i < n; i++)
                     {
                         P3 d = trip[k * n + i] - bus.At - bus.Nose * (j * 2);
-                        if (d.x * d.x + d.z * d.z < gap * gap && MathF.Abs(d.y) < 2) return false;
+                        if (d.x * d.x + d.z * d.z < gap * gap && MathF.Abs(d.y) < 2) return true;
                     }
             }
-            return true;
+            return false;
         }
 
         Car CarOf(Visitor v)
@@ -254,19 +274,87 @@ namespace MobileTycoon.Park
             return null;
         }
 
+        // ---------------------------------------------------------------- a full car park empties side by side
+        readonly List<Car> turns = new List<Car>();
+        readonly List<(P3[] trip, int discs, long since)> moving = new List<(P3[] trip, int discs, long since)>();
+        readonly List<(P3[] trip, long at, long last)> booked = new List<(P3[] trip, long at, long last)>();
+
+        // Everyone ready to leave books the first moment their way clears within half a minute, whoever has waited longest first.
+        // Whoever can go now goes now, if every earlier booking still holds within two seconds: one car never holds back a free way.
+        // After fifty seconds a booking no longer moves, so nobody is pushed back for ever.
+        void Empty()
+        {
+            foreach (var c in state.cars)
+                if (Ready(c)) turns.Add(c);
+                else if (c.phase != CarPhase.Parked) moving.Add((c.phase == CarPhase.Arriving ? StallOf(c).arriving : StallOf(c).leaving, 4, c.since));
+            foreach (var v in state.visitors)
+                if (v.phase == Phase.Lot) { var s = StallOf(CarOf(v)); moving.Add((v.leaving ? s.returning : s.walking, 1, v.since)); }
+            turns.Sort((a, b) => a.until != b.until ? a.until.CompareTo(b.until) : a.id.CompareTo(b.id));
+            foreach (var c in turns)
+            {
+                var trip = StallOf(c).leaving;
+                long at = Opening(trip, Tick, booked.Count < 5 ? Tick + Ticks(30) : Tick);
+                if (at < 0) continue;
+                if (at == Tick)
+                {
+                    moving.Add((trip, 4, Tick));
+                    if (Holds()) { SetOff(c); continue; }
+                    moving.RemoveAt(moving.Count - 1);
+                }
+                if (booked.Count < 5) booked.Add((trip, at, Tick > c.until + Ticks(50) ? at : at + Ticks(2)));
+            }
+            turns.Clear();
+            moving.Clear();
+        }
+
+        bool Holds()
+        {
+            foreach (var b in booked) if (Opening(b.trip, b.at, b.last) < 0) return false;
+            return true;
+        }
+
+        // The first moment between two dates when a car meets nobody already moving. One obstacle at a time, until none pushes it later.
+        long Opening(P3[] trip, long at, long last)
+        {
+            for (int clear = 0, k = 0; clear <= moving.Count; k = (k + 1) % (moving.Count + 1), clear++)
+                while (k == moving.Count ? Bus(trip, 4, at) : Meet(trip, 4, at, moving[k].trip, moving[k].discs, moving[k].since, CarDisc + (moving[k].discs > 1 ? CarDisc : Person)))
+                {
+                    if ((at += 2 * Beat) > last) return -1;
+                    clear = 0;
+                }
+            return at;
+        }
+
+        void SetOff(Car c)
+        {
+            var s = StallOf(c);
+            c.phase = CarPhase.Leaving;
+            c.since = Tick;
+            c.until = Tick + Ticks(s.back.Seconds + Kerbs + s.leave.Seconds);
+        }
+
+        // Nobody walks into the first two bookings: otherwise the crowd going home keeps a car in its place for good.
+        bool Yields(P3[] steps)
+        {
+            for (int k = 0; k < 2 && k < booked.Count; k++) if (Meet(steps, 1, Tick, booked[k].trip, 4, booked[k].at, CarDisc + Person)) return false;
+            return true;
+        }
+
         // ---------------------------------------------------------------- comings and goings
         void Arrivals()
         {
             bool beat = Tick % Beat == 0, hold = Closing;
-            // A full car park first lets out who has waited long enough: nobody new comes in nor leaves before them.
+            // A full car park first lets out who has waited long enough: nobody new comes in, and nobody leaves in their way.
             Car first = null;
             foreach (var c in state.cars) if (Ready(c) && Tick > c.until + Ticks(15) && (first == null || c.until < first.until)) first = c;
-            bool yield = first != null, still = yield && Tick > first.until + Ticks(25);
+            bool yield = first != null;
             // Whoever has stood at the crossing for long goes before the cars that have not started yet.
             Visitor patient = null;
             foreach (var v in waiting) if (Tick > v.since + Ticks(20) && (patient == null || v.since < patient.since)) patient = v;
             bool people = patient != null && (first == null || patient.since < first.until);
-            still &= !people;
+            bool turn = !yield || Tick % (2 * Beat) == 0;
+            booked.Clear();
+            if (yield && turn && !hold && !people) Empty();
             if (beat && !hold && !yield && !people && Tick >= state.nextCarAt)
             {
                 bool room = state.visitors.Count < Site.maxVisitors, any = false;
@@ -313,20 +401,16 @@ namespace MobileTycoon.Park
                 }
                 else if (Ready(c))
                 {
-                    if (hold || people || !beat || (yield ? c != first : (Tick / Beat + c.id) % 6 != 0) || !Safe(StallOf(c).leaving, true)) continue;
-                    var s = StallOf(c);
-                    c.phase = CarPhase.Leaving;
-                    c.since = Tick;
-                    c.until = Tick + Ticks(s.back.Seconds + Kerbs + s.leave.Seconds);
+                    if (!hold && !yield && !people && beat && (Tick / Beat + c.id) % 6 == 0 && Safe(StallOf(c).leaving, true)) SetOff(c);
                 }
                 else if (c.phase == CarPhase.Leaving && Tick >= c.until) state.cars.RemoveAt(i--);
             }
             // At the crossing people leave two by two, as soon as the way is free to their own car.
-            if (beat && !hold && !still)
+            if (beat && turn && !hold)
                 for (int i = 0; i < waiting.Count && i < 2; i++)
                 {
                     var v = waiting[i];
-                    if (v.along > Row(i) + .02f || !Safe(StallOf(CarOf(v)).returning, false)) continue;
+                    if (v.along > Row(i) + .02f || !Safe(StallOf(CarOf(v)).returning, false) || !Yields(StallOf(CarOf(v)).returning)) continue;
                     waiting.RemoveAt(i--);
                     v.phase = Phase.Lot;
                     v.since = Tick;
@@ -375,6 +459,7 @@ namespace MobileTycoon.Park
             state.parkingLevel++;
             // The new timetable starts as if the shuttle had just left: it never appears in the middle of the road.
             state.shuttleAt = (Tick - Ticks(Stay(Lot) + Ride + .5f)) / Beat * Beat;
+            busTick = -1;
             Rehouse();
             Raise(new ParkEvent(ParkEventKind.Opened, 0, upgrade: Upgrade.Parking));
         }

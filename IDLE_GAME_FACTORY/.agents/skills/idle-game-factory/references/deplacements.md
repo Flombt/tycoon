@@ -12,6 +12,7 @@ Trois demandes de la personne : **personne ne traverse le décor**, **les modèl
 6. **Réserver avant de bouger.** On part quand tout le trajet est libre ; on n'improvise pas un évitement au milieu.
 7. **Chacun tient sa droite**, sauf entre deux voitures ou devant un ascenseur, où l'on passe un par un.
 8. **Rien ne saute.** Un changement de phase commence exactement où la précédente finit, y compris le décalage de côté.
+9. **Les appuis suivent le déplacement simulé.** Pour une marche articulée à appuis calculés, placer le pied au sol dans le repère du monde jusqu’au lever et régler la cadence sur la distance parcourue. Vérifier le virage, l’arrêt et la reprise de file. Réinitialiser aussi les mémoires de pose et de regard quand une vue passe à un autre visiteur. [Témoin Snowlift](../../../../../Integrations/Snowlift/Visiteurs/README.md)
 
 ## Ce que les contrôles mesurent
 

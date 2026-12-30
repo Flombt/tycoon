@@ -8,8 +8,10 @@ namespace MobileTycoon.Park
     {
         void OnPreprocessModel()
         {
-            if (!assetPath.StartsWith("Assets/Jeu/Modeles/")) return;
+            bool scenery = assetPath.StartsWith("Assets/Jeu/Paysage/");      // KIT_PAYSAGE exports straight to Unity axes
+            if (!scenery && !assetPath.StartsWith("Assets/Jeu/Modeles/")) return;
             var m = (ModelImporter)assetImporter;
+            m.bakeAxisConversion = scenery;
             m.globalScale = 1;
             m.useFileScale = true;
             m.materialImportMode = ModelImporterMaterialImportMode.None;

@@ -21,11 +21,11 @@ if 'modele' in OPT: CONCEPT['parking'] = dict(CONCEPT['parking'], modele=OPT['mo
 sc = bpy.context.scene; s = G.s; TEINTES = themes.couleurs(CONCEPT['ambiance']); s.C = TEINTES; s.titre = CONCEPT.get('enseigne', CONCEPT['titre'].upper())[:24]
 vf.COUL.update(CONCEPT['ambiance'].get('palette_retouches', {})); COUL, NOMS, LUM, lin = vf.COUL, vf.NOMS, vf.LUM, vf.lin
 if os.path.isdir(FAB + '/modeles'):     # modèles propres au jeu, même contrat que le catalogue
-    import importlib.util
-    sys.path.append(FAB + '/modeles')
+    import importlib; sys.dont_write_bytecode = True
+    sys.path.insert(1, FAB + '/modeles')      # un modèle du jeu peut en importer un autre
     for f in sorted(os.listdir(FAB + '/modeles')):
         if f.endswith('.py'):
-            q = importlib.util.spec_from_file_location('jeu_' + f[:-3], FAB + '/modeles/' + f); m = importlib.util.module_from_spec(q); q.loader.exec_module(m)
+            importlib.import_module(f[:-3])      # chargé une seule fois, même s'il est importé par son voisin
 U = lambda p: [round(float(p[i]), 2) + 0. for i in (0, 2, 1)]     # Blender (x,y,z) -> Unity (x,z,y)
 CEL = {n: ((k % 16 + .5) / 16, 1 - (k // 16 + .5) / 8) for k, n in enumerate(NOMS)}
 
@@ -96,10 +96,10 @@ def exporter(nom, objs):
 
 
 # ---------------------------------------------------------------- contrôles
-def surface(col, eau=False):
+def surface(col, eau=False, mobiles=False):
     vs, fs, qui = [], [], []
     for o in col.objects:
-        if o.type != 'MESH' or o.name.startswith('Mobile'): continue
+        if o.type != 'MESH' or (o.name.startswith('Mobile') and not mobiles): continue
         me, b, mw = o.data, len(vs), o.matrix_world; vs += [mw @ v.co for v in me.vertices]; ok = [eau or m.name[3:6] not in ('eau', 'ond', 'ecu', 'ver') for m in me.materials]
         for p in me.polygons:
             if ok[p.material_index]: fs.append(tuple(b + k for k in p.vertices)); qui.append(o.name)
@@ -181,8 +181,8 @@ def controler(i, n, q, col, R_, inconnues):
     for x in dormeurs:
         a = V(x['ride'][0]); h = B.ray_cast(a + V((0, 0, .75)), V((0, 0, -1)), 1.2)[0]
         if not h or abs(h.z - a.z - .51) > .14: d.append(f'visiteur allongé à {((h.z if h else 0) - a.z - .51) * 100:.0f} cm de son siège'); break
-    # silhouette vue du dessus, pour comparer un niveau au suivant
-    Bt, qui = surface(col, True); eau = {o.name for o in col.objects if o.type == 'MESH' and any(m.name[3:6] == 'eau' for m in o.data.materials)}; H = np.zeros((int(p * 2), int(l * 2), 2))
+    # silhouette vue du dessus, pièces animées comprises, pour comparer un niveau au suivant
+    Bt, qui = surface(col, True, True); eau = {o.name for o in col.objects if o.type == 'MESH' and any(m.name[3:6] == 'eau' for m in o.data.materials)}; H = np.zeros((int(p * 2), int(l * 2), 2))
     for y in range(H.shape[0]):
         for x in range(H.shape[1]):
             h = Bt.ray_cast(V((-l / 2 + x / 2 + .25, -p / 2 + y / 2 + .25, 40)), V((0, 0, -1))); H[y, x] = (h[0].z, 1 + (qui[h[2]] in eau)) if h[0] else (0, 0)

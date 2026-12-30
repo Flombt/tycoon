@@ -32,7 +32,13 @@ def place(ride, acces=(), sortie=(), lane=None, pose='debout', cap=0, mode='', p
 def mobile(nom, sorte, pivot=(0, 0, 0), vitesse=1.0):
     """pièce animée par le jeu : rotation (tourne avec l'activité), houle, balance, toupie (tourne sans arrêt)"""
     MOBILES.append(dict(nom=nom, sorte=sorte, pivot=pivot, vitesse=vitesse))
-    return part('Mobile ' + nom)
+    return _Mobile('Mobile ' + nom)
+
+
+class _Mobile(part):
+    """tout ce qui est posé dedans bouge avec la pièce, éléments réutilisables compris (chevaux, nacelles)"""
+    def __enter__(self): super().__enter__(); MOD[0] += 1
+    def __exit__(self, *a): MOD[0] -= 1; return super().__exit__(*a)
 
 
 def employe(x, y, z=0, cap=180):
@@ -386,19 +392,21 @@ def cabines(n):
     with part('Cabines'):
         for i in range(fond):
             x = (i - (fond - 1) / 2) * e; cabine(x, yb, 0, m[i % 3])
-            ya = yb - (.12 if eau else 0)      # debout devant la cuvette, pas contre elle
-            place((x, ya, 0), [(x * .55, yb - 1.9, 0), (x, yb - 1.35, 0), (x, ya, 0)], [(x, yb - 1.35, 0), (x * .55 + .4, yb - 1.9, 0)], cap=180, mode='cabine')
+            ya = yb - (.12 if eau else 0)      # debout devant la cuvette, pas dedans
+            if n < 3: place((x, ya, 0), [(x * .55, yb - 1.9, 0), (x, yb - 1.35, 0), (x, ya, 0)], [(x, yb - 1.35, 0), (x * .55 + .4, yb - 1.9, 0)], cap=180, mode='cabine')
+            else:          # au ras des portes : ni les cabines de côté ni le lavabo ne coupent le passage
+                q = max(-l / 2 + 2.0, min(l / 2 - 2.0, x)); w = max(-l / 2 + 2.0, min(l / 2 - 2.0, x * .55)); place((x, ya, 0), [(w, yb - 1.9, 0), (q, yb - 1.08, 0), (x, yb - 1.08, 0), (x, ya, 0)], [(x, yb - 1.08, 0), (q, yb - 1.08, 0), (min(l / 2 - 2.0, w + .4), yb - 1.9, 0)], cap=180, mode='cabine')
         for q, sg in ((g, -1), (d, 1)):
             for i in range(q):
-                x, y = sg * (l / 2 - .85), yb - 2.36 - i * e; cabine(x, y, 90 * sg * -1, m[(i + 1) % 3])
+                x, y = sg * (l / 2 - .85), yb - 2.2 - i * e; cabine(x, y, 90 * sg * -1, m[(i + 1) % 3])
                 xa = x - sg * (.12 if eau else 0)
-                place((xa, y, 0), [(sg * (l / 2 - 2.5), y, 0), (xa, y, 0)], [(sg * (l / 2 - 2.5), y, 0)], cap=-90 * sg, mode='cabine')
+                place((xa, y, 0), [(-1.35, F + 2.35, 0), (sg * (l / 2 - 2.5), y, 0), (xa, y, 0)], [(sg * (l / 2 - 2.5), y, 0), (1.35, F + 2.35, 0)], cap=-90 * sg, mode='cabine')      # on contourne la jardinière du parvis
     with part('Toiture'):
         if n >= 3:
             y0 = yb - .95; (verriere if n == 4 else toit_pente)(-bx - .2, bx + .2, y0, p / 2, H + .12, H + .75, **(dict(n=max(3, fond)) if n == 4 else dict(m=C['toit'] if n == 3 else C['a'], joint=C['toitj'] if n == 3 else 'ivoire')))
             for q, sg in ((g, -1), (d, 1)):
                 if q:
-                    x = sg * (l / 2 - .8); y1 = yb - 2.36 + e / 2; y0 = y1 - q * e
+                    x = sg * (l / 2 - .8); y1 = yb - 2.2 + e / 2; y0 = y1 - q * e
                     toile(x - .85, x + .85, y0, y1, H + .1, H + .35, C['a'] if n == 3 else C['b'], pas=.42, feston=False)
         if n == 5:      # un fronton et des fanions, posés devant la toiture : rien ne la traverse
             y0 = yb - 1.12; poutre((-bx - .25, y0, H + .06), (bx + .25, y0, H + .06), .12, .2, 'ivoire', 0); t = max(.9, min(1.5, s.h - H - .7))
@@ -414,8 +422,8 @@ def cabines(n):
         if eau and n > 2:
             x = l / 2 - .9 if not d else 0
             if not d:
-                yl = yb - 2.6; box((x, yl, .5), (1.4, .5, .8), 'beton'); box((x, yl, .92), (1.5, .56, .07), 'ivoire'); [cyl((x + t, yl - .02, .95), .17, .012, 'eau2', 10) for t in (-.36, .36)]
-    verdure([(-l / 2 + .55, F + .9, .7), (l / 2 - .55, F + .9, .7)] if n > 2 else [(bx + .1, yb - 2.0, 1.2)], n)
+                box((x, yb - 1.7, .5), (1.4, .5, .8), 'beton'); box((x, yb - 1.7, .92), (1.5, .56, .07), 'ivoire'); [cyl((x + t, yb - 1.72, .95), .17, .012, 'eau2', 10) for t in (-.36, .36)]
+    verdure([(-l / 2 + .55, F + .9, .7), (l / 2 - .55, F + .9, .7)] if n > 2 else [(bx + (.1 if n > 1 else .85), yb - (2.0 if n > 1 else .3), 1.2)], n)
     if n > 3:
         [lampadaire(at=(sg * (l / 2 - .5), F + .45, 0)) for sg in (-1, 1)]
 

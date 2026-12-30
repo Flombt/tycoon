@@ -24,9 +24,9 @@ def code():
         base = ["-nologo", "-target:library", "-langversion:9", "-nostdlib+", "-nowarn:0649,1701,1702,0169,0414"]
         base += [f'-r:"{d}"' for d in [*(e / "NetStandard/ref/2.1.0").glob("*.dll"), *(e / "Managed/UnityEngine").glob("*.dll"), entree]]
         defauts = []
-        for nom, dossier, garde, refs, plus in (("Core", "Core", "", (), ""), ("Runtime", "Runtime", "", (), ""), ("Park", "Park", "", ("Core", "Runtime"), ",PARK_REVIEW"),
-                                                ("Editor", "Editor", "Park", ("Core", "Runtime", "Park"), ",UNITY_EDITOR")):
-            fichiers = [f for f in (paquet / dossier).rglob("*.cs") if garde in f.name]
+        for nom, dossier, garde, refs, plus in (("Core", "Core", ("",), (), ""), ("Runtime", "Runtime", ("",), (), ""), ("Park", "Park", ("",), ("Core", "Runtime"), ",PARK_REVIEW"),
+                                                ("Editor", "Editor", ("Park", "Landscape"), ("Core", "Runtime", "Park"), ",UNITY_EDITOR")):
+            fichiers = [f for f in (paquet / dossier).rglob("*.cs") if any(g in f.name for g in garde)]
             rsp = t / f"{nom}.rsp"
             rsp.write_text("\n".join([*base, f"-define:UNITY_STANDALONE,UNITY_STANDALONE_WIN,UNITY_6000_0_OR_NEWER{plus}", f'-out:"{t / nom}.dll"', *(f'-r:"{t / r}.dll"' for r in refs), *(f'"{f}"' for f in fichiers)]), encoding="utf-8")
             r = subprocess.run([*csc, f"@{rsp}"], capture_output=True, text=True, encoding="utf-8", errors="replace")
