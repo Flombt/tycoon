@@ -92,6 +92,7 @@ namespace MobileTycoon.Park
         RectInt dirty;
         bool touched;
         public int Version { get; private set; }
+        public Func<float, float, float> Wander;        // extra metres given to a clearing, place by place
         public bool Growing => growths.Count > 0;
         public Rect Opened { get; private set; }
 
@@ -168,11 +169,13 @@ namespace MobileTycoon.Park
             {
                 var f = into[(int)s.Layer];
                 var c = Cells(s.Bounds);
+                bool wander = Wander != null && s.Layer == Layer.Soil;
                 float late = (1 - grown) * s.Depth;
                 for (int z = c.yMin; z < c.yMax; z++)
                     for (int x = c.xMin, i = z * wide + x; x < c.xMax; x++, i++)
                     {
                         float d = s.Distance(west + (x + .5f) / Density, south + (z + .5f) / Density) + late;
+                        if (wander && d < Range + 2) d -= grown * Wander(west + (x + .5f) / Density, south + (z + .5f) / Density);
                         if (d < f[i]) f[i] = d;
                     }
             }

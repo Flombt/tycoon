@@ -8,11 +8,12 @@ namespace MobileTycoon.Park
     // Everything the scene needs, filled by ParkAuthoring from the exported files.
     public sealed class ParkCatalog : ScriptableObject
     {
-        public TextAsset site, sheet;
-        public Material palette, crowd, ground, marks, water, glass;
+        public TextAsset site, sheet, landscape;                     // landscape: only games that compose their own
+        public Material palette, crowd, ground, marks, water, glass, scenery;
         public PanelSettings panel;
         public StyleSheet style;
         public ModelEntry[] models;
+        public LandscapeModel[] scenics;
         public OutfitEntry[] outfits;
         public SoundEntry[] sounds;
 

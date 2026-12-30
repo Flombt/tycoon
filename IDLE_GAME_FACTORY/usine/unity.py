@@ -11,9 +11,10 @@ import time
 import uuid
 from pathlib import Path
 
-from .commun import CACHE, SOCLE, USINE, Refus, dire, ecrire, empreinte, lire
+from .commun import CACHE, IDLE, SOCLE, USINE, Refus, dire, ecrire, empreinte, lire
 
 PAQUET = Path("Packages/com.flo.mobile-tycoon")
+KIT_PAYSAGE = IDLE / "KIT_PAYSAGE"
 ICONES = {"accueil": "Ticket", "kiosque": "Cone", "boutique": "Gift", "restaurant": "Meal", "transats": "Umbrella", "repos": "Umbrella", "bassin": "Wave", "bains": "Bath",
           "glisse": "Slide", "tour": "Slide", "riviere": "Ring", "boucle": "Wheel", "vagues": "Wave", "manege": "Wheel", "spectacle": "Stage", "aire": "Play", "enclos": "Paw"}
 ROLES = {"entrance": "Ticket", "change": "Coat", "toilet": "Drop", "food": "Meal", "shop": "Gift", "rest": "Umbrella", "activity": "Play"}
@@ -84,6 +85,29 @@ def preparer(concept, dossier, mettre_a_jour=True):
         dire("  paquet Unity à jour")
     from Commerce.installer import equip
     equip(dossier)
+
+
+def paysage(concept, dossier):
+    """un jeu neuf part d'un paysage composé, à régler ensuite pour lui ; un Paysage.json présent n'est jamais touché"""
+    dossier = Path(dossier)
+    donnee = dossier / "Assets/Jeu/Donnees/Paysage.json"
+    if donnee.exists():
+        return False
+    if not (KIT_PAYSAGE / "installer.py").is_file():
+        dire("  KIT_PAYSAGE absent de cette copie : le jeu garde la forêt simple")
+        return False
+    sys.path.insert(0, str(KIT_PAYSAGE))
+    from installer import depart, installer
+    sys.path.insert(0, str(USINE / "atelier"))
+    from themes import couleurs
+    monde = couleurs(concept["ambiance"])["monde"]
+    conf = depart(concept["ambiance"].get("palette"), bool(monde.get("dalle")), monde["lisiere"])
+    if conf is None:
+        dire("  aucun paysage composé pour cette ambiance : le jeu garde son décor simple")
+        return False
+    ecrire(donnee, conf)
+    installer(dossier)
+    return True
 
 
 def rendre_identifiants(dossier):
