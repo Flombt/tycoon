@@ -166,7 +166,7 @@
    "hauteur": 5,
    "attrait": 6,
    "prix": 5,
-   "decor3d": "bac-fouilles",
+   "decor3d": "bac-fouilles", "icone": "Dig",
    "paliers": [
     {
      "nom": "Premier carré",
@@ -222,7 +222,7 @@
    "hauteur": 4.5,
    "attrait": 4,
    "prix": 4,
-   "decor3d": "tamis",
+   "decor3d": "tamis", "icone": "Sieve",
    "paliers": [
     {
      "nom": "Une goulotte",
@@ -388,7 +388,7 @@
    "hauteur": 6.2,
    "attrait": 7,
    "prix": 8,
-   "decor3d": "mine-wagonnets",
+   "decor3d": "mine-wagonnets", "icone": "Cart",
    "paliers": [
     {
      "nom": "Voie de terre",
@@ -448,7 +448,7 @@
    "hauteur": 6,
    "attrait": 6,
    "prix": 9,
-   "decor3d": "atelier-moulage",
+   "decor3d": "atelier-moulage", "icone": "Shell",
    "paliers": [
     {
      "nom": "Tente de terrain",
@@ -613,7 +613,7 @@
    "hauteur": 12,
    "attrait": 12,
    "prix": 15,
-   "decor3d": "squelette-geant",
+   "decor3d": "squelette-geant", "icone": "Bone",
    "paliers": [
     {
      "nom": "Les pattes",
