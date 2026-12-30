@@ -18,7 +18,7 @@ Les [cinq agents qualité 3D](IDLE_GAME_FACTORY/validation/qa3d/README.md) contr
 
 La [revue dans Unity](IDLE_GAME_FACTORY/validation/unity/README.md) prolonge le contrôle du modèle importé et permet de rejouer un trajet problématique avec une graine fixe.
 
-Pour un nouveau jeu, le pilote répartit la création entre les spécialistes disponibles. Il regroupe les tests et contrôle le dossier livré. Les deux outils disposent des mêmes trente et une spécialités. Un seul outil suffit. Ouvrir le dépôt à sa racine dans une nouvelle session. Pour voir la répartition sans lancer de modèle ni de jeu, exécuter `python -B -m usine equipe` depuis `IDLE_GAME_FACTORY`.
+Pour un nouveau jeu, le pilote répartit la création entre les spécialistes disponibles. Il regroupe les tests et contrôle le dossier livré. Les deux outils disposent des mêmes trente-deux spécialités. Un seul outil suffit. Ouvrir le dépôt à sa racine dans une nouvelle session. Pour voir la répartition sans lancer de modèle ni de jeu, exécuter `python -B -m usine equipe` depuis `IDLE_GAME_FACTORY`.
 
 [Activer les contrôles Git et vérifier une publication](IDLE_GAME_FACTORY/validation/equipe/GIT.md)
 
@@ -121,7 +121,7 @@ tycoon
 ├─ docs/                        source du générateur de prompts
 ├─ CLAUDE.md                    ce que Claude lit en premier
 ├─ .claude/skills               les savoir-faire : terrain, parking, déplacements, interface, bugs…
-├─ .claude/agents               trente et un profils Claude Code
+├─ .claude/agents               trente-deux profils Claude Code
 ├─ .codex/agents                les mêmes responsabilités pour Codex
 ├─ IDLE_GAME_FACTORY            l'usine : elle transforme la phrase en jeu
 ├─ MOBILE_TYCOON_FRAMEWORK      le squelette Unity commun à tous les jeux

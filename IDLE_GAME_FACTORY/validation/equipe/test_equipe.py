@@ -11,6 +11,19 @@ from usine import chaine, equipe, skills
 
 
 class Equipe(unittest.TestCase):
+    def test_prevention(self):
+        cas = dict(vu="Barre de service", origine="Exemple", cause="Indicateur générique",
+                   prevention="Cadran", controle="Capture", skill="tycoon-cycles", agent="qa-cycles")
+        self.assertEqual(equipe.prevention([cas]), [])
+        for champ, fragment in (("agent", "Agent inconnu"), ("skill", "Skill inconnu"), ("controle", "incomplète")):
+            valeur = "absent" if champ != "controle" else " "
+            self.assertIn(fragment, str(equipe.prevention([{**cas, champ: valeur}])))
+        self.assertIn("déjà recensé", str(equipe.prevention([cas, dict(cas, vu="  BARRE  de service ")])))
+        self.assertTrue(equipe.prevention([]))
+        source = "MOBILE_TYCOON_FRAMEWORK/Tools/Commerce/serveur/service.py"
+        self.assertIn("attendu commerce-retour", str(equipe.prevention([dict(cas, source=source)])))
+        self.assertEqual(equipe.prevention([dict(cas, source=source, agent="commerce-retour")]), [])
+
     def test_inventaire(self):
         self.assertEqual(equipe.controle(), [])
         racine = equipe.RACINE
@@ -49,6 +62,7 @@ class Equipe(unittest.TestCase):
         for mission, responsables, controle in (
             ("exploration", {"terrain-parking", "integration-unity", "interface-son"}, "qa-exploration"),
             ("accueil", {"terrain-parking", "modeleur", "flux-visiteurs"}, "qa-exploration"),
+            ("capitalisation", {"reproduction-jeu", "qualite-tests"}, "qa-capitalisation"),
             ("cycles", {"flux-visiteurs", "interface-son", "reproduction-jeu"}, "qa-cycles"),
         ):
             noms = [r for _, groupe in equipe.plan(mission, 2) for r in groupe]

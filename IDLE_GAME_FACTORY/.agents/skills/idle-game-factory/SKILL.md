@@ -15,6 +15,8 @@ Pour chaque nouveau jeu idle ou tycoon et chaque reprise de ces mécaniques, app
 
 Dès le concept, appliquer [tycoon-exploration](../tycoon-exploration/SKILL.md), [tycoon-accueil](../tycoon-accueil/SKILL.md) et [tycoon-cycles](../tycoon-cycles/SKILL.md). En reprise, rouvrir le contrat touché. Confier la relecture des vues, gestes et traces aux profils du [plan d’équipe](references/equipe.md).
 
+Appliquer [tycoon-capitalisation](../tycoon-capitalisation/SKILL.md) dès tout bug ou idée automatisable. Avant livraison, faire examiner les preuves par `qa-capitalisation`.
+
 **Tests critiques en premier.** À chaque création, reprise ou correction, [choisir un ou deux scénarios à risque](references/essais.md) avant les essais complémentaires. Réutiliser les résultats encore valables. Ne prolonger les tests que si la durée peut révéler un défaut précis ou si la personne le demande.
 
 Comparer le premier lancement à Ski Tycoon avec la [recette de la première partie](../../../validation/premiere-partie/README.md). Cadrer l’arrivée, le parking et l’activité ouverte. Le point d’information ouvre le même répertoire Parc que le bouton sur l’écran.

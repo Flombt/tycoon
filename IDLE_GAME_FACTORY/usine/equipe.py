@@ -5,7 +5,7 @@ import re
 
 RACINE = Path(__file__).resolve().parents[2]
 GUIDE = "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/equipe.md"
-LECTEURS = {"qa-exploration", "qa-cycles", "regard-exterieur", "performance", "livraison", "coherence-depot", "revue-commit", "revue-push"}
+LECTEURS = {"qa-capitalisation", "qa-exploration", "qa-cycles", "regard-exterieur", "performance", "livraison", "coherence-depot", "revue-commit", "revue-push"}
 
 # Les chemins abrégés sont développés une fois. Pas de priorité implicite entre intervenants.
 PREFIXES = {"u": "IDLE_GAME_FACTORY/usine", "a": "IDLE_GAME_FACTORY/atelier",
@@ -83,10 +83,13 @@ PHASES = (
     ("Assemblage et contrôle dans le moteur", "integration-unity qa-integration-unity"),
     ("Contrôle des quartiers, des accès et des départs", "qa-exploration qa-cycles"),
     ("Revue sur la même version", "regard-exterieur performance"),
+    ("Prévention pour les prochains jeux", "qa-capitalisation"),
     ("Contrôle des pièces livrées", "coherence-depot livraison"),
 )
 MISSIONS = {
     "jeu": PHASES,
+    "capitalisation": (("Cause et témoin", "reproduction-jeu qualite-tests"),
+                       ("Contrôle de la prévention", "qa-capitalisation")),
     "exploration": (("Quartiers et lointains", "concepteur terrain-parking direction-artistique"),
                     ("Cadre et gestes", "integration-unity interface-son"),
                     ("Contrôle du déplacement et de la molette", "qa-exploration performance")),
@@ -259,9 +262,40 @@ def inventaire(racine):
     return sorted(chemins)
 
 
+def prevention(fiches):
+    """Le registre doit conduire à un skill réel et à un responsable du plan."""
+    lieux = (RACINE / "IDLE_GAME_FACTORY/.agents/skills", depot() / ".claude/skills")
+    skills = {p.parent.name for dossier in lieux for p in dossier.glob("*/SKILL.md")}
+    erreurs, vus = [], set()
+    for i, fiche in enumerate(fiches, 1):
+        champs = ("vu", "origine", "cause", "prevention", "controle", "skill", "agent")
+        if not isinstance(fiche, dict) or any(not isinstance(fiche.get(k), str) or not fiche[k].strip() for k in champs):
+            erreurs.append(f"Prévention incomplète · fiche {i}")
+            continue
+        cle = tuple(" ".join(fiche[k].casefold().split()) for k in ("vu", "cause"))
+        if cle in vus:
+            erreurs.append(f"Défaut déjà recensé · {fiche['vu']}")
+        vus.add(cle)
+        if fiche["skill"] not in skills:
+            erreurs.append(f"Skill inconnu · fiche {i} · {fiche['skill']}")
+        if "source" in fiche:
+            chemin = fiche["source"]
+            try:
+                attendu = responsable(chemin)
+                if not (RACINE / chemin).is_file() or attendu != fiche["agent"]:
+                    erreurs.append(f"Source ou attribution incohérente · fiche {i} · {chemin} · attendu {attendu}")
+            except (TypeError, ValueError):
+                erreurs.append(f"Source invalide · fiche {i}")
+        if fiche["agent"] not in ROLES:
+            erreurs.append(f"Agent inconnu · fiche {i} · {fiche['agent']}")
+    return erreurs if vus else erreurs + ["Aucun cas de prévention exploitable"]
+
+
 def controle():
     from .chaine import ETAPES as reel
     erreurs = verifier(depot(), reel, RACINE / GUIDE)
+    registre = RACINE / "IDLE_GAME_FACTORY/defauts.json"
+    erreurs.extend(prevention(json.loads(registre.read_text(encoding="utf-8"))["defauts"]))
     if depot() != RACINE:  # Vérifier aussi les profils actifs dans l’atelier local.
         from . import coherence
         erreurs.extend(coherence.verifier(RACINE))

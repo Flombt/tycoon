@@ -4,13 +4,13 @@
 
 ## Conclusion
 
-L’équipe existait déjà. La [version examinée](https://github.com/Flombt/tycoon/tree/5e740d2036cde66e3ff590c3345052c3984a8221) proposait cinq profils Claude Code. La coordination était décrite dans un guide. La nouvelle version fournit **trente et une spécialités communes à Claude Code et Codex**. La conversation principale coordonne le travail. Utiliser un seul des deux outils suffit.
+L’équipe existait déjà. La [version examinée](https://github.com/Flombt/tycoon/tree/5e740d2036cde66e3ff590c3345052c3984a8221) proposait cinq profils Claude Code. La coordination était décrite dans un guide. La nouvelle version fournit **trente-deux spécialités communes à Claude Code et Codex**. La conversation principale coordonne le travail. Utiliser un seul des deux outils suffit.
 
 Un exemple donne le fonctionnement attendu. Si des visiteurs traversent une barrière, le spécialiste du terrain examine les emprises pendant que celui des flux suit les réservations. À partir du même trajet, l’animation examine les contacts et la qualité prépare un test. Le pilote fait vérifier la version corrigée et la performance compare le coût sous la même charge. Si ce trajet commence dans le car offert, la mission `car` inclut la remise de la récompense et la position du véhicule dans Unity. La [mission eau ou navigation](../maritime/README.md) complète ces métiers lorsqu’une scène contient un bassin, des quais ou des embarcations.
 
 | Point audité | Avant | Maintenant |
 | --- | --- | --- |
-| Profils du projet | 5 pour Claude Code, aucun profil TOML de projet pour Codex | 31 pour chacun, avec les mêmes missions et limites |
+| Profils du projet | 5 pour Claude Code, aucun profil TOML de projet pour Codex | 32 pour chacun, avec les mêmes missions et limites |
 | Propriété des sources | Répartition par grands dossiers | Inventaire recalculé par `python -B -m usine equipe` pour le code, les tests, les styles, les shaders et les définitions techniques. Un seul responsable par fichier contrôlé |
 | Étapes de la fabrique | Rôles généraux, sans vérification contre la liste réelle | 9 étapes avec un responsable et un autre intervenant chargé de les examiner |
 | Parallélisme | Plusieurs rôles invités à déclencher des commandes concurrentes | Écriture sur des sources distinctes, validation centralisée et verrou par jeu sur le poste |
@@ -78,3 +78,7 @@ Le contrôle `python -B -m usine.preuves "<dossier du jeu>"` convient au dossier
 2. Pour un métier ajouté ou déplacé, ajuster la répartition des sources, les missions, le guide et les tests. Les profils de lecture ne reçoivent aucun fichier en écriture. Les documents, bibliothèques, scènes, données générées et ressources binaires hors inventaire exigent une attribution explicite par le pilote.
 3. Depuis la fabrique, `python -B -m usine equipe --synchroniser` réécrit [les profils Codex](../../../.codex/agents) à partir des fiches de référence. Relire le diff. Sans cette option, la commande ne change rien.
 4. Lancer les tests ciblés, puis `python -B -m usine controle` sur un poste équipé. Vérifier la révision partagée depuis une copie neuve. Conserver une référence figée pour les utilisateurs d’une ancienne version.
+
+## Prévention dès la découverte
+
+Pour un défaut, partir du [registre](../../defauts.json) et du [skill de capitalisation](../../.agents/skills/tycoon-capitalisation/SKILL.md). Chaque fiche désigne le skill à appliquer et l’agent responsable. La mission `python -B -m usine equipe --mission capitalisation` organise la reproduction et la relecture. Le contrôle automatique de l’équipe, également exécuté par GitHub Actions, refuse les fiches incomplètes, les références absentes et les doublons de symptôme et cause après normalisation des espaces et de la casse. Le pilote reste chargé de vérifier les preuves sur la version du jeu concernée.

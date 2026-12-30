@@ -1,6 +1,6 @@
 # Équipe de production
 
-Le pilote est la conversation principale. Il porte le résultat jusqu’à la remise du jeu. Les trente et un profils sont des compétences que l’on peut mobiliser sur plusieurs tâches. La capacité de l’outil détermine combien de personnes peuvent travailler en même temps.
+Le pilote est la conversation principale. Il porte le résultat jusqu’à la remise du jeu. Les trente-deux profils sont des compétences que l’on peut mobiliser sur plusieurs tâches. La capacité de l’outil détermine combien de personnes peuvent travailler en même temps.
 
 ## Lancer le bon travail
 
@@ -33,6 +33,7 @@ Pour une production complète, les deux relectures indépendantes suivent les co
 | --- | --- | --- |
 | `exploration` | [Carte et zoom](../../tycoon-exploration/SKILL.md). Confier le plan à `terrain-parking`, les lointains à `direction-artistique`, les gestes à `interface-son` et les bornes du moteur à `integration-unity`. | `qa-exploration` compare les quartiers ouverts et la molette en jeu. |
 | `accueil` | [Entrée et parking](../../tycoon-accueil/SKILL.md). `terrain-parking` choisit l’implantation avec la route. `modeleur` réalise l’entrée et `flux-visiteurs` suit les arrivants. | `qa-exploration` examine l’arrivée au niveau 1 et l’extension. `qa-collisions` contrôle les passages. Pour un modèle modifié, ajouter le protocole 3D complet. |
+| `capitalisation` | [Prévention](../../tycoon-capitalisation/SKILL.md). `reproduction-jeu` isole le cas et `qualite-tests` vérifie le témoin. | `qa-capitalisation` confirme la prise en charge par défaut et la preuve du spécialiste. |
 | `cycles` | [Embarquement et jauges](../../tycoon-cycles/SKILL.md). `flux-visiteurs` fixe les états, `interface-son` projette les indicateurs et `reproduction-jeu` prépare les cas plein et partiel. | `qa-cycles` rapproche la trace et les images du même groupe. |
 
 ## Qui s’occupe de quoi ?
