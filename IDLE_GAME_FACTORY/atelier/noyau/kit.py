@@ -370,7 +370,7 @@ def murs(x0,x1,y0,y1,z0,z1,fond='sombre',m='bois',m2='clair',style='v',pas=.3,p2
     bloc(x0,x1,y0,y1,z0,z1,fond if style!='beton' else 'beton',b=0)
     F=((x0,y0),(x1,y0)),((x1,y0),(x1,y1)),((x0,y1),(x0,y0))
     for i,(a,b) in enumerate(F):
-        if style in'vh':bardage(a,b,z0,z1,m,m2,pas,p2=p2,horiz=style=='h',seed=seed+i)
+        if style in'vh':bardage(a,b,z0+.003,z1-.003,m,m2,pas,p2=p2,horiz=style=='h',seed=seed+i)
         else:
             L=math.dist(a,b);n=max(1,round(L/1.5));k=max(1,round((z1-z0)/1.3))
             for i in range(n):

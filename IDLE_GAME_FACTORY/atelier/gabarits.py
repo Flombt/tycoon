@@ -52,6 +52,34 @@ def toile(x0, x1, y0, y1, za, zb, m1=None, m2='creme', pas=.55, feston=True):
             extr([(a, za), (b, za), (b, za - .2), ((a + b) / 2, za - .32), (a, za - .2)], .04, m, at=(0, y0, 0))
 
 
+def coursive(L, demi=.72, ep=.12, m=None, m2=None, rive=None, ouvert=2, appui=1.9, libre=None):
+    """chemin surélevé tiré d'une ligne de points : plancher à lames, garde-corps des deux côtés, poteaux jusqu'au sol.
+    La même ligne sert ensuite à place(...) : le visiteur marche exactement sur le plancher.
+    ouvert : sections sans garde-corps à chaque bout ; libre(x, y, z) -> False interdit un poteau à cet endroit."""
+    L = [V(q) for q in L]; m, m2, rive = m or s.C['bo'], m2 or s.C['bm'], rive or s.C['bs']; vs, fs, ms, G_, D_, P_ = [], [], [], [], [], []
+    for j, q in enumerate(L):
+        t = L[min(j + 1, len(L) - 1)] - L[max(0, j - 1)]; w = V((t.y, -t.x, 0)).normalized() * demi
+        G_.append(q - w); D_.append(q + w); vs += [q - w, q + w, q + w - V((0, 0, ep)), q - w - V((0, 0, ep))]
+    for j in range(len(L) - 1):
+        a, b = 4 * j, 4 * j + 4; fs += [(a, a + 1, b + 1, b), (a + 1, a + 2, b + 2, b + 1), (a + 2, a + 3, b + 3, b + 2), (a + 3, a, b, b + 3)]; ms += [(m, m2)[j % 2], rive, rive, rive]
+    fs += [(3, 2, 1, 0), tuple(len(vs) - 4 + i for i in range(4))]; ms += [rive, rive]
+    with part('Tablier'): emit(vs, fs, ms, detail=0)
+    for B in (G_, D_):
+        R_ = B[ouvert:len(B) - ouvert]; pas = max(1, round(1.3 / max(.05, (R_[1] - R_[0]).length)))
+        with part('Garde-corps'): garde([q - (q - L[i + ouvert]).normalized() * .05 for i, q in enumerate(R_)][::pas], .92, rive, m2, True, 1.4)
+    fait = appui
+    for j in range(1, len(L) - 1):
+        fait += (L[j] - L[j - 1]).length
+        if L[j].z - ep < .45 or fait < appui: continue
+        A = [G_[j].lerp(L[j], .16), D_[j].lerp(L[j], .16)]
+        if libre and not all(libre(q.x, q.y, q.z) for q in A): continue
+        fait = 0; P_.append((A, L[j].z))
+    with part('Appuis'):
+      for A, z in P_:
+        for q in A: poutre((q.x, q.y, 0), (q.x, q.y, q.z - ep), .13, .13, rive, 0); cyl((q.x, q.y, 0), .19, .1, 'beton2', 8)
+        if z > 1.1: poutre((A[0].x, A[0].y, .25), (A[1].x, A[1].y, z - ep - .12), .07, .07, rive, 0)
+
+
 def poteaux(P, z0, z1, m=None, e=.14):
     for x, y in P:
         box((x, y, (z0 + z1) / 2), (e, e, z1 - z0), m or s.C['bs'], b=.02, detail=0)
@@ -146,7 +174,7 @@ def verdure(L, seed=0):
         elif t > 1:
             VEGETAUX[B[(i + seed) % len(B)]](t - .7, (i + seed) % 3, (x, y, 0), i * 50)
         else:
-            jardiniere(1.1 * t, seed=i % 3, fleur=('rose', 'citron', 'framboise')[(i + seed) % 3], m=s.C['bo'], at=(x, y, .02))
+            jardiniere(1.1 * t, seed=i % 3, fleur=('rose', 'citron', 'framboise')[(i + seed) % 3], m=s.C['bo'], at=(x, y, 0))
 
 
 VEGETAUX = dict(
@@ -221,13 +249,15 @@ def accueil(n):
     g0, g1 = -l / 2 + .5, 1.55; pas = min(1.9, (g1 - g0) / k); x0 = -s.l * .12 - pas * (k - 1) / 2; x0 = max(g0 + pas / 2, min(x0, g1 - pas * (k - .5)))
     y = F + 1.75 + (.35 if n > 2 else 0); H = (2.5, 2.7, 3.0, 3.2, 3.3)[n - 1]
     a, b = x0 - pas / 2 - .25, x0 + pas * (k - .5) + .25
-    sol(max(a - .5 - .5 * (n == 2), -l / 2), 5.2 if n > 1 else b + .4, F + .3, min(p / 2, y + 2.4 + .3 * n), n, .06)
+    fond = min(p / 2, y + 2.4 + .3 * n); large = n > 1 and C['monde'].get('dalle')
+    sol(max(a - .5 - .5 * (n == 2), -l / 2), 5.2 if large else b + .4, F + .3, fond, n, .06)
+    if n > 1 and not large: aplat(rect(b + .45, 5.2, F + .3, fond), .01, C['pave'])      # la sortie du parc passe ici, au ras du sol
     for i in range(k):
         x = x0 + i * pas - .2
         with part('Guichet'):
             guichet(.86, C['a'] if i % 2 == 0 else C['b'], at=(x, y, .06)); employe(x, y + .55, .06)
         # le visiteur paie devant, puis passe par le couloir à droite de son guichet
-        place((x, y - .62, 0), [(x, y - .62, 0)], [(x + pas / 2 + .16, y - .5, 0), (x + pas / 2 + .16, y + 1.6, 0)], cap=0, mode='guichet')
+        place((x, y - .62, 0), [(x, y - .62, 0)], [(x + pas / 2, y - .66, 0), (x + pas / 2, fond + .25, 0), (x + pas / 2, fond + .5, 0)], cap=0, mode='guichet')
     PLACES[:] = [q | dict(leave=q['leave'][:-1]) for q in PLACES]
     if C['monde'].get('dalle'):
         # Le sas et le bandeau couvrent aussi le passage de sortie, libre au sol.
@@ -338,17 +368,19 @@ def cabines(n):
     with part('Cabines'):
         for i in range(fond):
             x = (i - (fond - 1) / 2) * e; cabine(x, yb, 0, m[i % 3])
-            place((x, yb, 0), [(x * .55, yb - 1.9, 0), (x, yb - 1.35, 0), (x, yb, 0)], [(x, yb - 1.35, 0), (x * .55 + .4, yb - 1.9, 0)], cap=180, mode='cabine')
+            ya = yb - (.12 if eau else 0)      # debout devant la cuvette, pas contre elle
+            place((x, ya, 0), [(x * .55, yb - 1.9, 0), (x, yb - 1.35, 0), (x, ya, 0)], [(x, yb - 1.35, 0), (x * .55 + .4, yb - 1.9, 0)], cap=180, mode='cabine')
         for q, sg in ((g, -1), (d, 1)):
             for i in range(q):
-                x, y = sg * (l / 2 - .85), yb - 2.2 - i * e; cabine(x, y, 90 * sg * -1, m[(i + 1) % 3])
-                place((x, y, 0), [(sg * (l / 2 - 2.5), y, 0), (x, y, 0)], [(sg * (l / 2 - 2.5), y, 0)], cap=-90 * sg, mode='cabine')
+                x, y = sg * (l / 2 - .85), yb - 2.36 - i * e; cabine(x, y, 90 * sg * -1, m[(i + 1) % 3])
+                xa = x - sg * (.12 if eau else 0)
+                place((xa, y, 0), [(sg * (l / 2 - 2.5), y, 0), (xa, y, 0)], [(sg * (l / 2 - 2.5), y, 0)], cap=-90 * sg, mode='cabine')
     with part('Toiture'):
         if n >= 3:
             y0 = yb - .95; (toit_pente if n == 3 else verriere)(-bx - .2, bx + .2, y0, p / 2, H + .12, H + .75, **(dict(m=C['toit'], joint=C['toitj']) if n == 3 else dict(n=max(3, fond))))
             for q, sg in ((g, -1), (d, 1)):
                 if q:
-                    x = sg * (l / 2 - .8); y1 = yb - 2.2 + e / 2; y0 = y1 - q * e
+                    x = sg * (l / 2 - .8); y1 = yb - 2.36 + e / 2; y0 = y1 - q * e
                     toile(x - .85, x + .85, y0, y1, H + .1, H + .35, C['a'] if n == 3 else C['b'], pas=.42, feston=False)
         if n == 5:
             t = max(1.1, s.h - H - .35); murs(-1.1, 1.1, yb - .6, p / 2 - .05, H + .2, H + .2 + t * .5, 'ivoire', 'ivoire', 'creme'); fenetre(1.2, t * .3, at=(0, yb - .66, H + .2 + t * .28)); chapiteau(0, yb - .3, 1.15, H + .2 + t * .5, t * .5, C['a'], n=8, bord=.2)
@@ -362,7 +394,7 @@ def cabines(n):
         if eau and n > 2:
             x = l / 2 - .9 if not d else 0
             if not d:
-                box((x, yb - 1.7, .5), (1.4, .5, .8), 'beton'); box((x, yb - 1.7, .92), (1.5, .56, .07), 'ivoire'); [cyl((x + t, yb - 1.72, .95), .17, .012, 'eau2', 10) for t in (-.36, .36)]
+                yl = yb - 2.6; box((x, yl, .5), (1.4, .5, .8), 'beton'); box((x, yl, .92), (1.5, .56, .07), 'ivoire'); [cyl((x + t, yl - .02, .95), .17, .012, 'eau2', 10) for t in (-.36, .36)]
     verdure([(-l / 2 + .55, F + .9, .7), (l / 2 - .55, F + .9, .7)] if n > 2 else [(bx + .1, yb - 2.0, 1.2)], n)
     if n > 3:
         [lampadaire(at=(sg * (l / 2 - .5), F + .45, 0)) for sg in (-1, 1)]
@@ -398,7 +430,7 @@ def kiosque(n):
         murs(-w / 2, w / 2, y + D - .18, y + D, .1, H, C['bs'], C['bo'], C['bm'])
         for sg in (-1, 1):
             murs(sg * w / 2 - .08, sg * w / 2 + .08, y + .3, y + D - .1, .1, H, C['bs'], C['bo'], C['bm'])
-        poteaux([(-w / 2, y - .2), (w / 2, y - .2)], .1, H, C['bs'])
+        poteaux([(-w / 2, y - .44), (w / 2, y - .44)], .05, H, C['bs'])
         for i in range(max(2, int(w / .9))):
             z = 1.35 + .5 * (i % 2); x = -w / 2 + .5 + i * .8
             if x < w / 2 - .3:
@@ -493,7 +525,7 @@ def transats(n):
     for i in range(k):
         r, c = divmod(i, par); ici = min(par, k - r * par); x = X(c, ici); y = y1 - .75 - r * prof
         transat((C['a'], C['b'], C['c'])[(c + r) % 3], at=(x, y, z)); q = (x, y - .28, z - .22); dev = y - 1.12
-        al = -.0 if ici % 2 == 0 else -.575 * 1; place(q, [(al, bas - .3, 0), (al, dev, 0), (x, dev, 0), q], [(x, dev, 0), (al, dev, 0), (al, bas - .3, 0)], pose='allonge', cap=180, mode='repos')
+        al = 0; place(q, [(al, bas - .3, 0), (al, dev, 0), (x, dev, 0), (x, y - .78, 0), q], [(x, y - .78, 0), (x, dev, 0), (al, dev, 0), (al, bas - .3, 0)], pose='allonge', cap=180, mode='repos')
     if n >= 2:
         for r in range(rangs):
             for c in range(0, par, 2):
@@ -501,15 +533,15 @@ def transats(n):
                 if n < 5 and x < w / 2 - .3 and abs(x + (.575 if par % 2 else 0)) > .4:
                     parasol((C['a'], C['b'], C['c'])[(c // 2 + r) % 3], 1.0, 2.15, at=(x, y1 - .55 - r * prof, z))
     if n >= 3:
-        garde([(-w / 2 - .2, bas + .3, z), (-w / 2 - .2, y1 + .5, z), (w / 2 + .2, y1 + .5, z), (w / 2 + .2, bas + .3, z)], .8, C['bs'], 'clair', corde=True); [cyl((x, y1 + .1, z), .22, .5, C['bo'], 9) for x in (-w / 2 + .1, w / 2 - .1)]
+        garde([(-w / 2 - .2, bas + .3, z), (-w / 2 - .2, y1 + .5, z), (w / 2 + .2, y1 + .5, z), (w / 2 + .2, bas + .3, z)], .8, C['bs'], 'clair', corde=True); [cyl((x, y1 + .1, z), .22, .5, C['bo'], 9) for x in (-w / 2 + .1, w / 2 - .1)[n > 3:]]
     if n >= 4:
         with part('Bar du solarium'):
-            bloc(-w / 2, -w / 2 + 1.5, y1 + .0, y1 + .5, z, 1.0, C['bo']); bloc(-w / 2 - .06, -w / 2 + 1.56, y1 - .08, y1 + .52, 1.0, 1.07, 'ivoire')
+            bloc(-w / 2 + .06, -w / 2 + 1.5, y1 - .1, y1 + .32, z, 1.0, C['bo']); bloc(-w / 2, -w / 2 + 1.56, y1 - .18, y1 + .38, 1.0, 1.07, 'ivoire')
     if n == 5:
         with part('Voiles'):
             for j, x in enumerate((-w / 3, 0, w / 3)):
                 a, b, c, d = (x - w / 6, y1 + .5, 3.4), (x + w / 6, y1 + .5, 2.8), (x + w / 6, bas + .6, 3.2), (x - w / 6, bas + .6, 2.6)
-                P = [a, b, c, d, ((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, 2.75)]; f = [(3, 2, 4), (2, 1, 4), (1, 0, 4), (0, 3, 4)]; emit(P, f + [t[::-1] for t in f], (C['a'], 'creme', C['b'])[j], sens=None, detail=0)
+                P = [a, b, c, d, ((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, 2.75)]; f = [(3, 2, 4), (2, 1, 4), (1, 0, 4), (0, 3, 4)]; emit(P, f, (C['a'], 'creme', C['b'])[j], sens=(0, 0, 1), detail=0); emit([(u, v, h - .04) for u, v, h in P], f, (C['a'], 'creme', C['b'])[j], sens=(0, 0, -1), detail=0)
             poteaux([(-w / 2, y1 + .5), (-w / 6, y1 + .5), (w / 6, y1 + .5), (w / 2, y1 + .5)], 0, 3.45, 'ivoire', .09)
     if n > 1:
         verdure([(-l / 2 + .5, y1 - .4, 1.2 if n < 3 else 3.0), (l / 2 - .5, y1 - .4, 1.2 if n < 4 else 3.4)] + ([(w / 2 + .5, bas + .2, .7)] if l - w > 1.6 else []), n)
@@ -811,7 +843,7 @@ def boucle(n):
     ride = [(x, y, z) for x, y in crv([(*q, 0) for q in L], 2) and [(q[0], q[1]) for q in L]]
     d0, d1 = ride[0], ride[-1]; yq = min(d0[1], d1[1]); qx0, qx1 = min(d0[0], -l / 4) - .75, max(d1[0], l / 4) + .75
     with part('Ponton'):
-        terrasse(qx0, qx1, max(F + .45, yq - 1.75), yq + .1 - .45, .17, m=C['bo'], m2=C['bm'], bord=C['bs']); garde([(qx0 + 1.7, yq - .42, .17), (qx1 - 1.7, yq - .42, .17)], .7, C['bs'], 'clair', corde=True)
+        terrasse(qx0, qx1, max(F + .45, yq - 1.75), yq + .1 - .45, .17, m=C['bo'], m2=C['bm'], bord=C['bs']); garde([(max(qx0 + 1.7, min(d0[0], d1[0]) + .5), yq - .42, .17), (min(qx1 - 1.7, max(d0[0], d1[0]) - .5), yq - .42, .17)], .7, C['bs'], 'clair', corde=True)
         xm = (qx0 + qx1) / 2; bloc(xm - .9, xm + .9, yq - .45, yq + 1.6, -.02, .17, C['bo'], b=0)
     prop, pose = ('bouee', 'bouee') if eau else (s.i.get('monture', 'kart'), 'pilote')
     for i in range(k):
@@ -946,16 +978,19 @@ def spectacle(n):
         if n == 5:                              # deux tours de coulisses, à l'intérieur de l'emprise
             for sg in (-1, 1):
                 x = sg * (w / 2 - .35); murs(x - .75, x + .75, ys + .5, ys + 2.0, .55, H + .5, C['bs'], C['bo'], C['bm']); chapiteau(x, ys + 1.25, 1.15, H + .5, 1.3, C['a'], n=8, bord=.2)
+    # l'allée reste au milieu, même quand un rang a un nombre impair de places
+    cotes = lambda ici: [-(.86 + j * ecart) for j in reversed(range(ici // 2))] + [.86 + j * ecart for j in range(ici - ici // 2)]
+    bas = y0 - (rangs - 1) * pas - .8
     for g in range(rangs):                      # un banc par moitié de rang, l'allée reste libre au milieu
         ici = min(par, k - g * par); y = y0 - g * pas
         for sg in (-1, 1):
-            X = [(c - (ici - 1) / 2) * ecart for c in range(ici)]; X = [x + .5 * (1 if x >= 0 else -1) for x in X]; X = [x for x in X if x * sg > 0]
+            X = [x for x in cotes(ici) if x * sg > 0]
             if not X: continue
             x0, x1 = min(X) - .3, max(X) + .3; box(((x0 + x1) / 2, y, .49), (x1 - x0, .36, .1), C['bo'], b=.02); [box((x, y, .24), (.12, .3, .44), C['bs'], b=0) for x in (x0 + .15, x1 - .15)]
             if n >= 3: box(((x0 + x1) / 2, y - .2, .78), (x1 - x0, .06, .3), (C['a'], C['b'], C['c'])[g % 3], b=.02)
     for i in range(k):
-        r, c = divmod(i, par); ici = min(par, k - r * par); x = (c - (ici - 1) / 2) * ecart; x += .5 * (1 if x >= 0 else -1); y = y0 - r * pas; q = (x, y, .11); al = y + .45
-        place(q, [(0, al, 0), (x, al, 0), q], [(x, al, 0), (0, al, 0)], pose='assis', cap=0, mode='siege')
+        r, c = divmod(i, par); ici = min(par, k - r * par); x = cotes(ici)[c]; y = y0 - r * pas; q = (x, y, .11); al = y + .45
+        place(q, [(0, bas, 0), (0, al, 0), (x, al, 0), q], [(x, al, 0), (0, al, 0), (0, bas, 0)], pose='assis', cap=0, mode='siege')
     employe(0, ys + D * .45, .62)
     if n > 1:
         poteaux([(-m + .25, F + .6), (m - .25, F + .6)], 0, 2.9, C['bs'], .1); guirlande((-m + .25, F + .6, 2.8), (m - .25, F + .6, 2.8), .4, 13)

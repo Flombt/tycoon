@@ -8,7 +8,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 import numpy as np
 from mathutils import Matrix, Euler, Vector as V
 from mathutils.bvhtree import BVHTree
-import vf, kit, gabarits as G, communs, themes
+import vf, kit, gabarits as G, communs, themes, finition
 import attractions  # enregistre le gabarit des parcours pilotés par le concept
 from allege import leger
 
@@ -105,22 +105,39 @@ def surface(col, eau=False):
     return BVHTree.FromPolygons([tuple(v) for v in vs], fs), qui
 
 
-def caler(L, B, assis):
-    """trajet à pied ramené sur le sol réellement modelé, puis simplifié"""
+def _pas(B, x, y, haut, portee):
+    """hauteur du sol sous un pied de 8 cm : la fente entre deux planches n'est pas une marche"""
+    return max((h.z for dx, dy in ((0, 0), (.04, 0), (-.04, 0), (0, .04), (0, -.04)) for h in [B.ray_cast(V((x + dx, y + dy, haut)), V((0, 0, -1)), portee)[0]] if h), default=None)
+
+
+def caler(L, B, assis, leve=False):
+    """trajet à pied ramené sur le sol réellement modelé, puis simplifié. assis : le dernier pas rejoint un siège ; leve : le premier en part"""
     L = [V(p) for p in L]; Q = []; total = sum((b - a).length for a, b in zip(L, L[1:])); fait = 0
     for i, (a, b) in enumerate(zip(L, L[1:])):
         n = max(1, math.ceil((b - a).length / .3))
         for k in range(n + (i == len(L) - 2)):
-            p = a.lerp(b, k / n); reste = total - fait - (b - a).length * k / n
-            if p.z > -.06 and not (assis and reste < .75):
-                h = B.ray_cast(p + V((0, 0, .42)), V((0, 0, -1)), .85)[0]
-                if h and abs(h.z - p.z) < .34 and (not Q or abs(h.z - Q[-1].z) < .30): p = V((p.x, p.y, max(h.z, 0)))
+            p = a.lerp(b, k / n); reste = total - fait - (b - a).length * k / n; pres = assis and reste < .6 or leve and total - reste < .6
+            if p.z > -.06:
+                h = _pas(B, p.x, p.y, p.z + .42, .85)
+                if h is not None and abs(h - p.z) < .34 and (not Q or abs(h - Q[-1].z) < .30) and (not pres or p.z < h < .3): p = V((p.x, p.y, max(h, 0)))
+            # bord d'un plancher : on monte la marche là où elle est, sans enfoncer les pieds sur les derniers centimètres
+            if Q and not pres and .009 < abs(p.z - Q[-1].z) < .30 and (p.xy - Q[-1].xy).length > .03:
+                u, v = Q[-1].copy(), p.copy(); bas, haut = u.z, v.z
+                for _ in range(6):
+                    m = (u + v) / 2; z = max(_pas(B, m.x, m.y, max(bas, haut) + .3, .8) or 0, 0)
+                    if abs(z - bas) < abs(z - haut): u = V((m.x, m.y, bas))
+                    else: v = V((m.x, m.y, haut))
+                # le pied se lève (ou finit de descendre) juste devant le bord, jamais dans l'épaisseur du plancher
+                bord = v if haut > bas else u; z = _pas(B, bord.x, bord.y, max(bas, haut) + .3, .8)
+                if z and 0 < z - max(bas, haut) < .05: bord.z = z; bas, haut = u.z, v.z      # la planche de rive dépasse un peu
+                w = (v.xy - u.xy); w = w / w.length * .03 if w.length > 1e-6 else (p.xy - Q[-1].xy).normalized() * .03
+                Q += [V((u.x - w.x, u.y - w.y, bas)), V((u.x, u.y, haut)), v] if haut > bas else [u, V((v.x, v.y, bas)), V((v.x + w.x, v.y + w.y, haut))]
             Q.append(p)
         fait += (b - a).length
     out = [Q[0]]
     for i in range(1, len(Q) - 1):     # on garde un point quand la ligne s'écarte de plus de 2,5 cm
-        a, b = out[-1], Q[i + 1]; d = b - a; t = (Q[i] - a).dot(d) / max(1e-9, d.length_squared)
-        if (a + d * t - Q[i]).length > .025: out.append(Q[i])
+        a, b = out[-1], Q[i + 1]; d = b - a; marche = max(abs(Q[i].z - a.z), abs(b.z - Q[i].z)) > .03; t = (Q[i] - a).dot(d) / max(1e-9, d.length_squared)
+        if marche or (a + d * t - Q[i]).length > .02: out.append(Q[i])
     return out + [Q[-1]]
 
 
@@ -140,7 +157,7 @@ def controler(i, n, q, col, R_, inconnues):
     for x in P:
         en_eau = x['mode'] in ('nage', 'barbote', 'vague', 'bain'); fixe = en_eau or x['pose'] in ('assis', 'allonge')
         if len(x['ride']) == 1 and not fixe and x['mode'] not in ('manege', 'siege'): x['ride'] = [caler([x['ride'][0], x['ride'][0]], B, False)[0]]     # debout : les pieds sur le sol modelé
-        x['access'] = caler([*x['access'], x['ride'][0]] if (V(x['access'][-1]) - V(x['ride'][0])).length > .01 else x['access'], B, fixe or x['mode'] in ('glisse', 'bouee', 'piste', 'manege')); x['leave'] = caler([x['ride'][-1], *x['leave']] if (V(x['leave'][0]) - V(x['ride'][-1])).length > .01 else x['leave'], B, False)
+        x['access'] = caler([*x['access'], x['ride'][0]] if (V(x['access'][-1]) - V(x['ride'][0])).length > .01 else x['access'], B, fixe or x['mode'] in ('glisse', 'bouee', 'piste', 'manege')); x['leave'] = caler([x['ride'][-1], *x['leave']] if (V(x['leave'][0]) - V(x['ride'][-1])).length > .01 else x['leave'], B, False, x['pose'] in ('assis', 'allonge', 'cavalier') and not en_eau)
         for L in (x['access'], x['leave']):
             long_ = sum((b - a).length for a, b in zip(L, L[1:])); fait = 0
             for a, b in zip(L, L[1:]):
@@ -176,7 +193,8 @@ def construire(i, n):
     s.i = i; s.l, s.p = i['emprise']; s.F, s.h, s.k, s.v = -s.p / 2, i['hauteur'], q['places'], q.get('voies', 1); s.n = n; f = G.GABARITS[i['decor3d']]
     g = n if nb == 5 else max(1, min(5, round(1 + (n - 1) * 4 / max(1, nb - 1))))
     with vf.part('Structure'): f(g)
-    bpy.context.view_layer.update(); return col, q
+    bpy.context.view_layer.update(); bilan = finition.finir(col, i['emprise'], G.PLACES); bilan.get('reste') and print(f"FINITION {i['id']} N{n} {bilan}", flush=True)
+    return col, q
 
 
 def batiment(i):

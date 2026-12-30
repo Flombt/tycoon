@@ -1,5 +1,6 @@
 """Audit des bâtiments par les cinq agents. Lancer depuis IDLE_GAME_FACTORY."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import csv
 from html import escape
 import json
@@ -12,7 +13,10 @@ import tempfile
 from .. import modeles
 from ..commun import lire, ecrire, Refus
 from ..chaine import Verrou
+from .declarer import coutures, declarer
 from .dossier import digest, signature, parametrer, examiner, chemin
+
+EN_PARALLELE = 4      # comme la fabrique des modèles : au-delà, Blender sature la mémoire du poste
 
 
 def analyser(jeu, cfg, out):
@@ -35,11 +39,41 @@ def analyser(jeu, cfg, out):
         if digest(copie)!=cfg["sha256"] or parametrer(jeu,cfg["name"])["stamp"]!=cfg["stamp"]:
             raise ValueError("Changement pendant la mesure. Reprendre sur une copie neuve.")
         (dossier/"blender.log").unlink()
+        prouver(dossier,cfg)
         bilan, _, fingerprint = examiner(dossier,cfg)
         ecrire(dossier/"vision.json",dict(stamp=fingerprint,levels={},issues=[]))
         ecrire(dossier/"chef.json",bilan)
         rapport(dossier,cfg,bilan)
         dossier.rename(out)
+
+
+def preparer(jeu, nom):
+    """Mesure sans image, puis déclaration des assemblages prouvés par la mesure. Le verdict reste à établir par analyser."""
+    cfg = parametrer(jeu,nom)
+    with tempfile.TemporaryDirectory() as tmp:
+        dossier = Path(tmp)
+        copie = dossier/"copie.blend"
+        shutil.copyfile(jeu/"Fabrique/Blender"/(nom+".blend"), copie)
+        # Mesurer sans les déclarations précédentes, sinon un assemblage déjà accepté disparaîtrait de la nouvelle liste.
+        for q in cfg["levels"].values():
+            q["exceptions"] = [e for e in q["exceptions"] if e.get("manuel")]
+        ecrire(dossier/"entree.json",cfg)
+        res = subprocess.run([modeles.blender(),"-b","--factory-startup","--disable-autoexec",str(copie),
+                              "--python-exit-code","1","-P",str(Path(__file__).with_name("analyser.py")),
+                              "--",str(dossier),"--mesures"],capture_output=True,text=True,encoding="utf-8",errors="replace")
+        if res.returncode:
+            raise ValueError((res.stdout+res.stderr)[-1700:])
+        return declarer(jeu,nom,dossier,cfg)
+
+
+def prouver(out, cfg):
+    """Ajoute les contre-mesures que les mesures démontrent seules. Celles écrites à la main pour la même version restent."""
+    _, _, stamp = examiner(out, cfg)
+    ancien = lire(out/"contre-mesures.json",{})
+    points = ancien.get("points",{}) if ancien.get("stamp")==stamp else {}
+    vues = {n:[v["jeu"]] for n, v in lire(out/"vues.json")["views"].items()}
+    geometries = {n:lire(out/f"geometrie-{n}.json") for n in cfg["levels"]}
+    ecrire(out/"contre-mesures.json",dict(stamp=stamp,points=coutures(lire(out/"mesures.json")["issues"],geometries,vues) | points))
 
 
 def rapport(out,cfg,bilan):
@@ -117,23 +151,31 @@ Caméra de {cfg['camera'][0]}° et cap de {fmt(cfg['camera'][1])}°. Échelle su
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=("analyser","conclure","verifier"))
+    parser.add_argument("action",choices=("declarer","analyser","conclure","verifier"))
     parser.add_argument("jeu",type=Path)
-    parser.add_argument("nom",help="identifiant ou tous")
+    parser.add_argument("nom",help="identifiant, plusieurs séparés par des virgules, ou tous")
     parser.add_argument("--sortie",type=Path,help="dossier neuf hors production pour un seul bâtiment")
     args = parser.parse_args()
     jeu = args.jeu.resolve()
     try:
         if not (jeu/"Fabrique").is_dir():
             raise ValueError("Projet de la fabrique attendu")
-        noms = [args.nom]
+        noms = args.nom.split(",")
+        if args.sortie and (args.nom=="tous" or len(noms)>1):
+            raise ValueError("Une sortie spécifique exige un seul modèle")
         if args.nom=="tous":
-            if args.sortie:
-                raise ValueError("Une sortie spécifique exige un seul modèle")
             noms = [x["id"] for x in lire(jeu/"Fabrique/concept.json")["installations"]]
         ok = True
         with Verrou(jeu/"Fabrique"):
-            for nom in noms:
+            if args.action=="declarer":
+                with ThreadPoolExecutor(EN_PARALLELE) as equipe:
+                    for nom, refus in zip(noms, equipe.map(lambda n: preparer(jeu,n), noms)):
+                        reste = [f"N{n} · {r}" for n, L in refus.items() for r in L]
+                        print(nom,"assemblages déclarés,",len(reste),"point(s) à corriger ou à justifier",flush=True)
+                        for ligne in reste:
+                            print("  -",ligne,flush=True)
+                return 0
+            def traiter(nom):
                 cfg = parametrer(jeu,nom)
                 dest = args.sortie.resolve() if args.sortie else chemin(jeu,cfg)
                 if args.action=="analyser" and not dest.exists():
@@ -144,8 +186,12 @@ def main():
                     ecrire(dest/"chef.json",bilan)
                 elif lire(dest/"chef.json") != bilan:
                     raise ValueError("Avis modifié. Relancer conclure.")
-                print(nom,bilan["verdict"],dest/"Rapport.html",flush=True)
-                ok &= bilan["verdict"]=="VALIDÉ"
+                return bilan["verdict"], dest
+            # Chaque bâtiment a sa copie et son dossier : seule la mémoire limite le nombre de Blender ouverts.
+            with ThreadPoolExecutor(EN_PARALLELE) as equipe:
+                for nom, (verdict, dest) in zip(noms, equipe.map(traiter, noms)):
+                    print(nom,verdict,dest/"Rapport.html",flush=True)
+                    ok &= verdict=="VALIDÉ"
         return 0 if ok or args.action=="analyser" else 1
     except (OSError,ValueError,TypeError,KeyError,Refus) as e:
         print(f"Contrôle 3D incomplet · {e}",file=sys.stderr)

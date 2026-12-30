@@ -123,6 +123,7 @@ def _surface(name, mesh, matrix, config, report):
 
     mesh.calc_loop_triangles()
     volumes = [0.] * len(shells)
+    normales = [[] for _ in shells]
     areas = [0.] * len(mesh.polygons)
     tris, filtered = [], [0] * len(mesh.polygons)
     for t in mesh.loop_triangles:
@@ -138,6 +139,7 @@ def _surface(name, mesh, matrix, config, report):
         volumes[shell_index] += (a - ref).dot(n) / 6.
         if n.length > eps ** 2:
             tris.append((name, fi, shell_index, n.normalized(), (a, b, c)))
+            normales[shell_index].append(n)
     # Une transformation miroir est signalée par le contrôle d'échelle.
     sign = -1 if matrix.to_3x3().determinant() < 0 else 1
     inverted, flat, open_faces, expected = [], [], [], []
@@ -155,6 +157,11 @@ def _surface(name, mesh, matrix, config, report):
             elif abs(v) <= eps ** 3:
                 flat.append(i)
         elif shell["boundary"]:
+            # Nappe mince : toutes les faces regardent du même côté. Un volume percé n'en est jamais une.
+            moyenne = sum(normales[i], Vector())
+            shell["sheet"] = moyenne.length > eps ** 2 and all(
+                n.normalized().dot(moyenne.normalized()) > -.11 for n in normales[i]
+                if n.length > 1e-3 * sum(m.length for m in normales[i]))
             known = shell["materials"] and set(shell["materials"]) <= allowed
             (expected if known else open_faces).append(i)
     for code, group, title, action in (

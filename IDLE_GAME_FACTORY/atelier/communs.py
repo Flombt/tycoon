@@ -96,6 +96,13 @@ def planches_():
     for i, m in enumerate(('corail', 'ivoire', 'turquoise')): extr([(x * .24, .05 + z * 2.0) for x, z in ((0, 0), (.8, .12), (1, .45), (.75, .8), (0, 1), (-.75, .8), (-1, .45), (-.8, .12))], .06, m, at=(-.5 + i * .5, -.08, 0), rot=(-8, 0, 0)); box((-.5 + i * .5, -.0, 1.0), (.05, .03, 1.6), 'jaune' if m != 'ivoire' else 'corail', rot=(-8, 0, 0), b=0)
 
 
+def relief(h, retrait, mats, dessus, seed):
+    """grande forme d'horizon : un massif principal, un épaulement et des éboulis, dans un rayon de 7 m"""
+    massif([(6.0 * math.cos(TAU * i / 11), 4.9 * math.sin(TAU * i / 11)) for i in range(11)], h, 5, 5 * retrait, .5, mats, dessus, seed=seed, pas=2.6, bosse=.35, ressaut=.3)
+    massif([(3.6 + 2.4 * math.cos(TAU * i / 8), -2.6 + 2.2 * math.sin(TAU * i / 8)) for i in range(8)], h * .5, 3, 2.2 * retrait, .35, mats, dessus, seed=seed + 1, pas=2.4, ressaut=.35)
+    for i, (x, y, k) in enumerate(((-4.6, -3.6, 1.1), (-2.2, -5.4, .8), (1.0, -5.6, .6))): rocher((x, y, 0), k, k * .85, k * .8, mats, seed=seed + i)
+
+
 def botte():
     box((0, 0, .32), (1.2, .7, .62), 'panneau2', b=.05); [box((x, 0, .32), (.05, .72, .64), 'ocre', b=0) for x in (-.3, .3)]; box((.1, .05, .85), (1.1, .65, .42), 'panneau3', b=.05)
 
@@ -109,6 +116,8 @@ COMMUNS = {
     'fougere': lambda: fougere(0), 'hibiscus': lambda: buisson(.48, 0, 'framboise'), 'buisson': lambda: buisson(.5, 1), 'buisson-fleuri': lambda: buisson(.45, 2, 'citron'), 'herbes': lambda: herbes(0, 'citron', s=1.5),
     'rocher': lambda: rocher((0, 0, 0), .75, .6, .7, seed=3), 'massif': massif_fleuri, 'banc': lambda: banc(1.6, s.C['bo']), 'lampadaire': lambda: lampadaire(2.8), 'poubelle': poubelle, 'parasol': lambda: parasol(s.C['a'], 1.2, 2.3),
     'bouees': bouees_, 'planches': planches_, 'jardiniere': lambda: jardiniere(1.4, seed=2), 'drapeau': lambda: drapeau(s.C['a'], 4.0), 'fontaine': fontaine, 'souche': souche, 'rondins': rondins, 'tri': tri, 'velos': velos,
+    # grands reliefs du lointain (ambiance.decor.repere) : rayon 7 m au sol, posés hors du terrain
+    'mesa': lambda: relief(7.6, .34, ('ocre4', 'ocre2', 'ocre', 'terre2'), 'ocre3', 11), 'butte': lambda: relief(4.2, .8, ('vert', 'pin3', 'vert', 'pin2'), s.C['herbe'], 5), 'falaise': lambda: relief(8.6, .42, ('calcaire', 'calcaire2', 'calcaire3', 'calcaire4'), s.C['herbe'], 8),
     'pique-nique': pique_nique, 'botte': botte, 'tonneau': tonneau, 'totem': lambda: totem(s.C['totem'], (0, 0, 0), 1.2)}
 TOUJOURS = {f'voiture-{i + 1}': (lambda m=m, k=k: voiture_du_parc(m, k)) for i, (m, k) in enumerate((('corail', 0), ('bleu', 1), ('ivoire', 2), ('jaune', 0), ('turquoise', 1), ('violet', 0)))}
 TOUJOURS.update({'navette': navette, 'chantier': chantier, 'point-information': point_information, 'mecontent': mecontent, 'bouee': lambda: monture('bouee', s.C['a']), 'bouee-2': lambda: monture('bouee', s.C['c'])})

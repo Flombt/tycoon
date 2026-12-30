@@ -358,7 +358,11 @@ namespace MobileTycoon.Park
                     float beyond = Mathf.Max(Mathf.Max(left - px, px - right), Mathf.Max(street - pz, pz - top));
                     if (chance < Mathf.Lerp(.08f, .5f, beyond / 40)) continue;
                     bool near = false;       // no trunk inside another
-                    foreach (var d in sheet.decor) near |= d.zone < 0 && (d.x - px) * (d.x - px) + (d.z - pz) * (d.z - pz) < 4;
+                    foreach (var d in sheet.decor)
+                    {
+                        float clear = d.rayon > 2.5f ? d.rayon + 1.4f : 2;     // a landmark hill keeps the forest off its whole base
+                        near |= d.zone < 0 && (d.x - px) * (d.x - px) + (d.z - pz) * (d.z - pz) < clear * clear;
+                    }
                     if (near) continue;
                     Get(sheet.trees[(int)(pick * sheet.trees.Length) % sheet.trees.Length], true)?.places.Add(new Vector4(px, pz, turn, size));
                 }

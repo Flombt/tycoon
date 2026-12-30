@@ -9,6 +9,7 @@ python -m usine etat [jeu]                          où en est la production
 python -m usine essayer [jeu] [--volume 0.08]       ouvrir le jeu à faible volume, sur une partie d'essai
 python -m usine premiere-minute [jeu]              rejouer une mécanique dans son témoin Windows
 python -m usine modeles <jeu> <id...> [--vue DOSSIER]   refaire ou regarder quelques modèles
+python -m usine atelier [mots...]                   les briques de modélisation et leurs paramètres
 python -m usine controle                            l'usine elle-même : moteur, code, exemples
 python -m usine parkings [liste|choisir|controle|circulation|modeles|exporter] …   la bibliothèque de parkings
 python -m usine equipe [--mission jeu] [sources...]  répartir les tâches et vérifier les profils
@@ -90,6 +91,7 @@ def main():
     premiere_minute.ajouter_arguments(s.add_parser("premiere-minute", help="jouer et contrôler le premier choix de gestion"))
     q = s.add_parser("modeles"); q.add_argument("jeu"); q.add_argument("noms", nargs="+"); q.add_argument("--vue")
     q = s.add_parser("controle"); q = s.add_parser("poste")
+    q = s.add_parser("atelier", help="chercher une brique de modélisation"); q.add_argument("mots", nargs="*")
     q = s.add_parser("parkings", help="bibliothèque de parkings : voir, choisir, contrôler, exporter")
     q.add_argument("action", nargs="?", default="liste", choices=("liste", "choisir", "controle", "circulation", "modeles", "exporter")); q.add_argument("arguments", nargs="*")
     q.add_argument("--taille", default="moyen", choices=("compact", "moyen", "grand")); q.add_argument("--concept"); q.add_argument("--vue")
@@ -126,6 +128,9 @@ def main():
             premiere_minute.commande(o)
         elif o.quoi == "equipe":
             equipe.commande(o)
+        elif o.quoi == "atelier":
+            from . import aide_atelier
+            print(aide_atelier.texte(o.mots))
         elif o.quoi == "modeles":
             from . import lots
             dossier = chaine.trouver(o.jeu)

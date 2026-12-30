@@ -27,7 +27,7 @@ Exemple complet et validé : [parc-aquatique.json](../../../../exemples/parc-aqu
 
 `palette` : `lagon`, `foret`, `ferme`, `desert`, `fete`, `neige`. Pour un univers différent, partir de la plus proche et redéfinir `monde` (sol, bord, chemin, bordure, route, eau, ciel, soleil, ombre, lisiere en `#RRGGBB`) et `couleurs`.
 
-`decor` : pour `arbre`, `arbuste`, `rocher`, `fleur`, `banc`, `lampe`, `poubelle`, `objet`, une liste d'éléments parmi ceux de `COMMUNS` dans `atelier/communs.py`.
+`decor` : pour `arbre`, `arbuste`, `rocher`, `fleur`, `banc`, `lampe`, `poubelle`, `objet`, une liste d'éléments parmi ceux de `COMMUNS` dans `atelier/communs.py`. Deux clés facultatives composent l'horizon : `lisiere`, ce qui pousse autour du parc à la place des arbres, et `repere`, de grands reliefs de 7 m de rayon (`mesa`, `butte`, `falaise`, ou un décor propre au jeu). Les reliefs se posent hors du terrain, et rien ne pousse dedans.
 
 ## Une installation
 

@@ -28,7 +28,7 @@ SOURCES = {
     "evenements": "a/escales.py a/heliport.py Integrations/Snowlift/Heliport/**",
     "audio-jeu": "u/audio.py p/Park/ParkLoudness.cs p/Park/ParkSound.cs",
     "modeleur": "a/reperes_mecaniques.py Futurs_jeux/*/Fabrique/modeles/*.py f/exemples/modeles/*.py "
-                 "a/noyau/** a/batir.py a/gabarits.py a/traces.py a/attractions.py u/modeles.py",
+                 "a/noyau/** a/finition.py a/batir.py a/gabarits.py a/traces.py a/attractions.py u/modeles.py u/aide_atelier.py",
     "terrain-parking": "u/carte.py u/parking.py u/parkings/** a/grand_parking.py a/parkings3d.py p/Park/ParkGround.cs "
                        "p/Park/Shaders/ParkGround.shader p/Park/Shaders/ParkMarks.shader",
     "flux-visiteurs": "p/Core/Mechanics/** p/Core/Course.cs p/Core/Crowd.cs p/Core/Geometry.cs p/Core/Network.cs p/Core/ParkSession.Paths.cs "
@@ -48,10 +48,10 @@ SOURCES = {
                          "p/Runtime/*.asmdef t/NewTycoon.py t/Build-Windows.ps1 v/Editor/DemoAuthoring.cs "
                          "v/Editor/TycoonBuild.cs Integrations/Snowlift/appliquer.py",
     "qualite-tests": "u/comparaison.py u/planche_premiere_partie.py f/validation/premier-prompt/** f/validation/mecaniques/** "
-                     "f/banc/** f/validation/premiere-partie/Cycles/** f/validation/**/test_*.py u/controle.py u/references.py u/preuves.py u/coherence.py "
+                     "f/banc/** f/validation/premiere-partie/Cycles/** f/validation/**/test_*.py f/validation/equipe/controle_finition.py u/controle.py u/references.py u/preuves.py u/coherence.py "
                      "f/validation/unity/verifier_archive_windows.py p/Park/ParkReview.cs v/Tests/** "
                      "v/Editor/TycoonChecks.cs t/Commerce/test_*.py t/Commerce/serveur/test_*.py",
-    "pilote": "u/qa3d/__init__.py u/qa3d/__main__.py u/qa3d/analyser.py u/qa3d/dossier.py p/Core/ParkSession.cs f/defauts.json u/__init__.py u/__main__.py u/commun.py u/chaine.py u/skills.py u/equipe.py u/lots.py u/garde_git.py",
+    "pilote": "u/qa3d/__init__.py u/qa3d/__main__.py u/qa3d/analyser.py u/qa3d/dossier.py u/qa3d/declarer.py p/Core/ParkSession.cs f/defauts.json u/__init__.py u/__main__.py u/commun.py u/chaine.py u/skills.py u/equipe.py u/lots.py u/garde_git.py",
 }
 ROLES = (set(SOURCES) - {"pilote"}) | LECTEURS
 PROFILS_CIBLES = {"revue-commit", "revue-push", "qa-eau-visuelle", "qa-navigation"}

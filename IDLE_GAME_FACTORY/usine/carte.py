@@ -411,7 +411,7 @@ def generer(concept, essais=500):
 
 # -------------------------------------------------------------------- décor
 TAILLES = dict(arbre=(1.5, 4.2), arbuste=(0.7, 0.9), rocher=(0.9, 0.9), fleur=(0.6, 0.4), banc=(1.0, 0.9), lampe=(0.4, 2.8),
-               poubelle=(0.4, 0.9), objet=(1.3, 2.4))     # rayon au sol, hauteur
+               poubelle=(0.4, 0.9), objet=(1.3, 2.4), repere=(7.0, 9.5))     # rayon au sol, hauteur
 
 
 def semer(concept, carte):
@@ -448,7 +448,7 @@ def semer(concept, carte):
         if not force and not libre(x, z, rayon * s, haut * s):
             return False
         pris.append((x, z, rayon * s))
-        decor.append(dict(m=r.choice(autour if zone < 0 else choix[famille]), x=round(x, 2), z=round(z, 2), r=round(r.uniform(0, 360) if cap is None else cap), s=round(s, 2), zone=zone, rayon=round(rayon * s, 2)))
+        decor.append(dict(m=r.choice(autour if zone < 0 and famille == "arbre" else choix[famille]), x=round(x, 2), z=round(z, 2), r=round(r.uniform(0, 360) if cap is None else cap), s=round(s, 2), zone=zone, rayon=round(rayon * s, 2)))
         return True
 
     # Le pavillon est réservé avant le mobilier et la végétation, à portée de l’entrée.
@@ -489,9 +489,24 @@ def semer(concept, carte):
                 for _ in range(5):
                     if poser(famille, r.uniform(q["x0"], q["x1"]), r.uniform(q["z0"], q["z1"]), i):
                         break
-    # couronne d'arbres autour du parc : elle ferme la composition
     x0, x1 = min(q["x0"] for q in carte["zones"]), max(q["x1"] for q in carte["zones"])
     z0, z1 = carte["zones"][0]["z0"] + 4, carte["zones"][-1]["z1"]
+    # grands reliefs propres à l'univers, facultatifs : posés avant la couronne, assez loin pour que le terrain ne les atteigne jamais
+    if palette.get("repere"):
+        rr = TAILLES["repere"][0]
+        n = max(2, int((z1 - z0) / 21))
+        for k in range(n):
+            for cote in (-1, 1):
+                e, recul = r.uniform(0.75, 1.15), 5 + r.uniform(0, 3) + 5 * (k % 2)
+                z = z0 + rr * e + 5 + (k + (0.25 if cote < 0 else 0.7)) * (z1 - z0) / n
+                # le bord du terrain à cette hauteur, zones voisines comprises
+                pres = [q for q in carte["zones"] if q["z0"] < z + rr * e + 5 and q["z1"] > z - rr * e - 5] or carte["zones"]
+                bord = min(q["x0"] for q in pres) - recul - rr * e if cote < 0 else max(q["x1"] for q in pres) + recul + rr * e
+                poser("repere", bord, z, -1, echelle=e)
+        for k in range(max(2, int((x1 - x0) / 17))):
+            e = r.uniform(0.9, 1.3)
+            poser("repere", x0 + 4 + k * 17 + r.uniform(-2, 2), z1 + 9 + rr * e + 6 * (k % 2), -1, echelle=e)
+    # couronne d'arbres autour du parc : elle ferme la composition
     for k in range(int((z1 - z0) / 2.3)):
         z = z0 + k * 2.3
         zone = next((i for i, q in enumerate(carte["zones"]) if z < q["z1"]), len(carte["zones"]) - 1)
@@ -554,7 +569,7 @@ def dessin(carte, chemin, concept=None):
         w = q["walk"]
         s.append('<polyline points="' + " ".join(f"{k['x'] + w[i]:.2f},{Y(k['z'] + w[i + 2]):.2f}" for i in range(0, len(w), 3)) + '" fill="none" stroke="#e8c999" stroke-width=".25"/>')
     for o in carte["decor"]:
-        s.append(f'<circle cx="{o["x"]}" cy="{Y(o["z"])}" r="{0.9 * o["s"]}" fill="#4f8f55" opacity=".55"/>')
+        s.append(f'<circle cx="{o["x"]}" cy="{Y(o["z"])}" r="{o["rayon"] if o.get("rayon", 0) > 2.5 else 0.9 * o["s"]}" fill="#4f8f55" opacity=".55"/>')
     for k, t in carte["terrains"].items():
         s.append(f'<rect x="{t["x"] - t["width"] / 2}" y="{Y(t["z"] + t["depth"] / 2)}" width="{t["width"]}" height="{t["depth"]}" fill="#e2694a" stroke="#7a2f1d" stroke-width=".15"/>')
         q = t["queue"]

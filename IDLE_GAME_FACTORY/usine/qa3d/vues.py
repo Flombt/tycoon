@@ -55,7 +55,7 @@ def _scene(creer):
     scene.cycles.use_denoising = True
     scene.render.use_persistent_data = True
     scene.render.threads_mode = 'FIXED'
-    scene.render.threads = 8
+    scene.render.threads = 4      # quatre bâtiments peuvent être rendus en même temps
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = 'PNG'
     scene.render.image_settings.color_mode = 'RGB'

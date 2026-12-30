@@ -120,7 +120,8 @@ def scene(concept, plan, complet):
     format_double = tuple(v * 2 for v in FORMAT)
     cadre = Cadrage(concept, plan, complet, format_double)
     ambiance = concept["ambiance"]
-    monde = ambiance.get("monde", {})
+    # le reste de la chaîne accepte les couleurs avec ou sans dièse ; Pillow exige le dièse
+    monde = {k: "#" + v.lstrip("#") if isinstance(v, str) else v for k, v in ambiance.get("monde", {}).items()}
     sol, arbre, pave, accent, eau = PALETTES.get(ambiance.get("palette"), PALETTES["foret"])
     sol, pave = monde.get("sol", sol), monde.get("chemin", pave)
     orbital = bool(monde.get("dalle"))

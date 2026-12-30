@@ -73,6 +73,7 @@ def _inside(point, shell):
 class _World:
     def __init__(self, source, graph):
         self.name = source.name
+        self.profondeurs = {}      # enfoncement réel des sommets dans les pièces voisines
         ev = source.evaluated_get(graph)
         mesh = ev.to_mesh()
         try:
@@ -152,6 +153,13 @@ def _pair(a, b, tolerance):
                     if any(_inside(point, s) for s in host.shells):
                         inner.append(point)
     if crosses or inner:
+        fond = 0.
+        for source, host in ((a, b), (b, a)):
+            for v in inner:
+                libre = host.tree.find_nearest(v)[3]
+                if libre is not None and any(_inside(v, shell) for shell in host.shells):
+                    fond = max(fond, libre)
+        a.profondeurs[b.name] = round(fond, 6)
         return "traversée", hits + inner, len(overlaps), crosses, None
     if not hits:
         for source, host in ((a, b), (b, a)):
@@ -225,13 +233,34 @@ def _path(mesh, path, height, tol):
         center = a + Vector((0, 0, height/2))
         if any(_inside(center, shell) for shell in mesh.shells):
             return 0., center, index
-        for tri, box in zip(mesh.tri, mesh.boxes):
-            if box[1].z < min(a.z,b.z) + tol or box[0].z > max(a.z,b.z) + height:
+        x0, x1, y0, y1 = min(a.x,b.x), max(a.x,b.x), min(a.y,b.y), max(a.y,b.y)
+        bas, haut = min(a.z,b.z) + tol, max(a.z,b.z) + height
+        for tri, (lo, hi) in zip(mesh.tri, mesh.boxes):
+            if hi.z < bas or lo.z > haut:
+                continue
+            # L'écart entre boîtes minore la vraie distance : un triangle plus loin que le meilleur ne change rien.
+            if best and hypot(max(lo.x-x1, x0-hi.x, 0), max(lo.y-y1, y0-hi.y, 0)) >= best[0]:
                 continue
             d = _corridor(a, b, tri, height, tol)
             if d and (best is None or d[0] < best[0]):
                 best = *d, index
     return best
+
+
+def _sans_dernier_pas(path, nom, portee):
+    """Retire au plus `portee` mètres du côté du siège : fin d'une arrivée, début d'une sortie."""
+    if not nom.startswith(("arrivée", "sortie")):
+        return path
+    points = [p.copy() for p in (path[::-1] if nom.startswith("arrivée") else path)]
+    reste = min(portee, .8)
+    while len(points) > 1:
+        longueur = (points[1] - points[0]).length
+        if longueur > reste:
+            points[0] = points[0].lerp(points[1], reste / longueur)
+            return points[::-1] if nom.startswith("arrivée") else points
+        reste -= longueur
+        points.pop(0)
+    return None
 
 
 def _animated(o):
@@ -328,7 +357,7 @@ def _frame(world, cfg, frame):
         lo, hi = _bounds(pts)
         name = f"{a.name} / {b.name}"
         item = dict(objects=[a.name,b.name], kind=category, overlap=raw, cuts=cuts,
-                    box=[_xyz(lo),_xyz(hi)])
+                    box=[_xyz(lo),_xyz(hi)], depth_m=a.profondeurs.get(b.name))
         contacts.append(item)
         if category in ("contact","traversée"):
             linked[a.name].add(b.name)
@@ -374,7 +403,12 @@ def _frame(world, cfg, frame):
             rule = rule_for("walkable", o.name)
             name = f"{o.name} / {nom}"
             if rule and o.box[1].z <= ground + rule["max_top"] + EPS:
-                depth = _foot_depth(o, path)
+                # Au bout d'un siège, le point d'assise n'est plus un pied au sol : même règle que pour les obstacles.
+                sieges = [s for s in world for r in [rule_for("seat", s.name)] if r and s.box[1].z <= ground + r["max_top"] + EPS]
+                bout = path[-1] if nom.startswith("arrivée") else path[0]
+                assis = any(hypot(max(s.box[0].x-bout.x, bout.x-s.box[1].x, 0), max(s.box[0].y-bout.y, bout.y-s.box[1].y, 0)) < .1 for s in sieges)
+                pieds = _sans_dernier_pas(path, nom, .8) if assis else path
+                depth = _foot_depth(o, pieds) if pieds else None
                 if depth:
                     allow(rule, object=o.name, path=nom, foot_depth_m=round(depth[0],6))
                     if depth[0] > tol+EPS:
@@ -382,7 +416,15 @@ def _frame(world, cfg, frame):
                               f"Écart vertical maximal de {100*depth[0]:.2f} cm", "MINEUR",
                               "Contrôler la pose des pieds sur la marche dans Unity.", True)
                 continue
-            dist = _path(o,path,height,tol)
+            assise = rule_for("seat", o.name)
+            marche = path
+            if assise and o.box[1].z <= ground + assise["max_top"] + EPS:
+                # S'asseoir n'est pas marcher : seul le dernier pas vers ce siège est retiré, le reste du trajet est mesuré.
+                marche = _sans_dernier_pas(path, nom, assise["reach"])
+                allow(assise, object=o.name, path=nom, reach_m=assise["reach"])
+                if marche is None:
+                    continue
+            dist = _path(o,marche,height,tol)
             if dist is None:
                 continue
             gap = dist[0] - radius

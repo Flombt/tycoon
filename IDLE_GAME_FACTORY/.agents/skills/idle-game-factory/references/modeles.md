@@ -15,6 +15,10 @@ def fusee(n):              # n : niveau, de 1 à 5
     ...
 ```
 
+`python -m usine atelier` liste toutes les briques, `python -m usine atelier garde poutre` donne leurs paramètres.
+
+Pour une visite à pied surélevée, `coursive(L, demi)` pose le plancher, les garde-corps et les appuis le long de la même ligne que le trajet donné à `place`.
+
 `place(...)` pose un visiteur avec son trajet, `employe(...)` un membre de l'équipe, `mobile(nom, sorte, pivot, vitesse)` une pièce animée (`rotation`, `toupie`, `houle`, `balance`). Un exemple complet et vérifié : [montagnes_russes.py](../../../../exemples/modeles/montagnes_russes.py), circuit à véhicules de cinq niveaux. Pour une autre famille, lire le gabarit voisin de `atelier/gabarits.py` avant d'écrire : quelques fonctions suffisent.
 
 Dans le concept, l'installation prend `"decor3d": "fusee"`. Sur un `circuit`, `monture` choisit le véhicule de chaque visiteur (`wagon`, `kart`, `bouee`, `barque`, `cheval`…) : il suit la pente et le virage de la ligne donnée à `place`.
@@ -27,6 +31,16 @@ Ordre de travail qui marche :
 4. Construire, regarder la planche, corriger. Compter 10 à 30 secondes par essai.
 
 Si le modèle peut servir à d'autres thèmes, l'ajouter à `atelier/gabarits.py`, à la liste de [concept.md](concept.md) et aux pictogrammes de `usine/unity.py`.
+
+## Finition automatique
+
+`atelier/finition.py` passe sur chaque niveau avant les contrôles. Elle applique les échelles, remonte les pièces enterrées, ferme les volumes percés, ramène dans la parcelle ce qui dépasse un peu, sépare les faces superposées, dégage une plante posée dans un passage et fixe une enseigne qui flotte. Elle range aussi les planchers sous le nom « Sol » et les sièges occupés sous « Assise ». Inutile de refaire ces réglages dans un gabarit.
+
+## Avant l'intégration : la revue 3D
+
+1. `python -B -m usine.qa3d declarer <jeu> tous` mesure sans image, en une à deux minutes pour douze bâtiments. La commande déclare les assemblages que la mesure prouve et liste le reste.
+2. Corriger dans le modèle chaque point listé, puis recommencer jusqu'à zéro.
+3. Seulement ensuite, `analyser`, relire les images et `conclure`. Les images coûtent plusieurs minutes par bâtiment : ne pas les produire tant que l'étape 1 signale un point.
 
 ## Contrôles automatiques
 

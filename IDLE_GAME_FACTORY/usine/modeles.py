@@ -1,4 +1,5 @@
 """Modèles 3D : construit dans Blender seulement ce qui a changé, en parallèle, et relit les fiches (places, employés, pièces mobiles)."""
+import ast
 import json
 import os
 import re
@@ -33,15 +34,64 @@ def blender():
     return trouves.get(BLENDER_ESSAYE) or trouves[max(trouves)]
 
 
+def modeles_propres(dossier):
+    """({gabarit du jeu: code dont il dépend}, code du décor commun, code qui agit sur tout le jeu).
+
+    Retoucher un bâtiment ne doit refaire que lui : on suit les fonctions qu'il appelle dans son fichier.
+    Une instruction libre du fichier (POSES.update…) peut toucher n'importe quel modèle, elle compte donc pour tous."""
+    gabarits, communs, partout = {}, [], []
+    racine = dossier / "Fabrique/modeles"
+    for f in sorted(racine.glob("*.py")) if racine.exists() else ():
+        texte = f.read_text(encoding="utf-8")
+        corps = ast.parse(texte).body
+        code = lambda n: "\n".join(ast.unparse(d) for d in getattr(n, "decorator_list", [])) + ast.unparse(n)
+        noms, libres = {}, []
+        for n in corps:
+            if isinstance(n, (ast.FunctionDef, ast.ClassDef)):
+                noms.setdefault(n.name, []).append(n)
+            elif isinstance(n, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+                cibles = [c.id for q in (n.targets if isinstance(n, ast.Assign) else [n.target]) for c in ast.walk(q) if isinstance(c, ast.Name) and isinstance(c.ctx, ast.Store)]
+                for c in cibles:
+                    noms.setdefault(c, []).append(n)
+                if not cibles or any(isinstance(q, (ast.Subscript, ast.Attribute)) for q in (n.targets if isinstance(n, ast.Assign) else [n.target])):
+                    libres.append(n)
+            elif not (isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant)):
+                libres.append(n)
+
+        def suivre(depart):
+            vus, pile = set(), [depart]
+            sorties = [code(depart)]
+            while pile:
+                for x in ast.walk(pile.pop()):
+                    if isinstance(x, ast.Name) and x.id in noms and x.id not in vus:
+                        vus.add(x.id)
+                        for m in noms[x.id]:
+                            pile.append(m)
+                            sorties.append(code(m))
+            return "\n".join(sorted(sorties))
+
+        for n in libres:
+            decor = isinstance(n, (ast.Expr, ast.Assign)) and re.match(r"communs\.(COMMUNS|ESCALES)\b", ast.unparse(n))
+            (communs if decor else partout).append(suivre(n))
+        for liste in noms.values():
+            for n in liste:
+                for d in getattr(n, "decorator_list", []):
+                    if isinstance(d, ast.Call) and getattr(d.func, "id", "") == "gabarit":
+                        for x in d.args:
+                            gabarits[ast.literal_eval(x)] = suivre(n)
+    return gabarits, "\n".join(communs), "\n".join(partout)
+
+
 def attendus(concept, dossier):
     """{modèle: empreinte de tout ce dont il dépend}"""
     import hashlib
-    source = empreinte(ATELIER, USINE / "usine/parking.py") + (empreinte(dossier / "Fabrique/modeles") if (dossier / "Fabrique/modeles").exists() else "")
+    propres, decor_propre, partout = modeles_propres(dossier)
+    source = empreinte(ATELIER, USINE / "usine/parking.py") + partout
     cle = lambda *v: hashlib.sha256((source + json.dumps(v, sort_keys=True, ensure_ascii=False)).encode()).hexdigest()[:16]
     decor, titre = concept["ambiance"], concept.get("enseigne", concept["titre"])
     utiles = lambda i: {k: v for k, v in i.items() if k not in ("prix", "attrait", "accroche")}
-    r = {i["id"]: cle(utiles(i), decor, titre) for i in concept["installations"]}
-    r["communs"] = cle(decor, concept.get("evenement"), concept["theme"], sorted({(i.get("decor3d"), i.get("monture")) for i in concept["installations"]}, key=str))
+    r = {i["id"]: cle(utiles(i), decor, titre, propres.get(i.get("decor3d"), "")) for i in concept["installations"]}
+    r["communs"] = cle(decor_propre, decor, concept.get("evenement"), concept["theme"], sorted({(i.get("decor3d"), i.get("monture")) for i in concept["installations"]}, key=str))
     P = parkings.pour(concept)
     # l'ancien grand parking ne dépend que des couleurs ; un parking de la bibliothèque dépend aussi de son plan et de son style
     r["parking"] = cle(decor, P.ref, P.taille, P.style, empreinte(USINE / "usine/parkings")) if P.neuf else cle(decor)

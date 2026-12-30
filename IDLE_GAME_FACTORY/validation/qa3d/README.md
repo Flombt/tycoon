@@ -41,6 +41,20 @@ Après l’assemblage Unity, le [contrôle dans le moteur](../unity/README.md) p
 
 Les scripts couvrent les bâtiments de `concept.installations` exportés avec `atelier/batir.py`. Le parking, les personnages et les décors communs ont leurs propres formats. Les visiteurs sont pris en compte ici comme gabarits de passage. Aucune intervention sur un original. Les seules corrections autonomes autorisées concernent les normales, les vrais doublons de sommets et l’échelle si la forme est préservée. La commande de mesure ne change aucun maillage. Toute modification de forme ou de design demande l’accord de la personne. Retester après correction, consigner les essais et s’arrêter à trois essais au plus.
 
+## Déclarer les assemblages mesurés
+
+`python -B -m usine.qa3d declarer <jeu> <id|id,id|tous>` mesure sans produire d'image et remplit `Fabrique/Parametres3D`. Chaque entrée porte sa mesure et sa raison. Les seuils et le verdict ne changent pas.
+
+| Déclaré quand la mesure le prouve | Toujours refusé |
+| --- | --- |
+| Plancher de 40 cm au plus foulé par un trajet (`walkable`), avec contrôle des pieds conservé | Obstacle dans un passage, même bas de plafond |
+| Dernier pas vers un siège (`seat`), 80 cm au plus | Reste du trajet vers ce siège |
+| Ancrage de 25 cm au plus sous le terrain (`ground`) | Pièce enterrée plus bas |
+| Emboîtement mince ou peu profond de deux pièces fixes (`joint`) | Pièce mobile, pièce cachée dans une autre, volumes mélangés |
+| Nappe mince dont toutes les faces regardent du même côté (`open_materials`) | Volume percé |
+
+`analyser` ajoute ensuite les contre-mesures des sommets confondus, seulement si aucune face superposée ni arête défectueuse n'est mesurée sur l'objet. Une entrée portant `"manuel": true` est conservée d'une mesure à l'autre. La relecture des images reste due pour chaque niveau. `validation/equipe/test_declarer.py` vérifie que de vrais défauts injectés restent refusés.
+
 ## Paramètres et preuves
 
 Un fichier facultatif `Fabrique/Parametres3D/<identifiant>.json` ajuste `camera` (inclinaison et cap), `camera_height` (hauteur orthographique complète), `radius`, `height`, `tolerance`, `weld`, `budget` ou `budget_lod1`. Les valeurs par défaut figurent dans [dossier.py](../../usine/qa3d/dossier.py). Les distances sont en mètres, Z vers le haut. La parcelle est prise dans `carte.json`. Les coordonnées de trajet des fiches Unity sont converties en coordonnées locales du bâtiment.
