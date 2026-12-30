@@ -192,6 +192,21 @@ def controle_references():
     return references.verifier(USINE.parent)[0]
 
 
+def notifications():
+    """Vérifie les règles et l’outil de rejeu sur le poste, sans installer d’APK."""
+    suite = USINE / "validation/notifications"
+    result = subprocess.run(
+        [sys.executable, "-B", "-X", "utf8", "-m", "unittest", "discover", "-s", str(suite), "-v"],
+        cwd=USINE, capture_output=True, encoding="utf-8", errors="replace", timeout=60,
+    )
+    if result.returncode:
+        return [(result.stderr or result.stdout)[-1500:].strip()]
+    for line in result.stderr.splitlines():
+        if " ... skipped " in line:
+            dire(f"    Rappels Android · {line.split(' ... skipped ', 1)[1]}")
+    return []
+
+
 def plans_parkings():
     from .parkings import controle as plans
     return plans.controler()
@@ -213,6 +228,7 @@ def tout():
     from . import premiere_image
     economie.compiler()
     essais = {"équipe": equipe.controle, "références et libellés": controle_references, "code C#": code, "atelier 3D": tests_atelier, "boutique et retours": commerce, "parking": parking.controler, "bibliothèque de parkings": plans_parkings, "concepts": concepts, "cartes": cartes, "écritures": ecritures, "sons": sons, "registre": registre, "liens": liens}
+    essais["rappels Android"] = notifications
     essais["première image"] = premiere_image.controle
     t, defauts = time.time(), []
     with cf.ThreadPoolExecutor(4) as x:

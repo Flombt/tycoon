@@ -4,6 +4,18 @@ En carrière, **« On ouvre la piste noire ? »** est programmé à 18 h 30 si l
 
 Le joueur active **Rappels à 18 h 30** dans les réglages. Le toucher restaure la partie, crédite l’absence et cadre la Noire avec sa fiche d’ouverture. Le bouton d’achat reste sous le contrôle du joueur. [Règles communes des tycoons](../../../IDLE_GAME_FACTORY/.agents/skills/tycoon-notifications/SKILL.md)
 
+## Rejouer sur un émulateur isolé
+
+Avec l’APK de développement et la partie d’essai déjà préparés, une commande lance une instance en lecture seule de l’AVD avec son propre serveur ADB. Utiliser un AVD Android 15 AOSP x86-64 débogable et un SDK avec `emulator`, `adb` et les outils de build Android. Si les outils de build se trouvent dans le SDK de Unity, indiquer leur exécutable `aapt` avec `--aapt`.
+
+```powershell
+python -B Integrations/Snowlift/Notifications/verifier_android.py --sdk "SDK_ANDROID" --avd "AVD_AOSP" --apk "APK_X86_64" --profil "normale.sav" --ancre SECONDES_UTC --sortie "DOSSIER_PREUVES"
+```
+
+`--ancre` reprend la valeur utilisée pour créer la partie d’essai. L’outil préautorise les rappels sur la copie, règle l’horloge virtuelle en UTC, attend la carte, ferme le processus du jeu et touche la carte dans Android. Il vérifie l’ouverture de la fiche Noire avec zéro dépense. Le dossier de sortie reçoit les captures et le bilan. Ajouter `--plan` pour prévisualiser le scénario avant de lancer un émulateur.
+
+Les contrôles sans APK sont intégrés à `python -B -m usine controle` et à GitHub. Ils couvrent le plafond journalier, les doublons, la fenêtre après l’heure programmée, le consentement et l’expiration.
+
 ## Rejouer sur une copie d’essai
 
 Avec Python, Git et Unity 6000.2.13f1 équipé du module Android, préparer une copie puis produire un APK x86-64 pour Android Emulator.
@@ -19,7 +31,9 @@ Le témoin est généré par `Snowlift.EssaiAndroid.Seed` avec `-dossier-partie-
 2. Sur cet appareil d’essai, placer le fichier `normale.sav` dans `Application.persistentDataPath/Stations-Joyaux/` et ouvrir la carrière. Régler l’horloge de l’appareil virtuel près du créneau choisi.
 3. Revenir à l’accueil Android. Vérifier la notification dans le volet, puis toucher sa carte pour lancer le jeu et voir la fiche de la Noire. Le niveau et le total dépensé doivent demeurer identiques avant tout achat.
 
-## Résultat sur Android Emulator
+## Essai Android de la première version
+
+Les captures et les mesures ci-dessous proviennent du parcours manuel validé lors de la première intégration. [Révision de l’essai sur émulateur](https://github.com/Flombt/tycoon/commit/b59fd03336eaa31c5e4c988f36ee36607dbdcb17)
 
 APK d’essai IL2CPP x86-64, Android 15, écran de 390 × 844 dp. Le réglage commence sur **Non**. L’autorisation a été refusée puis accordée depuis le dialogue Android.
 

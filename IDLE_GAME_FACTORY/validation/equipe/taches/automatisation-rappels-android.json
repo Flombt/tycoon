@@ -1,0 +1,18 @@
+{
+  "titre": "Automatiser les contrôles des rappels Android",
+  "controle": "Seize tests sur le poste couvrent la règle Java utilisée par Android et le scénario du toucher avec des doubles. Le banc s’exécute dans le contrôle de la fabrique et dans GitHub. Le guide de Snowlift rattache les preuves sur émulateur à la première livraison.",
+  "livrables": [
+    ".github/workflows/controle-kit.yml",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-notifications/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/controle.py",
+    "IDLE_GAME_FACTORY/usine/equipe.py",
+    "IDLE_GAME_FACTORY/validation/notifications/ReminderPolicyTest.java",
+    "IDLE_GAME_FACTORY/validation/notifications/test_parcours.py",
+    "IDLE_GAME_FACTORY/validation/notifications/test_regles.py",
+    "Integrations/Snowlift/Notifications/README.md",
+    "Integrations/Snowlift/Notifications/verifier_android.py",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/Notifications/TycoonReminders.androidlib/src/main/java/com/flo/tycoon/notifications/ReminderPolicy.java",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/Notifications/TycoonReminders.androidlib/src/main/java/com/flo/tycoon/notifications/TycoonReminder.java"
+  ]
+}

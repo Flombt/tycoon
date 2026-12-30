@@ -22,6 +22,10 @@ Dans Snowlift Valley, la piste Noire coûte 30 000 pièces. L’ouverture après
 
 ## Vérification d’un APK demandé
 
+Le [banc des rappels](../../../validation/notifications/) s’exécute dans `python -B -m usine controle` et dans le contrôle GitHub. Il vérifie les règles utilisées par Android, notamment le troisième envoi du jour, le doublon et l’expiration, avec le JDK du poste.
+
+Pour vérifier l’ouverture réelle sur un APK, reprendre le [rejeu automatisé de Snowlift](../../../../Integrations/Snowlift/Notifications/README.md#rejouer-sur-un-émulateur-isolé). Il lance une instance d’essai, touche la carte Android et garde la capture de la destination. Adapter le profil et l’action au jeu concerné.
+
 Sur un profil de test dans Android Emulator, vérifier le refus de permission, la désactivation, le créneau et le quota. Couvrir un solde sous le seuil et un gain qui le franchit. Toucher la notification Android avec l’APK fermé et constater le bon profil, la bonne fiche et un solde sans débit d’achat. Rejouer avec l’APK en arrière-plan et une notification devenue obsolète. Conserver une preuve du toucher et de la destination.
 
 Au premier chargement de l’APK IL2CPP, lire le journal Unity. Quand une primitive est créée à l’exécution, référencer explicitement les composants natifs dont elle dépend. Dans Snowlift, le Quad d’ombre requiert `MeshCollider`.

@@ -16,11 +16,8 @@ import android.os.Build;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.text.SimpleDateFormat;
 import java.util.Collections;
-import java.util.Date;
 import java.util.HashSet;
-import java.util.Locale;
 import java.util.Set;
 import java.util.TimeZone;
 import java.util.UUID;
@@ -33,8 +30,6 @@ public final class TycoonReminder {
     private static final String OPEN_TOKEN = "com.flo.tycoon.notifications.OPEN_TOKEN";
     private static final String LAUNCH_ACTION = "com.flo.tycoon.notifications.OPEN";
     private static final int REMINDER_ID = 1830;
-    private static final int MAX_PER_DAY = 2;
-    private static final long WINDOW_MILLIS = 3_600_000L;
 
     private TycoonReminder() { }
 
@@ -68,8 +63,8 @@ public final class TycoonReminder {
     public static synchronized void schedule(Context context, String profile, String destination,
                                              String title, String body, long due) {
         cancelPending(context);
-        if (!isEnabled(context) || profile == null || profile.isEmpty() || destination == null
-                || destination.isEmpty() || title == null || title.isEmpty() || body == null
+        if (!isEnabled(context) || !ReminderPolicy.hasDestination(profile, destination)
+                || title == null || title.isEmpty() || body == null
                 || due <= System.currentTimeMillis()) return;
 
         String token = UUID.randomUUID().toString();
@@ -96,23 +91,21 @@ public final class TycoonReminder {
     static synchronized void deliver(Context context, Intent reminder) {
         SharedPreferences store = store(context);
         String token = reminder.getStringExtra(PENDING);
-        if (token == null || !token.equals(store.getString(PENDING, null))) return;
+        if (!ReminderPolicy.matchesToken(token, store.getString(PENDING, null))) return;
         store.edit().remove(PENDING).apply();
 
         long now = System.currentTimeMillis();
         long due = reminder.getLongExtra("due", 0);
-        long remaining = due + WINDOW_MILLIS - now;
-        String scheduledZone = reminder.getStringExtra("zone");
-        if (now < due || remaining <= 0 || !TimeZone.getDefault().getID().equals(scheduledZone)
-                || !isEnabled(context)) return;
+        TimeZone zone = TimeZone.getDefault();
+        long remaining = ReminderPolicy.remainingDelivery(now, due, reminder.getStringExtra("zone"), zone,
+                isEnabled(context));
+        if (remaining == 0) return;
 
         String profile = reminder.getStringExtra("profile");
         String destination = reminder.getStringExtra("destination");
-        String day = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date(now));
-        String dayKey = "shown-" + day;
-        String target = profile.length() + ":" + profile + destination;
+        String dayKey = ReminderPolicy.dayKey(now, zone);
         Set<String> shown = new HashSet<>(store.getStringSet(dayKey, Collections.emptySet()));
-        if (shown.size() >= MAX_PER_DAY || !shown.add(target)) return;
+        if (!ReminderPolicy.recordDelivery(shown, profile, destination)) return;
 
         Intent launch = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
         if (launch == null) return;
@@ -140,7 +133,7 @@ public final class TycoonReminder {
                 .putString(POSTED, token)
                 .putString("profile", profile)
                 .putString("destination", destination)
-                .putLong("expires", due + WINDOW_MILLIS)
+                .putLong("expires", ReminderPolicy.expiresAt(due))
                 .commit()) return;
         manager.notify(REMINDER_ID, notification);
     }
@@ -151,13 +144,13 @@ public final class TycoonReminder {
         String token = launch.getStringExtra(OPEN_TOKEN);
         launch.removeExtra(OPEN_TOKEN);
         SharedPreferences store = store(activity);
-        if (token == null || !token.equals(store.getString(POSTED, null))) return null;
+        if (!ReminderPolicy.matchesToken(token, store.getString(POSTED, null))) return null;
 
         String profile = store.getString("profile", null);
         String destination = store.getString("destination", null);
         long expires = store.getLong("expires", 0);
-        if (!clearPosted(store) || !isEnabled(activity)) return null;
-        if (Build.VERSION.SDK_INT < 26 && System.currentTimeMillis() >= expires) return null;
+        if (!clearPosted(store) || !ReminderPolicy.canOpen(System.currentTimeMillis(), expires,
+                profile, destination, isEnabled(activity))) return null;
         try {
             return new JSONObject().put("profile", profile).put("destination", destination).toString();
         } catch (JSONException exception) {
