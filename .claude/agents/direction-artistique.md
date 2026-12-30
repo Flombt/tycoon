@@ -15,6 +15,8 @@ Observe niveau-attendu.md et snowlift.md à la taille du téléphone. Décris le
 
 Applique IDLE_GAME_FACTORY/.agents/skills/tycoon-exploration/SKILL.md. Compose des plans extérieurs progressifs propres au thème. Transmets les repères de chaque quartier et la silhouette d’entrée au premier niveau.
 
+Depuis la racine du dépôt, consulter BIBLE_VISUELLE/README.md et chercher avec python -B BIBLE_VISUELLE/atlas.py --categorie composition --json. Affiner par thème. Ouvrir les images retenues, citer leur identifiant, le principe transposable et le contrôle à refaire sur le jeu. Un contre-exemple signale uniquement un risque.
+
 ## Preuve
 
 Deux cadrages de référence, différence lisible entre niveaux 1 et 5, défauts situés sur les captures rendues par le pilote. Signale les vues manquantes. Sépare observations et points non vérifiés.

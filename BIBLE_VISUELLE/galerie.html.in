@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tycoon · Bible visuelle</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163036;background:#f7f5ee;font:16px/1.48 'Segoe UI',sans-serif}
+header{background:#12393c;color:white;border-top:6px solid #e8ad64}
+.wrap{width:min(1480px,93%);margin:auto;padding:28px 0}
+h1,h2,h3,p{margin:0}h1{font:normal clamp(38px,5vw,68px)/1.16 Georgia;letter-spacing:-.04em}
+sup{font:600 14px 'Segoe UI';color:#ffd69c;vertical-align:top;letter-spacing:0}
+small,.k{font:bold 12px/1.5 'Segoe UI';letter-spacing:.11em;text-transform:uppercase;color:#256361}
+header small{color:#9edfd0}nav,.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:22px}
+button,input,select{font:inherit;border:1px solid #c7d2ca;border-radius:8px;color:inherit;background:white;padding:10px 14px;max-width:100%}
+button,select{cursor:pointer}nav button,nav select{background:#245052;color:white;border-color:#487373}
+nav [aria-pressed=true],nav select.active{background:#ffda99;color:#203638;border-color:#ffda99}
+button:hover,a:hover{outline:2px solid #df9946}input{flex:1;min-width:180px}
+.bar{margin:0 0 16px}output{color:#446060}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(302px,100%),1fr));gap:22px;margin-top:16px}
+.card{padding:0;text-align:left;overflow:hidden;border:1px solid #d6ddd4;border-radius:15px;display:flex;flex-direction:column;align-items:stretch}
+.photo{background:#e2ece9;height:275px;display:flex;justify-content:center;align-items:center}
+img{display:block;width:100%;height:100%;object-fit:contain}
+.copy{display:block;padding:18px}.title{font:bold 21px/1.2 Georgia;display:block;margin:6px 0 9px}
+.sub{color:#527071;font-size:14px}.bad{color:#a53920}.badCard{border-color:#d98870}
+#grid.compare{grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+article{min-width:0;overflow-wrap:anywhere}article .photo{height:min(55vh,550px);border-radius:12px;overflow:hidden}
+article h2{font:normal 30px/1.12 Georgia;margin:9px 0}article p{margin:12px 0}
+article b{display:block;color:#17625b;margin-bottom:3px}code{font:13px/1.4 Consolas,monospace}
+.test{background:#deeee6;padding:12px 16px;border-radius:7px}
+dialog{background:#fffdf6;color:inherit;border:none;border-radius:18px;width:min(1190px,96%);padding:22px;max-height:94vh}
+dialog::backdrop{background:#0b2528cd}dialog article{display:grid;grid-template-columns:1.35fr 1fr;gap:28px}
+dialog article .photo{height:74vh;position:sticky;top:50px}
+.actions{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;gap:6px;margin-bottom:12px;background:#fffdf6}
+.actions button{padding:6px 14px}a{color:#166262}
+@media(max-width:760px){#grid.compare,dialog article{grid-template-columns:1fr}dialog article .photo{position:static;height:48vh}.wrap{padding:18px 0}.bar>*{flex:1 1 43%;min-width:0}nav select{width:100%}dialog{padding:12px}.actions{font-size:14px}.actions button{padding:7px}}
+</style>
+<header><div class="wrap"><small>Tycoon &nbsp; / &nbsp; Direction artistique</small>
+<h1>Bible visuelle <sup id="total"></sup></h1>
+<nav><button id="good">Références</button><button id="bad">Contre-exemples</button>
+<select aria-label="Comparer des prises" id="series"><option value="">Comparer des prises…</option></select></nav></div></header>
+<main class="wrap">
+<div class="bar" id="bar"><input id="q" type="search" aria-label="Recherche" placeholder="Thème, projet, détail…">
+<select id="cat" aria-label="Catégorie"><option value="">Toutes les catégories</option></select>
+<select id="step" aria-label="Étape"><option value="">Toutes les étapes</option></select>
+<button id="reset">Effacer</button></div>
+<output id="count" aria-live="polite"></output><div id="grid"></div></main>
+<dialog id="modal" aria-label="Fiche"><div class="actions"><button id="prev">← Précédente</button><button id="next">Suivante →</button><button id="close">Fermer ×</button></div><div id="sheet"></div></dialog>
+<script>
+const data=/*INDEX*/;
+const $=id=>document.getElementById(id),all=data.fiches,grid=$('grid'),modal=$('modal');
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+const el=(tag,cls='',str='')=>{let e=document.createElement(tag);e.className=cls;e.textContent=str;return e};
+const label=s=>({modelisation:'Modélisation',integration:'Intégration',accès:'Accès et parkings'}[s]||s[0].toUpperCase()+s.slice(1));
+for(const [id,k] of [['cat','categories'],['step','etapes']]){
+ for(const x of [...new Set(all.flatMap(f=>f[k]))].sort((a,b)=>a.localeCompare(b,'fr')))$(id).add(new Option(label(x),x));
+}
+for(const t of Object.keys(data.comparaisons))$('series').add(new Option(t,t));
+$('total').textContent=all.length+' prises';
+let negative=false,results=[],pos=0;
+function view(f,full=false){
+ const bad=f.statut==='contre-exemple',box=el(full?'article':'button',full?'':'card'+(bad?' badCard':''));
+ const pic=el(full?'a':'span','photo'),image=el('img');
+ image.alt=f.titre;image.src='../'+f.image;
+ if(full){pic.href=image.src;pic.target='_blank';pic.title='Ouvrir à taille réelle'}
+ pic.append(image);
+ let copy=el(full?'div':'span',full?'':'copy');
+ copy.append(el('span','k'+(bad?' bad':''),(bad?'Contre-exemple · ':'')+label(f.categories[0])),
+ el(full?'h2':'span',full?'':'title',f.titre),el('span','sub',f.projet+' · '+f.id));
+ if(full){
+  copy.append(el('p','',f.observation));
+  for(const [key,name] of [['principe','À reprendre'],['eviter','À éviter'],['contexte','Quand l’utiliser'],['controle','Seuil de qualité']]){
+   const p=el('p',key==='controle'?'test':'');p.append(el('b','',name),f[key]);copy.append(p)
+  }
+  copy.append(el('p','sub',f.prise),el('b','','Scène et sources'));
+  for(const path of new Set([f.scene,...f.sources]))copy.append(el('code','',path),el('br'));
+  copy.append(el('p','sub',f.categories.concat(f.themes,f.etapes.map(label)).join(' · ')));
+ }
+ box.append(pic,copy);return box
+}
+function show(idx){
+ pos=(idx+results.length)%results.length;
+ $('sheet').replaceChildren(view(results[pos],true));
+ if(!modal.open)modal.showModal();modal.scrollTop=0
+}
+function render(){
+ const name=$('series').value,compare=!!name;
+ $('series').classList.toggle('active',compare);
+ $('bar').style.display=compare?'none':'flex';
+ $('good').setAttribute('aria-pressed',!compare&&!negative);
+ $('bad').setAttribute('aria-pressed',!compare&&negative);
+ const words=norm($('q').value).split(/\s+/);
+ results=compare?data.comparaisons[name].map(i=>all.find(f=>f.id===i)):all.filter(f=>
+  (f.statut==='contre-exemple')===negative&&(! $('cat').value||f.categories.includes($('cat').value))&&
+  (!$('step').value||f.etapes.includes($('step').value))&&
+  words.every(w=>norm([f.id,f.titre,f.projet,...f.categories,...f.themes].join(' ')).includes(w)));
+ $('count').textContent=compare?name+'  ·  Cliquer pour agrandir':results.length?results.length+' / '+all.length+'  ·  Ouvrir une fiche pour consulter ses critères et ses sources.':'Aucune prise. Effacer un filtre ou élargir le thème.';
+ grid.replaceChildren();grid.classList.toggle('compare',compare);grid.style.setProperty('--n',results.length);
+ results.forEach((f,i)=>{const card=view(f,compare);if(!compare)card.onclick=()=>show(i);grid.append(card)})
+}
+for(const id of ['cat','step','series','q'])$(id).oninput=render;
+function reset(b){negative=b;for(const id of ['series','cat','step','q'])$(id).value='';render()}
+$('bad').onclick=()=>reset(true);$('good').onclick=()=>reset(false);$('reset').onclick=()=>reset(negative);
+$('prev').onclick=()=>show(pos-1);$('next').onclick=()=>show(pos+1);$('close').onclick=()=>modal.close();
+modal.onkeydown=e=>{if(e.key==='ArrowRight')show(pos+1);if(e.key==='ArrowLeft')show(pos-1)};
+render();
+</script>
+</html>

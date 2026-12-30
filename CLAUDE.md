@@ -1,5 +1,7 @@
 # Tycoon
 
+Consulter la [bible visuelle](BIBLE_VISUELLE/README.md) par thème et étape avant de concevoir ou de retoucher une vue. Ouvrir les images, retenir un principe adapté au lieu et citer le contrôle sur la capture du jeu. Après chaque livraison, examiner les nouveaux candidats avec le guide de maintenance.
+
 Ce dépôt sert à fabriquer un jeu mobile de gestion complet à partir d'une phrase, au niveau de la station de ski qui sert de référence. La personne veut un jeu jouable dès la première livraison, sans valider les étapes ni redemander les mêmes corrections.
 
 ## Nouvelle conversation

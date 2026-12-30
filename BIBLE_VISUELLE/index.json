@@ -1,0 +1,1307 @@
+{
+  "comparaisons": {
+    "Refuge · ensemble et détail": [
+      "refuge",
+      "bardage"
+    ],
+    "Bains · niveaux 1 et 5": [
+      "bains-debut",
+      "bains-sommet"
+    ],
+    "Parking · sol, pente ou vide": [
+      "canopee",
+      "lacets",
+      "bras"
+    ],
+    "Terrain · de la réserve au chantier": [
+      "clairiere",
+      "chantier"
+    ],
+    "Débarquement · trois instants": [
+      "attente",
+      "seuil",
+      "sortie"
+    ],
+    "Port · du répertoire au prix": [
+      "repertoire",
+      "devis"
+    ],
+    "Parcelles · erreur et correction de principe": [
+      "parcelles",
+      "clairiere"
+    ],
+    "Accès · rupture et continuité": [
+      "impasse",
+      "orbite"
+    ],
+    "Texte · répétition et décision": [
+      "commentaire",
+      "devis"
+    ],
+    "Accueil · boucle ou départ unique": [
+      "station",
+      "azur"
+    ]
+  },
+  "fiches": [
+    {
+      "id": "refuge",
+      "titre": "Le toit, le dôme et la terrasse",
+      "statut": "validé",
+      "projet": "Via Ferrata Tycoon",
+      "scene": "Via_Ferrata_Tycoon/VIA_FERRATA_ASSETS/Zone5_Via_ferrata/RefugeGuides/VF_RefugeGuides.blend",
+      "prise": "Blender 5.3.1 · Cycles · orthographique · N5 · 18° / 36°",
+      "image": "BIBLE_VISUELLE/images/architecture/refuge.png",
+      "sha256": "790096374f273d8c8dd58474328b6d9249784c7dca5fb247d981e3c2bb07c2fb",
+      "categories": [
+        "architecture",
+        "détails",
+        "perspective"
+      ],
+      "themes": [
+        "montagne",
+        "refuge",
+        "restaurant",
+        "chalet"
+      ],
+      "etapes": [
+        "concept",
+        "modelisation"
+      ],
+      "sources": [
+        "Via_Ferrata_Tycoon/VIA_FERRATA_ASSETS/Zone5_Via_ferrata/RefugeGuides/VF_RefugeGuides.blend"
+      ],
+      "observation": "Le pignon sombre cadre la porte rouge. À droite, la coupole claire et son escalier hélicoïdal brisent la symétrie. Les parasols donnent la taille du lieu.",
+      "principe": "Construire une masse principale basse et une seule exception haute, décaler les tables pour dégager la porte.",
+      "eviter": "Aligner trois volumes de poids égal ou poser une enseigne sur un bloc sans usage visible.",
+      "contexte": "Service perché avec terrasse. Le relief périphérique est isolé du sol de jeu.",
+      "controle": "À un quart de la taille, désigner la salle, la terrasse et le belvédère sans lire le nom."
+    },
+    {
+      "id": "bardage",
+      "titre": "Du socle en pierre au faîtage",
+      "statut": "validé",
+      "projet": "Via Ferrata Tycoon",
+      "scene": "Via_Ferrata_Tycoon/VIA_FERRATA_ASSETS/Zone5_Via_ferrata/RefugeGuides/VF_RefugeGuides.blend",
+      "prise": "Blender 5.3.1 · Cycles · orthographique · N5 · 9° / 24°",
+      "image": "BIBLE_VISUELLE/images/materiaux/bardage.png",
+      "sha256": "34d4ee049a871c3164929afa9a81ed920726a8739eff80ac49834d6d01f2756a",
+      "categories": [
+        "matériaux",
+        "architecture",
+        "éclairage",
+        "détails"
+      ],
+      "themes": [
+        "montagne",
+        "refuge",
+        "bois",
+        "textures",
+        "restaurant"
+      ],
+      "etapes": [
+        "modelisation",
+        "finition"
+      ],
+      "sources": [
+        "Via_Ferrata_Tycoon/VIA_FERRATA_ASSETS/Zone5_Via_ferrata/RefugeGuides/VF_RefugeGuides.blend"
+      ],
+      "observation": "Trois rythmes se croisent. Les joints de pierre sont décalés, le bois change de sens au pignon et les lames du plancher conduisent à la porte. La rive projette un trait d’ombre sur la façade.",
+      "principe": "Varier l’échelle et le sens des joints selon la construction. Donner de l’épaisseur aux encadrements et garder la teinte chaude pour les ouvertures.",
+      "eviter": "Plaquer le même motif sur le mur et le sol. La guirlande devant la porte est une limite de cette vue.",
+      "contexte": "Façade accessible au zoom. Étudier les volumes et contrôler séparément la lumière Unity.",
+      "controle": "Réduire à 360 px de large. Trois familles de surfaces doivent rester distinctes sans bruit de texture."
+    },
+    {
+      "id": "geant",
+      "titre": "Une galerie autour du squelette",
+      "statut": "validé",
+      "projet": "Le Val des Fossiles",
+      "scene": "Futurs_jeux/val-des-fossiles/Fabrique/Blender/geant.blend",
+      "prise": "Blender 5.3.1 · Cycles · orthographique · N5 · 18° / 36°",
+      "image": "BIBLE_VISUELLE/images/architecture/geant.png",
+      "sha256": "7f4eaaf3cde8aaf9a05f563da99df0b3c4f6ba0ce0218d30f29705a106a16548",
+      "categories": [
+        "architecture",
+        "composition",
+        "éclairage",
+        "perspective"
+      ],
+      "themes": [
+        "musée",
+        "fossiles",
+        "exposition",
+        "archéologie",
+        "bois"
+      ],
+      "etapes": [
+        "concept",
+        "modelisation"
+      ],
+      "sources": [
+        "Futurs_jeux/val-des-fossiles/Fabrique/Blender/geant.blend",
+        "Futurs_jeux/val-des-fossiles/Fabrique/modeles/val_des_fossiles.py"
+      ],
+      "observation": "La passerelle monte sur les côtés et laisse le premier plan ouvert. La cage thoracique claire reste lisible sur le sable grâce à son ombre déportée et aux supports minces.",
+      "principe": "Placer les points hauts du parcours derrière la pièce. Séparer socle, objet et garde-corps par la valeur et par la hauteur.",
+      "eviter": "Faire passer la rambarde devant la tête ou confondre les côtes avec les poteaux.",
+      "contexte": "Exposition centrale, vue trois quarts. Les appuis sur le terrain restent à examiner en jeu.",
+      "controle": "En miniature, suivre la ligne du crâne à la queue et retrouver les deux extrémités de la galerie."
+    },
+    {
+      "id": "viaduc",
+      "titre": "Un circuit qui laisse voir ses gradins",
+      "statut": "validé",
+      "projet": "Karting Tycoon",
+      "scene": "Futurs_jeux/karting/Fabrique/Blender/viaduc.blend",
+      "prise": "Blender 5.3.1 · Cycles · orthographique · N5 · 18° / 36°",
+      "image": "BIBLE_VISUELLE/images/architecture/viaduc.png",
+      "sha256": "c786e8d603c1b14a96c9355fa9f382710123058c6534aa8a9a98edbf474a8303",
+      "categories": [
+        "architecture",
+        "perspective",
+        "détails"
+      ],
+      "themes": [
+        "karting",
+        "sport",
+        "pont",
+        "piste",
+        "circuit"
+      ],
+      "etapes": [
+        "modelisation",
+        "finition"
+      ],
+      "sources": [
+        "Futurs_jeux/karting/Fabrique/Blender/viaduc.blend",
+        "Futurs_jeux/karting/Fabrique/modeles/viaduc.py"
+      ],
+      "observation": "Le ruban anthracite est continu. Les vibreurs bicolores le distinguent des gradins. Les mâts rouges à l’arrière laissent le trophée se détacher au premier plan.",
+      "principe": "Réserver les contrastes répétitifs aux bords de piste et les accents ponctuels aux franchissements. Garder les piles sous le tablier.",
+      "eviter": "Mettre les câbles devant les tribunes ou ajouter des damiers concurrents sur les sols.",
+      "contexte": "Parcours surélevé vu de trois quarts. Les extrémités du module sont ouvertes.",
+      "controle": "Tracer les deux virages à petite taille, retrouver les damiers et distinguer le vide sous le pont. Vérifier la trajectoire séparément."
+    },
+    {
+      "id": "phare",
+      "titre": "Trois glissières, un seul repère",
+      "statut": "validé",
+      "projet": "Water Park Tycoon",
+      "scene": "Futurs_jeux/water-park/Fabrique/Blender/tour.blend",
+      "prise": "Blender 5.3.1 · Cycles · orthographique · N5 · 18° / 36°",
+      "image": "BIBLE_VISUELLE/images/architecture/phare.png",
+      "sha256": "fc4407c9eadfa6f925f7927717cabf1b68826b813bbb2fdbfaf832d7e4495518",
+      "categories": [
+        "architecture",
+        "matériaux",
+        "perspective"
+      ],
+      "themes": [
+        "aquatique",
+        "piscine",
+        "phare",
+        "glissade",
+        "toboggan"
+      ],
+      "etapes": [
+        "concept",
+        "modelisation"
+      ],
+      "sources": [
+        "Futurs_jeux/water-park/Fabrique/Blender/tour.blend",
+        "Futurs_jeux/water-park/Fabrique/modeles/phare.py"
+      ],
+      "observation": "Le phare rayé absorbe la hauteur. Les trois courbes restent séparées par couleur et par altitude. Le jaune intérieur se détache du bleu pétrole.",
+      "principe": "Faire diverger les rayons en même temps que les hauteurs. Réserver le blanc aux raccords et aux bords.",
+      "eviter": "Compter seulement sur la teinte pour séparer des conduits superposés.",
+      "contexte": "Attraction verticale à regarder en plongée. Ce rendu ne valide ni départs ni collisions.",
+      "controle": "Suivre chaque couleur du premier plan au virage et retrouver les trois sorties, même lorsque la tour cache le centre."
+    },
+    {
+      "id": "roseraie",
+      "titre": "La fleur qui donne l’échelle",
+      "statut": "validé",
+      "projet": "Botanical Garden Tycoon",
+      "scene": "Futurs_jeux/botanical-garden/Fabrique/Blender/roseraie.blend",
+      "prise": "Blender 5.3.1 · Cycles · orthographique · roseraie N5 · 18° / 36°",
+      "image": "BIBLE_VISUELLE/images/vegetation/roseraie.png",
+      "sha256": "927c1186869596e7d1f7f604d363b4b15ccc9a584ad9d3bf817bd5a5a3d0a1cd",
+      "categories": [
+        "végétation",
+        "architecture",
+        "détails"
+      ],
+      "themes": [
+        "jardin",
+        "botanique",
+        "fleurs",
+        "parc"
+      ],
+      "etapes": [
+        "modelisation",
+        "finition"
+      ],
+      "sources": [
+        "Futurs_jeux/botanical-garden/Fabrique/Blender/roseraie.blend",
+        "Futurs_jeux/botanical-garden/Fabrique/modeles/roseraie.py"
+      ],
+      "observation": "Les haies sombres absorbent les petits motifs. Les fleurs claires dessinent les arches et la grande corolle surélève le centre. Deux passages restent ouverts devant.",
+      "principe": "Distribuer trois tailles de fleurs selon la fonction et alterner tiges claires et nervures foncées.",
+      "eviter": "Répandre les mêmes points saturés sur tout le sol, au risque de perdre le chemin.",
+      "contexte": "Pergola ou parcours végétal. Vérifier le recouvrement des promeneurs dans le lecteur.",
+      "controle": "À distance de gestion, distinguer la rotonde, les deux entrées et les arches basses."
+    },
+    {
+      "id": "bains-debut",
+      "titre": "Un premier bassin déjà exploitable",
+      "statut": "validé",
+      "projet": "Snowlift Valley 1.3.0",
+      "scene": "Snow_Life_Tycoon/Projet Unity/SnowliftValley-1.3.0/Assets/Snowlift/Scenes/ValDesPins.unity",
+      "prise": "Archive du kit · 239eab5",
+      "image": "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/snowlift-130/bains-1.png",
+      "sha256": "98c0de2d77bf89b7022847230fb8fa03e96a397466b74a1a4c8810ae20bfd665",
+      "categories": [
+        "architecture",
+        "composition",
+        "matériaux"
+      ],
+      "themes": [
+        "piscine",
+        "neige",
+        "ski",
+        "aquatique",
+        "progression"
+      ],
+      "etapes": [
+        "concept",
+        "modelisation"
+      ],
+      "sources": [
+        "Snow_Life_Tycoon/Projet Unity/SnowliftValley-1.3.0/Assets/Snowlift/Presentation/PoolView.cs"
+      ],
+      "observation": "Le platelage chaud découpe le bassin dans la neige. Trois transats cadrent la rive sans empiéter sur le guichet de droite. Le toit et la file donnent une échelle commune.",
+      "principe": "Terminer les rives, les accès et le premier usage avant de dessiner l’extension. Conserver un axe de file indépendant.",
+      "eviter": "Montrer une emprise vide ou remplir l’espace prévu pour la suite avec des barrières.",
+      "contexte": "Premier palier d’une attraction extensible. Même installation que bains-sommet.",
+      "controle": "Sans compteur, localiser le paiement, un baigneur et la sortie du platelage."
+    },
+    {
+      "id": "bains-sommet",
+      "titre": "Grandir sur deux axes",
+      "statut": "validé",
+      "projet": "Snowlift Valley 1.3.0",
+      "scene": "Snow_Life_Tycoon/Projet Unity/SnowliftValley-1.3.0/Assets/Snowlift/Scenes/ValDesPins.unity",
+      "prise": "Archive du kit · 239eab5",
+      "image": "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/snowlift-130/bains-5.png",
+      "sha256": "8f328c68f1a6904e56068cc1e77383834e548e5c40b4915006b5c42dc7f6830d",
+      "categories": [
+        "architecture",
+        "composition",
+        "matériaux"
+      ],
+      "themes": [
+        "piscine",
+        "neige",
+        "ski",
+        "aquatique",
+        "progression",
+        "verre"
+      ],
+      "etapes": [
+        "modelisation",
+        "integration"
+      ],
+      "sources": [
+        "Snow_Life_Tycoon/Projet Unity/SnowliftValley-1.3.0/Assets/Snowlift/Presentation/PoolView.cs"
+      ],
+      "observation": "L’eau s’étend vers la gauche et gagne un étage sur le chalet. Les montants fins de la verrière laissent voir les baigneurs. L’allée reste à droite, comme au premier niveau.",
+      "principe": "Ancrer l’accès et changer à la fois la silhouette et la surface utilisée. Garder le contraste du bord de bassin sous les transparences.",
+      "eviter": "Agrandir uniformément ou couvrir l’activité avec une verrière opaque.",
+      "contexte": "Dernier palier des bains. Les cadres ne constituent pas une mesure de capacité.",
+      "controle": "Masquer les chiffres. Reconnaître le même service, trouver deux usages ajoutés et retrouver la file."
+    },
+    {
+      "id": "station",
+      "titre": "Voir la montée et la descente ensemble",
+      "statut": "validé",
+      "projet": "Snowlift Valley 1.3.0",
+      "scene": "Snow_Life_Tycoon/Projet Unity/SnowliftValley-1.3.0/Assets/Snowlift/Scenes/ValDesPins.unity",
+      "prise": "Archive du kit · 239eab5",
+      "image": "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/snowlift-130/accueil.png",
+      "sha256": "4041cd78058ada728472796fd2c88dace247af86ffe18441fe886d9082c69676",
+      "categories": [
+        "composition",
+        "perspective",
+        "éclairage"
+      ],
+      "themes": [
+        "ski",
+        "montagne",
+        "neige",
+        "arrivée",
+        "parking",
+        "transport"
+      ],
+      "etapes": [
+        "concept",
+        "implantation"
+      ],
+      "sources": [
+        "Snow_Life_Tycoon/Projet Unity/SnowliftValley-1.3.0/Assets/Snowlift/StationEntrance.cs"
+      ],
+      "observation": "Le câble quasi rectiligne et la piste sinueuse encadrent la pente dans le même écran. Les ombres des pylônes portent sur la neige, la forêt dense reste à gauche et le parvis ocre sépare la boucle de la route.",
+      "principe": "Associer une ligne mécanique à une ligne libre, relier les deux par une aire d’attente de valeur différente. Garder les soldes sur une zone calme.",
+      "eviter": "Confondre piste et neige vierge. Les commandes historiques qui débordent en bas ne servent pas de modèle.",
+      "contexte": "Premier cadrage pour un trajet aller-retour visible. Comparer au départ unique de Port d’Azur.",
+      "controle": "Sans zoom, montrer où monter, où redescendre et comment atteindre le départ depuis les voitures."
+    },
+    {
+      "id": "azur",
+      "titre": "Du trottoir au large",
+      "statut": "validé",
+      "projet": "Port d’Azur",
+      "scene": "Futurs_jeux/port-azur/Assets/Jeu/Port.unity",
+      "prise": "Unity Windows · 1-accueil.png",
+      "image": "BIBLE_VISUELLE/images/composition/azur.png",
+      "sha256": "e69b361f3fe5995ae275a4212ebc3d8e352fdfbda408222a0ede3cf332f90268",
+      "categories": [
+        "composition",
+        "environnement",
+        "perspective",
+        "matériaux"
+      ],
+      "themes": [
+        "marina",
+        "mer",
+        "port",
+        "eau",
+        "nautique",
+        "arrivée"
+      ],
+      "etapes": [
+        "concept",
+        "implantation"
+      ],
+      "sources": [
+        "Futurs_jeux/port-azur/Assets/Metiers/direction-artistique/Coast.cs",
+        "Futurs_jeux/port-azur/Assets/Metiers/pilote/Game.cs"
+      ],
+      "observation": "Le bois clair du ponton coupe le turquoise. Le quai, le bateau et la trouée entre les balises forment un axe presque vertical. Le phare rouge équilibre l’île à droite.",
+      "principe": "Faire passer le regard du premier plan dense à une zone libre de départ. Diminuer le contraste des rides derrière le bateau.",
+      "eviter": "Confondre un reflet avec une limite de navigation ou mettre le bateau contre le portefeuille.",
+      "contexte": "Première minute d’un port avec un seul départ principal.",
+      "controle": "Au format portrait et sans déplacer la vue, pointer l’accueil, le ponton et la direction du large."
+    },
+    {
+      "id": "traversee",
+      "titre": "Deux gares, un franchissement",
+      "statut": "validé",
+      "projet": "Les Lignes d’Aubier",
+      "scene": "Futurs_jeux/tycoon-ferroviaire/Projet/Assets/Rail/Aubier.unity",
+      "prise": "Unity Windows · 01-carte.png",
+      "image": "BIBLE_VISUELLE/images/composition/traversee.png",
+      "sha256": "c01360f67e31e21adc6d67a28a91767be26793b00336d935f137a6985dd8a234",
+      "categories": [
+        "composition",
+        "perspective",
+        "environnement"
+      ],
+      "themes": [
+        "train",
+        "rail",
+        "transport",
+        "réseau",
+        "pont"
+      ],
+      "etapes": [
+        "concept",
+        "implantation"
+      ],
+      "sources": [
+        "Futurs_jeux/tycoon-ferroviaire/Projet/Assets/Rail/RailCamera.cs"
+      ],
+      "observation": "Les deux faisceaux de voies s’amincissent vers un seul pont. La rivière transversale marque la distance. Les quais clairs séparent le train sombre des rails.",
+      "principe": "Aligner les destinations en diagonale douce et dégager le croisement central. Poser les noms à côté des aiguilles.",
+      "eviter": "Superposer les étiquettes à la bifurcation. Ne pas reprendre le tronçon isolé en bas à gauche.",
+      "contexte": "Réseau initial à deux pôles. Référence limitée à l’axe utile.",
+      "controle": "Un regard doit suffire pour relier les deux quais sans suivre une flèche de tutoriel."
+    },
+    {
+      "id": "orbite",
+      "titre": "Des quartiers en décalage",
+      "statut": "validé",
+      "projet": "Space Discovery Tycoon",
+      "scene": "Futurs_jeux/space-discovery/Assets/Jeu/Scene/Parc.unity",
+      "prise": "Unity Windows · 4-panorama.png",
+      "image": "BIBLE_VISUELLE/images/composition/orbite.png",
+      "sha256": "897afc8a39ef280c0607205be4806d61f37f6e24389f182f6668c8f52a59013e",
+      "categories": [
+        "composition",
+        "perspective",
+        "environnement",
+        "éclairage"
+      ],
+      "themes": [
+        "espace",
+        "orbital",
+        "galaxie",
+        "exploration"
+      ],
+      "etapes": [
+        "concept",
+        "implantation"
+      ],
+      "sources": [
+        "Futurs_jeux/space-discovery/Fabrique/carte.json",
+        "Futurs_jeux/space-discovery/Packages/com.flo.mobile-tycoon/Park/ParkReview.cs"
+      ],
+      "observation": "Le tracé se décale de gauche à droite. Les planètes occupent les creux, leurs halos restent derrière le liseré des plateformes. La fusée ferme la diagonale haute.",
+      "principe": "Réserver les vides dès le plan de carte. Décaler les repères distants hors des toits et garder un sol plus clair que le fond.",
+      "eviter": "Un couloir vertical répétitif ou des astres à la même échelle que les attractions.",
+      "contexte": "Vue éloignée d’un domaine développé. Le texte temporaire Max ne fait pas partie du modèle. Lecteur signalé sans focus, interactions non validées.",
+      "controle": "Montrer le départ, deux branches et la destination finale en une seule vue. Les lointains se distinguent du sol cliquable."
+    },
+    {
+      "id": "lisiere",
+      "titre": "La forêt s’ouvre sur le torrent",
+      "statut": "validé",
+      "projet": "Via Ferrata Tycoon",
+      "scene": "Via_Ferrata_Tycoon/Jeu/Assets/Tycoon/Scenes/Starter.unity",
+      "prise": "Unity Windows · Torrent.png",
+      "image": "BIBLE_VISUELLE/images/vegetation/lisiere.png",
+      "sha256": "aeec51732daefaea20602f60eb00aa788500f9b8f0a22d615c274361073ff01c",
+      "categories": [
+        "végétation",
+        "environnement",
+        "éclairage"
+      ],
+      "themes": [
+        "montagne",
+        "forêt",
+        "rivière",
+        "rocher"
+      ],
+      "etapes": [
+        "implantation",
+        "finition"
+      ],
+      "sources": [
+        "Via_Ferrata_Tycoon/Jeu/Packages/com.flo.mobile-tycoon/Runtime/AlpineGround.cs",
+        "Via_Ferrata_Tycoon/Jeu/Packages/com.flo.mobile-tycoon/Runtime/TycoonGame.cs"
+      ],
+      "observation": "Les sapins se recouvrent en bas. La rivière forme une bande claire entre deux densités de vert. Les galets changent de taille près de la falaise.",
+      "principe": "Varier les hauteurs par bouquet et réduire les arbres à l’approche de l’eau. Orienter les reflets dans le courant.",
+      "eviter": "Dessiner une haie parfaitement régulière ou propager des arbres dans le lit, notamment au bord gauche à surveiller ici.",
+      "contexte": "Bord de carte explorable. Étudier les masses, contrôler les contacts à part.",
+      "controle": "Sans interface, lire trois plans et suivre l’eau d’une rive à l’autre sans la confondre avec une route."
+    },
+    {
+      "id": "etagement",
+      "titre": "Le passage à la neige",
+      "statut": "validé",
+      "projet": "Via Ferrata Tycoon",
+      "scene": "Via_Ferrata_Tycoon/Jeu/Assets/Tycoon/Scenes/Starter.unity",
+      "prise": "Unity Windows · Alpages.png",
+      "image": "BIBLE_VISUELLE/images/environnement/etagement.png",
+      "sha256": "9db58d184ee9d2268443df0c7dcb7c02a507b394176570155726c6e0b86fea2d",
+      "categories": [
+        "environnement",
+        "végétation",
+        "matériaux"
+      ],
+      "themes": [
+        "montagne",
+        "ski",
+        "forêt",
+        "altitude",
+        "neige"
+      ],
+      "etapes": [
+        "implantation",
+        "finition"
+      ],
+      "sources": [
+        "Via_Ferrata_Tycoon/Jeu/Packages/com.flo.mobile-tycoon/Runtime/AlpineGround.cs",
+        "Via_Ferrata_Tycoon/Jeu/Packages/com.flo.mobile-tycoon/Runtime/TycoonGame.cs"
+      ],
+      "observation": "Le sol se désature avant de blanchir. La neige apparaît aussi sur les arbres tandis que les roches passent de l’ocre au gris. La transition traverse plusieurs groupes.",
+      "principe": "Faire évoluer simultanément couverture du sol, couronnes et minéraux, avec des seuils légèrement décalés.",
+      "eviter": "Un changement de biome rectiligne qui coupe la forêt comme une couture.",
+      "contexte": "Panoramique entre deux altitudes. Exclure les commandes historiques du bas.",
+      "controle": "Masquer la moitié supérieure puis la révéler. La direction de la montée doit rester prévisible."
+    },
+    {
+      "id": "parvis",
+      "titre": "Un passage qui mène à la porte",
+      "statut": "validé",
+      "projet": "Via Ferrata Tycoon",
+      "scene": "Via_Ferrata_Tycoon/Jeu/Assets/Tycoon/Scenes/Starter.unity",
+      "prise": "Unity Windows · Accueil.png",
+      "image": "BIBLE_VISUELLE/images/composition/parvis.png",
+      "sha256": "1023c59f8c4d7ab00474cf704c6c9b8980c28fa1bb52cc557c17492fd85d8152",
+      "categories": [
+        "composition",
+        "accès",
+        "végétation"
+      ],
+      "themes": [
+        "montagne",
+        "escalade",
+        "parking",
+        "route",
+        "entrée",
+        "parvis"
+      ],
+      "etapes": [
+        "concept",
+        "implantation"
+      ],
+      "sources": [
+        "Via_Ferrata_Tycoon/Jeu/Packages/com.flo.mobile-tycoon/Runtime/TycoonWorld.cs",
+        "Via_Ferrata_Tycoon/Jeu/Packages/com.flo.mobile-tycoon/Runtime/TycoonGame.cs"
+      ],
+      "observation": "Le passage zébré aboutit à une bande pavée claire puis au portail turquoise. Les bancs bordent le parvis et les troncs restent en retrait. La cabane rouge indique une échelle humaine.",
+      "principe": "Tracer d’abord la traversée et le seuil, repousser mobilier et végétation sur les bords. Réserver une seconde ouverture pour la sortie.",
+      "eviter": "Placer une barrière sur le chemin ou confondre la file et le passage public.",
+      "contexte": "Entrée d’un parc terrestre, vue rapprochée. Les voitures en traversée ne prouvent aucune priorité.",
+      "controle": "Cacher les pictogrammes. Retrouver la porte depuis le trottoir et séparer visuellement accueil et première activité."
+    },
+    {
+      "id": "canopee",
+      "titre": "Deux allées dans un jardin",
+      "statut": "validé",
+      "projet": "Botanical Garden Tycoon",
+      "scene": "Futurs_jeux/botanical-garden/Assets/Jeu/Scene/Parc.unity",
+      "prise": "Unity Windows · 3-quai.png",
+      "image": "BIBLE_VISUELLE/images/acces/canopee.png",
+      "sha256": "bef37b98f6b9d28911bc5ce3bccce2064125e23e72ec5b1c74979381f9e80450",
+      "categories": [
+        "accès",
+        "végétation",
+        "composition"
+      ],
+      "themes": [
+        "jardin",
+        "nature",
+        "botanique",
+        "parking",
+        "route",
+        "entrée"
+      ],
+      "etapes": [
+        "implantation",
+        "integration"
+      ],
+      "sources": [
+        "Futurs_jeux/botanical-garden/Fabrique/parking.json",
+        "IDLE_GAME_FACTORY/atelier/parkings3d.py",
+        "Futurs_jeux/botanical-garden/Packages/com.flo.mobile-tycoon/Park/ParkReview.cs"
+      ],
+      "observation": "Les courbes claires s’élargissent au débouché du passage piéton. Les rangées de voitures alternent avec des haies et la petite serre occupe le terre-plein. La lisière encadre le tout.",
+      "principe": "Concentrer les plantations sur les séparateurs et préserver un seuil rectiligne. Adapter la famille vegetalise/canopee à l’emprise réelle.",
+      "eviter": "Répéter un rectangle gris au pied d’un jardin ou cacher les traversées sous les arbres.",
+      "contexte": "Parking de surface, sol disponible, vue Max. Le bandeau temporaire masque une partie du jardin supérieur.",
+      "controle": "Au zoom de gestion, compter deux allées et montrer un seul raccord piéton entre parking et accueil."
+    },
+    {
+      "id": "lacets",
+      "titre": "Concentrer le stationnement en hauteur",
+      "statut": "validé",
+      "projet": "Climbing Park Tycoon",
+      "scene": "Futurs_jeux/climbing-park/Assets/Jeu/Scene/Parc.unity",
+      "prise": "Unity Windows · 3-quai.png",
+      "image": "BIBLE_VISUELLE/images/acces/lacets.png",
+      "sha256": "06a02b8dd64655665f82fd7caaa00199c975c746d4a6c943ece0c204ee6e3603",
+      "categories": [
+        "accès",
+        "perspective",
+        "composition"
+      ],
+      "themes": [
+        "montagne",
+        "escalade",
+        "pente",
+        "parking",
+        "route"
+      ],
+      "etapes": [
+        "implantation",
+        "integration"
+      ],
+      "sources": [
+        "Futurs_jeux/climbing-park/Fabrique/parking.json",
+        "IDLE_GAME_FACTORY/atelier/parkings3d.py",
+        "Futurs_jeux/climbing-park/Packages/com.flo.mobile-tycoon/Park/ParkReview.cs"
+      ],
+      "observation": "Les deux grands demi-tours opposés encadrent des bandes de places couvertes. Le bois chaud relie les niveaux au portique. Les passages zébrés partagent un même axe.",
+      "principe": "Rendre les extrémités des virages visibles au-delà des toitures et éclaircir les bordures. Comparer montagnard/lacets à un parking de surface.",
+      "eviter": "Cacher les deux rampes sous un toit ou ajouter une deuxième façade qui imite l’entrée.",
+      "contexte": "Terrain contraint. Étudier l’organisation en étages, sans déduire les pentes ni le rayon de braquage des pixels. Lecteur signalé sans focus, interactions non validées.",
+      "controle": "Repérer les deux boucles et le passage piéton. Vérifier en mouvement les véhicules masqués sous les auvents."
+    },
+    {
+      "id": "etages",
+      "titre": "Lire une rampe en coupe oblique",
+      "statut": "validé",
+      "projet": "Via Ferrata Tycoon",
+      "scene": "Via_Ferrata_Tycoon/VIA_FERRATA_ASSETS/Services/GrandParking/VF_GrandParking.blend",
+      "prise": "Blender 5.3.1 · Cycles · orthographique · N10 · −17° / 38°",
+      "image": "BIBLE_VISUELLE/images/acces/etages.png",
+      "sha256": "d1aa5fdb40c9dd1909da5c27bbfef806bbedd2614c64d9753ced011307d2f907",
+      "categories": [
+        "accès",
+        "architecture",
+        "détails"
+      ],
+      "themes": [
+        "montagne",
+        "escalade",
+        "parking",
+        "route",
+        "rampe"
+      ],
+      "etapes": [
+        "modelisation",
+        "finition"
+      ],
+      "sources": [
+        "Via_Ferrata_Tycoon/VIA_FERRATA_ASSETS/Services/GrandParking/VF_GrandParking.blend"
+      ],
+      "observation": "Les nez de dalle végétalisés soulignent les étages, les baies sombres reculent. La rampe grise porte deux flèches. Le mur de prises vertical interrompt les horizontales et localise la porte.",
+      "principe": "Contraster les rives, les poteaux et le fond de baie. Placer un seul repère thématique de la largeur d’une travée.",
+      "eviter": "Confondre dalle et toiture. Les petits buissons isolés à gauche appartiennent au raccord avec le terrain, à vérifier dans la carte.",
+      "contexte": "GrandParking N10, étude de façade hors sol de jeu. Ne pas déduire un plan standard de ce modèle.",
+      "controle": "À 360 px, distinguer la pente du plateau et identifier la colonne d’accès entre les rangées."
+    },
+    {
+      "id": "bras",
+      "titre": "Des quais suspendus au bord du vide",
+      "statut": "validé",
+      "projet": "Space Discovery Tycoon",
+      "scene": "Futurs_jeux/space-discovery/Assets/Jeu/Scene/Parc.unity",
+      "prise": "Unity Windows · 3-quai.png",
+      "image": "BIBLE_VISUELLE/images/acces/bras.png",
+      "sha256": "4c7c04de41003106d2911be80e69de2036f7f08c8eff44fe3773b0456f10f8a7",
+      "categories": [
+        "accès",
+        "environnement",
+        "perspective"
+      ],
+      "themes": [
+        "espace",
+        "station",
+        "orbital",
+        "parking",
+        "route",
+        "quai"
+      ],
+      "etapes": [
+        "implantation",
+        "integration"
+      ],
+      "sources": [
+        "Futurs_jeux/space-discovery/Fabrique/parking.json",
+        "IDLE_GAME_FACTORY/atelier/parkings3d.py",
+        "Futurs_jeux/space-discovery/Packages/com.flo.mobile-tycoon/Park/ParkReview.cs"
+      ],
+      "observation": "Le ciel traverse les intervalles entre les bras. Les pointillés turquoise prolongent la traversée centrale et la passerelle claire détache l’accès des voies sombres.",
+      "principe": "Dessiner le contour de la plateforme avec les vides. Raccorder le passage au centre des bras, réserver les panneaux solaires aux espaces hors circulation.",
+      "eviter": "Prolonger une autoroute à travers les attractions. Le car terrestre visible au-dessus ne définit pas la flotte attendue.",
+      "contexte": "Plan orbital/bras en vue maximale. Reprendre le découpage des quais pour un lieu suspendu. Lecteur signalé sans focus, interactions non validées.",
+      "controle": "Montrer le chemin du parking au sas en gardant visibles des intervalles de ciel entre les quais."
+    },
+    {
+      "id": "barriere",
+      "titre": "Une information à la taille de la voiture",
+      "statut": "validé",
+      "projet": "Snowlift Valley 1.3.0",
+      "scene": "Snow_Life_Tycoon/Projet Unity/SnowliftValley-1.3.0/Assets/Snowlift/Scenes/ValDesPins.unity",
+      "prise": "Archive du kit · 239eab5",
+      "image": "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/snowlift-130/parking.png",
+      "sha256": "2ee11ca1bc8f0df666f25c66ee17b340f4a37ea6b6358421033cc0aea6350964",
+      "categories": [
+        "accès",
+        "détails",
+        "éclairage"
+      ],
+      "themes": [
+        "ski",
+        "neige",
+        "parking",
+        "route",
+        "véhicule",
+        "barrière",
+        "voiture"
+      ],
+      "etapes": [
+        "modelisation",
+        "integration"
+      ],
+      "sources": [
+        "Snow_Life_Tycoon/Projet Unity/SnowliftValley-1.3.0/Assets/Snowlift/Editor/ParkingEntryBuilder.cs"
+      ],
+      "observation": "Le panneau sombre se détache sur la neige. Le P et le chiffre ont des couleurs distinctes. Les skis sur le toit donnent une direction à la petite voiture rouge. Les bandes rouges et blanches de la lisse tranchent sur le bitume.",
+      "principe": "Poser le compteur au point de décision, en retrait de la file. Contraster les accessoires avec la carrosserie.",
+      "eviter": "Une bulle au milieu de l’écran ou un texte long en travers de la chaussée. Écarter les libellés tronqués du bas.",
+      "contexte": "Contrôle d’accès à très courte distance. Seul le centre fait référence.",
+      "controle": "Lire le nombre et le sens de la lisse au zoom utile, puis tester visuellement zéro et le maximum réel."
+    },
+    {
+      "id": "damier",
+      "titre": "Cinq caisses sous une ligne de départ",
+      "statut": "validé",
+      "projet": "Karting Tycoon",
+      "scene": "Futurs_jeux/karting/Assets/Jeu/Scene/Parc.unity",
+      "prise": "Unity Windows · 5-guichet.png",
+      "image": "BIBLE_VISUELLE/images/architecture/damier.png",
+      "sha256": "05e9ed9f5c52ac9250c7c8b2e5c63dc020ab59301b0959a6f5851fbf8194cb09",
+      "categories": [
+        "architecture",
+        "accès",
+        "éclairage",
+        "détails"
+      ],
+      "themes": [
+        "karting",
+        "sport",
+        "guichet",
+        "entrée",
+        "billetterie"
+      ],
+      "etapes": [
+        "modelisation",
+        "integration"
+      ],
+      "sources": [
+        "Futurs_jeux/karting/Fabrique/modeles/portique.py",
+        "Futurs_jeux/karting/Packages/com.flo.mobile-tycoon/Park/ParkReview.cs"
+      ],
+      "observation": "Le damier coiffe toute la portée et réapparaît sur la piste. La bande orange en retrait donne de la profondeur. Les ombres des guichetiers se séparent sur le sable.",
+      "principe": "Placer le motif fort au-dessus des têtes. Laisser entre les caisses un vide visible et une ouverture latérale.",
+      "eviter": "Recouvrir les personnes avec la toiture ou faire rivaliser cinq enseignes.",
+      "contexte": "Entrée de parc sportif à fort débit. La vue ne valide ni clic ni zoom. Lecteur signalé sans focus, interactions non validées.",
+      "controle": "Compter cinq postes et identifier la sortie sans lire un mot. Le thème doit se reconnaître sur le portique seul."
+    },
+    {
+      "id": "eventail",
+      "titre": "Le temps de service dans le décor",
+      "statut": "validé",
+      "projet": "Water Park Tycoon",
+      "scene": "Futurs_jeux/water-park/Assets/Jeu/Scene/Parc.unity",
+      "prise": "Unity Windows · 6-cycle.png",
+      "image": "BIBLE_VISUELLE/images/details/eventail.png",
+      "sha256": "399ef7d55c252b3028f1afe556af357b6e29a7198f3b0c27153dd25c872cf0fb",
+      "categories": [
+        "détails",
+        "interfaces",
+        "éclairage"
+      ],
+      "themes": [
+        "aquatique",
+        "piscine",
+        "couleur",
+        "jauge",
+        "cycle"
+      ],
+      "etapes": [
+        "integration",
+        "finition"
+      ],
+      "sources": [
+        "Futurs_jeux/water-park/Fabrique/modeles/atoll.py",
+        "Futurs_jeux/water-park/Packages/com.flo.mobile-tycoon/Park/ParkReview.cs"
+      ],
+      "observation": "L’éventail rose porte un cadran sombre cerclé de blanc. Sa portion jaune se détache des plis. Les ombres des palmes s’arrêtent avant les trois rangées de nageurs.",
+      "principe": "Réserver un aplat derrière le cadran et séparer les silhouettes occupées du motif clair de l’eau. Répéter le même cadran au guichet.",
+      "eviter": "Ajouter une longue barre au-dessus du toit ou aligner les reflets sur les têtes.",
+      "contexte": "Lecture instantanée du service à la caméra de jeu. Le bandeau Max est transitoire. Lecteur signalé sans focus, interactions non validées.",
+      "controle": "Repérer le cadran du bassin et celui du guichet en un regard. Pour la durée, confronter le remplissage au temps simulé."
+    },
+    {
+      "id": "rotor",
+      "titre": "Des pales qui dépassent la coque",
+      "statut": "validé",
+      "projet": "Snowlift Valley 1.3.0",
+      "scene": "Integrations/Snowlift/Heliport/Alouette.blend",
+      "prise": "Archive du kit · 239eab5",
+      "image": "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/snowlift-130/modele.png",
+      "sha256": "16029c4ecf4caee80fab882cc700c706be6e92891a0e36a7188cbaa853f77b4e",
+      "categories": [
+        "détails",
+        "matériaux",
+        "éclairage"
+      ],
+      "themes": [
+        "ski",
+        "montagne",
+        "véhicule",
+        "hélicoptère",
+        "héliport"
+      ],
+      "etapes": [
+        "modelisation",
+        "finition"
+      ],
+      "sources": [
+        "Integrations/Snowlift/Heliport/Alouette.blend"
+      ],
+      "observation": "Le vitrage pétrole et la coque ocre se découpent sur le disque ardoise. Les extrémités jaunes prolongent les pales fines au-delà de la masse. L’ombre sépare les patins du fuselage.",
+      "principe": "Construire la silhouette par les projections hors du corps principal. Distinguer vitrage, montants et appuis par grandes valeurs.",
+      "eviter": "Décorer chaque face ou confondre les patins avec le marquage de piste.",
+      "contexte": "Étude d’un véhicule de service. L’hélicoptère reste propre à Snowlift.",
+      "controle": "En miniature, retrouver nez, queue, patins et rayon du rotor. Contrôler ensuite le contact dans le moteur."
+    },
+    {
+      "id": "ponts",
+      "titre": "Le nombre de ponts se lit dans le vitrage",
+      "statut": "validé",
+      "projet": "Port d’Azur",
+      "scene": "Futurs_jeux/port-azur/Assets/Jeu/Port.unity",
+      "prise": "Unity Windows · 7-vedette.png",
+      "image": "BIBLE_VISUELLE/images/materiaux/ponts.png",
+      "sha256": "201c9fa47c9a3803ca30eda0b47d35a6b7ebfb19c36bfb0aac6ec248bb87f50f",
+      "categories": [
+        "matériaux",
+        "détails",
+        "perspective"
+      ],
+      "themes": [
+        "marina",
+        "mer",
+        "yacht",
+        "véhicule",
+        "bateau"
+      ],
+      "etapes": [
+        "modelisation",
+        "finition"
+      ],
+      "sources": [
+        "Futurs_jeux/port-azur/Assets/Metiers/modeleur/Yachts.cs",
+        "Futurs_jeux/port-azur/Assets/Metiers/pilote/Game.cs"
+      ],
+      "observation": "Trois rubans de vitrage sombre séparent les ponts blancs. La plage en bois reste libre devant la passerelle. Les petits garde-corps blancs soulignent le bord sur l’eau bleue.",
+      "principe": "Faire reculer chaque étage et réserver les détails fins au contour. Donner au pont passagers une valeur plus chaude que la coque.",
+      "eviter": "Un bloc blanc surexposé sans changement de profondeur ou des chaises qui ferment le débarquement.",
+      "contexte": "Bateau amélioré en vue rapprochée. L’usage d’une piscine n’est pas démontré.",
+      "controle": "À taille réduite, compter les niveaux et désigner l’endroit où poser le premier pied."
+    },
+    {
+      "id": "attente",
+      "titre": "Le groupe avant la jonction",
+      "statut": "validé",
+      "projet": "Port d’Azur",
+      "scene": "Futurs_jeux/port-azur/Assets/Jeu/Port.unity",
+      "prise": "Unity Windows · retour-0.png",
+      "image": "BIBLE_VISUELLE/images/animations/attente.png",
+      "sha256": "6e58e6366d1f2815d53dca63c48edd5f6c22be8265044ee71198aaf9bd3c9ac3",
+      "categories": [
+        "animations",
+        "personnages",
+        "perspective"
+      ],
+      "themes": [
+        "port",
+        "foule",
+        "bateau",
+        "embarquement",
+        "piétons"
+      ],
+      "etapes": [
+        "animation",
+        "integration"
+      ],
+      "sources": [
+        "Futurs_jeux/port-azur/Assets/Metiers/animation-visiteurs/Life.cs",
+        "Futurs_jeux/port-azur/Assets/Metiers/pilote/Game.cs"
+      ],
+      "observation": "Deux silhouettes sont encore sur le bateau. Les bonnets bleu et orange restent sur le ponton. Le sens des planches change au seuil et fixe la limite entre les deux surfaces.",
+      "principe": "Garder deux lignes de circulation et des couleurs de tête stables. Choisir une caméra qui montre les pieds et le seuil.",
+      "eviter": "Aligner les quatre têtes sur un même rayon de caméra ou changer la tenue en cours de trajet.",
+      "contexte": "Début de la séquence retour. Suivre le bonnet rouge parmi les quatre personnes.",
+      "controle": "Identifier les quatre positions et retrouver les deux montants noirs à la prochaine image."
+    },
+    {
+      "id": "seuil",
+      "titre": "Le pas au changement de surface",
+      "statut": "validé",
+      "projet": "Port d’Azur",
+      "scene": "Futurs_jeux/port-azur/Assets/Jeu/Port.unity",
+      "prise": "Unity Windows · retour-2.png",
+      "image": "BIBLE_VISUELLE/images/animations/seuil.png",
+      "sha256": "4a4d06cf7bf8d3ad62757a5ce3926a0e29c8858cfe72d26604775372b3541276",
+      "categories": [
+        "animations",
+        "personnages",
+        "détails"
+      ],
+      "themes": [
+        "port",
+        "foule",
+        "bateau",
+        "débarquement",
+        "piétons"
+      ],
+      "etapes": [
+        "animation",
+        "integration"
+      ],
+      "sources": [
+        "Futurs_jeux/port-azur/Assets/Metiers/animation-visiteurs/Life.cs",
+        "Futurs_jeux/port-azur/Assets/Metiers/pilote/Game.cs"
+      ],
+      "observation": "Le bonnet rouge est sur le quai, le jaune touche le bord du pont et le duo de gauche reste identifiable. Les lames transversales servent de règle visuelle.",
+      "principe": "Conserver le point de vue. Comparer les pieds aux deux montants fixes et la direction du buste à celle du déplacement.",
+      "eviter": "Faire avancer un personnage par rotation seule ou déclarer le contact prouvé par une pose.",
+      "contexte": "Troisième prise sur quatre, deux intervalles de cinq pas simulés de 0,05 s plus les images de capture.",
+      "controle": "Le rouge franchit la limite avant le jaune. Rejouer les images intermédiaires pour exclure glissement et saut."
+    },
+    {
+      "id": "sortie",
+      "titre": "Dégager le pont sans effacer la file",
+      "statut": "validé",
+      "projet": "Port d’Azur",
+      "scene": "Futurs_jeux/port-azur/Assets/Jeu/Port.unity",
+      "prise": "Unity Windows · retour-3.png",
+      "image": "BIBLE_VISUELLE/images/animations/sortie.png",
+      "sha256": "6fd45b6b7b66d5feb2a18bed97939c3ead1c1232c907a8aab0b0aee16e9c8550",
+      "categories": [
+        "animations",
+        "personnages",
+        "composition"
+      ],
+      "themes": [
+        "port",
+        "foule",
+        "bateau",
+        "débarquement",
+        "piétons"
+      ],
+      "etapes": [
+        "animation",
+        "integration"
+      ],
+      "sources": [
+        "Futurs_jeux/port-azur/Assets/Metiers/animation-visiteurs/Life.cs",
+        "Futurs_jeux/port-azur/Assets/Metiers/pilote/Game.cs"
+      ],
+      "observation": "Le bateau est vide. Les deux arrivants occupent la droite et les deux personnes qui attendent la gauche. Le jaune reste visible derrière le rouge.",
+      "principe": "Maintenir un débouché latéral jusqu’au dernier passager et vérifier l’écart entre les deux flux.",
+      "eviter": "Libérer le pont en faisant disparaître une silhouette ou en la superposant à celle qui attend.",
+      "contexte": "Dernière prise du retour. Les deux sens sont visibles dans le même cadre.",
+      "controle": "Retrouver les quatre bonnets après le franchissement. Contrôler les positions simulées pour juger les collisions."
+    },
+    {
+      "id": "clairiere",
+      "titre": "Avant l’achat, une lisière continue",
+      "statut": "validé",
+      "projet": "Lagon Tycoon",
+      "scene": "parc-aquatique/Assets/Jeu/Scene/Parc.unity",
+      "prise": "Unity Windows · 2-terrain-avant.png",
+      "image": "BIBLE_VISUELLE/images/composition/clairiere.png",
+      "sha256": "8d048acd57e6fd76dbdb33392d9aa1c505fd64fa0cbc920a2e849bbacb0e38b8",
+      "categories": [
+        "composition",
+        "végétation",
+        "éclairage"
+      ],
+      "themes": [
+        "aquatique",
+        "jungle",
+        "parc",
+        "forêt",
+        "terrain",
+        "chantier"
+      ],
+      "etapes": [
+        "implantation",
+        "integration"
+      ],
+      "sources": [
+        "parc-aquatique/Packages/com.flo.mobile-tycoon/Park/ParkGround.cs",
+        "parc-aquatique/Packages/com.flo.mobile-tycoon/Park/ParkReview.cs"
+      ],
+      "observation": "Entre le kiosque rouge et le bassin, les couronnes se chevauchent jusqu’au coude du chemin. Les ombres débordent sur le sable et lient les deux surfaces.",
+      "principe": "Occuper la réserve avec la végétation locale. Découper le bord par groupes et maintenir le passage ouvert à droite.",
+      "eviter": "Dessiner des îlots vides numérotés. Ignorer les libellés historiques du bas.",
+      "contexte": "Carte avant extension. Prendre le kiosque et le parasol comme repères fixes.",
+      "controle": "Aucune limite rectangulaire ne permet de deviner la prochaine construction."
+    },
+    {
+      "id": "chantier",
+      "titre": "Ouvrir la place au bon moment",
+      "statut": "validé",
+      "projet": "Lagon Tycoon",
+      "scene": "parc-aquatique/Assets/Jeu/Scene/Parc.unity",
+      "prise": "Unity Windows · 2-terrain-pendant.png",
+      "image": "BIBLE_VISUELLE/images/composition/chantier.png",
+      "sha256": "7cdc291062d139943a5e8cbd56c8f36e91955cba3ed31396bc146bde63600421",
+      "categories": [
+        "composition",
+        "animations",
+        "environnement"
+      ],
+      "themes": [
+        "aquatique",
+        "jungle",
+        "parc",
+        "forêt",
+        "terrain",
+        "chantier"
+      ],
+      "etapes": [
+        "integration",
+        "animation"
+      ],
+      "sources": [
+        "parc-aquatique/Packages/com.flo.mobile-tycoon/Park/ParkWorld.cs",
+        "parc-aquatique/Packages/com.flo.mobile-tycoon/Park/ParkReview.cs"
+      ],
+      "observation": "Au même cadre, la grue jaune se détache sur le sable découvert. La boucle est prolongée et quelques palmiers accompagnent le chantier. Le kiosque et le bassin ne bougent pas.",
+      "principe": "Coordonner retrait du couvert, raccord de l’allée et apparition de l’engin. Garder la périphérie intacte.",
+      "eviter": "Effacer toute la forêt ou déplacer la caméra en même temps que le terrain.",
+      "contexte": "Phase de travaux, comparaison avec clairiere. La finition du lot après travaux n’est pas le sujet.",
+      "controle": "Superposer mentalement les deux cadres. Le changement doit être localisé sans flèche et sans rupture de chemin."
+    },
+    {
+      "id": "repertoire",
+      "titre": "Un répertoire qui indique la prochaine action",
+      "statut": "validé",
+      "projet": "Port d’Azur",
+      "scene": "Futurs_jeux/port-azur/Assets/Jeu/Port.unity",
+      "prise": "Unity Windows · port.png",
+      "image": "BIBLE_VISUELLE/images/interfaces/repertoire.png",
+      "sha256": "a80975bbe93b13afe48e93c9e36900d3a9036e9ad4ac3c433363e0ebfab16227",
+      "categories": [
+        "interfaces",
+        "détails"
+      ],
+      "themes": [
+        "marina",
+        "port",
+        "menu",
+        "liste",
+        "navigation"
+      ],
+      "etapes": [
+        "interface",
+        "integration"
+      ],
+      "sources": [
+        "Futurs_jeux/port-azur/Assets/Metiers/interface-son/PortHud.cs",
+        "Futurs_jeux/port-azur/Assets/Metiers/pilote/Game.cs"
+      ],
+      "observation": "Une colonne d’icônes fixe l’œil à gauche. Le bord droit aligne niveau, prix ou cadenas. Les lignes fermées nomment le prérequis, le bateau reste visible derrière la poignée.",
+      "principe": "Séparer identification et état. Placer l’information qui change la décision au bout de chaque ligne.",
+      "eviter": "Répéter le solde dans chaque proposition ou mettre un prix à la place du prérequis.",
+      "contexte": "Catalogue combinant établissements ouverts, disponibles et verrouillés.",
+      "controle": "Avec les icônes masquées, distinguer une ouverture, une construction et un verrou. Tester le défilement sans achat."
+    },
+    {
+      "id": "devis",
+      "titre": "Trois améliorations et deux états de prix",
+      "statut": "validé",
+      "projet": "Port d’Azur",
+      "scene": "Futurs_jeux/port-azur/Assets/Jeu/Port.unity",
+      "prise": "Unity Windows · 2-fiche.png",
+      "image": "BIBLE_VISUELLE/images/interfaces/devis.png",
+      "sha256": "d7c6eea8d4305a9350563a0ddff2e35450435307cba4ea09299264ed7dd2a5e7",
+      "categories": [
+        "interfaces",
+        "personnages"
+      ],
+      "themes": [
+        "marina",
+        "port",
+        "achat",
+        "boutique",
+        "prix",
+        "portrait",
+        "guichet"
+      ],
+      "etapes": [
+        "interface",
+        "integration"
+      ],
+      "sources": [
+        "Futurs_jeux/port-azur/Assets/Metiers/interface-son/PortHud.cs",
+        "Futurs_jeux/port-azur/Assets/Metiers/pilote/Game.cs"
+      ],
+      "observation": "La proue reste visible. Le portrait et les quatre valeurs forment une seule carte. Avec 93 pièces, le bouton à 119 est gris et ceux à 41 restent verts, dans la même colonne.",
+      "principe": "Ancrer le prix sous le verbe. Montrer la variation utile près de la jauge et séparer sélection dorée et disponibilité verte.",
+      "eviter": "Afficher le manque à payer ou suggérer qu’une sélection jaune vaut autorisation d’achat.",
+      "contexte": "Fiche d’exploitation à plusieurs tarifs. Les valeurs sont celles de la prise.",
+      "controle": "Retrouver coût et effet du prochain achat sans calcul mental. À 360 px vérifier aussi la cible tactile et la fermeture."
+    },
+    {
+      "id": "retour",
+      "titre": "Lire les gains sans recompter",
+      "statut": "validé",
+      "projet": "Snowlift Valley 1.3.0",
+      "scene": "Snow_Life_Tycoon/Projet Unity/SnowliftValley-1.3.0/Assets/Snowlift/Scenes/ValDesPins.unity",
+      "prise": "Archive du kit · 239eab5",
+      "image": "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/commerce/retour.png",
+      "sha256": "1b983eed4e4fa908c161b2e834d363263242f2ea374dcd35d9f7631d9e48d5b5",
+      "categories": [
+        "interfaces",
+        "détails"
+      ],
+      "themes": [
+        "retour",
+        "boutique",
+        "joyaux",
+        "économie",
+        "hors-ligne"
+      ],
+      "etapes": [
+        "interface",
+        "finition"
+      ],
+      "sources": [
+        "Snow_Life_Tycoon/Projet Unity/SnowliftValley-1.3.0/Assets/Snowlift/Commerce/TradePages.cs"
+      ],
+      "observation": "La somme de base occupe l’unique grand aplat blanc. Les montants doublé et triplé sont alignés à gauche, leur contrepartie à droite. Le choix gratuit s’étend sur toute la largeur.",
+      "principe": "Regrouper solde et icône une seule fois. Préserver la croix, le libellé de démonstration et la voie gratuite.",
+      "eviter": "Ajouter une conversion approximative, répéter le total ou dissimuler la dépense dans un sous-titre.",
+      "contexte": "Retour hors ligne avec options facultatives. Aucun service réel n’est attesté.",
+      "controle": "Au petit format, identifier le gain de base, le coût de chaque alternative et le refus sans ouvrir une autre page."
+    },
+    {
+      "id": "reglages",
+      "titre": "Deux volumes sur un petit écran",
+      "statut": "validé",
+      "projet": "Les Lignes d’Aubier",
+      "scene": "Futurs_jeux/tycoon-ferroviaire/Projet/Assets/Rail/Aubier.unity",
+      "prise": "Unity Windows · 09-options-360-texte-agrandi.png",
+      "image": "BIBLE_VISUELLE/images/interfaces/reglages.png",
+      "sha256": "c8a69e0cebe537c63f370b4acd6ec24f73a892fdb1185b05107c4247f46a221a",
+      "categories": [
+        "interfaces",
+        "détails"
+      ],
+      "themes": [
+        "train",
+        "rail",
+        "réglages",
+        "accessibilité",
+        "menus",
+        "son"
+      ],
+      "etapes": [
+        "interface",
+        "finition"
+      ],
+      "sources": [
+        "Futurs_jeux/tycoon-ferroviaire/Projet/Assets/Rail/Interface/RailHud.Options.cs"
+      ],
+      "observation": "Chaque canal a son propre interrupteur. Les pourcentages se lisent entre moins et plus. Le remplissage vert change de longueur, les libellés restent sur les mêmes axes.",
+      "principe": "Aligner les commandes par fonction et indiquer le défilement en bordure. Réserver une ligne entière au nom.",
+      "eviter": "Utiliser uniquement la couleur pour indiquer le silence ou faire entrer les petits signes dans le texte.",
+      "contexte": "Réglages en texte agrandi sur 360 × 640. Étudier l’alignement, pas la taille cliquable apparente.",
+      "controle": "Les deux pourcentages, la commande de fermeture et le début des mouvements réduits restent lisibles. Mesurer les zones de contact dans le lecteur."
+    },
+    {
+      "id": "parcelles",
+      "titre": "Quand les futures parcelles prennent le dessus",
+      "statut": "contre-exemple",
+      "projet": "La Ferme aux Tilleuls",
+      "scene": "ferme/Assets/Jeu/Scene/Parc.unity",
+      "prise": "Unity Windows · 1-accueil.png",
+      "image": "BIBLE_VISUELLE/images/contre-exemples/parcelles.png",
+      "sha256": "f94e530dccceec6c1fc3ff00e193904c712399fc6af6e91eca8e294651449479",
+      "categories": [
+        "composition",
+        "environnement",
+        "végétation"
+      ],
+      "themes": [
+        "ferme",
+        "nature",
+        "terrain",
+        "chantier",
+        "forêt"
+      ],
+      "etapes": [
+        "concept",
+        "implantation"
+      ],
+      "sources": [
+        "ferme/Fabrique/Blender/chevres.blend",
+        "ferme/Packages/com.flo.mobile-tycoon/Park/ParkReview.cs"
+      ],
+      "observation": "Les rectangles pâles et leurs poteaux occupent trois côtés du cadre. Le seul enclos habité est plus petit que l’ensemble des espaces vides. Son ponton reste un bon indice d’usage.",
+      "principe": "Conserver l’enclos occupé et réserver le terrain suivant sous un couvert continu, comme dans clairiere.",
+      "eviter": "Interpréter la grille de construction comme une invitation à ouvrir le parc.",
+      "contexte": "Contre-exemple de composition initiale, aucun jugement sur les animaux ni la simulation.",
+      "controle": "Cacher les futurs lots. Le regard doit aller au guichet et au premier enclos sans parcourir des cases vides."
+    },
+    {
+      "id": "commentaire",
+      "titre": "La même hausse expliquée deux fois",
+      "statut": "contre-exemple",
+      "projet": "Snowlift Valley · archive",
+      "scene": "ValDesPins · Terrasse",
+      "prise": "Archive du kit · 239eab5",
+      "image": "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/ski-archives/carte.png",
+      "sha256": "02f021f6e46551c781abdcf74471bd79dbf1c5ab08d3666733714572e86f5c04",
+      "categories": [
+        "interfaces",
+        "détails"
+      ],
+      "themes": [
+        "ski",
+        "restaurant",
+        "achat",
+        "texte",
+        "prix"
+      ],
+      "etapes": [
+        "interface",
+        "finition"
+      ],
+      "sources": [
+        "Snow_Life_Tycoon/Projet Unity/SnowliftValley-1.3.0/Assets/Snowlift/UI/ValleyHud.cs"
+      ],
+      "observation": "La variation de vitesse puis la phrase sur les allers-retours prennent deux lignes entre les étoiles et les quatre valeurs. La deuxième n’ajoute aucune décision.",
+      "principe": "Conserver le portrait et placer la variation sur la ligne de l’achat, comme sur devis. Préserver les avertissements irréversibles.",
+      "eviter": "Rétablir les paragraphes d’aide dans chaque fiche ou copier les anciens prix.",
+      "contexte": "Archive de restaurant, version exacte non établie. Le chemin désigne le composant actuel de comparaison.",
+      "controle": "Si retirer la phrase ne change ni choix, ni coût, ni risque compris, elle n’a pas sa place ici."
+    },
+    {
+      "id": "impasse",
+      "titre": "La route qui s’arrête dans la pelouse",
+      "statut": "contre-exemple",
+      "projet": "Clairvent",
+      "scene": "Futurs_jeux/tycoon-aeroport/Assets/Airport/Clairvent.unity",
+      "prise": "Unity Windows · 06-aeroport-complet.png",
+      "image": "BIBLE_VISUELLE/images/contre-exemples/impasse.png",
+      "sha256": "2e625274b31fbb160e991f64410afde789fbaaebe0573509f211910fc008bfd9",
+      "categories": [
+        "accès",
+        "environnement",
+        "composition"
+      ],
+      "themes": [
+        "aéroport",
+        "transport",
+        "route",
+        "parking",
+        "avion"
+      ],
+      "etapes": [
+        "implantation",
+        "integration"
+      ],
+      "sources": [
+        "Futurs_jeux/tycoon-aeroport/Assets/Airport/AirportWorld.cs"
+      ],
+      "observation": "Le marquage sépare bien piste, taxiway et stationnement. En bas, la route d’accès s’interrompt à ses deux extrémités sur l’herbe. L’échelle de l’aéroport rend ce raccord très visible.",
+      "principe": "Conserver la hiérarchie des voies. Prolonger la route publique hors cadre ou dessiner une vraie boucle reliée à l’environnement.",
+      "eviter": "Valider uniquement la vue rapprochée du terminal, où les ruptures sortent du cadre.",
+      "contexte": "Contre-exemple du raccord extérieur au zoom large, sans conclusion sur le trafic aérien.",
+      "controle": "Tracer l’arrivée depuis le bord le plus éloigné jusqu’au passage piéton, y compris au recul maximal."
+    }
+  ]
+}

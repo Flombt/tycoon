@@ -5,6 +5,8 @@ description: Reprendre et contrôler l'interface commune des jeux tycoon, née a
 
 # Interface commune des tycoons
 
+Consulter la [bible visuelle](../../../BIBLE_VISUELLE/README.md) par thème et étape avant de concevoir ou de retoucher une vue. Ouvrir les images, retenir un principe adapté au lieu et citer le contrôle sur la capture du jeu. Après chaque livraison, examiner les nouveaux candidats avec le guide de maintenance. Comparer devis et reglages, puis étudier commentaire parmi les contre-exemples.
+
 ## Commencer par les trois références
 
 Ouvrir le [guide illustré](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/snowlift.md). Comparer [la carte avec le joyau](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/snowlift-130/carte.png), [la fiche d’achat](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/snowlift-130/billetterie.png) et [les options du parc](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/snowlift-130/option-parc.png) à la même résolution. Les commandes de test du ski restent dans le ski.

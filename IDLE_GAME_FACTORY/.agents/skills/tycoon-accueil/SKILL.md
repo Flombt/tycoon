@@ -5,6 +5,8 @@ description: Concevoir une entrée identifiable au niveau 1, choisir des modules
 
 # Organiser l’arrivée
 
+Consulter la [bible visuelle](../../../../BIBLE_VISUELLE/README.md) par thème et étape avant de concevoir ou de retoucher une vue. Ouvrir les images, retenir un principe adapté au lieu et citer le contrôle sur la capture du jeu. Après chaque livraison, examiner les nouveaux candidats avec le guide de maintenance. Comparer les fiches canopee, lacets et bras selon le relief et la place disponible avant de choisir le plan.
+
 ## Construire une entrée qui annonce le lieu
 
 Dès le premier niveau, dessiner une silhouette ample et reconnaissable à la caméra du jeu. Encadrer la traversée par un portique, un pavillon ou une structure propre à l’univers. Intégrer le guichet au bâtiment et garder la caisse, le visiteur servi et son indicateur visibles. Tester le chemin du trottoir à la première activité et le retour. Le modèle garde le passage libre aux épaules, y compris au virage. Un changement de couleur, un nom au-dessus d’une caisse isolée ou un grand panneau ne suffisent pas.

@@ -5,6 +5,8 @@ description: "Parking, voitures, navette et passage piéton d'un jeu tycoon : bi
 
 # Parking des tycoons
 
+Consulter la [bible visuelle](../../../BIBLE_VISUELLE/README.md) par thème et étape avant de concevoir ou de retoucher une vue. Ouvrir les images, retenir un principe adapté au lieu et citer le contrôle sur la capture du jeu. Après chaque livraison, examiner les nouveaux candidats avec le guide de maintenance. Comparer les fiches canopee, lacets et bras selon le relief et la place disponible avant de choisir le plan.
+
 Suivre le [contrat commun](../../../IDLE_GAME_FACTORY/.agents/skills/tycoon-parking/SKILL.md) : choix automatique, règles mesurées, ajout d'une configuration.
 
 À retenir si l'on ne lit que ceci :

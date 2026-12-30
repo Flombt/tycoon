@@ -1,5 +1,7 @@
 # Niveau attendu
 
+Consulter la [bible visuelle](../../../../../BIBLE_VISUELLE/README.md) par thème et étape avant de concevoir ou de retoucher une vue. Ouvrir les images, retenir un principe adapté au lieu et citer le contrôle sur la capture du jeu. Après chaque livraison, examiner les nouveaux candidats avec le guide de maintenance.
+
 La référence est la station de ski (Snowlift Valley), faite à la main, lot après lot. Via Ferrata a repris ses règles et a pris beaucoup moins de temps. L'usine a tiré de ces deux jeux tout ce qui se répète. Ce qui ne se répète pas, le caractère d'un lieu, reste à créer pour chaque jeu : c'est là que se joue l'écart entre un jeu correct et un jeu de ce niveau.
 
 Regarder les images avant d'écrire le concept, puis comparer avec les captures du nouveau jeu avant de livrer.

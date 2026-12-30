@@ -1,5 +1,7 @@
 # Adapter l’habillage
 
+Consulter la [bible visuelle](../../BIBLE_VISUELLE/README.md) par thème et étape avant de concevoir ou de retoucher une vue. Ouvrir les images, retenir un principe adapté au lieu et citer le contrôle sur la capture du jeu. Après chaque livraison, examiner les nouveaux candidats avec le guide de maintenance.
+
 Le témoin utilise des prefabs Unity éditables et des matériaux Built-in. Le jeu reste dans `TycoonSession`. Le profil [Theme.asset](../Assets/Tycoon/DemoArt/Theme.asset) lie le code aux visuels. Crée un autre `VisualTheme`, puis attribue-le au composant `TycoonGame` de la scène.
 
 | Change indépendamment | Emplacement et contrat |

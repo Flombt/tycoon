@@ -5,6 +5,8 @@ description: Fixer la direction artistique 2,5D d'un tycoon mobile (cadrage, pal
 
 # Direction visuelle
 
+Consulter la [bible visuelle](../../../BIBLE_VISUELLE/README.md) par thème et étape avant de concevoir ou de retoucher une vue. Ouvrir les images, retenir un principe adapté au lieu et citer le contrôle sur la capture du jeu. Après chaque livraison, examiner les nouveaux candidats avec le guide de maintenance.
+
 Partir du [niveau attendu](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/niveau-attendu.md) et de ses captures.
 
 Comparer les [exemples avant et après amélioration](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/snowlift.md) au même zoom. Cacher les chiffres, repérer la transformation puis observer une personne utiliser ce qui vient d’être acheté. Un nouveau toit sans effet mesurable ne suffit pas.

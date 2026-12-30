@@ -5,6 +5,8 @@ description: Produire un jeu mobile tycoon ou idle complet à partir d'une simpl
 
 # IDLE GAME FACTORY
 
+Consulter la [bible visuelle](../../../../BIBLE_VISUELLE/README.md) par thème et étape avant de concevoir ou de retoucher une vue. Ouvrir les images, retenir un principe adapté au lieu et citer le contrôle sur la capture du jeu. Après chaque livraison, examiner les nouveaux candidats avec le guide de maintenance.
+
 Une phrase suffit. Le but est un jeu Windows jouable, pas un plan. Ne pas demander à la personne de valider des étapes intermédiaires : l'usine contrôle elle-même et ne s'arrête que sur un défaut réel.
 
 ## À chaque création ou reprise

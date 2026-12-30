@@ -5,6 +5,8 @@ description: "Parking, voitures, navette et passage piéton d'un jeu tycoon : bi
 
 # Parking des tycoons
 
+Consulter la [bible visuelle](../../../../BIBLE_VISUELLE/README.md) par thème et étape avant de concevoir ou de retoucher une vue. Ouvrir les images, retenir un principe adapté au lieu et citer le contrôle sur la capture du jeu. Après chaque livraison, examiner les nouveaux candidats avec le guide de maintenance. Comparer les fiches canopee, lacets et bras selon le relief et la place disponible avant de choisir le plan.
+
 ## Choisir
 
 L'étape `concept` choisit seule et fige le résultat dans `Fabrique/parking.json` : plan, taille, matières, arbres et raison du choix. Un jeu fabriqué avant la bibliothèque garde son parking. Aider le choix en décrivant le terrain dans [concept.json](../idle-game-factory/references/concept.md) :

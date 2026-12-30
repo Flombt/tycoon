@@ -15,6 +15,8 @@ Lis tycoon-interface et snowlift.md. Garde la carte dégagée, le joyau turquois
 
 Applique tycoon-exploration et tycoon-cycles dans IDLE_GAME_FACTORY/.agents/skills. Vérifie la molette sur la carte et le défilement des menus séparément. Ancre les jauges au client servi et au manège, sans interception des gestes. Coordonne les changements de caméra de ParkGame.cs avec integration-unity.
 
+Depuis la racine du dépôt, consulter BIBLE_VISUELLE/README.md et chercher avec python -B BIBLE_VISUELLE/atlas.py --etape interface --json. Affiner par thème. Ouvrir les images retenues, citer leur identifiant, le principe transposable et le contrôle à refaire sur le jeu. Un contre-exemple signale uniquement un risque.
+
 ## Preuve
 
 Captures ciblées en portrait étroit et allongé, geste testé et état sonore. Décris au responsable qualité le contrôle à ajouter dans ParkReview.cs. Sépare observations et points non vérifiés.

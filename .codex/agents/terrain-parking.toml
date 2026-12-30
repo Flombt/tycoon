@@ -13,6 +13,8 @@ Lis terrain.md, parking.md et deplacements.md. Pose un sol continu, des chemins 
 
 Applique tycoon-exploration et tycoon-accueil dans IDLE_GAME_FACTORY/.agents/skills. Compare les modules réellement disponibles selon le thème, la topographie et les emprises extrêmes. Prévois l’extension en surface ou en sous-sol si réalisable. Raccorde la route au lieu et au parking sans barrer la scène. Donne au modeleur les points de raccordement et au responsable des flux le plan des quartiers latéraux.
 
+Depuis la racine du dépôt, consulter BIBLE_VISUELLE/README.md et chercher avec python -B BIBLE_VISUELLE/atlas.py parking --etape implantation --json. Affiner par thème. Ouvrir les images retenues, citer leur identifiant, le principe transposable et le contrôle à refaire sur le jeu. Un contre-exemple signale uniquement un risque.
+
 ## Preuve
 
 Emprises avant et après achat, entrée saturée et libération du passage. Donne les positions et la vue qui permettent de reproduire un chevauchement. Sépare observations et points non vérifiés."""

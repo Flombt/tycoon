@@ -1,5 +1,7 @@
 # Tycoon · une phrase, un jeu
 
+Consulter la [bible visuelle](BIBLE_VISUELLE/README.md) par thème et étape avant de concevoir ou de retoucher une vue. Ouvrir les images, retenir un principe adapté au lieu et citer le contrôle sur la capture du jeu. Après chaque livraison, examiner les nouveaux candidats avec le guide de maintenance.
+
 Tu écris une phrase à Claude Code ou à Codex, par exemple « un tycoon sur une fête foraine ». Il fabrique le jeu en entier : bâtiments en 3D, personnages, prix, interface, sons, puis une version Windows à lancer d'un double-clic.
 
 | La référence : la station de ski | Le deuxième jeu : Via Ferrata | Fabriqué par ce dépôt |
