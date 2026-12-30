@@ -1,0 +1,52 @@
+[
+  {
+    "id": "marina",
+    "titre": "Marina",
+    "idee": "Crée-moi un tycoon de location de yachts de luxe.",
+    "decision": "Choisir un agrandissement du ponton ou une amélioration de la remise en service et observer son effet sur les locations.",
+    "controles": {
+      "ponton-partage": "Deux yachts demandent le même ponton. Le second attend une réservation libre et le passage reste dégagé.",
+      "retour-location": "Une location s'achève, le yacht redevient disponible et le tarif est crédité exactement une fois."
+    }
+  },
+  {
+    "id": "ferroviaire",
+    "titre": "Réseau ferroviaire",
+    "idee": "Crée-moi un tycoon de transport ferroviaire avec différents trains.",
+    "decision": "Choisir une amélioration de desserte et voir son effet sur le débit ou l'attente des voyageurs.",
+    "controles": {
+      "voie-unique": "Deux trains demandent des trajets opposés sur une voie unique. L'un attend, puis les deux terminent sans partager le bloc.",
+      "retour-terminus": "Une rame asymétrique s'arrête puis repart sans téléporter ses voitures ni leur faire subir de demi-tour instantané."
+    }
+  },
+  {
+    "id": "aeroport",
+    "titre": "Aéroport",
+    "idee": "Crée-moi un tycoon de gestion d'un aéroport.",
+    "decision": "Choisir entre une porte supplémentaire et une amélioration du service au sol et mesurer le changement de capacité ou de cadence.",
+    "controles": {
+      "piste-occupee": "Deux arrivées approchent une piste occupée. Une seule reçoit l'autorisation de se poser, puis l'autre progresse.",
+      "rotation-au-terminal": "Un avion s'arrête à une porte réservée, quitte l'aéroport et libère la porte sans double recette."
+    }
+  },
+  {
+    "id": "station-spatiale",
+    "titre": "Station spatiale",
+    "idee": "Crée-moi un tycoon sur une station spatiale que je peux agrandir.",
+    "decision": "Débloquer un module qui change le trajet, les ressources ou le service des équipages et voir cet effet dans la station.",
+    "controles": {
+      "exploration": "Dézoomer puis revenir au détail de la station à la molette. Une nouvelle zone révèle un repère distinct dans le décor.",
+      "route-equipage": "Suivre un équipage de son arrivée à un module ouvert, puis à sa destination suivante sans traverser un obstacle."
+    }
+  },
+  {
+    "id": "ceramique",
+    "titre": "Atelier de céramique",
+    "idee": "Crée-moi un tycoon de fabrication et de vente de céramiques artisanales.",
+    "decision": "Modifier le débit d'une étape comme le tournage ou la cuisson et constater l'effet sur la première commande.",
+    "controles": {
+      "four-plein": "Deux lots attendent un four de capacité limitée. Le lot excédentaire reste en file jusqu'à la libération d'une place.",
+      "commande-unique": "Une commande est honorée avec le stock réellement fabriqué. Les pièces sont déduites et la recette est comptée une seule fois."
+    }
+  }
+]

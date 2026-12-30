@@ -22,15 +22,16 @@ SOURCES = {
     "qa-compatibilite": "u/qa3d/compatibilite.py",
     "qa-vision": "u/qa3d/vues.py",
     "qa-chef": "u/qa3d/chef.py",
-    "concepteur": "u/conception.py f/exemples/*.json Futurs_jeux/*/Fabrique/concept.json",
-    "direction-artistique": "a/themes.py a/communs.py v/DemoArt/** p/Runtime/VisualTheme.cs "
+    "concepteur": "u/conception.py u/premier_jeu.py f/exemples/*.json Futurs_jeux/*/Fabrique/concept.json",
+    "direction-artistique": "a/themes.py a/communs.py u/maquettes.py u/previsualisation.py v/DemoArt/** p/Runtime/VisualTheme.cs "
                             "p/Park/Shaders/ParkGlass.shader p/Park/Shaders/ParkPalette.shader p/Park/Shaders/ParkWater.shader",
     "evenements": "a/escales.py a/heliport.py Integrations/Snowlift/Heliport/**",
     "audio-jeu": "u/audio.py p/Park/ParkLoudness.cs p/Park/ParkSound.cs",
-    "modeleur": "Futurs_jeux/*/Fabrique/modeles/*.py f/exemples/modeles/*.py a/noyau/** a/batir.py a/gabarits.py u/modeles.py",
+    "modeleur": "a/reperes_mecaniques.py Futurs_jeux/*/Fabrique/modeles/*.py f/exemples/modeles/*.py "
+                 "a/noyau/** a/batir.py a/gabarits.py a/traces.py a/attractions.py u/modeles.py",
     "terrain-parking": "u/carte.py u/parking.py u/parkings/** a/grand_parking.py a/parkings3d.py p/Park/ParkGround.cs "
                        "p/Park/Shaders/ParkGround.shader p/Park/Shaders/ParkMarks.shader",
-    "flux-visiteurs": "p/Core/Course.cs p/Core/Crowd.cs p/Core/Geometry.cs p/Core/Network.cs p/Core/ParkSession.Paths.cs "
+    "flux-visiteurs": "p/Core/Mechanics/** p/Core/Course.cs p/Core/Crowd.cs p/Core/Geometry.cs p/Core/Network.cs p/Core/ParkSession.Paths.cs "
                       "p/Core/ParkSession.Traffic.cs p/Core/ParkSession.Visitors.cs p/Runtime/RoadPath.cs",
     "animation-visiteurs": "p/Park/ParkCrowd.cs p/Park/Shaders/ParkCrowd.shader p/Runtime/VisitorVisual.cs p/Park/ParkMeshes.cs",
     "simulation-economie": "u/economie.py p/Core/ParkSession.Economy.cs p/Runtime/TycoonSession.cs "
@@ -38,16 +39,18 @@ SOURCES = {
     "commerce-retour": "p/Core/GuestWallet.cs p/Core/ParkSession.Commerce.cs p/Park/Commerce/StoreServices.cs "
                        "t/Commerce/PlayCommerce.cs t/Commerce/installer.py t/Commerce/serveur/service.py t/Commerce/serveur/requirements.txt",
     "sauvegardes": "p/Core/ParkState.cs p/Core/RevisionStore.cs p/Runtime/SiteArchive.cs",
-    "interface-son": "p/Park/ParkHud*.cs p/Runtime/TycoonHud.cs "
+    "interface-son": "p/Park/Mechanics/** p/Park/ParkHud*.cs p/Runtime/TycoonHud.cs "
                      "p/Runtime/WorldGestures.cs p/Runtime/TycoonCamera.cs p/Park/Interface/** p/Park/Commerce/Trade*.cs "
                      "p/Park/Commerce/Resources/** v/UI/** MOBILE_TYCOON_FRAMEWORK/Assets/UI?Toolkit/**",
-    "integration-unity": "u/assemblage.py u/unity.py u/poste.py u/essai.py p/Park/ParkCatalog.cs p/Park/ParkGame.cs "
+    "integration-unity": "u/premiere_minute.py u/assemblage.py u/unity.py u/poste.py u/essai.py p/Park/ParkCatalog.cs p/Park/ParkGame.cs "
                          "p/Park/ParkGeometry.cs p/Park/ParkWorld.cs p/Runtime/SiteDefinition.cs p/Runtime/TycoonGame.cs "
                          "p/Runtime/TycoonWorld.cs p/Editor/** p/Core/ParkSpec.cs p/Core/*.asmdef p/Park/*.asmdef "
                          "p/Runtime/*.asmdef t/NewTycoon.py t/Build-Windows.ps1 v/Editor/DemoAuthoring.cs "
                          "v/Editor/TycoonBuild.cs Integrations/Snowlift/appliquer.py",
-    "qualite-tests": "f/banc/** f/validation/premiere-partie/Cycles/** f/validation/**/test_*.py u/controle.py u/references.py u/preuves.py u/coherence.py "
-                     "p/Park/ParkReview.cs v/Tests/** v/Editor/TycoonChecks.cs t/Commerce/test_*.py t/Commerce/serveur/test_*.py",
+    "qualite-tests": "u/comparaison.py u/planche_premiere_partie.py f/validation/premier-prompt/** f/validation/mecaniques/** "
+                     "f/banc/** f/validation/premiere-partie/Cycles/** f/validation/**/test_*.py u/controle.py u/references.py u/preuves.py u/coherence.py "
+                     "f/validation/unity/verifier_archive_windows.py p/Park/ParkReview.cs v/Tests/** "
+                     "v/Editor/TycoonChecks.cs t/Commerce/test_*.py t/Commerce/serveur/test_*.py",
     "pilote": "u/qa3d/__init__.py u/qa3d/__main__.py u/qa3d/analyser.py u/qa3d/dossier.py p/Core/ParkSession.cs f/defauts.json u/__init__.py u/__main__.py u/commun.py u/chaine.py u/skills.py u/equipe.py u/lots.py u/garde_git.py",
 }
 ROLES = (set(SOURCES) - {"pilote"}) | LECTEURS
@@ -88,6 +91,8 @@ PHASES = (
 )
 MISSIONS = {
     "jeu": PHASES,
+    "premiere-minute": (("Cycle de gestion et témoin", "concepteur flux-visiteurs integration-unity"),
+                       ("Contrôle de la première décision", "reproduction-jeu qualite-tests regard-exterieur")),
     "capitalisation": (("Cause et témoin", "reproduction-jeu qualite-tests"),
                        ("Contrôle de la prévention", "qa-capitalisation")),
     "exploration": (("Quartiers et lointains", "concepteur terrain-parking direction-artistique"),

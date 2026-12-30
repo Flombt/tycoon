@@ -38,6 +38,23 @@ Tu peux envoyer **[le lien du dépôt](https://github.com/Flombt/tycoon)** et un
 
 **[Transformer ton idée en prompt](https://tycoon-prompt-flombt.maubantflorian1.chatgpt.site)**. Tape par exemple « Je veux faire un jeu vidéo sur l’espace », puis copie le prompt proposé. Le prompt inclut les liens du dépôt et ajoute des pistes quand il reconnaît un thème. Tu peux aussi ouvrir `docs/index.html` depuis une copie du dépôt.
 
+### Du premier prompt à une minute jouable
+
+Le [catalogue](IDLE_GAME_FACTORY/mecaniques/README.md) fournit trois mécaniques jouables pour une marina, un réseau ferroviaire et un aéroport. Le prompt choisit un exemple lorsque le thème s’y prête. Lancer le témoin avant de fabriquer tous les modèles pour vérifier le premier achat, les trajets et la capacité réelle. Le jeu produit conserve sa propre direction artistique et ses tests.
+
+Le [comparatif du premier prompt](IDLE_GAME_FACTORY/validation/premier-prompt/README.md) prépare des essais appariés sur deux révisions du dépôt. Les mêmes critères s’appliquent aux deux livraisons.
+
+### De la phrase au jeu
+
+| Outil | Ce qu’il prépare |
+| --- | --- |
+| `usine demarrer` | Le brief, les références de Ski Tycoon ou de Via Ferrata et les décisions de la première partie. |
+| `usine previsualiser` | Le plan d’implantation à l’échelle et deux vues cibles en portrait avant Blender. Le brief permet aussi de produire et rattacher des illustrations. |
+| `usine attraction` | Une passerelle ou une descente éditable en cinq niveaux avec un tracé commun à la structure et aux visiteurs. |
+| `usine comparer --jouer` | Les vues cibles et les captures du lecteur Windows côte à côte, avec le prix, le débit réel et l’effet du premier achat. |
+
+[Parcours complet et commandes](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/premier-jeu.md)
+
 ### Prompt type à copier
 
 Remplace les mots entre parenthèses dans la première phrase, puis envoie tout le bloc.
@@ -60,15 +77,24 @@ Prépare les outils nécessaires et crée le projet dans Futurs_jeux/ avec la
 fabrique du dépôt. Choisis pour moi les détails que je n’ai pas précisés.
 Utilise les agents et les contrôles du dépôt quand ils s’appliquent.
 
-Fais une première minute jouable avec un objectif clair, des gains, un premier
-achat et des améliorations. Adapte les modèles, le décor, les visiteurs et les
-événements à mon univers. Prévois une interface concise, un parcours gratuit
-complet et une sauvegarde qui reprend correctement.
+Utilise les outils de premier jeu depuis IDLE_GAME_FACTORY. Prépare le brief
+avec usine demarrer s’il reste à générer. Produis le plan et les vues cibles avec
+usine previsualiser avant de modeler. Termine par usine comparer <jeu> --jouer.
 
-Dessine une entrée reconnaissable et un parking extensible avec un accès adapté
-au thème et au terrain. Déploie des quartiers décalés et des décors lointains
-à découvrir au zoom. Reprends les cadrans circulaires de Snowlift au guichet et
-sur les manèges. Départ collectif à plein ou 2 s après la dernière montée.
+Avant les modèles finaux, construis une première minute jouable. Fais observer
+un cycle propre au thème, son premier gain et l’effet d’un premier achat.
+Consulte le catalogue des mécaniques du dépôt et adapte les repères au lieu.
+Le témoin et le jeu livré ont chacun leur preuve. Vérifie le rendu final
+à la caméra du jeu selon les références Snowlift, Via Ferrata et La Belle Étoile.
+
+Adapte les modèles, le décor, les visiteurs et les événements à mon univers.
+Prévois une interface concise, un parcours gratuit complet et une sauvegarde
+qui reprend correctement.
+
+Dessine une arrivée reconnaissable et extensible avec un accès adapté au site.
+Déploie des quartiers décalés et des décors lointains à découvrir au zoom.
+Pour les guichets et les manèges, reprends les cadrans circulaires de Snowlift.
+Pour les manèges collectifs, départ à plein ou 2 s après la dernière montée.
 
 Teste dans Unity ce qui risque le plus de casser. Choisis un ou deux scénarios
 critiques et vérifie aussi le rendu à la taille de jeu. Corrige les défauts

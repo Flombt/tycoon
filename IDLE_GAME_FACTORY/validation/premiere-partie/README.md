@@ -2,6 +2,8 @@
 
 Ski Tycoon désigne ici Snowlift Valley 1.3.0. Prendre sa carte de départ et son office du tourisme comme référence de parcours. Les règles d’interface actuelles s’appliquent aux nouveaux jeux.
 
+Depuis `IDLE_GAME_FACTORY`, `python -B -m usine comparer <jeu> --jouer` produit la planche et rejoue l’achat sur une sauvegarde temporaire normale. Le lecteur cherche la première offre abordable pendant 60 secondes simulées, vérifie le clic et le débit, puis attend le niveau obtenu. Le solde au clic et celui à la fin des éventuels travaux correspondent à deux instants distincts. Les maquettes et le plan viennent de `usine previsualiser`. [Parcours complet](../../.agents/skills/idle-game-factory/references/premier-jeu.md)
+
 ## Comparer deux jeux
 
 1. **Même situation.** Ouvrir les deux lecteurs côte à côte en portrait 486 × 864 sur des sauvegardes neuves en partie normale. Noter la version, le profil et l’événement atteint. Capturer avant de déplacer la caméra. Le temps simulé peut avancer pendant la comparaison.
@@ -19,6 +21,7 @@ Ski Tycoon désigne ici Snowlift Valley 1.3.0. Prendre sa carte de départ et so
 | Clairvent Aéroport | Le terminal visible s’ouvre par le menu Terminal. La carte ne déclenche pas la fiche. Une ligne achetable ressort avec un prix clair, et le suivi de vol montre des phases réelles. | Toute installation identifiable en ouverture doit mener à sa fiche depuis la carte ou son repère. Montrer la première décision viable et l’effet d’une rotation. |
 | La Belle Étoile | Parc ouvre la Porte d’embarquement. Le retour restitue la liste. La porte ouvre la même fiche sur la carte. | Réutiliser Parc et les identifiants des fiches pour le point d’information. Garder les deux accès raccordés au même état. |
 | Les Lignes d’Aubier | Réseau et la carte ouvrent la même fiche de gare. La fiche donne accès à la desserte et au suivi de la rame. Les gares se trouvent sous les chantiers et la fermeture ramène à la carte. | Placer les destinations ouvertes avant les chantiers, restituer la liste au retour et relier la fiche au service actif. |
+| Port d’Azur | Les trois premiers achats changent le nombre de passagers, le tarif ou l’heure du premier retour. La Gelateria affiche davantage de places après agrandissement alors que le service reste individuel. | Comparer les achats du jeu livré à un témoin sans achat. Sur les services, vérifier la capacité simultanée sous charge avant de l’afficher. |
 
 Le point d’information emploie la palette du lieu et une enseigne lisible. Son emprise est réservée avant le mobilier et la végétation, à portée de l’entrée. Il ouvre Parc. Sur un jeu avec un HUD personnalisé, reprendre ce parcours et le vérifier dans son propre lecteur.
 

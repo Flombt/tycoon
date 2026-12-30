@@ -50,6 +50,8 @@ Sans `parking.terrain`, le relief se déduit des mots du thème. Un relief écri
 
 ## Ce que le parking apporte au reste du parc
 
+![Le port choisi pour un parc aquatique, dans le jeu compilé : premier écran, niveau 5, niveau 10, route qui quitte le parc](captures/parkings/jeu.jpg)
+
 - La carte réserve l’emprise finale dès le premier niveau, sans l’annoncer à l’écran.
 - La route se courbe de part et d’autre, à distance des bâtiments. Sa partie droite couvre le parking et l’arrêt de la navette.
 - Un parking souterrain ou portuaire ouvre le sol du décor dans ses `fosses`. Le modèle y pose ses murs, son fond ou son eau.
@@ -85,7 +87,7 @@ Les jeux déjà fabriqués gardent le leur : `"modele": "classique"`. Il compte 
 | --- | --- | --- |
 | Plans | `python -m usine parkings controle` | pentes, virages, hauteurs, manœuvres, stabilité des places, différence entre les plans |
 | Circulation | `python -m usine parkings circulation --taille grand` | le vrai moteur, parc plein, dix niveaux et travaux en pleine affluence : aucun contact |
-| Modèles | à chaque fabrication | des rayons suivent chaque trajet dans le modèle fini, le sol est là dessous, chaque niveau se distingue du précédent, moins de 70 000 triangles |
+| Modèles | à chaque fabrication, et `python -m usine parkings modeles` pour trois habillages par plan | des rayons suivent chaque trajet dans le modèle fini, le sol est là dessous, chaque niveau se distingue du précédent, moins de 70 000 triangles |
 | Unity | [essai des parkings](../../../../validation/parkings/README.md) | les mêmes trajets contre les triangles importés |
 | Revue du jeu | `8-parking-01.png` à `8-parking-10.png` | ce que voit le joueur. Les regarder |
 

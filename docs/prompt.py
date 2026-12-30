@@ -17,14 +17,35 @@ def lire_donnees():
     return donnees
 
 
+def mots_normalises(phrase):
+    return re.sub(r"[\u0300-\u036f]", "", unicodedata.normalize("NFD", " ".join(phrase.lower().split())))
+
+
+def correspondances(phrase, donnees):
+    mots = mots_normalises(phrase)
+    return [m for m in donnees["mecaniques"] if re.search(m["motif"], mots, re.ASCII)]
+
+
+def choisir_mecanique(phrase):
+    choix = correspondances(phrase, lire_donnees())
+    return choix[0]["id"] if len(choix) == 1 else None
+
+
 def creer_prompt(phrase):
     donnees = lire_donnees()
     idee = " ".join(phrase.split())
     sujet = idee or donnees["universExemple"]
     entree, *suite = donnees["paragraphes"]
     blocs = [entree.replace("{univers}", sujet, 1)]
-    mots = unicodedata.normalize("NFD", idee.lower())
-    mots = re.sub(r"[\u0300-\u036f]", "", mots)
+    mots = mots_normalises(idee)
+    choix = correspondances(idee, donnees)
+    if len(choix) == 1:
+        mecanique = choix[0]
+        blocs.append(
+            mecanique["texte"] + "\nDepuis IDLE_GAME_FACTORY, lance python -B -m usine premiere-minute --mecanique "
+            + mecanique["id"] + " puis reprends la liste des repères, la boucle et les contrôles pertinents du catalogue.\n"
+            "https://github.com/Flombt/tycoon/tree/main/IDLE_GAME_FACTORY/mecaniques"
+        )
     pistes = [
         piste["texte"] for piste in donnees["pistes"]
         if re.search(piste["motif"], mots, re.ASCII)

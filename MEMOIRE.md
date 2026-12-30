@@ -5,7 +5,7 @@ Au premier message d’une nouvelle conversation, lire cette page une fois. Elle
 ## Partir de la demande du jour
 
 - **Question, idée ou mise à jour des règles.** Répondre à la demande. La consultation du dépôt ne déclenche ni création de jeu, ni ouverture de fenêtre, ni compilation, ni envoi.
-- **Nouveau jeu.** Suivre [idle-game-factory](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md). Avant le concept, consulter les [références visuelles](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/niveau-attendu.md), le [plan de tests](BUGS-ET-CORRECTIONS/09-prevention/01-plan-de-tests-pour-un-autre-jeu.md) et les cas pertinents des [52 fiches de la station](BUGS-ET-CORRECTIONS/README.md) et des [15 fiches sur les arrivées, l’interface et le commerce](IDLE_GAME_FACTORY/validation/commerce/corrections/README.md). Adapter les capacités, les trajets et le décor au jeu demandé.
+- **Nouveau jeu.** Suivre [idle-game-factory](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md). Avant le concept, consulter les [références visuelles](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/niveau-attendu.md), le [plan de tests](BUGS-ET-CORRECTIONS/09-prevention/01-plan-de-tests-pour-un-autre-jeu.md) et les cas pertinents des [52 fiches de la station](BUGS-ET-CORRECTIONS/README.md) et des [15 fiches sur les arrivées, l’interface et le commerce](IDLE_GAME_FACTORY/validation/commerce/corrections/README.md). Adapter les capacités, les trajets et le décor au jeu demandé. Passer par les [outils de premier jeu](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/premier-jeu.md) pour garder les mêmes repères entre le brief, le plan avant construction et le premier achat joué sous Windows.
 - **Premier écran.** Ski Tycoon est le nom employé par Flo pour Snowlift Valley. Comparer la première partie du nouveau jeu à la station et vérifier le trajet du point d’information vers la fiche d’une installation. [Recette de la première partie](IDLE_GAME_FACTORY/validation/premiere-partie/README.md)
 - **Reprise.** Identifier le jeu visé et vérifier son état local. Pour un jeu de la fabrique, lancer `python -m usine etat` depuis `IDLE_GAME_FACTORY` et consulter le journal du jeu. Repartir du dernier résultat vérifié. Préserver les modifications locales et les sauvegardes. Une partie, un dossier de travail ou une conversation privée ne se reconstitue pas depuis ce dépôt.
 
@@ -53,6 +53,14 @@ La [fabrique](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md) et le
 
 Quand une préférence durable est précisée, corriger la règle à sa source et vérifier les consignes voisines. Un bug réutilisable rejoint le [registre des défauts](IDLE_GAME_FACTORY/defauts.json) avec sa cause, son correctif et un contrôle ciblé. Garder les particularités d’un jeu dans son dossier. Ne jamais publier les conversations brutes, les sauvegardes, les identifiants privés ou les chemins personnels.
 
+## Première minute et comparaison
+
+Pour un jeu neuf, appliquer [tycoon-premiere-minute](IDLE_GAME_FACTORY/.agents/skills/tycoon-premiere-minute/SKILL.md) avant les modèles définitifs. Rejouer l’exemple de marina, de réseau ferroviaire ou d’aéroport si son cycle convient. Sinon, faire une scène de départ centrée sur la mécanique demandée. Relier la première décision à un effet mesurable sur le jeu livré.
+
+Pour comparer deux révisions du kit sur des demandes identiques, suivre le [comparatif du premier prompt](IDLE_GAME_FACTORY/validation/premier-prompt/README.md).
+
 ## Prévenir les récidives
 
 Appliquer [tycoon-capitalisation](IDLE_GAME_FACTORY/.agents/skills/tycoon-capitalisation/SKILL.md) dès qu’un bug ou une idée automatisable apparaît. Créer ou renforcer le skill pour toute procédure reproductible. Pour un problème important, créer un agent spécialisé si la responsabilité manque. Intégrer la prévention par défaut, inscrire le contrôle dans le registre et transmettre la preuve à `qa-capitalisation` avant livraison.
+
+Le [bilan de Port d’Azur](IDLE_GAME_FACTORY/validation/maritime/PORT-AZUR.md) documente la première minute, le débarquement avec file active, les places de service et les preuves d’une scène Unity native. Suivre la [vérification de la livraison Windows](IDLE_GAME_FACTORY/validation/unity/README.md#valider-une-scène-unity-native-et-son-lecteur) si un ZIP fait partie de la remise.

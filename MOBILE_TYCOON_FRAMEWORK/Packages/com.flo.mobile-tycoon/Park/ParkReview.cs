@@ -16,8 +16,16 @@ namespace MobileTycoon.Park
     // it measured. Nothing is reported as checked unless the check ran.
     public sealed class ParkReview : MonoBehaviour
     {
-        [Serializable] sealed class Report { public List<string> verifie = new List<string>(), defauts = new List<string>(); public List<Measure> mesures = new List<Measure>(); public bool termine, masquee; }
+        [Serializable] sealed class Report { public List<string> verifie = new List<string>(), defauts = new List<string>(); public List<Measure> mesures = new List<Measure>(); public bool termine, masquee, premiereMinute; public PurchaseReview achat; }
         [Serializable] sealed class Measure { public string nom; public float valeur; }
+        [Serializable] sealed class PurchaseReview
+        {
+            public string lieu, action;
+            public long prix, avant, apres, apresEffet;
+            public int niveauAvant, niveauApres;
+            public float secondes;
+            public bool verifie;
+        }
 
         readonly Report report = new Report();
         ParkGame game;
@@ -76,11 +84,19 @@ namespace MobileTycoon.Park
 
         IEnumerator Run()
         {
+            report.premiereMinute = Array.IndexOf(Environment.GetCommandLineArgs(), "-park-first-minute-only") >= 0;
+            if (report.premiereMinute) game.Speed = 0;
             yield return Size(486, 864);
             yield return new WaitForSecondsRealtime(2.5f);
             report.masquee = !Application.isBatchMode && !Application.isFocused;
             yield return Shot("1-accueil");
             FirstView();
+            if (report.premiereMinute)
+            {
+                if (game.ExpectsInformation) yield return DirectoryFromMap();
+                yield return FirstMinute();
+                yield break;
+            }
             bool directoryOnly = Array.IndexOf(Environment.GetCommandLineArgs(), "-park-directory-only") >= 0;
             if (directoryOnly || game.ExpectsInformation)
             {
@@ -102,6 +118,121 @@ namespace MobileTycoon.Park
             yield return States();
             yield return Full();
             yield return Load();
+        }
+
+        static ParkOffer? FirstAffordable(ParkSession park)
+        {
+            ParkOffer? first = null;
+            void Keep(ParkOffer offer)
+            {
+                if (offer.Available && offer.Cost >= 0 && (!first.HasValue || offer.Cost < first.Value.Cost))
+                    first = offer;
+            }
+            for (int i = 0; i < park.Site.facilities.Length; i++)
+            {
+                Keep(park.Quote(Upgrade.Level, i));
+                if (!park.Raised(i)) continue;
+                Keep(park.Quote(Upgrade.Speed, i));
+                Keep(park.Quote(Upgrade.Fare, i));
+            }
+            Keep(park.Quote(Upgrade.Parking, 0));
+            if (park.State.zones < park.Site.zones.Length) Keep(park.Quote(Upgrade.Zone, park.State.zones));
+            return first;
+        }
+
+        IEnumerator FirstMinute()
+        {
+            var park = game.Session;
+            if (park.Unlimited || game.Maximum) { Fault("La première minute exige une partie normale neuve."); yield break; }
+            long depart = park.Tick;
+            var choice = FirstAffordable(park);
+            while (!choice.HasValue && park.Tick - depart < 60 * ParkSession.Hz)
+            {
+                park.Step();
+                game.World.Crowd.Capture(park);
+                choice = FirstAffordable(park);
+                if (park.Tick % 90 == 0) yield return null;
+            }
+            if (!choice.HasValue)
+            {
+                Fault("Aucun achat accessible après 60 secondes de simulation à partir de l’accueil.");
+                yield break;
+            }
+            var offer = choice.Value;
+            bool parking = offer.Kind == Upgrade.Parking, terrain = offer.Kind == Upgrade.Zone;
+            string id = parking ? "parking" : terrain ? "terrain-" + offer.Index : park.Site.facilities[offer.Index].id;
+            string lieu = parking ? "Parking" : terrain ? park.Site.zones[offer.Index].label : park.Site.facilities[offer.Index].label;
+            var mesure = new PurchaseReview {
+                lieu = lieu, prix = offer.Cost, secondes = (park.Tick - depart) / (float)ParkSession.Hz,
+                action = offer.Kind switch {
+                    Upgrade.Level => offer.Level == 0 ? "Ouvrir" : "Améliorer",
+                    Upgrade.Speed => "Personnel", Upgrade.Fare => "Tarif",
+                    Upgrade.Zone => "Acheter le terrain", _ => "Agrandir le parking"
+                },
+                niveauAvant = offer.Level, avant = park.Coins
+            };
+            report.achat = mesure;
+            yield return TapReview("facilities");
+            if (Hud.Current != ParkHud.Page.Places) { Fault("Le bouton Parc n’ouvre pas la liste."); yield break; }
+            yield return TapReview("voir-" + id);
+            var page = parking ? ParkHud.Page.Parking : terrain ? ParkHud.Page.Zone : ParkHud.Page.Facility;
+            if (Hud.Current != page || !parking && Hud.Selection != offer.Index)
+            {
+                Fault("Fiche de l’achat introuvable · " + lieu);
+                yield break;
+            }
+            string bouton = terrain ? "acheter-terrain" : offer.Kind switch {
+                Upgrade.Speed => "upgrade-1", Upgrade.Fare => "upgrade-2", _ => "upgrade-0"
+            };
+            var control = Find(bouton);
+            if (control == null) { Fault("Commande d’achat introuvable · " + lieu); yield break; }
+            Hud.Sheet?.Q<ScrollView>()?.ScrollTo(control);
+            yield return Settle();
+            yield return Shot("2-premier-achat");
+            int achats = 0;
+            void Compter(ParkEvent e)
+            {
+                if (e.Kind != ParkEventKind.Purchased) return;
+                achats++;
+                if (e.Upgrade != offer.Kind || e.Index != offer.Index || e.Coins != offer.Cost)
+                    Fault("Le bouton a acheté une autre offre que celle attendue.");
+            }
+            park.Changed += Compter;
+            try { yield return TapReview(bouton); }
+            finally { park.Changed -= Compter; }
+            mesure.apres = park.Coins;
+            if (achats != 1 || mesure.apres != mesure.avant - offer.Cost)
+            {
+                Fault("Le premier achat doit débiter exactement une fois le prix affiché.");
+                yield break;
+            }
+            for (int i = 0; i < 20 * ParkSession.Hz && park.Quote(offer.Kind, offer.Index).Level == offer.Level; i++)
+            {
+                park.Step();
+                game.World.Crowd.Capture(park);
+                if (i % 90 == 89) yield return null;
+            }
+            mesure.niveauApres = park.Quote(offer.Kind, offer.Index).Level;
+            if (mesure.niveauApres != offer.Level + 1)
+            {
+                Fault("L’effet du premier achat ne s’applique pas au niveau attendu.");
+                yield break;
+            }
+            mesure.apresEffet = park.Coins;
+            mesure.verifie = true;
+            Checked("Premier achat accessible, payé par le HUD et appliqué en partie normale");
+            yield return Settle();
+            yield return Shot("3-premier-effet");
+        }
+
+        IEnumerator TapReview(string id)
+        {
+            var control = Find(id);
+            if (control == null) { Fault("Commande introuvable · " + id); yield break; }
+            Hud.Sheet?.Q<ScrollView>()?.ScrollTo(control);
+            yield return null;
+            yield return Click(Center(control));
+            yield return new WaitForSecondsRealtime(.42f);
         }
 
         IEnumerator Commerce()

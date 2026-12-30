@@ -4,6 +4,7 @@ import re
 from .commun import Refus
 from .parkings import selection
 from atelier.escales import defauts as defauts_escale
+from atelier import traces
 
 ROLES = {"entrance", "activity", "change", "food", "drink", "toilet", "rest", "shop"}
 
@@ -92,6 +93,8 @@ def controler(c):
         if not 2 <= i.get("hauteur", 0) <= 16:
             dire(f"{n} : hauteur maximale entre 2 et 16 m")
         paliers = i.get("paliers", [])
+        if i.get("decor3d") == traces.GABARIT:
+            d.extend(f"{n} : {erreur}" for erreur in traces.verifier(i))
         if len(paliers) != i.get("niveaux", 5) or not 3 <= len(paliers) <= 10:
             dire(f"{n} : cinq paliers attendus (ou niveaux = nombre voulu)")
             continue

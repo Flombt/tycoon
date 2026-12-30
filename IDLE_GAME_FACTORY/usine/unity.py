@@ -193,11 +193,27 @@ def _tour_de_revue():
         f.close()
 
 
-def _jouer(exe, sortie, attente):
+def premiere_minute(dossier, attente=120):
+    """Rejoue l'accueil et le premier achat sur un profil réservé à cet essai."""
+    if os.name != "nt":
+        raise Refus("La première minute se rejoue sous Windows", ["Utiliser le lecteur de revue Windows du jeu."])
+    exe = dossier / "Builds/Revue/Tycoon.exe"
+    sortie = dossier / "Fabrique/revue-premiere-minute"
+    with _tour_de_revue():
+        for _ in range(3):
+            rapport = _jouer(exe, sortie, attente, ("-park-first-minute-only",))
+            if not rapport.get("premiereMinute"):
+                raise Refus("Lecteur de revue à mettre à jour", ["Recompiler la version de revue de ce jeu."])
+            if not rapport.get("masquee") or not rapport["defauts"]:
+                return rapport
+    raise Refus("Fenêtre de revue masquée à trois reprises", ["Relancer l’essai en laissant le lecteur au premier plan."])
+
+
+def _jouer(exe, sortie, attente, options=()):
     shutil.rmtree(sortie, ignore_errors=True)
     sortie.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="revue-", ignore_cleanup_errors=True) as partie:
-        p = subprocess.Popen([str(exe), "-noaudio", "-screen-fullscreen", "0", "-screen-width", "486", "-screen-height", "864", "-park-save", partie, "-park-review", str(sortie), "-logFile", str(sortie / "joueur.log")])
+        p = subprocess.Popen([str(exe), "-noaudio", "-screen-fullscreen", "0", "-screen-width", "486", "-screen-height", "864", "-park-save", partie, "-park-review", str(sortie), "-logFile", str(sortie / "joueur.log"), *options])
         try:
             p.wait(attente)
         except subprocess.TimeoutExpired:

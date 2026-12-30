@@ -126,7 +126,7 @@ namespace MobileTycoon.Park.Qualite
                         var cap = Quaternion.LookRotation(nez, Vector3.up);
                         premiere ??= (at, cap);
                         if (Voiture(at, cap, out var mur)) Noter(p, $"voiture dans « {mur} » en {ici:F1}");
-                        if (Mathf.Abs(ici.y) > .3f) { etage ??= at; if (!Appui(at, .2f)) Noter(p, $"voiture sans sol en {ici:F1}"); }
+                        if (Mathf.Abs(ici.y) > .3f) { etage ??= at; if (!Appui(at, .2f)) Noter(p, $"voiture sans sol en {ici:F2}, {Ecart(at)}"); }
                     }
                     foreach (var v in j.Visitors)
                     {
@@ -134,9 +134,9 @@ namespace MobileTycoon.Park.Qualite
                         var stance = j.Where(v);
                         Vector3 at = V(stance.At), ici = at - origine;
                         if (ici.z > Rue || ici.z < l.South - 1 || ici.x < l.west - 1 || ici.x > l.east + 1 || !marches.Add(Cle(ici, V(stance.Facing), 6))) continue;
-                        if (cages.Any(c => Mathf.Abs(c.x - at.x) < .9f && Mathf.Abs(c.y - at.z) < .9f)) continue;     // dans la cabine, dont le contrôle des plans garantit qu'elle ne barre aucune allée
+                        if (cages.Any(c => Mathf.Abs(c.x - at.x) < 1.15f && Mathf.Abs(c.y - at.z) < 1.15f)) continue;     // dans la cabine ou sa porte, dont le contrôle des plans garantit qu'elle ne barre aucune allée
                         if (Marcheur(at, out var mur)) Noter(p, $"marcheur dans « {mur} » en {ici:F1}");
-                        if (Mathf.Abs(ici.y) > .3f && !Appui(at, .32f)) Noter(p, $"marcheur sans sol en {ici:F1}");
+                        if (Mathf.Abs(ici.y) > .3f && !Appui(at, .32f)) Noter(p, $"marcheur sans sol en {ici:F2}, {Ecart(at)}");
                     }
                 }
                 p.voitures = parties.Count; p.posesVoiture = vues.Count; p.posesMarcheur = marches.Count;
@@ -179,6 +179,8 @@ namespace MobileTycoon.Park.Qualite
             Touche(Physics.OverlapCapsuleNonAlloc(at + Vector3.up * .58f, at + Vector3.up * 1.15f, Corps, touches), out qui);
 
         static bool Touche(int n, out string qui) { qui = n > 0 ? touches[0].name : ""; return n > 0; }
+
+        static string Ecart(Vector3 at) => Physics.Raycast(at + Vector3.up * .5f, Vector3.down, out var sol, 1.2f) ? $"sol à {sol.point.y - at.y:+0.00;-0.00} m" : "aucun sol";
 
         static bool Appui(Vector3 at, float jeu) => Physics.Raycast(at + Vector3.up * .5f, Vector3.down, out var sol, 1.2f) && Mathf.Abs(sol.point.y - at.y) <= jeu;
     }

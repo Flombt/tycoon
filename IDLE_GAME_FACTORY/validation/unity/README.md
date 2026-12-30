@@ -33,3 +33,17 @@ Le script est une vérification d’intégration de la scène en cours. Les cont
 Avec Unity 6000.2.13f1, le pivot est à l’origine du terrain aux niveaux 1 et 5. Les modèles proches et lointains basculent correctement. Les écarts d’enveloppe par rapport aux cotes importées sont inférieurs à 5 mm. Les six visiteurs ont acheté leur entrée une seule fois et terminé leurs trajets. Les maillages animés se croisent avec la billetterie sur les six sorties, notamment avec deux montants au niveau 1 et entre les caisses au niveau 5.
 
 Unity a signalé des quaternions non unitaires à la préparation des poses. Leur normalisation en mémoire sur une seconde copie a supprimé ces messages. Les ticks où les surfaces se croisent sont restés identiques. Garder les deux symptômes dans des vérifications séparées lors d’une correction.
+
+## Valider une scène Unity native et son lecteur
+
+Quand le jeu construit ses maillages et sa simulation dans Unity, noter le point d’entrée de production, la commande de vérification et les étapes représentées dans son journal. Appliquer les mêmes critères de preuve aux maillages natifs, aux trajets, à la simulation et aux images. Les contrôles FBX et Blender s’appliquent aux ressources qui passent par ces formats. [Cas de Port d’Azur](../maritime/PORT-AZUR.md)
+
+- Associer à chaque revue le scénario, le profil d’essai, la résolution, la commande, le verdict et les empreintes des données, du lecteur et des résultats. Utiliser un dossier neuf par scénario. Le lecteur de revue et le lecteur distribué peuvent avoir des assemblages distincts. Rejouer au minimum démarrage, achat, fermeture et recharge dans la version distribuée. Un changement du lecteur ou des données analysées impose de rafraîchir la preuve touchée.
+- Vérifier le verdict d’admission et la correspondance avec ces empreintes avant d’annoncer la validation. Le couple rapport–images permet de comprendre le résultat. Un PNG présent et un exécutable de taille non nulle ne constituent pas une preuve de ce rapprochement.
+- Si la livraison comprend un ZIP Windows, vérifier qu’il contient exactement les fichiers du lecteur et du lanceur plus le guide. Le script compare le contenu, refuse les entrées en double et affiche le nombre de fichiers et le SHA-256 du ZIP. Conserver cette sortie avec le résultat de l’essai sur le lecteur distribué.
+
+```powershell
+python -B IDLE_GAME_FACTORY/validation/unity/verifier_archive_windows.py "<dossier du jeu>" "<archive.zip>" --racine-zip "Port Azur"
+```
+
+Le dossier du jeu contient `Jouer.cmd` et `Builds/Windows`. Le guide s’appelle `Lisez-moi.txt` ou `START_HERE.md`. Omettre `--racine-zip` si ces chemins se trouvent directement à la racine de l’archive. Ce contrôle lit le ZIP et le dossier de livraison, sans lancer le lecteur.

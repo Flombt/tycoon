@@ -12,6 +12,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from atelier.traces import GABARIT
+
 from . import carte, conception, economie, modeles, parkings, references, unity
 from .commun import JEUX, SOCLE, USINE, Refus, dire, ecrire, empreinte, lire
 
@@ -46,7 +48,7 @@ class Production:
     def cle(self, etape):
         amont = [self.etat["etapes"].get(e, {}).get("cle", "?") for e in ETAPES[etape][1]]
         source = {
-            "concept": lambda: [empreinte(self.f / "concept.json", ICI / "conception.py", USINE / "atelier/escales.py")] + ([empreinte(self.f / "parking.json")] if self._neuf() else []),
+            "concept": lambda: [empreinte(self.f / "concept.json", ICI / "conception.py", USINE / "atelier/escales.py", USINE / "atelier/traces.py")] + ([empreinte(self.f / "parking.json")] if self._neuf() else []),
             "carte": lambda: [empreinte(ICI / "carte.py")] + self._plans(),
             "modeles": lambda: sorted(modeles.attendus(self.concept, self.d).values()),
             "sons": lambda: [empreinte(ICI / "audio.py"), repr(self.concept.get("sons"))],
@@ -85,7 +87,7 @@ class Production:
         conception.exiger(self.concept)
         choix = parkings.figer(self.concept, self.f)
         dire(f"  parking {choix['modele']} ({choix['taille']}) : {', '.join(choix['raisons'])}")
-        if not list((self.f / "modeles").glob("*.py")):
+        if not any(i.get("decor3d") == GABARIT for i in self.concept["installations"]) and not list((self.f / "modeles").glob("*.py")):
             dire("  ! aucun modèle propre à ce jeu : modeler au moins l'attraction vedette (references/modeles.md) pour le niveau attendu")
         return dict(zones=len(self.concept["zones"]), batiments=len(self.concept["installations"]))
 

@@ -25,3 +25,20 @@ Deux témoins rendent l’essai crédible : un mur posé sur un trajet et un sol
 | `Projet/` | projet à ouvrir pour regarder un défaut |
 
 Limites : le marcheur n’est pas testé dans une cabine d’ascenseur, le contrôle des plans vérifie qu’elle ne barre aucune allée. Les feuillages comptent comme des obstacles pleins. Les visiteurs assis dans la navette ne sont pas suivis.
+
+## Résultats de référence, 30 décembre 2026
+
+Unity 6000.2.13f1 et Blender 5.3.1, sous Windows.
+
+| Essai | Étendue | Résultat |
+| --- | --- | --- |
+| Plans | 27 plans, 3 tailles, 10 niveaux | aucun défaut |
+| Vrai moteur, taille grande | 27 plans, 10 niveaux, travaux en pleine affluence | aucun contact, 33 s d’attente au plus au passage piéton |
+| Modèles | 27 plans, 3 habillages, 10 niveaux | aucun trajet traversé, 70 000 triangles au plus |
+| Trajets dans Unity | 27 plans, niveaux 1, 5 et 10 : 1 876 voitures, 67 455 poses de voiture, 114 622 poses de marcheur | aucun contact, les deux témoins sont vus |
+| Jeu compilé | parc aquatique, port choisi automatiquement, revue complète | aucun défaut relevé |
+| Parking classique | trois exemples, moteur modifié | aucun contact, 20 s d’attente au plus |
+
+Défauts trouvés par l’essai Unity, puis corrigés : une cabine d’ascenseur sur l’allée du rez-de-chaussée, un garde-corps frôlé par une voiture, des pieds enfoncés de 35 cm en haut des escaliers. Le contrôle Blender les refuse ou les évite désormais.
+
+Non couvert : un jeu complet compilé pour chacune des neuf familles, un téléphone réel, les tailles compacte et grande dans Unity. L’exemple `ferme` est refusé à l’étape économie, manège occupé à 8 %, avec ou sans cette bibliothèque.

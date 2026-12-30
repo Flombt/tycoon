@@ -17,7 +17,7 @@ GUIDE = USINE / ".agents/skills/idle-game-factory/references"
 PREUVES = USINE / "validation/snowlift"
 PAQUET = Path("MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon")
 SKI = Path("Integrations/Snowlift")
-SKILLS_PARC = {"tycoon-capitalisation", "tycoon-exploration", "tycoon-accueil", "tycoon-cycles"}
+SKILLS_PARC = {"tycoon-capitalisation", "tycoon-exploration", "tycoon-accueil", "tycoon-cycles", "tycoon-premiere-minute"}
 CLAUDE = SKILLS_PARC | set("direction-visuelle idle-game-factory intent-engine mobile-tycoon simulation-unity tycoon-boutique tycoon-bugs tycoon-deplacements tycoon-essais tycoon-evenements tycoon-initiative tycoon-interface tycoon-parking tycoon-publicites tycoon-retour tycoon-terrain".split())
 AGENTS = SKILLS_PARC | set("idle-game-factory tycoon-boutique tycoon-evenements tycoon-initiative tycoon-publicites tycoon-retour".split())
 

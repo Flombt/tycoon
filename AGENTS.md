@@ -4,7 +4,7 @@ Au premier message de chaque nouvelle conversation, consulter la [mémoire du pr
 
 ## Démarrer à partir d’une phrase
 
-Pour un nouveau jeu demandé avec un thème ou une phrase courte, récupère ce dépôt si nécessaire. Depuis la racine du clone, exécute une fois `python -B docs/prompt.py -- "<demande d’origine>"`. Si tu pilotes le terminal par programme, tu peux transmettre la phrase en UTF-8 sur l’entrée standard avec `--stdin`.
+Pour un nouveau jeu demandé avec un thème ou une phrase courte, récupère ce dépôt si nécessaire. Depuis `IDLE_GAME_FACTORY`, exécute une fois `python -B -m usine demarrer -- "<demande d’origine>"`. Si tu pilotes le terminal par programme, tu peux transmettre la phrase en UTF-8 avec `--stdin`. Applique le [parcours de conception et de revue](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/premier-jeu.md), y compris le plan et les vues cibles avant Blender.
 
 Prends la sortie comme brief de travail et poursuis la fabrication dans le même chat. Les choix explicites de la personne priment sur les réglages proposés dans le brief. Sur un poste sans Python, reprends le [prompt type du README](README.md#prompt-type-à-copier) et remplace l’univers.
 
@@ -19,6 +19,12 @@ Pour une opération Git demandée, suivre le [contrôle des commits et des envoi
 Dès le concept et à la reprise des mécaniques concernées, appliquer [tycoon-exploration](IDLE_GAME_FACTORY/.agents/skills/tycoon-exploration/SKILL.md) pour les quartiers, les lointains et le zoom, [tycoon-accueil](IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md) pour l’entrée, le parking extensible et la route, et [tycoon-cycles](IDLE_GAME_FACTORY/.agents/skills/tycoon-cycles/SKILL.md) pour les départs et jauges.
 
 Pour chaque nouveau jeu idle ou tycoon et chaque reprise de ces mécaniques, appliquer par défaut `tycoon-initiative`, `tycoon-evenements`, `tycoon-boutique`, `tycoon-retour`, `tycoon-publicites` et `tycoon-interface`. Adapter l’événement au décor réel du jeu, conserver un parcours gratuit complet et une seule offre latérale discrète. Retirer des écrans les sous-titres explicatifs, les conversions en euros approximatives et les soldes répétés. Respecter les choix explicites de la personne et vérifier visuellement les écrans avant livraison. Les services marchands restent inactifs sans configuration dédiée.
+
+## Première minute et comparaison
+
+Pour un jeu neuf, appliquer [tycoon-premiere-minute](IDLE_GAME_FACTORY/.agents/skills/tycoon-premiere-minute/SKILL.md) avant les modèles définitifs. Rejouer l’exemple de marina, de réseau ferroviaire ou d’aéroport si son cycle convient. Sinon, faire une scène de départ centrée sur la mécanique demandée. Relier la première décision à un effet mesurable sur le jeu livré.
+
+Pour comparer deux révisions du kit sur des demandes identiques, suivre le [comparatif du premier prompt](IDLE_GAME_FACTORY/validation/premier-prompt/README.md).
 
 ## Prévenir les récidives
 

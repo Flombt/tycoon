@@ -215,7 +215,12 @@ class Lieu:
                 if abs(p.z - z) < d: F = np.minimum(F, C.boite(p.x, p.y, (p.ax, p.ay), 1.62 + marge * .65, 1.03 + marge * .65))
         if pied:
             for a, b in self.pas.values():
-                if abs(a[2] - z) < d: F = np.minimum(F, C.seg(a, b, .62 + marge * .5))
+                if abs(a[2] - z) < d:
+                    G = C.seg(a, b, .62 + marge * .5)
+                    for p, q in ((a, b), (b, a)):                 # en haut d'une volée, le palier s'arrête net : arrondi, il recouvrait les deux premières marches
+                        if any(math.dist(p, h) < .05 for h, _ in self.marches.values()) and math.dist(p[:2], q[:2]) > .05:
+                            G = np.maximum(G, -((C.gx - p[0]) * (q[0] - p[0]) + (C.gy - p[1]) * (q[1] - p[1])) / math.dist(p[:2], q[:2]))
+                    F = np.minimum(F, G)
         return F
 
     def pente(self, marge=0.):
@@ -393,7 +398,7 @@ def garde_corps(l, D, z, C_=None, saut=.25):
         for a, b in zip(L, L[1:]):
             k = max(1, math.ceil(math.dist(a, b) / 1.1)); pts += [(a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k) for i in range(k)]
         pts.append(pts[0])
-        ok = [l.jeu(x, y, z, z + 1) > .12 and y < BORD - .4 and not any(abs(q - z) < .5 and q != z and C.lire(B, x, y) < .15 for q, B in l.haut) for x, y in pts]
+        ok = [l.jeu(x, y, z, z + 1) > .2 and y < BORD - .4 and not any(abs(q - z) < .5 and q != z and C.lire(B, x, y) < .15 for q, B in l.haut) for x, y in pts]
         for p, o in zip(pts, ok):
             if o: run.append(p)
             if not o or p is pts[-1]:
@@ -1018,7 +1023,7 @@ def niveau(P, n):
 
 def _porter(l, dix, z):
     """les quais du niveau 10, relus sur la grille du niveau courant"""
-    c = l.C; l2 = Lieu.__new__(Lieu); l2.C, l2.lanes, l2.N, l2.pas = c, dix.lanes, dix.N, dix.pas; return l2.champ(z, .34)
+    c = l.C; l2 = Lieu.__new__(Lieu); l2.C, l2.lanes, l2.N, l2.pas, l2.marches = c, dix.lanes, dix.N, dix.pas, dix.marches; return l2.champ(z, .34)
 
 
 def gardien(l):
@@ -1056,6 +1061,8 @@ def verifier(P, n, B, qui):
                 c = (round(x * 4), round(y * 4), round(z * 4), round(ux * 4), round(uy * 4))
                 if c in fait: continue
                 fait.add(c); a, b = pas[max(0, k - 3)], pas[min(len(pas) - 1, k + 3)]; m = math.hypot(b[0] - a[0], b[1] - a[1]); pente = (b[2] - a[2]) / m if m > .1 else 0; z = (a[2] + b[2]) / 2; appui(x, y, z, nom)
+                for d in (-1.42, -.7, 0, .7, 1.42):          # en travers : un poteau fin passe entre deux rayons en long
+                    for h in (.40, .62, .84): rayon((x + ux * d + uy * .72, y + uy * d - ux * .72, z + h + pente * d), (x + ux * d - uy * .72, y + uy * d + ux * .72, z + h + pente * d), nom)
                 for w in (-.72, 0, .72):
                     for h in (.32, .85, 1.38 if abs(w) < .5 else .85): d = 1.44 if h < 1 else .75; rayon((x - ux * d + uy * w, y - uy * d - ux * w, z + h - pente * d), (x + ux * d + uy * w, y + uy * d - ux * w, z + h + pente * d), nom)
         cages = [p_[:2] for p_, q_ in zip(pied, pied[1:]) if math.dist(p_[:2], q_[:2]) < .05 and abs(p_[2] - q_[2]) > .5]

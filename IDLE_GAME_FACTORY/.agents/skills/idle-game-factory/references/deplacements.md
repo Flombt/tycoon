@@ -33,3 +33,4 @@ La sortie donne qui, où et de combien. Corriger **la géométrie ou la règle**
 | Un visiteur saute de 80 cm en arrivant au trottoir | décalage de côté perdu au changement de phase | il est transmis |
 | Le parking se bloque quand il est plein | les arrivées passaient toujours avant les départs | priorité aux départs après 15 s |
 | La navette apparaît au milieu de la route | son horaire change avec le niveau | l'horaire repart de zéro à l'ouverture |
+| Deux clients du bout de file occupent la même position | le rang est borné au dernier emplacement tandis que d’autres clients entrent | réserver un emplacement distinct ou gérer l’excédent en amont. Tester la file pleine, un arrivant supplémentaire et l’avancement après le premier service. [Cas du port](../../../../validation/maritime/PORT-AZUR.md) |

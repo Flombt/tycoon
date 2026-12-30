@@ -328,9 +328,9 @@ def _longueur(q):
     return sum(math.hypot(q[i + 2] - q[i], q[i + 3] - q[i + 1]) for i in range(0, len(q) - 2, 2))
 
 
-def premier_ecran(concept, carte, aspect=486 / 864):
-    """débord, en fraction d'écran, de ce qui est ouvert au départ et du parking ; même cadrage que ParkGame.MakeView et ParkReview.FirstView"""
-    lacet, T, pk = math.radians(-11.5), carte["terrains"], carte["parking"]
+def cadrage_depart(concept, carte, aspect=486 / 864):
+    """Centre et largeur du cadrage de départ, d'après ParkGame.MakeView."""
+    lacet, T, pk = math.radians(CAMERA[1]), carte["terrains"], carte["parking"]
     c, s = math.cos(lacet), -math.sin(lacet)
     P = parkings.pour(concept)
     (a, b), sud = P.ouest_est(1), P.sud(1)
@@ -339,11 +339,23 @@ def premier_ecran(concept, carte, aspect=486 / 864):
     bandes.append(((pk["x"] + (a + b) / 2) * c + pk["z"] * s, ((b - a) * abs(c) + 10 * abs(s)) / 2))
     g, d = min(m - r for m, r in bandes), max(m + r for m, r in bandes)
     large = min(42, max(31, d - g + 2))
-    haut = large / aspect / math.sin(math.radians(46))
+    haut = large / aspect / math.sin(math.radians(CAMERA[0]))
     porte = next(t for i, t in ((i, T[i["id"]]) for i in concept["installations"]) if i["role"] == "entrance")
     z0 = max(pk["z"] + sud - 2 + haut * 0.37, pk["z"] + 20)
     x0 = porte["x"] + c * ((g + d) / 2 - (porte["x"] * c + z0 * s))
     z0 += s * ((g + d) / 2 - (porte["x"] * c + z0 * s))
+    return x0, z0, large
+
+
+def premier_ecran(concept, carte, aspect=486 / 864):
+    """Débord, en fraction d'écran, des bâtiments ouverts et du parking."""
+    T, pk = carte["terrains"], carte["parking"]
+    lacet = math.radians(CAMERA[1])
+    c, s = math.cos(lacet), -math.sin(lacet)
+    a, b = parkings.pour(concept).ouest_est(1)
+    ouverts = [T[i["id"]] for i in concept["installations"] if i.get("ouvert")]
+    x0, z0, large = cadrage_depart(concept, carte, aspect)
+    haut = large / aspect / math.sin(math.radians(CAMERA[0]))
     vue = lambda x, z: (0.5 + ((x - x0) * c + (z - z0) * s) / large, 0.5 + (-(x - x0) * s + (z - z0) * c) / haut)
     trop = 0
     for t in ouverts:

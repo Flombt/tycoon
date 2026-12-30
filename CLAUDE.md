@@ -6,7 +6,7 @@ Ce dépôt sert à fabriquer un jeu mobile de gestion complet à partir d'une ph
 
 Lire d’abord la [mémoire du projet](MEMOIRE.md). Si elle a déjà été lue dans cette conversation, passer directement à la demande. Pour une question ou une mise à jour des règles, ne lancer aucune fabrication. Les étapes suivantes concernent une demande de jeu.
 
-Pour un nouveau jeu demandé avec un thème ou une phrase courte, exécute `python -B docs/prompt.py -- "<demande d’origine>"` depuis la racine du clone. Tu peux aussi transmettre la phrase en UTF-8 sur l’entrée standard avec `--stdin`. Réutilise le brief de la demande actuelle s’il a déjà été généré. Poursuis ensuite la fabrication dans la même conversation. Les choix explicites de la personne priment. Sur un poste sans Python, reprends le [prompt type du README](README.md#prompt-type-à-copier) et remplace l’univers.
+Pour un nouveau jeu demandé avec un thème ou une phrase courte, exécute `python -B -m usine demarrer -- "<demande d’origine>"` depuis `IDLE_GAME_FACTORY`. Tu peux aussi transmettre la phrase en UTF-8 sur l’entrée standard avec `--stdin`. Réutilise le brief de la demande actuelle s’il a déjà été généré. Poursuis ensuite la fabrication dans la même conversation. Les choix explicites de la personne priment. Sur un poste sans Python, reprends le [prompt type du README](README.md#prompt-type-à-copier) et remplace l’univers.
 
 ## Marche à suivre
 
@@ -14,8 +14,8 @@ Pour un nouveau jeu demandé avec un thème ou une phrase courte, exécute `pyth
 2. **Suivre [le skill de l'usine](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md)**, dans l'ordre. À chaque création, reprise ou correction, appliquer [tycoon-essais](.claude/skills/tycoon-essais/SKILL.md) pour cibler un ou deux scénarios critiques et éviter les essais longs redondants.
 3. **Avant d’écrire le concept**, consulter les [écrans validés et les refus](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/snowlift.md), regarder les captures du [niveau attendu](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/niveau-attendu.md) et lire les [décisions déjà prises](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/decisions.md).
 4. **Ne pas refaire les erreurs déjà faites.** Quatre fiches d'une page : [terrain et chemins](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/terrain.md), [parking](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/parking.md), [déplacements et collisions](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/deplacements.md), [leçons](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/lecons.md). Avant d'ajouter ou de modifier une mécanique, chercher le cas dans [BUGS-ET-CORRECTIONS](BUGS-ET-CORRECTIONS/README.md).
-5. **Modeler deux à quatre attractions propres au jeu**, vedette comprise. Le catalogue seul donne un jeu correct, pas un jeu au niveau du ski.
-6. **Regarder les captures de la revue** comme un joueur, parking compris, corriger, puis livrer `Jouer.cmd`.
+5. **Prévisualiser le concept avant Blender** avec `python -B -m usine previsualiser <jeu>`. Regarder le plan et les deux vues cibles. Si tu peux générer des images, illustrer les cadrages avec le brief du jeu et rattacher les résultats exploitables. Modeler deux à quatre attractions propres au jeu, vedette comprise, avec les [outils de premier jeu](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/premier-jeu.md).
+6. **Comparer les captures avec le jeu** avec `python -B -m usine comparer <jeu> --jouer`. Regarder la première partie et les captures de la revue complète, parking compris, corriger, puis livrer `Jouer.cmd`.
 
 Dès le concept et à la reprise des mécaniques concernées, appliquer [tycoon-exploration](IDLE_GAME_FACTORY/.agents/skills/tycoon-exploration/SKILL.md) pour les quartiers, les lointains et le zoom, [tycoon-accueil](IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md) pour l’entrée, le parking extensible et la route, et [tycoon-cycles](IDLE_GAME_FACTORY/.agents/skills/tycoon-cycles/SKILL.md) pour les départs et jauges.
 
@@ -70,6 +70,12 @@ Ne pas lire tout le dépôt : le skill dit quoi ouvrir et quand. Pour comprendre
 - Pour une création ou une correction de jeu, appliquer le [plan d’équipe](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/equipe.md). Le pilote délègue les lots indépendants à plusieurs agents dans la limite des places disponibles. Il vérifie le partage des sources avec `python -B -m usine equipe` depuis `IDLE_GAME_FACTORY`, réserve les sources avec `python -B -m usine.lots` avant les écritures parallèles, rassemble les preuves et garde seul la main sur les validations partagées. Si la délégation est indisponible, couvrir les mêmes responsabilités et le signaler. Une simple consultation de contexte ne lance aucune équipe.
 - Pour une opération Git demandée, suivre le [contrôle des commits et des envois](IDLE_GAME_FACTORY/validation/equipe/GIT.md). Le pilote vérifie les conflits, l’index exact et les révisions sortantes avec les profils de relecture, puis confirme la révision distante après un envoi autorisé. Une relecture seule n’autorise ni commit ni publication.
 - Ne déclarer vérifié que ce que `python -m usine etat` montre comme fait.
+
+## Première minute et comparaison
+
+Pour un jeu neuf, appliquer [tycoon-premiere-minute](IDLE_GAME_FACTORY/.agents/skills/tycoon-premiere-minute/SKILL.md) avant les modèles définitifs. Rejouer l’exemple de marina, de réseau ferroviaire ou d’aéroport si son cycle convient. Sinon, faire une scène de départ centrée sur la mécanique demandée. Relier la première décision à un effet mesurable sur le jeu livré.
+
+Pour comparer deux révisions du kit sur des demandes identiques, suivre le [comparatif du premier prompt](IDLE_GAME_FACTORY/validation/premier-prompt/README.md).
 
 ## Prévenir les récidives
 
