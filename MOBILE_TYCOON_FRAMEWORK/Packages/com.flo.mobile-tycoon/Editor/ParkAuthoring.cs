@@ -44,6 +44,7 @@ namespace MobileTycoon.Park
             catalog.panel = Panel();
             Models(catalog, spec, sheet);
             Sounds(catalog);
+            LandscapeAuthoring.Fill(catalog);
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
             Scene(catalog, spec);
@@ -65,7 +66,7 @@ namespace MobileTycoon.Park
             return a;
         }
 
-        static Material Material(string name, string shader, Action<Material> fill)
+        internal static Material Material(string name, string shader, Action<Material> fill)
         {
             var s = Shader.Find("Mobile Tycoon/" + shader);
             if (!s || ShaderUtil.ShaderHasError(s)) throw new BuildFailedException("Shader invalide · " + shader);
@@ -91,7 +92,7 @@ namespace MobileTycoon.Park
         }
 
         // ------------------------------------------------------------ meshes
-        static Mesh Bake(Mesh source, Matrix4x4 at, string name)
+        internal static Mesh Bake(Mesh source, Matrix4x4 at, string name)
         {
             var mesh = new Mesh { name = name, indexFormat = source.indexFormat };
             bool mirror = at.determinant < 0;

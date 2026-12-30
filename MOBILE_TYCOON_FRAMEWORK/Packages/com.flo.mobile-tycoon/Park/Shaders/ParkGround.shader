@@ -21,6 +21,15 @@ Shader "Mobile Tycoon/Park Ground"
         _Grain ("Grain", Range(0,.2)) = .045
         _Seam ("Deck light", Color) = (.35,.88,.95,1)
         _Deck ("Deck in space", Float) = 0
+        [NoScaleOffset] _Land ("Landscape", 2D) = "black" {}
+        _LandFrame ("Landscape frame", Vector) = (0,0,1,1)
+        _HasLand ("Composed landscape", Float) = 0
+        _Meadow ("Meadow", Color) = (.5,.7,.4,1)
+        _Heath ("Heath", Color) = (.7,.6,.5,1)
+        _Pool ("Pond", Color) = (.4,.7,.8,1)
+        _Pool2 ("Pond, other tone", Color) = (.3,.6,.8,1)
+        _Bank ("Bank", Color) = (.9,.9,.8,1)
+        _Under ("Undergrowth", Range(0,.5)) = .16
     }
     SubShader
     {
@@ -28,7 +37,10 @@ Shader "Mobile Tycoon/Park Ground"
         CGPROGRAM
         #pragma surface surf Lambert noforwardadd
         #pragma target 3.0
-        sampler2D _Field;
+        sampler2D _Field, _Land;
+        float4 _LandFrame;
+        half4 _Meadow, _Heath, _Pool, _Pool2, _Bank;
+        half _HasLand, _Under;
         float4 _Frame, _Road, _Bend, _Pit0, _Pit1, _Pit2, _Pit3;
         float4 _Orbit0, _Orbit1, _Orbit2;
         float _Explored;
@@ -120,6 +132,19 @@ Shader "Mobile Tycoon/Park Ground"
             o.Albedo = lerp(0, c, hull) * (1 - lit);
             o.Emission = lerp(space, 0, hull) + _Seam.rgb * lit * approach;
         }
+        // What lies between the groves: one sheet of meadow, heath and undergrowth, drawn across every future lot.
+        half3 wilds (float2 p, float w, float broad, float fine)
+        {
+            half4 l = tex2D(_Land, (p - _LandFrame.xy) * _LandFrame.zw);
+            float bank = (l.a - .5) * 8;
+            half3 c = lerp(_Forest.rgb, _Meadow.rgb, smoothstep(.36, .64, l.g + (fine - .5) * .16 + (broad - .5) * .2));
+            c = lerp(c, _Heath.rgb, smoothstep(.4, .6, l.b + (fine - .5) * .16 + (broad - .5) * .2));
+            c *= 1 - _Under * saturate(l.r * step(.6, bank) + (broad - .5) * .35);
+            half ripple = noise(float2(p.x * .5 + p.y * .13, p.y * 1.7));
+            half3 pool = lerp(_Pool.rgb, _Pool2.rgb, saturate(l.r)) * (.95 + .1 * ripple) * (1 + .09 * smoothstep(-2.4, -.2, bank));
+            c = lerp(c, _Bank.rgb * (.94 + .12 * fine), cover(bank - .62 - (fine - .5) * .5, max(w, .22)));
+            return lerp(c, pool, cover(bank, max(w, .12)));
+        }
         void surf (Input IN, inout SurfaceOutput o)
         {
             float2 p = IN.worldPos.xz;
@@ -133,7 +158,8 @@ Shader "Mobile Tycoon/Park Ground"
             if (_Deck > .5) { deck(p, d, road, w, broad, fine, o); return; }
             // The forest gives way with a soft, uneven border.
             float edge = min(d.r, road - 1.3) + (broad - .5) * .9 + (fine - .5) * .5;
-            half3 c = lerp(_Forest.rgb, _Rim.rgb, cover(edge - .75, .7));
+            half3 wild = _HasLand > .5 ? wilds(p, w, broad, fine) : _Forest.rgb;
+            half3 c = lerp(wild, _Rim.rgb, cover(edge - .75, .7));
             c = lerp(c, _Soil.rgb, cover(edge, .5));
             half g = broad * .65 + fine * .35 - .5;
             c *= (1 + g * _Grain * 2) * (1 - .07 * saturate(1 - hard / .8));

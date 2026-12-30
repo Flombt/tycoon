@@ -1,0 +1,1054 @@
+{
+ "schema": 1,
+ "nom": "Massif calcaire",
+ "graine": 918,
+ "maille": 12,
+ "variation": 0.1,
+ "etendueSousBois": 42,
+ "palette": [
+  {
+   "role": "feuillage",
+   "tons": [
+    "#568A4C"
+   ]
+  },
+  {
+   "role": "feuillage2",
+   "tons": [
+    "#8DB350"
+   ]
+  },
+  {
+   "role": "feuillage3",
+   "tons": [
+    "#A9B65A"
+   ]
+  },
+  {
+   "role": "palme",
+   "tons": [
+    "#7FA64A"
+   ]
+  },
+  {
+   "role": "plumet",
+   "tons": [
+    "#D98A4E"
+   ]
+  },
+  {
+   "role": "tronc",
+   "tons": [
+    "#8A6248"
+   ]
+  },
+  {
+   "role": "tronc_clair",
+   "tons": [
+    "#EFEDE4"
+   ]
+  },
+  {
+   "role": "marque",
+   "tons": [
+    "#4E4640"
+   ]
+  },
+  {
+   "role": "roche",
+   "tons": [
+    "#A9A79F"
+   ]
+  },
+  {
+   "role": "cassure",
+   "tons": [
+    "#D2CEC2"
+   ]
+  },
+  {
+   "role": "mousse",
+   "tons": [
+    "#8FA35A"
+   ]
+  },
+  {
+   "role": "herbe",
+   "tons": [
+    "#C9BE72"
+   ]
+  },
+  {
+   "role": "couvre_sol",
+   "tons": [
+    "#8C76B4"
+   ]
+  },
+  {
+   "role": "fleur",
+   "tons": [
+    "#F0C445"
+   ]
+  },
+  {
+   "role": "succulente",
+   "tons": [
+    "#7E9C6A"
+   ]
+  },
+  {
+   "role": "bois_mort",
+   "tons": [
+    "#A58A70"
+   ]
+  }
+ ],
+ "sol": {
+  "prairie": "#A9C26B",
+  "lande": "#C2BE8B",
+  "nappe": "#6FB6C4",
+  "nappe2": "#4E93AE",
+  "rive": "#D8D3BF",
+  "sousBois": 0.3,
+  "lisiere": 2
+ },
+ "recettes": [
+  {
+   "id": "pessiere",
+   "rayonMin": 5,
+   "rayonMax": 10,
+   "coeur": [
+    {
+     "m": "epicea-a",
+     "poids": 3.0
+    },
+    {
+     "m": "epicea-b",
+     "poids": 3.0
+    },
+    {
+     "m": "epicea-c",
+     "poids": 1.4
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "epicea-d",
+     "poids": 0.8
+    },
+    {
+     "m": "epicea-a",
+     "poids": 1.0,
+     "taille": 0.68
+    },
+    {
+     "m": "epicea-b",
+     "poids": 1.0,
+     "taille": 0.62
+    },
+    {
+     "m": "epicea-c",
+     "poids": 1.3,
+     "taille": 0.8
+    }
+   ],
+   "tapis": [
+    {
+     "m": "fougere-a",
+     "poids": 1.6
+    },
+    {
+     "m": "buisson-b",
+     "poids": 1.0
+    },
+    {
+     "m": "souche-a",
+     "poids": 0.35
+    },
+    {
+     "m": "graminee-b",
+     "poids": 1.0
+    }
+   ],
+   "roches": [
+    {
+     "m": "bloc-a",
+     "poids": 1
+    },
+    {
+     "m": "bloc-b",
+     "poids": 1
+    },
+    {
+     "m": "dalle-b",
+     "poids": 1
+    }
+   ],
+   "rochesMin": 0,
+   "rochesMax": 2,
+   "semis": 0.05,
+   "espace": 0.86,
+   "allonge": 1.7
+  },
+  {
+   "id": "bouquet-epicea",
+   "rayonMin": 2.5,
+   "rayonMax": 4.5,
+   "coeur": [
+    {
+     "m": "epicea-b",
+     "poids": 2.0
+    },
+    {
+     "m": "epicea-c",
+     "poids": 2.0
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "epicea-d",
+     "poids": 0.8
+    },
+    {
+     "m": "epicea-a",
+     "poids": 0.8,
+     "taille": 0.65
+    },
+    {
+     "m": "epicea-c",
+     "poids": 1.0,
+     "taille": 0.75
+    }
+   ],
+   "tapis": [
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "tapis-a",
+     "poids": 1.0
+    }
+   ],
+   "roches": [
+    {
+     "m": "bloc-b",
+     "poids": 1
+    }
+   ],
+   "rochesMin": 0,
+   "rochesMax": 1,
+   "semis": 0.1,
+   "espace": 0.8
+  },
+  {
+   "id": "boulaie",
+   "rayonMin": 3.5,
+   "rayonMax": 7,
+   "coeur": [
+    {
+     "m": "bouleau-a",
+     "poids": 3.0
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 2.0
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "bouleau-b",
+     "poids": 1.0,
+     "taille": 0.8
+    },
+    {
+     "m": "buisson-b",
+     "poids": 0.6
+    }
+   ],
+   "tapis": [
+    {
+     "m": "graminee-b",
+     "poids": 2.4
+    },
+    {
+     "m": "tapis-a",
+     "poids": 1.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 1.0
+    }
+   ],
+   "roches": [
+    {
+     "m": "bloc-b",
+     "poids": 1
+    }
+   ],
+   "rochesMin": 0,
+   "rochesMax": 1,
+   "semis": 0.13,
+   "espace": 0.86,
+   "allonge": 2
+  },
+  {
+   "id": "hetraie",
+   "rayonMin": 5,
+   "rayonMax": 9,
+   "coeur": [
+    {
+     "m": "feuillu-a",
+     "poids": 3.0
+    },
+    {
+     "m": "feuillu-b",
+     "poids": 2.0
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "feuillu-c",
+     "poids": 2.0
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 0.6
+    }
+   ],
+   "tapis": [
+    {
+     "m": "fougere-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-b",
+     "poids": 1.4
+    },
+    {
+     "m": "souche-a",
+     "poids": 0.2
+    }
+   ],
+   "roches": [
+    {
+     "m": "bloc-a",
+     "poids": 1
+    },
+    {
+     "m": "eboulis-a",
+     "poids": 1
+    }
+   ],
+   "rochesMin": 0,
+   "rochesMax": 2,
+   "semis": 0.08,
+   "espace": 0.84,
+   "allonge": 1.3
+  },
+  {
+   "id": "haie",
+   "rayonMin": 2.5,
+   "rayonMax": 5,
+   "coeur": [
+    {
+     "m": "feuillu-c",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.0,
+     "taille": 0.75
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "buisson-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-b",
+     "poids": 2.0
+    }
+   ],
+   "tapis": [
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "tapis-a",
+     "poids": 1.0
+    }
+   ],
+   "roches": [],
+   "rochesMin": 0,
+   "rochesMax": 0,
+   "semis": 0.14,
+   "allonge": 3.2
+  },
+  {
+   "id": "prairie",
+   "rayonMin": 3,
+   "rayonMax": 6,
+   "coeur": [],
+   "lisiere": [],
+   "tapis": [
+    {
+     "m": "graminee-b",
+     "poids": 3.0
+    },
+    {
+     "m": "tapis-a",
+     "poids": 2.4
+    },
+    {
+     "m": "graminee-a",
+     "poids": 1.0
+    },
+    {
+     "m": "buisson-a",
+     "poids": 0.3
+    }
+   ],
+   "roches": [],
+   "rochesMin": 0,
+   "rochesMax": 0,
+   "semis": 0.12,
+   "allonge": 1.8
+  },
+  {
+   "id": "pierrier",
+   "rayonMin": 3.5,
+   "rayonMax": 7,
+   "coeur": [],
+   "lisiere": [],
+   "tapis": [
+    {
+     "m": "graminee-a",
+     "poids": 1.4
+    },
+    {
+     "m": "buisson-b",
+     "poids": 0.6
+    },
+    {
+     "m": "tapis-a",
+     "poids": 0.6
+    }
+   ],
+   "roches": [
+    {
+     "m": "eboulis-a",
+     "poids": 3.0
+    },
+    {
+     "m": "bloc-b",
+     "poids": 2.4
+    },
+    {
+     "m": "bloc-a",
+     "poids": 1.4
+    },
+    {
+     "m": "dalle-b",
+     "poids": 1.0,
+     "taille": 1.1
+    }
+   ],
+   "rochesMin": 5,
+   "rochesMax": 9,
+   "semis": 0.1,
+   "allonge": 2.4,
+   "rare": true
+  },
+  {
+   "id": "aiguilles",
+   "rayonMin": 5,
+   "rayonMax": 8,
+   "coeur": [
+    {
+     "m": "epicea-c",
+     "poids": 1.0,
+     "taille": 0.8
+    },
+    {
+     "m": "epicea-b",
+     "poids": 0.6,
+     "taille": 0.7
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "epicea-d",
+     "poids": 1.0
+    }
+   ],
+   "tapis": [
+    {
+     "m": "graminee-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-b",
+     "poids": 1.0
+    }
+   ],
+   "roches": [
+    {
+     "m": "dent-a",
+     "poids": 3.0,
+     "taille": 2.2
+    },
+    {
+     "m": "dent-b",
+     "poids": 2.4,
+     "taille": 2.1
+    },
+    {
+     "m": "dalle-a",
+     "poids": 1.4,
+     "taille": 1.7
+    },
+    {
+     "m": "bloc-a",
+     "poids": 2.0,
+     "taille": 1.5
+    }
+   ],
+   "rochesMin": 7,
+   "rochesMax": 10,
+   "semis": 0.08,
+   "espace": 1.4,
+   "allonge": 1.9,
+   "rare": true
+  }
+ ],
+ "secteurs": [
+  {
+   "id": "entree",
+   "nom": "Prairie de l’entrée",
+   "x": 2,
+   "z": -50,
+   "portee": 28,
+   "couverture": 0.66,
+   "recettes": [
+    {
+     "m": "prairie",
+     "poids": 3.0
+    },
+    {
+     "m": "haie",
+     "poids": 1.6
+    },
+    {
+     "m": "boulaie",
+     "poids": 1.0
+    }
+   ],
+   "isole": 0.22,
+   "isoles": [
+    {
+     "m": "bouleau-b",
+     "poids": 1.4
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.2
+    },
+    {
+     "m": "buisson-a",
+     "poids": 2.0
+    },
+    {
+     "m": "bloc-b",
+     "poids": 0.8
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.4
+    },
+    {
+     "m": "tapis-a",
+     "poids": 1.6
+    },
+    {
+     "m": "buisson-a",
+     "poids": 0.7
+    }
+   ],
+   "prairie": 0.62,
+   "lande": 0.18,
+   "tailleMin": 0.75,
+   "tailleMax": 1.05
+  },
+  {
+   "id": "pessiere",
+   "nom": "Pessière",
+   "x": -60,
+   "z": 34,
+   "portee": 46,
+   "couverture": 1,
+   "recettes": [
+    {
+     "m": "pessiere",
+     "poids": 5.0
+    },
+    {
+     "m": "bouquet-epicea",
+     "poids": 1.4
+    },
+    {
+     "m": "pierrier",
+     "poids": 0.7
+    }
+   ],
+   "isole": 0.3,
+   "isoles": [
+    {
+     "m": "epicea-a",
+     "poids": 2.0
+    },
+    {
+     "m": "epicea-b",
+     "poids": 1.6
+    },
+    {
+     "m": "epicea-d",
+     "poids": 1.0
+    }
+   ],
+   "raccord": [
+    {
+     "m": "fougere-a",
+     "poids": 1.6
+    },
+    {
+     "m": "buisson-b",
+     "poids": 1.6
+    },
+    {
+     "m": "graminee-b",
+     "poids": 1.4
+    }
+   ],
+   "prairie": 0.22,
+   "lande": 0.12,
+   "tailleMin": 0.9,
+   "tailleMax": 1.45,
+   "angle": 16
+  },
+  {
+   "id": "coeur",
+   "nom": "Clairières du parc",
+   "x": 2,
+   "z": 48,
+   "portee": 25,
+   "couverture": 0.85,
+   "recettes": [
+    {
+     "m": "bouquet-epicea",
+     "poids": 2.0
+    },
+    {
+     "m": "boulaie",
+     "poids": 1.8
+    },
+    {
+     "m": "haie",
+     "poids": 1.4
+    },
+    {
+     "m": "prairie",
+     "poids": 1.4
+    },
+    {
+     "m": "pierrier",
+     "poids": 0.8
+    }
+   ],
+   "isole": 0.28,
+   "isoles": [
+    {
+     "m": "bouleau-a",
+     "poids": 1.0
+    },
+    {
+     "m": "epicea-c",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.0
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.4
+    },
+    {
+     "m": "tapis-a",
+     "poids": 1.2
+    },
+    {
+     "m": "buisson-b",
+     "poids": 1.2
+    }
+   ],
+   "prairie": 0.55,
+   "lande": 0.16,
+   "tailleMin": 0.85,
+   "tailleMax": 1.2
+  },
+  {
+   "id": "aiguilles",
+   "nom": "Aiguilles calcaires",
+   "x": -22,
+   "z": 136,
+   "portee": 33,
+   "couverture": 0.9,
+   "recettes": [
+    {
+     "m": "aiguilles",
+     "poids": 2.4
+    },
+    {
+     "m": "pierrier",
+     "poids": 3.0
+    },
+    {
+     "m": "bouquet-epicea",
+     "poids": 3.0
+    },
+    {
+     "m": "prairie",
+     "poids": 1.0
+    }
+   ],
+   "isole": 0.4,
+   "isoles": [
+    {
+     "m": "epicea-d",
+     "poids": 1.4
+    },
+    {
+     "m": "dent-b",
+     "poids": 1.4
+    },
+    {
+     "m": "bloc-a",
+     "poids": 1.6
+    },
+    {
+     "m": "epicea-c",
+     "poids": 1.0
+    }
+   ],
+   "raccord": [
+    {
+     "m": "eboulis-a",
+     "poids": 1.0
+    },
+    {
+     "m": "graminee-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-b",
+     "poids": 1.0
+    }
+   ],
+   "prairie": 0.24,
+   "lande": 0.46,
+   "tailleMin": 0.8,
+   "tailleMax": 1.15,
+   "angle": -14
+  },
+  {
+   "id": "lac",
+   "nom": "Combe du lac",
+   "x": 58,
+   "z": 82,
+   "portee": 34,
+   "couverture": 0.72,
+   "recettes": [
+    {
+     "m": "boulaie",
+     "poids": 3.0
+    },
+    {
+     "m": "prairie",
+     "poids": 3.0
+    },
+    {
+     "m": "bouquet-epicea",
+     "poids": 1.0
+    }
+   ],
+   "isole": 0.18,
+   "isoles": [
+    {
+     "m": "bouleau-a",
+     "poids": 2.0
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 1.4
+    },
+    {
+     "m": "bloc-b",
+     "poids": 0.8
+    },
+    {
+     "m": "roseau-a",
+     "poids": 0.8
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "tapis-a",
+     "poids": 1.6
+    },
+    {
+     "m": "roseau-a",
+     "poids": 0.4
+    }
+   ],
+   "prairie": 0.6,
+   "lande": 0.12,
+   "tailleMin": 0.85,
+   "tailleMax": 1.2,
+   "angle": 10
+  },
+  {
+   "id": "hetraie",
+   "nom": "Hêtraie",
+   "x": 62,
+   "z": 12,
+   "portee": 38,
+   "couverture": 0.95,
+   "recettes": [
+    {
+     "m": "hetraie",
+     "poids": 5.0
+    },
+    {
+     "m": "haie",
+     "poids": 1.0
+    },
+    {
+     "m": "boulaie",
+     "poids": 0.8
+    }
+   ],
+   "isole": 0.24,
+   "isoles": [
+    {
+     "m": "feuillu-a",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-b",
+     "poids": 1.4
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.0
+    }
+   ],
+   "raccord": [
+    {
+     "m": "fougere-a",
+     "poids": 1.8
+    },
+    {
+     "m": "buisson-b",
+     "poids": 1.4
+    },
+    {
+     "m": "graminee-b",
+     "poids": 1.0
+    }
+   ],
+   "prairie": 0.34,
+   "lande": 0.1,
+   "tailleMin": 0.9,
+   "tailleMax": 1.35,
+   "angle": 6
+  },
+  {
+   "id": "arriere",
+   "nom": "Haut du massif",
+   "x": 10,
+   "z": 210,
+   "portee": 72,
+   "couverture": 0.9,
+   "recettes": [
+    {
+     "m": "pessiere",
+     "poids": 4.0
+    },
+    {
+     "m": "pierrier",
+     "poids": 1.0
+    },
+    {
+     "m": "bouquet-epicea",
+     "poids": 1.4
+    }
+   ],
+   "isole": 0.16,
+   "isoles": [
+    {
+     "m": "epicea-a",
+     "poids": 1.0
+    },
+    {
+     "m": "epicea-c",
+     "poids": 1.0
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 1.0
+    }
+   ],
+   "prairie": 0.3,
+   "lande": 0.3,
+   "tailleMin": 0.9,
+   "tailleMax": 1.4
+  },
+  {
+   "id": "vallee",
+   "nom": "Vallée",
+   "x": 0,
+   "z": -150,
+   "portee": 74,
+   "couverture": 0.8,
+   "recettes": [
+    {
+     "m": "hetraie",
+     "poids": 3.0
+    },
+    {
+     "m": "haie",
+     "poids": 1.6
+    },
+    {
+     "m": "pessiere",
+     "poids": 1.4
+    },
+    {
+     "m": "prairie",
+     "poids": 1.0
+    }
+   ],
+   "isole": 0.16,
+   "isoles": [
+    {
+     "m": "feuillu-a",
+     "poids": 1.0
+    },
+    {
+     "m": "epicea-b",
+     "poids": 1.0
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 1.0
+    }
+   ],
+   "prairie": 0.5,
+   "lande": 0.12,
+   "tailleMin": 0.85,
+   "tailleMax": 1.25
+  }
+ ],
+ "nappes": [
+  {
+   "id": "lac",
+   "forme": "mare",
+   "x": 57,
+   "z": 87,
+   "largeur": 26,
+   "profondeur": 17,
+   "angle": -24,
+   "ton": 0.6
+  },
+  {
+   "id": "laquet",
+   "forme": "mare",
+   "x": 74,
+   "z": 70,
+   "largeur": 10,
+   "profondeur": 7,
+   "angle": 12,
+   "ton": 0.2
+  }
+ ],
+ "reliefs": [
+  {
+   "x": -66,
+   "z": 40,
+   "largeur": 50,
+   "profondeur": 110,
+   "hauteur": 9,
+   "angle": 6
+  },
+  {
+   "x": -22,
+   "z": 142,
+   "largeur": 84,
+   "profondeur": 44,
+   "hauteur": 11,
+   "angle": -8
+  },
+  {
+   "x": 82,
+   "z": 10,
+   "largeur": 54,
+   "profondeur": 70,
+   "hauteur": 6,
+   "angle": 10
+  },
+  {
+   "x": 44,
+   "z": 156,
+   "largeur": 60,
+   "profondeur": 44,
+   "hauteur": 8,
+   "angle": 20
+  }
+ ],
+ "poses": [
+  {
+   "id": "les-aiguilles",
+   "recette": "aiguilles",
+   "x": -18,
+   "z": 125,
+   "r": -12,
+   "rayon": 10,
+   "graine": 11
+  }
+ ],
+ "vues": [
+  {
+   "id": "lac",
+   "x": 36,
+   "z": 76,
+   "versX": 57,
+   "versZ": 87,
+   "largeur": 12
+  }
+ ]
+}

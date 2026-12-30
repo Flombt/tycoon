@@ -27,10 +27,12 @@ SOURCES = {
                             "p/Park/Shaders/ParkGlass.shader p/Park/Shaders/ParkPalette.shader p/Park/Shaders/ParkWater.shader",
     "evenements": "a/escales.py a/heliport.py Integrations/Snowlift/Heliport/**",
     "audio-jeu": "u/audio.py p/Park/ParkLoudness.cs p/Park/ParkSound.cs",
-    "modeleur": "a/reperes_mecaniques.py Futurs_jeux/*/Fabrique/modeles/*.py f/exemples/modeles/*.py "
+    "modeleur": "KIT_PAYSAGE/Sources/** a/reperes_mecaniques.py Futurs_jeux/*/Fabrique/modeles/*.py f/exemples/modeles/*.py "
                  "a/noyau/** a/batir.py a/gabarits.py a/traces.py a/attractions.py u/modeles.py",
     "terrain-parking": "u/carte.py u/parking.py u/parkings/** a/grand_parking.py a/parkings3d.py p/Park/ParkGround.cs "
-                       "p/Park/Shaders/ParkGround.shader p/Park/Shaders/ParkMarks.shader",
+                       "p/Park/Shaders/ParkGround.shader p/Park/Shaders/ParkMarks.shader p/Park/Shaders/ParkLandscape.shader "
+                       "p/Park/Landscape/LandscapeLand.cs p/Park/Landscape/LandscapePlan.cs p/Park/Landscape/LandscapeSpec.cs p/Park/Landscape/LandscapeMark.cs "
+                       "p/Park/Landscape/ParkScenery.cs KIT_PAYSAGE/Configurations/** KIT_PAYSAGE/installer.py",
     "flux-visiteurs": "p/Core/Mechanics/** p/Core/Course.cs p/Core/Crowd.cs p/Core/Geometry.cs p/Core/Network.cs p/Core/ParkSession.Paths.cs "
                       "p/Core/ParkSession.Traffic.cs p/Core/ParkSession.Visitors.cs p/Runtime/RoadPath.cs",
     "animation-visiteurs": "p/Park/ParkCrowd.cs p/Park/Shaders/ParkCrowd.shader p/Runtime/VisitorVisual.cs p/Park/ParkMeshes.cs",
@@ -49,7 +51,7 @@ SOURCES = {
                          "v/Editor/TycoonBuild.cs Integrations/Snowlift/appliquer.py",
     "qualite-tests": "u/comparaison.py u/planche_premiere_partie.py f/validation/premier-prompt/** f/validation/mecaniques/** "
                      "f/banc/** f/validation/premiere-partie/Cycles/** f/validation/**/test_*.py u/controle.py u/references.py u/preuves.py u/coherence.py "
-                     "f/validation/unity/verifier_archive_windows.py p/Park/ParkReview.cs v/Tests/** "
+                     "f/validation/unity/verifier_archive_windows.py p/Park/ParkReview.cs p/Park/Landscape/LandscapeReview.cs v/Tests/** "
                      "v/Editor/TycoonChecks.cs t/Commerce/test_*.py t/Commerce/serveur/test_*.py",
     "pilote": "u/qa3d/__init__.py u/qa3d/__main__.py u/qa3d/analyser.py u/qa3d/dossier.py p/Core/ParkSession.cs f/defauts.json u/__init__.py u/__main__.py u/commun.py u/chaine.py u/skills.py u/equipe.py u/lots.py u/garde_git.py",
 }
@@ -258,7 +260,7 @@ def inventaire(racine):
     """Aucune écriture ni inspection des jeux privés ou des caches Unity."""
     chemins = []
     for dossier in ("f/usine", "f/validation", "f/banc", "f/atelier", "f/exemples",
-                    "MOBILE_TYCOON_FRAMEWORK/Assets", "t", "p", "Integrations/Snowlift"):
+                    "MOBILE_TYCOON_FRAMEWORK/Assets", "t", "p", "Integrations/Snowlift", "KIT_PAYSAGE/Sources", "KIT_PAYSAGE/Configurations"):
         debut, _, reste = dossier.partition("/")
         for p in (racine / PREFIXES.get(debut, debut) / reste).rglob("*"):
             if p.suffix.lower() not in {".cs", ".py", ".ps1", ".asmdef", ".csproj", ".uss", ".uxml", ".shader", ".tss"}:

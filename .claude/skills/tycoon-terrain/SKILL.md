@@ -14,4 +14,5 @@ Lire [terrain.md](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/re
 3. Un seul sol : réunir les surfaces, puis dessiner les bords. Jamais des bandes ou des modèles de chemin superposés.
 4. Appliquer [tycoon-exploration](../tycoon-exploration/SKILL.md). Répartir les quartiers sur les côtés, avec des segments nets et un parvis par bâtiment.
 5. Chacun marche sur un chemin dessiné. Le dessin et le trajet viennent de la même liste.
-6. Vérifier avec la revue de l'usine, puis regarder `2-terrain-apres.png` et `5-vue-large.png`.
+6. Composer le paysage par secteurs avec le [kit paysage](../../../KIT_PAYSAGE/README.md) : silhouettes variées, bords habillés, futures parcelles fondues dans le décor. Sans `Paysage.json`, le jeu garde une grille d’un seul arbre.
+7. Vérifier avec la revue de l'usine, puis regarder `2-terrain-apres.png` et `5-vue-large.png`.

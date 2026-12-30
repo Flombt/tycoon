@@ -60,6 +60,11 @@ namespace MobileTycoon.Park
             int k = Array.IndexOf(args, "-park-save");
             if (k >= 0 && k + 1 < args.Length) folder = args[k + 1];
             ReadPreferences();
+#if UNITY_EDITOR || PARK_REVIEW
+            if (Array.IndexOf(args, "-park-former-forest") >= 0) { catalog = Instantiate(catalog); catalog.landscape = null; }
+            k = Array.IndexOf(args, "-park-landscape-data");
+            if (k >= 0 && k + 1 < args.Length) { catalog = Instantiate(catalog); catalog.landscape = new TextAsset(File.ReadAllText(args[k + 1])); }
+#endif
             World = new ParkWorld(catalog, sheet, spec, transform, lens, sun);
             view = MakeView();
             sound = new ParkSound(gameObject, catalog, spec);
@@ -70,6 +75,8 @@ namespace MobileTycoon.Park
 #if UNITY_EDITOR || PARK_REVIEW
             int r = Array.IndexOf(args, "-park-review");
             if (r >= 0 && r + 1 < args.Length) gameObject.AddComponent<ParkReview>().Begin(this, args[r + 1]);
+            r = Array.IndexOf(args, "-park-landscape");
+            if (r >= 0 && r + 1 < args.Length) gameObject.AddComponent<LandscapeReview>().Begin(this, args[r + 1]);
 #endif
         }
 

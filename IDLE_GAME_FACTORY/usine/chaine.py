@@ -54,7 +54,8 @@ class Production:
             "sons": lambda: [empreinte(ICI / "audio.py"), repr(self.concept.get("sons"))],
             "economie": lambda: [empreinte(ICI / "economie.py", ICI / "assemblage.py", USINE / "banc", MOTEUR)] + self._plans(),
             "epreuves": lambda: [empreinte(USINE / "banc", MOTEUR)],
-            "compilation": lambda: [empreinte(SOCLE / unity.PAQUET, ICI / "unity.py", SOCLE / "Tools/Commerce/PlayCommerce.cs", SOCLE / "Tools/Commerce/installer.py")],
+            "compilation": lambda: [empreinte(SOCLE / unity.PAQUET, ICI / "unity.py", SOCLE / "Tools/Commerce/PlayCommerce.cs", SOCLE / "Tools/Commerce/installer.py")]
+                + ([empreinte(self.d / "Assets/Jeu/Donnees/Paysage.json", *sorted((self.d / "Assets/Jeu/Paysage").rglob("*.fbx")))] if (self.d / "Assets/Jeu/Donnees/Paysage.json").exists() else []),
             "revue": lambda: [],
             "livraison": lambda: [],
         }[etape]()
@@ -113,7 +114,9 @@ class Production:
         return economie.eprouver(self.f)
 
     def _compilation(self):
+        neuf = not (self.d / "ProjectSettings").exists()
         unity.preparer(self.concept, self.d, not self.etat.get("paquet_fige"))
+        compose = neuf and unity.paysage(self.concept, self.d)
         # Contrôler aussi les jeux qui utilisent une copie figée du paquet.
         libelles = references.textes(self.d / unity.PAQUET / "Park")
         if libelles:
@@ -121,7 +124,7 @@ class Production:
         unity.vue(self.concept, lire(self.f / "carte.json"), self.d)
         t = time.time()
         unity.compiler(self.d, essais=True)
-        return dict(secondes=round(time.time() - t))
+        return dict(secondes=round(time.time() - t), **({"paysage": True} if compose else {}))
 
     def _revue(self):
         r = unity.reviser(self.d)
@@ -147,8 +150,8 @@ class Production:
         except Exception as e:
             self.noter(etape, "à corriger", titre=type(e).__name__, defauts=[str(e)[:300]])
             raise
-        if etape == "concept":
-            cle = self.cle(etape)          # le choix du parking vient d'être figé, il fait partie de l'empreinte
+        if etape == "concept" or mesures.get("paysage"):
+            cle = self.cle(etape)          # le parking puis le paysage de départ viennent d'être figés, ils font partie de l'empreinte
         self.noter(etape, "faite", cle=cle, mesures=mesures, secondes=round(time.time() - t, 1))
         dire(f"{etape:12} {time.time() - t:5.0f} s  {ETAPES[etape][0]}")
 

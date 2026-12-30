@@ -30,14 +30,26 @@ Vérifier sur la carte générée la diversité des parcours et la cohérence de
 - `Core/ParkSession.Paths.cs` tient la liste des chemins ouverts : ceux qui relient l'arrivée, les bâtiments debout ou en travaux, et le premier carrefour de chaque terrain acheté. Personne ne se promène ailleurs.
 - `Park/ParkGround.cs` mesure, tous les 25 cm, la distance au bord de chaque forme : clairière, allées et parvis, goudron. Il **réunit** les formes puis arrondit les angles.
 - `Park/Shaders/ParkGround.shader` dessine tout sur une seule surface à partir de ces distances. Les bords restent nets à tous les zooms.
-- `ParkWorld.Stands` décide de chaque arbre : il disparaît avant que le sol n'arrive, et aucun ne pousse devant une allée. Le mobilier attend son sol.
+- `ParkWorld.Stands`, ou `ParkScenery.Allowed` avec un paysage composé, décide de chaque arbre : il disparaît avant que le sol n'arrive, et aucun ne pousse devant une allée. Le mobilier attend son sol.
 - Un achat fait pousser les nouvelles formes en une seconde. Avec les mouvements réduits, tout apparaît d'un coup.
 
 Les modèles de bâtiments ne contiennent donc **ni sol, ni chemin, ni dalle qui dépasse** de leur emprise. Une terrasse ou un bassin qui fait partie du bâtiment reste dans le modèle.
 
+## Composer le paysage autour de la carte
+
+Un seul arbre répété sur une grille, un bord nu au zoom large ou un carré de sol vide trahissent la future extension. Utiliser le [kit paysage](../../../../../KIT_PAYSAGE/README.md) : la configuration du jeu tient dans `Assets/Jeu/Donnees/Paysage.json`.
+
+- Quatre à six **secteurs** autour du parc, chacun avec une silhouette à lui : lisière basse à l’entrée, grands arbres sur une pente, rochers au changement de relief, eau. Une plante vue partout ne signale plus aucun lieu.
+- Bosquets, prairies et affleurements **traversent** les limites des futures parcelles. Aucun relief sur ce qui se construira.
+- Un espace ouvert sert à quelque chose : parvis, accès, prairie, vue vers un repère. Donner aux sols naturels une teinte bien différente du sol acheté.
+- À l’achat, le décor recule autour de l’emprise réelle, avec une lisière irrégulière. Le reste ne bouge pas.
+- Retoucher dans Unity avec **Mobile Tycoon → Paysage**, pas en changeant la graine.
+- Regarder trois vues au même cadrage (avant, avant l’achat, après l’achat), les quatre coins au zoom le plus large, puis un travelling. Relever le coût avant et après.
+
 ## Contrôles qui l'empêchent de revenir
 
 - Épreuves : trois ordres d'achat au hasard, chaque visiteur marche sur un chemin ouvert, un chemin ouvert ne se referme pas.
+- Paysage : `essayer.py jouer` avec le scénario `commun.json` du kit refuse un jeu sans paysage, un arbre qui fait plus de 45 % des arbres, un vide de plus de 18 m de rayon, une plante qui flotte, qui en traverse une autre ou qui masque un passage.
 - Revue en jeu : avant l'achat, le lieu est en forêt et ne répond pas au toucher ; après, la clairière et la porte sont reliées. Chaque marcheur a un chemin dessiné sous les pieds, au départ et parc complet.
 - À regarder soi-même : `2-terrain-avant.png`, `2-terrain-pendant.png`, `2-terrain-apres.png`, puis `5-vue-large.png` et `5-route.png`, où la route doit quitter le parc en tournant.
 
