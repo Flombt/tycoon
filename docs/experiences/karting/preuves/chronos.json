@@ -1,0 +1,66 @@
+{
+  "verifie": [
+    "Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran",
+    "Premier cran Mécanos payé une seule fois après la première vente",
+    "Sprint du même pilote jusqu'à la sortie et vente",
+    "Positions des acteurs à l’aller et au retour, sans avancer le temps"
+  ],
+  "defauts": [],
+  "mesures": [
+    {
+      "nom": "Recette initiale",
+      "valeur": 8.0
+    },
+    {
+      "nom": "Seconde de vente",
+      "valeur": 5.0
+    },
+    {
+      "nom": "Débit avant",
+      "valeur": 8.199999809265137
+    },
+    {
+      "nom": "Débit après",
+      "valeur": 8.699999809265137
+    },
+    {
+      "nom": "Prix",
+      "valeur": 40.0
+    },
+    {
+      "nom": "Pilote",
+      "valeur": 1.0
+    },
+    {
+      "nom": "Durée réelle",
+      "valeur": 12.0
+    },
+    {
+      "nom": "Positions synchronisées maximum",
+      "valeur": 92.0
+    },
+    {
+      "nom": "Occupation pins",
+      "valeur": 3.0
+    },
+    {
+      "nom": "Occupation esses",
+      "valeur": 3.0
+    },
+    {
+      "nom": "Occupation viaduc",
+      "valeur": 4.0
+    },
+    {
+      "nom": "Occupation chapiteau",
+      "valeur": 12.0
+    },
+    {
+      "nom": "Positions synchronisées retour",
+      "valeur": 9.0
+    }
+  ],
+  "termine": true,
+  "masquee": false,
+  "premiereMinute": false
+}

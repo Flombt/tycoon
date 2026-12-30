@@ -1,0 +1,41 @@
+{
+ "tours": 1,
+ "defauts": [],
+ "duree_h": 2.41,
+ "premier_achat_s": 2,
+ "achats_3min": 18,
+ "zones_min": [
+  0,
+  5.4,
+  39.1
+ ],
+ "revenus": [
+  680.7272727272727,
+  1855
+ ],
+ "attente_max_s": 173,
+ "occupation": {
+  "_marche": 0.42,
+  "_file": 0.18,
+  "accueil": 0.06,
+  "pins": 0.26,
+  "snack": 0.2,
+  "sanitaires": 0.21,
+  "esses": 0.32,
+  "soda": 0.21,
+  "tables": 0.19,
+  "viaduc": 0.35,
+  "chapiteau": 0.29,
+  "boutique": 0.15
+ },
+ "note": 4.76,
+ "profils": {
+  "actif": 144.7,
+  "rentable": 143.5,
+  "batisseur": 146.7,
+  "obstine": 144.1,
+  "distrait": 153.3,
+  "maladroit": 146.7,
+  "absent": 32.4
+ }
+}

@@ -1,0 +1,134 @@
+// Dans le lecteur de revue uniquement, sur une partie normale jetable.
+        IEnumerator ChronoKart()
+        {
+            game.Speed = 0;
+            var sim = game.Session;
+            int id = Array.FindIndex(sim.Site.facilities, f => f.id == "pins");
+            if (id < 0 || sim.Unlimited || game.Maximum) { Fault("Profil de course invalide"); yield break; }
+            void Pas() { sim.Step(); game.World.Crowd.Capture(sim); }
+            long start = sim.Tick, initial = sim.Coins;
+            while (sim.Coins == initial && sim.Tick - start < 60*ParkSession.Hz) Pas();
+            if (sim.Coins <= initial) { Fault("Pas de première recette"); yield break; }
+            Value("Recette initiale", sim.Coins-initial);
+            Value("Seconde de vente", (sim.Tick-start)/(float)ParkSession.Hz);
+            yield return TapReview("facilities");
+            yield return Shot("liste-pistes");
+            yield return TapReview("voir-pins");
+            if (Hud.Current != ParkHud.Page.Facility || Hud.Selection != id) { Fault("Sprint absent"); yield break; }
+            var control = Find("upgrade-1");
+            if (control==null) { Fault("Mécanos absents"); yield break; }
+            Hud.Sheet?.Q<ScrollView>()?.ScrollTo(control);
+            yield return Settle();
+            var before = sim.Coins;
+            float rate = sim.Now(id).PerMinute;
+            long cost = sim.Quote(Upgrade.Speed,id).Cost;
+            Value("Débit avant",rate);
+            yield return Shot("mecanos-avant");
+            yield return TapReview("upgrade-1");
+            yield return Settle();
+            yield return Shot("mecanos-apres");
+            if (before-sim.Coins != cost || sim.Now(id).PerMinute <= rate || sim.State.facilities[id].speed != 2)
+            { Fault("Débit Mécanos incorrect"); yield break; }
+            Value("Débit après", sim.Now(id).PerMinute);
+            Value("Prix",cost);
+            Checked("Premier cran Mécanos payé une seule fois après la première vente");
+            Hud.CloseSheet();
+            game.Deselect();
+            game.Recenter();
+            yield return new WaitForSecondsRealtime(.55f);
+            var f = sim.Site.facilities[id];
+            Visitor driver = null;
+            while (sim.Tick-start < 120*ParkSession.Hz && driver==null)
+            {
+                Pas();
+                driver = sim.Visitors.FirstOrDefault(v => v.goal==id && v.phase==Phase.Ride);
+                if (sim.Tick%120==0) yield return null;
+            }
+            if (driver==null) { Fault("Piste vide"); yield break; }
+            Value("Pilote",driver.id);
+            Value("Durée réelle",(driver.until-driver.since)/(float)ParkSession.Hz);
+            var positions = new List<string>();
+            foreach (int pct in new[]{3,30,51,75,97})
+            {
+                while (driver.phase==Phase.Ride && sim.RideProgress(driver)*100<pct) Pas();
+                if (driver.phase!=Phase.Ride) { Fault("Fin de course prématurée"); yield break; }
+                var at=sim.Where(driver).At;
+                game.View.Aim(new Vector3(f.x,0,f.z),21,true);
+                yield return null;
+                yield return null;
+                if (!game.World.Crowd.Position(driver.id,out var pos)) Fault("Pilote invisible");
+                else positions.Add(FormattableString.Invariant($"{sim.Tick},{driver.id},{pct},{at.x:F3},{at.y:F3},{at.z:F3},{pos.x:F3},{pos.y:F3},{pos.z:F3}"));
+                yield return Shot("sprint-"+pct);
+            }
+            File.WriteAllLines(Path.Combine(folder,"tour.csv"),positions);
+            long sold=sim.State.facilities[id].served;
+            while (driver.phase==Phase.Ride && sim.Tick<driver.until+2) Pas();
+            if (sim.State.facilities[id].served != sold+1 || driver.phase!=Phase.Leave)
+                Fault("Arrivée non comptée");
+            else Checked("Sprint du même pilote jusqu'à la sortie et vente");
+            int gate=sim.Gate;
+            if (!sim.Buy(sim.Quote(Upgrade.Level,gate))) Fault("Extension de l’entrée impossible");
+            game.View.Aim(new Vector3(sim.Site.facilities[gate].x,0,sim.Site.facilities[gate].z),15,true);
+            for(int t=0;t<120*ParkSession.Hz;t++)
+            {
+                Pas();
+                if (sim.State.facilities[gate].level==2 && sim.Visitors.Any(v=>v.goal==gate && v.phase==Phase.Leave)) break;
+                if(t%180==0) yield return null;
+            }
+            if (sim.State.facilities[gate].level!=2) Fault("Entrée N2 absente");
+            yield return Settle();
+            yield return Shot("sortie-accueil");
+            game.ToggleMaximum();
+            yield return new WaitForSecondsRealtime(.5f);
+            var max=game.Session;
+            void Raccord(ParkSession partie, string label)
+            {
+                int count=0;
+                foreach(var v in partie.Visitors)
+                {
+                    if(!game.World.Crowd.Position(v.id,out var pt) ||
+                        Vector3.Distance(pt,partie.Where(v).At.V())>.001f)
+                        Fault("Visiteur décalé à la bascule "+label+" "+v.id);
+                    else count++;
+                }
+                Value("Positions synchronisées "+label,count);
+                if (count==0) Fault("Aucun visiteur à tester");
+            }
+            Raccord(max,"maximum");
+            foreach (string key in new[]{"pins","esses","viaduc","chapiteau"})
+            {
+                int i=Array.FindIndex(max.Site.facilities,l=>l.id==key);
+                var b=max.Site.facilities[i];
+                game.View.Aim(new Vector3(b.x,1,b.z),b.width*1.22f,true);
+                for(int t=0;t<240*ParkSession.Hz && !max.Visitors.Any(v=>v.goal==i && v.phase==Phase.Ride && max.RideProgress(v)>.35f); t++)
+                {
+                    max.Step();
+                    game.World.Crowd.Capture(max);
+                    if (t%300==0) yield return null;
+                }
+                Value("Occupation "+key,max.Visitors.Count(v=>v.goal==i && v.phase==Phase.Ride));
+                yield return null;
+                yield return null;
+                yield return Shot("final-"+key);
+                if(key=="pins" || key=="esses")
+                {
+                    for(int step=1;step<=5;step++)
+                    {
+                        for(int t=0;t<ParkSession.Hz;t++)
+                        {
+                            max.Step();
+                            game.World.Crowd.Capture(max);
+                        }
+                        yield return null;
+                        yield return null;
+                        yield return Shot("pilotes-"+key+"-"+step);
+                    }
+                }
+            }
+            game.ToggleMaximum();
+            yield return null;
+            yield return null;
+            if (game.Session != sim) Fault("Partie non restaurée");
+            Raccord(sim,"retour");
+            if(report.defauts.Count==0) Checked("Positions des acteurs à l’aller et au retour, sans avancer le temps");
+        }

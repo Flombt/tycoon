@@ -1,0 +1,21 @@
+{
+  "verifie": [
+    "Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran",
+    "Point d’information visible et cliquable, fiche de l’entrée, retour au répertoire et solde intact",
+    "Zoom dans les deux sens · molette 1 et 120"
+  ],
+  "defauts": [],
+  "mesures": [
+    {
+      "nom": "Largeur après un cran 1",
+      "valeur": 25.89337730407715
+    },
+    {
+      "nom": "Largeur après un cran 120",
+      "valeur": 25.89337730407715
+    }
+  ],
+  "termine": true,
+  "masquee": false,
+  "premiereMinute": false
+}

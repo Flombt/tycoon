@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <Kit>$(MSBuildThisFileDirectory)../../../../</Kit>
+    <Core Condition="'$(Core)' == '' and Exists('$(Kit)Futurs_jeux/karting/Packages/com.flo.mobile-tycoon/Core/ParkSession.cs')">$(Kit)Futurs_jeux/karting/Packages/com.flo.mobile-tycoon/Core</Core>
+    <Core Condition="'$(Core)' == ''">$(Kit)MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core</Core>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Core)/**/*.cs" />
+  </ItemGroup>
+</Project>

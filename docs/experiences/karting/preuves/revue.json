@@ -1,0 +1,88 @@
+{
+  "verifie": [
+    "Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran",
+    "Point d’information visible et cliquable, fiche de l’entrée, retour au répertoire et solde intact",
+    "Ouverture de la boutique au pointeur et retour à la carte",
+    "Vidéo interrompue sans consommation de l’offre",
+    "Gains normaux conservés sans pub",
+    "Le déplacement de la caméra n’ouvre et n’achète rien",
+    "Recentrage",
+    "Zoom dans les deux sens · molette 1 et 120",
+    "Toucher un bâtiment ouvre sa fiche",
+    "Défiler sur un bouton d’achat n’achète rien",
+    "Un appui achète un seul niveau",
+    "Un devis déjà payé est refusé",
+    "Toucher en dehors ferme la fiche",
+    "Chacun marche sur un chemin dessiné, au départ",
+    "Le terrain s’agrandit avec chaque bâtiment ; avant l’achat, la forêt ne montre rien",
+    "Chacun marche sur un chemin dessiné, après une ouverture",
+    "54 fiches lues sur 3 formats, texte normal et agrandi",
+    "Zone sûre avec encoche et barre du bas",
+    "Deux profils indépendants, partie reprise avec ses visiteurs",
+    "Tout au maximum depuis les réglages, sans toucher aux sauvegardes, puis retour à la partie",
+    "Échec du disque simulé, joyaux et identifiant de commande annulés ensemble",
+    "Réinitialisation annulée si la sauvegarde ne peut pas être écrite",
+    "Sauvegarde rétablie dès la libération du dossier",
+    "Sauvegarde écrite et relue",
+    "Sans argent, rien ne s’achète, et le bouton montre seulement le prix",
+    "Suivre un visiteur, puis reprendre la main en glissant",
+    "Renommer et réinitialiser demandent une confirmation, le retour fonctionne",
+    "Tous les niveaux construits jusqu’au dernier dans le vrai lecteur",
+    "Chacun marche sur un chemin dessiné, parc complet",
+    "Fluidité mesurée sur ce PC avec le parc complet"
+  ],
+  "defauts": [],
+  "mesures": [
+    {
+      "nom": "Largeur après un cran 1",
+      "valeur": 25.89337730407715
+    },
+    {
+      "nom": "Largeur après un cran 120",
+      "valeur": 25.89337730407715
+    },
+    {
+      "nom": "fiches contrôlées",
+      "valeur": 54.0
+    },
+    {
+      "nom": "ouverture tout au maximum ms",
+      "valeur": 1584.0
+    },
+    {
+      "nom": "visiteurs du parc complet",
+      "valeur": 92.0
+    },
+    {
+      "nom": "image moyenne ms · vue proche",
+      "valeur": 1.7709132432937622
+    },
+    {
+      "nom": "image 95e centile ms · vue proche",
+      "valeur": 2.920301914215088
+    },
+    {
+      "nom": "image moyenne ms · vue large",
+      "valeur": 1.4085158109664917
+    },
+    {
+      "nom": "image 95e centile ms · vue large",
+      "valeur": 2.5428004264831543
+    },
+    {
+      "nom": "mémoire Mo",
+      "valeur": 242.14453125
+    },
+    {
+      "nom": "lots de foule",
+      "valeur": 8.0
+    },
+    {
+      "nom": "sons joués",
+      "valeur": 53.0
+    }
+  ],
+  "termine": true,
+  "masquee": false,
+  "premiereMinute": false
+}
