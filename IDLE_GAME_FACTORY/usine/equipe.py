@@ -33,7 +33,8 @@ SOURCES = {
                        "p/Park/Shaders/ParkGround.shader p/Park/Shaders/ParkMarks.shader",
     "flux-visiteurs": "p/Core/Mechanics/** p/Core/Course.cs p/Core/Crowd.cs p/Core/Geometry.cs p/Core/Network.cs p/Core/ParkSession.Paths.cs "
                       "p/Core/ParkSession.Traffic.cs p/Core/ParkSession.Visitors.cs p/Runtime/RoadPath.cs",
-    "animation-visiteurs": "p/Park/ParkCrowd.cs p/Park/Shaders/ParkCrowd.shader p/Runtime/VisitorVisual.cs p/Park/ParkMeshes.cs",
+    "animation-visiteurs": "p/Park/ParkCrowd.cs p/Park/Shaders/ParkCrowd.shader p/Runtime/VisitorVisual.cs p/Park/ParkMeshes.cs "
+                          "Integrations/Snowlift/Visiteurs/Blender/**",
     "simulation-economie": "u/economie.py p/Core/ParkSession.Economy.cs p/Runtime/TycoonSession.cs "
                            "p/Runtime/FixedStepper.cs f/validation/commerce/equilibre.py",
     "commerce-retour": "p/Core/GuestWallet.cs p/Core/ParkSession.Commerce.cs p/Park/Commerce/StoreServices.cs "
@@ -46,7 +47,7 @@ SOURCES = {
                          "p/Park/ParkGeometry.cs p/Park/ParkWorld.cs p/Runtime/SiteDefinition.cs p/Runtime/TycoonGame.cs "
                          "p/Runtime/TycoonWorld.cs p/Editor/** p/Core/ParkSpec.cs p/Core/*.asmdef p/Park/*.asmdef "
                          "p/Runtime/*.asmdef t/NewTycoon.py t/Build-Windows.ps1 v/Editor/DemoAuthoring.cs "
-                         "v/Editor/TycoonBuild.cs Integrations/Snowlift/appliquer.py",
+                         "v/Editor/TycoonBuild.cs Integrations/Snowlift/appliquer.py Integrations/Snowlift/Visiteurs/appliquer.py",
     "qualite-tests": "u/comparaison.py u/planche_premiere_partie.py f/validation/premier-prompt/** f/validation/mecaniques/** "
                      "f/banc/** f/validation/premiere-partie/Cycles/** f/validation/**/test_*.py u/controle.py u/references.py u/preuves.py u/coherence.py "
                      "f/validation/unity/verifier_archive_windows.py p/Park/ParkReview.cs v/Tests/** "

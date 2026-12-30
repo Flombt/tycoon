@@ -14,3 +14,4 @@ Lire [deplacements.md](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-facto
 3. Chaque objet compte avec sa taille réelle, pas avec son centre.
 4. Un contact trouvé se corrige dans la géométrie ou la règle, jamais en relâchant le contrôle.
 5. Les épreuves et la revue mesurent les contacts ; regarder ensuite les captures.
+6. Sur une marche articulée, mesurer le glissement d’un pied en appui dans le repère du monde, au virage et à l’arrêt. À la réaffectation d’une vue, contrôler dès la première pose les appuis, la tenue et le regard.
