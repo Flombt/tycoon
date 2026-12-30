@@ -1,4 +1,5 @@
 using System;
+using MobileTycoon.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -480,6 +481,9 @@ namespace MobileTycoon.Park
             Option(body, "particules", HudSymbol.Sparkles, "Particules", () => p.particles, () => p.particles = !p.particles);
             Option(body, "illimite", HudSymbol.Coin, "Argent illimité", () => Sim.Unlimited, () => host.SwitchProfile());
             if (!host.Maximum) Option(body, "offres-carte", HudSymbol.Sparkles, "Offres sur la carte", () => !Sim.Wallet.quiet, Market.ToggleOffers);
+            if (TycoonNotifications.Supported && !host.Maximum)
+                Option(body, "rappels", HudSymbol.Timer, "Rappels à 18 h 30", () => TycoonNotifications.Enabled,
+                    () => TycoonNotifications.SetEnabled(!TycoonNotifications.Enabled), updateWhileOpen: true);
             Option(body, "maximum", HudSymbol.Sparkles, "Tout au maximum", () => host.Maximum, () => host.ToggleMaximum());
             var issue = Text(body, "", "note");
             issue.AddToClassList("error");
@@ -497,7 +501,8 @@ namespace MobileTycoon.Park
             Text(b.Face, label, "option-label");
         }
 
-        void Option(VisualElement parent, string id, HudSymbol symbol, string label, Func<bool> read, Action toggle)
+        void Option(VisualElement parent, string id, HudSymbol symbol, string label, Func<bool> read, Action toggle,
+            bool updateWhileOpen = false)
         {
             Label state = null;
             void Sync() { bool on = read(); state.text = on ? "Oui" : "Non"; state.EnableInClassList("on", on); }
@@ -506,6 +511,7 @@ namespace MobileTycoon.Park
             Text(b.Face, label, "option-label");
             state = Text(b.Face, "", "switch");
             Sync();
+            if (updateWhileOpen) b.schedule.Execute(Sync).Every(250);
         }
 
         void Volume(bool music)

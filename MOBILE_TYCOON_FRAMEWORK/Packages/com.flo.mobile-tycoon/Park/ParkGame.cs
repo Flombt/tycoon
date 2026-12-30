@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using MobileTycoon.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -72,6 +73,7 @@ namespace MobileTycoon.Park
             hud = new ParkHud(document.rootVisualElement, catalog.style, this);
             gestures = new WorldGestures(view, hud.BlocksWorld, Tap);
             started = true;
+            ResumeReminder();
 #if UNITY_EDITOR || PARK_REVIEW
             int r = Array.IndexOf(args, "-park-review");
             if (r >= 0 && r + 1 < args.Length) gameObject.AddComponent<ParkReview>().Begin(this, args[r + 1]);
@@ -181,6 +183,7 @@ namespace MobileTycoon.Park
         public void ToggleMaximum()
         {
             if (!Maximum && !Save(false)) { hud.Notify(SaveError); return; }
+            TycoonNotifications.Cancel();
             Session.Changed -= Heard;
             if (Maximum) { Session = waiting; waiting = null; }
             else
@@ -203,6 +206,7 @@ namespace MobileTycoon.Park
         {
             if (Maximum) { ToggleMaximum(); return; }
             if (!Save(false)) { hud.Notify(SaveError); return; }
+            TycoonNotifications.Cancel();
             Enter(!Preferences.trial);
             KeepPreferences();
             hud.NewSession();
@@ -222,6 +226,7 @@ namespace MobileTycoon.Park
             wallet.queue = kept.UnservedGroup;
             next.State.wallet = wallet;
             if (!ReplaceSession(next)) return;
+            TycoonNotifications.Cancel();
             hud.NewSession();
             view.Reset(Session.State.reducedMotion);
         }
@@ -495,12 +500,50 @@ namespace MobileTycoon.Park
         {
             if (!started) return;
             AudioListener.pause = paused;
-            if (paused) { hud.CancelInput(); gestures.Cancel(); Save(false); }
-            else if (!Maximum)
+            if (paused)
+            {
+                hud.CancelInput();
+                gestures.Cancel();
+                if (Save(false)) ScheduleReminder();
+                return;
+            }
+            if (!Maximum)
             {
                 long earned = Session.CreditAbsence(Utc);
                 absence = Session.Wallet.baseCash == 0 ? earned : 0;
                 if (earned > 0) Save(false);
+            }
+            ResumeReminder();
+        }
+
+        string ReminderProfile => FormattableString.Invariant($"{spec.id}:partie:{Session.State.season}");
+        string ReminderDestination(ParkOffer offer) =>
+            FormattableString.Invariant($"{spec.facilities[offer.Index].id}:{offer.Level}");
+
+        void ScheduleReminder()
+        {
+            if (!TycoonNotifications.Supported || Maximum || !TycoonNotifications.Enabled) return;
+            var slot = TycoonNotifications.NextSlot(DateTimeOffset.Now);
+            if (Session.NextAbsenceUpgrade(slot.ToUnixTimeSeconds()) is not ParkOffer offer) return;
+
+            var facility = spec.facilities[offer.Index];
+            TycoonNotifications.Schedule(ReminderProfile, ReminderDestination(offer),
+                $"{facility.label} au niveau {offer.Level + 1} ?", "Tes gains couvrent l’amélioration.", slot);
+        }
+
+        void ResumeReminder()
+        {
+            if (!TycoonNotifications.Supported) return;
+            bool tapped = TycoonNotifications.TryTakeRoute(out string profile, out string destination);
+            TycoonNotifications.Cancel();
+            if (!tapped || Maximum || Session.Unlimited || profile != ReminderProfile) return;
+
+            for (int i = 0; i < spec.facilities.Length; i++)
+            {
+                var offer = Session.Quote(Upgrade.Level, i);
+                if (!offer.Available || offer.Level == 0 || destination != ReminderDestination(offer)) continue;
+                Select(i);
+                return;
             }
         }
 

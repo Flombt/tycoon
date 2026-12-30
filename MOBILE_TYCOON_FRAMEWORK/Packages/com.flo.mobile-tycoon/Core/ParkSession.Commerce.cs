@@ -23,6 +23,26 @@ namespace MobileTycoon.Park
         long MinuteFloor => Math.Max(1L,Site.facilities[gate].fare * 2L);
         public long StandardMinute => Wallet.QuoteMinute((long)IncomePerMinute,MinuteFloor);
         public void Apply(GuestWallet next,long cash) { state.wallet = next; state.coins = cash; }
+
+        public ParkOffer? NextAbsenceUpgrade(long utc)
+        {
+            if (Unlimited) return null;
+            long credit = ForecastAbsence(utc).Credit;
+            if (credit <= 0) return null;
+
+            ParkOffer? next = null;
+            for (int i = 0; i < Site.facilities.Length; i++)
+            {
+                var offer = Quote(Upgrade.Level, i);
+                // Only feature a place the existing map can frame above its sheet.
+                if (offer.Level == 0 || offer.Cost <= Coins || offer.Reason != Purse(offer.Cost) ||
+                    offer.Cost - Coins > credit) continue;
+
+                if (next == null || offer.Cost < next.Value.Cost) next = offer;
+            }
+            return next;
+        }
+
         public float CoachProgress => state.coachArrival == 0 ? 0 :
             Math.Clamp((state.coachEnd > 0 ? state.coachEnd - Tick : Tick + Travel - state.coachArrival) / (float)Travel, 0, 1);
 

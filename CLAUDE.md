@@ -47,6 +47,7 @@ Ne pas lire tout le dépôt : le skill dit quoi ouvrir et quand. Pour comprendre
 | `tycoon-essais` | choisir les tests critiques et éviter les répétitions à chaque modification |
 | `tycoon-boutique` | Joyaux, échanges, achats réels et essais |
 | `tycoon-retour` | Absences, gains gratuits et options ×2 ou ×3 |
+| [`tycoon-notifications`](.claude/skills/tycoon-notifications/SKILL.md) | Rappels Android par défaut dès le concept, quota et ouverture de la bonne fiche |
 | `tycoon-publicites` | Vidéos facultatives, car spécial et consentement |
 | `tycoon-evenements` | Visite du décor, modèle de la zone de départ et animation |
 | `tycoon-initiative` | Cadrage, choix délégués et amélioration utile |

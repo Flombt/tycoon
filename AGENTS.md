@@ -18,6 +18,8 @@ Pour les jeux IDLE de Flo, chaque avancée locale validée doit être enregistr�
 
 Dès le concept et à la reprise des mécaniques concernées, appliquer [tycoon-exploration](IDLE_GAME_FACTORY/.agents/skills/tycoon-exploration/SKILL.md) pour les quartiers, les lointains et le zoom, [tycoon-accueil](IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md) pour l’entrée, le parking extensible et la route, et [tycoon-cycles](IDLE_GAME_FACTORY/.agents/skills/tycoon-cycles/SKILL.md) pour les départs et jauges.
 
+Pour chaque nouveau tycoon, appliquer [tycoon-notifications](IDLE_GAME_FACTORY/.agents/skills/tycoon-notifications/SKILL.md) dès le concept pour choisir les jalons qui justifient un rappel Android et la fiche ouverte au toucher.
+
 Pour chaque nouveau jeu idle ou tycoon et chaque reprise de ces mécaniques, appliquer par défaut `tycoon-initiative`, `tycoon-evenements`, `tycoon-boutique`, `tycoon-retour`, `tycoon-publicites` et `tycoon-interface`. Adapter l’événement au décor réel du jeu, conserver un parcours gratuit complet et une seule offre latérale discrète. Retirer des écrans les sous-titres explicatifs, les conversions en euros approximatives et les soldes répétés. Respecter les choix explicites de la personne et vérifier visuellement les écrans avant livraison. Les services marchands restent inactifs sans configuration dédiée.
 
 ## Première minute et comparaison

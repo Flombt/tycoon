@@ -48,6 +48,7 @@ Ouvre les images suivantes de {nom}, puis choisis le cadre, la densité et les g
 {images}
 
 Lis aussi IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/premier-jeu.md.
+Applique IDLE_GAME_FACTORY/.agents/skills/tycoon-notifications/SKILL.md dès le concept. Choisis le jalon qui justifie un rappel Android et la fiche à ouvrir.
 Les commandes suivantes se lancent depuis IDLE_GAME_FACTORY.
 
 1. Fixe un lieu précis. Décris la première action, le premier achat accessible et son effet,

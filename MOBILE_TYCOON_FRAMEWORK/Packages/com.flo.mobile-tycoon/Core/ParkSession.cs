@@ -290,14 +290,20 @@ namespace MobileTycoon.Park
 
         public void MarkTime(long utc) => state.lastUtc = Math.Max(state.lastUtc, utc);
 
+        (long Credit, long Seconds) ForecastAbsence(long utc)
+        {
+            if (state.lastUtc <= 0 || utc <= state.lastUtc || Tick < 60 * Hz) return default;
+            long seconds = Math.Min(Site.offlineLimitSeconds, utc - state.lastUtc);
+            long credit = (long)(IncomePerMinute / 60.0 * seconds * Site.offlineRate);
+            return (credit, seconds);
+        }
+
         // A fraction of unboosted observed income, bounded in time, credited once.
         public long CreditAbsence(long utc)
         {
-            long credit = 0;
-            if (state.lastUtc > 0 && utc > state.lastUtc && Tick >= 60 * Hz)
+            var (credit, seconds) = ForecastAbsence(utc);
+            if (seconds > 0)
             {
-                long seconds = Math.Min(Site.offlineLimitSeconds, utc - state.lastUtc);
-                credit = (long)(IncomePerMinute / 60.0 * seconds * Site.offlineRate);
                 state.coins = checked(state.coins + credit);
                 state.wallet.RememberReturn(credit,seconds);
             }
