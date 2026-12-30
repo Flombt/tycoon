@@ -1,0 +1,11 @@
+{
+  "titre": "Brancher MoviePy pour le montage vidéo",
+  "controle": "Export local avec MoviePy 2.2.1 depuis deux extraits et un titre. FFprobe confirme un MP4 H.264 portrait de 486 × 864 à 30 images/s pendant 3 secondes, sans piste audio.",
+  "livrables": [
+    "MEMOIRE.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-montage/SKILL.md",
+    "Integrations/Montage/montage.py",
+    "Integrations/Montage/requirements.txt"
+  ]
+}

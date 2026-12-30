@@ -1,0 +1,2 @@
+# Dépôt source https://github.com/Zulko/moviepy/tree/v2.2.1
+moviepy==2.2.1
