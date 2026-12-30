@@ -6,7 +6,9 @@ import math
 from pathlib import Path
 import re
 import statistics
+import struct
 import subprocess
+import zlib
 
 from .commun import IDLE, USINE, dire, ecrire, lire
 
@@ -176,40 +178,168 @@ def verifier_observation(dossier, nom, resultat):
     return None
 
 
-def empreinte_vue_portrait(dossier, chemin):
-    """Lire les blocs PNG et identifier les données visuelles, indépendamment du nom du fichier."""
-    from zlib import crc32
+# Captures du lecteur et des comparatifs. La CI doit pouvoir les lire sous Python -I -S.
+_LIMITE_PNG = 48 * 1024 * 1024
+_VUES = {}  # Empreintes du contenu vers celles des pixels, sans retenir les images en mémoire.
 
+
+def _defiltrer(filtre, ligne, dessus, pas):
+    """Inverser le prédicteur PNG sur les octets, avant de consulter la palette."""
+    if filtre == 0:
+        return
+    if filtre == 1:  # Sub
+        for i in range(pas, len(ligne)):
+            ligne[i] = (ligne[i] + ligne[i - pas]) & 255
+    elif filtre == 2:  # Up
+        for i in range(len(ligne)):
+            ligne[i] = (ligne[i] + dessus[i]) & 255
+    elif filtre == 3:  # Average
+        for i in range(len(ligne)):
+            gauche = ligne[i - pas] if i >= pas else 0
+            ligne[i] = (ligne[i] + (gauche + dessus[i]) // 2) & 255
+    elif filtre == 4:  # Paeth
+        for i in range(len(ligne)):
+            a = ligne[i - pas] if i >= pas else 0
+            b = dessus[i]
+            c = dessus[i - pas] if i >= pas else 0
+            da, db, dc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+            pred = a if da <= db and da <= dc else b if db <= dc else c
+            ligne[i] = (ligne[i] + pred) & 255
+    else:
+        raise ValueError("Filtre PNG inconnu")
+
+
+def _donnees_png(image, mode, canaux, bits, attendu):
+    """Exiger des blocs intacts et borner le flux décompressé au nombre de lignes annoncé."""
+    flux = zlib.decompressobj()
+    lignes = bytearray()
+    palette = alpha = None
+    debut = fin = False
+    pos = 8
+    while pos + 12 <= len(image):
+        n = int.from_bytes(image[pos:pos + 4], "big")
+        nom = image[pos + 4:pos + 8]
+        bout = pos + 8 + n
+        if (bout + 4 > len(image) or not nom.isalpha() or not nom[2:3].isupper()
+                or zlib.crc32(memoryview(image)[pos + 4:bout]) != int.from_bytes(image[bout:bout + 4], "big")):
+            return None
+        bloc = memoryview(image)[pos + 8:bout]
+        pos = bout + 4
+        if nom == b"IDAT":
+            if fin or mode == 3 and palette is None:
+                return None
+            debut = True
+            lignes.extend(flux.decompress(bloc, attendu + 1 - len(lignes)))
+            if len(lignes) > attendu or flux.unused_data or flux.unconsumed_tail:
+                return None
+            continue
+        if debut:
+            fin = True
+        if nom == b"IEND":
+            if n or pos != len(image) or not flux.eof or len(lignes) != attendu:
+                return None
+            return lignes, palette, alpha
+        if nom == b"IHDR" and pos == 33:
+            continue
+        if nom == b"PLTE":
+            if (debut or palette is not None or alpha is not None or mode in (0, 4)
+                    or not 0 < n <= 768 or n % 3 or mode == 3 and n // 3 > 1 << bits):
+                return None
+            palette = bytes(bloc)
+        elif nom == b"tRNS":
+            if (debut or alpha is not None or mode in (4, 6)
+                    or mode == 3 and (not palette or not 0 < n <= len(palette) // 3)
+                    or mode != 3 and (n != 2 * canaux or any(bloc[::2]) or max(bloc[1::2]) >= 1 << bits)):
+                return None
+            alpha = bytes(bloc) if mode == 3 else bytes(bloc[1::2])
+        elif nom in (b"acTL", b"fcTL", b"fdAT") or nom[:1].isupper():
+            return None  # animation, second en-tête ou bloc critique inconnu
+    return None
+
+
+def _pixels_png(image):
+    """PNG fixe non entrelacé, huit bits par canal ou gris et indices sur 1, 2 ou 4 bits."""
+    if len(image) < 33 or image[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR":
+        return None
+    largeur, hauteur, bits, mode, compression, filtre, entrelace = struct.unpack(">IIBBBBB", image[16:29])
+    canaux = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(mode)
+    if (not 0 < largeur < hauteur <= 8192 or largeur * hauteur > _LIMITE_PNG // 4
+            or not canaux or compression or filtre or entrelace
+            or bits != 8 and not (bits in (1, 2, 4) and mode in (0, 3))):
+        return None
+    taille = (largeur * canaux * bits + 7) // 8
+    attendu = hauteur * (taille + 1)
+    donnees = _donnees_png(image, mode, canaux, bits, attendu)
+    if donnees is None:
+        return None
+    lignes, palette, alpha = donnees
+
+    # L'identité porte sur la taille et les lignes RGBA, sans métadonnées ni compression.
+    if mode == 3:
+        opacites = (alpha or b"").ljust(len(palette) // 3, b"\xff")
+        table = [palette[3 * i:3 * i + 3] + bytes([a]) for i, a in enumerate(opacites)]
+    if mode == 0:
+        table = [bytes([i * 255 // ((1 << bits) - 1)]) * 3 + (b"\0" if alpha == bytes([i]) else b"\xff")
+                 for i in range(1 << bits)]
+    h = hashlib.sha256(image[16:24])
+    dessus = bytes(taille)
+    for pos in range(0, attendu, taille + 1):
+        ligne = lignes[pos + 1:pos + 1 + taille]
+        _defiltrer(lignes[pos], ligne, dessus, canaux)
+        dessus = ligne
+        if mode in (0, 3):
+            if bits < 8:
+                # Ignorer les bits de bourrage à droite de la dernière colonne.
+                ligne = [(ligne[i // 8] >> (8 - bits - i % 8)) & ((1 << bits) - 1)
+                         for i in range(0, largeur * bits, bits)]
+            if max(ligne) >= len(table):
+                return None
+            rgba = b"".join(table[i] for i in ligne)
+        elif mode == 6:
+            rgba = ligne
+        else:
+            rgba = bytearray(b"\xff") * (largeur * 4)
+            if mode == 4:
+                rgba[0::4] = rgba[1::4] = rgba[2::4] = ligne[::2]
+                rgba[3::4] = ligne[1::2]
+            else:
+                for canal in range(3):
+                    rgba[canal::4] = ligne[canal::3]
+                if alpha:
+                    for i in range(largeur):
+                        if ligne[3 * i:3 * i + 3] == alpha:
+                            rgba[4 * i + 3] = 0
+        # Conserver même les plus petites différences visibles. Sous un alpha nul,
+        # la couleur cachée n'est pas une nouvelle preuve de jeu.
+        if (mode in (4, 6) or alpha) and 0 in rgba[3::4]:
+            rgba = bytearray(rgba)
+            for i in range(3, len(rgba), 4):
+                if not rgba[i]:
+                    rgba[i - 3:i] = bytes(3)
+        h.update(rgba)
+    return h.hexdigest()
+
+
+def empreinte_vue_portrait(dossier, chemin):
+    """Comparer les pixels décodés des captures PNG portrait, même après réencodage."""
     if not preuve(dossier, chemin):
         return None
     try:
-        image = (dossier / chemin).read_bytes()
-    except OSError:
-        return None
-    if image[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR":
-        return None
-    largeur = int.from_bytes(image[16:20], "big")
-    hauteur = int.from_bytes(image[20:24], "big")
-    if not 0 < largeur < hauteur:
-        return None
-    position = 8
-    donnees = []
-    while position + 12 <= len(image):
-        longueur = int.from_bytes(image[position:position + 4], "big")
-        fin = position + 8 + longueur
-        if fin + 4 > len(image):
+        fichier = dossier / chemin
+        if fichier.stat().st_size > _LIMITE_PNG:
             return None
-        bloc = image[position + 4:fin]
-        if crc32(bloc) != int.from_bytes(image[fin:fin + 4], "big"):
-            return None
-        if bloc[:4] == b"IDAT" and longueur:
-            donnees.append(bloc[4:])
-        if bloc[:4] == b"IEND":
-            if longueur or fin + 4 != len(image) or not donnees:
-                return None
-            return empreinte(image[16:29] + b"".join(donnees))
-        position = fin + 4
-    return None
+        image = fichier.read_bytes()
+        cle = empreinte(image)
+        if (connue := _VUES.get(cle)) is not None:
+            return connue
+        resultat = _pixels_png(image)
+        if resultat is not None:
+            if len(_VUES) >= 128:
+                _VUES.clear()
+            _VUES[cle] = resultat
+        return resultat
+    except (OSError, ValueError, zlib.error):
+        return None
 
 
 def verdict(etat, motifs=(), duree_s=None):

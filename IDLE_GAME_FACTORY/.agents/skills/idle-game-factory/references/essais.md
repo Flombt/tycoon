@@ -56,6 +56,8 @@ Si le jeu conserve son paquet local, le banc commence par compiler avec ce moteu
 
 En revue complète, vérifier les temps moyens et au 95e centile en vue proche et large, la mémoire, les lots de foule et les sons joués. Ces sept mesures sont obligatoires. Les deux compteurs peuvent être nuls. Si `rendu hors écran` vaut 1, les durées excluent la présentation à l’écran. Un geste simulé dans le lecteur ne valide pas le tactile sur appareil.
 
+Les vues qui doivent être distinctes sont comparées par dimensions et pixels RGBA décodés. Réencoder une vue en changeant le filtre, la compression, la palette ou les métadonnées ne constitue pas une nouvelle preuve. Rejouer l’état manquant. Le lecteur de preuve accepte les PNG portrait statiques non entrelacés de la chaîne, y compris sans Pillow. Une image recadrée ou dont un seul pixel change reste distincte. Comparer les états attendus aux mesures et à la vue du jeu.
+
 ## Ce que chaque contrôle prouve
 
 | Contrôle | Prouve | Ne prouve pas |

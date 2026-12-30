@@ -1,0 +1,11 @@
+{
+  "titre": "Produire les indicateurs sans notes et signaler les contacts dans le brouillon détaillé",
+  "controle": "Opération 58. Onze essais du rapport. Les données libres modifiées ne changent pas le tableau chiffré. Le brouillon détaillé refuse un contact encodé et un chemin local, conserve la mesure de file et les indices de matrice. Sur la copie de 134 constats le texte détaillé antérieur est restitué et les 58 opérations sont recomptées.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-capitalisation/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/__main__.py",
+    "IDLE_GAME_FACTORY/usine/audit.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_audit.py"
+  ]
+}

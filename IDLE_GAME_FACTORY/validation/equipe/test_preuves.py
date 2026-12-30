@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from usine import chaine, modeles, parking, premier_jeu, preuves
@@ -192,6 +193,27 @@ class Preuves(DossierFictif, unittest.TestCase):
                     self.assertEqual(len(erreurs), 1, erreurs)
                     for motif in ("dupliquée", source, cible):
                         self.assertIn(motif, erreurs[0])
+
+    def test_vue_dupliquee_apres_recompression(self):
+        revue = self.d / "Fabrique/revue"
+        image = (revue / "1-accueil.png").read_bytes()
+        pos = 8
+        flux = bytearray()
+        while pos < len(image):
+            n = int.from_bytes(image[pos:pos + 4], "big")
+            if image[pos + 4:pos + 8] == b"IDAT":
+                flux.extend(image[pos + 8:pos + 8 + n])
+            pos += n + 12
+        # Conserver les lignes réelles, changer la compression et le nombre de blocs.
+        bloc = b"IDAT" + zlib.compress(zlib.decompress(flux), level=0)
+        copie = (image[:33] + (len(bloc) - 4).to_bytes(4, "big") + bloc
+                 + zlib.crc32(bloc).to_bytes(4, "big") + image[-12:])
+        self.assertNotEqual(copie, image)
+        (revue / "2-fiche.png").write_bytes(copie)
+        erreurs = preuves.verifier_captures(self.d, {"facilities": []}, {})
+        self.assertEqual(len(erreurs), 1, erreurs)
+        for motif in ("dupliquée", "1-accueil.png", "2-fiche.png"):
+            self.assertIn(motif, erreurs[0])
 
     def test_niveaux_extremes_et_file_plus_courte_que_le_modele(self):
         def niveau(places):

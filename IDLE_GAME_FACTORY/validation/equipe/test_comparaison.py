@@ -1,15 +1,85 @@
 """Comparaison de deux versions sur des résultats d'essai synthétiques."""
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import tempfile
 import unittest
+import zlib
 
 USINE = Path(__file__).resolve().parents[2]
 CAPTURES = USINE / ".agents/skills/idle-game-factory/references/captures/espace"
 sys.path.insert(0, str(USINE))
 from usine import comparaison
 from usine.commun import ecrire, lire
+
+
+def png(lignes, *, mode=2, profondeur=8, taille=(2, 3), avant=(), flux=None, niveau=6):
+    """Petits témoins indépendants de Pillow, y compris les flux volontairement invalides."""
+    def bloc(nom, donnees):
+        return (struct.pack(">I", len(donnees)) + nom + donnees
+                + struct.pack(">I", zlib.crc32(nom + donnees)))
+
+    entete = struct.pack(">IIBBBBB", *taille, profondeur, mode, 0, 0, 0)
+    if flux is None:
+        flux = zlib.compress(lignes, niveau)
+    return (b"\x89PNG\r\n\x1a\n" + bloc(b"IHDR", entete) + b"".join(bloc(*b) for b in avant)
+            + bloc(b"IDAT", flux[:3]) + bloc(b"IDAT", flux[3:]) + bloc(b"IEND", b""))
+
+
+class Pixels(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.dossier = Path(temp.name)
+
+    def identite(self, donnees):
+        (self.dossier / "vue.png").write_bytes(donnees)
+        return comparaison.empreinte_vue_portrait(self.dossier, "vue.png")
+
+    def test_compression_filtres_et_canal_alpha(self):
+        # Trois lignes identiques. Les filtres Sub, Up, Average et Paeth sont codés à la main.
+        a, b = bytes([20, 40, 60]), bytes([30, 60, 90])
+        brut = (b"\0" + a + b) * 3
+        image = self.identite(png(brut))
+        self.assertIsNotNone(image)
+        sub = b"\1" + a + bytes([10, 20, 30])
+        moyenne = b"\3" + bytes([10, 20, 30, 5, 10, 15])
+        for voisin in (png(brut, niveau=0), png(sub + b"\2" + bytes(6) + moyenne),
+                       png(sub + (b"\4" + bytes(6)) * 2),
+                       png((b"\0" + a + b"\xff" + b + b"\xff") * 3, mode=6),
+                       png(b"\0\x40" * 3, mode=3, profondeur=1, avant=[(b"PLTE", a + b)])):
+            self.assertEqual(self.identite(voisin), image)
+        for distincte in (png(brut[:-1] + b"["), png((b"\0" + a + b"\0" + b) * 3, taille=(1, 6)),
+                          png(b"\0\x40" * 3, mode=3, profondeur=1, avant=[(b"PLTE", b + a)])):
+            empreinte = self.identite(distincte)
+            self.assertIsNotNone(empreinte)
+            self.assertNotEqual(empreinte, image)
+
+    def test_gris_palette_et_transparence(self):
+        gris = self.identite(png((b"\0" + bytes(3) + b"\xff" * 3) * 3))
+        self.assertIsNotNone(gris)
+        # Seuls les deux bits de gauche de chaque ligne codent des pixels.
+        self.assertEqual(self.identite(png(b"\0\x7f" * 3, mode=0, profondeur=1)), gris)
+        transparent = self.identite(png(b"\0\x20\0\xff\xff" * 3, mode=4))
+        self.assertIsNotNone(transparent)
+        self.assertNotEqual(transparent, gris)
+        for copie in (png(b"\0\x40" * 3, mode=0, profondeur=1, avant=[(b"tRNS", bytes(2))]),
+                      png(b"\0\x40" * 3, mode=3, profondeur=1,
+                          avant=[(b"PLTE", b"xyz\xff\xff\xff"), (b"tRNS", b"\0")]),
+                      png((b"\0" + bytes(3) + b"\xff" * 3) * 3, avant=[(b"tRNS", bytes(6))])):
+            self.assertEqual(self.identite(copie), transparent)
+
+    def test_donnees_de_pixels_invalides(self):
+        brut = bytes(21)
+        compresse = zlib.compress(brut)
+        for invalide in (png(brut[:-1]), png(brut + b"\0"), png(b"\5" + brut[1:]),
+                         png(brut, taille=(3, 2)), png(brut, taille=(65536, 65537)),
+                         png(brut, flux=compresse[:-1]), png(brut, flux=compresse * 2),
+                         png(brut, flux=b"simulacre"), png(brut, mode=1),
+                         png(b"\0\x40" * 3, mode=3, profondeur=1, avant=[(b"PLTE", b"abc")]),
+                         png(brut)[:-1] + b"\0", png(brut) + b"\0"):
+            self.assertIsNone(self.identite(invalide))
 
 
 class Comparaison(unittest.TestCase):
@@ -123,6 +193,12 @@ class Comparaison(unittest.TestCase):
         accueil = (dossier / "accueil.png").read_bytes()
         (dossier / "progression.png").write_bytes(accueil)
         self.assertEqual(comparaison.evaluer(dossier, self.plan, "candidate", cas)["etat"], "incomplet")
+        (dossier / "accueil.png").write_bytes(png(bytes(21)))
+        (dossier / "progression.png").write_bytes(png(bytes(21), niveau=0))
+        self.assertEqual(comparaison.evaluer(dossier, self.plan, "candidate", cas)["etat"], "incomplet")
+        (dossier / "progression.png").write_bytes(png(bytes(20) + b"\1", niveau=0))
+        self.assertEqual(comparaison.evaluer(dossier, self.plan, "candidate", cas)["etat"], "reussi")
+        (dossier / "accueil.png").write_bytes(accueil)
         (dossier / "progression.png").write_bytes(accueil[:24])
         self.assertIsNone(comparaison.empreinte_vue_portrait(dossier, "progression.png"))
         resultat["rendu"].update(etat="echec", constat="Volumes provisoires au premier écran")

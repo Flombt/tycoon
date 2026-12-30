@@ -74,7 +74,8 @@ class Production:
             "economie": lambda: [empreinte(ICI / "economie.py", ICI / "assemblage.py", USINE / "banc", moteur)] + self._plans(),
             "epreuves": lambda: [empreinte(USINE / "banc", moteur)],
             "compilation": lambda: unity.sources_compilation(self.d, fige),
-            "revue": lambda: [empreinte(ICI / "preuves.py", ICI / "premiere_image.py", REFERENCE_ACCUEIL)],
+            "revue": lambda: [empreinte(ICI / "preuves.py", ICI / "comparaison.py",
+                                         ICI / "premiere_image.py", REFERENCE_ACCUEIL)],
             "livraison": lambda: [],
         }[etape]()
         import hashlib

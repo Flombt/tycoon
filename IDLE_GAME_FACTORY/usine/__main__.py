@@ -145,6 +145,7 @@ def main():
                 bilan = audit.generer(p, partage=o.partage)
                 dire(f"Bilan de production · {bilan.with_suffix('.html')}")
                 dire(f"Version Markdown · {bilan}")
+                dire(f"Chiffres sans texte libre · {p.f / 'AUDIT-chiffres.md'}")
                 if o.partage:
                     dire(f"Brouillon sans journal · {p.f / 'AUDIT-partage.md'}")
                     dire("Relire les textes et les sources avant toute copie dans docs/experiences/<jeu>/.")

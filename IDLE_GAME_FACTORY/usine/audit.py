@@ -1,8 +1,10 @@
 """Bilan de production fondé sur les tentatives enregistrées et les constatations vérifiées."""
-from html import escape
+from collections import Counter
+from html import escape, unescape
 import json
 import re
-from urllib.parse import quote
+import unicodedata
+from urllib.parse import quote, unquote
 
 from .commun import Refus, ecrire, lire
 
@@ -122,6 +124,65 @@ def rapport(p, audit):
     return _markdown(p, audit, _bilan(p, audit))
 
 
+def chiffres(audit):
+    """L'édition automatique n'introduit aucun texte du projet, même encodé dans un identifiant."""
+    verifier(audit)
+    lignes = ["# Couverture de la production", "",
+              "Les colonnes comptent les opérations de chaque domaine. Les deux dernières comptent les constats. "
+              "Cette édition ne contient aucun texte libre, titre, chemin, identifiant ou extrait du journal.", "",
+              "| Domaine | Périmètre | Complètes avant | Complètes après | Partielles après | Absentes après "
+              "| Non évaluées après | Vérifiés | À suivre |", "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    total = [0] * 8
+    for k, domaine in DOMAINES.items():
+        ops = audit["couverture"].get(k, {}).get("operations", [])
+        apres = Counter(o["apres"] for o in ops)
+        constats = Counter(o["statut"] for o in audit["observations"] if o["domaine"] == k)
+        valeurs = [len(ops), sum(o["avant"] == "complet" for o in ops), apres["complet"], apres["partiel"],
+                   apres["absent"], apres["non évalué"], constats["vérifié"], constats["ouvert"] + constats["à vérifier"]]
+        total = [a + b for a, b in zip(total, valeurs)]
+        lignes.append("| " + domaine + " | " + " | ".join(map(str, valeurs)) + " |")
+    lignes += ["| **Total** | " + " | ".join(map(str, total)) + " |", "",
+               "Les opérations ont des coûts différents. Une opération non évaluée reste distincte d’une opération absente."]
+    return "\n".join(lignes) + "\n"
+
+
+_LOCAL = re.compile(r"(?:\b[A-Z]:[/\\]|[/\\]{2}[^/\\\s]|(?:^|[\s('\"=])(?:~/|/(?:home|Users|var|private|tmp|mnt)/)"
+                    r"|\b(?:file:(?:[/\\]|[A-Z]:[/\\])|mailto:)|(?:^|[/\\\s])Futurs_jeux[/\\]|%USERPROFILE%|\$HOME\b)", re.I)
+_COURRIEL = re.compile(r"[\w.+~-]+@[\w-]+(?:\.[\w-]+)+")
+
+
+def _verifier_partage(titre, audit):
+    """Signaler la rubrique à relire sans recopier la valeur privée dans le diagnostic."""
+    def champs():
+        yield "Titre", titre
+        for k, domaine in audit["couverture"].items():
+            yield k + " · limites", domaine["limites"]
+            for i, op in enumerate(domaine.get("operations", []), 1):
+                for cle in ("nom", "preuve"):
+                    yield f"{k} · opération {i} · {cle}", op[cle]
+        for i, o in enumerate(audit["observations"], 1):
+            for cle in ("id", *RUBRIQUES):
+                yield f"Observation {i} · {cle}", o[cle]
+            for source in o.get("sources", []):
+                yield f"Observation {i} · source", source
+
+    incidents = []
+    for champ, texte in champs():
+        if not isinstance(texte, str):
+            incidents.append(f"{champ} · texte attendu")
+            continue
+        valeur = unicodedata.normalize("NFKC", unquote(unescape(texte)))
+        valeur = "".join(c for c in valeur if unicodedata.category(c) != "Cf")
+        if _COURRIEL.search(valeur):
+            incidents.append(f"{champ} · adresse de contact")
+        elif re.search(r"!\[|\]\s*\(|https?://", valeur, re.I):
+            incidents.append(f"{champ} · lien libre, citer les fichiers dans sources")
+        elif _LOCAL.search(valeur):
+            incidents.append(f"{champ} · chemin du poste ou référence locale")
+    if incidents:
+        raise Refus("Brouillon de partage à corriger", incidents)
+
+
 def _source_publique(nom):
     # Le document est préparé localement pour docs/experiences/<jeu>/.
     # Aucune copie ni opération Git n'est effectuée ici.
@@ -171,20 +232,27 @@ def _markdown(p, audit, bilan, *, partage=False):
     operations, avant, apres, etapes, alertes = bilan
     obs = audit["observations"]
     a_faire = [o["id"] for o in obs if o["statut"] != "vérifié"]
-    lignes = [f"# Audit de {p.concept.get('titre', p.d.name)}", "",
+    titre = p.concept.get("titre", "la production" if partage else p.d.name)
+    if partage:
+        _verifier_partage(titre, audit)
+
+    def texte_libre(s):
+        return " ".join(escape(s, quote=False).split()) if partage else s
+
+    lignes = [f"# Audit de {texte_libre(titre)}", "",
               "Les appréciations de couverture sont renseignées par le responsable de la revue. "
               + ("Cette édition omet le journal local et ses incidents." if partage else
                  "Les tentatives et les durées proviennent du journal de production."), "",
-              f"{len(obs)} constats. " + ("À traiter ou vérifier · " + ", ".join(a_faire) if a_faire else "Aucun constat laissé ouvert dans ce relevé."), "",
+              f"{len(obs)} constats. " + ("À traiter ou vérifier · " + ", ".join(map(texte_libre, a_faire)) if a_faire else "Aucun constat laissé ouvert dans ce relevé."), "",
               *(["[Consulter les constats par domaine](#index-constats)", ""] if obs else []),
               "| Domaine | Avant | Après | Intervention restante |", "| --- | --- | --- | --- |"]
     for k, nom in DOMAINES.items():
         v = audit["couverture"].get(k, base()["couverture"][k])
-        limites = v["limites"].replace("|", " / ").replace("\n", " ")
+        limites = texte_libre(v["limites"]).replace("|", " / ").replace("\n", " ")
         lignes.append(f"| {nom} | {v['avant']} | {v['apres']} | {limites or 'À examiner'} |")
     if operations:
         def cellule(texte):
-            return " ".join(texte.replace("|", " / ").split())
+            return " ".join(texte_libre(texte).replace("|", " / ").split())
 
         lignes += ["", "## Opérations documentées", "",
                    f"Couverture complète avant travaux · {avant}/{len(operations)}. "
@@ -205,8 +273,8 @@ def _markdown(p, audit, bilan, *, partage=False):
         lignes += [""] + _sommaire(obs)
     for o in obs:
         lignes += ["", f'<a name="{_fragment(o["id"])}"></a>', "",
-                   f"## {o['id']} · {DOMAINES[o['domaine']]} · {o['statut']}", ""]
-        lignes += [f"- **{titre}** · {o[cle]}" for titre, cle in zip(TITRES, RUBRIQUES)]
+                   f"## {texte_libre(o['id'])} · {DOMAINES[o['domaine']]} · {o['statut']}", ""]
+        lignes += [f"- **{titre}** · {texte_libre(o[cle])}" for titre, cle in zip(TITRES, RUBRIQUES)]
         if o.get("sources"):
             liens = [_source_publique(nom) if partage else f"`{nom}`" for nom in o["sources"]]
             lignes.append("- **Sources du dépôt** · " + " · ".join(liens))
@@ -557,7 +625,8 @@ def generer(p, *, partage=False):
     except ValueError as exc:
         raise Refus("Audit JSON illisible", [str(exc)]) from exc
     sortie = p.f / "AUDIT.md"
-    fichiers = [(sortie, texte), (sortie.with_suffix(".html"), page)]
+    fichiers = [(sortie, texte), (sortie.with_suffix(".html"), page),
+                (p.f / "AUDIT-chiffres.md", chiffres(audit))]
     if partage:
         from .garde_git import trace_personnelle
         extrait = _markdown(p, audit, bilan, partage=True)

@@ -25,9 +25,13 @@ Conserver les détails de partie, les chemins locaux et la demande dans le proje
 
 ### Préparer une synthèse à partager
 
+Chaque exécution de `usine audit` produit aussi `Fabrique/AUDIT-chiffres.md`. Utiliser cette édition lorsqu’on veut comparer la couverture sans relire les notes. Le tableau n’utilise que les domaines connus du kit et des comptages. Les titres, chemins, identifiants, notes, justificatifs et incidents en sont absents. Une série sans opération renseignée compte zéro opération. Le tableau ne lui attribue aucun taux.
+
 Chaque observation peut indiquer dans `sources` la liste des fichiers du kit concernés, avec leur chemin depuis la racine du dépôt. La fiche de prévention se concentre sur le correctif commun. L’audit peut également citer un témoin, un outil de mesure ou la recette d’exemple qui expose le problème.
 
 Avec `python -B -m usine audit "<jeu>" --partage`, relire `Fabrique/AUDIT-partage.md`. Cette édition exclut les tentatives de production et le journal brut. Elle refuse une source absente, extérieure au kit ou propre à un projet privé, ainsi que les chemins de profil Windows détectés par le garde Git. Le texte libre et le titre du jeu nécessitent une relecture humaine. Après cette relecture, copier la synthèse retenue dans `docs/experiences/<jeu>/AUDIT.md` où ses liens relatifs prennent effet. Vérifier les liens sur la révision destinée au dépôt. L’outil ne publie aucun fichier.
+
+Le brouillon détaillé signale la rubrique qui contient une adresse de contact, un chemin local reconnaissable ou un lien libre. Conserver les liens au code dans `sources`. En cas de refus, la dernière édition reste intacte et date de la précédente exécution réussie. Corriger la rubrique et relancer la commande avant tout partage. Les noms de personnes, données commerciales et autres renseignements contextuels nécessitent toujours une relecture du brouillon détaillé.
 
 Le sommaire Markdown regroupe les symptômes par domaine. Pour citer une observation depuis un bilan, reprendre le fragment stable du sommaire. Le contrôle de `usine/references.py` examine les chemins, la casse et les renvois explicites vers les constats dans `docs/experiences`. Si un ancien bilan cite une source déplacée, rétablir un chemin valide ou rattacher la citation à la révision historique concernée. Relire le sens des renvois et les preuves illustrées.
 

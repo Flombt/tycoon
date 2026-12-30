@@ -220,6 +220,86 @@ class Audit(unittest.TestCase):
         self.assertEqual(avant, public.read_text(encoding="utf-8"))
         audit.generer(self.p)  # La version locale reste disponible.
 
+    def test_chiffres_independants_de_tout_texte_prive(self):
+        a = audit.base()
+        etats = ("non évalué", "partiel", "complet", "complet", "absent")
+        for i, statut in enumerate(audit.STATUTS):
+            o = dict.fromkeys(audit.RUBRIQUES, "Détail")
+            a["observations"].append(dict(o, id=f"A{i}", domaine="carte", statut=statut))
+        a["couverture"]["carte"]["operations"] = [
+            dict(nom=f"Plan {i}", preuve="Test", avant="complet" if i == 0 else "partiel", apres=s)
+            for i, s in enumerate(etats)]
+        attendu = audit.chiffres(a)
+        self.assertIn("| **Total** | 5 | 1 | 2 | 1 | 1 | 1 | 1 | 2 |", attendu)
+        marqueur = "nom-interne@exemple.invalid"
+        self.p.concept["titre"] = marqueur
+        self.p.noter("concept", "à corriger", titre=marqueur, secondes=0.1)
+        for v in a["couverture"].values():
+            v["limites"] = marqueur
+            for op in v["operations"]:
+                op["nom"] += marqueur
+                op["preuve"] = marqueur
+        for o in a["observations"]:
+            o.update(dict.fromkeys(audit.RUBRIQUES, marqueur))
+            o["id"] += marqueur
+            o["sources"] = [marqueur]
+            o["autre"] = marqueur
+        ecrire(self.p.f / "audit.json", a)
+        prive = audit.generer(self.p)
+        self.assertIn(marqueur, prive.read_text("utf8"))
+        self.assertEqual((self.p.f / "AUDIT-chiffres.md").read_text("utf8"), attendu)
+
+    def test_partage_signale_le_champ_sans_reproduire_le_contact(self):
+        a = audit.base()
+        o = dict.fromkeys(audit.RUBRIQUES, "Mesure 4/5")
+        o.update(id="T1", domaine="camera", statut="ouvert")
+        a["observations"].append(o)
+        domaine = a["couverture"]["camera"]
+        op = dict(nom="Cadrer", preuve="Mesure après import", avant="partiel", apres="complet")
+        domaine["operations"] = [op]
+        notes = self.p.f / "audit.json"
+        ecrire(notes, a)
+        audit.generer(self.p, partage=True)
+        cible = self.p.f / "AUDIT-partage.md"
+        avant = cible.read_bytes()
+        for objet, champ, valeur in (
+                (self.p.concept, "titre", "Voir essai@example.invalid"),
+                (domaine, "limites", "Exemple%40example.invalid"),
+                (op, "nom", "Cliquer [ici](page.md)"),
+                (op, "preuve", "/home/exemple/rapport"),
+                (o, "id", "écran＠example.invalid"),
+                (o, "cause", "nom&#64;example.invalid"),
+                (o, "futurs", r"\\partage\exemple"),
+                (o, "preuve", "Voir Futurs_jeux/mon-parc/plan"),
+                (o, "depannage", "file:///tmp/rapport"),
+                (o, "contexte", "chemin sur D:" + "/travail/exemple"),
+                (o, "sources", ["nom@example.invalid"])):
+            with self.subTest(champ=champ):
+                initial = objet.get(champ)
+                objet[champ] = valeur
+                ecrire(notes, a)
+                with self.assertRaises(Refus) as e:
+                    audit.generer(self.p, partage=True)
+                rubrique = {"titre": "Titre", "sources": "source"}.get(champ, champ)
+                self.assertIn(rubrique, str(e.exception))
+                self.assertNotIn("exemple", str(e.exception))
+                self.assertNotIn("example.invalid", str(e.exception))
+                self.assertEqual(cible.read_bytes(), avant)
+                if initial is None:
+                    del objet[champ]
+                else:
+                    objet[champ] = initial
+        del self.p.concept["titre"]
+        o["preuve"] = "Longueur de file: 4 clients. Matrice a[i][j]."
+        o["contexte"] = "Repère <marque>\n# suite"
+        ecrire(notes, a)
+        audit.generer(self.p, partage=True)
+        texte = cible.read_text("utf8")
+        self.assertNotIn(self.p.d.name, texte)
+        self.assertIn(o["preuve"], texte)
+        self.assertIn("Repère &lt;marque&gt; # suite", texte)
+        self.assertNotIn("<marque>", texte)
+
     def test_rapport_complet_sans_ecraser_les_notes(self):
         a = audit.base()
         o = dict.fromkeys(audit.RUBRIQUES, "à documenter")
