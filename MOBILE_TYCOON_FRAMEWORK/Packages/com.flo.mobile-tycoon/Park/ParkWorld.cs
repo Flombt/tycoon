@@ -128,7 +128,22 @@ namespace MobileTycoon.Park
             if (catalog.landscape) scenery = new ParkScenery(catalog, spec, road);
             ground = Ground();
             if (scenery != null) ground.Wander = scenery.land.Wander;
+            gateIndex = Array.FindIndex(spec.facilities, f => f.role == "entrance");
+            Skyline = new ParkPanorama(spec, Flat, scenery != null);
             Decorate();
+            var entrance = spec.facilities[gateIndex];
+            bool missing = !Information.HasValue;
+            if (missing) Information = new Bounds(new Vector3(entrance.x + entrance.width * .5f + 3.1f, 1.5f, entrance.z), new Vector3(4.2f, 3, 3.8f));
+            Furnish(new ParkArrival(spec).Build(spec, Information.Value, missing), "Accueil · parvis");
+            arrivalPaint = Furnish(new ParkArrival(spec).Parking(spec), "Accueil · places");
+        }
+
+        GameObject Furnish(ParkShapes shapes, string name)
+        {
+            var obj = Flat(shapes, name);
+            obj.GetComponent<MeshFilter>().sharedMesh.RecalculateNormals();
+            obj.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.On;
+            return obj;
         }
 
         public void Dispose()
@@ -314,6 +329,11 @@ namespace MobileTycoon.Park
             for (int i = 0; l.clearings != null && i + 3 < l.clearings.Length; i += 4)
                 shapes.Add(ParkGround.Shape.Area(ParkGround.Layer.Soil, p.x + l.clearings[i], p.x + l.clearings[i + 1], p.z + l.clearings[i + 2], Mathf.Max(p.z + l.clearings[i + 3], p.roadZ), .6f));
             if (shapes.Count == 0) shapes.Add(ParkGround.Shape.Area(ParkGround.Layer.Soil, p.x + l.west - 2.4f, p.x + l.east + 2.4f, p.z + l.South - .6f, p.roadZ, 2.5f));
+            if (level == 1 && (l.clearings == null || l.clearings.Length == 0))
+            {
+                float mid = p.x + (l.west + l.east)*.5f;
+                shapes.Add(ParkGround.Shape.Area(ParkGround.Layer.Soil, mid-7.3f, mid+7.3f, p.z+l.South-2.8f, p.z+l.South+1, 1));
+            }
             ground.Open(shapes, now);
         }
 
@@ -327,6 +347,21 @@ namespace MobileTycoon.Park
         }
 
         // ------------------------------------------------------------ props
+        readonly GameObject arrivalPaint;
+
+        readonly int gateIndex;
+        internal readonly ParkPanorama Skyline;
+        bool NearArrival(float x, float z)
+        {
+            if (Skyline.Reserved(x, z)) return true;
+            var f = spec.facilities[gateIndex];
+            float edge = f.width*.5f + 1.62f;
+            float walk = spec.nodes[spec.parking.node].x;
+            return (Mathf.Abs(Mathf.Abs(x-f.x)-edge)<3 && Mathf.Abs(z-(f.z-f.depth*.5f-2.5f))<3.6f)
+                || (Mathf.Abs(x-f.x-f.width*.5f-3.1f)<3.7f && Mathf.Abs(z-f.z)<3.3f)
+                || (x>walk-10.5f && x<walk+3.4f && Mathf.Abs(z-spec.nodes[spec.parking.node].z+1.98f)<1.9f);
+        }
+
         void Decorate()
         {
             var table = new Dictionary<string, Flock>();
@@ -385,12 +420,12 @@ namespace MobileTycoon.Park
 
         // The lay-by of the visiting coach.
         bool Bay(float x, float z) => !string.IsNullOrEmpty(spec.eventName) && x >= 5.85f && z >= spec.parking.roadZ && z < spec.parking.roadZ + half + 3.7f;
-        bool Closed(float x, float z) => Bay(x, z) || Parked(x, z);
+        bool Closed(float x, float z) => Bay(x, z) || Parked(x, z) || NearArrival(x, z);
 
         // Trees leave before the ground reaches them and never hide a path behind them. Furniture waits for its ground.
         bool Stands(Flock f, Vector4 p)
         {
-            if (Bay(p.x, p.y)) return false;
+            if (Bay(p.x, p.y) || NearArrival(p.x, p.y)) return false;
             if (!f.wild) return ground.At(ParkGround.Layer.Soil, p.x, p.y) < -.35f;
             if (ground.At(ParkGround.Layer.Soil, p.x, p.y) < 1 || Parked(p.x, p.y)) return false;
             for (float k = 1.5f; k < 5; k += 1.5f) if (ground.Paved(p.x + .2f * k, p.y + k) < .3f) return false;
@@ -508,6 +543,9 @@ int n = 0;
         public void Draw(ParkSession game, float t, float delta, bool reduced, Camera lens, float width)
         {
             float now = Time.unscaledTime, time = (game.Tick + t) * ParkSession.StepSeconds;
+            bool firstLot = game.State.parkingLevel == 1 && game.State.parkingAt == 0;
+            if (arrivalPaint.activeSelf != firstLot) arrivalPaint.SetActive(firstLot);
+            if (Skyline.Tick(game, time, reduced)) propsVersion = -1;
             bool entered = shown != game || season != game.State.season;
             Open(game, reduced);
             ground.Tick(delta);

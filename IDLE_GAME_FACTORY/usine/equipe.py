@@ -20,16 +20,16 @@ SOURCES = {
     "qa-geometrie": "u/qa3d/geometrie.py",
     "qa-collisions": "u/qa3d/collisions.py",
     "qa-compatibilite": "u/qa3d/compatibilite.py",
-    "qa-vision": "u/qa3d/vues.py",
+    "qa-vision": "u/qa3d/vues.py u/premiere_image.py",
     "qa-chef": "u/qa3d/chef.py",
     "concepteur": "u/conception.py u/premier_jeu.py f/exemples/*.json Futurs_jeux/*/Fabrique/concept.json",
-    "direction-artistique": "a/themes.py a/communs.py u/maquettes.py u/previsualisation.py v/DemoArt/** p/Runtime/VisualTheme.cs "
+    "direction-artistique": "a/themes.py a/communs.py u/maquettes.py u/previsualisation.py v/DemoArt/** p/Runtime/VisualTheme.cs p/Park/ParkPanorama.cs "
                             "p/Park/Shaders/ParkGlass.shader p/Park/Shaders/ParkPalette.shader p/Park/Shaders/ParkWater.shader",
     "evenements": "a/escales.py a/heliport.py Integrations/Snowlift/Heliport/**",
     "audio-jeu": "u/audio.py p/Park/ParkLoudness.cs p/Park/ParkSound.cs",
     "modeleur": "KIT_PAYSAGE/Sources/** a/reperes_mecaniques.py Futurs_jeux/*/Fabrique/modeles/*.py f/exemples/modeles/*.py "
                  "a/noyau/** a/finition.py a/batir.py a/gabarits.py a/traces.py a/attractions.py u/modeles.py u/aide_atelier.py",
-    "terrain-parking": "u/carte.py u/parking.py u/parkings/** a/grand_parking.py a/parkings3d.py p/Park/ParkGround.cs "
+    "terrain-parking": "u/carte.py u/parking.py u/parkings/** a/grand_parking.py a/parkings3d.py p/Park/ParkGround.cs p/Park/ParkArrival.cs "
                        "p/Park/Shaders/ParkGround.shader p/Park/Shaders/ParkMarks.shader p/Park/Shaders/ParkLandscape.shader "
                        "p/Park/Landscape/LandscapeLand.cs p/Park/Landscape/LandscapePlan.cs p/Park/Landscape/LandscapeSpec.cs p/Park/Landscape/LandscapeMark.cs "
                        "p/Park/Landscape/ParkScenery.cs KIT_PAYSAGE/Configurations/** KIT_PAYSAGE/installer.py",

@@ -62,3 +62,17 @@ Partir du [guide des captures actuelles](snowlift.md). Les exemples de textes su
 ## Revenus et propositions de visite
 
 Pour chaque nouveau jeu idle ou tycoon et chaque reprise de ces mécaniques, appliquer par défaut `tycoon-initiative`, `tycoon-evenements`, `tycoon-boutique`, `tycoon-retour`, `tycoon-publicites` et `tycoon-interface`. Adapter l’événement au décor réel du jeu, conserver un parcours gratuit complet et une seule offre latérale discrète. Retirer des écrans les sous-titres explicatifs, les conversions en euros approximatives et les soldes répétés. Respecter les choix explicites de la personne et vérifier visuellement les écrans avant livraison. Les services marchands restent inactifs sans configuration dédiée. Lire [le barème](commerce.md).
+
+## Première vue des parcs et entraînements
+
+Appliquer [tycoon-accueil](../../tycoon-accueil/SKILL.md) avant la carte et les prix. Prévoir un office cliquable, le guichet, une activité et un service rémunérés dès l’ouverture, une route et un parking habité. Contrôler les gestes sur une partie neuve et examiner les captures au cadrage réel. Les mini-tests gardent leur économie courte et signalent les éléments décoratifs dans la revue.
+
+## Relief dès la première image
+
+Flo souhaite retrouver la présence visuelle de Snowlift dans chaque thème, y compris les entraînements et les mini-tests. Le [skill d’accueil](../../tycoon-accueil/SKILL.md) et la [recette de départ](../../../../validation/premiere-partie/README.md) s’appliquent à chaque reprise. Vérifier le relief, les bâtiments reconnaissables, l’aménagement du parking et le mouvement dès l’ouverture. Montrer les captures et séparer les résultats de simulation du jugement visuel.
+
+## Orientation et prochaine attraction
+
+Du bas de l’écran vers le fond du parc, la carte monte vers le haut à droite comme dans Snowlift. Rejeter une montée verticale ou vers la gauche, y compris dans les entraînements, les mini-tests et les vues de reprise. Sur le paquet Park, utiliser `OpeningView` en projection orthographique à 46° et −11,5°. Mesurer à l’écran le sens de l’axe de profondeur au sol après ouverture, recentrage et dézoom. La cible est de 28 pixels à droite pour 100 de montée. Dans une capture PNG, cela signifie que x augmente et que y diminue. Le sens de circulation d’un véhicule ne définit pas la perspective.
+
+Le premier repère indique le gain accessible. Le premier projet visible dans l’office est une attraction réelle. Vérifier [la première minute](../../tycoon-premiere-minute/SKILL.md) sur un profil vierge.

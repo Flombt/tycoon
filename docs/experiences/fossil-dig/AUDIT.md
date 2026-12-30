@@ -10,8 +10,8 @@ Jeu produit le 30 décembre 2026 par l'usine, comparé à Snowlift Valley 1.3.0.
 | Carte | Trois quartiers reliés par des allées droites. Le premier écran montre route, parking, entrée et première activité. | Les grands parvis restent nus : le mobilier borde les allées, il n'occupe pas encore le centre des places. |
 | Mouvement | Convoi avec un crâne sur la route, wagonnets, roue à godets, molette, visiteurs au travail devant les bacs. | Pas d'employé qui se déplace comme la dameuse de Snowlift. |
 | Interface | Même fiche, même boutique, mêmes réglages. 54 fiches lues sur trois formats, en texte normal et agrandi. | Rien relevé. |
-| Économie | Premier achat après 2 s, 10 achats en 3 minutes, quartiers à 16 et 58 minutes, fin en 2 h 23. Aucun blocage sur sept profils simulés. | Aucune partie complète jouée par une personne. |
-| Fluidité | 94 visiteurs, parc complet : 1,9 ms par image en moyenne de près, 3,2 ms au 95e centile. De loin, 2,1 et 3,6 ms. Mémoire 232 Mo. | Mesuré sur un seul PC. Une première version, avec moins de mobilier, donnait 1,9 ms au 95e centile de près. L'écart n'est pas expliqué : mobilier ou charge du PC. Aucun téléphone testé. |
+| Économie | Premier achat après 2 s, quartiers à 14 et 57 minutes, fin en 3 h 03. Attente la plus longue : 3 min 12. Aucun blocage sur sept profils simulés. | Aucune partie complète jouée par une personne. |
+| Fluidité | 98 visiteurs, parc complet, PC au repos : 0,6 ms par image en moyenne de près, 0,8 ms au 95e centile. De loin, 0,7 et 0,8 ms. Mémoire 232 Mo. | Mesuré sur un seul PC. Quand d'autres programmes l'occupent, le 95e centile monte vers 3,6 ms. Aucun téléphone testé. |
 | Fiabilité | Aucun visiteur figé, sauvegardes relues, panne de disque simulée. | La mesure Unity des contacts entre modèles n'a pas été lancée. |
 | Modularité | 435 lignes propres au jeu pour cinq bâtiments. Tout le reste vient du framework. | Un modèle original demande encore du code Blender. |
 | Autonomie | De la phrase au jeu sans question posée. | La relecture des images reste faite par une IA capable de voir, et elle coûte le plus de temps. |
@@ -45,15 +45,9 @@ Jeu produit le 30 décembre 2026 par l'usine, comparé à Snowlift Valley 1.3.0.
 
 ## Fusion avec `main`
 
-La branche n'est pas fusionnée. Au 30 décembre 2026, face à `f7326ca`, trois fichiers sont en conflit.
+`main` est intégré jusqu'à `4c1342a`. Les sanitaires suivent sa version : les visiteurs longent les portes. Un seul ajustement a été nécessaire, l'arrêt devant la cuvette, reculé de 12 cm. Les douze bâtiments ont repassé la revue 3D, puis le jeu a été reproduit et revu.
 
-| Fichier | Nature | Résolution |
-| --- | --- | --- |
-| `defauts.json` | Deux listes ajoutées au même endroit | Garder les deux |
-| `usine/equipe.py` | Deux ajouts dans la répartition des fichiers | Garder les deux |
-| `atelier/gabarits.py`, sanitaires | Deux corrections différentes du même passage entre cabines et lavabo | À choisir. Ici, le lavabo recule. Dans `main`, les visiteurs longent les portes |
-
-Le troisième point change un bâtiment déjà validé. Après le choix, reconstruire les sanitaires, puis refaire leur revue 3D et les épreuves. `main` corrige aussi l'embarquement et la sortie du parking : relancer l'économie et la revue du jeu.
+La fusion apporte une ouverture plus vivante : parking aménagé, relief en fond et vue vers le haut à droite. Elle demandait un service payant dès le départ, la cantine est donc ouverte d'emblée.
 
 ## Vers une seule phrase
 

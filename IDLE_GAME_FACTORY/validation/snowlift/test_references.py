@@ -21,7 +21,8 @@ class References(unittest.TestCase):
         ignorer = shutil.ignore_patterns(".git", "__pycache__", "Library", "Temp", "Logs",
                                          "Builds", "bin", "obj", "UserSettings")
         for nom in [".claude", ".codex", "BUGS-ET-CORRECTIONS", "IDLE_GAME_FACTORY", "Integrations",
-                    "MOBILE_TYCOON_FRAMEWORK", ".github", "Futurs_jeux"]:
+                    "MOBILE_TYCOON_FRAMEWORK", ".github", "Futurs_jeux",
+                    *(p.name for p in ref.RACINE.glob("KIT_*") if p.is_dir())]:
             source = ref.RACINE / nom
             if nom == "Futurs_jeux":
                 (cls.copie / nom).mkdir()
@@ -83,6 +84,7 @@ class References(unittest.TestCase):
             jeu = Path(dossier)
             parc = jeu / chaine.unity.PAQUET / "Park"
             parc.mkdir(parents=True)
+            (jeu / "ProjectSettings").mkdir()  # Un paquet figé appartient à un projet existant.
             etape = SimpleNamespace(d=jeu, f=jeu, etat={"paquet_fige": True}, concept={})
             with patch.object(chaine.unity, "preparer") as preparer, patch.object(chaine.unity, "vue"), \
                     patch.object(chaine.unity, "compiler") as compiler, patch.object(chaine, "lire", return_value={}):

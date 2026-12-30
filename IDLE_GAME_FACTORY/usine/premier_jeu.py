@@ -53,6 +53,8 @@ Les commandes suivantes se lancent depuis IDLE_GAME_FACTORY.
 1. Fixe un lieu précis. Décris la première action, le premier achat accessible et son effet,
    une attraction reconnaissable au départ et la vedette que le joueur découvrira plus tard.
    Prépare les deux contrôles les plus pertinents avec les fiches de régression.
+   Teste la première visite sans consigne. Note ce qu’une personne comprend du lieu, du
+   premier bénéfice et du projet suivant. Distingue ses réponses des essais automatiques.
 2. Crée le dossier avec `python -B -m usine nouveau <jeu> "<demande d’origine>"` et écris
    Fabrique/concept.json selon son contrat existant. `python -B -m usine previsualiser <jeu>`
    valide ce concept et la carte, puis construit le plan et les vues cibles avant la modélisation.

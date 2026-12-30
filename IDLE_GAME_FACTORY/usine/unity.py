@@ -202,6 +202,8 @@ def reviser(dossier, exe=None, attente=240):
         raise Refus("La revue a perdu le premier plan trois fois", ["Laisser la fenêtre du jeu devant pendant environ une minute et demie, puis relancer la même commande."])
     if r["defauts"]:
         raise Refus("Revue du jeu compilé", r["defauts"])
+    from .premiere_image import comparer
+    comparer(dossier / "Fabrique/revue/1-accueil.png")
     return r
 
 
@@ -238,6 +240,9 @@ def premiere_minute(dossier, attente=120):
             if not rapport.get("premiereMinute"):
                 raise Refus("Lecteur de revue à mettre à jour", ["Recompiler la version de revue de ce jeu."])
             if not rapport.get("masquee") or not rapport["defauts"]:
+                if not rapport["defauts"]:
+                    from .premiere_image import comparer
+                    comparer(sortie / "1-accueil.png")
                 return rapport
     raise Refus("Fenêtre de revue masquée à trois reprises", ["Relancer l’essai en laissant le lecteur au premier plan."])
 

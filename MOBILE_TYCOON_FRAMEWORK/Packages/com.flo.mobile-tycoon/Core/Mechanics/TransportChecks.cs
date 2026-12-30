@@ -26,9 +26,9 @@ namespace MobileTycoon.Mechanics
 
         public static IReadOnlyList<TransportResult> Run(string mode) => mode switch
         {
-            "marina" => new[] { Check("chenal-pontons", YachtChannel), Check("retour-location", YachtPayment) },
-            "ferroviaire" => new[] { Check("voie-unique", SingleTrack), Check("double-voie", DoubleTrack) },
-            "aeroport" => new[] { Check("piste-et-portes", RunwayAndGates), Check("rotation-escale", GroundCrew) },
+            "marina" => new[] { Check("chenal-pontons", YachtChannel), Check("retour-location", () => YachtPayment() + CafePayment(mode)) },
+            "ferroviaire" => new[] { Check("voie-unique", SingleTrack), Check("double-voie", () => DoubleTrack() + CafePayment(mode)) },
+            "aeroport" => new[] { Check("piste-et-portes", RunwayAndGates), Check("rotation-escale", () => GroundCrew() + CafePayment(mode)) },
             _ => throw new ArgumentException("Mécanique inconnue", nameof(mode))
         };
 
@@ -66,7 +66,11 @@ namespace MobileTycoon.Mechanics
                 run.Step();
                 Need(run.Accepted == run.Waiting + run.Delivered + run.Poses.Sum(p => p.Passengers),
                     $"Demande perdue ou doublée au pas {run.Tick}");
-                Need(run.Coins == 24 + run.Revenue - run.Spent, $"Solde incohérent au pas {run.Tick}");
+                Need(run.Coins == 24 + run.Revenue + run.CafeRevenue - run.Spent, $"Solde incohérent au pas {run.Tick}");
+                Need(run.CafeOrders == run.CafeQueue + run.CafeSales && run.CafeOrders <= run.Accepted,
+                    $"Commande perdue ou doublée au pas {run.Tick}");
+                Need(run.CafeRevenue >= run.CafeSales && run.CafeRevenue <= run.CafeSales * run.CafePrice,
+                    $"Montant du café incohérent au pas {run.Tick}");
                 Need(run.Poses.Select(p => p.Id).Distinct().Count() == run.Poses.Count, $"Véhicule dupliqué au pas {run.Tick}");
                 measure?.Invoke(run);
             }
@@ -78,6 +82,36 @@ namespace MobileTycoon.Mechanics
                 $"{run.Delivered} servis et {run.Waiting} en attente sur {expected} attendus");
             Need(run.CorridorUses == 0 && run.Poses.All(p => p.Passengers == 0), "Trajet ou contrat encore réservé");
             Need(run.Revenue == revenue, $"Recette {run.Revenue}, attendu {revenue}");
+            Need(run.CafeQueue == 0 && run.CafeRevenue == run.CafeOrders, "Commande du café non soldée au tarif initial");
+        }
+
+        static string CafePayment(string mode)
+        {
+            // First wave at tick 1. Rail admits a group at each end, followed
+            // by a single group at the next wave. Refused requests earn nothing.
+            int initial = mode == "ferroviaire" ? 2 : 1, total = initial + 1;
+            int demand = mode == "ferroviaire" ? 9 : 2;
+            var before = Fixture(mode, demand);
+            var after = Fixture(mode, demand);
+            Advance(before, 8);
+            Advance(after, 1);
+            Need(after.CafeQueue == initial && after.CafeRevenue == 0 && after.Coins == 24, "Encaissement anticipé du café");
+            Buy(after, TransportUpgrade.Cafe);
+            Advance(after, 7, run =>
+            {
+                if (run.Tick <= 45) Need(run.CafeSales == 0, "Café encaissé avant la fin de la préparation");
+                if (run.Tick == 46) Need(run.CafeSales == 1 && run.CafeRevenue == 1, "Premier plateau au mauvais prix");
+                if (initial == 2 && run.Tick == 91) Need(run.CafeSales == 2 && run.CafeRevenue == 2, "Prix modifié dans la file");
+            });
+            Need(before.CafeSales == total && after.CafeSales == total && after.CafeQueue == 0, "Commande du café en double ou oubliée");
+            Need(before.CafeRevenue == total && after.CafeRevenue == total + 1, "Le tarif doit changer à la prochaine commande");
+            Need(before.Revenue == 0 && after.Revenue == 0, "Vente de boissons confondue avec un trajet");
+            var empty = Fixture(mode, 0);
+            Buy(empty, TransportUpgrade.Capacity);
+            Need(!empty.Buy(TransportUpgrade.Cafe), "Café amélioré sans solde");
+            Advance(empty, 8);
+            Need(empty.Coins == 0 && empty.CafeOrders == 0, "Vente fictive sans arrivée");
+            return $" Café en 8 s, {total} ventes et {after.CafeRevenue} pièces après hausse du tarif contre {before.CafeRevenue} sans achat.";
         }
 
         static string YachtChannel()
@@ -121,7 +155,7 @@ namespace MobileTycoon.Mechanics
             AllServed(upgraded, 3, 30);
             Advance(normal, 60);
             Need(upgraded.Completed > normal.Completed, "L’entretien n’améliore pas la disponibilité");
-            return $"Premier crédit au retour au pas {first}. Trois rotations avec entretien rapide, contre {normal.Completed} en 60 secondes sans achat.";
+            return $"Premier crédit de location au retour au pas {first}. Trois rotations avec entretien rapide, contre {normal.Completed} en 60 secondes sans achat.";
         }
 
         static void CheckJunctions(TransportPrototype run)

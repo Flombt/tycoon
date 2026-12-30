@@ -81,6 +81,16 @@ Utilise les outils de premier jeu depuis IDLE_GAME_FACTORY. Prépare le brief
 avec usine demarrer s’il reste à générer. Produis le plan et les vues cibles avec
 usine previsualiser avant de modeler. Termine par usine comparer <jeu> --jouer.
 
+Dès la première image, donne envie de rester. Montre un lieu reconnaissable
+en activité, ses visiteurs, un accès aménagé et deux sources de revenus en
+plus du guichet. Rends le bénéfice du premier achat visible avant et après
+l’action. Fais découvrir le prochain projet réel dans l’office et ce qui
+permet de le débloquer. Garde la carte libre de toute fenêtre imposée.
+
+Comme dans Snowlift, le parc monte vers le haut à droite à l’écran, même
+pour un entraînement ou un mini-test. Vérifie le sens dans le jeu au départ,
+après recentrage et au dézoom. Refuse une vue qui monte vers la gauche.
+
 Avant les modèles finaux, construis une première minute jouable. Fais observer
 un cycle propre au thème, son premier gain et l’effet d’un premier achat.
 Consulte le catalogue des mécaniques du dépôt et adapte les repères au lieu.

@@ -277,8 +277,9 @@ static class Epreuves
                         sim.Visitors.Any(v => v.id == e.Visitor && v.car == ParkSession.Excursion)) served++;
                 }
                 sim.Changed += Sale;
-                int step = 0;
-                for (; step < 60*45*ParkSession.Hz && !sim.CoachAvailable; step++)
+                // Un car bloqué ne bouge plus. Un parc plein, lui, le vide lentement : on juge l'arrêt, pas la durée.
+                int step = 0, bouge = 0, compte = 0;
+                for (; step < 60*60*ParkSession.Hz && step - bouge < 60*12*ParkSession.Hz && !sim.CoachAvailable; step++)
                 {
                     sim.Step();
                     if (step == ParkSession.Hz * 19 || step == ParkSession.Hz * 43)
@@ -287,6 +288,7 @@ static class Epreuves
                         sim.Changed += Sale;
                     }
                     seen = Math.Max(seen,sim.State.delivered);
+                    if (sim.State.delivered + sim.State.returned != compte) { compte = sim.State.delivered + sim.State.returned; bouge = step; }
                 }
                 string id = full ? "maximum" : "ouverture";
                 mesures["excursion_" + id + "_s"] = step / (double)ParkSession.Hz;

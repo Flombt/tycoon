@@ -229,6 +229,7 @@
   },
   {
    "id": "gouter",
+   "ouvert": 1,
    "titre": "Le Goûter",
    "action": "Prennent un goûter",
    "unite": "goûters",

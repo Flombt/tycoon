@@ -265,6 +265,7 @@
   },
   {
    "id": "cantine",
+   "ouvert": 1,
    "titre": "Cantine du chantier",
    "action": "Prennent un repas chaud",
    "unite": "repas",
