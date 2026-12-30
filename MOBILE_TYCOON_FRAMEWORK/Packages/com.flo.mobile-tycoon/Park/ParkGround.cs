@@ -4,6 +4,42 @@ using UnityEngine;
 
 namespace MobileTycoon.Park
 {
+    // The road as it is drawn: straight between both turns, then a quarter of a circle and away to the south. The
+    // simulation keeps a straight road; lanes, cars, marks and trees all go through this one fold, so they always agree.
+    public readonly struct ParkRoad
+    {
+        readonly float z, from, radius, angle;
+        public ParkRoad(ParkingSpec p) { z = p.roadZ; from = p.bendFrom; radius = Mathf.Max(8, p.bendRadius); angle = Mathf.Clamp(p.bendAngle, 0, 90) * Mathf.Deg2Rad; }
+        public bool Turns => from > 0;
+        public float From => from;
+        public Vector4 Vector => new Vector4(from, radius, angle, 0);
+
+        // Where a point of the straight road is really drawn, and how much its heading turns.
+        public Vector3 Fold(Vector3 at, out float yaw)
+        {
+            yaw = 0;
+            float s = Mathf.Abs(at.x) - from, side = Mathf.Sign(at.x), across = at.z - z;
+            if (!Turns) return at;
+            // Whoever left a lay-by is back in its lane before the turn.
+            if (Mathf.Abs(across) > 1.55f && s > -12) across = Mathf.Lerp(across, Mathf.Sign(across) * 1.55f, Mathf.SmoothStep(0, 1, (s + 12) / 10));
+            if (s <= 0) return new Vector3(at.x, at.y, z + across);
+            float a = Mathf.Min(s / radius, angle), rest = Mathf.Max(0, s - radius * angle), cos = Mathf.Cos(a), sin = Mathf.Sin(a);
+            yaw = side * a * Mathf.Rad2Deg;
+            return new Vector3(side * (from + radius * sin + rest * cos + across * sin), at.y, z - radius * (1 - cos) - rest * sin + across * cos);
+        }
+
+        // Metres to the middle of the road.
+        public float Distance(float x, float y)
+        {
+            float u = Mathf.Abs(x) - from, v = z - y;
+            if (!Turns || u <= 0) return Mathf.Abs(v);
+            float d = Mathf.Sqrt(u * u + v * v), phi = Mathf.Atan2(u, radius - v);
+            if (phi >= 0 && phi <= angle) d = Mathf.Min(d, Mathf.Abs(Mathf.Sqrt(u * u + (radius - v) * (radius - v)) - radius));
+            float cos = Mathf.Cos(angle), sin = Mathf.Sin(angle), eu = u - radius * sin, ev = v - radius * (1 - cos);
+            return eu * cos + ev * sin > 0 ? Mathf.Min(d, Mathf.Abs(eu * sin - ev * cos)) : d;
+        }
+    }
+
     // One continuous ground. Every clearing, path, waiting line and tarmac is a distance field; the
     // fields are united first and the borders drawn afterwards, by one shader on one surface. Nothing is
     // laid over anything else: no seam at a crossroads, no flicker, no kerb cutting a path in two.
@@ -59,7 +95,7 @@ namespace MobileTycoon.Park
         public bool Growing => growths.Count > 0;
         public Rect Opened { get; private set; }
 
-        public ParkGround(Material material, float x0, float x1, float z0, float z1, float roadZ, float roadHalf)
+        public ParkGround(Material material, float x0, float x1, float z0, float z1, float roadZ, float roadHalf, ParkRoad road = default)
         {
             west = x0; south = z0;
             wide = Mathf.CeilToInt((x1 - x0) * Density);
@@ -69,10 +105,23 @@ namespace MobileTycoon.Park
             material.SetTexture("_Field", field);
             material.SetVector("_Frame", new Vector4(west, south, Density / (float)wide, Density / (float)deep));
             material.SetVector("_Road", new Vector4(roadZ, roadHalf, 0, 0));
+            material.SetVector("_Bend", road.Turns ? road.Vector : Vector4.zero);
+            Dig(material, default, null);
             Clear();
         }
 
         public void Dispose() => UnityEngine.Object.Destroy(field);
+
+        // Holes in the ground, for car parks below the street or on the water: their model brings walls and floor.
+        public static void Dig(Material material, Vector3 origin, float[] pits)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                bool open = pits != null && 4 * i + 3 < pits.Length;
+                float w = open ? pits[4 * i] : 1, e = open ? pits[4 * i + 1] : -1, s = open ? pits[4 * i + 2] : 1, n = open ? pits[4 * i + 3] : -1;
+                material.SetVector("_Pit" + i, new Vector4(origin.x + (w + e) * .5f, origin.z + (s + n) * .5f, (e - w) * .5f, (n - s) * .5f));
+            }
+        }
 
         public void Clear()
         {

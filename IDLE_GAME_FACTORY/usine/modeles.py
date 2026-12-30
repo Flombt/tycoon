@@ -7,6 +7,7 @@ import subprocess
 import time
 from pathlib import Path
 
+from . import parkings
 from .commun import CACHE, USINE, Refus, dire, ecrire, empreinte, lire
 
 ATELIER = USINE / "atelier"
@@ -41,7 +42,9 @@ def attendus(concept, dossier):
     utiles = lambda i: {k: v for k, v in i.items() if k not in ("prix", "attrait", "accroche")}
     r = {i["id"]: cle(utiles(i), decor, titre) for i in concept["installations"]}
     r["communs"] = cle(decor, concept.get("evenement"), concept["theme"], sorted({(i.get("decor3d"), i.get("monture")) for i in concept["installations"]}, key=str))
-    r["parking"] = cle(decor)      # le grand parking commun, aux couleurs du thème
+    P = parkings.pour(concept)
+    # l'ancien grand parking ne dépend que des couleurs ; un parking de la bibliothèque dépend aussi de son plan et de son style
+    r["parking"] = cle(decor, P.ref, P.taille, P.style, empreinte(USINE / "usine/parkings")) if P.neuf else cle(decor)
     r["personnages"] = cle(decor, any(i.get("tenue") == "maillot" for i in concept["installations"]))
     return r
 
@@ -57,7 +60,7 @@ def _groupes(noms, concept):
     return [g for _, g in G]
 
 
-def construire(concept, dossier, noms=None, options=()):
+def construire(concept, dossier, noms=None, options=(), muet=False):
     """reprend là où la fabrication s'est arrêtée ; un modèle refusé n'est jamais marqué comme fait"""
     registre = dossier / "Fabrique/modeles.json"
     fait, voulu = lire(registre, {}), attendus(concept, dossier)
@@ -87,7 +90,7 @@ def construire(concept, dossier, noms=None, options=()):
             defauts += [l.strip() for l in journal.splitlines() if "Error" in l][-2:]
     ecrire(registre, fait)
     defauts += [f"{n} : rien produit" for n in faire if n not in vus]
-    dire(f"  {len(vus)} modèle(s) construits en {time.time() - t0:.0f} s, {len(defauts)} défaut(s)")
+    muet or dire(f"  {len(vus)} modèle(s) construits en {time.time() - t0:.0f} s, {len(defauts)} défaut(s)")
     if defauts:
         raise Refus("Modèles à corriger", defauts)
     return fait

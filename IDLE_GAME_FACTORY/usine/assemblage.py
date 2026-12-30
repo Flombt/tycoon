@@ -1,7 +1,7 @@
 """Rassemble concept, carte, fiches des modèles et prix en un seul Site.json (schéma 2), lu tel quel par le jeu."""
 import math
 
-from . import parking
+from . import parking, parkings
 from atelier.escales import choix
 from .conception import MODES
 
@@ -113,12 +113,14 @@ def assembler(c, carte, fiches=None, prix=None):
                          queue=t["queue"], levels=niveaux, speedCosts=cout.get("vitesse", [0] * CRANS), fareCosts=cout.get("tarif", [0] * CRANS),
                          speedLabel=i.get("personnel", VITESSE[i["role"]]), fareLabel=i.get("qualite", TARIF[i["role"]])))
     p, pk = c["parking"], carte["parking"]
-    noms = p.get("noms") or [q[0] for q in parking.NIVEAUX]
-    paliers = [dict(stage=noms[k], stalls=parking.capacite(k + 1), cost=(prix.get("parking") or [0] * 10)[k], shuttleSeats=NAVETTE[k][0], shuttleSeconds=NAVETTE[k][1],
-                    workSeconds=3 + 1.5 * k, west=parking.OUEST[k], east=parking.EST[k], places=parking.donnees(k + 1)) for k in range(len(parking.NIVEAUX))]
-    if c["ambiance"].get("monde", {}).get("dalle"):
+    P = parkings.pour(c)
+    noms = p.get("noms") or P.noms
+    paliers = [dict(stage=noms[k], stalls=P.capacite(k + 1), cost=(prix.get("parking") or [0] * 10)[k], shuttleSeats=NAVETTE[k][0], shuttleSeconds=NAVETTE[k][1],
+                    workSeconds=3 + 1.5 * k, west=P.ouest_est(k + 1)[0], east=P.ouest_est(k + 1)[1], places=P.donnees(k + 1)) for k in range(len(parking.NIVEAUX))]
+    if P.neuf:
         for n, niveau in enumerate(paliers, 1):
-            niveau["west"], niveau["east"] = parking.ailes_orbitales(n)
+            niveau.update(south=P.sud(n), pits=[v for f in P.fosses(n) for v in f], clearings=[v for f in P.clairieres(n) for v in f])
+    route = dict(bendFrom=pk["coude"], bendRadius=pk["rayon"], bendAngle=pk["angle"]) if "coude" in pk else {}
     zones = []
     for z, (q, r) in enumerate(zip(c["zones"], carte["zones"])):
         avant = sum(1 for i in c["installations"] if i["zone"] < z)
@@ -131,5 +133,5 @@ def assembler(c, carte, fiches=None, prix=None):
                 offlineLimitSeconds=7200, offlineRate=0.2, walkSpeed=1.48, maxVisitors=a.get("visiteurs", affluence(c)),
                 arrival=dict(carSeconds=a.get("cadence", 9), appealGain=a.get("attrait", 0.11), groupMin=1, groupMax=4),
                 parking=dict(label=p.get("titre", "Parking"), x=pk["x"], z=pk["z"], roadZ=pk["route"], roadWidth=6.6, roadHalf=pk["demi"], carSpeed=7, lotSpeed=3.6,
-                             coachNode=pk["excursion"], node=pk["noeud"], shuttleNode=pk["navette"], shuttleX=pk["arret"], levels=paliers),
+                             coachNode=pk["excursion"], node=pk["noeud"], shuttleNode=pk["navette"], shuttleX=pk["arret"], **route, levels=paliers),
                 zones=zones, facilities=inst, nodes=carte["noeuds"], edges=carte["aretes"], goals=but, season=dict(incomePercent=50, pricePercent=7))

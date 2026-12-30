@@ -33,6 +33,7 @@ Pour une production complète, les deux relectures indépendantes suivent les co
 | --- | --- | --- |
 | `exploration` | [Carte et zoom](../../tycoon-exploration/SKILL.md). Confier le plan à `terrain-parking`, les lointains à `direction-artistique`, les gestes à `interface-son` et les bornes du moteur à `integration-unity`. | `qa-exploration` compare les quartiers ouverts et la molette en jeu. |
 | `accueil` | [Entrée et parking](../../tycoon-accueil/SKILL.md). `terrain-parking` choisit l’implantation avec la route. `modeleur` réalise l’entrée et `flux-visiteurs` suit les arrivants. | `qa-exploration` examine l’arrivée au niveau 1 et l’extension. `qa-collisions` contrôle les passages. Pour un modèle modifié, ajouter le protocole 3D complet. |
+| `parking` | [Bibliothèque de parkings](../../tycoon-parking/SKILL.md). `terrain-parking` tient le plan, `modeleur` l’habillage, `flux-visiteurs` les priorités. | `qa-parking` relit le choix, les niveaux et les trajets. `qa-integration-unity` rejoue les trajets sur les modèles importés. |
 | `capitalisation` | [Prévention](../../tycoon-capitalisation/SKILL.md). `reproduction-jeu` isole le cas et `qualite-tests` vérifie le témoin. | `qa-capitalisation` confirme la prise en charge par défaut et la preuve du spécialiste. |
 | `cycles` | [Embarquement et jauges](../../tycoon-cycles/SKILL.md). `flux-visiteurs` fixe les états, `interface-son` projette les indicateurs et `reproduction-jeu` prépare les cas plein et partiel. | `qa-cycles` rapproche la trace et les images du même groupe. |
 
@@ -45,6 +46,7 @@ Pour une production complète, les deux relectures indépendantes suivent les co
 | `direction-artistique` | Palette, silhouettes, décor et visite du lieu | Gabarits et cadrages, avant et après amélioration |
 | `terrain-parking` | Quartiers, parvis, route et dix niveaux du parking | Choix du module, emprises et passages dégagés |
 | `qa-exploration` | Orientation, accès, lointains et zoom | Vues aux extrêmes, déplacement et résultat de la molette |
+| `qa-parking` | Plan retenu, dix niveaux, trajets, route et entrée | Sorties de contrôle et de circulation, vues des niveaux 1, 5 et 10 |
 | `qa-cycles` | Départs et synchronisation des jauges | Horodatage du premier écart et image associée |
 | `evenements` | Gabarit, arrivée et départ de la visite thématique | Implantation, enveloppe du mouvement et comportement après refus |
 | `modeleur` | Attractions et ancrages 3D | Une source par modèle, planche des cinq niveaux |

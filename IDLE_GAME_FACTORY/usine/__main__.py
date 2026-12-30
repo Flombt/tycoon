@@ -5,6 +5,7 @@ python -m usine etat [jeu]                          où en est la production
 python -m usine essayer [jeu] [--volume 0.08]       ouvrir le jeu à faible volume, sur une partie d'essai
 python -m usine modeles <jeu> <id...> [--vue DOSSIER]   refaire ou regarder quelques modèles
 python -m usine controle                            l'usine elle-même : moteur, code, exemples
+python -m usine parkings [liste|choisir|controle|circulation|modeles|exporter] …   la bibliothèque de parkings
 python -m usine equipe [--mission jeu] [sources...]  répartir les tâches et vérifier les profils
 python -m usine skills [--lu [nom...]]              skills nouveaux ou modifiés ; --lu quand ils sont appliqués"""
 import argparse
@@ -26,6 +27,9 @@ def main():
     q = s.add_parser("essayer"); q.add_argument("jeu", nargs="?"); q.add_argument("--volume", type=float)
     q = s.add_parser("modeles"); q.add_argument("jeu"); q.add_argument("noms", nargs="+"); q.add_argument("--vue")
     q = s.add_parser("controle"); q = s.add_parser("poste")
+    q = s.add_parser("parkings", help="bibliothèque de parkings : voir, choisir, contrôler, exporter")
+    q.add_argument("action", nargs="?", default="liste", choices=("liste", "choisir", "controle", "circulation", "modeles", "exporter")); q.add_argument("arguments", nargs="*")
+    q.add_argument("--taille", default="moyen", choices=("compact", "moyen", "grand")); q.add_argument("--concept"); q.add_argument("--vue")
     q = s.add_parser("skills"); q.add_argument("--lu", nargs="*")
     q = s.add_parser("equipe", help="contrôler les rôles et proposer une répartition")
     q.add_argument("--mission", choices=sorted(equipe.MISSIONS), default="jeu")
@@ -55,6 +59,9 @@ def main():
             with lots.production(dossier), chaine.Verrou(dossier / "Fabrique"):
                 p = chaine.Production(dossier)
                 modeles.construire(p.concept, p.d, o.noms, [f"vue={Path(o.vue).as_posix()}"] if o.vue else [])
+        elif o.quoi == "parkings":
+            from .parkings import commande
+            commande.executer(o)
         elif o.quoi == "poste":
             from . import poste
             poste.tout()

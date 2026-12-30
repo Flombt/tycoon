@@ -12,7 +12,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from . import carte, conception, economie, modeles, references, unity
+from . import carte, conception, economie, modeles, parkings, references, unity
 from .commun import JEUX, SOCLE, USINE, Refus, dire, ecrire, empreinte, lire
 
 ICI = Path(__file__).parent
@@ -40,17 +40,17 @@ class Production:
 
     def _charger(self):
         self.etat = lire(self.f / "etat.json", {"etapes": {}})
-        self.concept = lire(self.f / "concept.json", {})
+        self.concept = parkings.verser(lire(self.f / "concept.json", {}), self.f)
 
     # ---------------------------------------------------------------- empreintes
     def cle(self, etape):
         amont = [self.etat["etapes"].get(e, {}).get("cle", "?") for e in ETAPES[etape][1]]
         source = {
-            "concept": lambda: [empreinte(self.f / "concept.json", ICI / "conception.py", USINE / "atelier/escales.py")],
-            "carte": lambda: [empreinte(ICI / "carte.py")],
+            "concept": lambda: [empreinte(self.f / "concept.json", ICI / "conception.py", USINE / "atelier/escales.py")] + ([empreinte(self.f / "parking.json")] if self._neuf() else []),
+            "carte": lambda: [empreinte(ICI / "carte.py")] + self._plans(),
             "modeles": lambda: sorted(modeles.attendus(self.concept, self.d).values()),
             "sons": lambda: [empreinte(ICI / "audio.py"), repr(self.concept.get("sons"))],
-            "economie": lambda: [empreinte(ICI / "economie.py", ICI / "assemblage.py", USINE / "banc", MOTEUR)],
+            "economie": lambda: [empreinte(ICI / "economie.py", ICI / "assemblage.py", USINE / "banc", MOTEUR)] + self._plans(),
             "epreuves": lambda: [empreinte(USINE / "banc", MOTEUR)],
             "compilation": lambda: [empreinte(SOCLE / unity.PAQUET, ICI / "unity.py", SOCLE / "Tools/Commerce/PlayCommerce.cs", SOCLE / "Tools/Commerce/installer.py")],
             "revue": lambda: [],
@@ -58,6 +58,13 @@ class Production:
         }[etape]()
         import hashlib
         return hashlib.sha256(repr((etape, amont, source)).encode()).hexdigest()[:16]
+
+    def _neuf(self):
+        return bool(self.concept.get("parking")) and parkings.pour(self.concept).neuf
+
+    def _plans(self):
+        """un jeu qui garde l'ancien parking n'est pas refait quand la bibliothèque change"""
+        return [empreinte(ICI / "parkings")] if self._neuf() else []
 
     def faite(self, etape):
         e = self.etat["etapes"].get(etape, {})
@@ -76,6 +83,8 @@ class Production:
     # ---------------------------------------------------------------- travail
     def _concept(self):
         conception.exiger(self.concept)
+        choix = parkings.figer(self.concept, self.f)
+        dire(f"  parking {choix['modele']} ({choix['taille']}) : {', '.join(choix['raisons'])}")
         if not list((self.f / "modeles").glob("*.py")):
             dire("  ! aucun modèle propre à ce jeu : modeler au moins l'attraction vedette (references/modeles.md) pour le niveau attendu")
         return dict(zones=len(self.concept["zones"]), batiments=len(self.concept["installations"]))
@@ -83,7 +92,7 @@ class Production:
     def _carte(self):
         k = carte.generer(self.concept)
         ecrire(self.f / "carte.json", k)
-        carte.dessin(k, self.f / "carte.svg")
+        carte.dessin(k, self.f / "carte.svg", self.concept)
         return k["mesures"]
 
     def _modeles(self):
@@ -136,6 +145,8 @@ class Production:
         except Exception as e:
             self.noter(etape, "à corriger", titre=type(e).__name__, defauts=[str(e)[:300]])
             raise
+        if etape == "concept":
+            cle = self.cle(etape)          # le choix du parking vient d'être figé, il fait partie de l'empreinte
         self.noter(etape, "faite", cle=cle, mesures=mesures, secondes=round(time.time() - t, 1))
         dire(f"{etape:12} {time.time() - t:5.0f} s  {ETAPES[etape][0]}")
 

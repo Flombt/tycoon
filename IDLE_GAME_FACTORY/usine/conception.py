@@ -2,6 +2,7 @@
 import re
 
 from .commun import Refus
+from .parkings import selection
 from atelier.escales import defauts as defauts_escale
 
 ROLES = {"entrance", "activity", "change", "food", "drink", "toilet", "rest", "shop"}
@@ -122,7 +123,8 @@ def controler(c):
             avant = q
     p = c["parking"]
     if "paliers" in p:
-        dire("parking : retirer « paliers ». Le grand parking en dix niveaux est fourni, il suffit d'un titre et, si l'on veut, de dix « noms »")
+        dire("parking : retirer « paliers ». Les dix niveaux sont fournis, il suffit d'un titre et, si l'on veut, de dix « noms »")
+    d.extend(selection.defauts(p))
     if "noms" in p and (len(p["noms"]) != 10 or len(set(p["noms"])) != 10 or any(len(n) > 40 for n in p["noms"])):
         dire("parking : dix noms différents, 40 caractères au plus")
     if any(i["id"] in ("parking", "communs", "personnages") for i in inst):

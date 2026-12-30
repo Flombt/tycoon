@@ -67,6 +67,8 @@ namespace MobileTycoon.Park
         public ParkGround Land => ground;
         internal Bounds? Information { get; private set; }
         bool Orbital => !string.IsNullOrEmpty(c.dalle);
+        ParkRoad road;
+        float Straight => road.Turns ? road.From : 400;      // how far the road and its lay-bys go straight
 
         internal Vector3 CycleAnchor(int i)
         {
@@ -82,6 +84,7 @@ namespace MobileTycoon.Park
             this.sheet = sheet;
             this.spec = spec;
             half = spec.parking.roadWidth * .5f;
+            road = new ParkRoad(spec.parking);
             c = sheet.colors;
             root = new GameObject("Parc").transform;
             root.SetParent(parent, false);
@@ -166,6 +169,9 @@ namespace MobileTycoon.Park
             float z = spec.parking.roadZ, bay = spec.parking.shuttleX, x0 = bay - 14, x1 = -x0, z1 = 0;
             foreach (var q in spec.zones) { x0 = Mathf.Min(x0, q.x0 - 10); x1 = Mathf.Max(x1, q.x1 + 10); z1 = Mathf.Max(z1, q.z1 + 10); }
             foreach (var q in spec.parking.levels) { x0 = Mathf.Min(x0, spec.parking.x + q.west - 8); x1 = Mathf.Max(x1, spec.parking.x + q.east + 8); }
+            if (road.Turns) { x0 = Mathf.Min(x0, -road.From - 6); x1 = Mathf.Max(x1, road.From + 6); }
+            float z0 = spec.parking.z - 14;
+            foreach (var q in spec.parking.levels) z0 = Mathf.Min(z0, spec.parking.z + q.South - 7);
             var plane = new ParkShapes();
             plane.Rect(-320, 320, -340, z1 + 320, -.012f, Color.white);
             Flat(plane, "Sol").GetComponent<MeshRenderer>().sharedMaterial = m;
@@ -173,7 +179,12 @@ namespace MobileTycoon.Park
             var paint = new Color(1, .97f, .88f, 0);
             float walk = Node(spec.parking.node).x;
             if (!deck)
-                for (float x = -238; x < 238; x += 5) if (Mathf.Abs(x + 1.1f - walk) > 4) marks.Rect(x, x + 2.2f, z - .07f, z + .07f, -.004f, paint);
+                for (float x = -238; x < 238; x += 5) if (Mathf.Abs(x + 1.1f - walk) > 4)
+                {
+                    if (!road.Turns || Mathf.Abs(x) < road.From - 3) { marks.Rect(x, x + 2.2f, z - .07f, z + .07f, -.004f, paint); continue; }
+                    Vector3 P(float along, float across) { var at = road.Fold(new Vector3(along, -.004f, z + across), out _); return at; }
+                    marks.Quad(P(x, -.07f), P(x, .07f), P(x + 2.2f, .07f), P(x + 2.2f, -.07f), paint);
+                }
             // The zebra crossing: everyone who comes by car uses it, and nobody crosses elsewhere.
             const int bars = 7;
             for (int i = 0; i < bars; i++)
@@ -185,7 +196,7 @@ namespace MobileTycoon.Park
                     marks.Rect(walk - 1.55f, walk + 1.55f, mid - .24f, mid + .24f, -.004f, paint);
             }
             Flat(marks, "Marquages");
-            return new ParkGround(m, x0, x1, spec.parking.z - 14, z1, z, half);
+            return new ParkGround(m, x0, x1, z0, z1, z, half, road);
         }
 
         // What is open today, and what a purchase has just opened: the ground grows there and nowhere else.
@@ -209,7 +220,7 @@ namespace MobileTycoon.Park
                 Vector3 kerb = Node(spec.parking.node);
                 ground.Open(new List<ParkGround.Shape>
                 {
-                    ParkGround.Shape.Area(ParkGround.Layer.Tarmac, Orbital ? -20 : -400, Orbital ? 20 : 400, z - half, z + half, 0),
+                    ParkGround.Shape.Area(ParkGround.Layer.Tarmac, Orbital ? -20 : -Straight, Orbital ? 20 : Straight, z - half, z + half, 0),
                     ParkGround.Shape.Area(ParkGround.Layer.Way, kerb.x - 1.85f, kerb.x + 1.85f, z + half - .4f, kerb.z + .5f, .3f),
                     ParkGround.Shape.Area(ParkGround.Layer.Soil, kerb.x - 4.5f, kerb.x + 4.5f, z, kerb.z + 3, 2.5f),
                     ParkGround.Shape.Area(ParkGround.Layer.Tarmac, bay - 7, bay + 6, z, z + half + 1.9f, .9f),
@@ -229,8 +240,8 @@ namespace MobileTycoon.Park
                     float start = Node(spec.parking.coachNode).x - 1.7f;
                     ground.Open(new List<ParkGround.Shape>
                     {
-                        ParkGround.Shape.Area(ParkGround.Layer.Soil, start - 1, Orbital ? 21 : 400, z, z + half + 3.2f, 1),
-                        ParkGround.Shape.Area(ParkGround.Layer.Tarmac, start, Orbital ? 20 : 400, z, z + half + 2.08f, .8f)
+                        ParkGround.Shape.Area(ParkGround.Layer.Soil, start - 1, Orbital ? 21 : Straight, z, z + half + 3.2f, 1),
+                        ParkGround.Shape.Area(ParkGround.Layer.Tarmac, start, Orbital ? 20 : road.Turns ? road.From - 2 : 400, z, z + half + 2.08f, .8f)
                     },true);
                 }
             }
@@ -290,10 +301,12 @@ namespace MobileTycoon.Park
             lotGround = level;
             var p = spec.parking;
             var l = p.levels[level - 1];
-            ground.Open(new List<ParkGround.Shape>
-            {
-                ParkGround.Shape.Area(ParkGround.Layer.Soil, p.x + l.west - 2.4f, p.x + l.east + 2.4f, p.z - 7.6f, p.roadZ, 2.5f)
-            }, now);
+            var shapes = new List<ParkGround.Shape>();
+            // A dock in space floats on its own: only its landing is cleared.
+            for (int i = 0; l.clearings != null && i + 3 < l.clearings.Length; i += 4)
+                shapes.Add(ParkGround.Shape.Area(ParkGround.Layer.Soil, p.x + l.clearings[i], p.x + l.clearings[i + 1], p.z + l.clearings[i + 2], Mathf.Max(p.z + l.clearings[i + 3], p.roadZ), .6f));
+            if (shapes.Count == 0) shapes.Add(ParkGround.Shape.Area(ParkGround.Layer.Soil, p.x + l.west - 2.4f, p.x + l.east + 2.4f, p.z + l.South - .6f, p.roadZ, 2.5f));
+            ground.Open(shapes, now);
         }
 
         // No tree on the car park, nor in front of it: seen from the south, it would hide the cars.
@@ -302,7 +315,7 @@ namespace MobileTycoon.Park
             var p = spec.parking;
             if (lotGround < 1 || z > p.roadZ) return false;
             var l = p.levels[lotGround - 1];
-            return x > p.x + l.west - 3 && x < p.x + l.east + 3 && z > p.z - 12;
+            return x > p.x + l.west - 3 && x < p.x + l.east + 3 && z > p.z + l.South - 5;
         }
 
         // ------------------------------------------------------------ props
@@ -333,16 +346,16 @@ namespace MobileTycoon.Park
             // One forest everywhere: what has not been built yet looks like the rest of it.
             uint seed = 7919;
             float Next() { seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5; return (seed & 0xffffff) / 16777216f; }
-            float road = spec.parking.roadZ;
+            float street = spec.parking.roadZ;
             float left = float.MaxValue, right = float.MinValue, top = float.MinValue;
             foreach (var q in spec.zones) { left = Mathf.Min(left, q.x0); right = Mathf.Max(right, q.x1); top = Mathf.Max(top, q.z1); }
-            for (float z = road - 78; z < top + 62; z += 3.2f)
+            for (float z = street - 78; z < top + 62; z += 3.2f)
                 for (float x = left - 46; x < right + 46; x += 3.2f)
                 {
                     float px = x + (Next() - .5f) * 1.6f, pz = z + (Next() - .5f) * 1.6f, pick = Next(), turn = Next() * 360, size = .82f + .42f * Next(), chance = Next();
-                    if (Mathf.Abs(pz - road - Approach(px)) < half + 1.8f) continue;
+                    if (road.Distance(px, pz - Approach(px)) < half + 1.8f) continue;
                     if (Orbital && chance < .92f) continue;
-                    float beyond = Mathf.Max(Mathf.Max(left - px, px - right), Mathf.Max(road - pz, pz - top));
+                    float beyond = Mathf.Max(Mathf.Max(left - px, px - right), Mathf.Max(street - pz, pz - top));
                     if (chance < Mathf.Lerp(.08f, .5f, beyond / 40)) continue;
                     bool near = false;       // no trunk inside another
                     foreach (var d in sheet.decor) near |= d.zone < 0 && (d.x - px) * (d.x - px) + (d.z - pz) * (d.z - pz) < 4;
@@ -549,6 +562,7 @@ int n = 0;
                 park.level = level;
                 park.model = Model("parking_" + level, park.root, out park.near, out park.far);
                 park.born = grow ? now : -10;
+                ParkGround.Dig(catalog.ground, park.root.localPosition, l.pits);
                 stages.TryGetValue("parking/" + level, out var stage);
                 crowd.Employ(Lot, stage, park.root.localPosition);
             }
@@ -584,6 +598,11 @@ int n = 0;
                 at.z += Approach(at.x);
                 float slope = Approach(at.x + .5f) - Approach(at.x - .5f);
                 heading = Quaternion.Euler(0, -Mathf.Atan(slope) * Mathf.Rad2Deg, 0) * heading;
+            }
+            else if (road.Turns && at.z > spec.parking.roadZ - half - .5f)
+            {
+                at = road.Fold(at, out float yaw);
+                heading = Quaternion.Euler(0, yaw, 0) * heading;
             }
             vehicle.SetPositionAndRotation(at, heading);
         }
@@ -673,7 +692,7 @@ int n = 0;
             var p = ray.GetPoint(t);
             var q = spec.parking;
             var l = q.levels[game.State.parkingLevel - 1];
-            if (p.z < q.roadZ - half && p.z > q.z - 7 && p.x > q.x + l.west && p.x < q.x + l.east) { index = 0; return Target.Parking; }
+            if (p.z < q.roadZ - half && p.z > q.z + l.South && p.x > q.x + l.west && p.x < q.x + l.east) { index = 0; return Target.Parking; }
             return Target.None;
         }
 

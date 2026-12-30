@@ -94,9 +94,9 @@ Pour une difficulté d’installation ou de lancement, consulte l’[aide](AIDE.
 
 ## Ce que chaque jeu contient
 
-![Le parking en dix niveaux](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/usine/parking-dix-niveaux.jpg)
+![Neuf familles de parkings](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/parkings/familles.jpg)
 
-- **Un vrai parking en dix niveaux**, avec dix modèles différents, des voitures qui se garent et des passagers qui traversent au passage piéton. [Détail](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/parking.md)
+- **Un vrai parking en dix niveaux**, choisi parmi 27 plans selon le thème, le relief, l’espace et l’affluence : grand mail, souterrain, étages, terrasses, montagne, port, futuriste, orbital ou végétalisé. Les voitures se garent, les passagers traversent au passage piéton. [Détail](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/parking.md)
 - **Un terrain qui s'agrandit** avec chaque bâtiment : aucun emplacement montré d'avance, un seul sol, des chemins droits. [Détail](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/terrain.md)
 - **Des personnages qui ne traversent rien** : trajets calculés, puis testés sous forte affluence. [Détail](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/deplacements.md)
 - **L'interface du jeu de ski**, sans texte parasite. [Détail](.claude/skills/tycoon-interface/SKILL.md)

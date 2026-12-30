@@ -171,10 +171,15 @@ def controle_references():
     return references.verifier(USINE.parent)[0]
 
 
+def plans_parkings():
+    from .parkings import controle as plans
+    return plans.controler()
+
+
 def tout():
     import concurrent.futures as cf
     economie.compiler()
-    essais = {"équipe": equipe.controle, "références et libellés": controle_references, "code C#": code, "boutique et retours": commerce, "parking": parking.controler, "concepts": concepts, "cartes": cartes, "écritures": ecritures, "sons": sons, "registre": registre, "liens": liens}
+    essais = {"équipe": equipe.controle, "références et libellés": controle_references, "code C#": code, "boutique et retours": commerce, "parking": parking.controler, "bibliothèque de parkings": plans_parkings, "concepts": concepts, "cartes": cartes, "écritures": ecritures, "sons": sons, "registre": registre, "liens": liens}
     t, defauts = time.time(), []
     with cf.ThreadPoolExecutor(4) as x:
         for nom, a in {n: x.submit(f) for n, f in essais.items()}.items():

@@ -57,7 +57,7 @@ Comment les pièces s'emboîtent et quel fichier fait quoi : [squelette](referen
 | Choisir les tests critiques, ouvrir un jeu ou régler le volume | [essais.md](references/essais.md) |
 | Changer un jeu déjà livré | [apres-livraison.md](references/apres-livraison.md) |
 | Version téléphone demandée | [telephone.md](references/telephone.md) |
-| Parking, voitures, navette, passage piéton | [parking.md](references/parking.md) |
+| Parking, voitures, navette, passage piéton | [tycoon-parking](../tycoon-parking/SKILL.md), [les 27 plans](references/parking.md) |
 | Trajets des personnages, collisions, modèles qui se traversent | [deplacements.md](references/deplacements.md) |
 | Trains, trams et navettes qui partagent un passage | [Répertoire et trajets des réseaux de transport](../../../validation/premiere-partie/RESEAUX-DE-TRANSPORT.md) |
 | Bassins, rives, accès à l’eau, bateaux | [Contrôles de l’eau et de la navigation](../../../validation/maritime/README.md) |

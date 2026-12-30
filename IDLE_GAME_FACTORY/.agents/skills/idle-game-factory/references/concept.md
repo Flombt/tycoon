@@ -21,7 +21,7 @@ Exemple complet et validé : [parc-aquatique.json](../../../../exemples/parc-aqu
 | `ambiance` | `palette`, `sol`, `ciel`, `decor`, et si besoin `monde` et `couleurs` |
 | `zones` | `titre`, `accroche` (une phrase, pour fixer l'idée : elle ne s'affiche pas), `nouveaute` |
 | `installations` | les bâtiments |
-| `parking` | `titre`, et si l'on veut `noms` : dix noms de niveaux. Choisir les modules selon [le site et les accès](../../tycoon-accueil/SKILL.md). [Exemple de dix modèles](parking.md) |
+| `parking` | `titre`, et si l'on veut `noms` : dix noms de niveaux. `terrain` oriente le choix automatique : `relief` (`plat`, `pente`, `ville`, `littoral`, `espace`), `largeur` de 32 à 90 m, `profondeur` de 23 à 60 m, `visiteurs` de 40 à 400. `modele` et `taille` (`compact`, `moyen`, `grand`) imposent un plan de la [bibliothèque](parking.md). Voir [le site et les accès](../../tycoon-accueil/SKILL.md) |
 | `sons` | facultatif : `tempo`, `gamme`, `instrument` (marimba, guitare, boite), `fond` (mer, oiseaux, vent, foule) |
 | `duree_h` | facultatif : durée visée pour un joueur actif, 3 par défaut |
 

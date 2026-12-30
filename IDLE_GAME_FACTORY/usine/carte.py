@@ -8,7 +8,7 @@ Tout au sud, la route et le grand parking en dix niveaux (`parking.py`)."""
 import math
 import random
 
-from . import parking
+from . import parking, parkings
 from .commun import CAMERA, PAS_FILE, Refus
 
 RUE, AVENUE, MARGE = 3.0, 3.7, 1.0
@@ -202,10 +202,21 @@ def _dessiner(concept, graine, largeur):
     # Append after all ordinary nodes so previously saved route indices keep their meaning.
     excursion = plan.noeud(8.35, TROTTOIR_Z)
     plan.relier(hall, excursion, 0)
-    ouest, est = min(parking.OUEST), max(parking.EST)
+    P = parkings.pour(concept)
+    ouest, est, sud = P.reserve()
+    x = round(AXE - parking.PIETONS, 2)
+    demi = max(-min(z["x0"] for z in zones), max(z["x1"] for z in zones), est - ouest) + 26
+    route = {}
+    if P.neuf and not (concept["ambiance"].get("monde") or {}).get("dalle"):
+        # la route longe le parking puis s'en va vers le sud des deux côtés : elle ne coupe plus le paysage du parc
+        coude = max(parkings.COUDE + 2, -(x + ouest) + 5, x + est + 5)
+        demi = max(demi, coude + parkings.COUDE * 1.45 + 58)
+        route = dict(coude=round(coude, 1), rayon=parkings.COUDE, angle=parkings.ANGLE)
+    if P.neuf:
+        route |= dict(ouest=ouest, est=est, sud=sud)
     return dict(graine=graine, noeuds=plan.noeuds, aretes=plan.aretes, terrains=terrains, zones=zones,
-                parking=dict(x=round(AXE - parking.PIETONS, 2), z=PARKING_Z, noeud=hall, navette=navette, excursion=excursion, route=ROUTE_Z, arret=ARRET,
-                             demi=round(max(-min(z["x0"] for z in zones), max(z["x1"] for z in zones), est - ouest) + 26, 1)))
+                parking=dict(x=x, z=PARKING_Z, noeud=hall, navette=navette, excursion=excursion, route=ROUTE_Z, arret=ARRET,
+                             demi=round(demi, 1), **route))
 
 
 # -------------------------------------------------------------------- contrôles
@@ -321,7 +332,8 @@ def premier_ecran(concept, carte, aspect=486 / 864):
     """débord, en fraction d'écran, de ce qui est ouvert au départ et du parking ; même cadrage que ParkGame.MakeView et ParkReview.FirstView"""
     lacet, T, pk = math.radians(-11.5), carte["terrains"], carte["parking"]
     c, s = math.cos(lacet), -math.sin(lacet)
-    a, b = parking.ailes_orbitales(1) if concept["ambiance"].get("monde", {}).get("dalle") else (parking.OUEST[0], parking.EST[0])
+    P = parkings.pour(concept)
+    (a, b), sud = P.ouest_est(1), P.sud(1)
     ouverts = [T[i["id"]] for i in concept["installations"] if i.get("ouvert")]
     bandes = [(t["x"] * c + t["z"] * s, (t["width"] * abs(c) + t["depth"] * abs(s)) / 2) for t in ouverts]
     bandes.append(((pk["x"] + (a + b) / 2) * c + pk["z"] * s, ((b - a) * abs(c) + 10 * abs(s)) / 2))
@@ -329,7 +341,7 @@ def premier_ecran(concept, carte, aspect=486 / 864):
     large = min(42, max(31, d - g + 2))
     haut = large / aspect / math.sin(math.radians(46))
     porte = next(t for i, t in ((i, T[i["id"]]) for i in concept["installations"]) if i["role"] == "entrance")
-    z0 = max(pk["z"] - 9 + haut * 0.37, pk["z"] + 20)
+    z0 = max(pk["z"] + sud - 2 + haut * 0.37, pk["z"] + 20)
     x0 = porte["x"] + c * ((g + d) / 2 - (porte["x"] * c + z0 * s))
     z0 += s * ((g + d) / 2 - (porte["x"] * c + z0 * s))
     vue = lambda x, z: (0.5 + ((x - x0) * c + (z - z0) * s) / large, 0.5 + (-(x - x0) * s + (z - z0) * c) / haut)
@@ -500,23 +512,35 @@ def verifier_decor(carte):
     return d
 
 
-def dessin(carte, chemin):
+def dessin(carte, chemin, concept=None):
     """plan de contrôle en SVG, vu du dessus"""
     Z = carte["zones"]
     x0, x1 = min(z["x0"] for z in Z) - 10, max(z["x1"] for z in Z) + 10
-    z0, z1 = PARKING_Z - 8, Z[-1]["z1"] + 10
+    k = carte["parking"]
+    z0, z1 = PARKING_Z + k.get("sud", -7) - 6, Z[-1]["z1"] + 10
     N, s = carte["noeuds"], []
     Y = lambda z: z1 - z
     for i, q in enumerate(Z):
         s.append(f'<rect x="{q["x0"]}" y="{Y(q["z1"])}" width="{q["x1"] - q["x0"]}" height="{q["z1"] - q["z0"]}" fill="{("#cfe8bd", "#c3e2d6", "#e6dfbd", "#d9d3ea")[i % 4]}"/>')
-    s.append(f'<rect x="{x0}" y="{Y(ROUTE_Z + DEMI_ROUTE)}" width="{x1 - x0}" height="{2 * DEMI_ROUTE}" fill="#667"/>')
+    if "coude" in k:
+        c, r = k["coude"], k["rayon"]
+        fin = z0 - 5
+        s.append(f'<path d="M {-c - r} {Y(fin)} V {Y(ROUTE_Z - r)} A {r} {r} 0 0 1 {-c} {Y(ROUTE_Z)} H {c} A {r} {r} 0 0 1 {c + r} {Y(ROUTE_Z - r)} V {Y(fin)}" fill="none" stroke="#667" stroke-width="{2 * DEMI_ROUTE}"/>')
+        x0, x1 = min(x0, -c - r - 5), max(x1, c + r + 5)
+    else:
+        s.append(f'<rect x="{x0}" y="{Y(ROUTE_Z + DEMI_ROUTE)}" width="{x1 - x0}" height="{2 * DEMI_ROUTE}" fill="#667"/>')
     for e in carte["aretes"]:
         a, b = N[e["a"]], N[e["b"]]
         s.append(f'<line x1="{a["x"]}" y1="{Y(a["z"])}" x2="{b["x"]}" y2="{Y(b["z"])}" stroke="#e8c999" stroke-width="{e["width"]}" stroke-linecap="round"/>')
-    k = carte["parking"]
-    s.append(f'<rect x="{k["x"] + parking.OUEST[-1]}" y="{Y(k["z"] + 5.2)}" width="{parking.EST[-1] - parking.OUEST[-1]}" height="10.4" fill="#8a94a6"/>')
-    for _, x, y, z, _ in parking.places(len(parking.NIVEAUX)):
-        s.append(f'<rect x="{k["x"] + x - .74}" y="{Y(k["z"] + y + 1.48)}" width="1.48" height="2.96" fill="{("#dfe5ee", "#f3d28a", "#f2a7a0")[int(z // 2)]}" opacity=".6"/>')
+    P = parkings.pour(concept) if concept else parkings.Classique()
+    ouest, est, sud = P.reserve()
+    s.append(f'<rect x="{k["x"] + ouest}" y="{Y(k["z"] + 5.2)}" width="{est - ouest}" height="{5.2 - sud}" fill="#8a94a6"/>')
+    for q in P.donnees(10):                              # une voiture garée : son point d'arrêt et la direction de son dernier mètre
+        (ax, _, az), (x, y, z) = q["arrive"][-6:-3], q["arrive"][-3:]
+        cap = math.degrees(math.atan2(x - ax, z - az))
+        s.append(f'<rect x="-.74" y="-1.48" width="1.48" height="2.96" transform="translate({k["x"] + x},{Y(k["z"] + z)}) rotate({cap:.1f})" fill="{"#8fb3d9" if y < -1 else ("#dfe5ee", "#f3d28a", "#f2a7a0")[min(2, int(y // 2))]}" opacity=".8"/>')
+        w = q["walk"]
+        s.append('<polyline points="' + " ".join(f"{k['x'] + w[i]:.2f},{Y(k['z'] + w[i + 2]):.2f}" for i in range(0, len(w), 3)) + '" fill="none" stroke="#e8c999" stroke-width=".25"/>')
     for o in carte["decor"]:
         s.append(f'<circle cx="{o["x"]}" cy="{Y(o["z"])}" r="{0.9 * o["s"]}" fill="#4f8f55" opacity=".55"/>')
     for k, t in carte["terrains"].items():

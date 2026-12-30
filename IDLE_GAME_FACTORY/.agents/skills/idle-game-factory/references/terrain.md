@@ -39,7 +39,7 @@ Les modèles de bâtiments ne contiennent donc **ni sol, ni chemin, ni dalle qui
 
 - Épreuves : trois ordres d'achat au hasard, chaque visiteur marche sur un chemin ouvert, un chemin ouvert ne se referme pas.
 - Revue en jeu : avant l'achat, le lieu est en forêt et ne répond pas au toucher ; après, la clairière et la porte sont reliées. Chaque marcheur a un chemin dessiné sous les pieds, au départ et parc complet.
-- À regarder soi-même : `2-terrain-avant.png`, `2-terrain-pendant.png`, `2-terrain-apres.png`, puis `5-vue-large.png`.
+- À regarder soi-même : `2-terrain-avant.png`, `2-terrain-pendant.png`, `2-terrain-apres.png`, puis `5-vue-large.png` et `5-route.png`, où la route doit quitter le parc en tournant.
 
 ## Si le jeu demande un sol particulier (neige, relief, eau)
 

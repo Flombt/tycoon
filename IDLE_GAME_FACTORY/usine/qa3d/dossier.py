@@ -5,7 +5,7 @@ import math
 import re
 from pathlib import Path
 
-from .. import parking
+from .. import parkings
 from ..commun import lire, Refus
 
 
@@ -29,7 +29,7 @@ def vue_initiale(carte, concept, yaw):
         rayon = (width*abs(x) + depth*abs(z))/2
         return [centre-rayon, centre+rayon]
     pk = carte["parking"]
-    a, b = parking.OUEST[0], parking.EST[0]
+    a, b = parkings.pour(concept).ouest_est(1)
     points = bords(dict(x=pk["x"]+(a+b)/2, z=pk["z"]), b-a, 10)
     for i in concept["installations"]:
         if i.get("ouvert", 0) > 0:
@@ -72,7 +72,7 @@ def trajets(carte, nom, niveau):
 def parametrer(jeu, nom):
     root = Path(jeu).resolve()
     f = root/"Fabrique"
-    carte, concept = lire(f/"carte.json"), lire(f/"concept.json")
+    carte, concept = lire(f/"carte.json"), parkings.verser(lire(f/"concept.json"), f)
     batiments = {item["id"]: item for item in concept["installations"]}
     if nom not in batiments or not all(re.fullmatch(r"[a-zA-Z0-9_-]+", k) for k in batiments):
         raise ValueError("Identifiant de bâtiment absent ou invalide")

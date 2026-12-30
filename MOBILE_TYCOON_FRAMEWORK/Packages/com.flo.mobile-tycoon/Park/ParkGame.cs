@@ -80,7 +80,7 @@ namespace MobileTycoon.Park
         {
             float x0 = float.MaxValue, x1 = float.MinValue, z1 = float.MinValue;
             foreach (var z in spec.zones) { x0 = Mathf.Min(x0, z.x0); x1 = Mathf.Max(x1, z.x1); z1 = Mathf.Max(z1, z.z1); }
-            park.SetMinMax(new Vector3(x0, 0, spec.parking.z - 24), new Vector3(x1, 0, z1));
+            park.SetMinMax(new Vector3(x0, 0, spec.parking.z - 17 + spec.parking.levels[0].South), new Vector3(x1, 0, z1));
             var gate = spec.facilities[0];
             foreach (var f in spec.facilities) if (f.role == "entrance") gate = f;
             // The first view holds everything that is open on day one, not only the gate.
@@ -104,7 +104,7 @@ namespace MobileTycoon.Park
             from = Mathf.Min(from, mid - reach); to = Mathf.Max(to, mid + reach);
             // From the car park at the bottom of the screen to the first buildings: where people come from is the first thing to see.
             float width = Mathf.Clamp(to - from + 2, 31, 42), deep = width / Mathf.Max(.1f, lens.aspect) / Mathf.Sin(46 * Mathf.Deg2Rad);
-            var home = new Vector3(gate.x, 0, Mathf.Max(spec.parking.z - 9 - deep * .13f + deep * .5f, spec.parking.z + 20));
+            var home = new Vector3(gate.x, 0, Mathf.Max(spec.parking.z + lot.South - 2 - deep * .13f + deep * .5f, spec.parking.z + 20));
             if (to > from) home += right * ((from + to) * .5f - Vector3.Dot(home, right));
             float overview = Mathf.Clamp((x1 - x0) * 1.38f, 66, 128);
             return new TycoonCamera(lens, park, 46, Yaw, home, width, 9, overview);
@@ -385,7 +385,7 @@ namespace MobileTycoon.Park
             var limits = new Bounds();
             float west = Mathf.Min(spec.parking.x + LotLevel.west, -half, SoilWest());
             float east = Mathf.Max(spec.parking.x + LotLevel.east, half, SoilEast());
-            limits.SetMinMax(new Vector3(west, 0, spec.parking.z - 24), new Vector3(east, 0, z1));
+            limits.SetMinMax(new Vector3(west, 0, spec.parking.z - 17 + LotLevel.South), new Vector3(east, 0, z1));
             park = limits;
             if (target < 0) view.Limits = park;
         }
@@ -398,8 +398,8 @@ namespace MobileTycoon.Park
 
         // The car park as it is today.
         ParkingLevel LotLevel => spec.parking.levels[Session.State.parkingLevel - 1];
-        Vector3 Lot => new Vector3(spec.parking.x + (LotLevel.west + LotLevel.east) * .5f, 0, spec.parking.z);
-        float LotWidth => LotLevel.east - LotLevel.west;
+        Vector3 Lot => new Vector3(spec.parking.x + (LotLevel.west + LotLevel.east) * .5f, 0, spec.parking.z + (LotLevel.South + 7) * .5f);
+        float LotWidth => Mathf.Max(LotLevel.east - LotLevel.west, (5 - LotLevel.South) * .72f);     // a deep car park needs a wider view too
 
         // The building stays visible above its sheet, whatever the height of the sheet.
         void Frame()

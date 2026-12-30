@@ -106,6 +106,7 @@ namespace MobileTycoon.Park
             if (v.car >= 0)
             {
                 v.phase = Phase.Kerb;
+                v.since = Tick;
                 v.along = v.Before = kerb.Length;
                 v.aside = v.Side;
                 v.ticket = ++state.ticket;

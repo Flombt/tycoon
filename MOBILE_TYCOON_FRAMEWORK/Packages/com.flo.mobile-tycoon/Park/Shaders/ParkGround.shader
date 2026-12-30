@@ -7,6 +7,11 @@ Shader "Mobile Tycoon/Park Ground"
         [NoScaleOffset] _Field ("Field", 2D) = "white" {}
         _Frame ("Frame", Vector) = (0,0,1,1)
         _Road ("Road", Vector) = (-20,3.3,0,0)
+        _Bend ("Road turns: from, radius, angle", Vector) = (0,24,1.43,0)
+        _Pit0 ("Pit", Vector) = (0,0,-1,-1)
+        _Pit1 ("Pit", Vector) = (0,0,-1,-1)
+        _Pit2 ("Pit", Vector) = (0,0,-1,-1)
+        _Pit3 ("Pit", Vector) = (0,0,-1,-1)
         _Forest ("Forest", Color) = (.3,.5,.3,1)
         _Rim ("Rim", Color) = (.4,.6,.3,1)
         _Soil ("Soil", Color) = (.6,.8,.4,1)
@@ -24,7 +29,7 @@ Shader "Mobile Tycoon/Park Ground"
         #pragma surface surf Lambert noforwardadd
         #pragma target 3.0
         sampler2D _Field;
-        float4 _Frame, _Road;
+        float4 _Frame, _Road, _Bend, _Pit0, _Pit1, _Pit2, _Pit3;
         float4 _Orbit0, _Orbit1, _Orbit2;
         float _Explored;
         half4 _Forest, _Rim, _Soil, _Way, _Curb, _Tarmac;
@@ -36,6 +41,18 @@ Shader "Mobile Tycoon/Park Ground"
         {
             float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f);
             return lerp(lerp(hash(i), hash(i + float2(1,0)), f.x), lerp(hash(i + float2(0,1)), hash(i + 1), f.x), f.y);
+        }
+        float pit (float2 p, float4 q) { float2 d = abs(p - q.xy) - q.zw; return max(d.x, d.y); }
+        // Same turn as ParkRoad.Distance: straight, a piece of circle, then away to the south.
+        float street (float2 p)
+        {
+            float u = abs(p.x) - _Bend.x, v = _Road.x - p.y;
+            if (_Bend.x <= 0 || u <= 0) return abs(v);
+            float d = sqrt(u * u + v * v), phi = atan2(u, _Bend.y - v), s, c;
+            if (phi >= 0 && phi <= _Bend.z) d = min(d, abs(sqrt(u * u + (_Bend.y - v) * (_Bend.y - v)) - _Bend.y));
+            sincos(_Bend.z, s, c);
+            float2 e = float2(u - _Bend.y * s, v - _Bend.y * (1 - c));
+            return e.x * c + e.y * s > 0 ? min(d, abs(e.x * s - e.y * c)) : d;
         }
         half cover (float d, float w) { return saturate(.5 - d / w); }
         // One star at most per cell, kept wider than a pixel so that it never flickers while the camera moves.
@@ -106,10 +123,11 @@ Shader "Mobile Tycoon/Park Ground"
         void surf (Input IN, inout SurfaceOutput o)
         {
             float2 p = IN.worldPos.xz;
+            clip(min(min(pit(p, _Pit0), pit(p, _Pit1)), min(pit(p, _Pit2), pit(p, _Pit3))));
             float broad = noise(p * .16), fine = noise(p * .9);
             float4 d = tex2D(_Field, (p - _Frame.xy) * _Frame.zw) * 4 - 2;
             float bend = _Deck > .5 ? 18 * smoothstep(21, 63, abs(p.x)) : 0;
-            float road = abs(p.y + bend - _Road.x) - _Road.y;
+            float road = street(float2(p.x, p.y + bend)) - _Road.y;
             d.a = min(d.a, road);
             float walk = min(d.g, d.b), hard = min(walk, d.a), w = max(length(fwidth(p)), .035);
             if (_Deck > .5) { deck(p, d, road, w, broad, fine, o); return; }

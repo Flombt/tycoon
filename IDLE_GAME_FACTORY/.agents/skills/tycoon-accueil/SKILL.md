@@ -11,6 +11,8 @@ Dès le premier niveau, dessiner une silhouette ample et reconnaissable à la ca
 
 ## Choisir une implantation réalisable
 
+La [bibliothèque de parkings](../tycoon-parking/SKILL.md) choisit le plan pendant l’étape `concept`. Lui décrire le terrain réel dans `parking.terrain` : relief, largeur, profondeur, visiteurs attendus. Lire ensuite la raison du choix et les trois plans suivants avec `python -m usine parkings choisir JEU`.
+
 Comparer les modules réellement disponibles avec le site. Pour chaque famille candidate, relever les dimensions des dix niveaux, la capacité, les raccords de voirie, la place pour manœuvrer, la hauteur, le relief, les obstacles et l’espace restant pour la dernière extension. Éliminer les candidats incompatibles avant de choisir la silhouette la plus juste.
 
 | Terrain | Solution à examiner | Motif de refus |
@@ -20,7 +22,7 @@ Comparer les modules réellement disponibles avec le site. Pour chaque famille c
 | Relief | Terrasses étagées ou galerie dans le relief | Pente excessive, trajet coupé, terrasse flottante |
 | Quai, station ou autre site contraint | Modules compacts et extensibles, accès raccordés au moyen de transport du lieu | Place inaccessible, flux incompatible ou débarquement dans le décor |
 
-Choisir selon le terrain réel. Un thème ne force pas une famille. Si la bibliothèque ne propose aucun module adapté, transmettre l’emprise, les raccords et le besoin au modeleur. Ne pas annoncer une variante disponible avant inspection. Ne substituer ni maquette fictive ni parking standard inadapté. Modifier réellement la géométrie, les matériaux et les accessoires selon le lieu, par exemple une coursive pressurisée dans une base spatiale.
+Le terrain passe avant le thème. Imposer un plan avec `parking.modele` quand le lieu l’exige. Si la bibliothèque ne propose aucun module adapté, transmettre l’emprise, les raccords et le besoin au modeleur. Ne pas annoncer une variante disponible avant inspection. Ne substituer ni maquette fictive ni parking standard inadapté. Modifier réellement la géométrie, les matériaux et les accessoires selon le lieu, par exemple une coursive pressurisée dans une base spatiale.
 
 ## Vérifier le trajet complet
 

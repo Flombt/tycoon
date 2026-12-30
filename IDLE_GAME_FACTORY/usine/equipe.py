@@ -5,7 +5,7 @@ import re
 
 RACINE = Path(__file__).resolve().parents[2]
 GUIDE = "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/equipe.md"
-LECTEURS = {"qa-capitalisation", "qa-exploration", "qa-cycles", "regard-exterieur", "performance", "livraison", "coherence-depot", "revue-commit", "revue-push"}
+LECTEURS = {"qa-capitalisation", "qa-exploration", "qa-parking", "qa-cycles", "regard-exterieur", "performance", "livraison", "coherence-depot", "revue-commit", "revue-push"}
 
 # Les chemins abrégés sont développés une fois. Pas de priorité implicite entre intervenants.
 PREFIXES = {"u": "IDLE_GAME_FACTORY/usine", "a": "IDLE_GAME_FACTORY/atelier",
@@ -15,7 +15,7 @@ PREFIXES = {"u": "IDLE_GAME_FACTORY/usine", "a": "IDLE_GAME_FACTORY/atelier",
 SOURCES = {
     "qa-eau-visuelle": "f/validation/maritime/eau_blender.py f/validation/maritime/lancer_eau.py f/validation/maritime/VuesEau.cs",
     "qa-navigation": "f/validation/maritime/navigation.py",
-    "qa-integration-unity": "f/validation/unity/ControleImport.cs f/validation/unity/ContactMaillage.cs f/validation/unity/lancer.py",
+    "qa-integration-unity": "f/validation/unity/ControleImport.cs f/validation/unity/ContactMaillage.cs f/validation/unity/lancer.py f/validation/parkings/EssaiParkings.cs f/validation/parkings/lancer.py",
     "reproduction-jeu": "f/validation/unity/RejeuParc.cs",
     "qa-geometrie": "u/qa3d/geometrie.py",
     "qa-collisions": "u/qa3d/collisions.py",
@@ -28,7 +28,7 @@ SOURCES = {
     "evenements": "a/escales.py a/heliport.py Integrations/Snowlift/Heliport/**",
     "audio-jeu": "u/audio.py p/Park/ParkLoudness.cs p/Park/ParkSound.cs",
     "modeleur": "Futurs_jeux/*/Fabrique/modeles/*.py f/exemples/modeles/*.py a/noyau/** a/batir.py a/gabarits.py u/modeles.py",
-    "terrain-parking": "u/carte.py u/parking.py a/grand_parking.py p/Park/ParkGround.cs "
+    "terrain-parking": "u/carte.py u/parking.py u/parkings/** a/grand_parking.py a/parkings3d.py p/Park/ParkGround.cs "
                        "p/Park/Shaders/ParkGround.shader p/Park/Shaders/ParkMarks.shader",
     "flux-visiteurs": "p/Core/Course.cs p/Core/Crowd.cs p/Core/Geometry.cs p/Core/Network.cs p/Core/ParkSession.Paths.cs "
                       "p/Core/ParkSession.Traffic.cs p/Core/ParkSession.Visitors.cs p/Runtime/RoadPath.cs",
@@ -81,7 +81,7 @@ PHASES = (
     ("Mouvement, écrans et gestes", "animation-visiteurs interface-son"),
     ("Préparation du scénario reproductible", "reproduction-jeu qualite-tests"),
     ("Assemblage et contrôle dans le moteur", "integration-unity qa-integration-unity"),
-    ("Contrôle des quartiers, des accès et des départs", "qa-exploration qa-cycles"),
+    ("Contrôle des quartiers, des accès et des départs", "qa-exploration qa-parking qa-cycles"),
     ("Revue sur la même version", "regard-exterieur performance"),
     ("Prévention pour les prochains jeux", "qa-capitalisation"),
     ("Contrôle des pièces livrées", "coherence-depot livraison"),
@@ -95,7 +95,11 @@ MISSIONS = {
                     ("Contrôle du déplacement et de la molette", "qa-exploration performance")),
     "accueil": (("Choix du site et de la famille", "concepteur terrain-parking direction-artistique"),
                 ("Portique et trajets", "modeleur flux-visiteurs"),
-                ("Raccords, circulation et accueil au premier niveau", "qa-collisions qa-exploration qualite-tests")),
+                ("Raccords, circulation et accueil au premier niveau", "qa-collisions qa-exploration qa-parking qualite-tests")),
+    "parking": (("Choix du plan, de la taille et de l’emprise", "concepteur terrain-parking"),
+                ("Modèles, trajets et priorités", "modeleur flux-visiteurs"),
+                ("Plans, progression et contacts", "qa-parking qa-collisions"),
+                ("Import et trajets dans le moteur", "qa-integration-unity qualite-tests")),
     "cycles": (("Embarquement et reprise", "flux-visiteurs sauvegardes simulation-economie"),
                ("Jauges et mouvement", "interface-son animation-visiteurs"),
                ("Cas plein et partiel", "reproduction-jeu qualite-tests"), ("Relecture des traces", "qa-cycles")),

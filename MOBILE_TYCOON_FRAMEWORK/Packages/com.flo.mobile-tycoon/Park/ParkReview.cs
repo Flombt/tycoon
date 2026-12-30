@@ -195,7 +195,7 @@ namespace MobileTycoon.Park
             var p = spec.parking;
             foreach (float x in new[] { p.levels[0].west + 1.5f, p.levels[0].east - 1.5f })
             {
-                var at = game.lens.WorldToViewportPoint(new Vector3(p.x + x, 0, p.z - 2));
+                var at = game.lens.WorldToViewportPoint(new Vector3(p.x + x, 0, p.z - 2 + (p.levels[0].South + 7) * .5f));
                 if (at.x < 0 || at.x > 1 || at.y < .11f) Fault("Parking coupé sur le premier écran");
             }
             Checked("Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran");
@@ -747,6 +747,11 @@ namespace MobileTycoon.Park
             game.View.Aim(new Vector3(0, 0, (g.Site.zones[0].z1 + g.Site.zones[^1].z1) * .5f), 66, true);
             yield return new WaitForSecondsRealtime(.4f);
             yield return Shot("5-vue-large");
+            // Where the road leaves the park: it has to turn away, with its lanes, its trees and its cars.
+            var way = g.Site.parking;
+            game.View.Aim(new Vector3(-way.bendFrom - (way.bendFrom > 0 ? way.bendRadius * .3f : 0), 0, way.roadZ - 4), 46, true);
+            yield return new WaitForSecondsRealtime(.6f);
+            yield return Shot("5-route");
             int busy = Array.FindIndex(g.Site.facilities, f => f.role == "activity" && f.zone == 0);
             var at = g.Site.facilities[Math.Max(0, busy)];
             game.View.Aim(new Vector3(at.x, 0, at.z), 17, true);
@@ -770,7 +775,7 @@ namespace MobileTycoon.Park
             var p = g.Site.parking;
             var l = p.levels[level - 1];
             for (int i = 0; i < 60 * ParkSession.Hz; i++) { g.Step(); game.World.Crowd.Capture(g); if (i % 300 == 0) yield return null; }
-            game.View.Aim(new Vector3(p.x + (l.west + l.east) * .5f, 0, p.z + 5), Mathf.Max(l.east - l.west + 5, 24), true);
+            game.View.Aim(new Vector3(p.x + (l.west + l.east) * .5f, 0, p.z + 5 + (l.South + 7) * .5f), Mathf.Max(l.east - l.west + 5, (12 - l.South) * .72f, 24), true);
             yield return new WaitForSecondsRealtime(1.6f);
             float least = 9;
             for (int n = 0; n < 6; n++)

@@ -41,6 +41,7 @@ namespace MobileTycoon.Park
             for (int k = 0; k < parking.levels.Length; k++)
             {
                 var l = parking.levels[k];
+                Need((l.pits == null || l.pits.Length % 4 == 0 && l.pits.Length <= 16) && (l.clearings == null || l.clearings.Length % 4 == 0), "sol du parking");
                 Need(l.stalls > 0 && l.places != null && l.places.Length == l.stalls && (k == 0 || l.stalls > parking.levels[k - 1].stalls), "places du parking");
                 foreach (var s in l.places) Need(Way(s.arrive) && Way(s.back) && Way(s.leave) && Way(s.walk), "trajets du parking");
             }
@@ -92,6 +93,8 @@ namespace MobileTycoon.Park
         public int coachNode = -1;
         public int node, shuttleNode;   // the crossing on the park side, the shuttle stop
         public float shuttleX;
+        // The road runs straight in front of the car park, then turns away to the south on both sides. 0 = straight for ever.
+        public float bendFrom, bendRadius = 24, bendAngle = 82;
         public ParkingLevel[] levels;
     }
 
@@ -102,6 +105,10 @@ namespace MobileTycoon.Park
         public int stalls, cost, shuttleSeats;
         public float shuttleSeconds, workSeconds = 3;
         public float west, east;        // what the model covers, from its centre
+        public float south;             // the same towards the south, negative; 0 = the seven metres of the first car park
+        public float[] pits = new float[0];       // west, east, south, north: the ground opens there and the model brings its own
+        public float[] clearings = new float[0];  // same order: what is cleared around the model, when it is not all of it
+        public float South => south < 0 ? south : -7;
         public StallSpec[] places;
     }
 

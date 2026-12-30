@@ -66,8 +66,13 @@ namespace MobileTycoon.Park
 
         ParkingLevel Lot => Site.parking.levels[state.parkingLevel - 1];
         Stall StallOf(Car c) => stalls[state.parkingLevel - 1][c.stall];
-        // The next level waits until nobody drives or walks in the car park, between two shuttles.
+        // The next level waits until nobody drives or walks in the car park, between two shuttles. From the end of the works on,
+        // nobody starts: a long lot never empties by chance in the short time between two shuttles.
+        // When every place keeps its place and its ways on the next level, the extension opens around those who move: nobody stops,
+        // unless the way has stayed busy for half a minute.
+        bool Closing => state.parkingAt != 0 && Tick >= state.parkingAt + (steady[state.parkingLevel - 1] ? Ticks(30) : 0);
         bool Holding => state.parkingAt != 0 && Tick >= state.parkingAt && !Shuttle(Tick * StepSeconds, out _);
+        bool[] steady;
 
         void Pave()
         {
@@ -75,6 +80,14 @@ namespace MobileTycoon.Park
             P3 origin = new P3(p.x, 0, p.z), hall = network[p.node];
             kerb = new Line(new[] { new P3(hall.x, 0, p.roadZ + p.roadWidth * .5f + .45f), hall });
             stalls = new Dictionary<int, Stall>[p.levels.Length];
+            steady = new bool[p.levels.Length];
+            for (int k = 0; k + 1 < p.levels.Length; k++)
+            {
+                var after = new Dictionary<int, StallSpec>();
+                foreach (var s in p.levels[k + 1].places) after[s.id] = s;
+                steady[k] = Array.TrueForAll(p.levels[k].places, s => after.TryGetValue(s.id, out var t) &&
+                    Same(s.arrive, t.arrive) && Same(s.back, t.back) && Same(s.leave, t.leave) && Same(s.walk, t.walk));
+            }
             nearest = new Stall[p.levels.Length][];
             float slow = p.lotSpeed, fast = p.carSpeed;
             for (int k = 0; k < stalls.Length; k++)
@@ -115,6 +128,8 @@ namespace MobileTycoon.Park
                 Array.Sort(nearest[k], (m, n) => m.walk.Line.Length != n.walk.Line.Length ? m.walk.Line.Length.CompareTo(n.walk.Line.Length) : m.id.CompareTo(n.id));
             }
         }
+
+        static bool Same(float[] a, float[] b) => a.AsSpan().SequenceEqual(b);
 
         static List<P3> Points(float[] flat, P3 origin)
         {
@@ -219,9 +234,10 @@ namespace MobileTycoon.Park
                     if (v.phase == Phase.Lot && Meet(trip, 4, Tick, v.leaving ? StallOf(CarOf(v)).returning : StallOf(CarOf(v)).walking, 1, v.since, CarDisc + Person)) return false;
             if (Lot.shuttleSeats <= 0) return true;
             float gap = BusDisc + (car ? CarDisc + .2f : 1.2f);
-            for (int k = 0; k < trip.Length / n; k++)
+            for (int h = 0; h < 2 * (trip.Length / n); h++)      // the shuttle covers metres between two beats: look in between too
             {
-                if (!Shuttle((Tick + k * Beat) * StepSeconds, out var bus)) continue;
+                int k = h / 2;
+                if (!Shuttle((Tick + h * Beat * .5f) * StepSeconds, out var bus)) continue;
                 for (int j = -1; j < 2; j++)
                     for (int i = 0; i < n; i++)
                     {
@@ -241,12 +257,17 @@ namespace MobileTycoon.Park
         // ---------------------------------------------------------------- comings and goings
         void Arrivals()
         {
-            bool beat = Tick % Beat == 0, hold = Holding;
+            bool beat = Tick % Beat == 0, hold = Closing;
             // A full car park first lets out who has waited long enough: nobody new comes in nor leaves before them.
             Car first = null;
             foreach (var c in state.cars) if (Ready(c) && Tick > c.until + Ticks(15) && (first == null || c.until < first.until)) first = c;
             bool yield = first != null, still = yield && Tick > first.until + Ticks(25);
-            if (beat && !hold && !yield && Tick >= state.nextCarAt)
+            // Whoever has stood at the crossing for long goes before the cars that have not started yet.
+            Visitor patient = null;
+            foreach (var v in waiting) if (Tick > v.since + Ticks(20) && (patient == null || v.since < patient.since)) patient = v;
+            bool people = patient != null && (first == null || patient.since < first.until);
+            still &= !people;
+            if (beat && !hold && !yield && !people && Tick >= state.nextCarAt)
             {
                 bool room = state.visitors.Count < Site.maxVisitors, any = false;
                 Stall place = null;
@@ -292,7 +313,7 @@ namespace MobileTycoon.Park
                 }
                 else if (Ready(c))
                 {
-                    if (hold || !beat || (yield ? c != first : (Tick / Beat + c.id) % 6 != 0) || !Safe(StallOf(c).leaving, true)) continue;
+                    if (hold || people || !beat || (yield ? c != first : (Tick / Beat + c.id) % 6 != 0) || !Safe(StallOf(c).leaving, true)) continue;
                     var s = StallOf(c);
                     c.phase = CarPhase.Leaving;
                     c.since = Tick;
@@ -340,8 +361,16 @@ namespace MobileTycoon.Park
         void Enlarge()
         {
             if (!Holding) return;
-            foreach (var c in state.cars) if (c.phase != CarPhase.Parked) return;
-            foreach (var v in state.visitors) if (v.phase == Phase.Lot) return;
+            var next = Site.parking.levels[state.parkingLevel];
+            // The new timetable must leave every trip already under way the time to end before the first shuttle.
+            long calm = steady[state.parkingLevel - 1] ? Tick + (next.shuttleSeats <= 0 ? long.MaxValue / 2 : Ticks(next.shuttleSeconds - Stay(next) - 2 * Ride - 1)) : 0;
+            foreach (var c in state.cars) if (c.phase != CarPhase.Parked && c.until > calm) return;
+            foreach (var v in state.visitors)
+                if (v.phase == Phase.Lot)
+                {
+                    var s = StallOf(CarOf(v));
+                    if (v.since + (long)MathF.Ceiling((v.leaving ? s.home : s.walk).Line.Length / step) > calm) return;
+                }
             state.parkingAt = 0;
             state.parkingLevel++;
             // The new timetable starts as if the shuttle had just left: it never appears in the middle of the road.
@@ -424,12 +453,12 @@ namespace MobileTycoon.Park
                     if ((cars[i].moving || cars[j].moving) && MathF.Abs(cars[i].pose.At.y - cars[j].pose.At.y) < 1.4f)
                         Keep(Apart(cars[i].pose, cars[j].pose, CarLength, CarWidth), $"voitures {cars[i].id} et {cars[j].id}");
             bool bus = Shuttle(time, out var line);
-            foreach (var c in cars) if (bus && c.moving) Keep(Apart(line, c.pose, 6.2f, 2f), $"navette et voiture {c.id}");
+            foreach (var c in cars) if (bus && c.moving) Keep(Apart(line, c.pose, 6.2f, 2f), $"navette et voiture {c.id} (x {c.pose.At.x - Site.parking.x:0.0}, z {c.pose.At.z - Site.parking.z:0.0})");
             foreach (var v in state.visitors)
             {
                 if (v.phase != Phase.Lot && v.phase != Phase.Kerb) continue;
                 P3 at = Where(v).At;
-                foreach (var c in cars) if (MathF.Abs(c.pose.At.y - at.y) < 1.4f) Keep(Outside(at, c.pose, CarLength, CarWidth) - .17f, $"visiteur {v.id} et voiture {c.id}");
+                foreach (var c in cars) if (MathF.Abs(c.pose.At.y - at.y) < 1.4f) Keep(Outside(at, c.pose, CarLength, CarWidth) - .17f, $"visiteur {v.id} et voiture {c.id} ({(c.moving ? "en marche" : "garée")}, x {at.x - Site.parking.x:0.0}, z {at.z - Site.parking.z:0.0})");
                 if (bus) Keep(Outside(at, line, 6.2f, 2f) - .17f, $"visiteur {v.id} et navette");
             }
             who = found;
