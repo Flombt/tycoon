@@ -92,6 +92,11 @@ def controler(c):
             dire(f"{n} : emprise du plus grand niveau hors limites (largeur 6 à 22, profondeur 5 à 18)")
         if not 2 <= i.get("hauteur", 0) <= 16:
             dire(f"{n} : hauteur maximale entre 2 et 16 m")
+        from .unity import ICONES, pictogrammes
+        if i.get("icone") and i["icone"] not in pictogrammes():
+            dire(f"{n} : pictogramme inconnu ({i['icone']}). Choix : {', '.join(sorted(pictogrammes()))}")
+        elif not i.get("icone") and i.get("role") == "activity" and i.get("decor3d") not in ICONES:
+            dire(f"{n} : modèle original sans « icone », il porterait une balançoire. Choix : {', '.join(sorted(pictogrammes()))}")
         paliers = i.get("paliers", [])
         if i.get("decor3d") == traces.GABARIT:
             d.extend(f"{n} : {erreur}" for erreur in traces.verifier(i))

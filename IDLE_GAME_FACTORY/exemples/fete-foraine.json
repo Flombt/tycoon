@@ -514,7 +514,7 @@
    "hauteur": 11,
    "attrait": 12,
    "prix": 15,
-   "decor3d": "montagnes-russes",
+   "decor3d": "montagnes-russes", "icone": "Cart",
    "paliers": [
     {
      "nom": "Petit huit",

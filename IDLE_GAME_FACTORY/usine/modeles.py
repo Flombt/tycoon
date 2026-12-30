@@ -153,10 +153,10 @@ def fiches(dossier):
     for f in sorted((dossier / "Fabrique/fiches").glob("*.json")):
         d = lire(f)
         if "niveaux" in d:
-            r[d["id"]] = d["niveaux"]
+            r[d.get("id", f.stem)] = d["niveaux"]      # la fiche porte le nom de son bâtiment
     return r
 
 
 def places(dossier):
     """{id: {niveau: [places]}} pour l'assemblage"""
-    return {k: {n: q["places"] for n, q in v.items()} for k, v in fiches(dossier).items() if k != "parking"}
+    return {k: {n: q.get("places", []) for n, q in v.items()} for k, v in fiches(dossier).items() if k != "parking"}

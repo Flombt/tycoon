@@ -62,6 +62,15 @@ class Preuves(unittest.TestCase):
         for nom in ("Builds/Revue/Tycoon.exe", "Builds/Windows/Tycoon.exe", "Jouer.cmd", "START_HERE.md",
                     "Builds/Windows/UnityPlayer.dll", "Builds/Windows/Tycoon_Data/globalgamemanagers"):
             simuler(nom)
+        # l'économie dépend des places des fiches : les empreintes se notent une fois les modèles écrits, comme en production
+        for nom in chaine.ETAPES:
+            etapes[nom]["cle"] = p.cle(nom)
+        simuler("Fabrique/etat.json", self.etat)
+
+    def test_economie_suit_les_places(self):
+        f = self.d / "Fabrique/fiches/roue.json"
+        f.write_text(json.dumps(dict(niveaux={"1": {"volume": 1, "places": [1]}})), encoding="utf-8")
+        self.assertIn("economie · empreinte périmée", preuves.verifier(self.d))
 
     def test_coherent_sans_modification(self):
         def instantane():

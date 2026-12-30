@@ -81,6 +81,9 @@ def controler_modeles(demandes, taille="moyen", habillages=3):
         ref, k = q
         c = circulation.concept(ref, taille)
         c["id"] += "-" + "abcdefghij"[k]
+        palette = (None, "desert", "lagon")[k % 3]      # les arbres viennent de la palette : une palme déborde là où un sapin tient
+        if palette:
+            c["ambiance"]["palette"] = palette
         with tempfile.TemporaryDirectory() as t:
             ecrire(Path(t) / "Fabrique/concept.json", c)
             try:

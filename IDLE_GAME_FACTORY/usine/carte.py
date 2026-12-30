@@ -414,6 +414,30 @@ TAILLES = dict(arbre=(1.5, 4.2), arbuste=(0.7, 0.9), rocher=(0.9, 0.9), fleur=(0
                poubelle=(0.4, 0.9), objet=(1.3, 2.4), repere=(7.0, 9.5))     # rayon au sol, hauteur
 
 
+def allees(segs):
+    """réunit les tronçons d'une même allée, coupée à chaque porte de bâtiment"""
+    reste, sortie = [(tuple(a), tuple(b), w, zone) for a, b, w, zone in segs if math.dist(a, b) > .01], []
+    while reste:
+        a, b, w, zone = reste.pop(0)
+        change = True
+        while change:
+            change = False
+            for q in reste:
+                bouts = [(p, o) for p in (a, b) for o, v in ((q[1], q[0]), (q[0], q[1])) if math.dist(p, v) < .01]
+                if q[3] != zone or not bouts:
+                    continue
+                p, o = bouts[0]
+                loin = b if p == a else a
+                u, v = (p[0] - loin[0], p[1] - loin[1]), (o[0] - p[0], o[1] - p[1])
+                if abs(u[0] * v[1] - u[1] * v[0]) < 1e-3 * math.hypot(*u) * math.hypot(*v) and u[0] * v[0] + u[1] * v[1] > 0:
+                    a, b, w = loin, o, max(w, q[2])
+                    reste.remove(q)
+                    change = True
+                    break
+        sortie.append((a, b, w, zone))
+    return sortie
+
+
 def semer(concept, carte):
     """arbres en lisière, petits éléments près des allées. Rien sur un chemin, une file, une place de parking, ni devant."""
     r = random.Random(carte["graine"] * 7 + 1)
@@ -470,17 +494,18 @@ def semer(concept, carte):
         decor.append(dict(m="point-information", x=x, z=z, r=0, s=1, zone=0, rayon=rayon))
         break
 
-    # mobilier : le long des allées, alterné, tourné vers le passage
-    for a, b, w, zone in segs:
+    # mobilier : le long des allées, des deux côtés, tourné vers le passage. Un banc a toujours un massif contre lui.
+    for a, b, w, zone in allees(segs):
         l = math.dist(a, b)
-        if l < 5:
-            continue
         ux, uz = (b[0] - a[0]) / l, (b[1] - a[1]) / l
-        for k in range(int(l // 6)):
-            t, c = 3 + k * 6, 1 if k % 2 else -1
-            famille = ("lampe", "banc", "lampe", "poubelle")[(k + zone) % 4]
-            x, z = a[0] + ux * t - uz * c * (w + 0.75), a[1] + uz * t + ux * c * (w + 0.75)
-            poser(famille, x, z, zone, cap=math.degrees(math.atan2(uz * c, -ux * c)), echelle=1)
+        def border(famille, t, c):
+            e = w + TAILLES[famille][0] + 0.2      # le bord de l'objet reste à 20 cm du passage, quelle que soit sa taille
+            return poser(famille, a[0] + ux * t - uz * c * e, a[1] + uz * t + ux * c * e, zone, cap=math.degrees(math.atan2(uz * c, -ux * c)), echelle=1)
+        for k in range(int(l // 4.5)):
+            t, c = 2.25 + k * 4.5, 1 if k % 2 else -1
+            famille = ("lampe", "banc", "objet", "lampe", "banc", "poubelle")[(k + zone) % 6]
+            if (border(famille, t, c) or border(famille, t, -c)) and famille == "banc":
+                border("fleur", t + 1.8, c) or border("fleur", t - 1.8, c)
     # végétation : dense en lisière et derrière les bâtiments, basse près des allées
     for i, q in enumerate(carte["zones"]):
         surface = (q["x1"] - q["x0"]) * (q["z1"] - q["z0"])

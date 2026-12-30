@@ -16,6 +16,15 @@ from .commun import CACHE, SOCLE, USINE, Refus, dire, ecrire, empreinte, lire
 PAQUET = Path("Packages/com.flo.mobile-tycoon")
 ICONES = {"accueil": "Ticket", "kiosque": "Cone", "boutique": "Gift", "restaurant": "Meal", "transats": "Umbrella", "repos": "Umbrella", "bassin": "Wave", "bains": "Bath",
           "glisse": "Slide", "tour": "Slide", "riviere": "Ring", "boucle": "Wheel", "vagues": "Wave", "manege": "Wheel", "spectacle": "Stage", "aire": "Play", "enclos": "Paw"}
+
+
+def pictogrammes():
+    """noms de l'énumération `HudSymbol` : un nom inconnu s'afficherait comme un ticket, sans prévenir"""
+    t = (SOCLE / PAQUET / "Park/Interface/HudIcon.cs").read_text(encoding="utf-8")
+    corps = t.split("enum HudSymbol", 1)[1].split("}", 1)[0]
+    return set(re.findall(r"\b[A-Z][A-Za-z]+\b", re.sub(r"//.*", "", corps)))
+
+
 ROLES = {"entrance": "Ticket", "change": "Coat", "toilet": "Drop", "food": "Meal", "shop": "Gift", "rest": "Umbrella", "activity": "Play"}
 
 

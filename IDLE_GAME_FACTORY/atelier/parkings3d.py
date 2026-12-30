@@ -741,9 +741,13 @@ def cristal(h=1.6, seed=0):
 cypres, boule_verte, cristal = module(cypres), module(boule_verte), module(cristal)
 
 
+def espece(l, seed):
+    e = l.st['essence'].split('/'); return e[seed % len(e)]
+
+
 def arbre(l, x, y, z, h, seed):
-    e = l.st['essence']; q = dict(at=(x, y, z), yaw=seed * 47 % 360)
-    (cypres(h * 1.15, seed % 3, **q) if e == 'cypres' else sapin(h, seed % 4, **q) if e == 'sapin' else palmier(h * 1.1, seed % 3, **q) if e == 'palmier' else boule_verte(h * .85, seed % 3, **q) if e == 'boule' else cristal(h * .6, seed % 3, **q) if e == 'cristal' else feuillu(h, seed % 4, **q))
+    e = espece(l, seed); q = dict(at=(x, y, z), yaw=seed * 47 % 360)
+    (cypres(h * 1.15, seed % 3, **q) if e == 'cypres' else sapin(h, seed % 4, **q) if e == 'sapin' else palmier(h * 1.1, seed % 3, **q) if e == 'palmier' else cactus(h * .8, seed % 3, **q) if e == 'cactus' else boule_verte(h * .85, seed % 3, **q) if e == 'boule' else cristal(h * .6, seed % 3, **q) if e == 'cristal' else feuillu(h, seed % 4, **q))
 
 
 def plantations(l):
@@ -753,13 +757,14 @@ def plantations(l):
     cases = [(x + r.uniform(-.4, .4), y + r.uniform(-.4, .4), r.random(), r.randrange(99)) for x in np.arange(l.dix.w + .5, l.dix.e, 1.0) for y in np.arange(l.dix.s + .5, BORD - .3, 1.0)]; r.shuffle(cases)
     for x, y, t, g in cases:
         x, y = float(x), float(y); z = l.sol_en(x, y)
+        h = 2.3 + 1.3 * t + .06 * n; e = espece(l, g); large = .63 * h if e == 'palmier' else 0      # portée des palmes, tronc penché compris
+        marge = max(.95, large - .5)
         if z is None or not l.w + .95 < x < l.e - .95 or not l.s + .95 < y < BORD - .4: continue
         dur = min((l.C.lire(D, x, y) for q, D in l.haut), default=9) if fam != 'souterrain' else min(-l.C.lire(l.toit, x, y), 9)
         jeu_ = min(l.jeu(x, y, max(z, 0), 4), l.dix.jeu(x, y, max(z, 0), 4)); ecart = min((math.dist((x, y), q[:2]) - q[2] for q in pris), default=9)
         en_terre = dur > .15 if fam != 'souterrain' else l.C.lire(l.toit, x, y) < -.45
         if z > SOL + .1 or not en_terre: continue
-        h = 2.3 + 1.3 * t + .06 * n
-        if quota > 0 and jeu_ > (max(.62, .33 * h) if l.st['essence'] == 'sapin' else max(.7, .36 * h)) and ecart > 1.15 and not l.cache(x, y, h * .9, .55) and not l.dix.cache(x, y, h * .8, .4): arbre(l, x, y, z, h, g); pris.append((x, y, .95)); quota -= 1
+        if quota > 0 and l.w + marge < x < l.e - marge and l.s + marge < y and jeu_ > (max(.62, .33 * h) if e == 'sapin' else max(.7, .36 * h, large)) and ecart > 1.15 and not l.cache(x, y, h * .9, .55) and not l.dix.cache(x, y, h * .8, .4): arbre(l, x, y, z, h, g); pris.append((x, y, .95)); quota -= 1 if e != 'palmier' else 3 if fam == 'souterrain' else 2
         elif menus > 0 and jeu_ > .32 and ecart > .42 and dur > .2 or menus > 0 and fam == 'souterrain' and jeu_ > .32 and ecart > .42:
             if t < .45: buisson(.34 + .2 * t, g % 3, ('rose', 'citron', 'ivoire', None)[g % 4], at=(x, y, z)); pris.append((x, y, .4))
             elif t < .85 or fam not in ('montagnard', 'terrasses'): herbes(g % 4, ('citron', 'rose', 'ivoire', None)[g % 4], at=(x, y, z), s=1.1); pris.append((x, y, .25))

@@ -111,11 +111,20 @@ def pour(concept):
     return _ouvrir(choix["modele"], choix["taille"], json.dumps(choix["style"], sort_keys=True))
 
 
+def _accorder(concept, choix):
+    """le plan est figé, pas les arbres : ils suivent la palette du parc. Fait à la lecture, car l'étape concept,
+    déjà faite, n'est pas rejouée quand seul l'atelier change."""
+    if choix.get("style"):
+        from . import selection
+        choix["style"]["essence"] = selection.style(concept, choix["modele"])["essence"]
+    return choix
+
+
 def verser(concept, fabrique):
     """ajoute au concept lu le choix figé du jeu, sans rien écrire"""
     f = Path(fabrique) / "parking.json"
     if concept.get("parking") is not None and "modele" not in concept["parking"] and f.exists():
-        concept["parking"]["choix"] = json.loads(f.read_text(encoding="utf-8-sig"))
+        concept["parking"]["choix"] = _accorder(concept, json.loads(f.read_text(encoding="utf-8-sig")))
     return concept
 
 
@@ -127,7 +136,7 @@ def figer(concept, fabrique, refaire=False):
     if f.exists() and not refaire:
         choix = json.loads(f.read_text(encoding="utf-8-sig"))
         if not voulu or (choix["modele"], choix["taille"]) == (voulu, concept["parking"].get("taille", choix["taille"])):
-            concept["parking"]["choix"] = choix
+            concept["parking"]["choix"] = _accorder(concept, choix)
             return choix
     if not voulu and not refaire and not f.exists() and (fabrique / "fiches/parking.json").exists():
         choix = dict(modele="classique", taille="moyen", raisons=["jeu fabriqué avant la bibliothèque : son parking ne change pas"], ensuite=[])

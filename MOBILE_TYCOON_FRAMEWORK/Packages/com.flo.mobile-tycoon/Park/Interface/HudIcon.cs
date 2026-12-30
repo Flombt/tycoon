@@ -11,7 +11,8 @@ namespace MobileTycoon.Park
         Timer, Fare, Bumps, Slalom, Seats, Stall, Counter, Plus, Office, Rescue, School,
         People, Barrier, Skis, Board, Type, BusStop, Shuttle, SchoolBus, Meal, Spruce, Trophy,
         // Activities of any park, chosen by the factory from the kind of building.
-        Wave, Slide, Umbrella, Ring, Wheel, Paw, Stage, Play, Bath, Cone, Gift, Drop
+        Wave, Slide, Umbrella, Ring, Wheel, Paw, Stage, Play, Bath, Cone, Gift, Drop,
+        Dig, Sieve, Cart, Bone, Shell
     }
 
     /// Pictogrammes du domaine, dessinés dans un carré de 48 unités.
@@ -498,6 +499,32 @@ namespace MobileTycoon.Park
                 case HudSymbol.Drop:
                     Begin(24, 3); pen.BezierCurveTo(V(28, 14), V(40, 22), V(40, 31)); pen.BezierCurveTo(V(40, 50), V(8, 50), V(8, 31)); pen.BezierCurveTo(V(8, 22), V(20, 14), V(24, 3)); pen.ClosePath(); Fill(ink);
                     Begin(24, 11); pen.BezierCurveTo(V(28, 19), V(36, 24), V(36, 31)); pen.BezierCurveTo(V(36, 45), V(12, 45), V(12, 31)); pen.BezierCurveTo(V(12, 24), V(20, 19), V(24, 11)); pen.ClosePath(); Fill(highlight);
+                    break;
+                case HudSymbol.Dig:
+                    Line(ink, 6, 11,43, 32,15);
+                    Begin(11, 9); pen.QuadraticCurveTo(V(37, 6), V(43, 34)); Stroke(ink, 9);
+                    Begin(12, 9.5f); pen.QuadraticCurveTo(V(36, 7), V(42.5f, 33)); Stroke(highlight, 4.5f);
+                    break;
+                case HudSymbol.Sieve:
+                    Box(ink, 4,8,40,18,5); Box(highlight, 8,12,32,10,2);
+                    Line(ink, 1.8f, 16,12, 16,22); Line(ink, 1.8f, 24,12, 24,22); Line(ink, 1.8f, 32,12, 32,22); Line(ink, 1.8f, 8,17, 40,17);
+                    Dot(Gold, 13,34,4); Dot(ink, 24,39,3); Dot(Gold, 34,33,4);
+                    break;
+                case HudSymbol.Cart:
+                    Dot(Amber, 17,12,6); Dot(Gold, 29,11,7);
+                    Poly(ink, 3,14, 45,14, 39,36, 9,36); Poly(highlight, 8,18, 40,18, 36,32, 12,32);
+                    Dot(ink, 16,40,6); Dot(ink, 32,40,6); Dot(Ivory, 16,40,2.4f); Dot(Ivory, 32,40,2.4f);
+                    break;
+                case HudSymbol.Bone:
+                    Line(ink, 11, 14,34, 34,14);
+                    Dot(ink, 9,31,8); Dot(ink, 17,39,8); Dot(ink, 31,9,8); Dot(ink, 39,17,8);
+                    Line(Ivory, 6, 14,34, 34,14);
+                    Dot(Ivory, 9.5f,31.5f,5); Dot(Ivory, 16.5f,38.5f,5); Dot(Ivory, 31.5f,9.5f,5); Dot(Ivory, 38.5f,16.5f,5);
+                    break;
+                case HudSymbol.Shell:
+                    Dot(ink, 24,24,21); Dot(highlight, 24,24,17);
+                    Begin(41, 26); pen.BezierCurveTo(V(38, 44), V(9, 42), V(11, 23)); pen.BezierCurveTo(V(13, 8), V(35, 9), V(34, 25));
+                    pen.BezierCurveTo(V(33, 36), V(18, 34), V(19, 24)); pen.BezierCurveTo(V(20, 18), V(28, 19), V(26, 25)); Stroke(ink, 3.4f);
                     break;
                 case HudSymbol.Coat:
                     Poly(ink, 19,5, 29,5, 32,10, 39,13, 46,33, 37,37, 34,31, 34,43, 14,43,

@@ -5,6 +5,8 @@ import re
 import unicodedata
 import zlib
 
+from atelier import themes
+
 from . import catalogue
 
 RELIEFS = ("plat", "pente", "ville", "littoral", "espace")
@@ -145,6 +147,10 @@ def style(concept, ref):
     fam = ref.split("/")[0]
     M = MATIERES[fam]
     essence = {"montagnard": "sapin", "orbital": "cristal", "futuriste": "boule", "terrasses": "cypres"}.get(fam) or ESSENCES[t["relief"]]
+    if fam not in ("orbital", "futuriste"):      # les arbres du parking sont ceux du parc : pas de sapins dans un canyon
+        arbres = themes.couleurs(concept.get("ambiance", {}))["arbres"]
+        if concept.get("ambiance", {}).get("palette") and essence not in arbres:
+            essence = "/".join(arbres)      # plusieurs espèces : elles se mélangent
     return dict(graine=g % 100000, essence=essence, matiere=M[g // 7 % len(M)], couleurs="".join(("abc", "bca", "cab")[g // 31 % 3]),
                 abri=("voile", "pergola", "panneau")[g // 101 % 3])
 
