@@ -140,10 +140,11 @@ namespace MobileTycoon.Park
             if (spec.batch && f.boardAt != 0 && Tick - f.boardAt >= BoardingTicks(i, f.speed)) return;
             var set = Set(i, f.level);
             if (active[i] >= set.Lane.Length) return;
+            bool cyclic = IsCyclicRide(i);
             // Do not admit someone who would still be walking through the ride at departure.
             // Keep them at the head of the queue for the next cycle instead.
             float earliest = float.PositiveInfinity, latest = float.NegativeInfinity;
-            if (IsCyclicRide(i) && active[i] > 0)
+            if (cyclic && active[i] > 0)
             {
                 if (f.boardAt != 0) latest = f.boardAt - Tick;
                 foreach (var other in state.visitors)
@@ -154,10 +155,15 @@ namespace MobileTycoon.Park
                     latest = MathF.Max(latest, remaining);
                 }
             }
-            int slot = -1;
-            for (int s = 0; s < set.Lane.Length; s++)
+            // A shared ride seats the far end first: everyone in line sits down within the same two seconds. Seating the nearest
+            // first closes the boarding on them, and the ride leaves almost empty in front of a full line.
+            int slot = -1, free = 0;
+            for (int k = 0; k < set.Lane.Length; k++)
             {
-                if ((occupied[i] & 1u << s) != 0 || Tick < f.lanes[set.Lane[s]]) continue;
+                int s = cyclic ? set.Near[k] : k;
+                if ((occupied[i] & 1u << s) != 0) continue;
+                free++;
+                if (Tick < f.lanes[set.Lane[s]] || slot >= 0 && free > lines[i].Count) continue;
                 if (latest != float.NegativeInfinity)
                 {
                     float reach = set.Access[s].Length / step;
@@ -165,7 +171,7 @@ namespace MobileTycoon.Park
                     if (reach > latest + 2 * Hz - 1 || reach < earliest - 2 * Hz + 1 && f.boardAt == 0) continue;
                 }
                 slot = s;
-                break;
+                if (!cyclic) break;
             }
             if (slot < 0) return;
             if (i == gate)

@@ -23,7 +23,7 @@ namespace MobileTycoon.Park
         readonly float step;
         readonly int gate;
 
-        sealed class Rides { public Line[] Access, Ride, Leave; public int[] Lane; public int Lanes; public float Walk; }
+        sealed class Rides { public Line[] Access, Ride, Leave; public int[] Lane, Near; public int Lanes; public float Walk; }
 
         public ParkSpec Site { get; }
         public ParkState State => state;
@@ -133,6 +133,10 @@ namespace MobileTycoon.Park
                 set.Leave[i] = Line.Of(p.leave, origin, set.Ride[i].At(float.MaxValue), end);
                 set.Walk += set.Access[i].Length / spec.slots;
             }
+            // Places from the closest to the farthest on foot.
+            var near = set.Near = new int[spec.slots];
+            for (int i = 0; i < near.Length; i++) near[i] = i;
+            Array.Sort(near, (a, b) => set.Access[a].Length != set.Access[b].Length ? set.Access[a].Length.CompareTo(set.Access[b].Length) : a.CompareTo(b));
             return rides[key] = set;
         }
 

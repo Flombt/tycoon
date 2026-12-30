@@ -120,14 +120,20 @@ static class Epreuves
         double marge = 9;
         int passages = 0, plus_longue_attente = 0;
         long bloquee = 0;
-        for (int niveau = 1; niveau <= s.parking.levels.Length; niveau++)
+        // Un seul tirage au hasard peut être chanceux : le dernier niveau, le plus chargé, en reçoit trois de plus.
+        const int Tirages = 3;
+        var dernier = new List<long>();
+        for (int essai = 1; essai <= s.parking.levels.Length + Tirages; essai++)
         {
+            int niveau = Math.Min(essai, s.parking.levels.Length);
+            long pire = 0;
             var route = Riche(s);
             route.State.visitors.Clear();
             route.State.cars.Clear();
             route.State.zones = s.zones.Length;
             foreach (var f in route.State.facilities) f.level = s.facilities.First(x => x.id == f.id).levels.Length;
             route.State.parkingLevel = niveau;
+            if (essai > niveau) route.State.seed = (uint)(7919 * (essai - niveau) + 13);
             route = new ParkSession(s, copie(route.State));
             // la fin du chantier tombe en pleine circulation
             if (niveau < s.parking.levels.Length) route.State.parkingAt = 200 * ParkSession.Hz + route.Tick;
@@ -142,7 +148,7 @@ static class Epreuves
                 foreach (var c in route.State.cars)
                 {
                     if (c.phase == CarPhase.Leaving) parties.Add(c.id);
-                    if (c.phase == CarPhase.Parked && c.away == 0 && c.toDrop == 0) bloquee = Math.Max(bloquee, route.Tick - c.until);
+                    if (c.phase == CarPhase.Parked && c.away == 0 && c.toDrop == 0) pire = Math.Max(pire, route.Tick - c.until);
                 }
                 if (k % 3 != 0) continue;
                 float jeu = route.Clearance(route.Tick * ParkSession.StepSeconds, out string qui);
@@ -162,14 +168,40 @@ static class Epreuves
                 }
             }
             passages += parties.Count;
+            if (niveau == s.parking.levels.Length) dernier.Add(pire);
+            if (essai == niveau) bloquee = Math.Max(bloquee, pire);
             if (niveau < s.parking.levels.Length) Non(route.State.parkingLevel != niveau + 1, $"parking N{niveau} : les travaux ne se terminent pas");
         }
         mesures["jeu_minimal_m"] = Math.Round(marge, 2);
         mesures["departs_de_voitures"] = passages;
         mesures["attente_au_passage_s"] = Math.Round(plus_longue_attente / (double)ParkSession.Hz, 1);
+        bloquee = Math.Max(bloquee, dernier.Max());
         mesures["attente_pour_sortir_s"] = Math.Round(bloquee / (double)ParkSession.Hz, 1);
         Non(bloquee > 60 * ParkSession.Hz, $"une voiture prête à partir attend {bloquee / ParkSession.Hz} s");
         Non(plus_longue_attente > 60 * ParkSession.Hz, $"un visiteur attend {plus_longue_attente / ParkSession.Hz} s au passage piéton");
+
+        // Une file pleine remplit chaque manège collectif d'un seul départ, au premier et au dernier niveau.
+        for (int i = 0; i < s.facilities.Length; i++)
+        {
+            if (!Riche(s).IsCyclicRide(i)) continue;
+            foreach (int n in new[] { 1, s.facilities[i].levels.Length })
+            {
+                var etat = Riche(s).State;
+                etat.visitors.Clear();
+                etat.cars.Clear();
+                etat.zones = s.zones.Length;
+                etat.nextCarAt = long.MaxValue;
+                etat.facilities[i].level = n;
+                int file = Math.Min(s.facilities[i].levels[n - 1].slots, Riche(s).Preview(i, n, 1, 1).Queue), porte = s.facilities[i].door;
+                for (int q = 1; q <= file; q++)
+                    etat.visitors.Add(new Visitor { id = q, ticket = q, goal = i, slot = -1, phase = Phase.Queue, from = porte, to = porte, epoch = s.zones.Length, level = n, paid = true, wants = 1, since = etat.tick });
+                etat.nextVisitor = file;
+                etat.ticket = file;
+                var tour = new ParkSession(s, copie(etat));
+                for (int k = 0; k < 90 * ParkSession.Hz && tour.State.facilities[i].runUntil == 0; k++) tour.Step();
+                Non(tour.Active(i) < file || tour.State.facilities[i].runUntil == 0, $"{s.facilities[i].id} N{n} part avec {tour.Active(i)} personnes devant une file de {file}");
+            }
+        }
 
         // Règle de la personne : au guichet, chacun reçoit l'activité ouverte où il y a le moins de monde, et sa place est réservée avant le billet.
         var foules = Riche(s);
