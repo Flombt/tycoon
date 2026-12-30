@@ -1,0 +1,173 @@
+{
+  "empreintes_sha256": {
+    "Tycoon.exe": "13eaa59139b1875cc5f325f7b57225487d4b4c2a278e27f21fa90a774c354bc3",
+    "Tycoon_Data/Managed/MobileTycoon.Core.dll": "04ed6681703e198f7d3ee415965c75ddeba5dbbc740e1e32e484e989c34e9aa0",
+    "Tycoon_Data/Managed/MobileTycoon.Park.dll": "513e72396ec5294163f16e02a710c605ab0940b304232c216f209120f49ef8c3",
+    "Tycoon_Data/globalgamemanagers": "78427bea0b04896c2d2555add3d4bd27ad0eacb1137de4f20a2f6b7b4cb5abe9",
+    "Tycoon_Data/sharedassets0.assets": "8fef8d17ffb54d0b7e034717a55264a8d2756e1ba728a4edb22520a1617ad94d",
+    "Tycoon_Data/sharedassets0.assets.resS": "d80bdec964dc3c570eb1f8c60872a6854c217d227d096679756c1c5ef0bca4ce",
+    "Tycoon_Data/sharedassets0.resource": "8f2447d542ac9d7d051882c2dc2ba6b7c05a27c228f46ddd2c0306366f98577b"
+  },
+  "plateforme": "Win64 486 × 864 D3D11 RTX 5070 Ti Laptop",
+  "revue": {
+    "verifie": [
+      "Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran",
+      "Point d’information visible et cliquable, fiche de l’entrée, retour au répertoire et solde intact",
+      "Ouverture de la boutique au pointeur et retour à la carte",
+      "Vidéo interrompue sans consommation de l’offre",
+      "Gains normaux conservés sans pub",
+      "Le déplacement de la caméra n’ouvre et n’achète rien",
+      "Recentrage",
+      "Zoom dans les deux sens · molette 1 et 120",
+      "Toucher un bâtiment ouvre sa fiche",
+      "Défiler sur un bouton d’achat n’achète rien",
+      "Un appui achète un seul niveau",
+      "Un devis déjà payé est refusé",
+      "Toucher en dehors ferme la fiche",
+      "Chacun marche sur un chemin dessiné, au départ",
+      "Le terrain s’agrandit avec chaque bâtiment ; avant l’achat, la forêt ne montre rien",
+      "Chacun marche sur un chemin dessiné, après une ouverture",
+      "54 fiches lues sur 3 formats, texte normal et agrandi",
+      "Zone sûre avec encoche et barre du bas",
+      "Deux profils indépendants, partie reprise avec ses visiteurs",
+      "Tout au maximum depuis les réglages, sans toucher aux sauvegardes, puis retour à la partie",
+      "Échec du disque simulé, joyaux et identifiant de commande annulés ensemble",
+      "Réinitialisation annulée si la sauvegarde ne peut pas être écrite",
+      "Sauvegarde rétablie dès la libération du dossier",
+      "Sauvegarde écrite et relue",
+      "Sans argent, rien ne s’achète, et le bouton montre seulement le prix",
+      "Suivre un visiteur, puis reprendre la main en glissant",
+      "Renommer et réinitialiser demandent une confirmation, le retour fonctionne",
+      "Tous les niveaux construits jusqu’au dernier dans le vrai lecteur",
+      "Chacun marche sur un chemin dessiné, parc complet",
+      "Fluidité mesurée sur ce PC avec le parc complet"
+    ],
+    "defauts": [],
+    "mesures": [
+      {
+        "nom": "Largeur après un cran 1",
+        "valeur": 31.322633743286133
+      },
+      {
+        "nom": "Largeur après un cran 120",
+        "valeur": 31.322633743286133
+      },
+      {
+        "nom": "fiches contrôlées",
+        "valeur": 54.0
+      },
+      {
+        "nom": "ouverture tout au maximum ms",
+        "valeur": 1599.0
+      },
+      {
+        "nom": "visiteurs du parc complet",
+        "valeur": 86.0
+      },
+      {
+        "nom": "image moyenne ms · vue proche",
+        "valeur": 1.174589991569519
+      },
+      {
+        "nom": "image 95e centile ms · vue proche",
+        "valeur": 2.3023951053619385
+      },
+      {
+        "nom": "image moyenne ms · vue large",
+        "valeur": 1.1291028261184692
+      },
+      {
+        "nom": "image 95e centile ms · vue large",
+        "valeur": 2.1464993953704834
+      },
+      {
+        "nom": "mémoire Mo",
+        "valeur": 210.14453125
+      },
+      {
+        "nom": "lots de foule",
+        "valeur": 8.0
+      },
+      {
+        "nom": "sons joués",
+        "valeur": 52.0
+      }
+    ],
+    "termine": true,
+    "masquee": false,
+    "premiereMinute": false,
+    "achat": {
+      "lieu": "",
+      "action": "",
+      "prix": 0,
+      "avant": 0,
+      "apres": 0,
+      "apresEffet": 0,
+      "niveauAvant": 0,
+      "niveauApres": 0,
+      "secondes": 0.0,
+      "verifie": false
+    }
+  },
+  "exploration": {
+    "verifie": [
+      "Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran",
+      "Point d’information visible et cliquable, fiche de l’entrée, retour au répertoire et solde intact",
+      "Zoom dans les deux sens · molette 1 et 120"
+    ],
+    "defauts": [],
+    "mesures": [
+      {
+        "nom": "Largeur après un cran 1",
+        "valeur": 31.322633743286133
+      },
+      {
+        "nom": "Largeur après un cran 120",
+        "valeur": 31.322633743286133
+      },
+      {
+        "nom": "levée du lanceur en mètres",
+        "valeur": 1.8341680765151978
+      }
+    ],
+    "termine": true,
+    "masquee": false,
+    "premiereMinute": false,
+    "achat": {
+      "lieu": "",
+      "action": "",
+      "prix": 0,
+      "avant": 0,
+      "apres": 0,
+      "apresEffet": 0,
+      "niveauAvant": 0,
+      "niveauApres": 0,
+      "secondes": 0.0,
+      "verifie": false
+    }
+  },
+  "premiere_minute": {
+    "verifie": [
+      "Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran",
+      "Point d’information visible et cliquable, fiche de l’entrée, retour au répertoire et solde intact",
+      "Premier achat accessible, payé par le HUD et appliqué en partie normale"
+    ],
+    "defauts": [],
+    "mesures": [],
+    "termine": true,
+    "masquee": false,
+    "premiereMinute": true,
+    "achat": {
+      "lieu": "Sas des cadets",
+      "action": "Personnel",
+      "prix": 12,
+      "avant": 90,
+      "apres": 78,
+      "apresEffet": 78,
+      "niveauAvant": 1,
+      "niveauApres": 2,
+      "secondes": 0.0,
+      "verifie": true
+    }
+  }
+}

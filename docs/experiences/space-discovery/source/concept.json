@@ -1,0 +1,676 @@
+{
+  "id": "space-discovery",
+  "titre": "Space Discovery Tycoon",
+  "enseigne": "SPACE DISCOVERY",
+  "theme": "Parc de découverte de l’espace",
+  "univers": "Sur les ponts de la station Aster, des familles apprennent à piloter en orbite avant de partir en mission. Coques ivoire, baies turquoise et balises orange au-dessus des anneaux d’une géante glacée.",
+  "duree_h": 2.5,
+  "evenement": {
+    "titre": "Retour de sonde",
+    "modele": "sonde",
+    "icone": "star",
+    "raison": "Le club d’astronomie finance l’analyse des échantillons de la sonde."
+  },
+  "ambiance": {
+    "palette": "neige",
+    "sol": "dalle",
+    "ciel": "#13223F",
+    "monde": {
+      "dalle": "#8294B6",
+      "bord": "#58DEED",
+      "chemin": "#B8D3E5",
+      "bordure": "#61809E",
+      "route": "#354966",
+      "eau": "#36CADE",
+      "ciel": "#13223F",
+      "soleil": "#FFF4DA",
+      "ombre": "#7288B0",
+      "lisiere": "#24395F"
+    },
+    "couleurs": {
+      "a": "turquoise",
+      "b": "orange",
+      "c": "ivoire",
+      "bo": "acier",
+      "bm": "ivoire",
+      "bs": "nuit",
+      "toit": "teal",
+      "toitj": "turquoise",
+      "pave": "argent",
+      "embleme": "etoile",
+      "totem": "etoile",
+      "arbres": [
+        "feuillu-rond"
+      ]
+    },
+    "decor": {
+      "arbre": [
+        "feuillu-rond"
+      ],
+      "arbuste": [
+        "buisson"
+      ],
+      "rocher": [
+        "rocher"
+      ],
+      "fleur": [
+        "massif"
+      ],
+      "banc": [
+        "banc"
+      ],
+      "lampe": [
+        "lampadaire"
+      ],
+      "poubelle": [
+        "poubelle"
+      ],
+      "objet": [
+        "jardiniere",
+        "totem"
+      ]
+    }
+  },
+  "parking": {
+    "titre": "Docks de la station",
+    "terrain": {
+      "relief": "espace",
+      "largeur": 62,
+      "profondeur": 46,
+      "visiteurs": 160
+    }
+  },
+  "sons": {
+    "fond": "foule",
+    "tempo": 88,
+    "gamme": "lydien",
+    "instrument": "boite",
+    "tonique": 59
+  },
+  "zones": [
+    {
+      "titre": "Pont des cadets",
+      "accroche": "Prendre ses repères dans la centrifugeuse et viser une planète.",
+      "nouveaute": "Les cadets décollent en groupe. Les télescopes accueillent ensuite des observateurs à leur rythme."
+    },
+    {
+      "titre": "Baie lunaire",
+      "accroche": "Aux commandes d’un rover sur une piste de cratères.",
+      "nouveaute": "Des rovers partagent un circuit à départs espacés. Une halte panoramique complète la piste."
+    },
+    {
+      "titre": "Pas de tir",
+      "accroche": "Assister au lancement d’Aster et emporter son écusson.",
+      "nouveaute": "Un lancement collectif au pied de la fusée et les premiers souvenirs de mission."
+    }
+  ],
+  "installations": [
+    {
+      "id": "accueil",
+      "titre": "Sas des cadets",
+      "role": "entrance",
+      "mode": "guichet",
+      "decor3d": "accueil",
+      "zone": 0,
+      "action": "Prennent leur billet",
+      "unite": "billets",
+      "emprise": [
+        13,
+        7
+      ],
+      "hauteur": 5.5,
+      "attrait": 3,
+      "prix": 4,
+      "ouvert": 1,
+      "personnel": "Agents",
+      "qualite": "Billet",
+      "paliers": [
+        {
+          "nom": "Portique étoilé",
+          "apport": "Premier guichet sous l’arche",
+          "places": 1,
+          "duree": 5,
+          "file": 8
+        },
+        {
+          "nom": "Double comptoir",
+          "apport": "Accueil de 2 visiteurs en parallèle",
+          "places": 2,
+          "duree": 5,
+          "file": 10
+        },
+        {
+          "nom": "Sas couvert",
+          "apport": "Accueil de 3 visiteurs en parallèle",
+          "places": 3,
+          "duree": 4.5,
+          "file": 14
+        },
+        {
+          "nom": "Aile des équipages",
+          "apport": "Accueil de 4 visiteurs en parallèle",
+          "places": 4,
+          "duree": 4.5,
+          "file": 18
+        },
+        {
+          "nom": "Hall des départs",
+          "apport": "Accueil de 5 visiteurs en parallèle",
+          "places": 5,
+          "duree": 4,
+          "file": 22
+        }
+      ]
+    },
+    {
+      "id": "orbite",
+      "titre": "Centrifugeuse",
+      "role": "activity",
+      "mode": "groupe",
+      "decor3d": "orbite",
+      "zone": 0,
+      "action": "S’entraînent en orbite",
+      "unite": "tours",
+      "emprise": [
+        14,
+        14
+      ],
+      "hauteur": 9,
+      "attrait": 5,
+      "prix": 6,
+      "ouvert": 1,
+      "personnel": "Pilotes",
+      "icone": "Wheel",
+      "paliers": [
+        {
+          "nom": "Anneau des cadets",
+          "apport": "4 places par rotation",
+          "places": 4,
+          "duree": 18,
+          "file": 8
+        },
+        {
+          "nom": "Deux nacelles de plus",
+          "apport": "6 places par rotation",
+          "places": 6,
+          "duree": 18,
+          "file": 12
+        },
+        {
+          "nom": "Couronne à huit places",
+          "apport": "8 places par rotation",
+          "places": 8,
+          "duree": 18,
+          "file": 14
+        },
+        {
+          "nom": "Formation de dix",
+          "apport": "10 places par rotation",
+          "places": 10,
+          "duree": 18,
+          "file": 18
+        },
+        {
+          "nom": "Escadrille complète",
+          "apport": "12 places par rotation",
+          "places": 12,
+          "duree": 18,
+          "file": 22
+        }
+      ]
+    },
+    {
+      "id": "telescopes",
+      "titre": "Télescopes",
+      "role": "activity",
+      "mode": "poste",
+      "decor3d": "telescopes",
+      "zone": 0,
+      "action": "Observent les anneaux",
+      "unite": "observations",
+      "emprise": [
+        14,
+        10
+      ],
+      "hauteur": 9,
+      "attrait": 4,
+      "prix": 5,
+      "son": "calme",
+      "personnel": "Guides",
+      "paliers": [
+        {
+          "nom": "Premier trio",
+          "apport": "3 postes indépendants",
+          "places": 3,
+          "duree": 16,
+          "file": 5
+        },
+        {
+          "nom": "Lunette du levant",
+          "apport": "4 postes indépendants",
+          "places": 4,
+          "duree": 16,
+          "file": 8
+        },
+        {
+          "nom": "Cinquième objectif",
+          "apport": "5 postes indépendants",
+          "places": 5,
+          "duree": 16,
+          "file": 10
+        },
+        {
+          "nom": "Arc d’observation",
+          "apport": "6 postes indépendants",
+          "places": 6,
+          "duree": 16,
+          "file": 13
+        },
+        {
+          "nom": "Grand observatoire",
+          "apport": "8 postes indépendants",
+          "places": 8,
+          "duree": 16,
+          "file": 16
+        }
+      ]
+    },
+    {
+      "id": "comete",
+      "titre": "Glaces Comète",
+      "role": "food",
+      "mode": "guichet",
+      "decor3d": "kiosque",
+      "zone": 0,
+      "action": "Dégustent une glace",
+      "unite": "glaces",
+      "emprise": [
+        8,
+        6
+      ],
+      "hauteur": 5,
+      "attrait": 3,
+      "prix": 4,
+      "totem": "cornet",
+      "paliers": [
+        {
+          "nom": "Chariot givré",
+          "apport": "Une glace à la fois",
+          "places": 1,
+          "duree": 7,
+          "file": 5
+        },
+        {
+          "nom": "Double vitrine",
+          "apport": "2 commandes en parallèle",
+          "places": 2,
+          "duree": 7,
+          "file": 8
+        },
+        {
+          "nom": "Auvent turquoise",
+          "apport": "3 commandes en parallèle",
+          "places": 3,
+          "duree": 6.5,
+          "file": 10
+        },
+        {
+          "nom": "Bar polaire",
+          "apport": "4 commandes en parallèle",
+          "places": 4,
+          "duree": 6,
+          "file": 13
+        },
+        {
+          "nom": "Maison Comète",
+          "apport": "5 commandes en parallèle",
+          "places": 5,
+          "duree": 6,
+          "file": 16
+        }
+      ]
+    },
+    {
+      "id": "sanitaires",
+      "titre": "Toilettes",
+      "role": "toilet",
+      "mode": "poste",
+      "decor3d": "cabines",
+      "zone": 0,
+      "action": "Passent aux toilettes",
+      "unite": "passages",
+      "emprise": [
+        8,
+        6
+      ],
+      "hauteur": 4.5,
+      "attrait": 1,
+      "prix": 1,
+      "paliers": [
+        {
+          "nom": "Bloc compact",
+          "apport": "2 cabines individuelles",
+          "places": 2,
+          "duree": 14,
+          "file": 4
+        },
+        {
+          "nom": "Troisième cabine",
+          "apport": "3 cabines individuelles",
+          "places": 3,
+          "duree": 14,
+          "file": 6
+        },
+        {
+          "nom": "Aile tribord",
+          "apport": "4 cabines individuelles",
+          "places": 4,
+          "duree": 13,
+          "file": 8
+        },
+        {
+          "nom": "Double rangée",
+          "apport": "6 cabines individuelles",
+          "places": 6,
+          "duree": 13,
+          "file": 10
+        },
+        {
+          "nom": "Module complet",
+          "apport": "8 cabines individuelles",
+          "places": 8,
+          "duree": 12,
+          "file": 12
+        }
+      ]
+    },
+    {
+      "id": "luna",
+      "titre": "Rovers Luna",
+      "role": "activity",
+      "mode": "circuit",
+      "decor3d": "luna",
+      "zone": 1,
+      "action": "Pilotent un rover",
+      "unite": "sorties",
+      "emprise": [
+        16,
+        14
+      ],
+      "hauteur": 7,
+      "attrait": 5,
+      "prix": 8,
+      "monture": "kart",
+      "icone": "Wheel",
+      "personnel": "Mécanos",
+      "paliers": [
+        {
+          "nom": "Tour des cratères",
+          "apport": "4 rovers, départ toutes les 5 s",
+          "places": 4,
+          "duree": 22,
+          "file": 6,
+          "intervalle": 5,
+          "voies": 1
+        },
+        {
+          "nom": "Relais de piste",
+          "apport": "5 rovers, départ toutes les 4,4 s",
+          "places": 5,
+          "duree": 22,
+          "file": 9,
+          "intervalle": 4.4,
+          "voies": 1
+        },
+        {
+          "nom": "Base de six rovers",
+          "apport": "6 rovers, départ toutes les 3,7 s",
+          "places": 6,
+          "duree": 22,
+          "file": 12,
+          "intervalle": 3.7,
+          "voies": 1
+        },
+        {
+          "nom": "Portique de contrôle",
+          "apport": "8 rovers, départ toutes les 2,8 s",
+          "places": 8,
+          "duree": 22,
+          "file": 15,
+          "intervalle": 2.8,
+          "voies": 1
+        },
+        {
+          "nom": "Flotte lunaire",
+          "apport": "9 rovers, départ toutes les 2,4 s",
+          "places": 9,
+          "duree": 22,
+          "file": 20,
+          "intervalle": 2.4,
+          "voies": 1
+        }
+      ]
+    },
+    {
+      "id": "eclipse",
+      "titre": "Café Éclipse",
+      "role": "drink",
+      "mode": "guichet",
+      "decor3d": "kiosque",
+      "zone": 1,
+      "action": "Boivent un café",
+      "unite": "cafés",
+      "emprise": [
+        8,
+        6
+      ],
+      "hauteur": 5,
+      "attrait": 2,
+      "prix": 3,
+      "totem": "tasse",
+      "paliers": [
+        {
+          "nom": "Machine espresso",
+          "apport": "Premier comptoir de boissons",
+          "places": 1,
+          "duree": 6,
+          "file": 4
+        },
+        {
+          "nom": "Double service",
+          "apport": "2 cafés servis à la fois",
+          "places": 2,
+          "duree": 6,
+          "file": 7
+        },
+        {
+          "nom": "Auvent de pont",
+          "apport": "3 cafés servis à la fois",
+          "places": 3,
+          "duree": 5.5,
+          "file": 9
+        },
+        {
+          "nom": "Bar lumineux",
+          "apport": "4 cafés servis à la fois",
+          "places": 4,
+          "duree": 5.5,
+          "file": 12
+        },
+        {
+          "nom": "Comptoir Éclipse",
+          "apport": "5 cafés servis à la fois",
+          "places": 5,
+          "duree": 5,
+          "file": 15
+        }
+      ]
+    },
+    {
+      "id": "balcon",
+      "titre": "Balcon lunaire",
+      "role": "rest",
+      "mode": "poste",
+      "decor3d": "repos",
+      "zone": 1,
+      "action": "Admirent la Lune",
+      "unite": "pauses",
+      "emprise": [
+        10,
+        7
+      ],
+      "hauteur": 4,
+      "attrait": 2,
+      "prix": 2,
+      "paliers": [
+        {
+          "nom": "Première table",
+          "apport": "4 sièges face au ciel",
+          "places": 4,
+          "duree": 26,
+          "file": 3
+        },
+        {
+          "nom": "Abri de lumière",
+          "apport": "6 sièges face au ciel",
+          "places": 6,
+          "duree": 26,
+          "file": 5
+        },
+        {
+          "nom": "Terrasse sur la Lune",
+          "apport": "8 sièges face au ciel",
+          "places": 8,
+          "duree": 26,
+          "file": 7
+        },
+        {
+          "nom": "Balcon éclairé",
+          "apport": "10 sièges face au ciel",
+          "places": 10,
+          "duree": 26,
+          "file": 9
+        },
+        {
+          "nom": "Jardin des cadets",
+          "apport": "12 sièges face au ciel",
+          "places": 12,
+          "duree": 26,
+          "file": 12
+        }
+      ]
+    },
+    {
+      "id": "aster",
+      "titre": "Lancement Aster",
+      "role": "activity",
+      "mode": "groupe",
+      "decor3d": "aster",
+      "zone": 2,
+      "action": "Suivent le lancement",
+      "unite": "lancements",
+      "emprise": [
+        16,
+        14
+      ],
+      "hauteur": 16,
+      "attrait": 5,
+      "prix": 15,
+      "vedette": true,
+      "icone": "Stage",
+      "personnel": "Ingénieurs",
+      "paliers": [
+        {
+          "nom": "Premier lanceur",
+          "apport": "4 places par lancement",
+          "places": 4,
+          "duree": 24,
+          "file": 8
+        },
+        {
+          "nom": "Poste de six",
+          "apport": "6 places par lancement",
+          "places": 6,
+          "duree": 24,
+          "file": 12
+        },
+        {
+          "nom": "Étage de mission",
+          "apport": "8 places par lancement",
+          "places": 8,
+          "duree": 24,
+          "file": 16
+        },
+        {
+          "nom": "Tour de lancement",
+          "apport": "10 places par lancement",
+          "places": 10,
+          "duree": 24,
+          "file": 20
+        },
+        {
+          "nom": "Fusée Aster",
+          "apport": "12 places par lancement",
+          "places": 12,
+          "duree": 24,
+          "file": 24
+        }
+      ]
+    },
+    {
+      "id": "ecussons",
+      "titre": "Écussons de mission",
+      "role": "shop",
+      "mode": "guichet",
+      "decor3d": "boutique",
+      "zone": 2,
+      "action": "Choisissent leur écusson",
+      "unite": "écussons",
+      "emprise": [
+        9,
+        7
+      ],
+      "hauteur": 5.5,
+      "attrait": 3,
+      "prix": 7,
+      "totem": "etoile",
+      "paliers": [
+        {
+          "nom": "Étal des cadets",
+          "apport": "Premier point de vente",
+          "places": 1,
+          "duree": 8,
+          "file": 4
+        },
+        {
+          "nom": "Comptoir double",
+          "apport": "2 visiteurs servis ensemble",
+          "places": 2,
+          "duree": 8,
+          "file": 6
+        },
+        {
+          "nom": "Vitrine orbitale",
+          "apport": "3 visiteurs servis ensemble",
+          "places": 3,
+          "duree": 7.5,
+          "file": 8
+        },
+        {
+          "nom": "Grande étoile",
+          "apport": "4 visiteurs servis ensemble",
+          "places": 4,
+          "duree": 7,
+          "file": 11
+        },
+        {
+          "nom": "Maison des missions",
+          "apport": "5 visiteurs servis ensemble",
+          "places": 5,
+          "duree": 7,
+          "file": 14
+        }
+      ]
+    }
+  ]
+}
