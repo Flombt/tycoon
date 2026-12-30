@@ -57,7 +57,7 @@ python -I -S -B IDLE_GAME_FACTORY/usine/garde_git.py confirmer origin main HEAD
 
 ## Étendue des contrôles
 
-- Les vérifications locales examinent les chemins, les collisions de casse, les marqueurs de fusion complets, la limite de taille du kit et les projets privés dans `Futurs_jeux`. Sur la version finale, elles contrôlent les profils, les références, les liens et la répartition des sources. Elles peuvent bloquer un commit ou un envoi. Elles ne jugent ni l’intention du changement ni le comportement visuel d’un jeu.
+- Les vérifications locales examinent les chemins, les collisions de casse, les marqueurs de fusion complets, les dossiers personnels de Windows restés dans un fichier ou un modèle (`.blend` compressé compris avec Python 3.14), la limite de taille du kit et les projets privés dans `Futurs_jeux`. Sur la version finale, elles contrôlent les profils, les références, les liens et la répartition des sources. Elles peuvent bloquer un commit ou un envoi. Elles ne jugent ni l’intention du changement ni le comportement visuel d’un jeu.
 - Le [contrôle GitHub](../../../.github/workflows/controle-kit.yml) s’exécute sur les envois de branches et les demandes de fusion lorsque GitHub Actions est activé. Il vérifie la révision et les tests courts sans lancer Unity. Il dispose d’un accès en lecture au contenu. Il intervient après l’envoi et ne configure aucune règle de protection de branche.
 - Les [tests Git](test_git.py) utilisent de vrais dépôts Git temporaires, avec uniquement le transport local. Ils ne contactent pas GitHub et ne modifient pas les branches de travail.
 

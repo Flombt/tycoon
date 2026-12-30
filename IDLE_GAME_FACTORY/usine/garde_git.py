@@ -12,6 +12,8 @@ sys.path.insert(0, str(RACINE / "IDLE_GAME_FACTORY"))
 from usine import chaine, coherence, equipe, references
 
 OID = re.compile(r"(?:[a-f0-9]{40}|[a-f0-9]{64})")
+# Dossier personnel de Windows : lettre de lecteur, Users, puis un vrai nom de compte.
+PERSONNEL = re.compile(rb"[A-Za-z]:(?:\\{1,2}|/)Users(?:\\{1,2}|/)(?!Public\b)[^\\/\0\s<>%$*?\"'`|]+", re.I)
 HOOKS = {"pre-commit": "commit", "pre-merge-commit": "commit", "pre-push": "push"}
 
 
@@ -70,6 +72,20 @@ def sources(arbre):
     return noms
 
 
+def trace_personnelle(data):
+    """Un .blend ou un .fbx garde le dossier d'origine, parfois sous compression."""
+    if data[:4] == b"\x28\xb5\x2f\xfd":
+        try:
+            from compression import zstd
+        except ImportError:      # avant Python 3.14 : la garde du poste qui publie s'en charge
+            return False
+        try:
+            data = zstd.decompress(data)
+        except zstd.ZstdError as exc:
+            raise ValueError("Fichier compressé illisible") from exc
+    return bool(PERSONNEL.search(data))
+
+
 def controle(arbre, vus, complet):
     fichiers = sources(arbre)
     a_lire = {}
@@ -90,6 +106,8 @@ def controle(arbre, vus, complet):
                         raise ValueError(f"Conflit Git non résolu · {nom} ligne {ligne}")
                     vus.add((oid, ext == ".md"))
                 if complet:
+                    if trace_personnelle(data):
+                        raise ValueError(f"Chemin personnel de Windows dans {nom}. Le retirer, ou fusionner main si le fichier vient d’une autre équipe.")
                     p.parent.mkdir(parents=True, exist_ok=True)
                     p.write_bytes(data)
         if complet:

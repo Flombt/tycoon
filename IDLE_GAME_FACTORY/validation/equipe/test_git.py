@@ -130,6 +130,25 @@ class GardeGit(unittest.TestCase):
         self.assertEqual(self.git("write-tree"), avant)
         self.assertEqual(self.page.read_bytes(), self.propre)
 
+    def test_chemin_personnel_dans_un_modele(self):
+        chemin = "C:" + r"\Users\camille\Modeles\kiosque.blend"
+        donnees = [b"Kaydara FBX Binary\0" + chemin.encode() + b"\0"]
+        try:
+            from compression import zstd
+            donnees.append(zstd.compress(b"BLENDER\0" + chemin.replace("\\", "/").encode() + b"\0"))
+        except ImportError:
+            pass
+        self.installer()
+        modele = self.clone / "KIT_RESTAURATION/FBX/essai.fbx"
+        for contenu in donnees:
+            modele.write_bytes(contenu)
+            self.git("add", "--", modele.relative_to(self.clone).as_posix())
+            self.git("commit", "-qm", "Modèle avec un dossier personnel", succes=False)
+            self.assertEqual(self.git("rev-parse", "HEAD"), self.depart)
+        modele.write_bytes(b"Kaydara FBX Binary\0//kiosque.blend\0")
+        self.git("add", "--", modele.relative_to(self.clone).as_posix())
+        self.git("commit", "-qm", "Modèle sans dossier personnel")
+
     def test_historique_avec_conflit_intermediaire(self):
         self.installer()
         self.indexer(self.propre + CONFLIT)
