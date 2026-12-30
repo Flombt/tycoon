@@ -1,0 +1,39 @@
+            // Diagnostic propre au parc, dans le lecteur de revue uniquement.
+            float savedSpeedSalines = game.Speed;
+            game.Speed = 0;
+            foreach (string key in new[] { "bains", "riviere", "tour" })
+            {
+                int target = Array.FindIndex(g.Site.facilities, f => f.id == key);
+                bool exit = key == "tour";
+                int actor = -1;
+                int count = 0;
+                long lastShot = -1;
+                for (int step = 0; step < 100 * ParkSession.Hz && count < 3; step++)
+                {
+                    g.Step();
+                    game.World.Crowd.Capture(g);
+                    if (step % 240 == 0) yield return null;
+                    foreach (var walker in g.Visitors)
+                    {
+                        if (walker.goal != target || (actor >= 0 && walker.id != actor)) continue;
+                        var point = g.Where(walker).At.V();
+                        bool take = exit
+                            ? count == 0 ? walker.phase == Phase.Ride && walker.until-g.Tick <= 6
+                            : walker.phase == Phase.Leave && (count == 1 || g.Tick-lastShot >= 12)
+                            : count == 0 ? walker.phase == Phase.Access && point.y >= -.005f
+                            : count == 1 ? walker.phase == Phase.Access && point.y < -.06f
+                            : walker.phase == Phase.Ride && g.Tick-lastShot >= 15;
+                        if (!take) continue;
+                        actor = walker.id;
+                        lastShot = g.Tick;
+                        count++;
+                        game.View.Aim(point, 11, true);
+                        yield return new WaitForSecondsRealtime(.32f);
+                        Debug.Log($"SALINES {key} {count} client {actor} pas {g.Tick} {walker.phase} {point}");
+                        yield return Shot($"9-{key}-{count}");
+                        break;
+                    }
+                }
+                Value("vues de transition " + key, count);
+            }
+            game.Speed = savedSpeedSalines;

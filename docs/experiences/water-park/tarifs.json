@@ -1,0 +1,338 @@
+{
+ "depart": 189,
+ "installations": {
+  "billetterie": {
+   "niveaux": [
+    0,
+    36,
+    187,
+    260,
+    475
+   ],
+   "vitesse": [
+    3,
+    50,
+    122,
+    260
+   ],
+   "tarif": [
+    29,
+    94,
+    355,
+    789
+   ]
+  },
+  "vestiaires": {
+   "niveaux": [
+    0,
+    14,
+    269,
+    328,
+    906
+   ],
+   "vitesse": [
+    12,
+    158,
+    328,
+    847
+   ],
+   "tarif": [
+    4,
+    108,
+    194,
+    1028
+   ]
+  },
+  "vagues": {
+   "niveaux": [
+    0,
+    40,
+    122,
+    269,
+    1573
+   ],
+   "vitesse": [
+    40,
+    86,
+    337,
+    733
+   ],
+   "tarif": [
+    25,
+    115,
+    230,
+    733
+   ]
+  },
+  "glacier": {
+   "niveaux": [
+    61,
+    86,
+    180,
+    789,
+    1028
+   ],
+   "vitesse": [
+    18,
+    25,
+    180,
+    294
+   ],
+   "tarif": [
+    22,
+    115,
+    524,
+    847
+   ]
+  },
+  "sanitaires": {
+   "niveaux": [
+    94,
+    115,
+    137,
+    524,
+    1428
+   ],
+   "vitesse": [
+    3,
+    130,
+    363,
+    847
+   ],
+   "tarif": [
+    5,
+    173,
+    216,
+    1289
+   ]
+  },
+  "riviere": {
+   "niveaux": [
+    180,
+    277,
+    1573,
+    2128,
+    2576
+   ],
+   "vitesse": [
+    187,
+    906,
+    1723,
+    2128
+   ],
+   "tarif": [
+    238,
+    789,
+    1723,
+    2352
+   ]
+  },
+  "transats": {
+   "niveaux": [
+    144,
+    626,
+    1155,
+    2016,
+    2688
+   ],
+   "vitesse": [
+    158,
+    427,
+    1155,
+    2240
+   ],
+   "tarif": [
+    269,
+    1028,
+    1428,
+    2240
+   ]
+  },
+  "tour": {
+   "niveaux": [
+    1723,
+    2128,
+    2800,
+    3360,
+    4144
+   ],
+   "vitesse": [
+    2128,
+    2576,
+    3136,
+    3808
+   ],
+   "tarif": [
+    2016,
+    2576,
+    3472,
+    4144
+   ]
+  },
+  "bains": {
+   "niveaux": [
+    1723,
+    2688,
+    3248,
+    3920,
+    4928
+   ],
+   "vitesse": [
+    1028,
+    1880,
+    3136,
+    3808
+   ],
+   "tarif": [
+    1573,
+    2240,
+    3024,
+    3584
+   ]
+  }
+ },
+ "parking": [
+  0,
+  29,
+  58,
+  427,
+  626,
+  789,
+  1880,
+  2352,
+  2800,
+  3360
+ ],
+ "zones": [
+  0,
+  130,
+  1155
+ ],
+ "ouvertures": [
+  0,
+  4,
+  6
+ ],
+ "objectifs": [
+  {
+   "label": "Construire · Granités",
+   "kind": "level",
+   "target": "glacier",
+   "count": 1,
+   "reward": 10
+  },
+  {
+   "label": "Construire · Douches",
+   "kind": "level",
+   "target": "sanitaires",
+   "count": 1,
+   "reward": 10
+  },
+  {
+   "label": "La Grande Marée · niveau 2",
+   "kind": "level",
+   "target": "vagues",
+   "count": 2,
+   "reward": 25
+  },
+  {
+   "label": "Accueillir 100 passages",
+   "kind": "served",
+   "target": "",
+   "count": 100,
+   "reward": 65
+  },
+  {
+   "label": "Porte des Salines · niveau 2",
+   "kind": "level",
+   "target": "billetterie",
+   "count": 2,
+   "reward": 60
+  },
+  {
+   "label": "Agrandir le parking",
+   "kind": "parking",
+   "target": "",
+   "count": 2,
+   "reward": 65
+  },
+  {
+   "label": "Ouvrir · Passe des îles",
+   "kind": "zone",
+   "target": "",
+   "count": 2,
+   "reward": 130
+  },
+  {
+   "label": "Construire · Le Courant bleu",
+   "kind": "level",
+   "target": "riviere",
+   "count": 1,
+   "reward": 110
+  },
+  {
+   "label": "Accueillir 400 passages",
+   "kind": "served",
+   "target": "",
+   "count": 400,
+   "reward": 120
+  },
+  {
+   "label": "Ouvrir · Cap des feux",
+   "kind": "zone",
+   "target": "",
+   "count": 3,
+   "reward": 350
+  },
+  {
+   "label": "Construire · Le Feu tournant",
+   "kind": "level",
+   "target": "tour",
+   "count": 1,
+   "reward": 390
+  },
+  {
+   "label": "Accueillir 1500 passages",
+   "kind": "served",
+   "target": "",
+   "count": 1500,
+   "reward": 410
+  },
+  {
+   "label": "Tout ouvrir",
+   "kind": "open",
+   "target": "",
+   "count": 9,
+   "reward": 290
+  },
+  {
+   "label": "Le Courant bleu · niveau 5",
+   "kind": "level",
+   "target": "riviere",
+   "count": 5,
+   "reward": 430
+  },
+  {
+   "label": "Le Feu tournant · niveau 5",
+   "kind": "level",
+   "target": "tour",
+   "count": 5,
+   "reward": 600
+  }
+ ],
+ "duree": 2.01,
+ "durees": {
+  "vagues": 3.61,
+  "riviere": 1.33,
+  "bains": 3.6
+ },
+ "attraits": {
+  "tour": 2.2
+ },
+ "pente": 1.0,
+ "arrivees": {
+  "visiteurs": 100,
+  "cadence": 8,
+  "attrait": 0.12
+ }
+}
