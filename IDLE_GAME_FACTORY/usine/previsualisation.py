@@ -1,23 +1,36 @@
-"""Dossier de conception produit après le plan, avant tout modèle Blender."""
+"""Vues cibles avant Blender et confrontation avec les relevés du lecteur."""
+import csv
+from contextlib import nullcontext
 import hashlib
 import json
+import math
 import tempfile
 from pathlib import Path
 
 from atelier import themes, traces
 from atelier.noyau import palette
 
-from . import carte, commun, maquettes
+from . import carte, commun, comparaison, maquettes, unity
 from .commun import Refus, ecrire, empreinte, lire
 
 DOSSIER = "previsualisation"
 CADRES = ("accueil", "parc")
+PORTRAITS = (maquettes.FORMAT, (390, 844), (360, 640))
 
 
-def paysage(fabrique):
+def paysage(fabrique, *, avant=True):
     """Le projet retouché prend le relais de la recette initiale."""
     jeu = fabrique.parent / "Assets/Jeu/Donnees/Paysage.json"
-    return lire(jeu if jeu.is_file() else fabrique / "Paysage.json", {})
+    recette = jeu if jeu.is_file() else fabrique / "Paysage.json"
+    if recette.exists():
+        return lire(recette)
+    # Sur un projet neuf, demander au kit la même composition de départ que la
+    # première compilation, sans créer Assets ni figer ce choix dans le projet.
+    if avant and not (fabrique.parent / "ProjectSettings").exists() and (unity.KIT_PAYSAGE / "installer.py").is_file():
+        ambiance = lire(fabrique / "concept.json", {}).get("ambiance", {})
+        monde = themes.couleurs(ambiance)["monde"]
+        return unity.kit_paysage().depart(ambiance.get("palette"), bool(monde.get("dalle")), monde["lisiere"]) or {}
+    return {}
 
 
 def cle(fabrique):
@@ -39,13 +52,9 @@ def risques_cadrage(concept, plan):
     # à un kilomètre. Alerter aussi sur la perte d'échelle dans le portrait.
     # À 9 pixels par mètre, un visiteur de 1,55 m mesure encore environ 10 px.
     trop_loin = cadre.m < 9
-    for i in concept["installations"]:
-        if not i.get("ouvert"):
-            continue
+    for i in sommets(concept, plan, cadre):
         t = plan["terrains"][i["id"]]
-        # En projection orthographique, le bord le plus haut vient de la face supérieure.
-        sommet = min(cadre(t["x"] + dx * t["width"], t["z"] + dz * t["depth"], t["height"])[1]
-                     for dx in (-.5, .5) for dz in (-.5, .5))
+        sommet = i["sommet_px"]
         if sommet < 0:
             yield f"- `{i['id']}` dépasse le haut du cadre de {-sommet:.1f} px à {t['height']} m."
         elif sommet < cadre.h * .09:
@@ -80,6 +89,49 @@ def verifier_orientation(cadre):
         ])
 
 
+def sommets(concept, plan, cadre, niveaux=None):
+    """Plus haut point à l’écran, en projetant chaque volume avec sa propre course."""
+    for i in concept["installations"]:
+        if not i.get("ouvert"):
+            continue
+        ident = i["id"]
+        t = plan["terrains"][ident]
+        if niveaux is None:
+            w, d = t["width"] / 2, t["depth"] / 2
+            volumes = [([[-w, 0, -d], [w, t["height"], d]], 0)]
+        else:
+            niveau = niveaux[ident]
+            volumes = [(niveau["volume"], 0)]
+            for m in niveau.get("mobiles", []):
+                if m["sorte"] == "elevation":
+                    if not m.get("volume") or not math.isfinite(m.get("vitesse", 0)) or m["vitesse"] <= 0:
+                        raise Refus("Course verticale à vérifier", [ident])
+                    volumes.append((m["volume"], m["vitesse"]))
+            if i.get("mouvement") == "elevation" and len(volumes) < 2:
+                raise Refus("Course verticale absente", [ident])
+        hauts = []
+        for volume, course in volumes:
+            (x0, y0, z0), (x1, y1, z1) = volume
+            if (not all(math.isfinite(q) for bord in volume for q in bord)
+                    or x0 > x1 or y0 > y1 or z0 > z1):
+                raise Refus("Volume de cadrage invalide", [ident])
+            # À lacet négatif et inclinaison constante, le coin haut, gauche
+            # et lointain est le plus haut du volume. Même axe que OpeningPeak.
+            hauts.append(cadre(t["x"] + x0, t["z"] + z1, y1 + course)[1])
+        sommet = min(hauts)
+        yield dict(id=ident, niveau=i["ouvert"], sommet_px=round(sommet, 3),
+                   marge_compteurs_px=round(sommet - .09 * cadre.h, 3),
+                   gain_vertical_px=round(hauts[0] - sommet, 3))
+
+
+def cadres_depart(concept, plan, niveaux=None):
+    for format_image in PORTRAITS:
+        cadre = maquettes.Cadrage(concept, plan, False, format_image, niveaux=niveaux)
+        yield dict(format=list(format_image), x=round(cadre.x0, 4), z=round(cadre.z0, 4),
+                   largeur=round(cadre.w / cadre.m, 4),
+                   sommets=list(sommets(concept, plan, cadre, niveaux)))
+
+
 def direction(concept, plan, composition=None):
     lignes = [
         f"# Vues cibles · {concept['titre']}", "",
@@ -102,11 +154,21 @@ def direction(concept, plan, composition=None):
         f"{cle} `{teintes[cle]}`" for cle in ("sol", "chemin", "route", "lisiere", "accent", "secondaire"))])
     if composition:
         lignes.extend(["", "## Paysage du projet", "",
-                       "Les silhouettes de la maquette indiquent les essences et les teintes par secteur. "
-                       "Contrôler le placement et les dégagements dans le lecteur avec le scénario du kit.", ""])
+                       "La maquette place les végétaux individuels et leurs retouches, puis estime les groupes "
+                       "avec les poids et tailles des recettes de chaque secteur. "
+                       "La revue réutilise ensuite les positions du lecteur dans maquette-accueil.png et maquette-parc.png. "
+                       "La visibilité des détails reste à juger sur les captures du jeu.", ""])
         for s in composition.get("secteurs", []):
             recettes = ", ".join(q["m"] for q in s.get("recettes", []))
             lignes.append(f"- {s.get('nom') or s['id']} · ({s.get('x', 0)}, {s.get('z', 0)}) · {recettes}")
+    lignes.extend(["", "## Marge sous les compteurs", "",
+                   "Distance en pixels entre le haut de l’emprise annoncée et la bande des compteurs. "
+                   "Une marge négative annonce un recouvrement. Les volumes suspendus indiquent la position haute "
+                   "des pièces en élévation. Après export, la revue compare la course "
+                   "de chaque pièce mobile au sommet lu dans le jeu dans projection.json.", ""])
+    for vue in cadres_depart(concept, plan):
+        mesures = " · ".join(f"{p['id']} {p['marge_compteurs_px']:.1f} px" for p in vue["sommets"])
+        lignes.append(f"- {vue['format'][0]} × {vue['format'][1]} · {mesures}")
     risques = list(risques_cadrage(concept, plan))
     if risques:
         lignes.extend(["", "## Cadrage à vérifier", "",
@@ -185,3 +247,164 @@ def generer(production, illustrations):
     ecrire(sortie / "vues.json", {"cle": empreinte_carte, "format": list(maquettes.FORMAT),
                                  "illustrations": pieces})
     return sortie
+
+
+def _releve(chemin, modeles, mesures, cadre):
+    """Un plan unique, deux états du sol. Shown signifie debout, y compris hors champ."""
+    identites, plantes, groupes, dimensions = set(), [], {}, {}
+    with chemin.open("r", encoding="utf-8-sig", newline="") as flux:
+        for numero, ligne in enumerate(csv.reader(flux, delimiter=";", strict=True), 1):
+            try:
+                groupe, modele, x, z, angle, taille, visible, y, rayon, hauteur, strate = ligne
+                x, z, angle, taille, y, rayon, hauteur = map(float, (x, z, angle, taille, y, rayon, hauteur))
+            except ValueError as exc:
+                raise ValueError(f"{chemin.name} · ligne {numero} illisible") from exc
+            cle = groupe, modele, x, z, angle, taille, rayon, hauteur, strate
+            if (not groupe.strip() or strate != modeles.get(modele) or strate not in ("arbre", "buisson", "rocher", "sol")
+                    or dimensions.setdefault(modele, (rayon, hauteur)) != (rayon, hauteur)
+                    or visible not in ("0", "1") or cle in identites or min(rayon, hauteur, taille) <= 0
+                    or not all(math.isfinite(v) for v in (x, z, y, angle, taille, rayon, hauteur))):
+                raise ValueError(f"{chemin.name} · ligne {numero} invalide ou dupliquée")
+            identites.add(cle)
+            bilan = groupes.setdefault(groupe, {}).setdefault(modele, dict(total=0, visibles=0, pieds_dans_cadre=0))
+            bilan["total"] += 1
+            if visible == "0":
+                continue
+            bilan["visibles"] += 1
+            u, v = cadre(x, z, y)
+            if 0 <= u < cadre.w and 0 <= v < cadre.h:
+                bilan["pieds_dans_cadre"] += 1
+            plantes.append(dict(groupe=groupe, m=modele, strate=strate, x=x, z=z, altitude=y, angle=angle,
+                                s=taille, rayon=rayon, hauteur=hauteur))
+    if len(identites) != mesures["elements"] or len(plantes) != mesures["visibles"]:
+        raise ValueError(f"{chemin.name} · {len(identites)} éléments dont {len(plantes)} visibles, "
+                         f"{mesures['elements']} et {mesures['visibles']} annoncés")
+    return identites, plantes, groupes
+
+
+def _densite(plan, plantes):
+    """Les quartiers se touchent. Un pied sur la limite appartient au quartier suivant."""
+    for zone, q in enumerate(plan["zones"]):
+        aire = (q["x1"] - q["x0"]) * (q["z1"] - q["z0"])
+        if aire <= 0 or not math.isfinite(aire):
+            raise ValueError(f"Surface du quartier invalide · {zone}")
+        voisins = [p for p in plantes if q["x0"] <= p["x"] < q["x1"] and q["z0"] <= p["z"] < q["z1"]]
+        arbres = sum(p["strate"] == "arbre" for p in voisins)
+        yield dict(zone=zone, surface_m2=round(aire, 2), actifs=len(voisins), arbres=arbres,
+                   arbres_par_100m2=round(100 * arbres / aire, 3))
+
+
+def _ouverture(production, plan, cadre, mesures):
+    niveaux = {}
+    for i in production.concept["installations"]:
+        if i.get("ouvert"):
+            fiche = lire(production.f / "fiches" / (i["id"] + ".json"))
+            niveaux[i["id"]] = fiche["niveaux"][str(int(i["ouvert"]))]
+    resultats = list(sommets(production.concept, plan, cadre, niveaux))
+    cible = maquettes.Cadrage(production.concept, plan, False, (cadre.w, cadre.h))
+    prevus = {s["id"]: s["sommet_px"] for s in sommets(production.concept, plan, cible)}
+    for ligne in resultats:
+        # Le moteur rapporte une ordonnée relative depuis le bas, les PNG depuis le haut.
+        ident = ligne["id"]
+        moteur = _valeur(mesures, "haut_" + ident)
+        ecart = abs((1 - moteur) * cadre.h - ligne["sommet_px"])
+        if not 0 <= moteur <= .91 or ecart > .5:
+            raise Refus("Projection initiale incohérente", [
+                f"{ident} · sommet du lecteur à {moteur:.4f} de la hauteur, écart aux volumes exportés {ecart:.3f} px."])
+        ligne["ecart_lecteur_px"] = round(ecart, 3)
+        ligne["ecart_cible_px"] = round(ligne["sommet_px"] - prevus[ident], 3)
+    return resultats, niveaux
+
+
+def _valeur(mesures, nom):
+    v = mesures.get(nom)
+    if type(v) not in (int, float) or not math.isfinite(v):
+        raise ValueError(f"Mesure absente ou invalide · {nom}")
+    return v
+
+
+def _image(dossier, nom):
+    cle = comparaison.empreinte_vue_portrait(dossier, nom)
+    if not cle:
+        raise ValueError(f"Image de projection absente ou invalide · {nom}")
+    # L'en-tête IHDR a déjà été validé par le décodeur des preuves.
+    with (dossier / nom).open("rb") as flux:
+        flux.seek(16)
+        taille = tuple(int.from_bytes(flux.read(4), "big") for _ in range(2))
+    return cle, taille
+
+
+def mesurer(production, *, fige=False, relecture=False):
+    """Rapprocher captures, volumes Blender et positions Unity sans réécrire les vues cibles."""
+    dossier = production.f / "revue"
+    try:
+        mesures = {}
+        for mesure in lire(dossier / "revue.json")["mesures"]:
+            nom = mesure["nom"]
+            if not isinstance(nom, str) or (nom.startswith(("paysage_", "haut_")) and nom in mesures):
+                raise ValueError(f"Nom de mesure invalide ou dupliqué · {nom}")
+            mesures[nom] = mesure["valeur"]
+        composition = paysage(production.f, avant=False)
+        releves = {nom: dossier / f"paysage-{nom}.csv" for nom in CADRES}
+        if not any(n.startswith("paysage_") for n in mesures) and not any(p.exists() for p in releves.values()):
+            # Un paquet ancien ne fournit pas de positions. Une fiche de banc
+            # sans paysage ni aucune installation initiale n'a rien à projeter.
+            if fige or not composition and not any(i.get("ouvert") for i in production.concept["installations"]):
+                return
+        plan = lire(production.f / "carte.json")
+        modeles = {}
+        if composition:
+            catalogue = maquettes.catalogue(composition)
+            modeles = {k: catalogue[k]["strate"] for k in unity.kit_paysage().cites(composition)}
+        rapport = dict(schema=1, paysage_compose=bool(composition),
+                       cibles=list(cadres_depart(production.concept, plan)), vues={},
+                       lecture="Les visibles sont les éléments actifs, même hors champ. Les pieds dans le cadre "
+                               "comptent leurs points d’implantation projetés, sans tester les occultations. "
+                               "Les sommets sont mesurés en pixels depuis le haut de l’image. Un écart à la cible "
+                               "positif place le sommet plus bas que prévu. La densité par quartier rapporte les "
+                               "arbres actifs à la surface totale du quartier, même hors champ. Les arbres devant "
+                               "l’office sont à relire sur la capture. Leur enveloppe peut recouvrir l’office.")
+        attendus = None
+        # La lecture d'archive recalcule les positions et les empreintes des deux
+        # couples de vues sans réécriture, même en Python isolé sans Pillow.
+        with (nullcontext(dossier) if relecture else tempfile.TemporaryDirectory(dir=dossier, prefix="projection-")) as temporaire:
+            for nom, image in zip(CADRES, ("1-accueil.png", "4-panorama.png")):
+                vue = {k: _valeur(mesures, f"paysage_{nom}_{k}") for k in ("x", "z", "largeur", "elements", "visibles")}
+                if vue["largeur"] <= 0:
+                    raise ValueError(f"Largeur de caméra invalide · {nom}")
+                vue["capture"] = image
+                vue["pixels_capture"], format_image = _image(dossier, image)
+                cadre = maquettes.Cadrage(production.concept, plan, nom == "parc", format_image, vue=vue)
+                vue["format"] = list(format_image)
+                niveaux = None
+                if nom == "accueil":
+                    vue["sommets"], niveaux = _ouverture(production, plan, cadre, mesures)
+                    rapport["apres_export"] = list(cadres_depart(production.concept, plan, niveaux))
+                plantes = []
+                if composition:
+                    poses, plantes, vue["groupes"] = _releve(releves[nom], modeles, vue, cadre)
+                    vue["quartiers"] = list(_densite(plan, plantes))
+                    vue["devant_office"] = [p for o in plan["decor"] if o["m"] == "point-information"
+                                            for p in plantes if maquettes.devant_office(cadre, p, o)]
+                    if attendus is not None and poses != attendus:
+                        raise ValueError("La position ou l’essence d’un élément du paysage change entre les deux vues.")
+                    attendus = poses
+                elif vue["elements"] or vue["visibles"] or releves[nom].exists():
+                    raise ValueError(f"Relevé de paysage sans composition · {nom}")
+                rapport["vues"][nom] = vue
+                fichier = f"maquette-{nom}.png"
+                if not relecture:
+                    maquettes.scene(production.concept, plan, nom == "parc", composition, vue=vue, niveaux=niveaux,
+                                    plantes=plantes, format_image=format_image).save(Path(temporaire) / fichier)
+                vue["pixels_maquette"], taille = _image(Path(temporaire), fichier)
+                if taille != format_image or vue["pixels_maquette"] == vue["pixels_capture"]:
+                    raise ValueError(f"Format incorrect ou maquette identique à la capture · {nom}")
+            if relecture:
+                if lire(dossier / "projection.json") != rapport:
+                    raise ValueError("Le rapport de projection ne correspond plus aux données, captures ou maquettes.")
+                return
+            for fichier in Path(temporaire).iterdir():
+                fichier.replace(dossier / fichier.name)
+        ecrire(dossier / "projection.json", rapport, compact=True)
+    except (csv.Error, OSError, TypeError, KeyError, ValueError, OverflowError, ImportError) as exc:
+        raise Refus("Relevé de la maquette à reprendre", [str(exc)]) from exc

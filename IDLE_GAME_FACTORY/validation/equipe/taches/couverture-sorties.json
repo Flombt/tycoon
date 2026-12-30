@@ -1,0 +1,12 @@
+{
+  "titre": "Suivre les paires pendant les sorties et les reprises de groupe",
+  "controle": "Exiger le seuil historique, la mesure continue et la reprise quand la sortie dure plus de quinze pas. Rejouer les cinq parcs et 45 paliers. Refuser les rapports même scellés dont un compteur obligatoire manque.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-cycles/SKILL.md",
+    "IDLE_GAME_FACTORY/banc/Epreuves.cs",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/chaine.py",
+    "IDLE_GAME_FACTORY/usine/preuves.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_preuves.py"
+  ]
+}

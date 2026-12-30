@@ -5,7 +5,9 @@ Les empreintes sont celles de la chaîne. La présence d'un fichier ne prouve
 ni son rendu visuel ni la jouabilité de la version finale.
 """
 import argparse
+import math
 from pathlib import Path
+import struct
 import sys
 
 from . import chaine, comparaison, conception, modeles, parking
@@ -70,6 +72,14 @@ def confronter_ouverture(minute, mesures, fige=False, site=None):
     return erreurs
 
 
+def _mesure_lecteur(nom, valeur):
+    # L’origine est le centre de la carte. Seules les coordonnées du plan
+    # peuvent changer de signe. Les compteurs, durées et largeurs restent positifs ou nuls.
+    if nom in ("paysage_accueil_x", "paysage_accueil_z", "paysage_parc_x", "paysage_parc_z"):
+        return type(valeur) in (int, float) and comparaison.nombre(abs(valeur))
+    return comparaison.nombre(valeur)
+
+
 def revue_complete(rapport):
     """Un scénario abrégé ne tient pas lieu de revue de livraison."""
     if (not isinstance(rapport, dict) or rapport.get("termine") is not True
@@ -81,7 +91,7 @@ def revue_complete(rapport):
     mesures = {}
     for m in rapport["mesures"]:
         if (not isinstance(m, dict) or not comparaison.texte(m.get("nom"))
-                or not comparaison.nombre(m.get("valeur")) or m["nom"] in mesures):
+                or not _mesure_lecteur(m["nom"], m.get("valeur")) or m["nom"] in mesures):
             return False
         mesures[m["nom"]] = m["valeur"]
 
@@ -96,6 +106,70 @@ def revue_complete(rapport):
     return (mesures.get("mémoire Mo", 0) > 0
             and all(k in mesures and mesures[k] % 1 == 0 for k in ("lots de foule", "sons joués"))
             and mesures.get("rendu hors écran", 0) in (0, 1))
+
+
+def _compteur(valeur, minimum=0):
+    return comparaison.nombre(valeur) and valeur >= minimum and valeur % 1 == 0
+
+
+def verifier_sorties(site, mesures, fige=False):
+    """Reprendre les paliers de Cycles et les mesures de Sorties, avant et après scellement."""
+    if not isinstance(mesures, dict):
+        return ["Mesures de sortie absentes"]
+    if fige and not any(k.startswith("sorties_") or k.endswith(("_continu_s", "_segments",
+                        "_sortie_pas", "_marge_continue_s")) for k in mesures):
+        return []  # Les anciens bancs n'enregistraient que les poses au pas.
+    erreurs = []
+    if not _compteur(mesures.get("sorties_interruptions")) or mesures["sorties_interruptions"] != 0:
+        erreurs.append("Suivi de sortie absent ou interrompu · sorties_interruptions")
+
+    # Le moteur calcule la durée d'une rangée en simple précision avant le plafond.
+    def simple(x):
+        return struct.unpack("f", struct.pack("f", x))[0]
+
+    vitesse = site.get("walkSpeed", 1.48)
+    if not comparaison.nombre(vitesse) or not .5 < vitesse < 3:
+        return erreurs + ["Vitesse de marche absente ou invalide"]
+    hz = 30
+    limite = math.ceil(simple(simple(simple(.72) / simple(vitesse)) * hz)) / hz
+    if not comparaison.nombre(mesures.get("sorties_limite_s")) or mesures["sorties_limite_s"] != limite:
+        erreurs.append("Seuil de rapprochement différent de la vitesse de marche · sorties_limite_s")
+
+    attendus = set()
+    for f in site.get("facilities", []):
+        if not f.get("batch") or f.get("role") != "activity":
+            continue
+        if not f.get("levels") or not conception.identifiant(f.get("id")):
+            erreurs.append("Installation de groupe sans identifiant valide ou sans niveau")
+            continue
+        for n, niveau in enumerate(f["levels"], 1):
+            modes = {p.get("mode") for p in niveau.get("places") or [] if p}
+            mode = "elevation" if "elevation" in modes else "manege" if "manege" in modes else "cycle"
+            nom = f"{f['id']}_N{n}"
+            cycle, sortie = f"{mode}_{nom}_", f"sortie_{nom}_"
+            attendus.add(sortie + "segments")
+            places, file, groupe, pas = (mesures.get(cycle + k) for k in ("places", "file", "passagers", "sortie_pas"))
+            if (not all(_compteur(x, 1) for x in (places, file, groupe)) or places != niveau.get("slots", 1)
+                    or file > niveau.get("queue", 4) or groupe != min(places, file)):
+                erreurs.append(f"Groupe de sortie absent ou incohérent · {nom}")
+                continue
+            reprise = cycle + "reprise_sortie_pas"
+            if (not _compteur(pas) or pas > 120 * hz or (pas > hz // 2 and mesures.get(reprise) != hz // 2 + 1)
+                    or (pas <= hz // 2 and reprise in mesures)):
+                erreurs.append(f"Durée ou reprise de la sortie incohérente · {nom}")
+            segments = mesures.get(sortie + "segments")
+            croisements = mesures.get(sortie + "croisements_entre_pas")
+            paires = mesures.get(sortie + "paires_pas")
+            if (not _compteur(segments, groupe * (groupe - 1) // 2) or not _compteur(croisements)
+                    or not _compteur(paires) or max(croisements, paires) > segments):
+                erreurs.append(f"Segments de sortie absents ou incohérents · {nom}")
+            discret, continu, marge = (mesures.get(sortie + k) for k in ("superposition_s", "continu_s", "marge_continue_s"))
+            if (not all(comparaison.nombre(x) for x in (discret, continu, marge))
+                    or max(discret, continu) >= limite or abs(continu + marge - limite) > 1.01e-6):
+                erreurs.append(f"Durée ou marge de rapprochement incohérente · {nom}")
+    for nom in sorted(k for k in mesures if k.startswith("sortie_") and k.endswith("_segments") and k not in attendus):
+        erreurs.append(f"Sortie étrangère au site · {nom}")
+    return erreurs
 
 
 def vues_groupes(site, mesures, fige=False):
@@ -143,6 +217,13 @@ def vues_groupes(site, mesures, fige=False):
 def verifier_captures(racine, site, mesures, fige=False):
     """Contrôler les mêmes vues avant les empreintes de l'étape et à la relecture du dossier."""
     groupes, erreurs = vues_groupes(site, mesures, fige)
+    passages = {"cas géométriques de passage": 20, "allées contrôlées sous le relief": 1,
+                "couples pièce fixe hors relief et allée": 0, "couples rotation et allée": 0}
+    # Le compteur des allées existe aussi dans les anciens lecteurs.
+    if not fige or any(k in mesures for k in passages if k != "allées contrôlées sous le relief"):
+        for cle, minimum in passages.items():
+            if not _compteur(mesures.get(cle), minimum):
+                erreurs.append(f"Contrôle de passage absent ou incomplet · {cle}")
     vues = ["1-accueil", "2-fiche", "4-parc-complet", "4-panorama", "4-ouest", "4-est", "7-vedette"]
     vues.extend(f"8-parking-{n:02}" for n in range(1, len(parking.NIVEAUX) + 1))
     images = {}
@@ -237,6 +318,7 @@ def verifier(dossier):
                 fichier(f"Assets/Jeu/Modeles/{nom}_{n}.fbx")
 
         minute = None
+        fige = p.etat.get("paquet_fige")
         for etape, nom, champ in (("economie", "equilibre", "profils"),
                                   ("epreuves", "epreuves", "mesures"),
                                   ("revue", "revue/revue", "verifie")):
@@ -249,16 +331,22 @@ def verifier(dossier):
             mesures = etapes.get(etape, {}).get("mesures", {})
             if etape == "economie":
                 minute = r.get("premiere_minute")
+            if etape == "epreuves":
+                erreurs.extend(verifier_sorties(site, r.get("mesures"), fige))
             if etape == "revue":
                 if not revue_complete(r):
                     erreurs.append(f"{chemin} · revue inachevée, partielle ou sans mesures")
                 elif {m["nom"]: round(m["valeur"], 1) for m in r["mesures"]} != mesures.get("mesures"):
                     erreurs.append(f"{chemin} · mesures différentes de l’état enregistré")
                 else:
-                    fige = p.etat.get("paquet_fige")
                     erreurs.extend(confronter_ouverture(minute, mesures["mesures"], fige, site))
                     brutes = {m["nom"]: m["valeur"] for m in r["mesures"]}
                     erreurs.extend(verifier_captures(racine, site, brutes, fige))
+                    from . import previsualisation
+                    try:
+                        previsualisation.mesurer(p, fige=fige, relecture=True)
+                    except Refus as exc:
+                        erreurs.extend(exc.defauts)
             attendu = mesures if etape == "epreuves" else mesures.get(champ)
             if not r.get(champ) or r[champ] != attendu:
                 erreurs.append(f"{chemin} · {champ} absent ou différent de l’état enregistré")

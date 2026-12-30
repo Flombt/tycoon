@@ -82,53 +82,8 @@ namespace MobileTycoon.Park
             Finish();
         }
 
-        // Inspect the actual static mesh independently of the placement rectangles.
-        // Test each opened lane once per mesh. Raised parts such as a bridge deck
-        // and animated rotors do not stand in the pedestrians' clearance.
-        internal sealed class LandmarkCheck
-        {
-            readonly HashSet<int> tested = new HashSet<int>();
-            Mesh previous;
-            Vector3[] vertices;
-            internal int Checks { get; private set; }
-
-            internal void Inspect(ParkGame game, Action<string> fault)
-            {
-                var backdrop = game.World.Skyline;
-                if (!backdrop.LandmarkVisible) return;
-                var park = game.Session;
-                if (backdrop.LandmarkBlocks(park, out int way))
-                    fault("Relief visible sur une allée ouverte · " + way);
-                Mesh mesh = backdrop.LandmarkMesh;
-                if (!mesh || !mesh.isReadable) { fault("Maillage de relief absent ou illisible"); return; }
-                if (mesh != previous)
-                {
-                    previous = mesh;
-                    tested.Clear();
-                    vertices = mesh.vertices.Where(p => p.y >= -.25f && p.y < 2).ToArray();
-                    if (vertices.Length == 0) fault("Relief sans appui mesurable");
-                }
-                var spec = park.Site;
-                for (int i = 0; i < spec.edges.Length; i++)
-                {
-                    if (!park.Walked(i) || !tested.Add(i)) continue;
-                    Checks++;
-                    var path = spec.edges[i];
-                    var a = spec.nodes[path.a];
-                    var b = spec.nodes[path.b];
-                    var delta = new Vector2(b.x - a.x, b.z - a.z);
-                    float radius = path.width * .5f;
-                    foreach (var p in vertices)
-                    {
-                        var v = new Vector2(p.x - a.x, p.z - a.z);
-                        float t = Mathf.Clamp01(Vector2.Dot(delta, v) / Mathf.Max(.0001f, delta.sqrMagnitude));
-                        if ((v - t * delta).sqrMagnitude >= radius * radius) continue;
-                        fault($"Appui du relief à hauteur de marche sur l’allée {path.a} → {path.b}");
-                        break;
-                    }
-                }
-            }
-        }
+        // Also used by the independent checks during the growth of the park.
+        internal sealed class LandmarkCheck : WalkClearance { }
 
         readonly LandmarkCheck landmarkCheck = new LandmarkCheck();
         int growthFrames;
@@ -317,6 +272,21 @@ namespace MobileTycoon.Park
             }
         }
 
+        void RecordLandscape(string phase)
+        {
+            string key = "paysage_" + phase + "_";
+            var center = game.View.Center;
+            Value(key + "x", center.x);
+            Value(key + "z", center.z);
+            Value(key + "largeur", game.View.Width);
+            var scenery = game.World.Scenery;
+            if (scenery != null && scenery.Moving)
+                Fault("Paysage en transition à la mesure · " + phase);
+            Value(key + "elements", scenery == null ? 0 : scenery.plan.plants.Count);
+            Value(key + "visibles", scenery == null ? 0 : LandscapeReview.WritePlan(scenery,
+                Path.Combine(folder, "paysage-" + phase + ".csv"), true));
+        }
+
         IEnumerator Run()
         {
             report.premiereMinute = Array.IndexOf(Environment.GetCommandLineArgs(), "-park-first-minute-only") >= 0;
@@ -333,6 +303,12 @@ namespace MobileTycoon.Park
             yield return Size(486, 864);
             yield return new WaitForSecondsRealtime(2.5f);
             report.masquee = !Application.isBatchMode && !Application.isFocused;
+            yield return Settle();
+            if (!report.premiereMinute)
+            {
+                Value("cas géométriques de passage", WalkClearance.CheckExamples(Fault));
+                RecordLandscape("accueil");
+            }
             yield return Shot("1-accueil");
             FirstView();
             CheckOpening();
@@ -362,6 +338,8 @@ namespace MobileTycoon.Park
             yield return Tour(game.Session);
             yield return LoadedRides();
             Value("allées contrôlées sous le relief", landmarkCheck.Checks);
+            Value("couples pièce fixe hors relief et allée", landmarkCheck.PieceChecks);
+            Value("couples rotation et allée", landmarkCheck.SpinnerChecks);
             if (landmarkCheck.Checks == 0) Fault("Aucune allée contrôlée sous le relief");
             if (game.World.Scenery != null)
             {
@@ -790,8 +768,9 @@ namespace MobileTycoon.Park
             yield return Shot("3-quai");
             var zones = sim.Site.zones;
             game.View.Aim(new Vector3(0, 0, (zones[0].z0 + zones[zones.Length - 1].z1) / 2), 128, true);
-            yield return null;
+            yield return Settle();
             CheckDirection("panorama");
+            RecordLandscape("parc");
             yield return Shot("4-panorama");
             // Reach the same lateral limits as a drag on the player camera.
             var bounds = game.View.Limits;
@@ -1512,6 +1491,7 @@ namespace MobileTycoon.Park
             Checked("Tous les niveaux construits jusqu’au dernier dans le vrai lecteur");
             yield return CarPark(s.parkingLevel);
             yield return Footing("parc complet");
+            yield return Settle();
             yield return Shot("4-parc-complet");
             if (g.CanStartSeason)
             {

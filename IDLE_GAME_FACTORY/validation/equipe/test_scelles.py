@@ -36,6 +36,30 @@ class Scelles(unittest.TestCase):
         image.unlink()
         self.assertFalse(self.p.faite("revue"))
 
+    def test_releve_et_projection_scelles_ensemble(self):
+        sortie = self.d / "Fabrique/revue"
+        sortie.mkdir()
+        for nom in ("revue.json", "1-accueil.png", "premiere-image.html", "premiere-image.json"):
+            (sortie / nom).write_bytes(b"temoin")
+        for nom in ("paysage-accueil.csv", "paysage-parc.csv", "projection.json", "maquette-parc.png"):
+            with self.subTest(nom=nom):
+                fichier = sortie / nom
+                fichier.write_bytes(b"premiere version")
+                self.p.noter("revue", "faite", cle=self.p.cle("revue"), sorties=self.p.sorties("revue"))
+                self.assertTrue(self.p.faite("revue"))
+                fichier.write_bytes(b"seconde version")
+                self.assertFalse(self.p.faite("revue"))
+                fichier.unlink()
+                self.assertFalse(self.p.faite("revue"))
+
+    def test_rejeu_refuse_de_melanger_les_preuves(self):
+        sortie = self.d / "Fabrique/revue"
+        ecrire(sortie / "revue.json", dict(termine=True, defauts=[]))
+        with patch.object(unity.shutil, "rmtree"), patch.object(unity.subprocess, "Popen") as ouvrir:
+            with self.assertRaisesRegex(Refus, "précédente"):
+                unity._jouer("lecteur", sortie, 1)
+            ouvrir.assert_not_called()
+
     def test_dependance_binaire(self):
         base = self.d / "Builds/Revue"
         base.mkdir(parents=True)

@@ -16,3 +16,9 @@ Lire [terrain.md](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/re
 5. Chacun marche sur un chemin dessiné. Le dessin et le trajet viennent de la même liste.
 6. Composer le paysage par secteurs avec le [kit paysage](../../../KIT_PAYSAGE/README.md) : silhouettes variées, bords habillés, futures parcelles fondues dans le décor. Sans `Paysage.json`, le jeu garde une grille d’un seul arbre.
 7. Vérifier avec la revue de l'usine, puis regarder `2-terrain-apres.png` et `5-vue-large.png`.
+
+## Paysage et maquette
+
+La maquette initiale reprend les essences, mélanges, tailles et poses individuelles du kit. Les groupes procéduraux restent indicatifs avant le premier passage dans Unity. Si le jeu utilise le kit, contrôler les deux états du plan dans `Fabrique/revue/paysage-accueil.csv` et `paysage-parc.csv`. Les maquettes de revue réutilisent les positions du lecteur et sa caméra.
+
+Dans `projection.json`, distinguer les éléments actifs, les pieds projetés à l’écran et les masquages possibles de l’office. Comparer les densités par quartier en tenant compte des zones encore fermées. Seule la capture permet de juger l’effet du feuillage réel et de l’éclairage.

@@ -62,3 +62,11 @@ Du bas de l’écran vers le fond du parc, la carte monte vers le haut à droite
 2. Exposer une décision qu’il peut prendre avec son solde de départ. Montrer le bénéfice réel, par exemple une place supplémentaire. Le repère ouvre la fiche sans débit, le bouton d’achat y indique le prix. Après l’achat, laisser finir le cycle en cours, vérifier le changement visible et le nouveau débit de visiteurs.
 3. Donner une raison de continuer. Dans l’office, afficher après les équipements ouverts la prochaine attraction, avec son prix ou le quartier requis. Pour un réseau, montrer ce que le prochain trajet ou le prochain équipement permettra. Rattacher la promesse au contenu jouable du lieu, sans fenêtre imposée ni récompense fictive.
 4. Faire essayer une partie neuve sans donner la solution. Noter ce que la personne a compris, la première action qu’elle a choisie et ce qu’elle aimerait débloquer ensuite. Si l’un des trois manque, revoir le plan ou le retour visuel et refaire l’essai. Distinguer cette observation des contrôles automatiques et d’une mesure de rétention.
+
+## Rapprocher la maquette de la capture
+
+Avant Blender, examiner les trois projections portrait de l’enveloppe prévue. Après le passage dans Unity, ouvrir `Fabrique/revue/projection.json` et les deux images `maquette-accueil.png` et `maquette-parc.png` à côté des captures correspondantes. Les maquettes initiales restent intactes.
+
+Contrôler la marge au-dessus des pièces mobiles avec les dimensions des fiches exportées. Sur l’accueil, le lecteur indique une hauteur relative depuis le bas et la maquette une distance depuis le haut. Après conversion, un écart de plus d’un demi-pixel déclenche un refus. Le point culminant à l’écran dépend aussi de la profondeur. Pour une ancienne copie figée sans relevé, signaler que la concordance reste à examiner.
+
+Faire correspondre la vue d’accueil à `1-accueil.png` et le plan dézoomé à `4-panorama.png`. Dans le relevé, comparer les modèles, les densités par quartier et les arbres susceptibles de cacher le point d’information. La [procédure du terrain](../../../../.claude/skills/tycoon-terrain/SKILL.md) distingue les pieds dans le cadre du feuillage réellement visible. Le contrôleur d’archive relit les deux maquettes, les relevés et les empreintes des captures sans les recréer.

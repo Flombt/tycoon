@@ -407,6 +407,9 @@ def _jouer(exe, sortie, attente, options=()):
             shutil.copyfile(fichier, reserve / (empreinte(fichier) + ".json"))
     shutil.rmtree(sortie, ignore_errors=True)
     sortie.mkdir(parents=True, exist_ok=True)
+    if any(sortie.iterdir()):
+        raise Refus("Revue précédente encore présente", [
+            "Fermer le lecteur et libérer les fichiers de " + str(sortie) + " avant de rejouer."])
     with tempfile.TemporaryDirectory(prefix="revue-", ignore_cleanup_errors=True) as partie:
         p = subprocess.Popen([str(exe), "-noaudio", "-screen-fullscreen", "0", "-screen-width", "486", "-screen-height", "864", "-park-save", partie, "-park-review", str(sortie), "-logFile", str(sortie / "joueur.log"), *options])
         try:

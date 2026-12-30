@@ -28,13 +28,16 @@ namespace MobileTycoon.Park
         internal int Motions => spinners.Count;
         internal bool LandmarkVisible => landmark && landmark.activeInHierarchy;
 #if UNITY_EDITOR || PARK_REVIEW
-        internal Mesh LandmarkMesh => landmark ? landmark.GetComponent<MeshFilter>().sharedMesh : null;
+        internal IReadOnlyList<(GameObject go, int parcel, int mode)> ReviewPieces => scenery;
+        internal IReadOnlyList<(Transform part, Vector3 axis, float speed)> ReviewSpinners => spinners;
 #endif
         GameObject landmark;
 
         internal static ParkSession Open(ParkSpec s) => s.OpenForVisitors();
 
-        internal ParkPanorama(ParkSpec s, Func<ParkShapes,string,Transform,GameObject> builder, bool composedLandscape)
+        internal bool GateFitted { get; private set; }
+
+        internal ParkPanorama(ParkSpec s, Func<ParkShapes,string,Transform,GameObject> builder, bool composedLandscape, DecorSpec[] decor)
         {
             spec=s; make=builder;
             gate=Array.FindIndex(s.facilities,f=>f.role=="entrance");
@@ -84,13 +87,13 @@ namespace MobileTycoon.Park
             // Index once. A proposed path only takes precedence when its ground opens.
             for(int i=0;i<spec.edges.Length;i++)
                 foreach(var foot in feet)
-                    if(Crosses(foot,spec.edges[i])) { coveredWays.Add(i); break; }
+                    if(Crosses(spec,foot,spec.edges[i])) { coveredWays.Add(i); break; }
             feet=null;
             landmark=Finish("Relief · "+style,ride,1);
             group.SetParent(landmark.transform,false);
             group=null;
-            Gate(s.facilities[gate]);
-            Finish("Portique et enseigne",gate,0);
+            GateFitted = Gate(s.facilities[gate], decor);
+            if (GateFitted) Finish("Portique et enseigne",gate,0);
             if (service>=0)
             {
                 Pavilion(s.facilities[service]);
@@ -112,7 +115,7 @@ namespace MobileTycoon.Park
         bool Overlap(FacilitySpec f,float pad) => Mathf.Abs(f.x-bx)<rx+f.width*.5f+pad && Mathf.Abs(f.z-bz)<rz+f.depth*.5f+pad;
         // Match ParkWorld.Strip's square ends on the grid. For diagonal paths
         // also project onto the perpendicular to exclude the two empty corners.
-        bool Crosses(Rect foot,EdgeSpec way)
+        static bool Crosses(ParkSpec spec,Rect foot,EdgeSpec way)
         {
             var a=spec.nodes[way.a];
             var b=spec.nodes[way.b];
@@ -306,16 +309,60 @@ namespace MobileTycoon.Park
             }
             Box(x,y+rise+.08f,z,w+.14f,.13f,.24f,Gold);
         }
-        void Gate(FacilitySpec f)
+        // Keep the original post when it fits. On narrower entrances the exit
+        // may run through the right-hand plinth. Search outwards on that side
+        // only, without using the office or the next building as a support.
+        internal static bool GatePost(ParkSpec plan, FacilitySpec entrance, DecorSpec[] decor,
+                                      float z, int side, out float u, out float width)
         {
-            float x=f.x, z=f.z+1.32f, span=f.width*.47f;
+            const float gap = .06f;
+            float start = entrance.width * .47f - .28f;
+            // The map reserves 80 cm beside the entrance for the office.
+            float end = entrance.width * .5f + .8f;
+            bool Free(Rect foot)
+            {
+                foreach (var e in plan.edges)
+                    if (Crosses(plan, foot, e)) return false;
+                foreach (var other in plan.facilities)
+                    if (other != entrance && foot.Overlaps(new Rect(other.x - other.width * .5f,
+                        other.z - other.depth * .5f, other.width, other.depth))) return false;
+                if (decor != null)
+                    foreach (var d in decor)
+                    {
+                        float dx = Mathf.Max(0, Mathf.Abs(d.x - foot.center.x) - foot.width * .5f);
+                        float dz = Mathf.Max(0, Mathf.Abs(d.z - foot.center.y) - foot.height * .5f);
+                        if (dx * dx + dz * dz < d.rayon * d.rayon) return false;
+                    }
+                return true;
+            }
+            // Prefer a broad base. The last, 72 cm, still supports the 68 cm shaft.
+            foreach (float size in new[] { 1.14f, .98f, .82f, .72f })
+            {
+                float radius = size * .5f + gap;
+                for (int step = 0; start + step * .02f + radius <= end; step++)
+                {
+                    u = entrance.x + side * (start + step * .02f);
+                    width = size;
+                    if (Free(new Rect(u - radius, z - radius, radius * 2, radius * 2))) return true;
+                }
+            }
+            u = width = 0;
+            return false;
+        }
+
+        bool Gate(FacilitySpec f, DecorSpec[] decor)
+        {
+            float z=f.z+1.32f;
+            if (!GatePost(spec, f, decor, z, -1, out float left, out float lw) ||
+                !GatePost(spec, f, decor, z, 1, out float right, out float rw)) return false;
+            float x=(left+right)*.5f, span=(right-left)*.5f+.28f;
             float top=style==Style.Rock?4.65f:3.98f;
             foreach(int side in new[]{-1,1})
             {
-                float u=x+side*(span-.28f);
+                float u=side<0 ? left : right, size=side<0 ? lw : rw;
                 Post(u,0,z,.68f,top,trim);
-                Post(u,0,z,1.14f,.72f,Steel);
-                Post(u,.72f,z,.97f,.18f,Chalk);
+                Post(u,0,z,size,.72f,Steel);
+                Post(u,.72f,z,Mathf.Min(.97f,size),.18f,Chalk);
                 Post(u,top-.58f,z,.98f,.54f,Gold);
                 Rod(V(u,top-1.6f,z),V(u-side*1.6f,top,z),.25f,Steel);
                 if (style!=Style.Space) Flag(u,top,z,2.4f,side==1?trim:Gold);
@@ -340,6 +387,7 @@ namespace MobileTycoon.Park
                 if (j<5) Rod(V(u,y,z-1.16f),V(u+span*.165f,top-.16f-.52f*(1-(t+.165f)*(t+.165f)),z-1.16f),.046f,Night);
                 Ball(u,y-.13f,z-1.16f,.158f,j%2==0?Gold:Milk);
             }
+            return true;
         }
 
         void Pavilion(FacilitySpec f)

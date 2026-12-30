@@ -197,7 +197,7 @@ namespace MobileTycoon.Park
             ground = Ground();
             if (scenery != null) ground.Wander = scenery.land.Wander;
             gateIndex = Array.FindIndex(spec.facilities, f => f.role == "entrance");
-            Skyline = new ParkPanorama(spec, Flat, scenery != null);
+            Skyline = new ParkPanorama(spec, Flat, scenery != null, sheet.decor);
             Decorate();
             var entrance = spec.facilities[gateIndex];
             bool missing = !Information.HasValue;
@@ -363,7 +363,7 @@ namespace MobileTycoon.Park
             {
                 if (ways[e] || !game.Walked(e)) continue;
                 ways[e] = true;
-                Way(shapes, ParkGround.Layer.Way, Node(spec.edges[e].a), Node(spec.edges[e].b), spec.edges[e].width, 2.2f);
+                Way(shapes, Node(spec.edges[e].a), Node(spec.edges[e].b), spec.edges[e].width, 2.2f);
             }
             ground.Open(shapes, now);
         }
@@ -392,9 +392,13 @@ namespace MobileTycoon.Park
 
         Vector3 Node(int i) => new Vector3(spec.nodes[i].x, 0, spec.nodes[i].z);
 
-        static void Way(List<ParkGround.Shape> shapes, ParkGround.Layer layer, Vector3 a, Vector3 b, float width, float verge)
+        // Share the finished pavement with the clearance review, excluding its soil verge.
+        internal static ParkGround.Shape WalkStrip(Vector3 a, Vector3 b, float width) =>
+            Strip(ParkGround.Layer.Way, a, b, width, 1.5f, .35f);
+
+        static void Way(List<ParkGround.Shape> shapes, Vector3 a, Vector3 b, float width, float verge)
         {
-            shapes.Add(Strip(layer, a, b, width, 1.5f, .35f));
+            shapes.Add(WalkStrip(a, b, width));
             shapes.Add(Strip(ParkGround.Layer.Soil, a, b, width + 2 * verge, 1.5f + verge, verge));
         }
 

@@ -60,7 +60,7 @@ SOURCES = {
                      "f/banc/** f/validation/premiere-partie/Cycles/** f/validation/**/test_*.py f/validation/equipe/controle_*.py "
                      "f/validation/notifications/ReminderPolicyTest.java "
                      "u/controle.py u/references.py u/preuves.py u/coherence.py "
-                     "f/validation/unity/verifier_archive_windows.py p/Park/ParkReview.cs p/Park/Landscape/LandscapeReview.cs v/Tests/** "
+                     "f/validation/unity/verifier_archive_windows.py p/Park/ParkReview.cs p/Park/WalkClearance.cs p/Park/Landscape/LandscapeReview.cs v/Tests/** "
                      "v/Editor/TycoonChecks.cs t/Commerce/test_*.py t/Commerce/serveur/test_*.py "
                      ".github/workflows/controle-kit.yml",
     "pilote": "u/qa3d/__init__.py u/qa3d/__main__.py u/qa3d/analyser.py u/qa3d/dossier.py u/qa3d/declarer.py p/Core/ParkSession.cs f/defauts.json u/__init__.py u/__main__.py u/commun.py u/chaine.py u/skills.py u/equipe.py u/lots.py u/garde_git.py u/audit.py u/scelles.py Futurs_jeux/*/Fabrique/audit.json",

@@ -5,6 +5,7 @@ import importlib.util
 from pathlib import Path
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -14,7 +15,7 @@ sys.path.insert(0, str(USINE))
 from atelier import themes
 from atelier.noyau import palette
 from usine import carte, maquettes, previsualisation
-from usine.commun import Refus, lire
+from usine.commun import Refus, ecrire, lire
 
 
 class Ambiances(unittest.TestCase):
@@ -129,7 +130,6 @@ class Plans(unittest.TestCase):
                     palette=[dict(role="feuillage", tons=["#308546"])])
         self.assertIn("verger · (8, 2) · haie", previsualisation.direction(c, plan, conf))
         self.assertEqual(maquettes.essences(conf, "#FFFFFF")[0][1:], (["palmier-a"], ["#308546"]))
-        from usine.commun import ecrire
         with tempfile.TemporaryDirectory() as dossier:
             fab = Path(dossier) / "Fabrique"
             avant = previsualisation.cle(fab)
@@ -141,6 +141,46 @@ class Plans(unittest.TestCase):
             self.assertEqual(cle, previsualisation.cle(fab))
             ecrire(actif, dict(conf, graine=17))
             self.assertNotEqual(cle, previsualisation.cle(fab))
+
+    def test_composition_de_depart_sans_ecrire_dans_le_projet(self):
+        for c, _, _ in self.exemples:
+            with self.subTest(jeu=c["id"]), tempfile.TemporaryDirectory() as dossier:
+                racine = Path(dossier)
+                fab = racine / "Fabrique"
+                ecrire(fab / "concept.json", c)
+                conf = previsualisation.paysage(fab)
+                self.assertTrue(conf["secteurs"])
+                self.assertFalse((racine / "Assets").exists())
+                self.assertFalse(previsualisation.paysage(fab, avant=False))
+                avant = previsualisation.cle(fab)
+                (racine / "ProjectSettings").mkdir()
+                self.assertFalse(previsualisation.paysage(fab))
+                ecrire(racine / "Assets/Jeu/Donnees/Paysage.json", conf)
+                self.assertEqual(previsualisation.cle(fab), avant)
+
+    def test_semis_pondere_avec_lisiere_et_modele_local(self):
+        conf = dict(locaux=[dict(id="arbre-local", strate="arbre")],
+                    recettes=[dict(id="bosquet", coeur=[dict(m="palmier-a"), dict(m="olivier-a", poids=0)],
+                                   lisiere=[dict(m="arbre-local", taille=.7)])],
+                    secteurs=[dict(couverture=.5, recettes=[dict(m="bosquet")], isole=0,
+                                   isoles=[dict(m="feuillu-a")])])
+        [(secteur, noms, _)] = maquettes.essences(conf, "#FFFFFF")
+        self.assertEqual(noms, ["palmier-a", "arbre-local"])
+        self.assertEqual(secteur["semis"][1][2], .7)
+        self.assertAlmostEqual(sum(q[1] for q in secteur["semis"]), .5)
+        self.assertNotIn("semis", conf["secteurs"][0])
+
+    def test_positions_individuelles_apres_deplacement_et_retrait(self):
+        conf = dict(poses=[dict(id="abri", m="olivier-a", x=1, z=2, r=10, s=.9),
+                           dict(id="bosquet", recette="pineraie", x=8, z=6),
+                           dict(id="efface", m="palmier-a", x=12, z=9)],
+                    retouches=[dict(id="abri", dx=.5, r=3), dict(id="abri#0", dz=1, r=15),
+                               dict(id="efface#0", retirer=True)])
+        catalogue = maquettes.catalogue(conf)
+        p, = maquettes.poses_individuelles(conf, catalogue)
+        self.assertEqual((p["x"], p["z"], p["angle"], p["s"]), (1.5, 3, 28, .9))
+        self.assertEqual(p["rayon"], catalogue["olivier-a"]["rayon"])
+        self.assertEqual(p["hauteur"], catalogue["olivier-a"]["hauteur"])
 
     def test_pavillon_visible_et_alerte_si_coupe(self):
         for c, plan, _ in self.exemples:
@@ -175,6 +215,186 @@ class Plans(unittest.TestCase):
         mobile["sorte"] = "rotation"
         repos = carte.cadrage_depart(c, plan, niveaux=niveaux)[2]
         self.assertGreater(vol, repos)
+
+    def vol(self, exemple):
+        c, plan, ident = exemple
+        c = copy.deepcopy(c)
+        next(i for i in c["installations"] if i["id"] == ident)["mouvement"] = "elevation"
+        niveaux = {i["id"]: dict(volume=[[-1, 0, -1], [1, 4, 1]], mobiles=[])
+                   for i in c["installations"] if i.get("ouvert")}
+        # La pièce la plus haute en mètres est devant. L’autre monte plus haut à l’écran.
+        niveaux[ident]["mobiles"] = [
+            dict(sorte="elevation", volume=[[-1, 2, -2], [1, 4, -1]], vitesse=7),
+            dict(sorte="elevation", volume=[[-1, 2, 0], [1, 4, 1]], vitesse=6)]
+        return c, plan, ident, niveaux
+
+    def test_projection_de_deux_courses_decalees_sur_trois_portraits(self):
+        for exemple in self.exemples:
+            c, plan, ident, niveaux = self.vol(exemple)
+            t = plan["terrains"][ident]
+            vues = list(previsualisation.cadres_depart(c, plan, niveaux))
+            self.assertEqual([v["format"] for v in vues], [[486, 864], [390, 844], [360, 640]])
+            for vue in vues:
+                with self.subTest(jeu=c["id"], format=vue["format"]):
+                    cadre = maquettes.Cadrage(c, plan, False, vue["format"], niveaux=niveaux)
+                    y = min(cadre(t["x"] + dx, t["z"] + dz, haut)[1]
+                            for haut, avant in [(4, -1), (11, -2), (10, 0)]
+                            for dx in (-1, 1) for dz in (avant, 1 if haut == 4 else avant + 1))
+                    sommet = next(s for s in vue["sommets"] if s["id"] == ident)
+                    self.assertAlmostEqual(sommet["sommet_px"], y, delta=.001)
+                    self.assertGreater(sommet["gain_vertical_px"], 0)
+                    self.assertAlmostEqual(sommet["marge_compteurs_px"], y - .09 * cadre.h, delta=.001)
+            niveaux[ident]["mobiles"][0].pop("volume")
+            with self.assertRaisesRegex(Refus, "Course verticale"):
+                list(previsualisation.sommets(c, plan, cadre, niveaux))
+            niveaux[ident]["mobiles"] = []
+            with self.assertRaisesRegex(Refus, "Course verticale"):
+                list(previsualisation.sommets(c, plan, cadre, niveaux))
+
+    def test_inventaire_du_lecteur_compte_aussi_les_pieds_hors_cadre(self):
+        c, plan, _ = self.exemples[0]
+        cadre = maquettes.Cadrage(c, plan, False, maquettes.FORMAT, vue=dict(x=0, z=0, largeur=40))
+        lignes = ["haie;olivier-a;0;0;22;1;1;0;3;5;arbre",
+                  "haie;olivier-a;100;0;0;1;1;0;3;5;arbre",
+                  "haie;olivier-a;0;3;0;1;0;0;3;5;arbre"]
+        with tempfile.TemporaryDirectory() as dossier:
+            csv = Path(dossier) / "paysage-accueil.csv"
+
+            def lire_plan(texte):
+                csv.write_text(texte, encoding="utf-8-sig")
+                return previsualisation._releve(csv, {"olivier-a": "arbre"}, dict(elements=3, visibles=2), cadre)
+
+            texte = "\n".join(lignes)
+            _, visibles, groupes = lire_plan(texte)
+            self.assertEqual(len(visibles), 2)
+            self.assertEqual(groupes["haie"]["olivier-a"], dict(total=3, visibles=2, pieds_dans_cadre=1))
+            for invalide in (texte[:-6], texte.replace("22", "NaN"), texte.replace("olivier-a", "pin"),
+                             texte.replace("arbre", "sol"), texte.replace(lignes[1], lignes[0]),
+                             texte.replace(";3;5;", ";3;6;", 1),
+                             texte.replace(";0;0;3;5;", ";1;0;3;5;"), "\n".join(lignes[:2])):
+                with self.subTest(texte=invalide), self.assertRaises(ValueError):
+                    lire_plan(invalide)
+
+    def test_densite_sans_double_compte_et_alerte_devant_office(self):
+        c, plan, _ = self.exemples[2]
+        cadre = maquettes.Cadrage(c, plan, False, maquettes.FORMAT)
+        office = next(d for d in plan["decor"] if d["m"] == "point-information")
+        # Un palmier reste à distance au sol mais passe devant le pavillon à l’écran.
+        p = dict(strate="arbre", x=office["x"], z=office["z"] - 6, altitude=0, s=1, rayon=3, hauteur=5)
+        self.assertTrue(maquettes.devant_office(cadre, p, office))
+        self.assertFalse(maquettes.devant_office(cadre, dict(p, z=office["z"] + 6), office))
+        self.assertFalse(maquettes.devant_office(cadre, dict(p, x=office["x"] + 10), office))
+        zones = [dict(x0=0, x1=10, z0=z, z1=z + 10) for z in (0, 10)]
+        bilan = list(previsualisation._densite(dict(zones=zones), [dict(p, x=2, z=10)]))
+        self.assertEqual([q["arbres_par_100m2"] for q in bilan], [0, 1])
+
+    @unittest.skipUnless(importlib.util.find_spec("PIL"), "Pillow requis pour les PNG")
+    def test_maquette_avec_les_seuls_pieds_releves_a_leur_altitude(self):
+        from PIL import ImageChops
+        c, plan, _ = self.exemples[0]
+        vue = dict(x=0, z=0, largeur=40)
+        cadre = maquettes.Cadrage(c, plan, False, maquettes.FORMAT, vue=vue)
+        conf = lire(USINE / "exemples/paysages/miel-en-vol.json")
+        fond = maquettes.scene(c, plan, False, conf, vue=vue, plantes=[])
+        for strate in ("arbre", "sol", "rocher", "buisson"):
+            with self.subTest(strate=strate):
+                p = dict(m="olivier-a", strate=strate, x=-13, z=19, altitude=3, angle=35,
+                         s=1, rayon=1, hauteur=2)
+                image = maquettes.scene(c, plan, False, conf, vue=vue, plantes=[p])
+                x0, y0, x1, y1 = ImageChops.difference(image, fond).getbbox()
+                x, y = cadre(-13, 19, 3)
+                self.assertTrue(x0 <= x < x1 and y0 < y <= y1)
+                self.assertLess(y1, cadre(-13, 19)[1])
+                self.assertLess(x1 - x0, 3 * cadre.m)
+
+    @unittest.skipUnless(importlib.util.find_spec("PIL"), "Pillow requis pour les PNG")
+    def test_revue_sans_ecraser_la_cible_et_refus_des_releves_contradictoires(self):
+        from PIL import Image
+        c, plan, ident, niveaux = self.vol(self.exemples[0])
+        cadre = maquettes.Cadrage(c, plan, False, maquettes.FORMAT, niveaux=niveaux)
+        vue = dict(x=cadre.x0, z=cadre.z0, largeur=cadre.w / cadre.m, elements=1, visibles=1)
+        mesures = {f"paysage_{nom}_{cle}": v for nom in ("accueil", "parc") for cle, v in vue.items()}
+        mesures["paysage_parc_visibles"] = 0
+        with tempfile.TemporaryDirectory() as dossier:
+            f = Path(dossier) / "Fabrique"
+            production = SimpleNamespace(f=f, concept=c)
+            revue = f / "revue"
+            revue.mkdir(parents=True)
+            for id_, niveau in niveaux.items():
+                ecrire(f / "fiches" / (id_ + ".json"), dict(niveaux={"1": niveau}))
+                t = plan["terrains"][id_]
+                y = cadre(t["x"] - 1, t["z"] + 1, 10 if id_ == ident else 4)[1]
+                mesures["haut_" + id_] = 1 - y / cadre.h
+            ecrire(f / "carte.json", plan)
+            ecrire(f / "Paysage.json", dict(poses=[dict(m="olivier-a")]))
+            ecrire(f / "previsualisation/vues.json", dict(cle="avant"))
+            for fichier in ("1-accueil.png", "4-panorama.png"):
+                Image.new("RGB", maquettes.FORMAT).save(revue / fichier)
+            ligne = "jardin;olivier-a;1;0;22;1;1;0;3;5;arbre"
+            (revue / "paysage-accueil.csv").write_text(ligne)
+            parc = revue / "paysage-parc.csv"
+            parc.write_text(ligne.replace(";1;1;", ";1;0;"))
+
+            def verifier(valeurs, fige=False):
+                ecrire(revue / "revue.json", dict(mesures=[dict(nom=k, valeur=v) for k, v in valeurs.items()]))
+                previsualisation.mesurer(production, fige=fige)
+
+            verifier(mesures)
+            rapport = lire(revue / "projection.json")
+            self.assertTrue(rapport["paysage_compose"])
+            self.assertEqual(rapport["vues"]["parc"]["capture"], "4-panorama.png")
+            fichiers = [revue / f for f in ("maquette-accueil.png", "maquette-parc.png", "paysage-accueil.csv",
+                                             "paysage-parc.csv", "projection.json")]
+            avant = {f: f.read_bytes() for f in fichiers}
+            previsualisation.mesurer(production, relecture=True)
+            for fichier in fichiers:
+                with self.subTest(panne=fichier.name):
+                    fichier.unlink()
+                    with self.assertRaises(Refus):
+                        previsualisation.mesurer(production, relecture=True)
+                    self.assertFalse(fichier.exists())
+                    fichier.write_bytes(avant[fichier])
+            ecrire(revue / "projection.json", dict(rapport, vues={}))
+            with self.assertRaises(Refus):
+                previsualisation.mesurer(production, relecture=True)
+            (revue / "projection.json").write_bytes(avant[revue / "projection.json"])
+            self.assertEqual({f: f.read_bytes() for f in fichiers}, avant)
+            self.assertEqual(rapport["vues"]["parc"]["groupes"]["jardin"]["olivier-a"]["visibles"], 0)
+            self.assertEqual(rapport["vues"]["accueil"]["quartiers"][0]["arbres"], 1)
+            self.assertEqual(rapport["vues"]["parc"]["quartiers"][0]["arbres"], 0)
+            self.assertLess(max(v["ecart_lecteur_px"] for v in rapport["vues"]["accueil"]["sommets"]), .001)
+            self.assertEqual(lire(f / "previsualisation/vues.json"), dict(cle="avant"))
+            for nom in ("accueil", "parc"):
+                with Image.open(revue / f"maquette-{nom}.png") as image:
+                    self.assertEqual(image.size, maquettes.FORMAT)
+            erreur = mesures.copy()
+            erreur["haut_" + ident] -= 1 / cadre.h
+            with self.assertRaisesRegex(Refus, "Projection initiale incohérente"):
+                verifier(erreur)
+            brut = lire(revue / "revue.json")
+            brut["mesures"].append(dict(nom="haut_" + ident, valeur=mesures["haut_" + ident]))
+            ecrire(revue / "revue.json", brut)
+            with self.assertRaisesRegex(Refus, "dupliqué"):
+                previsualisation.mesurer(production)
+            parc.write_text(parc.read_text().replace(";22;", ";23;"))
+            with self.assertRaisesRegex(Refus, "entre les deux vues"):
+                verifier(mesures)
+            self.assertEqual(lire(revue / "projection.json"), rapport)
+            parc.unlink()
+            with self.assertRaisesRegex(Refus, "paysage-parc"):
+                verifier(mesures, fige=True)
+            (revue / "paysage-accueil.csv").unlink()
+            verifier({}, fige=True)
+            with self.assertRaisesRegex(Refus, "paysage_accueil_x"):
+                verifier({})
+            (f / "Paysage.json").unlink()
+            for cle in mesures:
+                if cle.endswith(("_elements", "_visibles")):
+                    mesures[cle] = 0
+            verifier(mesures)
+            simple = lire(revue / "projection.json")
+            self.assertFalse(simple["paysage_compose"])
+            self.assertEqual(simple["vues"]["accueil"]["elements"], 0)
 
     @unittest.skipUnless(importlib.util.find_spec("PIL"), "Pillow requis pour les PNG")
     def test_pixels_sol_route_chemin_et_orbite(self):

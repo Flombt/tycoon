@@ -44,3 +44,9 @@ Pour les rotations et les élévations, la revue du lecteur remplit les niveaux 
 3. Aux niveaux 1 et 5, remplir la file puis vérifier que le premier départ emmène toutes les personnes présentes, dans la limite des places. Le contrôle `validation/premiere-partie/Cycles` rejoue ce cas.
 
 Le pilote utilise la mission `cycles` du [plan d’équipe](../idle-game-factory/references/equipe.md). Transmettre à `qa-cycles` les instants, la capacité, les identifiants, les états et les captures correspondantes. Obtenir une preuve de simulation et une preuve visuelle distinctes.
+
+## Mesurer les sorties sans manquer un croisement
+
+Le banc conserve les poses au pas et suit aussi le segment linéaire entre deux poses de chaque paire, jusqu’au retour sur l’allée. Dans `epreuves.json`, vérifier `sorties_interruptions` à zéro. Pour chaque palier, rapprocher `_superposition_s`, `_continu_s`, `_segments` et `_marge_continue_s` de `sorties_limite_s`. Le seuil temporel dérive de l’écart d’une rangée, de la vitesse de marche et de la fréquence de simulation. Une série trop longue à l’une des deux mesures suffit au refus.
+
+`_croisements_entre_pas` compte les passages brefs qui échapperaient aux poses prises seules. Observer les plus faibles marges dans le lecteur. Le test porte sur les positions simulées à moins de 34 cm, avec un écart de hauteur d’un mètre au plus. Les gestes des personnages et l’épaisseur des accessoires restent à regarder dans la vue animée.

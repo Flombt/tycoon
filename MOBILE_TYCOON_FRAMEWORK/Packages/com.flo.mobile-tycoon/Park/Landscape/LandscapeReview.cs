@@ -278,14 +278,33 @@ namespace MobileTycoon.Park
         {
             var w = game.World.Scenery;
             if (w == null) return;
+            WritePlan(w, Path.Combine(folder, name + ".csv"), false);
+        }
+
+        // The landscape scenarios keep their seven-column interchange format.
+        // A full game review also records what is needed to redraw the composition.
+        internal static int WritePlan(ParkScenery w, string path, bool detailed)
+        {
             var lines = new List<string>();
+            int visible = 0;
             for (int i = 0; i < w.plan.plants.Count; i++)
             {
                 var p = w.plan.plants[i];
-                lines.Add(FormattableString.Invariant($"{(p.group < 0 ? "raccord" : w.plan.groups[p.group].id)};{w.plan.models[p.model].key};{p.x:0.00};{p.z:0.00};{p.turn:0};{p.size:0.000};{(w.Shown(i) ? 1 : 0)}"));
+                var m = w.plan.models[p.model];
+                string group = p.group < 0 ? "raccord" : w.plan.groups[p.group].id;
+                int shown = w.Shown(i) ? 1 : 0;
+                visible += shown;
+                if (!detailed)
+                    lines.Add(FormattableString.Invariant($"{group};{m.key};{p.x:0.00};{p.z:0.00};{p.turn:0};{p.size:0.000};{shown}"));
+                else
+                {
+                    float y = w.plan.Place(p, 1f).m13;
+                    lines.Add(FormattableString.Invariant($"{group};{m.key};{p.x:R};{p.z:R};{p.turn:R};{p.size:R};{shown};{y:R};{m.spread:R};{m.height:R};{m.layer.ToString().ToLowerInvariant()}"));
+                }
             }
             lines.Sort(StringComparer.Ordinal);
-            File.WriteAllLines(Path.Combine(folder, name + ".csv"), lines);
+            File.WriteAllLines(path, lines);
+            return visible;
         }
 
         static IEnumerable<int> Near(ParkScenery w, float x, float z)

@@ -764,6 +764,10 @@ static class Epreuves
                     reprise = new ParkSession(s, copie(reprise.State)) { ArrivalsClosed = true };
                     Observer(reprise, relues);
                     sorties.Relever(reprise);
+                    // Compter les places réellement embarquées, même en cas de
+                    // file courte ou de séparation verticale de plus d'un mètre.
+                    int paires = groupe.Length * (groupe.Length - 1) / 2;
+                    Ecart(sorties.PairesInitiales(i, n) < paires, "mesure des sorties incomplète au débarquement");
                 }
                 direct.Step();
                 reprise?.Step();
@@ -782,9 +786,19 @@ static class Epreuves
             mesures[cle + "_ecart_reprise_m"] = Math.Round(divergence, 5);
             mesures[cle + "_ventes_reprise"] = relues.Count;
             bool EnSortie() => reprise.Visitors.Any(v => v.goal == i && v.phase == Phase.Leave && sieges.ContainsKey(v.id));
-            int attenteMax = 0;
+            int attenteMax = 0, pasSortie = 0;
             for (int k = 0; k < 120 * ParkSession.Hz && EnSortie(); k++)
             {
+                pasSortie = k + 1;
+                // Recharger en pleine évacuation, y compris les rangées qui attendent.
+                // La mesure conserve l'instant précédent, sans recompter le pas sauvegardé.
+                bool recharger = k == ParkSession.Hz / 2;
+                if (recharger)
+                {
+                    reprise = new ParkSession(s, copie(reprise.State)) { ArrivalsClosed = true };
+                    Observer(reprise, relues);
+                    mesures[cle + "_reprise_sortie_pas"] = reprise.Tick - debut - duree;
+                }
                 foreach (var v in reprise.Visitors)
                 {
                     if (v.goal != i || v.phase != Phase.Leave || !sieges.ContainsKey(v.id)) continue;
@@ -796,10 +810,12 @@ static class Epreuves
                     attenteMax = Math.Max(attenteMax, k + 1);
                     Ecart(pose.Moving, "marche sur place avant de quitter le rang");
                 }
-                sorties.Relever(reprise);
+                sorties.Relever(reprise, recharger);
                 direct.Step();
                 reprise.Step();
             }
+            sorties.Relever(reprise); // dernier segment, au raccord avec la promenade
+            mesures[cle + "_sortie_pas"] = pasSortie;
             mesures[cle + "_decalage_sortie_s"] = Math.Round(attenteMax / (double)ParkSession.Hz, 3);
             Ecart(EnSortie(), "passager encore sur le trajet de sortie après deux minutes");
         }
@@ -810,55 +826,187 @@ static class Epreuves
     sealed class Sorties
     {
         const float Seuil = .34f; // même entraxe et même séparation verticale que Crowd.Step
+        const double Rayon2 = (double)Seuil * Seuil;
+
+        // Sous l'hypothèse d'un déplacement linéaire entre deux poses simulées,
+        // le mouvement relatif au cours d'un pas est a + t (b - a). Couper d'abord
+        // par la limite de séparation verticale, puis par le disque horizontal.
+        // On obtient un seul intervalle, même si les deux poses sont hors du seuil.
+        static (double minimum2, double pas) Balayer(P3 a, P3 b)
+        {
+            double debut = 0, fin = 1, dy = (double)b.y - a.y;
+            if (dy == 0)
+            {
+                if (Math.Abs(a.y) > 1) return (double.PositiveInfinity, 0);
+            }
+            else
+            {
+                double u = (-1d - a.y) / dy, v = (1d - a.y) / dy;
+                debut = Math.Max(0, Math.Min(u, v));
+                fin = Math.Min(1, Math.Max(u, v));
+                if (debut > fin) return (double.PositiveInfinity, 0);
+            }
+            double x = a.x, z = a.z, dx = (double)b.x - x, dz = (double)b.z - z;
+            double vitesse2 = dx * dx + dz * dz;
+            if (vitesse2 == 0)
+            {
+                double fixe = x * x + z * z;
+                return (fixe, fixe < Rayon2 ? fin - debut : 0);
+            }
+            double centre = -(x * dx + z * dz) / vitesse2;
+            double t = Math.Clamp(centre, debut, fin);
+            double ex = x + t * dx, ez = z + t * dz, minimum2 = ex * ex + ez * ez;
+            if (minimum2 >= Rayon2) return (minimum2, 0);
+            // La distance à la droite donne la demi-longueur de la corde.
+            double aire = x * dz - z * dx;
+            double demi = Math.Sqrt(Math.Max(0, Rayon2 - aire * aire / vitesse2) / vitesse2);
+            return (minimum2, Math.Max(0, Math.Min(fin, centre + demi) - Math.Max(debut, centre - demi)));
+        }
+
         sealed class Mesure
         {
             public float min = float.PositiveInfinity;
             public int paires, duree, siegeA, siegeB;
+            public double minimum2 = double.PositiveInfinity, continu;
+            public int initiales, segments, entrePas, placeA, placeB;
+
+            public bool Durable(int limite) => duree >= limite || continu >= limite;
+
+            static bool Proches(P3 d) => Math.Abs(d.y) <= 1 && (double)d.x * d.x + (double)d.z * d.z < Rayon2;
+
+            // Une série n'est prolongée que si les deux passagers étaient encore
+            // sous le seuil à la jonction. La première pose n'a pas de pas antérieur.
+            public (int pas, double temps) Ajouter(P3 avant, P3 ici, bool debut, bool fin,
+                (int pas, double temps) serie, int a, int b)
+            {
+                if (debut) initiales++;
+                bool sousSeuil = false;
+                if (!fin && MathF.Abs(ici.y) <= 1)
+                {
+                    float distance = MathF.Sqrt(ici.x * ici.x + ici.z * ici.z);
+                    paires++;
+                    min = MathF.Min(min, distance);
+                    sousSeuil = distance < Seuil;
+                }
+                int suite = sousSeuil ? (debut ? 1 : serie.pas + 1) : 0;
+                if (suite > duree) { duree = suite; siegeA = a; siegeB = b; }
+                double temps = 0;
+                if (!debut)
+                {
+                    var intervalle = Balayer(avant, ici);
+                    segments++;
+                    minimum2 = Math.Min(minimum2, intervalle.minimum2);
+                    if (intervalle.pas > 0)
+                    {
+                        temps = serie.temps + intervalle.pas;
+                        if (temps > continu) { continu = temps; placeA = a; placeB = b; }
+                        if (!Proches(avant) && !Proches(ici)) entrePas++;
+                    }
+                }
+                return (suite, !fin && Proches(ici) ? temps : 0);
+            }
         }
 
         readonly Dictionary<(int but, int niveau), Mesure> parNiveau = new();
-        readonly List<(Visitor visiteur, P3 ici)> presents = new();
-        Dictionary<(int, int), int> avant = new(), maintenant = new();
+        readonly List<(int id, int but, int niveau, int siege, P3 avant, P3 ici, bool debut, bool fin)> presents = new();
+        Dictionary<int, (int but, int niveau, int siege, P3 ici)> anciens = new(), suivants = new();
+        Dictionary<(int, int), (int pas, double temps)> avant = new(), maintenant = new();
         ParkSession precedente;
+        long tick;
+        int interruptions;
 
-        public void Relever(ParkSession jeu)
+        public int PairesInitiales(int but, int niveau) =>
+            parNiveau.TryGetValue((but, niveau), out var m) ? m.initiales : 0;
+
+        public void Relever(ParkSession jeu, bool recharge = false)
         {
             (avant, maintenant) = (maintenant, avant);
+            (anciens, suivants) = (suivants, anciens);
             maintenant.Clear();
-            if (jeu != precedente) avant.Clear();
+            suivants.Clear();
+            if (jeu != precedente && !recharge) { avant.Clear(); anciens.Clear(); }
+            else if (jeu.Tick != tick + 1)
+            {
+                interruptions++;
+                avant.Clear();
+                anciens.Clear();
+            }
             precedente = jeu;
+            tick = jeu.Tick;
             presents.Clear();
             foreach (var v in jeu.Visitors)
             {
-                if (v.phase != Phase.Leave || !jeu.IsCyclicRide(v.goal)) continue;
-                var cle = (v.goal, v.level);
-                if (!parNiveau.TryGetValue(cle, out var m)) parNiveau[cle] = m = new Mesure();
+                bool sortant = v.phase == Phase.Leave && jeu.IsCyclicRide(v.goal);
+                if (!sortant && anciens.Count == 0) continue;
+                bool connu = anciens.Remove(v.id, out var dernier);
+                if (!connu && !sortant) continue;
+                // Au premier pas de promenade, v.goal et v.slot ont déjà changé.
+                int but = connu ? dernier.but : v.goal, niveau = connu ? dernier.niveau : v.level;
+                int siege = connu ? dernier.siege : v.slot + 1;
                 var ici = jeu.Where(v).At;
-                foreach (var (autre, lieu) in presents)
+                if (sortant)
                 {
-                    if (autre.goal != v.goal || autre.level != v.level) continue;
-                    var d = ici - lieu;
-                    if (MathF.Abs(d.y) > 1) continue;
-                    float distance = MathF.Sqrt(d.x * d.x + d.z * d.z);
-                    m.paires++;
-                    m.min = MathF.Min(m.min, distance);
-                    if (distance >= Seuil) continue;
-                    var paire = (autre.id, v.id);
-                    int suite = maintenant[paire] = avant.GetValueOrDefault(paire) + 1;
-                    if (suite <= m.duree) continue;
-                    m.duree = suite;
-                    m.siegeA = autre.slot + 1;
-                    m.siegeB = v.slot + 1;
+                    if (v.goal != but || v.level != niveau || v.slot + 1 != siege) interruptions++;
+                    suivants.Add(v.id, (but, niveau, siege, ici));
                 }
-                presents.Add((v, ici));
+                var cle = (but, niveau);
+                if (!parNiveau.TryGetValue(cle, out var m)) parNiveau[cle] = m = new Mesure();
+                foreach (var autre in presents)
+                {
+                    if (autre.but != but || autre.niveau != niveau) continue;
+                    bool debut = !connu || autre.debut, fin = !sortant || autre.fin;
+                    if (debut && fin) continue; // aucun intervalle commun
+                    var paire = autre.id < v.id ? (autre.id, v.id) : (v.id, autre.id);
+                    var serie = m.Ajouter(dernier.ici - autre.avant, ici - autre.ici, debut, fin,
+                        avant.GetValueOrDefault(paire), autre.siege, siege);
+                    if (serie.pas > 0 || serie.temps > 0) maintenant[paire] = serie;
+                }
+                presents.Add((v.id, but, niveau, siege, dernier.ici, ici, !connu, !sortant));
             }
+            interruptions += anciens.Count;
+        }
+
+        static void Temoins(Action<bool, string> non)
+        {
+            // Les deux échantillons dépassent 34 cm, mais pas le milieu du pas.
+            var gauche = new P3(-.04f, 0, .339f);
+            var droite = new P3(.04f, 0, .339f);
+            var m = new Mesure();
+            m.Ajouter(gauche, droite, false, false, default, 1, 2);
+            non(m.entrePas != 1 || m.duree != 0 || Math.Abs(Math.Sqrt(m.minimum2) - .339) > 1e-6 ||
+                m.continu < .65 || m.continu > .66, "croisement entre deux pas de sortie non mesuré");
+            var tangente = new P3(Seuil, 0, 0);
+            non(Balayer(tangente, tangente).pas != 0 ||
+                Balayer(new P3(0, -2, 0), new P3(0, 2, 0)).pas != .5 ||
+                Balayer(new P3(0, 2, 0), new P3(0, 2, 0)).pas != 0,
+                "entraxe ou séparation verticale des sortants mal bornés");
+            // Deux demi-pas, une interruption réelle, puis la fin sur la promenade.
+            var loin = new P3(2 * Seuil, 0, 0);
+            m = new Mesure();
+            var suite = m.Ajouter(loin, default, false, false, default, 1, 2);
+            suite = m.Ajouter(default, loin, false, false, suite, 1, 2);
+            suite = m.Ajouter(loin, default, false, false, suite, 1, 2);
+            m.Ajouter(default, default, false, true, suite, 1, 2);
+            non(m.duree != 1 || m.continu != 1.5, "durée cumulée à tort ou dernier pas de sortie oublié");
+            m = new Mesure();
+            suite = m.Ajouter(default, default, true, false, default, 1, 2);
+            for (int k = 1; k < 14; k++) suite = m.Ajouter(default, default, false, false, suite, 1, 2);
+            non(m.Durable(15), "rapprochement trop court refusé au quatorzième pas");
+            suite = m.Ajouter(default, default, false, false, suite, 1, 2);
+            non(!m.Durable(15) || m.continu != 14, "limite historique de quinze pas perdue");
+            m.Ajouter(default, default, false, true, suite, 1, 2);
+            non(!m.Durable(15) || m.continu != 15, "quinze pas continus non mesurés");
         }
 
         public void Bilan(ParkSpec s, Action<bool, string> non, Dictionary<string, double> mesures)
         {
+            Temoins(non);
+            mesures["sorties_interruptions"] = interruptions;
+            non(interruptions != 0, "sortie interrompue entre deux pas ou au rechargement");
             // Tolérer un croisement bref, pas deux personnes qui avancent ensemble
             // sous le seuil sur toute la distance séparant deux rangs de la file.
             int durable = (int)Math.Ceiling(ParkSession.Pitch / s.walkSpeed * ParkSession.Hz);
+            mesures["sorties_limite_s"] = durable / (double)ParkSession.Hz;
             foreach (var (cle, m) in parNiveau)
             {
                 string id = s.facilities[cle.but].id, prefixe = $"sortie_{id}_N{cle.niveau}";
@@ -866,7 +1014,17 @@ static class Epreuves
                 mesures[prefixe + "_paires_pas"] = m.paires;
                 if (m.paires > 0) mesures[prefixe + "_entraxe_min_m"] = Math.Round(m.min, 4);
                 mesures[prefixe + "_superposition_s"] = Math.Round(secondes, 3);
-                non(m.duree >= durable, $"{id} N{cle.niveau} · en sortie, places {m.siegeA} et {m.siegeB} à moins de {Seuil:0.00} m pendant {secondes:0.00} s");
+                mesures[prefixe + "_segments"] = m.segments;
+                mesures[prefixe + "_croisements_entre_pas"] = m.entrePas;
+                if (double.IsFinite(m.minimum2)) mesures[prefixe + "_entraxe_continu_m"] = Math.Round(Math.Sqrt(m.minimum2), 5);
+                mesures[prefixe + "_continu_s"] = Math.Round(m.continu / ParkSession.Hz, 6);
+                mesures[prefixe + "_marge_continue_s"] = Math.Round((durable - m.continu) / ParkSession.Hz, 6);
+                non(m.initiales > 0 && m.segments == 0, $"{id} N{cle.niveau} · aucun segment de sortie observé");
+                if (!m.Durable(durable)) continue;
+                if (m.continu >= durable)
+                    non(true, $"{id} N{cle.niveau} · en sortie, places {m.placeA} et {m.placeB} à moins de {Seuil:0.00} m pendant {m.continu / ParkSession.Hz:0.000} s en continu");
+                else
+                    non(true, $"{id} N{cle.niveau} · en sortie, places {m.siegeA} et {m.siegeB} à moins de {Seuil:0.00} m pendant {secondes:0.00} s au pas");
             }
         }
     }

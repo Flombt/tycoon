@@ -16,6 +16,18 @@ from usine.commun import ecrire
 CHARGE = {"image moyenne ms · vue proche": 0.3, "image 95e centile ms · vue proche": 0.4,
           "image moyenne ms · vue large": 0.3, "image 95e centile ms · vue large": 0.4,
           "mémoire Mo": 213.8, "lots de foule": 7, "sons joués": 54}
+PASSAGES = {"cas géométriques de passage": 20, "allées contrôlées sous le relief": 1,
+            "couples pièce fixe hors relief et allée": 2, "couples rotation et allée": 0}
+SORTIES = dict(visiteurs=75, sorties_limite_s=.5, sorties_interruptions=0)
+
+
+def sortie(nom="roue_N1", mode="manege", groupe=4, pas=16):
+    cycle = dict(places=4, file=groupe, passagers=groupe, sortie_pas=pas)
+    if pas >= 16:
+        cycle["reprise_sortie_pas"] = 16
+    traces = dict(segments=15 if groupe > 1 else 0, paires_pas=12 if groupe > 1 else 0,
+                  croisements_entre_pas=0, superposition_s=0, continu_s=0, marge_continue_s=.5)
+    return {f"{mode}_{nom}_{k}": v for k, v in cycle.items()} | {f"sortie_{nom}_{k}": v for k, v in traces.items()}
 
 
 class Charge(unittest.TestCase):
@@ -31,6 +43,15 @@ class Charge(unittest.TestCase):
             with self.subTest(absent=absent):
                 self.assertFalse(self.valide({k: v for k, v in rapport.items() if k != absent}))
 
+    def test_coordonnees_signees_sans_relacher_les_compteurs(self):
+        vue = {f"paysage_{etat}_{axe}": -35.1 for etat in ("accueil", "parc") for axe in ("x", "z")}
+        self.assertTrue(self.valide(CHARGE | vue))
+        for cle, valeur in (("paysage_parc_x", True), ("paysage_parc_z", float("-inf")),
+                            ("paysage_accueil_x", "2"), ("paysage_parc_elements", -1),
+                            ("paysage_accueil_largeur", -4), ("paysage_autre_x", -2)):
+            with self.subTest(cle=cle):
+                self.assertFalse(self.valide(CHARGE | vue | {cle: valeur}))
+
     def test_charge_invalide_et_limite_du_lecteur(self):
         p95 = "image 95e centile ms · vue large"
         self.assertTrue(self.valide(CHARGE | {p95: 16.600000381469727, "rendu hors écran": 0}))
@@ -39,6 +60,60 @@ class Charge(unittest.TestCase):
                             ("lots de foule", 2.5), ("sons joués", -1), ("rendu hors écran", 2)):
             with self.subTest(nom=nom, valeur=valeur):
                 self.assertFalse(self.valide(CHARGE | {nom: valeur}))
+
+
+class Passages(unittest.TestCase):
+    def test_sortie_longue_courte_et_passager_seul(self):
+        niveau = dict(slots=4, queue=10, places=[dict(mode="manege")])
+        site = dict(facilities=[dict(id="roue", role="activity", batch=True, levels=[niveau])])
+        valide = SORTIES | sortie()
+        self.assertEqual(preuves.verifier_sorties(site, valide), [])
+        self.assertEqual(preuves.verifier_sorties(site, SORTIES | sortie(pas=15, groupe=1)), [])
+        self.assertEqual(preuves.verifier_sorties(site, SORTIES | sortie(pas=15, groupe=2)), [])
+        for absent in set(valide) - {"visiteurs"}:
+            with self.subTest(absent=absent):
+                incomplet = valide.copy()
+                del incomplet[absent]
+                self.assertTrue(preuves.verifier_sorties(site, incomplet))
+                self.assertTrue(preuves.verifier_sorties(site, incomplet, fige=True))
+        for k, v in (("sorties_interruptions", 1), ("sorties_interruptions", False), ("sorties_limite_s", .51),
+                     ("manege_roue_N1_reprise_sortie_pas", 15), ("manege_roue_N1_passagers", 1),
+                     ("sortie_roue_N1_segments", 0), ("sortie_roue_N1_croisements_entre_pas", 16),
+                     ("sortie_roue_N1_continu_s", float("nan")), ("sortie_roue_N1_marge_continue_s", .49),
+                     ("sortie_roue_N1_superposition_s", .5), ("sortie_roue_N2_segments", 1)):
+            with self.subTest(cle=k):
+                self.assertTrue(preuves.verifier_sorties(site, valide | {k: v}))
+        critique = valide | dict(sortie_roue_N1_continu_s=.5, sortie_roue_N1_marge_continue_s=0)
+        self.assertTrue(preuves.verifier_sorties(site, critique))
+        ancien = {"sortie_roue_N1_superposition_s": .1}
+        self.assertEqual(preuves.verifier_sorties(site, ancien, fige=True), [])
+        self.assertTrue(preuves.verifier_sorties(site, ancien))
+
+    def test_vitesse_et_palier_intermediaire(self):
+        niveaux = [dict(slots=4, queue=8, places=[dict(mode=mode)]) for mode in ("manege", "elevation", "fixe")]
+        site = dict(walkSpeed=1.2, facilities=[dict(id="roue", role="activity", batch=True, levels=niveaux)])
+        mesures = SORTIES | sortie() | sortie("roue_N3", "cycle")
+        self.assertIn("roue_N2", str(preuves.verifier_sorties(site, mesures)))
+        mesures.update(sortie("roue_N2", "elevation"))
+        self.assertTrue(preuves.verifier_sorties(site, mesures))
+        mesures["sorties_limite_s"] = .6
+        for n in range(1, 4):
+            mesures[f"sortie_roue_N{n}_marge_continue_s"] = .6
+        self.assertEqual(preuves.verifier_sorties(site, mesures), [])
+
+    def test_geometrie_ancienne_complete_et_tronquee(self):
+        with patch.object(preuves.comparaison, "empreinte_vue_portrait", side_effect=lambda d, p: p):
+            self.assertEqual(preuves.verifier_captures(".", {}, PASSAGES), [])
+            for cle in PASSAGES:
+                incomplet = PASSAGES.copy()
+                del incomplet[cle]
+                for fige in (False, True):
+                    with self.subTest(cle=cle, fige=fige):
+                        self.assertIn(cle, str(preuves.verifier_captures(".", {}, incomplet, fige)))
+                self.assertTrue(preuves.verifier_captures(".", {}, PASSAGES | {cle: PASSAGES[cle] - .5}))
+            ancien = {"allées contrôlées sous le relief": 2}
+            self.assertEqual(preuves.verifier_captures(".", {}, ancien, True), [])
+            self.assertTrue(preuves.verifier_captures(".", {}, ancien))
 
 
 class DossierFictif:
@@ -65,16 +140,16 @@ class DossierFictif:
         for nom in chaine.ETAPES:
             etapes[nom] = dict(statut="faite")
         for nom, champ, valeur in (("economie", "profils", {"actif": 43}),
-                                    ("epreuves", "mesures", {"visiteurs": 75}),
+                                    ("epreuves", "mesures", SORTIES.copy()),
                                     ("revue", "verifie", ["Fluidité"])):
             etapes[nom]["mesures"] = valeur if nom == "epreuves" else {champ: valeur}
-        self.mesures = dict(temps=1, amorce_pas=0, premiere_vente_pas_roue=90) | CHARGE
+        self.mesures = dict(temps=1, amorce_pas=0, premiere_vente_pas_roue=90) | CHARGE | PASSAGES
         etapes["revue"]["mesures"]["mesures"] = self.mesures
         self.liste = [dict(nom=nom, valeur=v) for nom, v in self.mesures.items()]
         ventes = {"roue": dict(tarif=2, premiereVente_s=3)}
         minute = dict(amorce_s=0, pas_par_seconde=30, suite=dict(sansAchat=dict(installations=ventes)))
         simuler("Fabrique/equilibre.json", dict(defauts=[], profils={"actif": 43}, premiere_minute=minute))
-        simuler("Fabrique/epreuves.json", dict(defauts=[], mesures={"visiteurs": 75}))
+        simuler("Fabrique/epreuves.json", dict(defauts=[], mesures=SORTIES))
         simuler("Fabrique/revue/revue.json", dict(termine=True, integrale=True, defauts=[], verifie=["Fluidité"],
                                                   mesures=self.liste))
         simuler("Fabrique/Site.json", dict(facilities=[dict(id="roue", openLevel=1, fare=2)]))
@@ -171,6 +246,24 @@ class Preuves(DossierFictif, unittest.TestCase):
             qa.assert_called_once_with(self.d, self.production.concept)
         self.assertEqual(instantane(), avant)
 
+    def test_rapport_scelle_mais_controles_omis_a_la_source(self):
+        racine = self.d / "Fabrique"
+        sorties = self.etat["etapes"]["epreuves"]["mesures"]
+        del sorties["sorties_interruptions"]
+        ecrire(racine / "epreuves.json", dict(defauts=[], mesures=sorties))
+        cle = "couples rotation et allée"
+        del self.mesures[cle]
+        revue = racine / "revue/revue.json"
+        rapport = json.loads(revue.read_bytes())
+        rapport["mesures"] = [m for m in rapport["mesures"] if m["nom"] != cle]
+        ecrire(revue, rapport)
+        self.sceller()
+        with patch("usine.qa3d.dossier.exiger_validation"):
+            erreurs = preuves.verifier(self.d)
+        self.assertEqual(len(erreurs), 2, erreurs)
+        self.assertIn("sorties_interruptions", str(erreurs))
+        self.assertIn(cle, str(erreurs))
+
     def test_refus_3d_reel_meme_avec_toutes_les_sorties(self):
         erreurs = preuves.verifier(self.d)
         self.assertEqual(len(erreurs), 1, erreurs)
@@ -210,7 +303,7 @@ class Preuves(DossierFictif, unittest.TestCase):
                  + zlib.crc32(bloc).to_bytes(4, "big") + image[-12:])
         self.assertNotEqual(copie, image)
         (revue / "2-fiche.png").write_bytes(copie)
-        erreurs = preuves.verifier_captures(self.d, {"facilities": []}, {})
+        erreurs = preuves.verifier_captures(self.d, {"facilities": []}, PASSAGES)
         self.assertEqual(len(erreurs), 1, erreurs)
         for motif in ("dupliquée", "1-accueil.png", "2-fiche.png"):
             self.assertIn(motif, erreurs[0])
@@ -244,6 +337,9 @@ class Preuves(DossierFictif, unittest.TestCase):
         niveau = dict(slots=4, queue=10, places=[dict(mode="manege")])
         plan["facilities"][0].update(batch=True, role="activity", levels=[niveau])
         ecrire(site, plan)
+        sorties = self.etat["etapes"]["epreuves"]["mesures"]
+        sorties.update(sortie())
+        ecrire(self.d / "Fabrique/epreuves.json", dict(defauts=[], mesures=sorties))
         rapport = json.loads((revue / "revue.json").read_text(encoding="utf-8"))
         plein, court = "6-plein-roue-1", "6-file-courte-roue-1"
         for nom, nombre in ((plein, 4), (court, 3)):

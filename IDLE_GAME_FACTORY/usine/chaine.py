@@ -72,9 +72,10 @@ class Production:
             "modeles": lambda: sorted(modeles.attendus(self.concept, self.d).values()) + [empreinte(ICI / "modeles.py")],
             "sons": lambda: [empreinte(ICI / "audio.py"), repr(self.concept.get("sons"))],
             "economie": lambda: [empreinte(ICI / "economie.py", ICI / "assemblage.py", USINE / "banc", moteur)] + self._plans(),
-            "epreuves": lambda: [empreinte(USINE / "banc", moteur)],
+            "epreuves": lambda: [empreinte(USINE / "banc", moteur, ICI / "preuves.py")],
             "compilation": lambda: unity.sources_compilation(self.d, fige),
             "revue": lambda: [empreinte(ICI / "preuves.py", ICI / "comparaison.py",
+                                         ICI / "maquettes.py", ICI / "previsualisation.py",
                                          ICI / "premiere_image.py", REFERENCE_ACCUEIL)],
             "livraison": lambda: [],
         }[etape]()
@@ -162,7 +163,12 @@ class Production:
         return {k: b[k] for k in ("duree_h", "premier_achat_s", "zones_min", "attente_max_s", "profils")}
 
     def _epreuves(self):
-        return economie.eprouver(self.f)
+        from .preuves import verifier_sorties
+        mesures = economie.eprouver(self.f)
+        erreurs = verifier_sorties(lire(self.f / "Site.json"), mesures, self.etat.get("paquet_fige"))
+        if erreurs:
+            raise Refus("Sorties de groupe à reprendre", erreurs)
+        return mesures
 
     def _compilation(self):
         if not (self.d / "ProjectSettings").exists():
@@ -193,6 +199,8 @@ class Production:
         erreurs = verifier_captures(self.d, site, brutes, fige)
         if erreurs:
             raise Refus("Vues de revue à reprendre", erreurs)
+        from . import previsualisation
+        previsualisation.mesurer(self, fige=fige)
         return dict(verifie=r["verifie"], mesures=mesures)
 
     def _livraison(self):
