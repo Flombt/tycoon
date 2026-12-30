@@ -22,12 +22,13 @@ SOURCES = {
     "qa-compatibilite": "u/qa3d/compatibilite.py",
     "qa-vision": "u/qa3d/vues.py",
     "qa-chef": "u/qa3d/chef.py",
-    "concepteur": "u/conception.py f/exemples/*.json Futurs_jeux/*/Fabrique/concept.json",
-    "direction-artistique": "a/themes.py a/communs.py v/DemoArt/** p/Runtime/VisualTheme.cs "
+    "concepteur": "u/conception.py u/premier_jeu.py f/exemples/*.json Futurs_jeux/*/Fabrique/concept.json",
+    "direction-artistique": "a/themes.py a/communs.py u/maquettes.py u/previsualisation.py v/DemoArt/** p/Runtime/VisualTheme.cs "
                             "p/Park/Shaders/ParkGlass.shader p/Park/Shaders/ParkPalette.shader p/Park/Shaders/ParkWater.shader",
     "evenements": "a/escales.py a/heliport.py Integrations/Snowlift/Heliport/**",
     "audio-jeu": "u/audio.py p/Park/ParkLoudness.cs p/Park/ParkSound.cs",
-    "modeleur": "a/reperes_mecaniques.py Futurs_jeux/*/Fabrique/modeles/*.py f/exemples/modeles/*.py a/noyau/** a/batir.py a/gabarits.py u/modeles.py",
+    "modeleur": "a/reperes_mecaniques.py Futurs_jeux/*/Fabrique/modeles/*.py f/exemples/modeles/*.py "
+                 "a/noyau/** a/batir.py a/gabarits.py a/traces.py a/attractions.py u/modeles.py",
     "terrain-parking": "u/carte.py u/parking.py a/grand_parking.py p/Park/ParkGround.cs "
                        "p/Park/Shaders/ParkGround.shader p/Park/Shaders/ParkMarks.shader",
     "flux-visiteurs": "p/Core/Mechanics/** p/Core/Course.cs p/Core/Crowd.cs p/Core/Geometry.cs p/Core/Network.cs p/Core/ParkSession.Paths.cs "
@@ -46,7 +47,8 @@ SOURCES = {
                          "p/Runtime/TycoonWorld.cs p/Editor/** p/Core/ParkSpec.cs p/Core/*.asmdef p/Park/*.asmdef "
                          "p/Runtime/*.asmdef t/NewTycoon.py t/Build-Windows.ps1 v/Editor/DemoAuthoring.cs "
                          "v/Editor/TycoonBuild.cs Integrations/Snowlift/appliquer.py",
-    "qualite-tests": "u/comparaison.py f/validation/premier-prompt/** f/validation/mecaniques/** f/banc/** f/validation/premiere-partie/Cycles/** f/validation/**/test_*.py u/controle.py u/references.py u/preuves.py u/coherence.py "
+    "qualite-tests": "u/comparaison.py u/planche_premiere_partie.py f/validation/premier-prompt/** f/validation/mecaniques/** "
+                     "f/banc/** f/validation/premiere-partie/Cycles/** f/validation/**/test_*.py u/controle.py u/references.py u/preuves.py u/coherence.py "
                      "f/validation/unity/verifier_archive_windows.py p/Park/ParkReview.cs v/Tests/** "
                      "v/Editor/TycoonChecks.cs t/Commerce/test_*.py t/Commerce/serveur/test_*.py",
     "pilote": "u/qa3d/__init__.py u/qa3d/__main__.py u/qa3d/analyser.py u/qa3d/dossier.py p/Core/ParkSession.cs f/defauts.json u/__init__.py u/__main__.py u/commun.py u/chaine.py u/skills.py u/equipe.py u/lots.py u/garde_git.py",

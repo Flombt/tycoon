@@ -1,4 +1,8 @@
-"""python -m usine poste                               ce PC a-t-il tous les outils ? à lancer en premier
+"""python -m usine demarrer -- "<idée>"                brief et références avant de commencer
+python -m usine previsualiser <jeu>                 plan et vues cibles avant Blender
+python -m usine attraction <jeu> <id> <famille>      créer un tracé original dans le concept
+python -m usine comparer <jeu> [--jouer]             rapprocher les cibles et le jeu Windows
+python -m usine poste                               ce PC a-t-il tous les outils ? à lancer en premier
 python -m usine nouveau <id> "<demande>" [--ou DOSSIER_PARENT]
 python -m usine produire [jeu] [--jusque etape]     reprend toujours au bon endroit
 python -m usine etat [jeu]                          où en est la production
@@ -12,8 +16,48 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import chaine, equipe, modeles, premiere_minute, skills
-from .commun import Refus, dire
+from atelier import traces
+
+from . import chaine, equipe, modeles, premier_jeu, premiere_minute, skills
+from .commun import Refus, dire, ecrire
+
+
+def outils_premier_jeu(o):
+    from . import conception, lots, planche_premiere_partie, previsualisation
+
+    dossier = chaine.trouver(o.jeu)
+    with lots.production(dossier), chaine.Verrou(dossier / "Fabrique"):
+        p = chaine.Production(dossier)
+        if o.quoi == "previsualiser":
+            p.executer("concept")
+            p.executer("carte")
+            sortie = previsualisation.generer(p, {"accueil": o.illustration_accueil, "parc": o.illustration_parc})
+            dire(f"Plan, maquettes et brief visuel · {sortie}")
+        elif o.quoi == "attraction":
+            cible = next((i for i in p.concept.get("installations", []) if i.get("id") == o.installation), None)
+            if cible is None:
+                raise Refus("Installation introuvable dans le concept", [o.installation])
+            creer = cible.get("decor3d") != traces.GABARIT
+            if creer:
+                cible["decor3d"] = traces.GABARIT
+                cible["parcours"] = traces.reglages(o.famille)
+                if o.famille == "passerelle":
+                    cible.pop("monture", None)
+                else:
+                    cible["monture"] = "wagon"
+            conception.exiger(p.concept)
+            if creer:
+                ecrire(p.f / "concept.json", p.concept)
+            elif cible["parcours"]["famille"] != o.famille:
+                raise Refus("Cette installation a déjà un tracé", ["Modifier parcours dans concept.json pour changer de famille."])
+            dire(f"Tracé éditable dans {p.f / 'concept.json'} · {o.installation}")
+            if o.vue:
+                modeles.construire(p.concept, p.d, [o.installation], [f"vue={Path(o.vue).resolve().as_posix()}"])
+        else:
+            page, defauts = planche_premiere_partie.generer(p, o.reference, o.jouer)
+            dire(f"Planche de comparaison · {page}")
+            if defauts:
+                raise Refus("Première minute à corriger", defauts)
 
 
 def main():
@@ -21,6 +65,23 @@ def main():
         s.reconfigure(encoding="utf-8")
     a = argparse.ArgumentParser(prog="usine", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = a.add_subparsers(dest="quoi", required=True)
+    q = s.add_parser("demarrer", help="préparer le brief et choisir les références")
+    q.add_argument("idee", nargs="?")
+    q.add_argument("--stdin", action="store_true", help="lire l'idée en UTF-8")
+    q.add_argument("--reference", choices=premier_jeu.MODELES)
+    q = s.add_parser("previsualiser", help="générer le plan et les vues du jeu provisoire")
+    q.add_argument("jeu")
+    q.add_argument("--illustration-accueil", type=Path)
+    q.add_argument("--illustration-parc", type=Path)
+    q = s.add_parser("attraction", help="créer un parcours à cinq niveaux dans le concept")
+    q.add_argument("jeu")
+    q.add_argument("installation")
+    q.add_argument("famille", choices=traces.FAMILLES)
+    q.add_argument("--vue", help="lancer aussi Blender et produire la planche des niveaux")
+    q = s.add_parser("comparer", help="examiner les cibles et captures Windows côte à côte")
+    q.add_argument("jeu")
+    q.add_argument("--reference", choices=premier_jeu.MODELES)
+    q.add_argument("--jouer", action="store_true", help="rejouer la première minute sur un profil temporaire")
     q = s.add_parser("nouveau"); q.add_argument("id"); q.add_argument("demande"); q.add_argument("--ou")
     q = s.add_parser("produire"); q.add_argument("jeu", nargs="?"); q.add_argument("--jusque", default="livraison", choices=list(chaine.ETAPES))
     q = s.add_parser("etat"); q.add_argument("jeu", nargs="?")
@@ -36,7 +97,15 @@ def main():
     q.add_argument("fichiers", nargs="*", help="chemins relatifs à la racine du dépôt")
     o = a.parse_args()
     try:
-        if o.quoi == "nouveau":
+        if o.quoi == "demarrer":
+            if o.stdin:
+                if o.idee is not None:
+                    a.error("passer l’idée en argument ou sur l’entrée standard")
+                sys.stdin.reconfigure(encoding="utf-8-sig")
+            dire(premier_jeu.brief(sys.stdin.read() if o.stdin else o.idee or "", o.reference))
+        elif o.quoi in {"previsualiser", "attraction", "comparer"}:
+            outils_premier_jeu(o)
+        elif o.quoi == "nouveau":
             d = chaine.nouveau(o.id, o.demande, o.ou)
             dire(f"Dossier prêt : {d}\nÉcrire maintenant {d / 'Fabrique/concept.json'} (contrat : references/concept.md), puis : python -m usine produire \"{d}\"")
             dire(skills.annonce() or "  Skills : aucun changement depuis la dernière production")

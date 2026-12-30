@@ -9,6 +9,7 @@ import numpy as np
 from mathutils import Matrix, Euler, Vector as V
 from mathutils.bvhtree import BVHTree
 import vf, kit, gabarits as G, communs, themes
+import attractions  # enregistre le gabarit des parcours pilotés par le concept
 from allege import leger
 
 ARG = sys.argv[sys.argv.index('--') + 1:]; OPT = dict(a.split('=', 1) for a in ARG if '=' in a); JEU = ARG[0].replace('\\', '/'); FAB = JEU + '/Fabrique'

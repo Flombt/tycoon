@@ -44,6 +44,17 @@ Le [catalogue](IDLE_GAME_FACTORY/mecaniques/README.md) fournit trois mécaniques
 
 Le [comparatif du premier prompt](IDLE_GAME_FACTORY/validation/premier-prompt/README.md) prépare des essais appariés sur deux révisions du dépôt. Les mêmes critères s’appliquent aux deux livraisons.
 
+### De la phrase au jeu
+
+| Outil | Ce qu’il prépare |
+| --- | --- |
+| `usine demarrer` | Le brief, les références de Ski Tycoon ou de Via Ferrata et les décisions de la première partie. |
+| `usine previsualiser` | Le plan d’implantation à l’échelle et deux vues cibles en portrait avant Blender. Le brief permet aussi de produire et rattacher des illustrations. |
+| `usine attraction` | Une passerelle ou une descente éditable en cinq niveaux avec un tracé commun à la structure et aux visiteurs. |
+| `usine comparer --jouer` | Les vues cibles et les captures du lecteur Windows côte à côte, avec le prix, le débit réel et l’effet du premier achat. |
+
+[Parcours complet et commandes](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/premier-jeu.md)
+
 ### Prompt type à copier
 
 Remplace les mots entre parenthèses dans la première phrase, puis envoie tout le bloc.
@@ -65,6 +76,10 @@ consignes de l’outil que tu utilises.
 Prépare les outils nécessaires et crée le projet dans Futurs_jeux/ avec la
 fabrique du dépôt. Choisis pour moi les détails que je n’ai pas précisés.
 Utilise les agents et les contrôles du dépôt quand ils s’appliquent.
+
+Utilise les outils de premier jeu depuis IDLE_GAME_FACTORY. Prépare le brief
+avec usine demarrer s’il reste à générer. Produis le plan et les vues cibles avec
+usine previsualiser avant de modeler. Termine par usine comparer <jeu> --jouer.
 
 Avant les modèles finaux, construis une première minute jouable. Fais observer
 un cycle propre au thème, son premier gain et l’effet d’un premier achat.

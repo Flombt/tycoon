@@ -2,6 +2,8 @@
 
 Ski Tycoon désigne ici Snowlift Valley 1.3.0. Prendre sa carte de départ et son office du tourisme comme référence de parcours. Les règles d’interface actuelles s’appliquent aux nouveaux jeux.
 
+Depuis `IDLE_GAME_FACTORY`, `python -B -m usine comparer <jeu> --jouer` produit la planche et rejoue l’achat sur une sauvegarde temporaire normale. Le lecteur cherche la première offre abordable pendant 60 secondes simulées, vérifie le clic et le débit, puis attend le niveau obtenu. Le solde au clic et celui à la fin des éventuels travaux correspondent à deux instants distincts. Les maquettes et le plan viennent de `usine previsualiser`. [Parcours complet](../../.agents/skills/idle-game-factory/references/premier-jeu.md)
+
 ## Comparer deux jeux
 
 1. **Même situation.** Ouvrir les deux lecteurs côte à côte en portrait 486 × 864 sur des sauvegardes neuves en partie normale. Noter la version, le profil et l’événement atteint. Capturer avant de déplacer la caméra. Le temps simulé peut avancer pendant la comparaison.

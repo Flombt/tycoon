@@ -32,3 +32,8 @@ jobs:
           dotnet-version: '10.0.x'
       - name: Rejouer les six épreuves des mécaniques jouables
         run: dotnet run --project IDLE_GAME_FACTORY/validation/mecaniques/Scenarios.csproj -- --minute
+      - name: Vérifier les maquettes et la planche de première partie
+        run: |
+          python3 -m venv "$RUNNER_TEMP/preview"
+          "$RUNNER_TEMP/preview/bin/python" -m pip install 'Pillow>=10.1'
+          "$RUNNER_TEMP/preview/bin/python" -B -m unittest discover -s IDLE_GAME_FACTORY/validation/equipe -p test_premier_jeu.py

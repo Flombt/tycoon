@@ -55,6 +55,15 @@ def _dotnet():
     return (True, v[-1], "") if any(int(x.split(".")[0]) >= 10 for x in v) else (False, "SDK : " + (", ".join(v) or "aucun"), aide)
 
 
+def _pillow():
+    try:
+        from PIL import ImageFont
+        ImageFont.load_default(size=17)
+    except (ImportError, TypeError):
+        return None, "maquettes PNG à préparer", f'"{sys.executable}" -m pip install "Pillow>=10.1"'
+    return True, "présent", ""
+
+
 def _place():
     libre = shutil.disk_usage(IDLE).free / 2**30
     return (True if libre > 10 else None if libre > 4 else False), f"{libre:.0f} Go libres", "compter 1 Go par jeu et 3 Go de marge"
@@ -73,7 +82,8 @@ def examiner():
         ("Windows", *((True, sys.platform, "") if sys.platform == "win32" else (False, sys.platform, "l'usine compile et contrôle un jeu Windows : il faut un PC Windows 10 ou 11"))),
         ("Python", *((True, sys.version.split()[0], "") if v >= (3, 10) else (False, sys.version.split()[0], "winget install Python.Python.3.13"))),
         ("numpy", *((True, "présent", "") if importlib.util.find_spec("numpy") else (False, "absent", f'"{sys.executable}" -m pip install numpy'))),
-        ("Blender", *_blender()), (".NET SDK", *_dotnet()), ("Unity", *_unity()), ("Licence Unity", *_licence()), ("Disque", *_place()), ("Dossier", *_chemin())]
+        ("Pillow", *_pillow()), ("Blender", *_blender()), (".NET SDK", *_dotnet()), ("Unity", *_unity()),
+        ("Licence Unity", *_licence()), ("Disque", *_place()), ("Dossier", *_chemin())]
 
 
 def tout():

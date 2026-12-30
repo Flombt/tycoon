@@ -4,7 +4,7 @@ Au premier message de chaque nouvelle conversation, consulter la [mémoire du pr
 
 ## Démarrer à partir d’une phrase
 
-Pour un nouveau jeu demandé avec un thème ou une phrase courte, récupère ce dépôt si nécessaire. Depuis la racine du clone, exécute une fois `python -B docs/prompt.py -- "<demande d’origine>"`. Si tu pilotes le terminal par programme, tu peux transmettre la phrase en UTF-8 sur l’entrée standard avec `--stdin`.
+Pour un nouveau jeu demandé avec un thème ou une phrase courte, récupère ce dépôt si nécessaire. Depuis `IDLE_GAME_FACTORY`, exécute une fois `python -B -m usine demarrer -- "<demande d’origine>"`. Si tu pilotes le terminal par programme, tu peux transmettre la phrase en UTF-8 avec `--stdin`. Applique le [parcours de conception et de revue](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/premier-jeu.md), y compris le plan et les vues cibles avant Blender.
 
 Prends la sortie comme brief de travail et poursuis la fabrication dans le même chat. Les choix explicites de la personne priment sur les réglages proposés dans le brief. Sur un poste sans Python, reprends le [prompt type du README](README.md#prompt-type-à-copier) et remplace l’univers.
 
