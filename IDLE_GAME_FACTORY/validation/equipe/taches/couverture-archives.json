@@ -1,0 +1,17 @@
+{
+  "titre": "Reconnaître le départ historique des visiteurs du lecteur figé",
+  "controle": "Comparer minute, sept profils, prix et occupation sur cinq parcs et quatre versions du paquet. Sur la plus ancienne, confronter le résultat au calcul d’origine, refuser la charge et déclasser les variantes inconnues.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/essais.md",
+    "IDLE_GAME_FACTORY/banc/Banc.cs",
+    "IDLE_GAME_FACTORY/banc/banc.csproj",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/chaine.py",
+    "IDLE_GAME_FACTORY/usine/economie.py",
+    "IDLE_GAME_FACTORY/usine/equipe.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_scelles.py",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSession.Opening.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSession.Opening.cs.meta",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSession.cs"
+  ]
+}

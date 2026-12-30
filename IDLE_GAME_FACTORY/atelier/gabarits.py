@@ -432,6 +432,40 @@ def cabines(n):
 
 
 # ---------------------------------------------------------------- comptoirs : restauration rapide, boissons, boutique
+def medaillon(n, y, z):
+    """Enseigne en relief, inclinée vers la caméra, ancrée par son pied en (0, y, z)."""
+    from traces import insigne
+    contour, fond, face = insigne(s.i['motif'])
+    C = s.C
+    r = (.52, .60, .67, .75, .83)[n - 1]
+    pente = -24
+    co, si = math.cos(R(pente)), math.sin(R(pente))
+
+    def point(x, profondeur, hauteur):
+        return (r * x, y + r * (co * profondeur - si * (1 + hauteur)),
+                z + r * (si * profondeur + co * (1 + hauteur)))
+
+    def relief(points, recul, ep, mat):
+        extr([(r * x, r * h) for x, h in points], r * ep, mat,
+             at=point(0, recul, 0), rot=(pente, 0, 0))
+
+    with part('Cadre de l’insigne'):
+        relief(cercle(0, 0, 1, 24), 0, .18, 'ivoire' if n < 4 else 'or_')
+        relief(cercle(0, 0, .87, 24), -.11, .05, C[fond])
+        if n >= 3:
+            for sens in (-1, 1):
+                ruban = [(sens * x, h) for x, h in ((.8, .21), (1.63, .37), (1.44, 0),
+                                                       (1.63, -.32), (.8, -.2))]
+                relief(ruban, .13, .12, C['a'])
+        if n >= 4:
+            for k in range(16 if n == 5 else 8):
+                angle = TAU * k / (16 if n == 5 else 8)
+                boule(point(.93 * math.cos(angle), -.09, .93 * math.sin(angle)),
+                      r * .05, 'lueur' if n == 5 else 'ivoire', 7, 4)
+    with part('Motif en relief'):
+        relief([(x * .79, h * .79) for x, h in contour], -.19, .12, C[face])
+
+
 @gabarit('kiosque', 'boutique')
 def kiosque(n):
     C, F, l, p, k = s.C, s.F, s.l, s.p, s.k
@@ -449,6 +483,11 @@ def kiosque(n):
             for x, m in ((-.5, 'rose'), (-.15, 'menthe'), (.2, 'citron'), (.55, 'creme')):
                 cyl((x, y + .1, 1.09), .13, .1, m, 9)
         parasol(C['b'], 1.25, 2.3, at=(.0, y + .55, 0)); verdure([(w / 2 + .1, y + .9, .7)], 1)
+        if 'motif' in s.i:
+            with part('Mât du parasol'):
+                cyl((0, y + .55, 2.58), .046, .17, C['bs'], 8)
+                cyl((0, y + .55, 2.73), .14, .065, C['a'], 10)
+            medaillon(n, y + .55, 2.79)
         return
     with part('Comptoir'):
         bloc(-w / 2, w / 2, y - .22, y + .28, .1, 1.0, C['bo']); m = max(3, round(w / .42))
@@ -482,12 +521,34 @@ def kiosque(n):
         toile(-w / 2 - .15, w / 2 + .15, y - 1.15, y - .15, H - .32, H + .05, C['a'], pas=.45)
     t = s.i.get('totem', 'sac' if magasin else 'cornet' if s.i['role'] == 'food' else 'tasse')
     if n >= 3:
-        enseigne(s.i['titre'].upper()[:20], min(w - .4, 3.4), .5, C['nuit'], lum=n == 5, at=(0, y - .3 if n > 3 else y - .46, H + (.42 if n == 3 else .48)))
-    if n == 2:
+        panneau = (0, y - .3 if n > 3 else y - .46, H + (.42 if n == 3 else .48))
+        if 'motif' in s.i:
+            panneau = (0, y - 1.02, panneau[2])
+        enseigne(s.i['titre'].upper()[:20], min(w - .4, 3.4), .5, C['nuit'], lum=n == 5, at=panneau)
+    if 'motif' in s.i:
+        with part('Support de l’insigne'):
+            if n == 2:
+                # L'axe du mât est à 45 cm de la rive du toit en pente.
+                axe = y + .35
+                appui = H + .45 - .4 * .45 / (D + .25)
+                cyl((0, axe, appui), .075, .29, C['bs'], 8)
+                cyl((0, axe, appui + .28), .17, .08, C['a'], 10)
+                pied = appui + .35
+            else:
+                # Deux montants partent de l'auvent. Le disque recule derrière la
+                # plaque pour dégager le nom dans la projection à 46° du jeu.
+                _, mur, centre = panneau
+                axe, pied = y - .8, centre + .33
+                for x in (-1.04, 1.04):
+                    bloc(x - .05, x + .05, mur + .015, mur + .085, H - .29, centre - .23, C['bs'], b=.012)
+                bloc(-.23, .23, mur + .02, axe + .11, centre + .245, pied, C['bs'], b=.012)
+        medaillon(n, axe, pied)
+    elif n == 2:
         totem(t, (w / 2 - .5, y + .4, H + .32), .55)
     if n >= 4:
-        with part('Totem'):
-            q = -w / 2 + .75; totem(t, (q, y + .35, H + .22), .8 + .25 * (n - 4)) if n == 4 else totem(t, (w / 2 - .55, y + .15, H + .25), .8)
+        if 'motif' not in s.i:
+            with part('Totem'):
+                q = -w / 2 + .75; totem(t, (q, y + .35, H + .22), .8 + .25 * (n - 4)) if n == 4 else totem(t, (w / 2 - .55, y + .15, H + .25), .8)
         guirlande((-w / 2 - .3, F + .55, 2.6), (w / 2 + .3, F + .55, 2.6), .35, 11); poteaux([(-w / 2 - .3, F + .55), (w / 2 + .3, F + .55)], 0, 2.65, C['bs'], .1)
     if n >= 3:
         verdure([(-w / 2 - .1, y - .75, .6), (w / 2 + .1, y - .75, .6)] + ([(-l / 2 + .5, p / 2 - .7, 2.8)] if n > 3 and l - w > 1.6 else []), n)

@@ -104,10 +104,115 @@ class Scelles(unittest.TestCase):
         ecrire(self.d / "Fabrique/etat.json", {"paquet_fige": True})
         return local.resolve()
 
+    def _lecteur_panorama(self, moteur):
+        """Témoin textuel construit à partir de la seule source commune, jamais compilé."""
+        for nom, declaration in (("ParkSpec", "class ParkSpec"), ("ParkSession", "partial class ParkSession")):
+            (moteur / (nom + ".cs")).write_text(
+                "namespace MobileTycoon.Park { public sealed " + declaration + " {} }", encoding="utf-8")
+        parc = moteur.parent / "Park"
+        parc.mkdir()
+        source = economie._OUVERTURE.read_text(encoding="utf-8-sig")
+        source = (source.replace("public sealed partial class ParkSession", "internal sealed class ParkPanorama")
+                  .replace("OpenForVisitors(ParkSpec s)", "Open(ParkSpec s)")
+                  .replace("int warm = s.warmSeconds;", "int warm=s.warmSeconds;\n"
+                           "  if (warm<=0 || warm>180) return new ParkSession(s);")
+                  .replace("Math.Abs(", "Mathf.Abs(").replace("Math.Max(", "Mathf.Max(")
+                  .replace(".At.x", ".At.V().x").replace("i<Hz", "i<ParkSession.Hz"))
+        (parc / "ParkPanorama.cs").write_text(source, encoding="utf-8")
+        (parc / "ParkGame.cs").write_text("""
+            namespace MobileTycoon.Park {
+              public sealed class ParkGame : MonoBehaviour {
+                void Start() { Enter(Preferences.trial, true); }
+                void Enter(bool trial, bool initial = false) {
+                    ParkSession next = null;
+                    next = store.Load(text => new ParkSession(spec, JsonUtility.FromJson<ParkState>(text)));
+                    Session = next ?? ParkPanorama.Open(spec);
+                }
+                void Autre() { Session = next ?? ParkPanorama.Open(spec); }
+              }
+            }""", encoding="utf-8")
+        (parc / "ParkCatalog.cs").write_text("""
+            namespace MobileTycoon.Park {
+              public static class ParkTools {
+                public static Vector3 V(this P3 p) => new Vector3(p.x, p.y, p.z);
+              }
+            }""", encoding="utf-8")
+        # Le témoin synthétique est inconnu en production. L'autoriser ici
+        # seulement, avant la première mutation et jusqu'à la fin du test.
+        self.assertFalse(economie._panorama_equivalent(moteur))
+        temoin = economie._empreinte_lecteur(parc / "ParkGame.cs")
+        reference = patch.object(economie, "_LECTEUR_PANORAMA", temoin)
+        reference.start()
+        self.addCleanup(reference.stop)
+        return parc
+
+    def test_amorce_du_lecteur_et_dependances(self):
+        moteur = self._copie_figee()
+        parc = self._lecteur_panorama(moteur)
+        self.p.etat["paquet_fige"] = True
+        self.assertTrue(economie._panorama_equivalent(moteur))
+        etapes = ("economie", "epreuves")
+        avant = {e: self.p.cle(e) for e in etapes}
+        for fichier, initial, modif in (
+                ("ParkPanorama.cs", "warm>180", "warm>181"),
+                ("ParkPanorama.cs", "score+=900", "score+=901"),
+                ("ParkPanorama.cs", '"activity"', '"activity "'),
+                ("ParkPanorama.cs", "Prime(s)", "!Prime(s)"),
+                ("ParkGame.cs", "Session = next", "// Session = next\n"),
+                ("ParkGame.cs", "Session = next", "if(false) Session = next"),
+                ("ParkGame.cs", "next = null", "next = new ParkSession(spec)"),
+                ("ParkGame.cs", "Session = next", "spec.warmSeconds = 0; Session = next"),
+                ("ParkGame.cs", "(text)));", "(text))) ?? new ParkSession(spec);"),
+                ("ParkGame.cs", "Enter(Preferences", "spec.warmSeconds = 0; Enter(Preferences"),
+                ("ParkGame.cs", "Session = next", "next = new ParkSession(spec); Session = next"),
+                ("ParkGame.cs", "Session = next", "Session = new ParkSession(spec); Session = next"),
+                ("ParkGame.cs", "Enter(Preferences.trial, true);", '"Enter(Preferences.trial, true);"'),
+                ("ParkGame.cs", "Session = next", "\n#if false\nSession = next"),
+                ("ParkCatalog.cs", "p.x, p.y", "p.z, p.y"),
+        ):
+            with self.subTest(fichier=fichier, initial=initial, modif=modif):
+                p = parc / fichier
+                original = p.read_bytes()
+                tampon = p.stat().st_mtime_ns
+                self.assertIn(initial.encode(), original)
+                try:
+                    p.write_bytes(original.replace(initial.encode(), modif.encode(), 1))
+                    os.utime(p, ns=(tampon, tampon))
+                    self.assertFalse(economie._panorama_equivalent(moteur))
+                    for e in etapes:
+                        self.assertNotEqual(avant[e], self.p.cle(e))
+                finally:
+                    p.write_bytes(original)
+                self.assertTrue(economie._panorama_equivalent(moteur))
+        jeu = parc / "ParkGame.cs"
+        jeu.write_bytes(jeu.read_bytes().replace(b"Session = next", b"// chargement\n Session   =   next"))
+        self.assertTrue(economie._panorama_equivalent(moteur))
+        commun = self.d / "ParkSession.Opening.cs"
+        commun.write_bytes(economie._OUVERTURE.read_bytes())
+        with patch.object(economie, "_OUVERTURE", commun):
+            self.assertTrue(economie._panorama_equivalent(moteur))
+            avant = {e: self.p.cle(e) for e in etapes}
+            commun.write_bytes(commun.read_bytes().replace(b"score+=900", b"score+=901"))
+            self.assertFalse(economie._panorama_equivalent(moteur))
+            for e in etapes:
+                self.assertNotEqual(avant[e], self.p.cle(e))
+        spec = moteur / "ParkSpec.cs"
+        spec.write_bytes(spec.read_bytes().replace(b"ParkSpec {}", b"ParkSpec { public ParkSession OpenForVisitors() {} }"))
+        self.assertFalse(economie._panorama_equivalent(moteur))
+
     def test_banc_fige_economie_seule(self):
+        self._banc_fige_economie_seule(False)
+
+    def test_banc_fige_panorama(self):
+        self._banc_fige_economie_seule(True)
+
+    def _banc_fige_economie_seule(self, panorama):
         local = self._copie_figee()
+        if panorama:
+            self._lecteur_panorama(local)
         site = self.d / "Fabrique/Site.json"
         avant = site.with_name("etat.json").read_bytes()
+        sources = economie.empreinte(*economie.sources_banc(local))
         diagnostics = ("Epreuves.cs(134,15): error CS1061: 'ParkSession' sans 'ArrivalsClosed'\n"
                        "Epreuves.cs(223,40): error CS1061: 'ParkSession' sans 'ParkingBuildProgress'\n"
                        "Epreuves.cs(522,54): error CS0117: 'ParkSession' sans 'ArrivalsClosed'\n")
@@ -121,6 +226,8 @@ class Scelles(unittest.TestCase):
             self.assertIn(f"-p:Core={local}{os.sep}", args)
             cible = Path(next(a.split("=", 1)[1] for a in args if a.startswith("-p:Sorties=")))
             cibles.append(cible)
+            self.assertIn(f"-p:EconomieSeule={str(len(cibles) == 2).lower()}", args)
+            self.assertEqual("-p:OuverturePanorama=true" in args, panorama and "-p:EconomieSeule=true" in args)
             if "-p:EconomieSeule=true" not in args:
                 return economie.subprocess.CompletedProcess(args, 1, diagnostics, diagnostics + "    3 Erreur(s)")
             (cible / "bin").mkdir(parents=True)
@@ -136,7 +243,8 @@ class Scelles(unittest.TestCase):
                 else:
                     mesure = resultat[0] if commande == "jouer" else resultat
                     self.assertEqual(mesure["mode_banc"], "economie_seule")
-                    self.assertIs(mesure["ouverture_approximative"], True)
+                    self.assertIs(mesure["ouverture_approximative"], not panorama)
+                    self.assertIs(mesure.get("ouverture_panorama", False), panorama)
                     self.assertIs(mesure["epreuves_disponibles"], False)
             self.assertEqual(len(cibles), 2)
             self.assertNotEqual(cibles[0], cibles[1])
@@ -149,6 +257,7 @@ class Scelles(unittest.TestCase):
         self.assertEqual(appels, [(str(cibles[1] / "bin/banc.exe"), c) for c in commandes])
         self.assertFalse((cibles[0] / "empreinte.txt").exists())
         self.assertEqual(site.with_name("etat.json").read_bytes(), avant)
+        self.assertEqual(economie.empreinte(*economie.sources_banc(local)), sources)
         self.assertEqual((local / "Session.cs").read_bytes(), b"modification locale")
 
     def test_bilan_ouverture_du_banc_fige(self):
@@ -164,8 +273,9 @@ class Scelles(unittest.TestCase):
         def simuler(args, **options):
             return economie.subprocess.CompletedProcess(args, 0, json.dumps(sorties[args[1]]), "")
 
-        for reduit in (True, False):
-            exe = self.d / ("economie" if reduit else "complet") / "bin/banc.exe"
+        for mode in ("economie", "economie-panorama", "complet"):
+            reduit, panorama = mode != "complet", mode == "economie-panorama"
+            exe = self.d / mode / "bin/banc.exe"
             with patch.object(economie, "compiler", return_value=exe), patch.object(economie, "dire"), \
                     patch.object(economie, "assembler", return_value={}), patch.object(economie.subprocess, "run", simuler):
                 economie.equilibrer(concept, {}, dossier)
@@ -173,14 +283,17 @@ class Scelles(unittest.TestCase):
             for mesure in [bilan, bilan["premiere_minute"], *bilan["mesures_par_profil"].values()]:
                 if reduit:
                     self.assertEqual(mesure["mode_banc"], "economie_seule")
-                    self.assertIs(mesure["ouverture_approximative"], True)
+                    self.assertIs(mesure["ouverture_approximative"], not panorama)
+                    self.assertIs(mesure.get("ouverture_panorama", False), panorama)
                     self.assertIs(mesure["epreuves_disponibles"], False)
                 else:
                     self.assertFalse({"mode_banc", "ouverture_approximative", "epreuves_disponibles"} & mesure.keys())
             legende = bilan["unites"]["premiere_minute"]
-            self.assertEqual("ouverture approximative" in legende, reduit)
+            self.assertEqual("ouverture approximative" in legende, reduit and not panorama)
+            self.assertEqual("panorama" in legende, panorama)
             self.assertEqual("même ouverture que le joueur" in legende, not reduit)
-            self.assertEqual("approximative" in bilan["calibration"]["explication"], reduit)
+            self.assertEqual("approximative" in bilan["calibration"]["explication"], reduit and not panorama)
+            self.assertEqual("panorama" in bilan["calibration"]["explication"], panorama)
             self.assertEqual(bilan["calibration"]["effets_choix"], [])
 
     def _calibrer(self, essais, *, minute=None, installation=None, occupations=None):

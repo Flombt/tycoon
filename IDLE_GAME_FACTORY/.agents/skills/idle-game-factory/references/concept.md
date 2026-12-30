@@ -50,6 +50,7 @@ Exemple complet et validé : [parc-aquatique.json](../../../../exemples/parc-aqu
 | `personnel`, `qualite` | facultatif : noms affichés des deux autres améliorations (« Caissiers », « Tarif »), 12 caractères au plus |
 | `tenue` | `maillot` sur le vestiaire quand les visiteurs se changent |
 | `animaux`, `monture`, `totem` | facultatif : habitants d'un `enclos` (mouton, chevre, poney, cheval, vache, lama, girafe), sièges d'un `manege`, d'une `boucle` ou d'un circuit sur mesure (cheval, kart, wagon, bouee, barque), objet géant d'un comptoir (cornet, burger, tasse, verre, sac, bouee, vague, etoile). Le choisir selon ce qui se vend : sans `totem`, un point de vente montre un cornet ou une tasse |
+| `motif` | Pour un `kiosque` ou une `boutique` à cinq niveaux de guichet, remplace `totem` par une [enseigne originale en relief](modeles.md#dessiner-une-enseigne). Le symbole suit la palette et les améliorations. |
 | `teinte` | facultatif, 0 à 2 : couleurs du bâtiment. Sans ce réglage, deux bâtiments de même gabarit reçoivent d'office des couleurs différentes |
 | `icone` | pictogramme de `HudSymbol` (`Dig`, `Sieve`, `Cart`, `Bone`, `Shell`, `Wheel`…). Obligatoire pour une activité au modèle original, facultatif ailleurs |
 | `son` | facultatif : boucle sonore du lieu (`eau`, `activite`, `repas`, `calme`, `caisse`) |

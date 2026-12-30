@@ -1,5 +1,6 @@
 """Anomalies de brief à arrêter avant les maquettes, Blender et Unity."""
 import copy
+import math
 from pathlib import Path
 import sys
 import unittest
@@ -7,7 +8,7 @@ import unittest
 USINE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(USINE))
 
-from atelier import traces
+from atelier import themes, traces
 from usine import conception
 from usine.commun import Refus, lire
 
@@ -126,6 +127,99 @@ class ContratConcept(unittest.TestCase):
                     i = next(i for i in c["installations"] if i["mode"] == "circuit")
                     i["paliers"][0][cle] = valeur
                     self.refus(c, cle)
+
+    def test_contour_simple_independant_du_repere(self):
+        trace = [[-3, 0], [1, 0], [2, 2], [0, 1], [-2, 3]]
+        ancien = copy.deepcopy(trace)
+        forme = traces.insigne(dict(contour=trace))
+        self.assertEqual(trace, ancien)
+        self.assertEqual(forme[1:], ("nuit", "c"))
+        for sens in (trace, trace[::-1]):
+            for n in range(len(sens)):
+                points = [[57 + 3*x, 40 + 3*y] for x, y in sens[n:] + sens[:n]]
+                self.assertEqual(forme, traces.insigne(dict(contour=points + [points[0]])))
+        for n in (3, 48, 49):
+            points = [[math.cos(k * math.tau / n), math.sin(k * math.tau / n)] for k in range(n)]
+            if n == 49:
+                with self.assertRaises(ValueError):
+                    traces.insigne(dict(contour=points))
+            else:
+                self.assertEqual(len(traces.insigne(dict(contour=points + [points[0]]))[0]), n)
+
+    def test_motif_invalide_avant_blender(self):
+        c = copy.deepcopy(EXEMPLES[0])
+        i = next(i for i in c["installations"] if i["id"] == "gouter")
+        contour = [[0, 0], [1, 0], [1, 1], [0, 1]]
+        i["motif"] = dict(contour=contour)
+        self.refus(c, "totem")
+        del i["totem"]
+        self.assertEqual(conception.controler(c), [])
+        for forme in (None, {}, contour[:2], contour + [[1, 1]],
+                      [[0, 0], [1000000, 0], [500000, .4]],  # aplati par la quantification
+                      [[0, 0], [2, 1], [0, 1], [1, 0]],  # croisement
+                      [[0, 0], [3, 0], [2, 1], [1, 0], [0, 1]],  # point sur une arête
+                      [[0, 2], [5, 0], [3, 1], [4, 1], [2, 4], [5, 4], [3, 5]],  # tangence oblique
+                      [[5, 1], [3, 3], [1, 0], [2, 4]],  # alignement masqué par l’arrondi
+                      [[0, 0], [1, 0], [2, 0]], [[0, 0], [0, 0], [0, 0]],
+                      [[0, 0], [1, 0], [2, 1, 2]], [[True, 1], [2, 0], [0, 0]],
+                      [[0, 0], [0, 1], [float("inf"), 0]], [[0, 0], [0, 1], [float("nan"), 0]]):
+            with self.subTest(contour=forme):
+                i["motif"] = dict(contour=forme)
+                self.refus(c, "motif.contour")
+        for mauvais in (None, "fruit", [], {"couleur": "a"}, {"face": "arbres"}, {"fond": False},
+                        {"fond": "b", "face": "b"}, {"face": ["a"]}):
+            with self.subTest(motif=mauvais):
+                i["motif"] = dict(mauvais, contour=contour) if isinstance(mauvais, dict) else mauvais
+                self.refus(c, "motif")
+        i["motif"] = dict(contour=contour)
+        for cle, valeur in (("role", "activity"), ("mode", "poste"), ("decor3d", "restaurant")):
+            original = i[cle]
+            i[cle] = valeur
+            self.refus(c, "motif")
+            i[cle] = original
+        i.update(paliers=i["paliers"][:4], niveaux=4)
+        self.refus(c, "motif")
+
+    def test_motif_couleurs_et_vitrines_voisines(self):
+        c = copy.deepcopy(EXEMPLES[1])
+        a, b = [i for i in c["installations"] if i["id"] in ("gaufres", "barbe")]
+        for i in (a, b):
+            i.pop("totem", None)
+            i.update(teinte=0, motif=dict(contour=[[0, 0], [2, 0], [0, 3]]))
+        b["motif"]["contour"] = [[8, 8], [4, 8], [4, 14]]
+        self.refus(c, "même enseigne")
+        b["motif"]["contour"][2] = [5, 14]
+        self.assertEqual(conception.controler(c), [])
+        b.update(motif=copy.deepcopy(a["motif"]), teinte=1)
+        self.assertEqual(conception.controler(c), [])
+        c["ambiance"]["couleurs"] = dict(a="bleu", b="bleu", c="bleu")
+        self.refus(c, "même enseigne")
+        del c["ambiance"]["couleurs"]
+        # Après rotation de la palette de fête, le rôle c désigne le framboise chez le voisin.
+        c["ambiance"]["palette_retouches"] = {"framboise": "#203854"}
+        self.refus(c, "motif invisible")
+        c["ambiance"]["palette_retouches"]["framboise"] = "D0197A"
+        self.assertEqual(conception.controler(c), [])
+        for mauvais in ("verre", "eau", "inconnu"):
+            c["ambiance"]["couleurs"] = {"a": mauvais}
+            self.refus(c, "opaque")
+
+    def test_motif_par_defaut_sur_les_recettes_du_catalogue(self):
+        for nom in ("ferme", "fete-foraine", "parc-aquatique", "val-des-fossiles"):
+            concept = lire(USINE / "exemples" / f"{nom}.json")
+            for lieu in concept["installations"]:
+                if lieu["decor3d"] not in ("kiosque", "boutique"):
+                    continue
+                c = copy.deepcopy(concept)
+                i = next(v for v in c["installations"] if v["id"] == lieu["id"])
+                i.pop("totem", None)
+                i["motif"] = dict(contour=[[0, 2], [1, 1], [.65, 0], [-.65, 0], [-1, 1]])
+                for palette in themes.THEMES:
+                    c["ambiance"]["palette"] = palette
+                    for rang in range(3):
+                        with self.subTest(jeu=nom, id=i["id"], palette=palette, teinte=rang):
+                            i["teinte"] = rang
+                            self.assertEqual(conception.controler(c), [])
 
     def test_trace_incomplet(self):
         c = copy.deepcopy(EXEMPLES[1])

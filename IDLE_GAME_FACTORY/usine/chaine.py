@@ -67,12 +67,13 @@ class Production:
         moteur = unity.paquet_jeu(self.d, fige) / "Core"
         source = {
             "concept": lambda: [empreinte(self.f / "concept.json", ICI / "conception.py", USINE / "atelier/escales.py",
-                                          USINE / "atelier/traces.py", USINE / "atelier/themes.py", ICI / "parkings/selection.py")] + ([empreinte(self.f / "parking.json")] if self._neuf() else []),
+                                          USINE / "atelier/traces.py", USINE / "atelier/themes.py",
+                                          USINE / "atelier/noyau/palette.py", ICI / "parkings/selection.py")] + ([empreinte(self.f / "parking.json")] if self._neuf() else []),
             "carte": lambda: [empreinte(ICI / "carte.py", ICI / "commun.py", USINE / "atelier/themes.py")] + self._plans(),
             "modeles": lambda: sorted(modeles.attendus(self.concept, self.d).values()) + [empreinte(ICI / "modeles.py")],
             "sons": lambda: [empreinte(ICI / "audio.py"), repr(self.concept.get("sons"))],
-            "economie": lambda: [empreinte(ICI / "economie.py", ICI / "assemblage.py", USINE / "banc", moteur)] + self._plans(),
-            "epreuves": lambda: [empreinte(USINE / "banc", moteur, ICI / "preuves.py")],
+            "economie": lambda: [empreinte(ICI / "economie.py", ICI / "assemblage.py", *economie.sources_banc(moteur))] + self._plans(),
+            "epreuves": lambda: [empreinte(*economie.sources_banc(moteur), ICI / "preuves.py")],
             "compilation": lambda: unity.sources_compilation(self.d, fige),
             "revue": lambda: [empreinte(ICI / "preuves.py", ICI / "comparaison.py",
                                          ICI / "maquettes.py", ICI / "previsualisation.py",

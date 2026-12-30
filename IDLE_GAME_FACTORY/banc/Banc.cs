@@ -177,9 +177,16 @@ static class Banc
 
     static readonly (string nom, float pas)[] Joueurs = { ("actif", 2), ("rentable", 2), ("batisseur", 3), ("obstine", 3), ("distrait", 40), ("maladroit", 8), ("absent", 3) };
 
-    // Only selected by the compiler for older frozen packages without the instance
-    // method. Those players open directly on the unmodified warm-up duration.
-    static ParkSession OpenForVisitors(this ParkSpec site) => new ParkSession(site);
+    // Un paquet doté de la méthode d'instance reste prioritaire. Sur l'ancien
+    // lecteur reconnu, la garde était dans ParkPanorama.Open et non dans ParkSpec.
+    static ParkSession OpenForVisitors(this ParkSpec site)
+    {
+#if ECONOMIE_SEULE && OUVERTURE_PANORAMA
+        if (site.warmSeconds > 0 && site.warmSeconds <= 180)
+            return ParkSession.OpenForVisitors(site);
+#endif
+        return new ParkSession(site);
+    }
 
     static object Jouer(ParkSpec s, double heuresMax)
     {

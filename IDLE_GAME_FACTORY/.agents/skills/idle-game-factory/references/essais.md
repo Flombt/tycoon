@@ -52,7 +52,15 @@ Si le jeu conserve une version propre du paquet, vérifier `paquet_fige` dans `F
 
 Lors d’un changement de shader, vérifier le journal Unity de la plateforme visée. Le contrôle C# ne compile pas les programmes graphiques. Conserver le nom du matériau, le moteur graphique et la ligne de l’erreur dans l’historique.
 
-Si le jeu conserve son paquet local, le banc commence par compiler avec ce moteur. Deux propriétés requises par le module de charge et absentes des anciens moteurs peuvent limiter la reprise aux commandes économiques. Conserver alors le projet original et rapprocher le paquet sur une copie avant d’exécuter les épreuves. Les profils et la première minute portent alors la mention `ouverture_approximative`, même après une réutilisation du cache. Les anciens lecteurs pouvaient modifier les arrivées pendant l’ouverture de la scène. Une simulation économique ne valide jamais la charge du moteur.
+Si le jeu conserve son paquet local, le banc essaie d’abord la compilation complète avec ce moteur. Des erreurs limitées aux sondes de charge absentes de l’ancien moteur autorisent les quatre commandes économiques. Consulter le bilan, la première minute et les profils, y compris après remise en cache.
+
+| État du banc | Interprétation et action |
+|---|---|
+| Complet | Les calculs utilisent le moteur du jeu. Contrôler séparément le résultat des épreuves. |
+| `mode_banc=economie_seule` et `ouverture_panorama=true` | L’ancien lecteur préparait les arrivées dans `ParkPanorama.Open`. Le banc a reconnu cette implémentation et reproduit sa préparation. |
+| `mode_banc=economie_seule` et `ouverture_approximative=true` | La préparation de ce lecteur est inconnue. Utiliser les chiffres comme estimation et revoir le départ dans le lecteur d’origine. |
+
+Le banc réduit laisse `epreuves_disponibles=false`. Conserver l’original, rapprocher le paquet du socle sur une copie et rejouer les épreuves avant toute validation de charge. Une autre erreur de compilation reste bloquante. Les signatures du cache couvrent le moteur, le banc et les sources du lecteur qui décident de l’ouverture.
 
 En revue complète, vérifier les temps moyens et au 95e centile en vue proche et large, la mémoire, les lots de foule et les sons joués. Ces sept mesures sont obligatoires. Les deux compteurs peuvent être nuls. Si `rendu hors écran` vaut 1, les durées excluent la présentation à l’écran. Un geste simulé dans le lecteur ne valide pas le tactile sur appareil.
 

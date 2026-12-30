@@ -2,6 +2,26 @@
 
 `python -m usine modeles <jeu> <id> --vue <dossier>` construit un bâtiment et produit une seule planche avec ses cinq niveaux et des visiteurs en place. La regarder une fois ; ne pas multiplier les rendus.
 
+## Dessiner une enseigne
+
+Sur une installation `kiosque` ou `boutique` de rôle `food`, `drink` ou `shop`, en mode `guichet` à cinq niveaux, retirer la clé `totem` et ajouter, par exemple, cet objet à la recette.
+
+```json
+{
+  "motif": {
+    "contour": [[0, 2], [1, 1], [0.65, 0], [-0.65, 0], [-1, 1]],
+    "fond": "nuit",
+    "face": "c"
+  }
+}
+```
+
+Dessiner de face, avec x vers la droite et z vers le haut. Relier 3 à 48 sommets dans l’ordre du pourtour. La fermeture est automatique. Éviter les sommets répétés, alignements inutiles, croisements et contacts entre côtés non voisins. L’atelier centre le motif, le met à l’échelle et construit le relief, le support et ses variantes. Le contour reste éditable dans le concept et les maillages dans Blender.
+
+`fond` et `face` désignent deux rôles de la palette. Par défaut, `nuit` et `c`. Le concept refuse deux couleurs devenues identiques après teinte et retouche, ainsi que deux vitrines identiques. Changer la teinte, l’objet ou sa forme en fonction de ce que vend le lieu. Le modèle sans `motif` conserve sa recette antérieure.
+
+Vérifier sur les planches des cinq niveaux que le produit est identifiable et que le nom reste dégagé, y compris au niveau 5. Le test `validation.equipe.test_finition.Finition.test_motifs_en_relief_sur_cinq_niveaux` rouvre deux séries de modèles et contrôle la séparation à la caméra de référence. Une silhouette ajourée, plusieurs pièces mobiles ou un volume sculpté demandent encore une recette propre.
+
 ## Ajouter un modèle propre à un jeu
 
 Créer `Fabrique/modeles/<nom>.py` :

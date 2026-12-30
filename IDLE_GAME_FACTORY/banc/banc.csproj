@@ -15,7 +15,8 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <OutputPath>$(Sorties)bin\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <Core Condition="'$(Core)' == ''">$(MSBuildThisFileDirectory)..\..\MOBILE_TYCOON_FRAMEWORK\Packages\com.flo.mobile-tycoon\Core\</Core>
+    <CoreCommun>$(MSBuildThisFileDirectory)..\..\MOBILE_TYCOON_FRAMEWORK\Packages\com.flo.mobile-tycoon\Core\</CoreCommun>
+    <Core Condition="'$(Core)' == ''">$(CoreCommun)</Core>
     <TieredPGO>true</TieredPGO>
     <RunAnalyzers>false</RunAnalyzers>
     <ServerGarbageCollector>false</ServerGarbageCollector>
@@ -24,9 +25,11 @@
        les sondes du banc ne sont pas disponibles. -->
   <PropertyGroup Condition="'$(EconomieSeule)' == 'true'">
     <DefineConstants>$(DefineConstants);ECONOMIE_SEULE</DefineConstants>
+    <DefineConstants Condition="'$(OuverturePanorama)' == 'true'">$(DefineConstants);OUVERTURE_PANORAMA</DefineConstants>
   </PropertyGroup>
   <ItemGroup Condition="'$(EconomieSeule)' == 'true'">
     <Compile Remove="Epreuves.cs" />
+    <Compile Condition="'$(OuverturePanorama)' == 'true'" Include="$(CoreCommun)ParkSession.Opening.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(Core)**\*.cs" />

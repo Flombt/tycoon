@@ -5,6 +5,7 @@ from .commun import Refus
 from .parkings import selection
 from atelier.escales import defauts as defauts_escale
 from atelier import themes, traces
+from atelier.noyau.palette import COUL
 
 ROLES = {"entrance", "activity", "change", "food", "drink", "toilet", "rest", "shop"}
 
@@ -171,6 +172,16 @@ def _installation(i, index, zones, dire):
     if i.get("decor3d") == traces.GABARIT and dimensions and _nombre(i.get("hauteur")):
         for erreur in traces.verifier(i):
             dire(f"{n} : {erreur}")
+    if "motif" in i:
+        if (i.get("decor3d") not in ("kiosque", "boutique") or i.get("role") not in ("food", "drink", "shop")
+                or mode != "guichet" or len(paliers) != 5):
+            dire(f"{n} · motif réservé au kiosque ou à la boutique à cinq niveaux de guichet")
+        if "totem" in i:
+            dire(f"{n} · choisir motif ou totem")
+        try:
+            traces.insigne(i["motif"])
+        except ValueError as exc:
+            dire(f"{n} · {exc}")
     places_max, court, long_, ecart = MODES[mode]
     noms, avant = set(), None
     for k, q in enumerate(paliers, 1):
@@ -317,12 +328,27 @@ def controler(c):
             dire(f"{n} : pictogramme inconnu ({i['icone']}). Choix : {', '.join(sorted(symboles))}")
         elif "icone" not in i and i["role"] == "activity" and i["decor3d"] not in ICONES:
             dire(f"{n} : modèle original sans « icone », il porterait une balançoire. Choix : {', '.join(sorted(symboles))}")
-        if i["role"] in ("food", "shop"):
+        if "motif" in i:
+            contour, fond, face = traces.insigne(i["motif"])
+            rang = themes.teinte(c, i)
+            couleurs = themes.nuancer(themes.couleurs(c["ambiance"]), rang)
+            teintes = couleurs[fond], couleurs[face]
+            palette = COUL | themes.retouches(c["ambiance"])
+            if any(m not in COUL or m in ("verre", "eau", "eau2") for m in teintes):
+                dire(f"{n} · motif sans matériau opaque dans la palette")
+                continue
+            tons = tuple(palette[m] for m in teintes)
+            if tons[0] == tons[1]:
+                dire(f"{n} · motif invisible, le fond et la face ont la même couleur après retouche")
+            # Deux rangs peuvent donner les mêmes teintes une fois la palette retouchée.
+            accents = tuple(palette.get(couleurs[k], couleurs[k]) for k in ("a", "b", "c"))
+            vitrines.setdefault(("kiosque", accents, contour, tons), []).append(n)
+        elif i["role"] in ("food", "shop"):
             forme = themes.FAMILLES.get(i["decor3d"], i["decor3d"])
             vitrines.setdefault((forme, themes.teinte(c, i), i.get("totem") or i["role"]), []).append(n)
     for jumeaux in vitrines.values():
         if len(jumeaux) > 1:
-            dire(f"{' et '.join(jumeaux)} : même forme, mêmes couleurs et même enseigne. Changer « totem », « teinte » ou « decor3d »")
+            dire(f"{' et '.join(jumeaux)} : même forme, mêmes couleurs et même enseigne. Changer « motif », « totem », « teinte » ou « decor3d »")
     debut = [i for i in inst if i.get("ouvert")]
     if "premier_choix" in c:
         if any(i["role"] == "entrance" and i.get("prix") == 0 for i in debut):

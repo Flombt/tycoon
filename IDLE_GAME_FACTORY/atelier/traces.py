@@ -1,7 +1,63 @@
-"""Tracés en mètres partagés par le concept, la prévisualisation et Blender."""
+"""Tracés partagés par le concept, la prévisualisation et Blender."""
+from math import hypot
+
+
 GABARIT = "parcours-personnalise"
 FAMILLES = ("passerelle", "descente")
 LIMITES = {"largeur": (.56, .88), "profondeur": (.48, .88), "relief": (.14, .72)}
+
+
+def insigne(motif):
+    """Contour simple (x, z) ramené dans le disque unité, rôles du fond et de la face."""
+    if not isinstance(motif, dict) or set(motif) - {"contour", "fond", "face"}:
+        raise ValueError("motif · indiquer contour et éventuellement fond et face")
+    fond, face = motif.get("fond", "nuit"), motif.get("face", "c")
+    roles = ("a", "b", "c", "nuit", "bo", "bm", "bs", "toit", "toitj", "pave")
+    if fond not in roles or face not in roles or fond == face:
+        raise ValueError("motif · deux rôles de couleur distincts parmi " + ", ".join(roles))
+    points = motif.get("contour")
+    if not isinstance(points, list) or not 3 <= len(points) <= 49 or any(
+            not isinstance(p, list) or len(p) != 2 or
+            any(type(v) not in (int, float) or not -1e6 <= v <= 1e6 for v in p) for p in points):
+        raise ValueError("motif.contour · donner 3 à 48 points [x, z] entre −1 000 000 et 1 000 000")
+    if points[0] == points[-1]:
+        points = points[:-1]
+    if not 3 <= len(points) <= 48:
+        raise ValueError("motif.contour · 3 à 48 sommets hors fermeture")
+    x0, z0 = ((min(axe) + max(axe)) / 2 for axe in zip(*points))
+    rayon = max(hypot(x - x0, z - z0) for x, z in points)
+    if rayon == 0:
+        raise ValueError("motif.contour · sommets confondus")
+    # L'ordre de dessin, l'origine et l'unité d'un même logo ne créent pas une vitrine distincte.
+    # Un arrondi avant l'épreuve d'intersection peut décoller un sommet posé sur une arête.
+    contour = [((x - x0) / rayon, (z - z0) / rayon) for x, z in points]
+    def orientation(a, b, p):
+        determinant = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+        return 0 if abs(determinant) <= 1e-6 else determinant
+
+    def croise(a, b, c, d):
+        for axe in (0, 1):
+            if max(a[axe], b[axe]) < min(c[axe], d[axe]) or max(c[axe], d[axe]) < min(a[axe], b[axe]):
+                return False
+        return orientation(a, b, c) * orientation(a, b, d) <= 0 and orientation(c, d, a) * orientation(c, d, b) <= 0
+
+    # L’arrondi peut aussi aplatir un triangle ou refermer un passage.
+    # Contrôler le tracé fourni, puis les sommets qui seront extrudés.
+    arrondi = [(round(x, 6), round(z, 6)) for x, z in contour]
+    for version in (contour, arrondi):
+        if len(set(version)) != len(version):
+            raise ValueError("motif.contour · sommet répété")
+        bords = list(zip(version, version[1:] + version[:1]))
+        for k, (a, b) in enumerate(bords):
+            if orientation(version[k - 1], a, b) == 0:
+                raise ValueError("motif.contour · retirer les sommets alignés ou le retour sur une arête")
+            for c, d in bords[k + 2:]:
+                if a != d and croise(a, b, c, d):
+                    raise ValueError("motif.contour · deux arêtes se touchent ou se croisent")
+    if sum(x * v - z * u for (x, z), (u, v) in bords) < 0:
+        arrondi.reverse()
+    debut = arrondi.index(min(arrondi))
+    return tuple(arrondi[debut:] + arrondi[:debut]), fond, face
 
 
 def reglages(famille):

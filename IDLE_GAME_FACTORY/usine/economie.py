@@ -1,4 +1,5 @@
 """Équilibrage : le banc fait jouer le vrai moteur, ce module lit les résultats, ajuste et recommence."""
+import hashlib
 import json
 import math
 import os
@@ -29,13 +30,107 @@ SURETE = ("distrait", "absent")
 _ANCIEN = re.compile(r"\bEpreuves\.cs\(\d+,\d+\).*\bCS(?:0117|1061)\b.*\bParkSession\b.*\b(?:ArrivalsClosed|ParkingBuildProgress)\b")
 _CACHE_REDUIT = "economie"
 _PORTEE_REDUITE = dict(mode_banc="economie_seule", ouverture_approximative=True, epreuves_disponibles=False)
+_CACHE_PANORAMA = "economie-panorama"
+_PORTEE_PANORAMA = dict(_PORTEE_REDUITE, ouverture_approximative=False, ouverture_panorama=True)
+_OUVERTURE = MOTEUR / "ParkSession.Opening.cs"
+# ParkGame.cs de d4f514e, après _instructions. Start appelle Enter et seule
+# une sauvegarde chargée peut y remplacer le panorama. Une autre révision
+# demande une nouvelle comparaison avec le lecteur avant de la reconnaître.
+_LECTEUR_PANORAMA = "6e1a2ce6a2f66eafb43016fc199cc9b5ee1226834ed578a0f201536a2f782e06"
 
 
-def _construire(moteur, lieu, cle, *, economie_seule=False):
+def sources_banc(moteur):
+    """Mêmes dépendances pour l'exécutable en cache et les étapes de la chaîne."""
+    sources = (USINE / "banc", moteur)
+    if moteur == MOTEUR:
+        return sources
+    parc = moteur.parent / "Park"
+    return (*sources, _OUVERTURE, parc / "ParkPanorama.cs", parc / "ParkGame.cs", parc / "ParkCatalog.cs")
+
+
+# Reconnaître uniquement la forme du lecteur historique. On ne compile jamais
+# le code du panorama. Les littéraux sont indivisibles, y compris leurs espaces.
+_MOTS_CS = re.compile(r"""//[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\w+|==|!=|=>|>=|<=|\?\?|\|\||&&|\+\+|--|\S""")
+
+
+def _instructions(chemin):
+    source = chemin.read_text("utf-8-sig")
+    # Deux blocs de débogage du lecteur Windows sont absents en partie normale.
+    # Une directive inconnue ou un littéral complexe laisse l'amorce approximative.
+    if chemin.name == "ParkGame.cs":
+        source = re.sub(r"(?m)^#if UNITY_EDITOR \|\| PARK_REVIEW\n[^#]*^#endif[ \t]*$", "", source)
+    if any(s in source for s in ('/*', '@"', '"""')):
+        raise ValueError
+    mots = []
+    for mot in _MOTS_CS.findall(source):
+        if mot.startswith("//"):
+            continue
+        if mot in ('"', "'", "#"):
+            raise ValueError
+        # Une accolade ou un appel écrit dans une chaîne ne doit rien déclencher.
+        mots.append("@" + mot.encode().hex() if mot[0] in ('"', "'") else mot)
+    code = " ".join(mots)
+    if re.search(r"\busing \w+ = ", code):
+        raise ValueError
+    return code
+
+
+def _corps(code, signature):
+    signature = " " + " ".join(_MOTS_CS.findall(signature + " {")) + " "
+    code = " " + code + " "
+    if code.count(signature) != 1:
+        raise ValueError
+    suite = code.split(signature)[1].strip()
+    profondeur = 1
+    for i, mot in enumerate(suite):
+        profondeur += (mot == "{") - (mot == "}")
+        if not profondeur:
+            return suite[:i].strip()
+    raise ValueError
+
+
+def _empreinte_lecteur(chemin):
+    return hashlib.sha256(_instructions(chemin).encode("utf-8")).hexdigest()
+
+
+def _classe(chemin, signature):
+    return _corps(_corps(_instructions(chemin), "namespace MobileTycoon.Park"), signature)
+
+
+def _panorama_equivalent(moteur):
+    """Autoriser la seule passerelle dont le code d'ouverture actif concorde."""
+    try:
+        if any("OpenForVisitors" in p.read_text("utf-8-sig") for p in moteur.glob("Park*.cs")):
+            return False
+        _classe(moteur / "ParkSpec.cs", "public sealed class ParkSpec")
+        _classe(moteur / "ParkSession.cs", "public sealed partial class ParkSession")
+        parc = moteur.parent / "Park"
+        if _empreinte_lecteur(parc / "ParkGame.cs") != _LECTEUR_PANORAMA:
+            return False
+        catalogue = _classe(parc / "ParkCatalog.cs", "public static class ParkTools")
+        if catalogue.count("static Vector3 V ( this P3 p ) => new Vector3 ( p . x , p . y , p . z ) ;") != 1:
+            return False
+        actuel = _classe(_OUVERTURE, "public sealed partial class ParkSession")
+        ancien = _classe(parc / "ParkPanorama.cs", "internal sealed class ParkPanorama")
+        ouverture = _corps(ancien, "internal static ParkSession Open(ParkSpec s)")
+        garde = "if ( warm <= 0 || warm > 180 ) return new ParkSession ( s ) ; "
+        if not ouverture.startswith("float cadence = s . arrival . carSeconds ; int warm = s . warmSeconds ; " + garde):
+            return False
+        signature = "static bool Prime(ParkSpec s)"
+
+        def comparer(code):
+            return code.replace("Mathf . ", "Math . ").replace("ParkSession . Hz", "Hz").replace(". At . V ( ) . x", ". At . x")
+
+        return (comparer(ouverture.replace(garde, "", 1)) == _corps(actuel, "internal static ParkSession OpenForVisitors(ParkSpec s)")
+                and comparer(_corps(ancien, signature)) == _corps(actuel, signature))
+    except (OSError, ValueError):
+        return False
+
+
+def _construire(moteur, lieu, cle, *, economie_seule=False, panorama=False):
     args = ["dotnet", "build", str(USINE / "banc/banc.csproj"), "-c", "Release", "-v", "q", "--nologo",
-            f"-p:Core={moteur}{os.sep}", f"-p:Sorties={lieu}{os.sep}"]
-    if economie_seule:
-        args.append("-p:EconomieSeule=true")
+            f"-p:Core={moteur}{os.sep}", f"-p:Sorties={lieu}{os.sep}",
+            f"-p:EconomieSeule={str(economie_seule).lower()}", f"-p:OuverturePanorama={str(panorama).lower()}"]
     r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode:
         lignes = (r.stdout + "\n" + r.stderr).splitlines()
@@ -49,10 +144,11 @@ def compiler(moteur=MOTEUR, *, commande=None):
     """Le banc complet reste prioritaire, y compris pour un paquet figé."""
     if not moteur.is_dir():
         raise Refus("Moteur de simulation introuvable", ["Restaurer le dossier Core du paquet du jeu."])
-    cle = empreinte(moteur, USINE / "banc")
+    cle = empreinte(*sources_banc(moteur))
     lieu = CACHE / f"banc-{COPIE}" / cle
-    reduit = lieu / _CACHE_REDUIT
     repli = moteur != MOTEUR and commande in ("tarifer", "occuper", "jouer", "minute")
+    panorama = repli and _panorama_equivalent(moteur)
+    reduit = lieu / (_CACHE_PANORAMA if panorama else _CACHE_REDUIT)
     for dossier in ((lieu, reduit) if repli else (lieu,)):
         sortie = dossier / "bin/banc.exe"
         marque = dossier / "empreinte.txt"
@@ -67,7 +163,7 @@ def compiler(moteur=MOTEUR, *, commande=None):
                 *erreurs[:8]])
         dire("Paquet figé ancien. Seule la simulation économique est disponible avec ce moteur.")
         lieu = reduit
-        erreurs = _construire(moteur, lieu, cle, economie_seule=True)
+        erreurs = _construire(moteur, lieu, cle, economie_seule=True, panorama=panorama)
     if erreurs:
         raise Refus("Le moteur ne compile pas", erreurs[:8])
     return lieu / "bin/banc.exe"
@@ -95,9 +191,10 @@ def banc(commande, site, *args):
         raise Refus(f"Banc « {commande} » illisible", [str(exc)]) from exc
     # Seuls les profils et la première minute appellent OpenForVisitors.
     # Le binaire réduit peut être réutilisé sans repasser par la compilation.
-    if fige and commande in ("jouer", "minute") and Path(exe).parent.parent.name == _CACHE_REDUIT:
+    mode = Path(exe).parent.parent.name
+    if fige and commande in ("jouer", "minute") and mode in (_CACHE_REDUIT, _CACHE_PANORAMA):
         for mesure in (resultat if commande == "jouer" else [resultat]):
-            mesure.update(_PORTEE_REDUITE)
+            mesure.update(_PORTEE_PANORAMA if mode == _CACHE_PANORAMA else _PORTEE_REDUITE)
     return resultat
 
 
@@ -326,6 +423,8 @@ def _expliquer(tentatives, retenu, arret, minute, erreurs_minute):
     texte = f"Essai {retenu} sur {len(tentatives)} · {issue}. {raison}"
     if minute.get("ouverture_approximative"):
         texte += " Ouverture approximative du paquet figé. La charge reste à vérifier."
+    elif minute.get("ouverture_panorama"):
+        texte += " Amorce conforme au panorama du paquet figé. Les épreuves de charge restent indisponibles."
     if erreurs_minute:
         texte += " " + " · ".join(erreurs_minute)
     premier = tentatives[0]["duree_actif_min"]
@@ -479,6 +578,8 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
     if minute.get("ouverture_approximative"):
         ouverture = "ouverture approximative sans les ajustements de préparation et d’arrivée du lecteur figé"
         dire(f"  Banc économique · {ouverture}. Épreuves de charge indisponibles.")
+    elif minute.get("ouverture_panorama"):
+        ouverture = "même amorce que le panorama du lecteur figé, sans épreuves de charge"
     bilan = dict(tours=tour, defauts=d, duree_h=round(a["fin"] / 60, 2), premier_achat_s=a["premier"], achats_3min=a["achats3"], zones_min=a["zones"],
                  revenus=[a["revenu10"], a["revenuFin"]], attente_max_s=attente["secheresse"],
                  occupation=a["usage"], note=a["note"], profils={b["profil"]: round(b["fin"], 1) for b in bilans},
@@ -494,8 +595,8 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
                              secheresseA="fin de l’attente en minutes actives", gainAbsence="minutes de recettes",
                              usage="fractions mesurées pendant 8 min après 10 min de stabilisation",
                              courbe=["minute active", "pièces/min", "solde", "visiteurs dans le parc"]))
-    if minute.get("ouverture_approximative"):
-        bilan.update(_PORTEE_REDUITE)
+    if minute.get("mode_banc") == "economie_seule":
+        bilan.update(_PORTEE_PANORAMA if minute.get("ouverture_panorama") else _PORTEE_REDUITE)
     ecrire(dossier / "equilibre.json", bilan)
     dire("  " + calibration["explication"])
     if d:

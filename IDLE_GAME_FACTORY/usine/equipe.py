@@ -40,7 +40,7 @@ SOURCES = {
                       "p/Core/ParkSession.Traffic.cs p/Core/ParkSession.Visitors.cs p/Runtime/RoadPath.cs",
     "animation-visiteurs": "p/Park/ParkCrowd.cs p/Park/Shaders/ParkCrowd.shader p/Runtime/VisitorVisual.cs p/Park/ParkMeshes.cs "
                           "Integrations/Snowlift/Visiteurs/Blender/**",
-    "simulation-economie": "u/economie.py p/Core/ParkSession.Economy.cs p/Runtime/TycoonSession.cs "
+    "simulation-economie": "u/economie.py p/Core/ParkSession.Opening.cs p/Core/ParkSession.Economy.cs p/Runtime/TycoonSession.cs "
                            "p/Runtime/FixedStepper.cs f/validation/commerce/equilibre.py",
     "commerce-retour": "p/Core/GuestWallet.cs p/Core/ParkSession.Commerce.cs p/Park/Commerce/StoreServices.cs "
                        "t/Commerce/PlayCommerce.cs t/Commerce/installer.py t/Commerce/serveur/service.py t/Commerce/serveur/requirements.txt",
