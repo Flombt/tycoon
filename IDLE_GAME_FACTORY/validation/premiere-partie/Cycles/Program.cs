@@ -90,3 +90,24 @@ Need(late.phase == Phase.Queue, "Admission trop tardive");
 boarding.Step();
 Need(boarding.Visitors[0].phase == Phase.Ride && boarding.Visitors[0].since == 260, "Départ bloqué par le client en attente");
 Console.WriteLine("OK arrivée trop tardive gardée en file, départ à deux secondes");
+
+// Une file pleine remplit le manège, même quand les places du fond sont loin de l'entrée.
+foreach (int level in new[] { 1, spec.facilities[ride].levels.Length })
+{
+    int inLine = Math.Min(spec.facilities[ride].levels[level - 1].slots, new ParkSession(spec).Preview(ride, level, 1, 1).Queue);
+    var crowd = new Visitor[inLine];
+    for (int n = 0; n < inLine; n++)
+    {
+        crowd[n] = Person(ride, n, Phase.Queue, 200);
+        crowd[n].slot = -1;
+        crowd[n].ticket = n + 1;
+    }
+    var line = Prepare(200, crowd);
+    line.ticket = inLine;
+    line.facilities[ride].level = level;
+    var packed = new ParkSession(spec, line);
+    for (int n = 0; n < 60 * ParkSession.Hz && line.facilities[ride].runUntil == 0; n++) packed.Step();
+    Need(line.facilities[ride].runUntil != 0, "Le manège ne part jamais");
+    Need(packed.Active(ride) == inLine, $"Niveau {level} : départ avec {packed.Active(ride)} personnes alors que {inLine} attendaient");
+}
+Console.WriteLine("OK file pleine embarquée en un seul départ");

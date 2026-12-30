@@ -41,4 +41,4 @@ Unity 6000.2.13f1 et Blender 5.3.1, sous Windows.
 
 Défauts trouvés par l’essai Unity, puis corrigés : une cabine d’ascenseur sur l’allée du rez-de-chaussée, un garde-corps frôlé par une voiture, des pieds enfoncés de 35 cm en haut des escaliers. Le contrôle Blender les refuse ou les évite désormais.
 
-Non couvert : un jeu complet compilé pour chacune des neuf familles, un téléphone réel, les tailles compacte et grande dans Unity. L’exemple `ferme` est refusé à l’étape économie, manège occupé à 8 %, avec ou sans cette bibliothèque.
+Non couvert : un jeu complet compilé pour chacune des neuf familles, un téléphone réel, les tailles compacte et grande dans Unity. Mesures du 30 décembre 2026 sur cette révision : `ferme`, `fete-foraine` et `parc-aquatique` passent l’économie et les épreuves. Pire attente pour sortir du parking : 31, 31 et 50 s. Le car d’excursion revient en 41, 44 et 44 minutes pour 45 permises : la marge est faible, une retouche des modèles ou des trajets peut suffire à la dépasser. Dans un parc très fréquenté, l’atrium souterrain `souterrain/patio` dépasse encore 60 s de sortie : l’épreuve le refuse alors.

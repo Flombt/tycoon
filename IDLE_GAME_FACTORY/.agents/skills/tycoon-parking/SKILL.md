@@ -23,6 +23,8 @@ Un plan décrit d'un coup la chaussée, les places, les marches à pied, la ramp
 
 Une place ouverte garde son emplacement et ses trajets jusqu'au niveau 10. Les extensions s'ouvrent autour des voitures sans arrêter la circulation.
 
+Aux heures de sortie, chaque voiture prête réserve son créneau dans l'ordre d'attente. Les autres partent aussitôt si ces créneaux tiennent à deux secondes près, et les piétons respectent les deux premiers. Ne jamais arrêter tout le parking pour une seule voiture. Une allée droite sans issue vise 16 places au plus avant l'ouverture de la voie suivante (`relais`). Juger l'attente sur plusieurs tirages : un seul peut être chanceux. Mesurer aussi le pas de simulation le plus lent, le jeu tourne sur téléphone.
+
 ## Règles mesurées
 
 | Règle | Raison |

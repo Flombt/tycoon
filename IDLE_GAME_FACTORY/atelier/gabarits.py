@@ -32,7 +32,13 @@ def place(ride, acces=(), sortie=(), lane=None, pose='debout', cap=0, mode='', p
 def mobile(nom, sorte, pivot=(0, 0, 0), vitesse=1.0):
     """pièce animée par le jeu : rotation (tourne avec l'activité), houle, balance, toupie (tourne sans arrêt)"""
     MOBILES.append(dict(nom=nom, sorte=sorte, pivot=pivot, vitesse=vitesse))
-    return part('Mobile ' + nom)
+    return _Mobile('Mobile ' + nom)
+
+
+class _Mobile(part):
+    """tout ce qui est posé dedans bouge avec la pièce, éléments réutilisables compris (chevaux, nacelles)"""
+    def __enter__(self): super().__enter__(); MOD[0] += 1
+    def __exit__(self, *a): MOD[0] -= 1; return super().__exit__(*a)
 
 
 def employe(x, y, z=0, cap=180):
@@ -338,11 +344,13 @@ def cabines(n):
     with part('Cabines'):
         for i in range(fond):
             x = (i - (fond - 1) / 2) * e; cabine(x, yb, 0, m[i % 3])
-            place((x, yb, 0), [(x * .55, yb - 1.9, 0), (x, yb - 1.35, 0), (x, yb, 0)], [(x, yb - 1.35, 0), (x * .55 + .4, yb - 1.9, 0)], cap=180, mode='cabine')
+            if n < 3: place((x, yb, 0), [(x * .55, yb - 1.9, 0), (x, yb - 1.35, 0), (x, yb, 0)], [(x, yb - 1.35, 0), (x * .55 + .4, yb - 1.9, 0)], cap=180, mode='cabine')
+            else:          # au ras des portes : ni les cabines de côté ni le lavabo ne coupent le passage
+                q = max(-l / 2 + 2.0, min(l / 2 - 2.0, x)); w = max(-l / 2 + 2.0, min(l / 2 - 2.0, x * .55)); place((x, yb, 0), [(w, yb - 1.9, 0), (q, yb - 1.08, 0), (x, yb - 1.08, 0), (x, yb, 0)], [(x, yb - 1.08, 0), (q, yb - 1.08, 0), (min(l / 2 - 2.0, w + .4), yb - 1.9, 0)], cap=180, mode='cabine')
         for q, sg in ((g, -1), (d, 1)):
             for i in range(q):
                 x, y = sg * (l / 2 - .85), yb - 2.2 - i * e; cabine(x, y, 90 * sg * -1, m[(i + 1) % 3])
-                place((x, y, 0), [(sg * (l / 2 - 2.5), y, 0), (x, y, 0)], [(sg * (l / 2 - 2.5), y, 0)], cap=-90 * sg, mode='cabine')
+                place((x, y, 0), [(-1.35, F + 2.35, 0), (sg * (l / 2 - 2.5), y, 0), (x, y, 0)], [(sg * (l / 2 - 2.5), y, 0), (1.35, F + 2.35, 0)], cap=-90 * sg, mode='cabine')      # on contourne la jardinière du parvis
     with part('Toiture'):
         if n >= 3:
             y0 = yb - .95; (toit_pente if n == 3 else verriere)(-bx - .2, bx + .2, y0, p / 2, H + .12, H + .75, **(dict(m=C['toit'], joint=C['toitj']) if n == 3 else dict(n=max(3, fond))))
@@ -363,7 +371,7 @@ def cabines(n):
             x = l / 2 - .9 if not d else 0
             if not d:
                 box((x, yb - 1.7, .5), (1.4, .5, .8), 'beton'); box((x, yb - 1.7, .92), (1.5, .56, .07), 'ivoire'); [cyl((x + t, yb - 1.72, .95), .17, .012, 'eau2', 10) for t in (-.36, .36)]
-    verdure([(-l / 2 + .55, F + .9, .7), (l / 2 - .55, F + .9, .7)] if n > 2 else [(bx + .1, yb - 2.0, 1.2)], n)
+    verdure([(-l / 2 + .55, F + .9, .7), (l / 2 - .55, F + .9, .7)] if n > 2 else [(bx + (.1 if n > 1 else .85), yb - (2.0 if n > 1 else .3), 1.2)], n)
     if n > 3:
         [lampadaire(at=(sg * (l / 2 - .5), F + .45, 0)) for sg in (-1, 1)]
 
