@@ -1,4 +1,0 @@
-interface:
-  display_name: "Publicités récompensées"
-  short_description: "Relier les vidéos à des récompenses facultatives"
-  default_prompt: "Utilise $tycoon-publicites. Intègre les offres vidéo facultatives du jeu et teste les refus, la reprise et la remise unique."

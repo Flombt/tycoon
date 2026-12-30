@@ -1,7 +1,0 @@
-{"etapes": [
- {"fait": "vue", "nom": "depart", "x": 0, "z": -2, "l": 38},
- {"fait": "controle", "nom": "départ"},
- {"fait": "coins", "nom": "depart"},
- {"fait": "parcelle", "l": 52},
- {"fait": "coins", "nom": "complet"}
-]}

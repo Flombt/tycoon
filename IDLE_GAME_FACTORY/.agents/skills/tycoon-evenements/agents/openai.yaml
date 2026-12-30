@@ -1,4 +1,0 @@
-interface:
-  display_name: "Événements du décor"
-  short_description: "Choisir un événement 3D qui appartient au thème du jeu"
-  default_prompt: "Utilise $tycoon-evenements. Choisis un événement crédible pour ce lieu, modèle-le et vérifie son arrivée, son gabarit et son départ en jeu."

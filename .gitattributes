@@ -1,8 +1,0 @@
-* -text
-*.jpg binary
-*.png binary
-*.blend binary
-*.bytes binary
-# Ces fichiers conservent les octets du patch et les espaces sérialisés par Unity.
-Integrations/Snowlift/Visiteurs/Visiteurs.patch -whitespace
-Integrations/Snowlift/Visiteurs/Skieurs/*.asset -whitespace

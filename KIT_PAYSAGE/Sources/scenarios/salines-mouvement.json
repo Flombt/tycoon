@@ -1,9 +1,0 @@
-{"etapes": [
- {"fait": "tout"},
- {"fait": "travelling", "nom": "ouest-nord", "x": -42, "z": 0, "x2": -30, "z2": 120, "l": 34, "images": 8},
- {"fait": "travelling", "nom": "est-large", "x": 45, "z": 120, "x2": 45, "z2": -20, "l": 80, "images": 6},
- {"fait": "vue", "nom": "coin-nord-ouest", "x": -35, "z": 104, "l": 103},
- {"fait": "vue", "nom": "coin-nord-est", "x": 40, "z": 104, "l": 103},
- {"fait": "vue", "nom": "coin-sud-ouest", "x": -35, "z": -34, "l": 103},
- {"fait": "vue", "nom": "coin-sud-est", "x": 40, "z": -34, "l": 103}
-]}

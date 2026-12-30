@@ -1,5 +1,0 @@
-{
-  "name": "MobileTycoon",
-  "rootNamespace": "MobileTycoon",
-  "references": ["Unity.InputSystem"]
-}

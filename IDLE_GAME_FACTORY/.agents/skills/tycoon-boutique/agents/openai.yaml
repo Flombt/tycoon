@@ -1,4 +1,0 @@
-interface:
-  display_name: "Boutique de joyaux"
-  short_description: "Équilibrer les joyaux, les lots et les achats en jeu"
-  default_prompt: "Utilise $tycoon-boutique. Équilibre la boutique de ce jeu, branche les échanges et vérifie qu’un achat ne peut être crédité qu’une fois."

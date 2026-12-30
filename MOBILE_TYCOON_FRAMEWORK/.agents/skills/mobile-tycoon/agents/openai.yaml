@@ -1,4 +1,0 @@
-interface:
-  display_name: "Mobile Tycoon"
-  short_description: "Créer, reprendre et vérifier un tycoon Unity en portrait"
-  default_prompt: "Utilise $mobile-tycoon pour intégrer le prochain lot dans le jeu Unity et vérifier la reprise."

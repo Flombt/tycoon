@@ -1,6 +1,0 @@
-{"etapes": [
- {"fait": "tout"},
- {"fait": "mesure", "nom": "normal", "x": -6, "z": 80, "l": 34},
- {"fait": "mesure", "nom": "large", "x": 2, "z": 52, "l": 66},
- {"fait": "mesure", "nom": "maximal", "x": 2, "z": 52, "l": 103}
-]}
