@@ -89,7 +89,7 @@ Comment les pièces s'emboîtent et quel fichier fait quoi : [squelette](referen
 - Windows portrait 486 × 864. Ne compiler ni tester un APK sans demande explicite de la personne pour la tâche en cours. Publier ou envoyer uniquement sur demande ; une mission qui demande des envois réguliers vaut accord pour sa propre branche, jamais pour `main`.
 - Ne déclarer vérifié que ce que `etat` montre comme fait. Le reste se dit « non vérifié ».
 - Aucune ressource extérieure par défaut. Sons et modèles sont calculés ici.
-- Ni vidéo, ni rendu décoratif, ni rapport : les captures de la revue suffisent. Exception : une mission d'expérimentation qui demande un journal ou un audit. L'écrire dans `validation/experiences/<jeu>/`, et copier le concept et les modèles sources dans `exemples/` : `Futurs_jeux` n'est jamais publié.
+- Ni vidéo, ni rendu décoratif, ni rapport : les captures de la revue suffisent. Exception : une mission d'expérimentation qui demande un journal ou un audit. L'écrire dans `docs/experiences/<jeu>/`, et copier le concept et les modèles sources dans `exemples/` : `Futurs_jeux` n'est jamais publié.
 
 ## Répartir le travail
 
