@@ -113,7 +113,7 @@ static class Epreuves
             }
             if (k % 900 == 0) foreach (int id in positions.Keys.Where(x => !vivants.Contains(x)).ToList()) { positions.Remove(id); vu.Remove(id); }
             if (k % (120 * ParkSession.Hz) == 0 && k > 0) { Non(plein.State.served == servisAvant, "plus aucun visiteur servi pendant deux minutes"); servisAvant = plein.State.served; }
-            if (k % 30 == 0) Reservations(plein, Non);
+            if (k % 30 == 0) Banc.Reservations(plein, Non);
         }
         Reseau(plein, itineraires, mesures, Non);
         mesures["pas_max"] = Math.Round(saut, 3);
@@ -144,7 +144,7 @@ static class Epreuves
         mesures["voitures_restantes"] = plein.State.cars.Count;
         Non(plein.State.nextCar != voitures || plein.State.nextVisitor != attendus, "arrivées après fermeture différentes des déposes engagées");
         Non(EnCours(), $"parc encore occupé après une heure de fermeture · {plein.Visitors.Count} visiteurs dont {plein.Visitors.Count(v => v.car == -1)} de la navette, {plein.State.cars.Count} voitures");
-        Reservations(plein, Non);
+        Banc.Reservations(plein, Non);
         for (int i = 0; i < s.facilities.Length; i++)
             Non(plein.Waiting(i) != 0 || plein.Active(i) != 0 || plein.Reserved(i) != 0, $"{s.facilities[i].id} reste engagé après fermeture");
 
@@ -315,7 +315,7 @@ static class Epreuves
                         Math.Min(moins, foules.Expected(j));
                 Non(moins < int.MaxValue && foules.Expected(v.next) - 1 > moins + 3, $"{s.facilities[v.next].id} reçoit un visiteur alors qu'une activité a moins de monde");
             }
-            if (k % 15 == 0) Reservations(foules, Non);
+            if (k % 15 == 0) Banc.Reservations(foules, Non);
         }
         mesures["refuses"] = refuses;
         Non(refuses == 0, "l'affluence n'a fait refuser personne : le cas n'est pas éprouvé");
@@ -1070,24 +1070,4 @@ static class Epreuves
         return j;
     }
 
-    // Les compteurs de places doivent toujours correspondre à des visiteurs vivants.
-    static void Reservations(ParkSession j, Action<bool, string> non)
-    {
-        for (int i = 0; i < j.Site.facilities.Length; i++)
-        {
-            int marche = 0, dedans = 0;
-            foreach (var v in j.Visitors)
-            {
-                if (v.next == i) marche++;
-                non(v.paid && v.goal == j.Gate && v.phase == Phase.Leave && v.next < 0, "un billet est vendu sans place réservée");
-                non(v.refused && v.paid, "un visiteur refusé a payé");
-                if (v.goal != i) continue;
-                if (v.phase == Phase.Walk || v.phase == Phase.Queue) marche++;
-                if (v.phase == Phase.Access || v.phase == Phase.Seated || v.phase == Phase.Ride) dedans++;
-            }
-            non(marche != j.Reserved(i), $"{j.Site.facilities[i].id} : réservation non libérée");
-            non(dedans != j.Active(i), $"{j.Site.facilities[i].id} : place occupée par personne");
-            non(j.Reserved(i) > Math.Max(1, j.QueuePlaces(i)), $"{j.Site.facilities[i].id} : file au-delà de sa capacité");
-        }
-    }
 }

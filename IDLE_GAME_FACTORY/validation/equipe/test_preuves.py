@@ -89,6 +89,8 @@ class Passages(unittest.TestCase):
         self.assertTrue(preuves.verifier_sorties(site, critique))
         ancien = {"sortie_roue_N1_superposition_s": .1}
         self.assertEqual(preuves.verifier_sorties(site, ancien, fige=True), [])
+        self.assertTrue(preuves.verifier_sorties(site, ancien | {"charge_partielle": True}, fige=True))
+        self.assertTrue(preuves.verifier_sorties(site, valide | {"charge_partielle": True}, fige=False))
         self.assertTrue(preuves.verifier_sorties(site, ancien))
 
     def test_vitesse_et_palier_intermediaire(self):

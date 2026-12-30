@@ -31,6 +31,7 @@ static class Banc
             "jouer" => Jouer(site, double.Parse(a[2])),
             "minute" => PremiereMinute(site),
             "occuper" => Occuper(site),
+            "charge" => Occuper(site, true),
 #if !ECONOMIE_SEULE
             "eprouver" => Epreuves.Tout(site, Copie),
 #endif
@@ -196,8 +197,29 @@ static class Banc
         return bilans;
     }
 
-    // le parc terminé, tout au maximum : dix minutes pour se remplir, huit pour mesurer
-    static object Occuper(ParkSpec s)
+    // Même règle au cours des épreuves et du diagnostic des archives.
+    internal static void Reservations(ParkSession j, Action<bool, string> non)
+    {
+        for (int i = 0; i < j.Site.facilities.Length; i++)
+        {
+            int marche = 0, dedans = 0;
+            foreach (var v in j.Visitors)
+            {
+                if (v.next == i) marche++;
+                non(v.paid && v.goal == j.Gate && v.phase == Phase.Leave && v.next < 0, "un billet est vendu sans place réservée");
+                non(v.refused && v.paid, "un visiteur refusé a payé");
+                if (v.goal != i) continue;
+                if (v.phase == Phase.Walk || v.phase == Phase.Queue) marche++;
+                if (v.phase == Phase.Access || v.phase == Phase.Seated || v.phase == Phase.Ride) dedans++;
+            }
+            non(marche != j.Reserved(i), $"{j.Site.facilities[i].id} : réservation non libérée");
+            non(dedans != j.Active(i), $"{j.Site.facilities[i].id} : place occupée par personne");
+            non(j.Reserved(i) > Math.Max(1, j.QueuePlaces(i)), $"{j.Site.facilities[i].id} : file au-delà de sa capacité");
+        }
+    }
+
+    // Parc au maximum, dix minutes pour se remplir puis huit de mesure.
+    static object Occuper(ParkSpec s, bool diagnostic = false)
     {
         var etat = new ParkSession(s).State;
         etat.visitors.Clear();
@@ -214,10 +236,36 @@ static class Banc
         }
         var j = new ParkSession(s, etat);
         for (int k = 0; k < 600 * ParkSession.Hz; k++) j.Step();
-        return Occupation(j, 480);
+        if (!diagnostic) return Occupation(j, 480);
+
+        // Aucune fermeture artificielle, aucune jauge reconstruite. Ne garder
+        // que les mesures directement accessibles sur ce moteur.
+        var anomalies = new HashSet<string>();
+        int releves = 0, pic = 0, attente = 0, reservations = 0;
+        var avant = j.State.facilities.Select(f => f.served).ToArray();
+        void Observer()
+        {
+            releves++;
+            pic = Math.Max(pic, j.Visitors.Count);
+            attente = Math.Max(attente, j.Visitors.Count(v => v.phase == Phase.Queue));
+            int total = 0;
+            for (int i = 0; i < s.facilities.Length; i++) total += j.Reserved(i);
+            reservations = Math.Max(reservations, total);
+            Reservations(j, (ko, message) => { if (ko) anomalies.Add(message); });
+        }
+        var occupation = Occupation(j, 480, Observer);
+        var services = Enumerable.Range(0, avant.Length).ToDictionary(
+            i => s.facilities[i].id, i => j.State.facilities[i].served - avant[i]);
+        return new
+        {
+            charge_partielle = true, defauts = anomalies.OrderBy(x => x, StringComparer.Ordinal).ToArray(),
+            mesures = new { charge_partielle = true, prechauffage_s = 600, duree_s = 480,
+                releves, visiteurs_pic = pic, file_pic = attente, reservations_pic = reservations,
+                occupation, services }
+        };
     }
 
-    static Dictionary<string, double> Occupation(ParkSession j, int secondes)
+    static Dictionary<string, double> Occupation(ParkSession j, int secondes, Action observer = null)
     {
         int n = j.Site.facilities.Length, releves = 0;
         var occupe = new double[n];
@@ -227,6 +275,7 @@ static class Banc
             j.Step();
             if (k % (2 * ParkSession.Hz) != 0) continue;
             releves++;
+            observer?.Invoke();
             for (int i = 0; i < n; i++) occupe[i] += j.Active(i) / (double)Math.Max(1, j.Slots(i));
             marche += j.Visitors.Count(v => v.phase == Phase.Walk) / (double)Math.Max(1, j.Visitors.Count);
             file += j.Visitors.Count(v => v.phase == Phase.Queue) / (double)Math.Max(1, j.Visitors.Count);

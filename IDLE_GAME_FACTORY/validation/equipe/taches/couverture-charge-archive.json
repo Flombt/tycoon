@@ -1,0 +1,14 @@
+{
+  "titre": "Mesurer la charge des archives sans admettre un rapport incomplet",
+  "controle": "Comparer 240 relevés à l’occupation de référence sur cinq parcs et quatre moteurs, vérifier les réservations, les substitutions et le refus complet quand les sondes manquent.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/essais.md",
+    "IDLE_GAME_FACTORY/banc/Banc.cs",
+    "IDLE_GAME_FACTORY/banc/Epreuves.cs",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/economie.py",
+    "IDLE_GAME_FACTORY/usine/preuves.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_preuves.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_scelles.py"
+  ]
+}

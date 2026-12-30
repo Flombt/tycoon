@@ -117,6 +117,8 @@ def verifier_sorties(site, mesures, fige=False):
     """Reprendre les paliers de Cycles et les mesures de Sorties, avant et après scellement."""
     if not isinstance(mesures, dict):
         return ["Mesures de sortie absentes"]
+    if "charge_partielle" in mesures:
+        return ["Une charge partielle ne valide pas les épreuves du parc."]
     if fige and not any(k.startswith("sorties_") or k.endswith(("_continu_s", "_segments",
                         "_sortie_pas", "_marge_continue_s")) for k in mesures):
         return []  # Les anciens bancs n'enregistraient que les poses au pas.
@@ -423,6 +425,8 @@ def verifier(dossier):
             if etape == "economie":
                 minute = r.get("premiere_minute")
             if etape == "epreuves":
+                if "charge_partielle" in r:
+                    erreurs.append(f"{chemin} · relevé de charge partiel")
                 erreurs.extend(verifier_sorties(site, r.get("mesures"), fige))
             if etape == "revue":
                 if not revue_complete(r):

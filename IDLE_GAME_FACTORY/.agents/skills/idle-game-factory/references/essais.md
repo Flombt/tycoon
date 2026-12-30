@@ -77,3 +77,11 @@ Les vues qui doivent être distinctes sont comparées par dimensions et pixels R
 | Captures regardées | thème, sol, chemins, lisibilité | le mouvement |
 
 Ce qui n'est dans aucune ligne se dit « non vérifié » : sons écoutés, téléphone, autre PC.
+
+### Relevé de charge d’une archive
+
+Lorsqu’un paquet figé empêche la compilation des épreuves pour les seules sondes connues, le pilote de production tente automatiquement un relevé avec le moteur du jeu. La production reste bloquée. Une autre erreur de code est renvoyée immédiatement.
+
+Dans `Fabrique/charge-archive.json`, vérifier les empreintes des entrées, la présence de `charge_partielle` et la valeur fausse de `epreuves_completes`. Ce champ décrit le contenu du relevé. Il ne préjuge pas des sondes dont le moteur dispose. Le parc entièrement construit se remplit dix minutes. Le banc observe ensuite huit minutes à raison d’un relevé toutes les deux secondes, avec les mêmes calculs que la commande `occuper`. Les services sont comptés sur toute la fenêtre. Les pics de présence, de file et de réservation sont échantillonnés. La vérification des réservations est commune aux épreuves complètes et à ce diagnostic.
+
+La commande ne crée jamais `epreuves.json` à partir de ces observations. Un contrôle de charge concluant ne prouve ni la fermeture des arrivées, ni la jauge de travaux du parking, ni les scénarios complets de sortie. En cas d’échec, lire le diagnostic courant dans le refus. Si un rapport antérieur existe, `economie.charge_archive(dossier, relire=True)` vérifie sa concordance avec le site, le moteur et le banc actuels avant comparaison.

@@ -260,6 +260,53 @@ class Scelles(unittest.TestCase):
         self.assertEqual(economie.empreinte(*economie.sources_banc(local)), sources)
         self.assertEqual((local / "Session.cs").read_bytes(), b"modification locale")
 
+    def _charge(self):
+        moteur = self._copie_figee()
+        d = self.d / "Fabrique"
+        ecrire(d / "Site.json", {"facilities": [{"id": "entree"}]})
+        mesures = dict(charge_partielle=True, prechauffage_s=600, duree_s=480, releves=240,
+                       visiteurs_pic=45, file_pic=3, reservations_pic=7, services=dict(entree=81),
+                       occupation=dict(_file=.05, _marche=.25, entree=.5))
+        return d, moteur / "Session.cs", dict(charge_partielle=True, mesures=mesures, defauts=[])
+
+    def test_charge_informative_sur_refus_du_vieux_banc(self):
+        d, moteur, rapport = self._charge()
+        limite = economie._SondesAbsentes("Sondes absentes", ["ParkingBuildProgress"])
+        with patch.object(economie, "banc", side_effect=[limite, rapport]) as lancer:
+            with self.assertRaisesRegex(Refus, "charge-archive.json"):
+                economie.eprouver(d)
+            self.assertEqual([a.args[0] for a in lancer.call_args_list], ["eprouver", "charge"])
+        self.assertFalse((d / "epreuves.json").exists())
+        self.assertEqual(economie.charge_archive(d, relire=True), rapport["mesures"])
+        for fichier in (d / "Site.json", moteur):
+            contenu = fichier.read_bytes()
+            fichier.write_bytes(contenu + b" ")
+            with self.assertRaisesRegex(Refus, "archive"):
+                economie.charge_archive(d, relire=True)
+            fichier.write_bytes(contenu)
+        with patch.object(economie, "banc", side_effect=Refus("autre cause", ["erreur de code"])) as lancer:
+            with self.assertRaisesRegex(Refus, "autre cause"):
+                economie.eprouver(d)
+            self.assertEqual(lancer.call_count, 1)
+        with patch.object(economie, "banc", return_value=rapport):
+            with self.assertRaisesRegex(Refus, "incomplètes"):
+                economie.eprouver(d)
+        self.assertFalse((d / "epreuves.json").exists())
+
+    def test_charge_archive_incomplete(self):
+        d, _, rapport = self._charge()
+        for champ, valeur in (("releves", 239), ("duree_s", 120), ("visiteurs_pic", 0), ("file_pic", 46),
+                              ("reservations_pic", False), ("occupation", {}),
+                              ("services", {"entree": 0}), ("services", {"autre": 40}),
+                              ("occupation", {"_file": .25, "_marche": float("nan"), "entree": .25})):
+            essai = rapport | {"mesures": rapport["mesures"] | {champ: valeur}}
+            with self.subTest(champ=champ), patch.object(economie, "banc", return_value=essai), self.assertRaises(Refus):
+                economie.charge_archive(d)
+        with patch.object(economie, "banc", return_value=rapport | {"defauts": ["réservation non libérée"]}):
+            with self.assertRaises(Refus):
+                economie.charge_archive(d)
+        self.assertFalse((d / "charge-archive.json").exists())
+
     def test_bilan_ouverture_du_banc_fige(self):
         self._copie_figee()
         dossier = self.d / "Fabrique"

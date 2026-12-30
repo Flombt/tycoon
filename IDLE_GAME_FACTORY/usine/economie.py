@@ -146,7 +146,7 @@ def compiler(moteur=MOTEUR, *, commande=None):
         raise Refus("Moteur de simulation introuvable", ["Restaurer le dossier Core du paquet du jeu."])
     cle = empreinte(*sources_banc(moteur))
     lieu = CACHE / f"banc-{COPIE}" / cle
-    repli = moteur != MOTEUR and commande in ("tarifer", "occuper", "jouer", "minute")
+    repli = moteur != MOTEUR and commande in ("tarifer", "occuper", "jouer", "minute", "charge")
     panorama = repli and _panorama_equivalent(moteur)
     reduit = lieu / (_CACHE_PANORAMA if panorama else _CACHE_REDUIT)
     for dossier in ((lieu, reduit) if repli else (lieu,)):
@@ -157,11 +157,11 @@ def compiler(moteur=MOTEUR, *, commande=None):
     erreurs = _construire(moteur, lieu, cle)
     if erreurs and moteur != MOTEUR and all(_ANCIEN.search(e) for e in erreurs):
         if not repli:
-            raise Refus("Paquet figé incompatible avec les épreuves actuelles", [
+            raise _SondesAbsentes("Paquet figé incompatible avec les épreuves actuelles", [
                 "Conserver le jeu original et paquet_fige dans Fabrique/etat.json.",
                 "Sur une copie du jeu, rapprocher les modifications du paquet du socle actuel puis rejouer les épreuves.",
                 *erreurs[:8]])
-        dire("Paquet figé ancien. Seule la simulation économique est disponible avec ce moteur.")
+        dire("Paquet figé ancien. Simulations économiques et relevé de charge partiel disponibles.")
         lieu = reduit
         erreurs = _construire(moteur, lieu, cle, economie_seule=True, panorama=panorama)
     if erreurs:
@@ -612,9 +612,79 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
     return bilan
 
 
+class _SondesAbsentes(Refus):
+    """Refus spécifique des anciens moteurs sans les deux sondes connues."""
+
+
+def _entrees_charge(dossier):
+    site = dossier / "Site.json"
+    if not lire(dossier / "etat.json", {}).get("paquet_fige"):
+        raise Refus("Diagnostic réservé à une archive", ["Le paquet du jeu doit être figé."])
+    moteur = paquet_jeu(dossier.parent, True) / "Core"
+    return dict(site=empreinte(site), moteur=empreinte(moteur), banc=empreinte(*sources_banc(moteur)))
+
+
+def _verifier_charge(dossier, rapport):
+    """Une mesure comparable au calcul d'occupation ne suffit jamais à valider le jeu."""
+    if (not isinstance(rapport, dict) or rapport.get("charge_partielle") is not True
+            or rapport.get("epreuves_completes") is not False
+            or not isinstance(rapport.get("mesures"), dict) or not isinstance(rapport.get("defauts"), list)
+            or rapport.get("entrees") != _entrees_charge(dossier)):
+        raise Refus("Diagnostic d’archive invalide", ["Moteur, banc, site ou structure du relevé différents."])
+    m = rapport["mesures"]
+    defauts = list(rapport["defauts"])
+    if (m.get("charge_partielle") is not True or m.get("prechauffage_s") != 600
+            or m.get("duree_s") != 480 or m.get("releves") != 240):
+        defauts.append("Fenêtre d’observation incomplète.")
+    pic = m.get("visiteurs_pic")
+    if (type(pic) is not int or pic < 1 or any(type(m.get(k)) is not int or not 0 <= m[k] <= pic
+                                              for k in ("file_pic", "reservations_pic"))):
+        defauts.append("Comptages de visiteurs incohérents.")
+    lieux = {f["id"] for f in lire(dossier / "Site.json")["facilities"]}
+    services = m.get("services")
+    if (not lieux or not isinstance(services, dict) or set(services) != lieux
+            or any(type(v) is not int or v < 1 for v in services.values())):
+        defauts.append("Installation absente ou sans service pendant la mesure.")
+    usage = m.get("occupation")
+    if (not isinstance(usage, dict) or set(usage) != lieux | {"_marche", "_file"}
+            or any(type(v) not in (int, float) or not 0 <= v <= 1 for v in usage.values())):
+        defauts.append("Mesures d’occupation incohérentes.")
+    if defauts:
+        raise Refus("Charge partielle à examiner", [str(v) for v in defauts[:8]])
+
+
+def charge_archive(dossier, *, relire=False):
+    cible = dossier / "charge-archive.json"
+    if relire:
+        rapport = lire(cible)
+    else:
+        entrees = _entrees_charge(dossier)
+        rapport = banc("charge", dossier / "Site.json")
+        if not isinstance(rapport, dict):
+            raise Refus("Diagnostic d’archive invalide", ["Rapport de charge illisible."])
+        rapport["entrees"] = entrees
+        rapport["epreuves_completes"] = False
+        _verifier_charge(dossier, rapport)
+        ecrire(cible, rapport)
+        rapport = lire(cible)
+    _verifier_charge(dossier, rapport)
+    return rapport["mesures"]
+
+
 def eprouver(dossier):
     """blocages, réservations, sauvegarde, fichiers coupés, améliorations sans effet"""
-    r = banc("eprouver", dossier / "Site.json")
+    try:
+        r = banc("eprouver", dossier / "Site.json")
+    except _SondesAbsentes as absence:
+        try:
+            charge_archive(dossier)
+            precision = "Relevé de charge partiel conservé dans charge-archive.json. Les épreuves restent bloquées."
+        except Refus as erreur:
+            precision = "Diagnostic de charge indisponible · " + str(erreur)
+        raise Refus(absence.titre, [precision, *absence.defauts]) from absence
+    if not isinstance(r, dict) or "charge_partielle" in r or (
+            isinstance(r.get("mesures"), dict) and "charge_partielle" in r["mesures"]):
+        raise Refus("Épreuves du parc incomplètes", ["Un diagnostic partiel ne vaut pas validation."])
     ecrire(dossier / "epreuves.json", r)
     if r["defauts"]:
         raise Refus("Simulation à corriger", r["defauts"])
