@@ -1,0 +1,643 @@
+{
+ "id": "botanical-garden",
+ "titre": "Botanical Garden Tycoon",
+ "enseigne": "BELLE-RIVE",
+ "theme": "jardin botanique",
+ "univers": "À Belle-Rive, les arches de fer émeraude et crème guident les promeneurs des roses corail vers la cime du grand figuier tropical.",
+ "evenement": {
+  "modele": "pollen",
+  "icone": "flower",
+  "titre": "Convoi de ruches",
+  "raison": "Les apiculteurs louent un coin de la roseraie pour leurs ruches."
+ },
+ "ambiance": {
+  "palette": "foret",
+  "sol": "herbe",
+  "ciel": "#D3EFE9",
+  "monde": {
+   "sol": "#99C96D",
+   "bord": "#73AE57",
+   "chemin": "#F6DCA6",
+   "bordure": "#DBB679",
+   "route": "#4C606B",
+   "ciel": "#D3EFE9",
+   "soleil": "#FFF0CC",
+   "ombre": "#658798",
+   "lisiere": "#539E60"
+  },
+  "couleurs": {
+   "a": "corail",
+   "b": "teal",
+   "c": "jaune",
+   "toit": "teal",
+   "toitj": "menthe",
+   "pave": "creme",
+   "arbres": [
+    "feuillu"
+   ],
+   "arbustes": [
+    "fougere",
+    "buisson"
+   ]
+  },
+  "decor": {
+   "arbre": [
+    "feuillu",
+    "feuillu-rond"
+   ],
+   "arbuste": [
+    "buisson-fleuri",
+    "fougere",
+    "herbes"
+   ],
+   "rocher": [
+    "rocher"
+   ],
+   "fleur": [
+    "massif"
+   ],
+   "banc": [
+    "banc"
+   ],
+   "lampe": [
+    "lampadaire"
+   ],
+   "poubelle": [
+    "tri"
+   ],
+   "objet": [
+    "jardiniere"
+   ],
+   "lisiere": [
+    "feuillu",
+    "magnolia",
+    "feuillu-rond",
+    "feuillu"
+   ]
+  },
+  "palette_retouches": {
+   "rose": "FF9DB3",
+   "framboise": "D23262",
+   "feuille2": "388453",
+   "pin": "22654C",
+   "corail": "FA644D"
+  }
+ },
+ "sons": {
+  "tempo": 88,
+  "gamme": "lydien",
+  "instrument": "marimba",
+  "fond": "oiseaux"
+ },
+ "parking": {
+  "titre": "Parking des platanes",
+  "terrain": {
+   "relief": "plat",
+   "largeur": 64,
+   "profondeur": 38,
+   "visiteurs": 156
+  }
+ },
+ "zones": [
+  {
+   "titre": "Allée des roses",
+   "accroche": "Du parvis à la pergola",
+   "nouveaute": "Circuit à pied entre les roses et pause gourmande"
+  },
+  {
+   "titre": "Clos des semis",
+   "accroche": "Les secrets des greffes",
+   "nouveaute": "Démonstrations par groupes et tables au verger"
+  },
+  {
+   "titre": "Jardin des géants",
+   "accroche": "Au sommet du figuier",
+   "nouveaute": "Passerelle aérienne et graines à emporter"
+  }
+ ],
+ "installations": [
+  {
+   "id": "accueil",
+   "titre": "Porte Magnolia",
+   "action": "Prennent un billet",
+   "unite": "entrées",
+   "zone": 0,
+   "role": "entrance",
+   "mode": "guichet",
+   "decor3d": "accueil",
+   "emprise": [
+    13,
+    7
+   ],
+   "hauteur": 5.5,
+   "attrait": 3,
+   "prix": 4,
+   "paliers": [
+    {
+     "nom": "Porte du jardin",
+     "apport": "1 en service et 8 en attente",
+     "places": 1,
+     "file": 8,
+     "duree": 5
+    },
+    {
+     "nom": "Double caisse",
+     "apport": "2 en service et 10 en attente",
+     "places": 2,
+     "file": 10,
+     "duree": 5
+    },
+    {
+     "nom": "Auvent de toile",
+     "apport": "3 en service et 14 en attente",
+     "places": 3,
+     "file": 14,
+     "duree": 4.5
+    },
+    {
+     "nom": "Porche émeraude",
+     "apport": "4 en service et 18 en attente",
+     "places": 4,
+     "file": 18,
+     "duree": 4.5
+    },
+    {
+     "nom": "Grande galerie",
+     "apport": "5 en service et 22 en attente",
+     "places": 5,
+     "file": 22,
+     "duree": 4
+    }
+   ],
+   "ouvert": 1,
+   "personnel": "Caissiers"
+  },
+  {
+   "id": "roseraie",
+   "titre": "Roseraie corail",
+   "action": "Suivent le sentier des roses",
+   "unite": "promenades",
+   "zone": 0,
+   "role": "activity",
+   "mode": "circuit",
+   "decor3d": "roseraie",
+   "emprise": [
+    16,
+    13
+   ],
+   "hauteur": 8,
+   "attrait": 5,
+   "prix": 7,
+   "paliers": [
+    {
+     "nom": "Rosiers anciens",
+     "apport": "3 promeneurs, un départ toutes les 6 s",
+     "places": 3,
+     "file": 5,
+     "duree": 18,
+     "intervalle": 6,
+     "voies": 1
+    },
+    {
+     "nom": "Arceaux en fleur",
+     "apport": "4 promeneurs, un départ toutes les 4.5 s",
+     "places": 4,
+     "file": 7,
+     "duree": 18,
+     "intervalle": 4.5,
+     "voies": 1
+    },
+    {
+     "nom": "Pergola",
+     "apport": "5 promeneurs, un départ toutes les 3.6 s",
+     "places": 5,
+     "file": 9,
+     "duree": 18,
+     "intervalle": 3.6,
+     "voies": 1
+    },
+    {
+     "nom": "Galerie grimpante",
+     "apport": "6 promeneurs, un départ toutes les 3 s",
+     "places": 6,
+     "file": 11,
+     "duree": 18,
+     "intervalle": 3,
+     "voies": 1
+    },
+    {
+     "nom": "Rotonde des roses",
+     "apport": "7 promeneurs, un départ toutes les 2.6 s",
+     "places": 7,
+     "file": 13,
+     "duree": 18,
+     "intervalle": 2.6,
+     "voies": 1
+    }
+   ],
+   "ouvert": 1,
+   "personnel": "Guides",
+   "son": "calme"
+  },
+  {
+   "id": "glaces",
+   "titre": "Sorbets du verger",
+   "action": "Goûtent un sorbet à la rose",
+   "unite": "sorbets",
+   "zone": 0,
+   "role": "food",
+   "mode": "guichet",
+   "decor3d": "kiosque",
+   "emprise": [
+    8,
+    6
+   ],
+   "hauteur": 4.8,
+   "attrait": 1,
+   "prix": 5,
+   "paliers": [
+    {
+     "nom": "Chariot",
+     "apport": "1 en service et 4 en attente",
+     "places": 1,
+     "file": 4,
+     "duree": 7
+    },
+    {
+     "nom": "Kiosque",
+     "apport": "1 en service et 6 en attente",
+     "places": 1,
+     "file": 6,
+     "duree": 5
+    },
+    {
+     "nom": "Deux comptoirs",
+     "apport": "2 en service et 8 en attente",
+     "places": 2,
+     "file": 8,
+     "duree": 5
+    },
+    {
+     "nom": "Pavillon",
+     "apport": "3 en service et 10 en attente",
+     "places": 3,
+     "file": 10,
+     "duree": 5
+    },
+    {
+     "nom": "Grande glacerie",
+     "apport": "4 en service et 12 en attente",
+     "places": 4,
+     "file": 12,
+     "duree": 4.5
+    }
+   ],
+   "totem": "cornet"
+  },
+  {
+   "id": "sanitaires",
+   "titre": "Sanitaires",
+   "action": "Passent aux toilettes",
+   "unite": "passages",
+   "zone": 0,
+   "role": "toilet",
+   "mode": "poste",
+   "decor3d": "cabines",
+   "emprise": [
+    8,
+    6
+   ],
+   "hauteur": 4,
+   "attrait": 1,
+   "prix": 1,
+   "paliers": [
+    {
+     "nom": "Deux cabines",
+     "apport": "2 en service et 4 en attente",
+     "places": 2,
+     "file": 4,
+     "duree": 10
+    },
+    {
+     "nom": "Quatre cabines",
+     "apport": "4 en service et 5 en attente",
+     "places": 4,
+     "file": 5,
+     "duree": 10
+    },
+    {
+     "nom": "Bloc central",
+     "apport": "6 en service et 6 en attente",
+     "places": 6,
+     "file": 6,
+     "duree": 9
+    },
+    {
+     "nom": "Doubles ailes",
+     "apport": "8 en service et 8 en attente",
+     "places": 8,
+     "file": 8,
+     "duree": 9
+    },
+    {
+     "nom": "Pavillon familial",
+     "apport": "10 en service et 10 en attente",
+     "places": 10,
+     "file": 10,
+     "duree": 8
+    }
+   ]
+  },
+  {
+   "id": "atelier",
+   "titre": "Atelier botanique",
+   "action": "Apprennent à greffer",
+   "unite": "élèves",
+   "zone": 1,
+   "role": "activity",
+   "mode": "groupe",
+   "decor3d": "spectacle",
+   "emprise": [
+    18,
+    14
+   ],
+   "hauteur": 9,
+   "attrait": 5,
+   "prix": 14,
+   "paliers": [
+    {
+     "nom": "Scène ouverte",
+     "apport": "10 en service et 12 en attente",
+     "places": 10,
+     "file": 12,
+     "duree": 32,
+     "intervalle": 10
+    },
+    {
+     "nom": "Bancs de bois",
+     "apport": "16 en service et 16 en attente",
+     "places": 16,
+     "file": 16,
+     "duree": 32,
+     "intervalle": 10
+    },
+    {
+     "nom": "Gradins couverts",
+     "apport": "20 en service et 20 en attente",
+     "places": 20,
+     "file": 20,
+     "duree": 32,
+     "intervalle": 9
+    },
+    {
+     "nom": "Grande estrade",
+     "apport": "26 en service et 22 en attente",
+     "places": 26,
+     "file": 22,
+     "duree": 32,
+     "intervalle": 9
+    },
+    {
+     "nom": "Théâtre végétal",
+     "apport": "30 en service et 24 en attente",
+     "places": 30,
+     "file": 24,
+     "duree": 32,
+     "intervalle": 8
+    }
+   ],
+   "personnel": "Jardiniers"
+  },
+  {
+   "id": "terrasse",
+   "titre": "Table des pommiers",
+   "action": "Déjeunent au verger",
+   "unite": "repas",
+   "zone": 1,
+   "role": "food",
+   "mode": "poste",
+   "decor3d": "restaurant",
+   "emprise": [
+    12,
+    9
+   ],
+   "hauteur": 6,
+   "attrait": 2,
+   "prix": 16,
+   "paliers": [
+    {
+     "nom": "Premières tables",
+     "apport": "4 en service et 4 en attente",
+     "places": 4,
+     "file": 4,
+     "duree": 32
+    },
+    {
+     "nom": "Pergola",
+     "apport": "6 en service et 6 en attente",
+     "places": 6,
+     "file": 6,
+     "duree": 32
+    },
+    {
+     "nom": "Cuisine ouverte",
+     "apport": "9 en service et 8 en attente",
+     "places": 9,
+     "file": 8,
+     "duree": 30
+    },
+    {
+     "nom": "Grande salle",
+     "apport": "12 en service et 10 en attente",
+     "places": 12,
+     "file": 10,
+     "duree": 30
+    },
+    {
+     "nom": "Terrasse du verger",
+     "apport": "16 en service et 12 en attente",
+     "places": 16,
+     "file": 12,
+     "duree": 28
+    }
+   ]
+  },
+  {
+   "id": "clairiere",
+   "titre": "Clairière des tilleuls",
+   "action": "Se reposent sous les tilleuls",
+   "unite": "pauses",
+   "zone": 1,
+   "role": "rest",
+   "mode": "poste",
+   "decor3d": "repos",
+   "emprise": [
+    10,
+    7
+   ],
+   "hauteur": 3.6,
+   "attrait": 2,
+   "prix": 5,
+   "paliers": [
+    {
+     "nom": "Petite halte",
+     "apport": "4 en service et 3 en attente",
+     "places": 4,
+     "file": 3,
+     "duree": 26
+    },
+    {
+     "nom": "Bancs jumeaux",
+     "apport": "6 en service et 4 en attente",
+     "places": 6,
+     "file": 4,
+     "duree": 26
+    },
+    {
+     "nom": "Coin ombragé",
+     "apport": "8 en service et 5 en attente",
+     "places": 8,
+     "file": 5,
+     "duree": 26
+    },
+    {
+     "nom": "Grande terrasse",
+     "apport": "10 en service et 6 en attente",
+     "places": 10,
+     "file": 6,
+     "duree": 24
+    },
+    {
+     "nom": "Salon du jardin",
+     "apport": "12 en service et 8 en attente",
+     "places": 12,
+     "file": 8,
+     "duree": 24
+    }
+   ],
+   "son": "calme"
+  },
+  {
+   "id": "canopee",
+   "titre": "Dôme de la canopée",
+   "action": "Contournent le figuier géant",
+   "unite": "traversées",
+   "zone": 2,
+   "role": "activity",
+   "mode": "circuit",
+   "decor3d": "canopee",
+   "emprise": [
+    21,
+    17
+   ],
+   "hauteur": 15,
+   "attrait": 5,
+   "prix": 24,
+   "paliers": [
+    {
+     "nom": "Pont du figuier",
+     "apport": "4 promeneurs, un départ toutes les 8 s",
+     "places": 4,
+     "file": 6,
+     "duree": 32,
+     "intervalle": 8,
+     "voies": 1
+    },
+    {
+     "nom": "Promontoire",
+     "apport": "5 promeneurs, un départ toutes les 6.4 s",
+     "places": 5,
+     "file": 8,
+     "duree": 32,
+     "intervalle": 6.4,
+     "voies": 1
+    },
+    {
+     "nom": "Balcon des cimes",
+     "apport": "6 promeneurs, un départ toutes les 5.4 s",
+     "places": 6,
+     "file": 10,
+     "duree": 32,
+     "intervalle": 5.4,
+     "voies": 1
+    },
+    {
+     "nom": "Arceaux du dôme",
+     "apport": "7 promeneurs, un départ toutes les 4.6 s",
+     "places": 7,
+     "file": 12,
+     "duree": 32,
+     "intervalle": 4.6,
+     "voies": 1
+    },
+    {
+     "nom": "Couronne tropicale",
+     "apport": "8 promeneurs, un départ toutes les 4 s",
+     "places": 8,
+     "file": 14,
+     "duree": 32,
+     "intervalle": 4,
+     "voies": 1
+    }
+   ],
+   "vedette": 1,
+   "personnel": "Guides"
+  },
+  {
+   "id": "graines",
+   "titre": "Graineterie",
+   "action": "Choisissent des sachets de graines",
+   "unite": "sachets",
+   "zone": 2,
+   "role": "shop",
+   "mode": "guichet",
+   "decor3d": "boutique",
+   "emprise": [
+    9,
+    7
+   ],
+   "hauteur": 5,
+   "attrait": 2,
+   "prix": 18,
+   "paliers": [
+    {
+     "nom": "Étal",
+     "apport": "1 en service et 4 en attente",
+     "places": 1,
+     "file": 4,
+     "duree": 8
+    },
+    {
+     "nom": "Comptoir",
+     "apport": "1 en service et 6 en attente",
+     "places": 1,
+     "file": 6,
+     "duree": 6
+    },
+    {
+     "nom": "Boutique double",
+     "apport": "2 en service et 8 en attente",
+     "places": 2,
+     "file": 8,
+     "duree": 6
+    },
+    {
+     "nom": "Halle",
+     "apport": "3 en service et 10 en attente",
+     "places": 3,
+     "file": 10,
+     "duree": 6
+    },
+    {
+     "nom": "Maison des graines",
+     "apport": "4 en service et 12 en attente",
+     "places": 4,
+     "file": 12,
+     "duree": 5.5
+    }
+   ],
+   "totem": "sac"
+  }
+ ],
+ "duree_h": 2.5
+}

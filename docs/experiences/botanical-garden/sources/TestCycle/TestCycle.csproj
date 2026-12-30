@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <Repo>$([MSBuild]::GetDirectoryNameOfFileAbove('$(MSBuildProjectDirectory)', 'MEMOIRE.md'))</Repo>
+    <Core Condition="'$(Core)' == ''">$(Repo)/Futurs_jeux/botanical-garden/Packages/com.flo.mobile-tycoon/Core</Core>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="TestCycle.cs" />
+    <Compile Include="$(Core)/**/*.cs" />
+  </ItemGroup>
+</Project>

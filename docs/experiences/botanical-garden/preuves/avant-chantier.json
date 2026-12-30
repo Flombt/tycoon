@@ -1,0 +1,62 @@
+{
+  "id": "botanical-garden",
+  "hz": 30,
+  "roses": {
+    "seed": 3484009236,
+    "open": 2400,
+    "visitor": 1,
+    "entered": 2593,
+    "due": 3199,
+    "coins": 103,
+    "cost": 25,
+    "remaining": 78,
+    "reloadTick": 2728,
+    "occupied": 1,
+    "reserved": 4,
+    "sold": 1,
+    "restoredSales": 1,
+    "opened": 3200,
+    "next": 3226,
+    "before": {
+      "Slots": 3,
+      "PerMinute": 8.6,
+      "Fare": 7,
+      "headway": 6,
+      "seconds": 20.2
+    },
+    "after": {
+      "Slots": 4,
+      "PerMinute": 11.4,
+      "Fare": 9,
+      "headway": 4.5,
+      "seconds": 20.2
+    }
+  },
+  "partial": {
+    "capacity": 10,
+    "count": 2,
+    "seated": 2621,
+    "started": 2681,
+    "resumed": 2621,
+    "chantier": false,
+    "waitTicks": 60
+  },
+  "full": {
+    "capacity": 10,
+    "count": 10,
+    "seated": 2780,
+    "started": 2780,
+    "resumed": -1,
+    "chantier": false,
+    "waitTicks": 0
+  },
+  "drain": {
+    "capacity": 10,
+    "count": 2,
+    "seated": 2621,
+    "started": 2630,
+    "resumed": 2621,
+    "chantier": true,
+    "waitTicks": 9
+  }
+}

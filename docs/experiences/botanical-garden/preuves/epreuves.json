@@ -1,0 +1,18 @@
+{
+ "defauts": [],
+ "mesures": {
+  "pas_max": 0.109,
+  "pas_max_activite": 0.057,
+  "superposes": 0.0009,
+  "visiteurs": 78,
+  "vide_min": 15,
+  "chemins_au_depart": 0.21,
+  "jeu_minimal_m": 0.03,
+  "departs_de_voitures": 23,
+  "attente_au_passage_s": 9.9,
+  "attente_pour_sortir_s": 11.4,
+  "refuses": 176,
+  "excursion_ouverture_s": 645.5666666666667,
+  "excursion_maximum_s": 1851.1
+ }
+}
