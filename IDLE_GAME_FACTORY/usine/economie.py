@@ -1,5 +1,6 @@
 """Équilibrage : le banc fait jouer le vrai moteur, ce module lit les résultats, ajuste et recommence."""
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -72,6 +73,13 @@ def compiler(moteur=MOTEUR, *, commande=None):
     return lieu / "bin/banc.exe"
 
 
+def _mesure(texte):
+    valeur = float(texte)
+    if not math.isfinite(valeur):
+        raise ValueError(f"mesure non finie · {texte}")
+    return valeur
+
+
 def banc(commande, site, *args):
     fabrique = Path(site).resolve().parent
     fige = lire(fabrique / "etat.json", {}).get("paquet_fige", False)
@@ -80,7 +88,11 @@ def banc(commande, site, *args):
     r = subprocess.run([str(exe), commande, str(site), *map(str, args)], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode:
         raise Refus(f"Banc « {commande} » arrêté", [l.strip() for l in r.stderr.splitlines() if "Exception" in l or "bloqu" in l][:3] or r.stderr.splitlines()[:3])
-    resultat = json.loads(r.stdout)
+    # NaN échappe aux deux bornes, même lorsque celles-ci sont obligatoires.
+    try:
+        resultat = json.loads(r.stdout, parse_float=_mesure, parse_constant=_mesure)
+    except ValueError as exc:
+        raise Refus(f"Banc « {commande} » illisible", [str(exc)]) from exc
     # Seuls les profils et la première minute appellent OpenForVisitors.
     # Le binaire réduit peut être réutilisé sans repasser par la compilation.
     if fige and commande in ("jouer", "minute") and Path(exe).parent.parent.name == _CACHE_REDUIT:
@@ -89,55 +101,100 @@ def banc(commande, site, *args):
     return resultat
 
 
-def juger(concept, bilans):
-    """Défauts d'après les parties jouées."""
+def _bornes_occupation(installation, marge=1.0):
+    cle = "occupation" if installation["role"] == "activity" else "occupation_service"
+    bas, haut = REGLES[cle]
+    # Un départ groupé laisse des sièges vides entre deux séances.
+    return bas * (0.7 if installation["mode"] == "groupe" else 1) * marge, haut
+
+
+def juger(concept, bilans, *, controles=None):
+    """Les défauts et leur diagnostic chiffré proviennent des mêmes comparaisons."""
     R, d = REGLES, []
     P = {b["profil"]: b for b in bilans}
     if len(P) != len(bilans) or set(P) != set(CHRONOMETRES + SURETE):
         raise Refus("Profils de progression incomplets", ["Profils reçus · " + ", ".join(b["profil"] for b in bilans)])
+
+    def verifier(regle, profil, valeur, unite, bornes, message, *, installation=None, origine=None):
+        bas, haut = bornes
+        seuil = None
+        if valeur is not None:
+            if bas is not None and valeur < bas:
+                seuil = bas
+            elif haut is not None and valeur > haut:
+                seuil = haut
+        conforme = valeur is not None and seuil is None
+        if not conforme:
+            d.append(message)
+        if controles is None:
+            return
+        facteur = 100 if unite == "%" else 1
+        mesure = None if valeur is None else round(valeur * facteur, 6)
+        c = dict(regle=regle, profil=profil, mesure=mesure, unite=unite, conforme=conforme)
+        if installation:
+            c["installation"] = installation
+        if not conforme:
+            c["motif"] = message
+            if seuil is not None:
+                c.update(seuil=round(seuil * facteur, 6), ecart=round((valeur - seuil) * facteur, 6))
+            if origine:
+                c["origine"] = origine
+        controles[(regle, profil, installation)] = c
+
     for b in bilans:
         n = b["profil"]
-        d += [f"{n} : {e}" for e in sorted(set(b["erreurs"]))]
-        if b["fin"] < 0:
-            d.append(f"{n} : la partie ne se termine pas (blocage ou prix hors d'atteinte)")
-        if b["premier"] < 0:
-            d.append(f"{n} : aucun achat effectué")
-        elif n in CHRONOMETRES and b["premier"] > R["premier_achat_s"]:
-            d.append(f"{n} : premier achat à {b['premier']:.0f} s")
-        # tout mettre dans un seul bâtiment, ou dépenser d'un coup les gains d'une absence, fait attendre un peu plus : c'est un choix
-        if b["secheresse10"] > R["sec_10min_s"] * (1.6 if n in ("obstine", "maladroit", "absent") else 1):
-            d.append(f"{n} : {b['secheresse10']:.0f} s sans rien pouvoir acheter dans les dix premières minutes")
-        if b["secheresse"] > R["sec_max_s"]:
-            d.append(f"{n} : {b['secheresse']:.0f} s sans rien pouvoir acheter vers {b['secheresseA']} min")
-        if b["gainAbsence"] > R["absence_min"]:
-            d.append(f"{n} : une absence rapporte {b['gainAbsence']:.0f} min de revenus")
+        for e in sorted(set(b["erreurs"])):
+            d.append(f"{n} : {e}")
+            if controles is not None:
+                controles[("moteur", n, e)] = dict(regle="moteur", profil=n, conforme=False, motif=d[-1])
+        verifier("fin", n, b["fin"] if b["fin"] >= 0 else None, "min", (None, None),
+                 f"{n} : la partie ne se termine pas (blocage ou prix hors d'atteinte)")
+        verifier("premier_achat_s", n, b["premier"] if b["premier"] >= 0 else None, "s",
+                 (None, R["premier_achat_s"] if n in CHRONOMETRES else None),
+                 f"{n} : aucun achat effectué" if b["premier"] < 0 else f"{n} : premier achat à {b['premier']:.0f} s")
+        # Accepter une attente un peu plus longue pour ces trois styles de jeu.
+        debut = R["sec_10min_s"] * (1.6 if n in ("obstine", "maladroit", "absent") else 1)
+        verifier("sec_10min_s", n, b["secheresse10"], "s", (None, debut),
+                 f"{n} : {b['secheresse10']:.0f} s sans rien pouvoir acheter dans les dix premières minutes",
+                 origine=b.get("attenteMax10"))
+        verifier("sec_max_s", n, b["secheresse"], "s", (None, R["sec_max_s"]),
+                 f"{n} : {b['secheresse']:.0f} s sans rien pouvoir acheter vers {b.get('secheresseA', '?')} min",
+                 origine=b.get("attenteMax"))
+        verifier("absence_min", n, b["gainAbsence"], "min", (None, R["absence_min"]),
+                 f"{n} : une absence rapporte {b['gainAbsence']:.0f} min de revenus")
     a = P["actif"]
-    if a["achats3"] < R["achats_3min"]:
-        d.append(f"seulement {a['achats3']} achats en trois minutes")
-    if not R["zone2_min"][0] <= a["zones"][1] <= R["zone2_min"][1]:
-        d.append(f"deuxième zone à {a['zones'][1]} min")
-    if not R["duree_h"][0] <= a["fin"] / 60 <= R["duree_h"][1]:
-        d.append(f"progression complète en {a['fin'] / 60:.1f} h")
-    if a["revenuFin"] > max(1, a["revenu10"]) * R["croissance"] * len(concept["zones"]):
-        d.append(f"revenus multipliés par {a['revenuFin'] / max(1, a['revenu10']):.0f} après la dixième minute")
+    verifier("achats_3min", "actif", a["achats3"], "achats", (R["achats_3min"], None),
+             f"seulement {a['achats3']} achats en trois minutes")
+    zone = a["zones"][1]
+    verifier("zone2_min", "actif", zone if zone >= 0 else None, "min", R["zone2_min"],
+             f"deuxième zone à {zone} min" if zone >= 0 else "deuxième zone non atteinte")
+    verifier("duree_h", "actif", a["fin"] / 60 if a["fin"] >= 0 else None, "h", R["duree_h"],
+             f"progression complète en {a['fin'] / 60:.1f} h" if a["fin"] >= 0 else "progression complète non atteinte")
+    base = max(1, a["revenu10"])
+    verifier("croissance", "actif", a["revenuFin"], "pièces/min", (None, base * R["croissance"] * len(concept["zones"])),
+             f"revenus multipliés par {a['revenuFin'] / base:.0f} après la dixième minute")
     fins = [b["fin"] for b in bilans if b["profil"] != "absent" and b["fin"] > 0]
-    if fins and max(fins) / min(fins) > R["ecart_profils"]:
-        d.append(f"un style de jeu va {max(fins) / min(fins):.1f} fois plus vite qu'un autre")
-    if not R["note"][0] <= a["note"] <= R["note"][1]:
-        d.append(f"satisfaction finale de {a['note']} étoiles")
-    for k, u in _usages(concept, a["usage"]).items():
-        d.append(f"{k} : " + (f"occupé à {u:.0%} seulement en fin de partie" if u < 0.5 else f"saturé ({u:.0%})"))
+    if fins:
+        rapport = max(fins) / min(fins)
+        verifier("ecart_profils", "hors absence", rapport, "fois", (None, R["ecart_profils"]),
+                 f"un style de jeu va {rapport:.1f} fois plus vite qu'un autre")
+    verifier("note", "actif", a["note"], "étoiles", R["note"], f"satisfaction finale de {a['note']} étoiles")
+    for i in concept["installations"]:
+        k = i["id"]
+        u = a["usage"].get(k, 0)
+        verifier("occupation", "actif", u, "%", _bornes_occupation(i),
+                 f"{k} : " + (f"occupé à {u:.0%} seulement en fin de partie" if u < 0.5 else f"saturé ({u:.0%})"),
+                 installation=k)
     return d
 
 
 def _usages(concept, usage, marge=1.0):
-    """installations trop vides ou saturées"""
+    """Installations trop vides ou saturées."""
     hors = {}
     for i in concept["installations"]:
-        bas, haut = REGLES["occupation"] if i["role"] == "activity" else REGLES["occupation_service"]
+        bas, haut = _bornes_occupation(i, marge)
         u = usage.get(i["id"], 0)
-        bas *= 0.7 if i["mode"] == "groupe" else 1      # un départ groupé laisse des sièges vides entre deux séances
-        if u < bas * marge or u > haut:
+        if u < bas or u > haut:
             hors[i["id"]] = u
     return hors
 
@@ -204,6 +261,110 @@ def verifier_choix(concept, minute):
     return erreurs
 
 
+def _changements(avant, apres):
+    """Comparer les coefficients utilisés par deux passages effectivement simulés."""
+    if avant is None:
+        return {}
+    return {k: [avant.get(k, 1), v] for k, v in apres.items() if avant.get(k, 1) != v}
+
+
+def _effets_choix(minute):
+    """Écart observé face à la branche sans achat au même instant."""
+    effets = []
+    types = dict(Level="niveau", Speed="vitesse", Fare="tarif", Zone="quartier", Parking="parking")
+    attente = "secondesPersonnesEnFileDepuisChoix"
+    for r in (minute, minute.get("suite", {})):
+        temoin = r.get("sansAchat", {})
+        for achat in r.get("choix", []):
+            if not all("solde" in x and attente in x for x in (temoin, achat)):
+                continue  # Les rapports anciens sans témoin ne permettent pas cette comparaison.
+            solde = achat["solde"] - temoin["solde"]
+            file = round(achat[attente] - temoin[attente], 3)
+            nature = types.get(achat["type"], achat["type"])
+            effets.append(dict(duree_s=r["duree_s"], cible=achat["cible"], type=achat["type"],
+                                debit=achat["debit"], ecart_solde=solde, ecart_attente_s=file,
+                                explication=f"{achat['cible']} ({nature}) à {r['duree_s']} s · "
+                                            f"{solde:+} pièces et {file:+g} secondes-personnes en file face au témoin sans achat."))
+    return effets
+
+
+def _piste(diagnostic):
+    """Un contrôle à rejouer, sans attribuer à un seul réglage l'effet des changements simultanés."""
+    regle = diagnostic["regle"]
+    origine = diagnostic.get("origine", {})
+    if regle in ("sec_10min_s", "sec_max_s"):
+        cible = origine.get("cible") or "l’offre la plus proche"
+        if origine.get("raison") == "Travaux en cours":
+            return f"Examiner la fin du chantier et les offres concurrentes autour de {cible}."
+        return f"Comparer au début de l’attente le prix de {cible}, le solde et les recettes."
+    if regle == "occupation":
+        cible = diagnostic["installation"]
+        return f"Comparer durée, capacité et fréquentation de {cible} au dernier niveau."
+    if regle in ("premier_achat_s", "zone2_min", "achats_3min"):
+        return "Rejouer les premières ventes et vérifier les prix et les conditions de déblocage."
+    if regle in ("duree_h", "croissance", "ecart_profils"):
+        return "Comparer les durées, les tarifs et les recettes des profils aux mêmes jalons."
+    if regle == "absence_min":
+        return "Comparer la récompense avec les recettes actives et le plafond hors ligne."
+    if regle == "note":
+        return "Examiner les files et les refus aux heures de pointe."
+    return "Rejouer le profil en échec et vérifier le dernier achat possible."
+
+
+def _expliquer(tentatives, retenu, arret, minute, erreurs_minute):
+    """La sélection du tarif le moins défectueux n'est pas une validation du jeu."""
+    choix = tentatives[retenu - 1]
+    if choix["defauts"]:
+        issue = arret
+        raison = f"Minimum de {len(choix['defauts'])} défaut(s) sur les profils, premier essai en cas d’égalité."
+    elif erreurs_minute:
+        issue = "première minute refusée"
+        raison = "Les sept profils passent, puis la comparaison des achats échoue."
+    else:
+        issue = "validé"
+        raison = "Les sept profils et la première minute respectent les règles du banc."
+    texte = f"Essai {retenu} sur {len(tentatives)} · {issue}. {raison}"
+    if minute.get("ouverture_approximative"):
+        texte += " Ouverture approximative du paquet figé. La charge reste à vérifier."
+    if erreurs_minute:
+        texte += " " + " · ".join(erreurs_minute)
+    premier = tentatives[0]["duree_actif_min"]
+    duree = choix["duree_actif_min"]
+    delta = None
+    if premier >= 0 and duree >= 0:
+        delta = round(duree - premier, 2)
+        if retenu > 1:
+            texte += f" Profil actif de {premier:g} à {duree:g} min ({delta:+g} min)."
+        else:
+            texte += f" Profil actif en {duree:g} min."
+
+    for essai in tentatives:
+        decision = "écarté" if essai is not choix else "accepté" if issue == "validé" else "refusé"
+        essai["decision"] = decision
+        lignes = [f"Essai {essai['tour']} {decision}."]
+        for diag in essai["diagnostics"]:
+            phrase = diag["motif"]
+            if "seuil" in diag:
+                unite = diag["unite"]
+                ecart = "points" if unite == "%" else unite
+                phrase += f" · seuil {diag['seuil']:g} {unite} · écart {diag['ecart']:+g} {ecart}"
+                suite = diag.get("suivant")
+                if suite and suite["mesure"] is not None:
+                    phrase += f" · essai suivant {suite['mesure']:g} {unite}"
+            lignes.append(phrase + ".")
+            if not diag.get("suivant", {}).get("conforme"):
+                diag["piste"] = _piste(diag)
+                lignes.append(diag["piste"])
+        if essai is choix:
+            lignes.append(raison)
+        if essai["changements"]:
+            valeurs = [f"{k} de {a:g} à {b:g}" for k, (a, b) in essai["changements"].items()]
+            lignes.append("Réglages modifiés depuis le précédent essai · " + ", ".join(valeurs) + ".")
+        essai["explication"] = " ".join(lignes)
+    return dict(issue=issue, explication=texte, ecart_duree_actif_min=delta,
+                effets_choix=[] if erreurs_minute else _effets_choix(minute))
+
+
 def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
     """cherche des durées puis des prix qui passent toutes les règles ; écrit prix.json et Site.json"""
     heures = heures or concept.get("duree_h", 3)
@@ -233,56 +394,85 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
         prix["durees"], prix["attraits"], prix["pente"] = dict(durees), dict(attraits), pente
         return prix
 
+    def coefficients():
+        return {f"{nom}.{cle}": v for nom, table in (("durees", durees), ("attraits", attraits))
+                for cle, v in table.items()}
+
     # 1. les durées : un bâtiment agrandi ne doit pas rester vide
+    passages, precedent = [], None
     for tour in range(14):
         ecrire(site, assembler(concept, carte, fiches, dict(durees=durees, attraits=attraits, pente=pente)), compact=True)
         usage = banc("occuper", site)
         hors = _usages(concept, usage, 1.25)
+        courant = coefficients()
+        passages.append(dict(passage=tour + 1, changements=_changements(precedent, courant),
+                             hors_cible={k: dict(mesure=u, bornes=_bornes_occupation(PAR_ID[k], 1.25))
+                                         for k, u in hors.items()}))
+        precedent = courant
         avant = dict(durees), dict(attraits)
         for k, u in hors.items():
             ajuster(k, u, 0.36 if modes[k] == "activity" else 0.14)
         if (durees, attraits) == avant:
             break
-    dire(f"  durées réglées en {tour + 1} passage(s), {usage['_marche']:.0%} du temps à marcher, {usage['_file']:.0%} en file")
+    dire(f"  occupation après {tour + 1} passage(s) · {len(hors)} hors cible préparatoire, "
+         f"{usage['_marche']:.0%} du temps à marcher, {usage['_file']:.0%} en file")
     # 2. les prix, jugés par sept façons de jouer
-    tentatives = []
+    tentatives, precedent = [], None
+    arret = "limite d’essais"
     for tour in range(1, tours + 1):
         prix = tarifer()
         journal = prix.pop("journal")
         ecrire(site, assembler(concept, carte, fiches, prix), compact=True)
         bilans = banc("jouer", site, max(9, heures * 3))
-        d = juger(concept, bilans)
+        controles = {}
+        d = juger(concept, bilans, controles=controles)
+        diagnostics = [c for c in controles.values() if not c["conforme"]]
+        if tentatives:
+            for c in tentatives[-1]["diagnostics"]:
+                cle = c["regle"], c["profil"], c.get("installation")
+                if cle in controles:
+                    resultat = controles[cle]
+                    c["suivant"] = dict(mesure=resultat["mesure"], conforme=resultat["conforme"])
+        parametres = dict(cible_h=round(heures, 3), courbe=round(courbe, 3), pente=pente, elan=elan)
+        courant = {**parametres, **coefficients()}
         actif = next(b for b in bilans if b["profil"] == "actif")
-        tentatives.append(dict(tour=tour, cible_h=round(heures, 3), courbe=round(courbe, 3), pente=pente, elan=elan,
+        tentatives.append(dict(tour=tour, **parametres,
                                duree_actif_min=round(actif["fin"], 2), defauts=d,
+                               changements=_changements(precedent, courant), diagnostics=diagnostics,
                                attentes_10min={b["profil"]: dict(duree_s=b["secheresse10"],
                                                                origine=b.get("attenteMax10")) for b in bilans}))
+        precedent = courant
         dire(f"  équilibrage {tour} : {len(d)} défaut(s)" + (f", {d[0]}" if d else ""))
         if meilleur is None or len(d) < len(meilleur[0]):
             meilleur = (d, prix, bilans, journal, tour)
         if not d:
             break
         reglages = dict(durees), dict(attraits), courbe, heures, pente, elan
-        if any("revenus multipliés" in x for x in d):
+        regles = {c["regle"] for c in diagnostics}
+        if "croissance" in regles:
             pente = round(max(0.4, pente * 0.8), 3)
         for k, u in _usages(concept, actif["usage"]).items():
             ajuster(k, u, u * 1.3)
-        debut = any("dix premières minutes" in x for x in d)
+        debut = "sec_10min_s" in regles
         if debut and elan > 0.5:
             elan = round(elan - 0.1, 2)      # les tout premiers prix ne dépendent ni de la courbe ni de la durée
-        if any("sans rien pouvoir acheter vers" in x for x in d) or debut and reglages[-1] <= 0.5:
+        if "sec_max_s" in regles or debut and reglages[-1] <= 0.5:
             courbe = max(0.6, courbe - 0.15)
             heures *= 0.93
-        elif any("progression complète" in x for x in d):
+        elif "duree_h" in regles:
             heures *= 1.15 if actif["fin"] / 60 < REGLES["duree_h"][0] else 0.85
         if (durees, attraits, courbe, heures, pente, elan) == reglages:
+            arret = "réglages inchangés"
             break          # plus aucun réglage disponible : inutile de rejouer la même partie
     d, prix, bilans, journal, retenu = meilleur
     ecrire(dossier / "prix.json", prix)
     ecrire(site, assembler(concept, carte, fiches, prix), compact=True)
     a = next(b for b in bilans if b["profil"] == "actif")
     minute = banc("minute", site)
-    d = d + minute["defauts"] + verifier_choix(concept, minute)
+    erreurs_minute = minute["defauts"] + verifier_choix(concept, minute)
+    d = d + erreurs_minute
+    calibration = _expliquer(tentatives, retenu, arret, minute, erreurs_minute)
+    calibration["occupation"] = passages
     lent = max((b for b in bilans if b["fin"] >= 0), key=lambda b: b["fin"], default=None)
     attente = max((b for b in bilans if b["profil"] != "absent"), key=lambda b: b["secheresse"])
     ouverture = "même ouverture que le joueur"
@@ -293,6 +483,7 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
                  revenus=[a["revenu10"], a["revenuFin"]], attente_max_s=attente["secheresse"],
                  occupation=a["usage"], note=a["note"], profils={b["profil"]: round(b["fin"], 1) for b in bilans},
                  objectif_h=objectif_h, tour_retenu=retenu, tentatives=tentatives, journal_tarification=journal,
+                 calibration=calibration,
                  premiere_minute=minute, profils_chronometres=CHRONOMETRES, profils_surete=SURETE,
                  profil_le_plus_lent=lent["profil"] if lent else None, profil_attente_max=attente["profil"],
                  mesures_par_profil={b["profil"]: b for b in bilans},
@@ -306,8 +497,14 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
     if minute.get("ouverture_approximative"):
         bilan.update(_PORTEE_REDUITE)
     ecrire(dossier / "equilibre.json", bilan)
+    dire("  " + calibration["explication"])
     if d:
+        for piste in dict.fromkeys(c["piste"] for c in tentatives[retenu - 1]["diagnostics"] if "piste" in c):
+            dire("  " + piste)
         raise Refus(f"Économie non validée après {tour} essai(s)", d)
+    if concept.get("premier_choix"):
+        for effet in calibration["effets_choix"]:
+            dire("  " + effet["explication"])
     dire(f"  {len(bilans)} profils terminés · actif {bilan['duree_h']:.2f} h · plus lent {lent['profil']} {lent['fin']:.1f} min"
          f" · attente maximale hors absences {attente['secheresse']} s ({attente['profil']})"
          f" · {len(minute['choix'])} choix comparés à la partie sans achat")

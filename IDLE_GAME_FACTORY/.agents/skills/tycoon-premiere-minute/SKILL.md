@@ -12,6 +12,14 @@ description: Construire et vérifier la première minute d’un tycoon avant les
 
 Pour une évolution de l’usine, mesurer la part de jeux exploitables dès le premier prompt avec [le comparatif](../../../validation/premier-prompt/README.md). Définir les conditions et les contrôles avant de produire les deux versions.
 
+## Comprendre le tarif retenu
+
+Lire dans `Fabrique/equilibre.json` l’issue et l’explication de `calibration`. Le premier essai ayant le moins de défauts peut rester refusé. Même après la réussite des sept profils, une option de départ indisponible bloque la validation. Le banc refuse les mesures numériques non finies.
+
+- Vérifier dans `calibration.occupation` les passages préparatoires, dont la marge diffère du jugement final.
+- Relier la `decision` de chaque entrée de `tentatives` aux `diagnostics` et aux `changements` réellement simulés. Le champ `suivant`, lorsqu’il existe, reprend la même règle, le même profil et la même installation. Pour les pourcentages, lire les écarts en points. Une piste restant à vérifier accompagne les échecs sans résolution observée.
+- Lire `calibration.effets_choix` à 60 et 180 secondes face au témoin sans achat. Le solde tient déjà compte du prix payé. Comparer les secondes-personnes en file avec le débit avant de décider si l’alternative est intéressante. Si plusieurs paramètres ont changé ensemble, rejouer une variante isolée pour attribuer un effet à un seul réglage.
+
 ## Donner envie de poursuivre la visite
 
 1. Montrer dès la première seconde une activité reconnaissable en mouvement, ses clients et son accès. Choisir un relief, un bâtiment ou un ouvrage qui fait comprendre le thème même en masquant le titre. Laisser au joueur le temps de regarder et la liberté de toucher la carte.

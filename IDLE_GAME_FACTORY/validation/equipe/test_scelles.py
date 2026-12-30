@@ -156,6 +156,141 @@ class Scelles(unittest.TestCase):
             legende = bilan["unites"]["premiere_minute"]
             self.assertEqual("ouverture approximative" in legende, reduit)
             self.assertEqual("même ouverture que le joueur" in legende, not reduit)
+            self.assertEqual("approximative" in bilan["calibration"]["explication"], reduit)
+            self.assertEqual(bilan["calibration"]["effets_choix"], [])
+
+    def _calibrer(self, essais, *, minute=None, installation=None, occupations=None):
+        """Les mesures du banc sont imposées, les décisions de l'usine restent réelles."""
+        dossier = self.d / "Fabrique"
+        concept = dict(installations=[installation] if installation else [], zones=["entrée", "suite"])
+        passages = iter(occupations or [{}])
+        essais = iter(essais)
+
+        def simuler(action, site, *args):
+            if action == "occuper":
+                return dict(_marche=.3, _file=.1, **next(passages))
+            if action == "tarifer":
+                return {"journal": [], "depart": 50}
+            if action == "jouer":
+                changements = next(essais)
+                return [dict(dict(profil=n, fin=160, premier=10, achats3=12, zones=[0, 9], revenu10=100,
+                                  revenuFin=350, erreurs=[], secheresse=60, secheresse10=30, secheresseA=75,
+                                  gainAbsence=0, usage={}, note=4.5), **changements.get(n, {}))
+                        for n in economie.CHRONOMETRES + economie.SURETE]
+            self.assertEqual(action, "minute")
+            return minute or {"choix": [], "defauts": []}
+
+        with patch.object(economie, "banc", simuler), patch.object(economie, "dire"), \
+                patch.object(economie, "assembler", return_value={}), patch.object(
+                    economie, "duree", side_effect=lambda i, n, facteur, place: facteur):
+            erreur = None
+            try:
+                economie.equilibrer(concept, {}, dossier, tours=3)
+            except Refus as exc:
+                erreur = exc
+        bilan = json.loads((dossier / "equilibre.json").read_bytes())
+        self.assertEqual(bilan["defauts"], erreur.defauts if erreur else [])
+        self.assertEqual(bool(erreur), bilan["calibration"]["issue"] != "validé")
+        return bilan
+
+    def test_explication_attente_choix_et_essai_accepte(self):
+        # Le pire profil change. Un progrès se mesure sur le profil qui avait échoué.
+        essais = [{"batisseur": dict(secheresse=213, attenteMax=dict(cible="quai", raison="Travaux en cours"))},
+                  {"batisseur": dict(secheresse=134), "obstine": dict(secheresse=151), "actif": dict(fin=154)}]
+
+        def relever(t, solde, file):
+            return dict(duree_s=t, sansAchat=dict(solde=100, secondesPersonnesEnFileDepuisChoix=70),
+                        choix=[dict(cible="quai", type="Level", debit=12, solde=solde,
+                                    secondesPersonnesEnFileDepuisChoix=file)])
+
+        minute = dict(relever(60, 88, 75), suite=relever(180, 140, 50), defauts=[])
+        b = self._calibrer(essais, minute=minute)
+        t1, t2 = b["tentatives"]
+        self.assertEqual((t1["decision"], t2["decision"]), ("écarté", "accepté"))
+        d, = t1["diagnostics"]
+        self.assertEqual((d["profil"], d["mesure"], d["seuil"], d["ecart"]), ("batisseur", 213, 210, 3))
+        self.assertEqual(d["origine"]["cible"], "quai")
+        self.assertEqual(d["suivant"], {"mesure": 134, "conforme": True})
+        self.assertNotIn("piste", d)
+        self.assertIn("210", t1["explication"])
+        self.assertEqual(t2["changements"]["courbe"], [1.1, .95])
+        self.assertEqual(t2["changements"]["cible_h"], [3, 2.79])
+        self.assertEqual(b["calibration"]["ecart_duree_actif_min"], -6)
+        effets = b["calibration"]["effets_choix"]
+        self.assertEqual([(e["duree_s"], e["ecart_solde"], e["ecart_attente_s"]) for e in effets],
+                         [(60, -12, 5), (180, 40, -20)])
+
+    def test_essais_non_convergents_et_reglage_non_rejoue(self):
+        # La même anomalie s'aggrave. Retenir le premier ex aequo n'autorise pas la livraison.
+        b = self._calibrer([{"obstine": dict(secheresse10=d)} for d in (145, 150, 152)])
+        self.assertEqual(b["calibration"]["issue"], "limite d’essais")
+        self.assertEqual(b["tour_retenu"], 1)
+        a, b, c = b["tentatives"]
+        self.assertEqual(a["decision"], "refusé")
+        self.assertEqual(a["diagnostics"][0]["seuil"], 144)
+        self.assertEqual(a["diagnostics"][0]["suivant"], {"mesure": 150, "conforme": False})
+        self.assertIn("solde", a["diagnostics"][0]["piste"])
+        self.assertEqual(c["changements"], {"elan": [.9, .8]})
+        self.assertNotIn("suivant", c["diagnostics"][0])
+
+    def test_occupation_en_groupe_et_duree_rejouee(self):
+        attraction = dict(id="roue", role="activity", mode="groupe", paliers=[1])
+        b = self._calibrer([{"actif": dict(usage={"roue": .14})}, {"actif": dict(usage={"roue": .16})}],
+                          installation=attraction, occupations=[{"roue": .17}, {"roue": .25}])
+        debut, fin = b["calibration"]["occupation"]
+        self.assertIn("roue", debut["hors_cible"])
+        self.assertFalse(fin["hors_cible"])
+        t1, t2 = b["tentatives"]
+        d, = t1["diagnostics"]
+        self.assertEqual((d["installation"], d["seuil"], d["ecart"]), ("roue", 15.4, -1.4))
+        self.assertEqual(d["suivant"]["mesure"], 16)
+        self.assertIn("durees.roue", t2["changements"])
+
+    def test_echec_apres_choix_et_impossibilite_de_regler(self):
+        b = self._calibrer([{}], minute=dict(choix=[], defauts=["aucune vente"]))
+        self.assertEqual(b["calibration"]["issue"], "première minute refusée")
+        self.assertEqual(b["tentatives"][0]["decision"], "refusé")
+        self.assertIn("aucune vente", b["calibration"]["explication"])
+        b = self._calibrer([{"rentable": dict(premier=21)}])
+        self.assertEqual(b["calibration"]["issue"], "réglages inchangés")
+        self.assertEqual(b["tentatives"][0]["diagnostics"][0]["ecart"], 1)
+        self.assertNotIn("suivant", b["tentatives"][0]["diagnostics"][0])
+
+    def test_banc_refuse_mesure_non_finie_avant_calibration(self):
+        site = self.d / "Fabrique/Site.json"
+        with patch.object(economie, "compiler", return_value="banc"), patch.object(economie.subprocess, "run") as process:
+            process.return_value.returncode = 0
+            for invalide in ("NaN", "Infinity", "-Infinity", "1e309", "-9e500"):
+                with self.subTest(invalide=invalide), self.assertRaises(Refus):
+                    process.return_value.stdout = '[{"note":' + invalide + '}]'
+                    economie.banc("jouer", site)
+            process.return_value.stdout = '[{"note":3.56,"erreurs":["NaN"]}]'
+            self.assertEqual(economie.banc("jouer", site), [dict(note=3.56, erreurs=["NaN"])])
+
+    def test_decision_independante_des_libelles_et_origine_de_l_attente(self):
+        # Le moteur peut lui-même signaler un problème avec ces mots.
+        b = self._calibrer([{"actif": dict(erreurs=["Vérification des dix premières minutes"])}])
+        self.assertEqual(b["calibration"]["issue"], "réglages inchangés")
+        self.assertEqual(b["tentatives"][0]["diagnostics"][0]["regle"], "moteur")
+        essai = {"actif": dict(secheresse=220, attenteMax=dict(cible="quai", raison="Travaux en cours"))}
+        b = self._calibrer([essai] * 3)
+        self.assertIn("chantier", b["tentatives"][0]["diagnostics"][0]["piste"])
+        self.assertIn("quai", b["tentatives"][0]["explication"])
+
+    def test_conditions_limites_et_profil_inacheve(self):
+        mesures = {"actif": dict(fin=90, premier=20, gainAbsence=60, achats3=8, zones=[0, 3], note=3.56,
+                                 revenu10=100, revenuFin=4000, secheresse=210, secheresse10=90),
+                   "obstine": dict(secheresse10=144), "distrait": dict(premier=40), "absent": dict(premier=40)}
+        for n in economie.CHRONOMETRES + economie.SURETE:
+            mesures.setdefault(n, {}).setdefault("fin", 135)
+        b = self._calibrer([mesures])
+        self.assertEqual(b["calibration"]["issue"], "validé")
+        b = self._calibrer([{"actif": dict(fin=-1, premier=-1, zones=[0, -1])}, {}])
+        d = b["tentatives"][0]["diagnostics"]
+        self.assertTrue(all(c["mesure"] is None for c in d))
+        self.assertEqual(len(d), 4)
+        self.assertIsNone(b["calibration"]["ecart_duree_actif_min"])
+        self.assertNotIn("-1 min", b["tentatives"][0]["explication"])
 
     def test_banc_aucun_repli_sur_erreur_distincte_ou_socle(self):
         local = self._copie_figee()
