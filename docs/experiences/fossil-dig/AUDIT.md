@@ -11,7 +11,7 @@ Jeu produit le 30 décembre 2026 par l'usine, comparé à Snowlift Valley 1.3.0.
 | Mouvement | Convoi avec un crâne sur la route, wagonnets, roue à godets, molette, visiteurs au travail devant les bacs. | Pas d'employé qui se déplace comme la dameuse de Snowlift. |
 | Interface | Même fiche, même boutique, mêmes réglages. 54 fiches lues sur trois formats, en texte normal et agrandi. | Rien relevé. |
 | Économie | Premier achat après 2 s, quartiers à 14 et 57 minutes, fin en 3 h 03. Attente la plus longue : 3 min 12. Aucun blocage sur sept profils simulés. | Aucune partie complète jouée par une personne. |
-| Fluidité | 98 visiteurs, parc complet, PC au repos : 0,6 ms par image en moyenne de près, 0,8 ms au 95e centile. De loin, 0,7 et 0,8 ms. Mémoire 232 Mo. | Mesuré sur un seul PC. Quand d'autres programmes l'occupent, le 95e centile monte vers 3,6 ms. Aucun téléphone testé. |
+| Fluidité | 98 visiteurs, parc complet, PC au repos : 0,6 ms par image en moyenne de près, 0,8 ms au 95e centile. De loin, 0,7 et 0,8 ms. Mémoire 232 Mo. | Mesuré sur un seul PC. Quand d'autres programmes l'occupent, le 95e centile varie de 1,9 à 3,6 ms. Aucun téléphone testé. |
 | Fiabilité | Aucun visiteur figé, sauvegardes relues, panne de disque simulée. | La mesure Unity des contacts entre modèles n'a pas été lancée. |
 | Modularité | 435 lignes propres au jeu pour cinq bâtiments. Tout le reste vient du framework. | Un modèle original demande encore du code Blender. |
 | Autonomie | De la phrase au jeu sans question posée. | La relecture des images reste faite par une IA capable de voir, et elle coûte le plus de temps. |
@@ -45,7 +45,7 @@ Jeu produit le 30 décembre 2026 par l'usine, comparé à Snowlift Valley 1.3.0.
 
 ## Fusion avec `main`
 
-`main` est intégré jusqu'à `4c1342a`. Les sanitaires suivent sa version : les visiteurs longent les portes. Un seul ajustement a été nécessaire, l'arrêt devant la cuvette, reculé de 12 cm. Les douze bâtiments ont repassé la revue 3D, puis le jeu a été reproduit et revu.
+`main` est intégré jusqu'à `b59fd03`, rappels Android compris. Les sanitaires suivent sa version : les visiteurs longent les portes. Un seul ajustement a été nécessaire, l'arrêt devant la cuvette, reculé de 12 cm. Les douze bâtiments ont repassé la revue 3D, puis le jeu a été reproduit et revu.
 
 La fusion apporte une ouverture plus vivante : parking aménagé, relief en fond et vue vers le haut à droite. Elle demandait un service payant dès le départ, la cantine est donc ouverte d'emblée.
 
