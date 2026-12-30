@@ -18,9 +18,15 @@ Les [cinq agents qualité 3D](IDLE_GAME_FACTORY/validation/qa3d/README.md) contr
 
 La [revue dans Unity](IDLE_GAME_FACTORY/validation/unity/README.md) prolonge le contrôle du modèle importé et permet de rejouer un trajet problématique avec une graine fixe.
 
-Pour un nouveau jeu, le pilote répartit la création entre les spécialistes disponibles. Il regroupe les tests et contrôle le dossier livré. Les deux outils disposent des mêmes trente-deux spécialités. Un seul outil suffit. Ouvrir le dépôt à sa racine dans une nouvelle session. Pour voir la répartition sans lancer de modèle ni de jeu, exécuter `python -B -m usine equipe` depuis `IDLE_GAME_FACTORY`.
+Pour un nouveau jeu, le pilote répartit la création entre les spécialistes disponibles. Il regroupe les tests et contrôle le dossier livré. Les deux outils disposent des mêmes spécialités. La commande d’équipe donne leur nombre à partir des profils actifs. Un seul outil suffit. Ouvrir le dépôt à sa racine dans une nouvelle session. Pour voir la répartition sans lancer de modèle ni de jeu, exécuter `python -B -m usine equipe` depuis `IDLE_GAME_FACTORY`.
 
 [Activer les contrôles Git et vérifier une publication](IDLE_GAME_FACTORY/validation/equipe/GIT.md)
+
+## Retours de production
+
+Le [bilan de Montgolfières du Miel](docs/experiences/miel-en-vol/README.md) compare la couverture de 58 opérations sur dix domaines. Le [sommaire par symptôme](docs/experiences/miel-en-vol/AUDIT.md#index-constats) renvoie aux sources concernées. Les [essais sur cinq parcs](docs/experiences/miel-en-vol/PREUVES.md) et le [journal des décisions](docs/experiences/miel-en-vol/JOURNAL.md) indiquent ce qui a été mesuré, ce qui reste manuel et les limites de la comparaison.
+
+Pour un autre exemple de production, consulter le [Val des Fossiles](docs/experiences/fossil-dig/README.md).
 
 ## Reprendre les références du ski
 
@@ -40,7 +46,7 @@ Tu peux envoyer **[le lien du dépôt](https://github.com/Flombt/tycoon)** et un
 
 ### Du premier prompt à une minute jouable
 
-Le [catalogue](IDLE_GAME_FACTORY/mecaniques/README.md) fournit trois mécaniques jouables pour une marina, un réseau ferroviaire et un aéroport. Le prompt choisit un exemple lorsque le thème s’y prête. Lancer le témoin avant de fabriquer tous les modèles pour vérifier le premier achat, les trajets et la capacité réelle. Le jeu produit conserve sa propre direction artistique et ses tests.
+Le [catalogue](IDLE_GAME_FACTORY/mecaniques/README.md) fournit trois mécaniques jouables pour une marina, un réseau ferroviaire et un aéroport. Dès que le concept et le plan sont prêts, le mode `parc` rejoue aussi la première minute du projet. Le prompt choisit un exemple lorsque le thème s’y prête. Lancer le témoin avant de fabriquer tous les modèles pour vérifier le premier achat, les trajets et la capacité réelle. Le jeu produit conserve sa propre direction artistique et ses tests.
 
 Le [comparatif du premier prompt](IDLE_GAME_FACTORY/validation/premier-prompt/README.md) prépare des essais appariés sur deux révisions du dépôt. Les mêmes critères s’appliquent aux deux livraisons.
 
@@ -154,10 +160,10 @@ Chaque parc généré reçoit un portefeuille, deux onglets de boutique, un cade
 tycoon
 ├─ README.md                    cette page
 ├─ AIDE.md                      problèmes fréquents et mots expliqués
-├─ docs/                        source du générateur de prompts
+├─ docs/                        générateur de prompts et retours de production
 ├─ CLAUDE.md                    ce que Claude lit en premier
 ├─ .claude/skills               les savoir-faire : terrain, parking, déplacements, interface, bugs…
-├─ .claude/agents               trente-deux profils Claude Code
+├─ .claude/agents               profils Claude Code
 ├─ .codex/agents                les mêmes responsabilités pour Codex
 ├─ IDLE_GAME_FACTORY            l'usine : elle transforme la phrase en jeu
 ├─ MOBILE_TYCOON_FRAMEWORK      le squelette Unity commun à tous les jeux
