@@ -1,0 +1,622 @@
+{
+  "id": "water-park",
+  "titre": "Water Park Tycoon",
+  "theme": "parc aquatique",
+  "univers": "Les Salines du Phare. D'anciens bassins de sel rose deviennent une école des vagues, un canal à bouées et un grand phare de course. Toiles grenadine, ombres indigo et céramique menthe.",
+  "duree_h": 2,
+  "evenement": {
+    "modele": "bouees",
+    "icone": "float",
+    "titre": "Bouées du phare",
+    "raison": "Le club des Salines réserve la prochaine marée."
+  },
+  "ambiance": {
+    "palette": "lagon",
+    "sol": "sable",
+    "ciel": "#B5E5FF",
+    "decor": {
+      "arbre": [
+        "palmier",
+        "palmier-haut"
+      ],
+      "arbuste": [
+        "fougere",
+        "hibiscus"
+      ],
+      "rocher": [
+        "rocher"
+      ],
+      "fleur": [
+        "massif"
+      ],
+      "banc": [
+        "banc"
+      ],
+      "lampe": [
+        "lampadaire"
+      ],
+      "poubelle": [
+        "poubelle"
+      ],
+      "objet": [
+        "parasol",
+        "bouees",
+        "planches"
+      ]
+    },
+    "couleurs": {
+      "a": "framboise",
+      "b": "turquoise",
+      "c": "jaune",
+      "toit": "teal",
+      "toitj": "creme"
+    },
+    "monde": {
+      "sol": "#EDB899",
+      "bord": "#E19781",
+      "chemin": "#FFF0CD",
+      "bordure": "#DB9D78",
+      "route": "#485875",
+      "eau": "#21CECC",
+      "lisiere": "#66C392",
+      "soleil": "#FFF6E6",
+      "ombre": "#7894B8"
+    }
+  },
+  "parking": {
+    "titre": "Quai des Salines",
+    "terrain": {
+      "relief": "littoral",
+      "largeur": 48,
+      "profondeur": 36,
+      "visiteurs": 180
+    }
+  },
+  "sons": {
+    "tempo": 96,
+    "gamme": "mixolydien",
+    "instrument": "marimba",
+    "fond": "mer"
+  },
+  "zones": [
+    {
+      "titre": "Salines roses",
+      "accroche": "Prendre sa première vague",
+      "nouveaute": "Une marée collective, des glaces et des cabines"
+    },
+    {
+      "titre": "Passe des îles",
+      "accroche": "Suivre le courant",
+      "nouveaute": "Bouées en circuit et repos à l'ombre"
+    },
+    {
+      "titre": "Cap des feux",
+      "accroche": "Plonger du phare",
+      "nouveaute": "Pistes en hauteur et sources chaudes"
+    }
+  ],
+  "installations": [
+    {
+      "id": "billetterie",
+      "titre": "Porte des Salines",
+      "action": "Retirent un bracelet",
+      "unite": "entrées",
+      "role": "entrance",
+      "zone": 0,
+      "mode": "guichet",
+      "emprise": [
+        14,
+        7
+      ],
+      "hauteur": 5.5,
+      "attrait": 3,
+      "prix": 4,
+      "ouvert": 1,
+      "decor3d": "portique",
+      "paliers": [
+        {
+          "nom": "Cabane d'accueil",
+          "apport": "Un guichet pour ouvrir le parc",
+          "places": 1,
+          "duree": 5,
+          "file": 8
+        },
+        {
+          "nom": "Deuxième guichet",
+          "apport": "Deux clients servis à la fois",
+          "places": 2,
+          "duree": 5,
+          "file": 10
+        },
+        {
+          "nom": "Auvent rayé",
+          "apport": "Caisse rapide et file à l'ombre",
+          "places": 3,
+          "duree": 4.5,
+          "file": 14
+        },
+        {
+          "nom": "Pavillon d'entrée",
+          "apport": "Quatre guichets sous une grande toile",
+          "places": 4,
+          "duree": 4.5,
+          "file": 18
+        },
+        {
+          "nom": "Portique des Salines",
+          "apport": "Cinq guichets et une entrée monumentale",
+          "places": 5,
+          "duree": 4,
+          "file": 22
+        }
+      ]
+    },
+    {
+      "id": "vestiaires",
+      "titre": "Cabines menthe",
+      "action": "Passent en maillot",
+      "unite": "tenues",
+      "role": "change",
+      "zone": 0,
+      "mode": "poste",
+      "emprise": [
+        10,
+        7
+      ],
+      "hauteur": 5,
+      "attrait": 1,
+      "prix": 2,
+      "ouvert": 1,
+      "tenue": "maillot",
+      "decor3d": "cabanes",
+      "paliers": [
+        {
+          "nom": "Cabines de plage",
+          "apport": "Trois cabines pour se changer",
+          "places": 3,
+          "duree": 9,
+          "file": 6
+        },
+        {
+          "nom": "Cabines jumelles",
+          "apport": "Cinq cabines, moins d'attente",
+          "places": 5,
+          "duree": 9,
+          "file": 8
+        },
+        {
+          "nom": "Vestiaire couvert",
+          "apport": "Sept cabines et des casiers",
+          "places": 7,
+          "duree": 8,
+          "file": 10
+        },
+        {
+          "nom": "Grand vestiaire",
+          "apport": "Neuf cabines sous une verrière",
+          "places": 9,
+          "duree": 8,
+          "file": 12
+        },
+        {
+          "nom": "Maison des baigneurs",
+          "apport": "Douze cabines et casiers rapides",
+          "places": 12,
+          "duree": 7,
+          "file": 14
+        }
+      ]
+    },
+    {
+      "id": "vagues",
+      "titre": "La Grande Marée",
+      "action": "Chevauchent la houle",
+      "unite": "bains",
+      "role": "activity",
+      "zone": 0,
+      "mode": "groupe",
+      "emprise": [
+        18,
+        13
+      ],
+      "hauteur": 8,
+      "attrait": 5,
+      "prix": 8,
+      "vedette": 1,
+      "requis": "vestiaires",
+      "decor3d": "atoll",
+      "paliers": [
+        {
+          "nom": "Marée basse",
+          "apport": "Dix nageurs par série de vagues",
+          "places": 10,
+          "duree": 26,
+          "intervalle": 8,
+          "file": 12
+        },
+        {
+          "nom": "Digue rose",
+          "apport": "Quatorze nageurs par série",
+          "places": 14,
+          "duree": 26,
+          "intervalle": 8,
+          "file": 16
+        },
+        {
+          "nom": "Grande lame",
+          "apport": "Dix-huit nageurs, reprise plus rapide",
+          "places": 18,
+          "duree": 26,
+          "intervalle": 7,
+          "file": 18
+        },
+        {
+          "nom": "Récif de corail",
+          "apport": "Vingt-quatre nageurs entre les rochers",
+          "places": 24,
+          "duree": 26,
+          "intervalle": 7,
+          "file": 22
+        },
+        {
+          "nom": "Vigie des Salines",
+          "apport": "Trente nageurs et un phare",
+          "places": 30,
+          "duree": 26,
+          "intervalle": 6,
+          "file": 24
+        }
+      ],
+      "ouvert": 1,
+      "son": "eau",
+      "icone": "Wave"
+    },
+    {
+      "id": "glacier",
+      "titre": "Granités",
+      "action": "Goûtent le citron givré",
+      "unite": "glaces",
+      "role": "food",
+      "zone": 0,
+      "mode": "guichet",
+      "emprise": [
+        8,
+        6
+      ],
+      "hauteur": 4.8,
+      "attrait": 1,
+      "prix": 5,
+      "decor3d": "buvette",
+      "paliers": [
+        {
+          "nom": "Triporteur",
+          "apport": "Une vendeuse et son triporteur",
+          "places": 1,
+          "duree": 7,
+          "file": 4
+        },
+        {
+          "nom": "Kiosque à glaces",
+          "apport": "Service plus rapide",
+          "places": 1,
+          "duree": 5,
+          "file": 6
+        },
+        {
+          "nom": "Double comptoir",
+          "apport": "Deux comptoirs",
+          "places": 2,
+          "duree": 5,
+          "file": 8
+        },
+        {
+          "nom": "Glacier du port",
+          "apport": "Trois comptoirs et une terrasse",
+          "places": 3,
+          "duree": 5,
+          "file": 10
+        },
+        {
+          "nom": "Palais des glaces",
+          "apport": "Quatre comptoirs sous un grand cornet",
+          "places": 4,
+          "duree": 4.5,
+          "file": 12
+        }
+      ],
+      "icone": "Cone"
+    },
+    {
+      "id": "sanitaires",
+      "titre": "Douches",
+      "action": "Se rincent",
+      "unite": "passages",
+      "role": "toilet",
+      "zone": 0,
+      "mode": "poste",
+      "emprise": [
+        8,
+        6
+      ],
+      "hauteur": 4,
+      "attrait": 0.5,
+      "prix": 1,
+      "decor3d": "cabanes",
+      "paliers": [
+        {
+          "nom": "Deux cabines",
+          "apport": "Les visiteurs restent plus longtemps",
+          "places": 2,
+          "duree": 10,
+          "file": 4
+        },
+        {
+          "nom": "Bloc de bois",
+          "apport": "Quatre cabines",
+          "places": 4,
+          "duree": 10,
+          "file": 5
+        },
+        {
+          "nom": "Bloc carrelé",
+          "apport": "Six cabines et des lavabos",
+          "places": 6,
+          "duree": 9,
+          "file": 6
+        },
+        {
+          "nom": "Sanitaires familiaux",
+          "apport": "Huit cabines",
+          "places": 8,
+          "duree": 9,
+          "file": 8
+        },
+        {
+          "nom": "Pavillon d'eau",
+          "apport": "Dix cabines, passage plus rapide",
+          "places": 10,
+          "duree": 8,
+          "file": 10
+        }
+      ]
+    },
+    {
+      "id": "riviere",
+      "titre": "Le Courant bleu",
+      "action": "Dérivent en bouée",
+      "unite": "tours",
+      "role": "activity",
+      "zone": 1,
+      "mode": "circuit",
+      "emprise": [
+        17,
+        12
+      ],
+      "hauteur": 4.5,
+      "attrait": 6,
+      "prix": 12,
+      "requis": "vestiaires",
+      "decor3d": "courant",
+      "paliers": [
+        {
+          "nom": "Le Courant bleu 1",
+          "apport": "4 bouées autour du cristal",
+          "places": 4,
+          "duree": 34,
+          "intervalle": 7,
+          "file": 6
+        },
+        {
+          "nom": "Le Courant bleu 2",
+          "apport": "6 bouées autour du cristal",
+          "places": 6,
+          "duree": 34,
+          "intervalle": 5,
+          "file": 8
+        },
+        {
+          "nom": "Le Courant bleu 3",
+          "apport": "8 bouées autour du cristal",
+          "places": 8,
+          "duree": 34,
+          "intervalle": 4,
+          "file": 10
+        },
+        {
+          "nom": "Le Courant bleu 4",
+          "apport": "10 bouées autour du cristal",
+          "places": 10,
+          "duree": 34,
+          "intervalle": 3.2,
+          "file": 12
+        },
+        {
+          "nom": "Le Courant bleu 5",
+          "apport": "12 bouées autour du cristal",
+          "places": 12,
+          "duree": 34,
+          "intervalle": 2.6,
+          "file": 14
+        }
+      ],
+      "vedette": 1,
+      "icone": "Ring"
+    },
+    {
+      "id": "transats",
+      "titre": "Voiles de brume",
+      "action": "Se rafraîchissent",
+      "unite": "pauses",
+      "role": "rest",
+      "zone": 1,
+      "mode": "poste",
+      "emprise": [
+        10,
+        7
+      ],
+      "hauteur": 3.6,
+      "attrait": 1.5,
+      "prix": 6,
+      "decor3d": "brume",
+      "paliers": [
+        {
+          "nom": "Voiles de brume 1",
+          "apport": "4 places sous la brume",
+          "places": 4,
+          "duree": 26,
+          "file": 3
+        },
+        {
+          "nom": "Voiles de brume 2",
+          "apport": "6 places sous la brume",
+          "places": 6,
+          "duree": 26,
+          "file": 4
+        },
+        {
+          "nom": "Voiles de brume 3",
+          "apport": "8 places sous la brume",
+          "places": 8,
+          "duree": 26,
+          "file": 5
+        },
+        {
+          "nom": "Voiles de brume 4",
+          "apport": "10 places sous la brume",
+          "places": 10,
+          "duree": 24,
+          "file": 6
+        },
+        {
+          "nom": "Voiles de brume 5",
+          "apport": "12 places sous la brume",
+          "places": 12,
+          "duree": 24,
+          "file": 8
+        }
+      ]
+    },
+    {
+      "id": "tour",
+      "titre": "Le Feu tournant",
+      "action": "Dévalent le phare",
+      "unite": "descentes",
+      "role": "activity",
+      "zone": 2,
+      "mode": "circuit",
+      "emprise": [
+        17,
+        14
+      ],
+      "hauteur": 14,
+      "attrait": 10,
+      "prix": 22,
+      "vedette": 1,
+      "requis": "vestiaires",
+      "decor3d": "phare",
+      "paliers": [
+        {
+          "nom": "Balise",
+          "apport": "Première glisse propulsée",
+          "places": 3,
+          "duree": 20,
+          "intervalle": 6,
+          "file": 8
+        },
+        {
+          "nom": "Sémaphore",
+          "apport": "Optique en rotation",
+          "places": 5,
+          "duree": 20,
+          "intervalle": 4.5,
+          "file": 10
+        },
+        {
+          "nom": "Grand fanal",
+          "apport": "Deux glissades",
+          "places": 7,
+          "duree": 21,
+          "intervalle": 3.4,
+          "voies": 2,
+          "file": 14
+        },
+        {
+          "nom": "Feux jumeaux",
+          "apport": "Double conduit et neuf glisseurs",
+          "places": 9,
+          "duree": 22,
+          "intervalle": 2.8,
+          "voies": 2,
+          "file": 18
+        },
+        {
+          "nom": "Phare des Salines",
+          "apport": "Trois glissades dans les embruns",
+          "places": 12,
+          "duree": 22,
+          "intervalle": 2.1,
+          "voies": 3,
+          "file": 22
+        }
+      ],
+      "son": "eau",
+      "icone": "Slide"
+    },
+    {
+      "id": "bains",
+      "titre": "Sources de nacre",
+      "action": "Flottent dans le sel",
+      "unite": "bains",
+      "role": "activity",
+      "zone": 2,
+      "mode": "libre",
+      "emprise": [
+        12,
+        9
+      ],
+      "hauteur": 5,
+      "attrait": 6,
+      "prix": 17,
+      "requis": "vestiaires",
+      "decor3d": "nacre",
+      "paliers": [
+        {
+          "nom": "Sources de nacre 1",
+          "apport": "4 places dans le bain",
+          "places": 4,
+          "duree": 36,
+          "file": 4
+        },
+        {
+          "nom": "Sources de nacre 2",
+          "apport": "8 places dans le bain",
+          "places": 8,
+          "duree": 36,
+          "file": 6
+        },
+        {
+          "nom": "Sources de nacre 3",
+          "apport": "11 places dans le bain",
+          "places": 11,
+          "duree": 36,
+          "file": 8
+        },
+        {
+          "nom": "Sources de nacre 4",
+          "apport": "15 places dans le bain",
+          "places": 15,
+          "duree": 34,
+          "file": 10
+        },
+        {
+          "nom": "Sources de nacre 5",
+          "apport": "20 places dans le bain",
+          "places": 20,
+          "duree": 34,
+          "file": 12
+        }
+      ],
+      "icone": "Bath"
+    }
+  ]
+}

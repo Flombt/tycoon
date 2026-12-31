@@ -1,0 +1,54 @@
+{
+  "levels": {
+    "1": {
+      "exceptions": [
+        {
+          "kind": "walkable",
+          "object": "Bain salin",
+          "max_top": 0.111,
+          "reason": "Surface liquide traversable, contrôler la profondeur et le dégagement des solides sur chaque trajet."
+        }
+      ]
+    },
+    "2": {
+      "exceptions": [
+        {
+          "kind": "walkable",
+          "object": "Bain salin.001",
+          "max_top": 0.111,
+          "reason": "Surface liquide traversable, contrôler la profondeur et le dégagement des solides sur chaque trajet."
+        }
+      ]
+    },
+    "3": {
+      "exceptions": [
+        {
+          "kind": "walkable",
+          "object": "Bain salin.002",
+          "max_top": 0.111,
+          "reason": "Surface liquide traversable, contrôler la profondeur et le dégagement des solides sur chaque trajet."
+        }
+      ]
+    },
+    "4": {
+      "exceptions": [
+        {
+          "kind": "walkable",
+          "object": "Bain salin.003",
+          "max_top": 0.111,
+          "reason": "Surface liquide traversable, contrôler la profondeur et le dégagement des solides sur chaque trajet."
+        }
+      ]
+    },
+    "5": {
+      "exceptions": [
+        {
+          "kind": "walkable",
+          "object": "Bain salin.004",
+          "max_top": 0.111,
+          "reason": "Surface liquide traversable, contrôler la profondeur et le dégagement des solides sur chaque trajet."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,5 @@
+# Préserver les fins de ligne de la copie Windows contrôlée par le lanceur.
+*.json text eol=crlf
+modeles/atoll.py text eol=crlf
+verification/essai.csproj text eol=crlf
+verification/transition.cs.txt text eol=crlf
