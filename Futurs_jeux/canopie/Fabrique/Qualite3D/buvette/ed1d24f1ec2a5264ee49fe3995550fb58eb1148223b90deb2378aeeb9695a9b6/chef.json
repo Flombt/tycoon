@@ -1,0 +1,39 @@
+{
+ "verdict": "VALIDÉ",
+ "counts": {
+  "BLOQUANT": 0,
+  "IMPORTANT": 0,
+  "MINEUR": 0
+ },
+ "issues": [],
+ "missing_levels": [],
+ "pending_levels": [],
+ "pending_issues": [],
+ "deduplicated": 0,
+ "reviews": {
+  "1": {
+   "status": "vu",
+   "note": "Kiosque simple relu : comptoir, bandeau et enseigne attachés, aucune pièce flottante confirmée."
+  },
+  "2": {
+   "status": "vu",
+   "note": "Auvent rayé et sa tringle relus ; la tringle rejoint le bord de toile, deux fenêtres, aucun défaut confirmé."
+  },
+  "3": {
+   "status": "vu",
+   "note": "Auvent, tringle et deux mâts à boules posés sur le toit relus ; trois fenêtres, aucun défaut confirmé."
+  },
+  "4": {
+   "status": "vu",
+   "note": "Auvent, mâts, enseigne et comptoir relus ; quatre fenêtres, aucune anomalie confirmée."
+  },
+  "5": {
+   "status": "vu",
+   "note": "Cinq fenêtres et attaches du kiosque relues ; aucune pièce flottante ou z-fighting confirmé."
+  }
+ },
+ "closed": [],
+ "stamp": "e0d12c1e361e4f4b5bd55098de8b8d3b8d2fde46430a5c1ce0d48dc6ffe8bc8c",
+ "source": "97458c849f897af5f3e23f365e64bf08053cd9b7be87af31fd2b64147ce9b6f0",
+ "version": "ed1d24f1ec2a5264ee49fe3995550fb58eb1148223b90deb2378aeeb9695a9b6"
+}

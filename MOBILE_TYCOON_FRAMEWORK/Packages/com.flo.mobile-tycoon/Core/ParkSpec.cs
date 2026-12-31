@@ -174,6 +174,7 @@ namespace MobileTycoon.Park
     {
         public int lane, laps = 1;       // laps: a closed ride is run several times during a long stay
         public float axisX, axisZ, turns; // rigid carousel pivot in building space, turns per cycle
+        public float seatOffset;          // radial inward offset from the walking mark to a moving seat
         public string mode, pose, prop;   // prop: what the visitor rides or holds, a model name
         public float cap;
         public float[] access, ride, leave;

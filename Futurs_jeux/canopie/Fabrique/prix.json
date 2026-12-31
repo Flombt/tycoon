@@ -1,0 +1,213 @@
+{
+ "depart": 0,
+ "installations": {
+  "billetterie": {
+   "niveaux": [
+    0,
+    6,
+    170,
+    650,
+    1400
+   ],
+   "vitesse": [
+    70,
+    120,
+    500,
+    1100
+   ],
+   "tarif": [
+    25,
+    120,
+    550,
+    1200
+   ]
+  },
+  "accrobranche": {
+   "niveaux": [
+    0,
+    6,
+    180,
+    750,
+    1500
+   ],
+   "vitesse": [
+    20,
+    130,
+    490,
+    1100
+   ],
+   "tarif": [
+    40,
+    130,
+    600,
+    1300
+   ]
+  },
+  "buvette": {
+   "niveaux": [
+    0,
+    100,
+    210,
+    650,
+    1500
+   ],
+   "vitesse": [
+    20,
+    120,
+    500,
+    1100
+   ],
+   "tarif": [
+    25,
+    190,
+    650,
+    1200
+   ]
+  },
+  "sanitaires": {
+   "niveaux": [
+    45,
+    170,
+    320,
+    700,
+    1400
+   ],
+   "vitesse": [
+    30,
+    100,
+    600,
+    1200
+   ],
+   "tarif": [
+    60,
+    200,
+    600,
+    1300
+   ]
+  },
+  "toupie": {
+   "niveaux": [
+    220,
+    750,
+    1500,
+    2100,
+    2500
+   ],
+   "vitesse": [
+    550,
+    1100,
+    1700,
+    2100
+   ],
+   "tarif": [
+    700,
+    1400,
+    1800,
+    2300
+   ]
+  },
+  "refuge": {
+   "niveaux": [
+    250,
+    950,
+    1600,
+    2000,
+    2400
+   ],
+   "vitesse": [
+    550,
+    1200,
+    1600,
+    2400
+   ],
+   "tarif": [
+    700,
+    1200,
+    1900,
+    2300
+   ]
+  }
+ },
+ "parking": [
+  0,
+  60,
+  100,
+  130,
+  410,
+  550,
+  950,
+  1200,
+  1600,
+  1900
+ ],
+ "zones": [
+  0,
+  180
+ ],
+ "ouvertures": [
+  0,
+  3
+ ],
+ "objectifs": [
+  {
+   "label": "Construire · Sanitaires de la Clairière",
+   "kind": "level",
+   "target": "sanitaires",
+   "count": 1,
+   "reward": 10
+  },
+  {
+   "label": "Parcours des Chênes · niveau 2",
+   "kind": "level",
+   "target": "accrobranche",
+   "count": 2,
+   "reward": 20
+  },
+  {
+   "label": "Accueillir 100 passages",
+   "kind": "served",
+   "target": "",
+   "count": 100,
+   "reward": 25
+  },
+  {
+   "label": "Billetterie des Aigles · niveau 2",
+   "kind": "level",
+   "target": "billetterie",
+   "count": 2,
+   "reward": 25
+  },
+  {
+   "label": "Agrandir le parking",
+   "kind": "parking",
+   "target": "",
+   "count": 2,
+   "reward": 25
+  },
+  {
+   "label": "Ouvrir · Les Cordes",
+   "kind": "zone",
+   "target": "",
+   "count": 2,
+   "reward": 35
+  },
+  {
+   "label": "Accueillir 400 passages",
+   "kind": "served",
+   "target": "",
+   "count": 400,
+   "reward": 45
+  },
+  {
+   "label": "Tout ouvrir",
+   "kind": "open",
+   "target": "",
+   "count": 6,
+   "reward": 50
+  }
+ ],
+ "duree": 2.42,
+ "durees": {},
+ "attraits": {},
+ "pente": 1.0
+}

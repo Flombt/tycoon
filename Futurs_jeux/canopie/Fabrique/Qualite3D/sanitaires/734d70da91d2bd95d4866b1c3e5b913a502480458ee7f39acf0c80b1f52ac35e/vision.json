@@ -1,0 +1,11 @@
+{
+ "stamp": "5e33929c03a23c22542ba5c11aec6b17c6ccad23766aefaf76f8b1bee8a8edc7",
+ "levels": {
+  "1": {"status": "vu", "note": "Une cabine relue ; panneau jaune rattaché entre les cloisons, portes et jardinières au sol, aucun défaut visible."},
+  "2": {"status": "vu", "note": "Deux cabines et auvent rattaché relus ; le panneau supérieur est masqué par l'auvent, aucune anomalie visible confirmée."},
+  "3": {"status": "vu", "note": "Trois cabines, auvent et deux mâts posés sur le toit relus ; aucun défaut visible confirmé."},
+  "4": {"status": "vu", "note": "Quatre cabines, auvent, mâts et enseigne relus ; le panneau supérieur reste masqué, aucun défaut visible confirmé."},
+  "5": {"status": "vu", "note": "Cinq cabines relues ; les panneaux bruns rejoignent les cloisons sans jour, aucun défaut visible confirmé."}
+ },
+ "issues": []
+}

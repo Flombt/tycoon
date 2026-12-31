@@ -1,0 +1,11 @@
+{
+ "stamp": "b8612592eece2d2e96d8c31eff1e13490dd442cc99bd90236f4f579f5535612e",
+ "levels": {
+  "1": {"status": "vu", "note": "37 images relues avec les niveaux suivants ; kiosque simple, bandeau et plateau continus, enseigne lisible, aucune pièce flottante ni z-fighting confirmé."},
+  "2": {"status": "vu", "note": "Auvent rayé rattaché, plateau continu sur toute la profondeur, deux fenêtres et enseigne lisible ; aucun défaut confirmé."},
+  "3": {"status": "vu", "note": "Auvent et console reliés, deux mâts à boules enracinés dans le toit, trois fenêtres ; aucun défaut confirmé."},
+  "4": {"status": "vu", "note": "Toit conique posé et zoom relus, auvent et plateau continus, quatre fenêtres ; aucun défaut confirmé."},
+  "5": {"status": "vu", "note": "Fanion soutenu par son mât, cinq fenêtres, zooms relus ; aucune pièce flottante ni z-fighting confirmé."}
+ },
+ "issues": []
+}

@@ -1,0 +1,12 @@
+{
+ "stamp": "7723483999636fda645c2ccbed179d359ab117c0590facc6594f4e78d394be0b",
+ "method": "40 images relues ; les zooms sont partiellement coupés au bord droit, sans défaut de modèle associé.",
+ "levels": {
+  "1": {"status": "vu", "note": "Toit orange et calotte sarcelle, deux tabourets, mât et enseigne attachés ; la toiture couvre les sièges en dessus."},
+  "2": {"status": "vu", "note": "Toit sarcelle et calotte jaune, quatre tabourets, attaches relues sans z-fighting."},
+  "3": {"status": "vu", "note": "Toit jaune et calotte orange, six tabourets, mât et enseigne continus ; aucun défaut confirmé."},
+  "4": {"status": "vu", "note": "Toit orange et calotte jaune, huit tabourets, toit en débord au-dessus des sièges ; aucun défaut confirmé."},
+  "5": {"status": "vu", "note": "Toit sarcelle et calotte orange, dix tabourets, cinq combinaisons distinctes au total ; aucune pièce flottante confirmée."}
+ },
+ "issues": []
+}

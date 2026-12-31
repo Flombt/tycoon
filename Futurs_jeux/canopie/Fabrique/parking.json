@@ -1,0 +1,15 @@
+{
+ "modele": "montagnard/lacets",
+ "taille": "moyen",
+ "raisons": [
+  "demandé dans le concept"
+ ],
+ "ensuite": [],
+ "style": {
+  "graine": 75226,
+  "essence": "sapin",
+  "matiere": "bois",
+  "couleurs": "bca",
+  "abri": "voile"
+ }
+}

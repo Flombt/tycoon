@@ -1,0 +1,11 @@
+{
+ "stamp": "8559a079ba630e9d87e331fbd0496e002d23be9f56f31c448d068dd376836cec",
+ "levels": {
+  "1": {"status": "vu", "note": "Kiosque de base relu : comptoir et bandeau fixés, deux jardinières au sol, enseigne posée, aucune anomalie confirmée."},
+  "2": {"status": "vu", "note": "Auvent rayé et bras de support relus en latéral, trois fenêtres, aucune pièce flottante confirmée."},
+  "3": {"status": "vu", "note": "Deux réverbères plantés, parapet arrière et quatre fenêtres relus ; structure continue, aucun défaut confirmé."},
+  "4": {"status": "vu", "note": "Toit en tente posé, boulon et zoom relus sans z-fighting, cinq fenêtres ; aucun défaut confirmé."},
+  "5": {"status": "vu", "note": "Fanion soutenu par son mât planté dans le toit, six fenêtres et zoom relus ; aucune anomalie confirmée."}
+ },
+ "issues": []
+}

@@ -1,0 +1,165 @@
+{
+ "levels": {
+  "1": {
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Mât fixe",
+      "enseigne"
+     ],
+     "box": [
+      [
+       -0.1635,
+       1.431,
+       2.573
+      ],
+      [
+       0.1635,
+       1.505,
+       3.127
+      ]
+     ],
+     "reason": "Assemblage fixe de Mât fixe et enseigne, épaisseur commune de 7.0 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "enseigne"
+   ],
+   "open_materials": {
+    "enseigne": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "2": {
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Mât fixe.001",
+      "enseigne.001"
+     ],
+     "box": [
+      [
+       -0.1635,
+       0.936,
+       2.973
+      ],
+      [
+       0.1635,
+       1.01,
+       3.527
+      ]
+     ],
+     "reason": "Assemblage fixe de Mât fixe et enseigne, épaisseur commune de 7.0 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "enseigne.001"
+   ],
+   "open_materials": {
+    "enseigne.001": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "3": {
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Mât fixe.002",
+      "enseigne.002"
+     ],
+     "box": [
+      [
+       -0.1635,
+       0.441,
+       3.373
+      ],
+      [
+       0.1635,
+       0.515,
+       3.927
+      ]
+     ],
+     "reason": "Assemblage fixe de Mât fixe et enseigne, épaisseur commune de 7.0 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "enseigne.002"
+   ],
+   "open_materials": {
+    "enseigne.002": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "4": {
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Mât fixe.003",
+      "enseigne.003"
+     ],
+     "box": [
+      [
+       -0.1635,
+       0.045,
+       3.773
+      ],
+      [
+       0.1635,
+       0.119,
+       4.327
+      ]
+     ],
+     "reason": "Assemblage fixe de Mât fixe et enseigne, épaisseur commune de 7.0 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "enseigne.003"
+   ],
+   "open_materials": {
+    "enseigne.003": [
+     "VF lueur"
+    ]
+   }
+  },
+  "5": {
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Mât fixe.004",
+      "enseigne.004"
+     ],
+     "box": [
+      [
+       -0.1635,
+       -0.252,
+       4.173
+      ],
+      [
+       0.1635,
+       -0.178,
+       4.727
+      ]
+     ],
+     "reason": "Assemblage fixe de Mât fixe et enseigne, épaisseur commune de 7.0 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "enseigne.004"
+   ],
+   "open_materials": {
+    "enseigne.004": [
+     "VF lueur"
+    ]
+   }
+  }
+ },
+ "regles": "3f0ca1e728fcb60f"
+}

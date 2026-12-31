@@ -1,0 +1,180 @@
+{
+ "verdict": "VALIDÉ",
+ "counts": {
+  "BLOQUANT": 0,
+  "IMPORTANT": 0,
+  "MINEUR": 0
+ },
+ "issues": [],
+ "missing_levels": [],
+ "pending_levels": [],
+ "pending_issues": [],
+ "deduplicated": 0,
+ "reviews": {
+  "1": {
+   "status": "vu",
+   "note": "Toit orange et calotte sarcelle, deux tabourets, mât et enseigne attachés ; la toiture couvre les sièges en dessus."
+  },
+  "2": {
+   "status": "vu",
+   "note": "Toit sarcelle et calotte jaune, quatre tabourets, attaches relues sans z-fighting."
+  },
+  "3": {
+   "status": "vu",
+   "note": "Toit jaune et calotte orange, six tabourets, mât et enseigne continus ; aucun défaut confirmé."
+  },
+  "4": {
+   "status": "vu",
+   "note": "Toit orange et calotte jaune, huit tabourets, toit en débord au-dessus des sièges ; aucun défaut confirmé."
+  },
+  "5": {
+   "status": "vu",
+   "note": "Toit sarcelle et calotte orange, dix tabourets, cinq combinaisons distinctes au total ; aucune pièce flottante confirmée."
+  }
+ },
+ "closed": [
+  {
+   "code": "G_SEAM",
+   "object": "Mobile plateau",
+   "problem": "Sommets coïncidents entre pièces distinctes",
+   "severity": "MINEUR",
+   "correction": "Conserver les séparations de pièces et vérifier les coutures avant toute fusion.",
+   "status": "à vérifier",
+   "stages": [
+    "source",
+    "evaluated"
+   ],
+   "position": [
+    -0.42,
+    1.683,
+    3.74
+   ],
+   "measure": "16 sommets supplémentaires dans une tolérance de 0.01 mm",
+   "id": "P001",
+   "agent": "geometrie",
+   "level": 1,
+   "image": "images/n1-zone-01.png",
+   "controle": {
+    "methode": "Recherche des faces superposées, des arêtes communes et des sommets doublés de cet objet dans geometrie-1.json.",
+    "resultat": "16 sommets supplémentaires dans une tolérance de 0.01 mm. Aucune face superposée, aucune arête partagée par plus de deux faces, aucun doublon sur une même pièce.",
+    "justification": "Deux pièces séparées se touchent par un coin. Sans plan commun, rien ne scintille, et chaque pièce garde son volume.",
+    "image": "images/n1-jeu.png"
+   }
+  },
+  {
+   "code": "G_SEAM",
+   "object": "Mobile plateau.001",
+   "problem": "Sommets coïncidents entre pièces distinctes",
+   "severity": "MINEUR",
+   "correction": "Conserver les séparations de pièces et vérifier les coutures avant toute fusion.",
+   "status": "à vérifier",
+   "stages": [
+    "source",
+    "evaluated"
+   ],
+   "position": [
+    -0.42,
+    1.188,
+    4.1399999
+   ],
+   "measure": "16 sommets supplémentaires dans une tolérance de 0.01 mm",
+   "id": "P002",
+   "agent": "geometrie",
+   "level": 2,
+   "image": "images/n2-zone-01.png",
+   "controle": {
+    "methode": "Recherche des faces superposées, des arêtes communes et des sommets doublés de cet objet dans geometrie-2.json.",
+    "resultat": "16 sommets supplémentaires dans une tolérance de 0.01 mm. Aucune face superposée, aucune arête partagée par plus de deux faces, aucun doublon sur une même pièce.",
+    "justification": "Deux pièces séparées se touchent par un coin. Sans plan commun, rien ne scintille, et chaque pièce garde son volume.",
+    "image": "images/n2-jeu.png"
+   }
+  },
+  {
+   "code": "G_SEAM",
+   "object": "Mobile plateau.002",
+   "problem": "Sommets coïncidents entre pièces distinctes",
+   "severity": "MINEUR",
+   "correction": "Conserver les séparations de pièces et vérifier les coutures avant toute fusion.",
+   "status": "à vérifier",
+   "stages": [
+    "source",
+    "evaluated"
+   ],
+   "position": [
+    -0.42,
+    0.693,
+    4.54
+   ],
+   "measure": "16 sommets supplémentaires dans une tolérance de 0.01 mm",
+   "id": "P003",
+   "agent": "geometrie",
+   "level": 3,
+   "image": "images/n3-zone-01.png",
+   "controle": {
+    "methode": "Recherche des faces superposées, des arêtes communes et des sommets doublés de cet objet dans geometrie-3.json.",
+    "resultat": "16 sommets supplémentaires dans une tolérance de 0.01 mm. Aucune face superposée, aucune arête partagée par plus de deux faces, aucun doublon sur une même pièce.",
+    "justification": "Deux pièces séparées se touchent par un coin. Sans plan commun, rien ne scintille, et chaque pièce garde son volume.",
+    "image": "images/n3-jeu.png"
+   }
+  },
+  {
+   "code": "G_SEAM",
+   "object": "Mobile plateau.003",
+   "problem": "Sommets coïncidents entre pièces distinctes",
+   "severity": "MINEUR",
+   "correction": "Conserver les séparations de pièces et vérifier les coutures avant toute fusion.",
+   "status": "à vérifier",
+   "stages": [
+    "source",
+    "evaluated"
+   ],
+   "position": [
+    -0.42,
+    0.297,
+    4.9400001
+   ],
+   "measure": "16 sommets supplémentaires dans une tolérance de 0.01 mm",
+   "id": "P004",
+   "agent": "geometrie",
+   "level": 4,
+   "image": "images/n4-zone-01.png",
+   "controle": {
+    "methode": "Recherche des faces superposées, des arêtes communes et des sommets doublés de cet objet dans geometrie-4.json.",
+    "resultat": "16 sommets supplémentaires dans une tolérance de 0.01 mm. Aucune face superposée, aucune arête partagée par plus de deux faces, aucun doublon sur une même pièce.",
+    "justification": "Deux pièces séparées se touchent par un coin. Sans plan commun, rien ne scintille, et chaque pièce garde son volume.",
+    "image": "images/n4-jeu.png"
+   }
+  },
+  {
+   "code": "G_SEAM",
+   "object": "Mobile plateau.004",
+   "problem": "Sommets coïncidents entre pièces distinctes",
+   "severity": "MINEUR",
+   "correction": "Conserver les séparations de pièces et vérifier les coutures avant toute fusion.",
+   "status": "à vérifier",
+   "stages": [
+    "source",
+    "evaluated"
+   ],
+   "position": [
+    -0.42,
+    0.0,
+    5.3400002
+   ],
+   "measure": "16 sommets supplémentaires dans une tolérance de 0.01 mm",
+   "id": "P005",
+   "agent": "geometrie",
+   "level": 5,
+   "image": "images/n5-zone-01.png",
+   "controle": {
+    "methode": "Recherche des faces superposées, des arêtes communes et des sommets doublés de cet objet dans geometrie-5.json.",
+    "resultat": "16 sommets supplémentaires dans une tolérance de 0.01 mm. Aucune face superposée, aucune arête partagée par plus de deux faces, aucun doublon sur une même pièce.",
+    "justification": "Deux pièces séparées se touchent par un coin. Sans plan commun, rien ne scintille, et chaque pièce garde son volume.",
+    "image": "images/n5-jeu.png"
+   }
+  }
+ ],
+ "stamp": "7723483999636fda645c2ccbed179d359ab117c0590facc6594f4e78d394be0b",
+ "source": "3a30657b72a88c38e955fa69abb809885ea0c75a0ec4e120108b5b8d9be26a54",
+ "version": "b505916b2b36b0938d2ddd3ce88b8870a56af38f0eb8a6af781e5ef3f673ba77"
+}

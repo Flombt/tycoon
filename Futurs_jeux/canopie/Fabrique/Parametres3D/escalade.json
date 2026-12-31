@@ -1,0 +1,298 @@
+{
+ "levels": {
+  "1": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.001",
+     "max_top": 0.134,
+     "reason": "Surface foulée par les visiteurs, haute de 13 cm. Le contrôle des pieds reste actif."
+    }
+   ],
+   "nappes": [
+    "Sol.001",
+    "Tour de jeu"
+   ],
+   "open_materials": {
+    "Sol.001": [
+     "VF c_c",
+     "VF jaune",
+     "VF menthe",
+     "VF tapis2"
+    ],
+    "Tour de jeu": [
+     "VF jaune"
+    ]
+   }
+  },
+  "2": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.003",
+     "max_top": 0.242,
+     "reason": "Surface foulée par les visiteurs, haute de 24 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "walkable",
+     "object": "Jeux à ressort.001",
+     "max_top": 0.377,
+     "reason": "Surface foulée par les visiteurs, haute de 38 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.002",
+     "max_top": 0.167,
+     "reason": "Surface foulée par les visiteurs, haute de 16 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.002",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       -0.7966,
+       0.1572,
+       0.13
+      ],
+      [
+       -0.5326,
+       0.402,
+       0.134
+      ]
+     ],
+     "reason": "Sol.003 est posé sur Sol.002, emboîtement de 0.0 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "Sol.003",
+    "Tour de jeu.001",
+    "Tour de jeu.002",
+    "enseigne"
+   ],
+   "open_materials": {
+    "Sol.003": [
+     "VF c_c",
+     "VF jaune",
+     "VF menthe",
+     "VF tapis2"
+    ],
+    "Tour de jeu.001": [
+     "VF jaune"
+    ],
+    "Tour de jeu.002": [
+     "VF orange"
+    ],
+    "enseigne": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "3": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.005",
+     "max_top": 0.242,
+     "reason": "Surface foulée par les visiteurs, haute de 24 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "walkable",
+     "object": "Jeux à ressort.002",
+     "max_top": 0.377,
+     "reason": "Surface foulée par les visiteurs, haute de 38 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.004",
+     "max_top": 0.167,
+     "reason": "Surface foulée par les visiteurs, haute de 16 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.004",
+      "Sol.005"
+     ],
+     "box": [
+      [
+       -0.8732,
+       -0.4044,
+       0.13
+      ],
+      [
+       -0.6092,
+       -0.1532,
+       0.134
+      ]
+     ],
+     "reason": "Sol.005 est posé sur Sol.004, emboîtement de 0.0 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "Sol.005",
+    "Tour de jeu.003",
+    "Tour de jeu.004",
+    "enseigne.001"
+   ],
+   "open_materials": {
+    "Sol.005": [
+     "VF c_c",
+     "VF jaune",
+     "VF menthe",
+     "VF tapis2"
+    ],
+    "Tour de jeu.003": [
+     "VF jaune"
+    ],
+    "Tour de jeu.004": [
+     "VF orange"
+    ],
+    "enseigne.001": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "4": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.007",
+     "max_top": 0.242,
+     "reason": "Surface foulée par les visiteurs, haute de 24 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "walkable",
+     "object": "Jeux à ressort.003",
+     "max_top": 0.377,
+     "reason": "Surface foulée par les visiteurs, haute de 38 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.006",
+     "max_top": 0.167,
+     "reason": "Surface foulée par les visiteurs, haute de 16 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.006",
+      "Sol.007"
+     ],
+     "box": [
+      [
+       -0.9414,
+       -0.9036,
+       0.13
+      ],
+      [
+       -0.6774,
+       -0.6524,
+       0.134
+      ]
+     ],
+     "reason": "Sol.007 est posé sur Sol.006, emboîtement de 0.0 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "Sol.007",
+    "Tour de jeu.005",
+    "Tour de jeu.006",
+    "Tour de jeu.007",
+    "enseigne.002"
+   ],
+   "open_materials": {
+    "Sol.007": [
+     "VF c_c",
+     "VF jaune",
+     "VF menthe",
+     "VF tapis2"
+    ],
+    "Tour de jeu.005": [
+     "VF jaune"
+    ],
+    "Tour de jeu.006": [
+     "VF orange"
+    ],
+    "Tour de jeu.007": [
+     "VF teal"
+    ],
+    "enseigne.002": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "5": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.009",
+     "max_top": 0.242,
+     "reason": "Surface foulée par les visiteurs, haute de 24 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "walkable",
+     "object": "Jeux à ressort.004",
+     "max_top": 0.377,
+     "reason": "Surface foulée par les visiteurs, haute de 38 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.008",
+     "max_top": 0.167,
+     "reason": "Surface foulée par les visiteurs, haute de 16 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.008",
+      "Sol.009"
+     ],
+     "box": [
+      [
+       -0.984,
+       -1.2156,
+       0.13
+      ],
+      [
+       -0.72,
+       -0.9644,
+       0.134
+      ]
+     ],
+     "reason": "Sol.009 est posé sur Sol.008, emboîtement de 0.0 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "Sol.009",
+    "Tour de jeu.008",
+    "Tour de jeu.009",
+    "Tour de jeu.010",
+    "enseigne.003"
+   ],
+   "open_materials": {
+    "Sol.009": [
+     "VF c_c",
+     "VF jaune",
+     "VF menthe",
+     "VF tapis2"
+    ],
+    "Tour de jeu.008": [
+     "VF jaune"
+    ],
+    "Tour de jeu.009": [
+     "VF orange"
+    ],
+    "Tour de jeu.010": [
+     "VF teal"
+    ],
+    "enseigne.003": [
+     "VF ivoire"
+    ]
+   }
+  }
+ },
+ "regles": "3f0ca1e728fcb60f"
+}

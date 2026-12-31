@@ -160,7 +160,7 @@ def assembler(c, carte, fiches=None, prix=None):
     a = {**c.get("arrivees", {}), **prix.get("arrivees", {})}
     event = choix(c)
     return dict(eventName=event["titre"], eventIcon=event["icone"], eventReason=event["raison"], schema=2, id=c["id"], title=c["titre"], theme=c["theme"], currency=c.get("monnaie", "pièces"), startingCoins=prix.get("depart", 100),
-                offlineLimitSeconds=7200, offlineRate=0.2, walkSpeed=1.48, maxVisitors=a.get("visiteurs", affluence(c)),
+                offlineLimitSeconds=7200, offlineRate=0.2, walkSpeed=c.get("marche", 1.48), maxVisitors=a.get("visiteurs", affluence(c)),
                 arrival=dict(gapMin=a.get("intervalle", INTERVALLE)[0], gapMax=a.get("intervalle", INTERVALLE)[1], busShare=a.get("navette", 0.35),
                              appealGain=a.get("attrait", 0.11), groupMin=1, groupMax=4),
                 parking=dict(label=p.get("titre", "Parking"), x=pk["x"], z=pk["z"], roadZ=pk["route"], roadWidth=6.6, roadHalf=pk["demi"], carSpeed=7, lotSpeed=3.6,

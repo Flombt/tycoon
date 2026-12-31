@@ -1,0 +1,3564 @@
+{
+ "tours": 4,
+ "defauts": [
+  "satisfaction finale de 2.22 étoiles"
+ ],
+ "duree_h": 2.29,
+ "premier_achat_s": 34,
+ "achats_3min": 9,
+ "zones_min": [
+  0,
+  16.97
+ ],
+ "revenus": [
+  129.8181818181818,
+  924
+ ],
+ "attente_max_s": 181,
+ "occupation": {
+  "_marche": 0.39,
+  "_file": 0.06,
+  "billetterie": 0.17,
+  "accrobranche": 0.36,
+  "buvette": 0.12,
+  "sanitaires": 0.12,
+  "toupie": 0.25,
+  "refuge": 0.36
+ },
+ "note": 2.22,
+ "profils": {
+  "actif": 137.3,
+  "rentable": 133.0,
+  "batisseur": 137.1,
+  "obstine": 137.4,
+  "distrait": 136.7,
+  "maladroit": 137.1,
+  "absent": 29.1
+ },
+ "objectif_h": 3,
+ "tour_retenu": 4,
+ "tentatives": [
+  {
+   "tour": 1,
+   "cible_h": 3,
+   "courbe": 1.1,
+   "pente": 1.0,
+   "elan": 1.0,
+   "duree_actif_min": 175.93,
+   "defauts": [
+    "actif : 276 s sans rien pouvoir acheter vers 171.93 min",
+    "rentable : 225 s sans rien pouvoir acheter vers 135.18 min",
+    "batisseur : 268 s sans rien pouvoir acheter vers 178.87 min",
+    "obstine : 255 s sans rien pouvoir acheter vers 149.85 min",
+    "distrait : 247 s sans rien pouvoir acheter vers 171.45 min",
+    "maladroit : 283 s sans rien pouvoir acheter vers 173.38 min",
+    "satisfaction finale de 2.16 étoiles"
+   ],
+   "changements": {},
+   "diagnostics": [
+    {
+     "regle": "sec_max_s",
+     "profil": "actif",
+     "mesure": 276,
+     "unite": "s",
+     "conforme": false,
+     "motif": "actif : 276 s sans rien pouvoir acheter vers 171.93 min",
+     "seuil": 210,
+     "ecart": 66,
+     "origine": {
+      "debut_s": 10041,
+      "raison": "Solde insuffisant",
+      "cible": "refuge",
+      "prix": 3700,
+      "solde": 19,
+      "revenu_min": 861,
+      "enFile": 3
+     },
+     "suivant": {
+      "mesure": 227,
+      "conforme": false
+     },
+     "piste": "Comparer au début de l’attente le prix de refuge, le solde et les recettes."
+    },
+    {
+     "regle": "sec_max_s",
+     "profil": "rentable",
+     "mesure": 225,
+     "unite": "s",
+     "conforme": false,
+     "motif": "rentable : 225 s sans rien pouvoir acheter vers 135.18 min",
+     "seuil": 210,
+     "ecart": 15,
+     "origine": {
+      "debut_s": 7887,
+      "raison": "Solde insuffisant",
+      "cible": "toupie",
+      "prix": 2700,
+      "solde": 15,
+      "revenu_min": 783,
+      "enFile": 5
+     },
+     "suivant": {
+      "mesure": 190,
+      "conforme": true
+     }
+    },
+    {
+     "regle": "sec_max_s",
+     "profil": "batisseur",
+     "mesure": 268,
+     "unite": "s",
+     "conforme": false,
+     "motif": "batisseur : 268 s sans rien pouvoir acheter vers 178.87 min",
+     "seuil": 210,
+     "ecart": 58,
+     "origine": {
+      "debut_s": 10465,
+      "raison": "Travaux en cours",
+      "cible": "refuge",
+      "prix": 3700,
+      "solde": 98,
+      "revenu_min": 767,
+      "enFile": 2
+     },
+     "suivant": {
+      "mesure": 248,
+      "conforme": false
+     },
+     "piste": "Examiner la fin du chantier et les offres concurrentes autour de refuge."
+    },
+    {
+     "regle": "sec_max_s",
+     "profil": "obstine",
+     "mesure": 255,
+     "unite": "s",
+     "conforme": false,
+     "motif": "obstine : 255 s sans rien pouvoir acheter vers 149.85 min",
+     "seuil": 210,
+     "ecart": 45,
+     "origine": {
+      "debut_s": 8737,
+      "raison": "Solde insuffisant",
+      "cible": "toupie",
+      "prix": 3100,
+      "solde": 38,
+      "revenu_min": 789,
+      "enFile": 5
+     },
+     "suivant": {
+      "mesure": 217,
+      "conforme": false
+     },
+     "piste": "Comparer au début de l’attente le prix de toupie, le solde et les recettes."
+    },
+    {
+     "regle": "sec_max_s",
+     "profil": "distrait",
+     "mesure": 247,
+     "unite": "s",
+     "conforme": false,
+     "motif": "distrait : 247 s sans rien pouvoir acheter vers 171.45 min",
+     "seuil": 210,
+     "ecart": 37,
+     "origine": {
+      "debut_s": 10041,
+      "raison": "Solde insuffisant",
+      "cible": "toupie",
+      "prix": 3700,
+      "solde": 118,
+      "revenu_min": 889,
+      "enFile": 2
+     },
+     "suivant": {
+      "mesure": 207,
+      "conforme": true
+     }
+    },
+    {
+     "regle": "sec_max_s",
+     "profil": "maladroit",
+     "mesure": 283,
+     "unite": "s",
+     "conforme": false,
+     "motif": "maladroit : 283 s sans rien pouvoir acheter vers 173.38 min",
+     "seuil": 210,
+     "ecart": 73,
+     "origine": {
+      "debut_s": 10121,
+      "raison": "Solde insuffisant",
+      "cible": "toupie",
+      "prix": 3700,
+      "solde": 157,
+      "revenu_min": 754,
+      "enFile": 1
+     },
+     "suivant": {
+      "mesure": 223,
+      "conforme": false
+     },
+     "piste": "Comparer au début de l’attente le prix de toupie, le solde et les recettes."
+    },
+    {
+     "regle": "note",
+     "profil": "actif",
+     "mesure": 2.16,
+     "unite": "étoiles",
+     "conforme": false,
+     "motif": "satisfaction finale de 2.16 étoiles",
+     "seuil": 3.56,
+     "ecart": -1.4,
+     "suivant": {
+      "mesure": 2.12,
+      "conforme": false
+     },
+     "piste": "Examiner les files et les refus aux heures de pointe."
+    }
+   ],
+   "attentes_10min": {
+    "actif": {
+     "duree_s": 67,
+     "origine": {
+      "debut_s": 475,
+      "raison": "Solde insuffisant",
+      "cible": "accrobranche",
+      "prix": 150,
+      "solde": 8,
+      "revenu_min": 133,
+      "enFile": 1
+     }
+    },
+    "rentable": {
+     "duree_s": 45,
+     "origine": {
+      "debut_s": 461,
+      "raison": "Solde insuffisant",
+      "cible": "billetterie",
+      "prix": 110,
+      "solde": 2,
+      "revenu_min": 156,
+      "enFile": 0
+     }
+    },
+    "batisseur": {
+     "duree_s": 60,
+     "origine": {
+      "debut_s": 388,
+      "raison": "Solde insuffisant",
+      "cible": "buvette",
+      "prix": 110,
+      "solde": 6,
+      "revenu_min": 123,
+      "enFile": 1
+     }
+    },
+    "obstine": {
+     "duree_s": 60,
+     "origine": {
+      "debut_s": 541,
+      "raison": "Solde insuffisant",
+      "cible": "billetterie",
+      "prix": 160,
+      "solde": 2,
+      "revenu_min": 153,
+      "enFile": 0
+     }
+    },
+    "distrait": {
+     "duree_s": 33,
+     "origine": {
+      "debut_s": 1,
+      "raison": "Solde insuffisant",
+      "cible": "billetterie",
+      "prix": 6,
+      "solde": 0,
+      "revenu_min": 0,
+      "enFile": 0
+     }
+    },
+    "maladroit": {
+     "duree_s": 68,
+     "origine": {
+      "debut_s": 529,
+      "raison": "Solde insuffisant",
+      "cible": "accrobranche",
+      "prix": 120,
+      "solde": 0,
+      "revenu_min": 118,
+      "enFile": 4
+     }
+    },
+    "absent": {
+     "duree_s": 88,
+     "origine": {
+      "debut_s": 337,
+      "raison": "Solde insuffisant",
+      "cible": "refuge",
+      "prix": 370,
+      "solde": 8,
+      "revenu_min": 207,
+      "enFile": 4
+     }
+    }
+   },
+   "decision": "écarté",
+   "explication": "Essai 1 écarté. actif : 276 s sans rien pouvoir acheter vers 171.93 min · seuil 210 s · écart +66 s · essai suivant 227 s. Comparer au début de l’attente le prix de refuge, le solde et les recettes. rentable : 225 s sans rien pouvoir acheter vers 135.18 min · seuil 210 s · écart +15 s · essai suivant 190 s. batisseur : 268 s sans rien pouvoir acheter vers 178.87 min · seuil 210 s · écart +58 s · essai suivant 248 s. Examiner la fin du chantier et les offres concurrentes autour de refuge. obstine : 255 s sans rien pouvoir acheter vers 149.85 min · seuil 210 s · écart +45 s · essai suivant 217 s. Comparer au début de l’attente le prix de toupie, le solde et les recettes. distrait : 247 s sans rien pouvoir acheter vers 171.45 min · seuil 210 s · écart +37 s · essai suivant 207 s. maladroit : 283 s sans rien pouvoir acheter vers 173.38 min · seuil 210 s · écart +73 s · essai suivant 223 s. Comparer au début de l’attente le prix de toupie, le solde et les recettes. satisfaction finale de 2.16 étoiles · seuil 3.56 étoiles · écart -1.4 étoiles · essai suivant 2.12 étoiles. Examiner les files et les refus aux heures de pointe."
+  },
+  {
+   "tour": 2,
+   "cible_h": 2.79,
+   "courbe": 0.95,
+   "pente": 1.0,
+   "elan": 1.0,
+   "duree_actif_min": 165.47,
+   "defauts": [
+    "actif : 227 s sans rien pouvoir acheter vers 147.82 min",
+    "batisseur : 248 s sans rien pouvoir acheter vers 158.83 min",
+    "obstine : 217 s sans rien pouvoir acheter vers 138.32 min",
+    "maladroit : 223 s sans rien pouvoir acheter vers 144.65 min",
+    "satisfaction finale de 2.12 étoiles"
+   ],
+   "changements": {
+    "cible_h": [
+     3,
+     2.79
+    ],
+    "courbe": [
+     1.1,
+     0.95
+    ]
+   },
+   "diagnostics": [
+    {
+     "regle": "sec_max_s",
+     "profil": "actif",
+     "mesure": 227,
+     "unite": "s",
+     "conforme": false,
+     "motif": "actif : 227 s sans rien pouvoir acheter vers 147.82 min",
+     "seuil": 210,
+     "ecart": 17,
+     "origine": {
+      "debut_s": 8643,
+      "raison": "Solde insuffisant",
+      "cible": "toupie",
+      "prix": 2900,
+      "solde": 42,
+      "revenu_min": 760,
+      "enFile": 5
+     },
+     "suivant": {
+      "mesure": 221,
+      "conforme": false
+     },
+     "piste": "Comparer au début de l’attente le prix de toupie, le solde et les recettes."
+    },
+    {
+     "regle": "sec_max_s",
+     "profil": "batisseur",
+     "mesure": 248,
+     "unite": "s",
+     "conforme": false,
+     "motif": "batisseur : 248 s sans rien pouvoir acheter vers 158.83 min",
+     "seuil": 210,
+     "ecart": 38,
+     "origine": {
+      "debut_s": 9283,
+      "raison": "Solde insuffisant",
+      "cible": "toupie",
+      "prix": 3100,
+      "solde": 49,
+      "revenu_min": 833,
+      "enFile": 5
+     },
+     "suivant": {
+      "mesure": 208,
+      "conforme": true
+     }
+    },
+    {
+     "regle": "sec_max_s",
+     "profil": "obstine",
+     "mesure": 217,
+     "unite": "s",
+     "conforme": false,
+     "motif": "obstine : 217 s sans rien pouvoir acheter vers 138.32 min",
+     "seuil": 210,
+     "ecart": 7,
+     "origine": {
+      "debut_s": 8083,
+      "raison": "Solde insuffisant",
+      "cible": "refuge",
+      "prix": 2600,
+      "solde": 62,
+      "revenu_min": 762,
+      "enFile": 1
+     },
+     "suivant": {
+      "mesure": 208,
+      "conforme": true
+     }
+    },
+    {
+     "regle": "sec_max_s",
+     "profil": "maladroit",
+     "mesure": 223,
+     "unite": "s",
+     "conforme": false,
+     "motif": "maladroit : 223 s sans rien pouvoir acheter vers 144.65 min",
+     "seuil": 210,
+     "ecart": 13,
+     "origine": {
+      "debut_s": 8457,
+      "raison": "Solde insuffisant",
+      "cible": "toupie",
+      "prix": 2900,
+      "solde": 74,
+      "revenu_min": 822,
+      "enFile": 1
+     },
+     "suivant": {
+      "mesure": 213,
+      "conforme": false
+     },
+     "piste": "Comparer au début de l’attente le prix de toupie, le solde et les recettes."
+    },
+    {
+     "regle": "note",
+     "profil": "actif",
+     "mesure": 2.12,
+     "unite": "étoiles",
+     "conforme": false,
+     "motif": "satisfaction finale de 2.12 étoiles",
+     "seuil": 3.56,
+     "ecart": -1.44,
+     "suivant": {
+      "mesure": 2.2,
+      "conforme": false
+     },
+     "piste": "Examiner les files et les refus aux heures de pointe."
+    }
+   ],
+   "attentes_10min": {
+    "actif": {
+     "duree_s": 78,
+     "origine": {
+      "debut_s": 461,
+      "raison": "Solde insuffisant",
+      "cible": "sanitaires",
+      "prix": 140,
+      "solde": 3,
+      "revenu_min": 131,
+      "enFile": 1
+     }
+    },
+    "rentable": {
+     "duree_s": 35,
+     "origine": {
+      "debut_s": 385,
+      "raison": "Solde insuffisant",
+      "cible": "sanitaires",
+      "prix": 90,
+      "solde": 8,
+      "revenu_min": 114,
+      "enFile": 3
+     }
+    },
+    "batisseur": {
+     "duree_s": 70,
+     "origine": {
+      "debut_s": 472,
+      "raison": "Solde insuffisant",
+      "cible": "sanitaires",
+      "prix": 140,
+      "solde": 1,
+      "revenu_min": 115,
+      "enFile": 3
+     }
+    },
+    "obstine": {
+     "duree_s": 62,
+     "origine": {
+      "debut_s": 520,
+      "raison": "Solde insuffisant",
+      "cible": "parking",
+      "prix": 150,
+      "solde": 1,
+      "revenu_min": 148,
+      "enFile": 2
+     }
+    },
+    "distrait": {
+     "duree_s": 33,
+     "origine": {
+      "debut_s": 1,
+      "raison": "Solde insuffisant",
+      "cible": "billetterie",
+      "prix": 6,
+      "solde": 0,
+      "revenu_min": 0,
+      "enFile": 0
+     }
+    },
+    "maladroit": {
+     "duree_s": 64,
+     "origine": {
+      "debut_s": 537,
+      "raison": "Solde insuffisant",
+      "cible": "parking",
+      "prix": 150,
+      "solde": 22,
+      "revenu_min": 139,
+      "enFile": 1
+     }
+    },
+    "absent": {
+     "duree_s": 72,
+     "origine": {
+      "debut_s": 361,
+      "raison": "Solde insuffisant",
+      "cible": "sanitaires",
+      "prix": 360,
+      "solde": 7,
+      "revenu_min": 212,
+      "enFile": 2
+     }
+    }
+   },
+   "decision": "écarté",
+   "explication": "Essai 2 écarté. actif : 227 s sans rien pouvoir acheter vers 147.82 min · seuil 210 s · écart +17 s · essai suivant 221 s. Comparer au début de l’attente le prix de toupie, le solde et les recettes. batisseur : 248 s sans rien pouvoir acheter vers 158.83 min · seuil 210 s · écart +38 s · essai suivant 208 s. obstine : 217 s sans rien pouvoir acheter vers 138.32 min · seuil 210 s · écart +7 s · essai suivant 208 s. maladroit : 223 s sans rien pouvoir acheter vers 144.65 min · seuil 210 s · écart +13 s · essai suivant 213 s. Comparer au début de l’attente le prix de toupie, le solde et les recettes. satisfaction finale de 2.12 étoiles · seuil 3.56 étoiles · écart -1.44 étoiles · essai suivant 2.2 étoiles. Examiner les files et les refus aux heures de pointe. Réglages modifiés depuis le précédent essai · cible_h de 3 à 2.79, courbe de 1.1 à 0.95."
+  },
+  {
+   "tour": 3,
+   "cible_h": 2.595,
+   "courbe": 0.8,
+   "pente": 1.0,
+   "elan": 1.0,
+   "duree_actif_min": 155.03,
+   "defauts": [
+    "actif : 221 s sans rien pouvoir acheter vers 154.22 min",
+    "maladroit : 213 s sans rien pouvoir acheter vers 149.42 min",
+    "satisfaction finale de 2.2 étoiles"
+   ],
+   "changements": {
+    "cible_h": [
+     2.79,
+     2.595
+    ],
+    "courbe": [
+     0.95,
+     0.8
+    ]
+   },
+   "diagnostics": [
+    {
+     "regle": "sec_max_s",
+     "profil": "actif",
+     "mesure": 221,
+     "unite": "s",
+     "conforme": false,
+     "motif": "actif : 221 s sans rien pouvoir acheter vers 154.22 min",
+     "seuil": 210,
+     "ecart": 11,
+     "origine": {
+      "debut_s": 9033,
+      "raison": "Solde insuffisant",
+      "cible": "toupie",
+      "prix": 3100,
+      "solde": 65,
+      "revenu_min": 961,
+      "enFile": 1
+     },
+     "suivant": {
+      "mesure": 173,
+      "conforme": true
+     }
+    },
+    {
+     "regle": "sec_max_s",
+     "profil": "maladroit",
+     "mesure": 213,
+     "unite": "s",
+     "conforme": false,
+     "motif": "maladroit : 213 s sans rien pouvoir acheter vers 149.42 min",
+     "seuil": 210,
+     "ecart": 3,
+     "origine": {
+      "debut_s": 8753,
+      "raison": "Solde insuffisant",
+      "cible": "refuge",
+      "prix": 2900,
+      "solde": 72,
+      "revenu_min": 870,
+      "enFile": 6
+     },
+     "suivant": {
+      "mesure": 170,
+      "conforme": true
+     }
+    },
+    {
+     "regle": "note",
+     "profil": "actif",
+     "mesure": 2.2,
+     "unite": "étoiles",
+     "conforme": false,
+     "motif": "satisfaction finale de 2.2 étoiles",
+     "seuil": 3.56,
+     "ecart": -1.36,
+     "suivant": {
+      "mesure": 2.22,
+      "conforme": false
+     },
+     "piste": "Examiner les files et les refus aux heures de pointe."
+    }
+   ],
+   "attentes_10min": {
+    "actif": {
+     "duree_s": 64,
+     "origine": {
+      "debut_s": 471,
+      "raison": "Solde insuffisant",
+      "cible": "accrobranche",
+      "prix": 130,
+      "solde": 13,
+      "revenu_min": 136,
+      "enFile": 0
+     }
+    },
+    "rentable": {
+     "duree_s": 57,
+     "origine": {
+      "debut_s": 419,
+      "raison": "Solde insuffisant",
+      "cible": "sanitaires",
+      "prix": 110,
+      "solde": 3,
+      "revenu_min": 106,
+      "enFile": 0
+     }
+    },
+    "batisseur": {
+     "duree_s": 79,
+     "origine": {
+      "debut_s": 430,
+      "raison": "Solde insuffisant",
+      "cible": "accrobranche",
+      "prix": 130,
+      "solde": 8,
+      "revenu_min": 106,
+      "enFile": 0
+     }
+    },
+    "obstine": {
+     "duree_s": 67,
+     "origine": {
+      "debut_s": 442,
+      "raison": "Solde insuffisant",
+      "cible": "accrobranche",
+      "prix": 130,
+      "solde": 11,
+      "revenu_min": 111,
+      "enFile": 1
+     }
+    },
+    "distrait": {
+     "duree_s": 33,
+     "origine": {
+      "debut_s": 1,
+      "raison": "Solde insuffisant",
+      "cible": "billetterie",
+      "prix": 6,
+      "solde": 0,
+      "revenu_min": 0,
+      "enFile": 0
+     }
+    },
+    "maladroit": {
+     "duree_s": 66,
+     "origine": {
+      "debut_s": 433,
+      "raison": "Solde insuffisant",
+      "cible": "sanitaires",
+      "prix": 120,
+      "solde": 7,
+      "revenu_min": 125,
+      "enFile": 0
+     }
+    },
+    "absent": {
+     "duree_s": 95,
+     "origine": {
+      "debut_s": 484,
+      "raison": "Solde insuffisant",
+      "cible": "sanitaires",
+      "prix": 700,
+      "solde": 56,
+      "revenu_min": 283,
+      "enFile": 4
+     }
+    }
+   },
+   "decision": "écarté",
+   "explication": "Essai 3 écarté. actif : 221 s sans rien pouvoir acheter vers 154.22 min · seuil 210 s · écart +11 s · essai suivant 173 s. maladroit : 213 s sans rien pouvoir acheter vers 149.42 min · seuil 210 s · écart +3 s · essai suivant 170 s. satisfaction finale de 2.2 étoiles · seuil 3.56 étoiles · écart -1.36 étoiles · essai suivant 2.22 étoiles. Examiner les files et les refus aux heures de pointe. Réglages modifiés depuis le précédent essai · cible_h de 2.79 à 2.595, courbe de 0.95 à 0.8."
+  },
+  {
+   "tour": 4,
+   "cible_h": 2.413,
+   "courbe": 0.65,
+   "pente": 1.0,
+   "elan": 1.0,
+   "duree_actif_min": 137.33,
+   "defauts": [
+    "satisfaction finale de 2.22 étoiles"
+   ],
+   "changements": {
+    "cible_h": [
+     2.595,
+     2.413
+    ],
+    "courbe": [
+     0.8,
+     0.65
+    ]
+   },
+   "diagnostics": [
+    {
+     "regle": "note",
+     "profil": "actif",
+     "mesure": 2.22,
+     "unite": "étoiles",
+     "conforme": false,
+     "motif": "satisfaction finale de 2.22 étoiles",
+     "seuil": 3.56,
+     "ecart": -1.34,
+     "piste": "Examiner les files et les refus aux heures de pointe."
+    }
+   ],
+   "attentes_10min": {
+    "actif": {
+     "duree_s": 60,
+     "origine": {
+      "debut_s": 307,
+      "raison": "Solde insuffisant",
+      "cible": "sanitaires",
+      "prix": 100,
+      "solde": 11,
+      "revenu_min": 125,
+      "enFile": 1
+     }
+    },
+    "rentable": {
+     "duree_s": 38,
+     "origine": {
+      "debut_s": 277,
+      "raison": "Solde insuffisant",
+      "cible": "sanitaires",
+      "prix": 60,
+      "solde": 1,
+      "revenu_min": 127,
+      "enFile": 2
+     }
+    },
+    "batisseur": {
+     "duree_s": 76,
+     "origine": {
+      "debut_s": 436,
+      "raison": "Solde insuffisant",
+      "cible": "billetterie",
+      "prix": 120,
+      "solde": 8,
+      "revenu_min": 119,
+      "enFile": 1
+     }
+    },
+    "obstine": {
+     "duree_s": 59,
+     "origine": {
+      "debut_s": 433,
+      "raison": "Solde insuffisant",
+      "cible": "billetterie",
+      "prix": 120,
+      "solde": 0,
+      "revenu_min": 125,
+      "enFile": 3
+     }
+    },
+    "distrait": {
+     "duree_s": 33,
+     "origine": {
+      "debut_s": 1,
+      "raison": "Solde insuffisant",
+      "cible": "billetterie",
+      "prix": 6,
+      "solde": 0,
+      "revenu_min": 0,
+      "enFile": 0
+     }
+    },
+    "maladroit": {
+     "duree_s": 63,
+     "origine": {
+      "debut_s": 369,
+      "raison": "Solde insuffisant",
+      "cible": "parking",
+      "prix": 100,
+      "solde": 2,
+      "revenu_min": 119,
+      "enFile": 1
+     }
+    },
+    "absent": {
+     "duree_s": 63,
+     "origine": {
+      "debut_s": 385,
+      "raison": "Solde insuffisant",
+      "cible": "sanitaires",
+      "prix": 320,
+      "solde": 22,
+      "revenu_min": 270,
+      "enFile": 6
+     }
+    }
+   },
+   "decision": "refusé",
+   "explication": "Essai 4 refusé. satisfaction finale de 2.22 étoiles · seuil 3.56 étoiles · écart -1.34 étoiles. Examiner les files et les refus aux heures de pointe. Minimum de 1 défaut(s) sur les profils, premier essai en cas d’égalité. Réglages modifiés depuis le précédent essai · cible_h de 2.595 à 2.413, courbe de 0.8 à 0.65."
+  }
+ ],
+ "journal_tarification": [
+  {
+   "t": 0,
+   "quoi": "Level",
+   "qui": 3,
+   "cran": 0,
+   "prix": 45,
+   "revenu": 0
+  },
+  {
+   "t": 0.34,
+   "quoi": "Speed",
+   "qui": 0,
+   "cran": 0,
+   "prix": 70,
+   "revenu": 0
+  },
+  {
+   "t": 0.92,
+   "quoi": "Speed",
+   "qui": 1,
+   "cran": 0,
+   "prix": 20,
+   "revenu": 20
+  },
+  {
+   "t": 1.39,
+   "quoi": "Speed",
+   "qui": 2,
+   "cran": 0,
+   "prix": 20,
+   "revenu": 30
+  },
+  {
+   "t": 1.92,
+   "quoi": "Speed",
+   "qui": 3,
+   "cran": 0,
+   "prix": 30,
+   "revenu": 36
+  },
+  {
+   "t": 2.5,
+   "quoi": "Fare",
+   "qui": 0,
+   "cran": 0,
+   "prix": 25,
+   "revenu": 46
+  },
+  {
+   "t": 3.13,
+   "quoi": "Fare",
+   "qui": 1,
+   "cran": 0,
+   "prix": 40,
+   "revenu": 51
+  },
+  {
+   "t": 3.81,
+   "quoi": "Fare",
+   "qui": 2,
+   "cran": 0,
+   "prix": 25,
+   "revenu": 48
+  },
+  {
+   "t": 4.53,
+   "quoi": "Level",
+   "qui": 0,
+   "cran": 1,
+   "prix": 35,
+   "revenu": 51
+  },
+  {
+   "t": 5.29,
+   "quoi": "Fare",
+   "qui": 3,
+   "cran": 0,
+   "prix": 60,
+   "revenu": 59
+  },
+  {
+   "t": 6.09,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 1,
+   "prix": 60,
+   "revenu": 76
+  },
+  {
+   "t": 6.93,
+   "quoi": "Level",
+   "qui": 1,
+   "cran": 1,
+   "prix": 60,
+   "revenu": 74
+  },
+  {
+   "t": 7.82,
+   "quoi": "Level",
+   "qui": 2,
+   "cran": 1,
+   "prix": 100,
+   "revenu": 82
+  },
+  {
+   "t": 8.74,
+   "quoi": "Level",
+   "qui": 3,
+   "cran": 1,
+   "prix": 170,
+   "revenu": 101
+  },
+  {
+   "t": 9.69,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 2,
+   "prix": 100,
+   "revenu": 103
+  },
+  {
+   "t": 10.69,
+   "quoi": "Speed",
+   "qui": 0,
+   "cran": 1,
+   "prix": 120,
+   "revenu": 114
+  },
+  {
+   "t": 11.71,
+   "quoi": "Speed",
+   "qui": 1,
+   "cran": 1,
+   "prix": 130,
+   "revenu": 128
+  },
+  {
+   "t": 12.78,
+   "quoi": "Speed",
+   "qui": 2,
+   "cran": 1,
+   "prix": 120,
+   "revenu": 121
+  },
+  {
+   "t": 13.87,
+   "quoi": "Speed",
+   "qui": 3,
+   "cran": 1,
+   "prix": 100,
+   "revenu": 99
+  },
+  {
+   "t": 15,
+   "quoi": "Fare",
+   "qui": 0,
+   "cran": 1,
+   "prix": 120,
+   "revenu": 99
+  },
+  {
+   "t": 16.16,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 3,
+   "prix": 130,
+   "revenu": 112
+  },
+  {
+   "t": 17.36,
+   "quoi": "Fare",
+   "qui": 1,
+   "cran": 1,
+   "prix": 130,
+   "revenu": 116
+  },
+  {
+   "t": 18.58,
+   "quoi": "Fare",
+   "qui": 2,
+   "cran": 1,
+   "prix": 190,
+   "revenu": 142
+  },
+  {
+   "t": 19.84,
+   "quoi": "Level",
+   "qui": 0,
+   "cran": 2,
+   "prix": 170,
+   "revenu": 144
+  },
+  {
+   "t": 21.13,
+   "quoi": "Fare",
+   "qui": 3,
+   "cran": 1,
+   "prix": 200,
+   "revenu": 150
+  },
+  {
+   "t": 22.48,
+   "quoi": "Zone",
+   "qui": 1,
+   "cran": 1,
+   "prix": 180,
+   "revenu": 129
+  },
+  {
+   "t": 23.82,
+   "quoi": "Level",
+   "qui": 1,
+   "cran": 2,
+   "prix": 180,
+   "revenu": 119
+  },
+  {
+   "t": 25.2,
+   "quoi": "Level",
+   "qui": 2,
+   "cran": 2,
+   "prix": 210,
+   "revenu": 135
+  },
+  {
+   "t": 26.61,
+   "quoi": "Level",
+   "qui": 3,
+   "cran": 2,
+   "prix": 320,
+   "revenu": 187
+  },
+  {
+   "t": 28.04,
+   "quoi": "Level",
+   "qui": 4,
+   "cran": 0,
+   "prix": 220,
+   "revenu": 171
+  },
+  {
+   "t": 29.5,
+   "quoi": "Level",
+   "qui": 5,
+   "cran": 0,
+   "prix": 250,
+   "revenu": 170
+  },
+  {
+   "t": 31,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 4,
+   "prix": 410,
+   "revenu": 241
+  },
+  {
+   "t": 32.52,
+   "quoi": "Speed",
+   "qui": 0,
+   "cran": 2,
+   "prix": 500,
+   "revenu": 305
+  },
+  {
+   "t": 34.06,
+   "quoi": "Speed",
+   "qui": 1,
+   "cran": 2,
+   "prix": 490,
+   "revenu": 329
+  },
+  {
+   "t": 35.64,
+   "quoi": "Speed",
+   "qui": 2,
+   "cran": 2,
+   "prix": 500,
+   "revenu": 332
+  },
+  {
+   "t": 37.24,
+   "quoi": "Speed",
+   "qui": 3,
+   "cran": 2,
+   "prix": 600,
+   "revenu": 380
+  },
+  {
+   "t": 38.86,
+   "quoi": "Speed",
+   "qui": 4,
+   "cran": 0,
+   "prix": 550,
+   "revenu": 344
+  },
+  {
+   "t": 40.52,
+   "quoi": "Speed",
+   "qui": 5,
+   "cran": 0,
+   "prix": 550,
+   "revenu": 309
+  },
+  {
+   "t": 42.2,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 5,
+   "prix": 550,
+   "revenu": 348
+  },
+  {
+   "t": 43.9,
+   "quoi": "Fare",
+   "qui": 0,
+   "cran": 2,
+   "prix": 550,
+   "revenu": 309
+  },
+  {
+   "t": 45.63,
+   "quoi": "Fare",
+   "qui": 1,
+   "cran": 2,
+   "prix": 600,
+   "revenu": 372
+  },
+  {
+   "t": 47.39,
+   "quoi": "Fare",
+   "qui": 2,
+   "cran": 2,
+   "prix": 650,
+   "revenu": 374
+  },
+  {
+   "t": 49.17,
+   "quoi": "Level",
+   "qui": 0,
+   "cran": 3,
+   "prix": 650,
+   "revenu": 346
+  },
+  {
+   "t": 50.98,
+   "quoi": "Fare",
+   "qui": 3,
+   "cran": 2,
+   "prix": 600,
+   "revenu": 341
+  },
+  {
+   "t": 52.81,
+   "quoi": "Fare",
+   "qui": 4,
+   "cran": 0,
+   "prix": 700,
+   "revenu": 365
+  },
+  {
+   "t": 54.67,
+   "quoi": "Fare",
+   "qui": 5,
+   "cran": 0,
+   "prix": 700,
+   "revenu": 386
+  },
+  {
+   "t": 56.55,
+   "quoi": "Level",
+   "qui": 1,
+   "cran": 3,
+   "prix": 750,
+   "revenu": 398
+  },
+  {
+   "t": 58.46,
+   "quoi": "Level",
+   "qui": 2,
+   "cran": 3,
+   "prix": 650,
+   "revenu": 335
+  },
+  {
+   "t": 60.39,
+   "quoi": "Level",
+   "qui": 3,
+   "cran": 3,
+   "prix": 700,
+   "revenu": 361
+  },
+  {
+   "t": 62.34,
+   "quoi": "Level",
+   "qui": 4,
+   "cran": 1,
+   "prix": 750,
+   "revenu": 414
+  },
+  {
+   "t": 64.32,
+   "quoi": "Level",
+   "qui": 5,
+   "cran": 1,
+   "prix": 950,
+   "revenu": 462
+  },
+  {
+   "t": 66.32,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 6,
+   "prix": 950,
+   "revenu": 489
+  },
+  {
+   "t": 68.34,
+   "quoi": "Speed",
+   "qui": 0,
+   "cran": 3,
+   "prix": 1100,
+   "revenu": 562
+  },
+  {
+   "t": 70.39,
+   "quoi": "Speed",
+   "qui": 1,
+   "cran": 3,
+   "prix": 1100,
+   "revenu": 581
+  },
+  {
+   "t": 72.46,
+   "quoi": "Speed",
+   "qui": 2,
+   "cran": 3,
+   "prix": 1100,
+   "revenu": 553
+  },
+  {
+   "t": 74.56,
+   "quoi": "Speed",
+   "qui": 3,
+   "cran": 3,
+   "prix": 1200,
+   "revenu": 570
+  },
+  {
+   "t": 76.67,
+   "quoi": "Speed",
+   "qui": 4,
+   "cran": 1,
+   "prix": 1100,
+   "revenu": 482
+  },
+  {
+   "t": 78.86,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 7,
+   "prix": 1200,
+   "revenu": 535
+  },
+  {
+   "t": 81.02,
+   "quoi": "Speed",
+   "qui": 5,
+   "cran": 1,
+   "prix": 1200,
+   "revenu": 569
+  },
+  {
+   "t": 83.2,
+   "quoi": "Fare",
+   "qui": 0,
+   "cran": 3,
+   "prix": 1200,
+   "revenu": 580
+  },
+  {
+   "t": 85.41,
+   "quoi": "Fare",
+   "qui": 1,
+   "cran": 3,
+   "prix": 1300,
+   "revenu": 538
+  },
+  {
+   "t": 87.64,
+   "quoi": "Fare",
+   "qui": 2,
+   "cran": 3,
+   "prix": 1200,
+   "revenu": 575
+  },
+  {
+   "t": 89.89,
+   "quoi": "Level",
+   "qui": 0,
+   "cran": 4,
+   "prix": 1400,
+   "revenu": 604
+  },
+  {
+   "t": 92.17,
+   "quoi": "Fare",
+   "qui": 3,
+   "cran": 3,
+   "prix": 1300,
+   "revenu": 577
+  },
+  {
+   "t": 94.46,
+   "quoi": "Fare",
+   "qui": 4,
+   "cran": 1,
+   "prix": 1400,
+   "revenu": 591
+  },
+  {
+   "t": 96.78,
+   "quoi": "Fare",
+   "qui": 5,
+   "cran": 1,
+   "prix": 1200,
+   "revenu": 575
+  },
+  {
+   "t": 99.12,
+   "quoi": "Level",
+   "qui": 1,
+   "cran": 4,
+   "prix": 1500,
+   "revenu": 654
+  },
+  {
+   "t": 101.48,
+   "quoi": "Level",
+   "qui": 2,
+   "cran": 4,
+   "prix": 1500,
+   "revenu": 634
+  },
+  {
+   "t": 103.86,
+   "quoi": "Level",
+   "qui": 3,
+   "cran": 4,
+   "prix": 1400,
+   "revenu": 592
+  },
+  {
+   "t": 106.26,
+   "quoi": "Level",
+   "qui": 4,
+   "cran": 2,
+   "prix": 1500,
+   "revenu": 645
+  },
+  {
+   "t": 108.69,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 8,
+   "prix": 1600,
+   "revenu": 644
+  },
+  {
+   "t": 111.13,
+   "quoi": "Level",
+   "qui": 5,
+   "cran": 2,
+   "prix": 1600,
+   "revenu": 704
+  },
+  {
+   "t": 113.85,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 9,
+   "prix": 1900,
+   "revenu": 712
+  },
+  {
+   "t": 116.33,
+   "quoi": "Speed",
+   "qui": 4,
+   "cran": 2,
+   "prix": 1700,
+   "revenu": 697
+  },
+  {
+   "t": 118.84,
+   "quoi": "Speed",
+   "qui": 5,
+   "cran": 2,
+   "prix": 1600,
+   "revenu": 708
+  },
+  {
+   "t": 121.37,
+   "quoi": "Fare",
+   "qui": 4,
+   "cran": 2,
+   "prix": 1800,
+   "revenu": 739
+  },
+  {
+   "t": 123.92,
+   "quoi": "Fare",
+   "qui": 5,
+   "cran": 2,
+   "prix": 1900,
+   "revenu": 757
+  },
+  {
+   "t": 126.49,
+   "quoi": "Level",
+   "qui": 4,
+   "cran": 3,
+   "prix": 2100,
+   "revenu": 782
+  },
+  {
+   "t": 129.08,
+   "quoi": "Level",
+   "qui": 5,
+   "cran": 3,
+   "prix": 2000,
+   "revenu": 800
+  },
+  {
+   "t": 131.69,
+   "quoi": "Speed",
+   "qui": 4,
+   "cran": 3,
+   "prix": 2100,
+   "revenu": 848
+  },
+  {
+   "t": 134.32,
+   "quoi": "Speed",
+   "qui": 5,
+   "cran": 3,
+   "prix": 2400,
+   "revenu": 927
+  },
+  {
+   "t": 136.97,
+   "quoi": "Fare",
+   "qui": 4,
+   "cran": 3,
+   "prix": 2300,
+   "revenu": 875
+  },
+  {
+   "t": 139.67,
+   "quoi": "Fare",
+   "qui": 5,
+   "cran": 3,
+   "prix": 2300,
+   "revenu": 847
+  },
+  {
+   "t": 142.74,
+   "quoi": "Level",
+   "qui": 4,
+   "cran": 4,
+   "prix": 2500,
+   "revenu": 843
+  },
+  {
+   "t": 145.45,
+   "quoi": "Level",
+   "qui": 5,
+   "cran": 4,
+   "prix": 2400,
+   "revenu": 906
+  }
+ ],
+ "calibration": {
+  "issue": "réglages inchangés",
+  "explication": "Essai 4 sur 4 · réglages inchangés. Minimum de 1 défaut(s) sur les profils, premier essai en cas d’égalité. Profil actif de 175.93 à 137.33 min (-38.6 min).",
+  "ecart_duree_actif_min": -38.6,
+  "effets_choix": [
+   {
+    "duree_s": 60,
+    "cible": "billetterie",
+    "type": "Level",
+    "debit": 6,
+    "ecart_solde": -8,
+    "ecart_attente_s": 9.666,
+    "explication": "billetterie (niveau) à 60 s · -8 pièces et +9.666 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 60,
+    "cible": "accrobranche",
+    "type": "Level",
+    "debit": 6,
+    "ecart_solde": -4,
+    "ecart_attente_s": -14.034,
+    "explication": "accrobranche (niveau) à 60 s · -4 pièces et -14.034 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 180,
+    "cible": "billetterie",
+    "type": "Level",
+    "debit": 6,
+    "ecart_solde": -11,
+    "ecart_attente_s": -43.467,
+    "explication": "billetterie (niveau) à 180 s · -11 pièces et -43.467 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 180,
+    "cible": "accrobranche",
+    "type": "Level",
+    "debit": 6,
+    "ecart_solde": 54,
+    "ecart_attente_s": -110.434,
+    "explication": "accrobranche (niveau) à 180 s · +54 pièces et -110.434 secondes-personnes en file face au témoin sans achat."
+   }
+  ],
+  "occupation": [
+   {
+    "passage": 1,
+    "changements": {},
+    "hors_cible": {}
+   }
+  ]
+ },
+ "premiere_minute": {
+  "duree_s": 60,
+  "amorce_s": 0,
+  "pas_par_seconde": 30,
+  "decision_s": 33.167,
+  "soldeAvant": 6,
+  "recettesAvant": 6,
+  "sansAchat": {
+   "cible": null,
+   "type": null,
+   "prix": 0,
+   "debit": 0,
+   "niveauAvant": null,
+   "niveauApres": null,
+   "premiereRecette_s": 29.067,
+   "recettes": 21,
+   "ventes": 6,
+   "primesDepuisChoix": 0,
+   "solde": 21,
+   "ecartRecettes": 0,
+   "ecartSolde": 0,
+   "secondesPersonnesEnFileDepuisChoix": 56.767,
+   "installations": {
+    "billetterie": {
+     "premiereVente_s": 29.067,
+     "places": 1,
+     "picEnServiceDepuisChoix": 1,
+     "ventes": 5,
+     "chantier": false,
+     "tarif": 3,
+     "debitTheoriqueParMin": 14.7,
+     "travaux_s": 0,
+     "secondesPersonnesEnFileDepuisChoix": 29.1,
+     "ventesApresTravaux": null
+    },
+    "accrobranche": {
+     "premiereVente_s": 55.367,
+     "places": 1,
+     "picEnServiceDepuisChoix": 1,
+     "ventes": 1,
+     "chantier": false,
+     "tarif": 6,
+     "debitTheoriqueParMin": 4.3,
+     "travaux_s": 0,
+     "secondesPersonnesEnFileDepuisChoix": 27.667,
+     "ventesApresTravaux": null
+    },
+    "buvette": {
+     "premiereVente_s": null,
+     "places": 1,
+     "picEnServiceDepuisChoix": 0,
+     "ventes": 0,
+     "chantier": false,
+     "tarif": 3,
+     "debitTheoriqueParMin": 7,
+     "travaux_s": 0,
+     "secondesPersonnesEnFileDepuisChoix": 0,
+     "ventesApresTravaux": null
+    }
+   }
+  },
+  "choix": [
+   {
+    "cible": "billetterie",
+    "type": "Level",
+    "prix": 6,
+    "debit": 6,
+    "niveauAvant": 1,
+    "niveauApres": 2,
+    "premiereRecette_s": 29.067,
+    "recettes": 19,
+    "ventes": 5,
+    "primesDepuisChoix": 0,
+    "solde": 13,
+    "ecartRecettes": -2,
+    "ecartSolde": -8,
+    "secondesPersonnesEnFileDepuisChoix": 66.433,
+    "installations": {
+     "billetterie": {
+      "premiereVente_s": 29.067,
+      "places": 2,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 4,
+      "chantier": false,
+      "tarif": 4,
+      "debitTheoriqueParMin": 21.5,
+      "travaux_s": 11.667,
+      "secondesPersonnesEnFileDepuisChoix": 40.933,
+      "ventesApresTravaux": 1
+     },
+     "accrobranche": {
+      "premiereVente_s": 55.367,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 1,
+      "chantier": false,
+      "tarif": 6,
+      "debitTheoriqueParMin": 4.3,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 25.5,
+      "ventesApresTravaux": null
+     },
+     "buvette": {
+      "premiereVente_s": null,
+      "places": 1,
+      "picEnServiceDepuisChoix": 0,
+      "ventes": 0,
+      "chantier": false,
+      "tarif": 3,
+      "debitTheoriqueParMin": 7,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 0,
+      "ventesApresTravaux": null
+     }
+    }
+   },
+   {
+    "cible": "accrobranche",
+    "type": "Level",
+    "prix": 6,
+    "debit": 6,
+    "niveauAvant": 1,
+    "niveauApres": 2,
+    "premiereRecette_s": 29.067,
+    "recettes": 23,
+    "ventes": 6,
+    "primesDepuisChoix": 0,
+    "solde": 17,
+    "ecartRecettes": 2,
+    "ecartSolde": -4,
+    "secondesPersonnesEnFileDepuisChoix": 42.733,
+    "installations": {
+     "billetterie": {
+      "premiereVente_s": 29.067,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 5,
+      "chantier": false,
+      "tarif": 3,
+      "debitTheoriqueParMin": 14.7,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 27.7,
+      "ventesApresTravaux": null
+     },
+     "accrobranche": {
+      "premiereVente_s": 57.267,
+      "places": 2,
+      "picEnServiceDepuisChoix": 2,
+      "ventes": 1,
+      "chantier": false,
+      "tarif": 8,
+      "debitTheoriqueParMin": 7.6,
+      "travaux_s": 4.5,
+      "secondesPersonnesEnFileDepuisChoix": 15.033,
+      "ventesApresTravaux": 1
+     },
+     "buvette": {
+      "premiereVente_s": null,
+      "places": 1,
+      "picEnServiceDepuisChoix": 0,
+      "ventes": 0,
+      "chantier": false,
+      "tarif": 3,
+      "debitTheoriqueParMin": 7,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 0,
+      "ventesApresTravaux": null
+     }
+    }
+   }
+  ],
+  "suite": {
+   "duree_s": 180,
+   "sansAchat": {
+    "cible": null,
+    "type": null,
+    "prix": 0,
+    "debit": 0,
+    "niveauAvant": null,
+    "niveauApres": null,
+    "premiereRecette_s": 29.067,
+    "recettes": 129,
+    "ventes": 34,
+    "primesDepuisChoix": 0,
+    "solde": 129,
+    "ecartRecettes": 0,
+    "ecartSolde": 0,
+    "secondesPersonnesEnFileDepuisChoix": 354.667,
+    "installations": {
+     "billetterie": {
+      "premiereVente_s": 29.067,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 19,
+      "chantier": false,
+      "tarif": 3,
+      "debitTheoriqueParMin": 14.7,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 110.067,
+      "ventesApresTravaux": null
+     },
+     "accrobranche": {
+      "premiereVente_s": 55.367,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 9,
+      "chantier": false,
+      "tarif": 6,
+      "debitTheoriqueParMin": 4.3,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 224.667,
+      "ventesApresTravaux": null
+     },
+     "buvette": {
+      "premiereVente_s": 84.367,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 6,
+      "chantier": false,
+      "tarif": 3,
+      "debitTheoriqueParMin": 7,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 19.933,
+      "ventesApresTravaux": null
+     }
+    }
+   },
+   "choix": [
+    {
+     "cible": "billetterie",
+     "type": "Level",
+     "prix": 6,
+     "debit": 6,
+     "niveauAvant": 1,
+     "niveauApres": 2,
+     "premiereRecette_s": 29.067,
+     "recettes": 124,
+     "ventes": 28,
+     "primesDepuisChoix": 0,
+     "solde": 118,
+     "ecartRecettes": -5,
+     "ecartSolde": -11,
+     "secondesPersonnesEnFileDepuisChoix": 311.2,
+     "installations": {
+      "billetterie": {
+       "premiereVente_s": 29.067,
+       "places": 2,
+       "picEnServiceDepuisChoix": 2,
+       "ventes": 16,
+       "chantier": false,
+       "tarif": 4,
+       "debitTheoriqueParMin": 21.5,
+       "travaux_s": 11.667,
+       "secondesPersonnesEnFileDepuisChoix": 92.933,
+       "ventesApresTravaux": 13
+      },
+      "accrobranche": {
+       "premiereVente_s": 55.367,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 9,
+       "chantier": false,
+       "tarif": 6,
+       "debitTheoriqueParMin": 4.3,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 212.967,
+       "ventesApresTravaux": null
+      },
+      "buvette": {
+       "premiereVente_s": 96.233,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 3,
+       "chantier": false,
+       "tarif": 3,
+       "debitTheoriqueParMin": 7,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 5.3,
+       "ventesApresTravaux": null
+      }
+     }
+    },
+    {
+     "cible": "accrobranche",
+     "type": "Level",
+     "prix": 6,
+     "debit": 6,
+     "niveauAvant": 1,
+     "niveauApres": 2,
+     "premiereRecette_s": 29.067,
+     "recettes": 189,
+     "ventes": 38,
+     "primesDepuisChoix": 0,
+     "solde": 183,
+     "ecartRecettes": 60,
+     "ecartSolde": 54,
+     "secondesPersonnesEnFileDepuisChoix": 244.233,
+     "installations": {
+      "billetterie": {
+       "premiereVente_s": 29.067,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 20,
+       "chantier": false,
+       "tarif": 3,
+       "debitTheoriqueParMin": 14.7,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 116.567,
+       "ventesApresTravaux": null
+      },
+      "accrobranche": {
+       "premiereVente_s": 57.267,
+       "places": 2,
+       "picEnServiceDepuisChoix": 2,
+       "ventes": 15,
+       "chantier": false,
+       "tarif": 8,
+       "debitTheoriqueParMin": 7.6,
+       "travaux_s": 4.5,
+       "secondesPersonnesEnFileDepuisChoix": 120.433,
+       "ventesApresTravaux": 15
+      },
+      "buvette": {
+       "premiereVente_s": 90.367,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 3,
+       "chantier": false,
+       "tarif": 3,
+       "debitTheoriqueParMin": 7,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 7.233,
+       "ventesApresTravaux": null
+      }
+     }
+    }
+   ]
+  },
+  "defauts": []
+ },
+ "profils_chronometres": [
+  "actif",
+  "rentable",
+  "batisseur",
+  "obstine",
+  "maladroit"
+ ],
+ "profils_surete": [
+  "distrait",
+  "absent"
+ ],
+ "profil_le_plus_lent": "obstine",
+ "profil_attente_max": "batisseur",
+ "mesures_par_profil": {
+  "actif": {
+   "profil": "actif",
+   "premier": 34,
+   "fin": 137.33333333333334,
+   "secheresse": 173,
+   "secheresse10": 60,
+   "revenuFin": 924,
+   "revenu10": 129.8181818181818,
+   "pic": 1092.5454545454545,
+   "note": 2.22,
+   "gainAbsence": 0,
+   "achats": 85,
+   "achats3": 9,
+   "perdus": 2533,
+   "complet": 33,
+   "visiteursMax": 78,
+   "chevauchements": 520,
+   "marche": 276818,
+   "zones": [
+    0,
+    16.97
+   ],
+   "usage": {
+    "_marche": 0.39,
+    "_file": 0.06,
+    "billetterie": 0.17,
+    "accrobranche": 0.36,
+    "buvette": 0.12,
+    "sanitaires": 0.12,
+    "toupie": 0.25,
+    "refuge": 0.36
+   },
+   "erreurs": [],
+   "secheresseA": 113.15,
+   "courbe": [
+    [
+     5,
+     126,
+     98,
+     13
+    ],
+    [
+     10,
+     130,
+     103,
+     12
+    ],
+    [
+     15,
+     142,
+     69,
+     17
+    ],
+    [
+     20,
+     205,
+     34,
+     25
+    ],
+    [
+     25,
+     320,
+     269,
+     43
+    ],
+    [
+     30,
+     360,
+     479,
+     39
+    ],
+    [
+     35,
+     335,
+     433,
+     37
+    ],
+    [
+     40,
+     364,
+     495,
+     32
+    ],
+    [
+     45,
+     377,
+     385,
+     32
+    ],
+    [
+     50,
+     369,
+     120,
+     41
+    ],
+    [
+     55,
+     411,
+     51,
+     39
+    ],
+    [
+     60,
+     497,
+     376,
+     42
+    ],
+    [
+     65,
+     539,
+     958,
+     42
+    ],
+    [
+     70,
+     565,
+     309,
+     42
+    ],
+    [
+     75,
+     558,
+     651,
+     42
+    ],
+    [
+     80,
+     598,
+     1076,
+     41
+    ],
+    [
+     85,
+     597,
+     128,
+     49
+    ],
+    [
+     90,
+     618,
+     344,
+     38
+    ],
+    [
+     95,
+     590,
+     359,
+     50
+    ],
+    [
+     100,
+     704,
+     823,
+     55
+    ],
+    [
+     105,
+     779,
+     1315,
+     48
+    ],
+    [
+     110,
+     689,
+     1664,
+     45
+    ],
+    [
+     115,
+     819,
+     1520,
+     62
+    ],
+    [
+     120,
+     890,
+     1707,
+     47
+    ],
+    [
+     125,
+     895,
+     1546,
+     37
+    ],
+    [
+     130,
+     880,
+     1006,
+     53
+    ],
+    [
+     135,
+     919,
+     823,
+     58
+    ]
+   ],
+   "pas_s": 2,
+   "entreAchatsMax_s": 174,
+   "saisonPossible_min": 101.57,
+   "absences": 0,
+   "tempsHorsJeu_s": 0,
+   "premierAchat": {
+    "instant_s": 34,
+    "cible": "billetterie",
+    "type": "Level",
+    "niveauAvant": 1,
+    "prix": 6,
+    "avant": 6,
+    "apres": 0
+   },
+   "attenteMax": {
+    "debut_s": 6617,
+    "raison": "Solde insuffisant",
+    "cible": "refuge",
+    "prix": 1900,
+    "solde": 28,
+    "revenu_min": 647,
+    "enFile": 6
+   },
+   "attenteMax10": {
+    "debut_s": 307,
+    "raison": "Solde insuffisant",
+    "cible": "sanitaires",
+    "prix": 100,
+    "solde": 11,
+    "revenu_min": 125,
+    "enFile": 1
+   },
+   "dernierAchat": {
+    "instant_s": 8208,
+    "cible": "toupie",
+    "type": "Level",
+    "niveauAvant": 4,
+    "prix": 2500,
+    "avant": 2531,
+    "apres": 31
+   },
+   "etatFinal": {
+    "tempsActif_s": 8240,
+    "zones": 2,
+    "parking": 10,
+    "ouverts": 6,
+    "ventes": 5325,
+    "recettes": 70228,
+    "solde": 466,
+    "perdus": 2143,
+    "complet": 33,
+    "objectifs": 8,
+    "tousAchats": true
+   }
+  },
+  "rentable": {
+   "profil": "rentable",
+   "premier": 34,
+   "fin": 132.96666666666667,
+   "secheresse": 148,
+   "secheresse10": 38,
+   "revenuFin": 1041,
+   "revenu10": 153.8181818181818,
+   "pic": 1016.4102564102565,
+   "note": 2.23,
+   "gainAbsence": 0,
+   "achats": 85,
+   "achats3": 8,
+   "perdus": 2918,
+   "complet": 14,
+   "visiteursMax": 75,
+   "chevauchements": 550,
+   "marche": 295590,
+   "zones": [
+    0,
+    7.8
+   ],
+   "usage": {
+    "_marche": 0.39,
+    "_file": 0.06,
+    "billetterie": 0.19,
+    "accrobranche": 0.36,
+    "buvette": 0.13,
+    "sanitaires": 0.16,
+    "toupie": 0.27,
+    "refuge": 0.45
+   },
+   "erreurs": [],
+   "secheresseA": 86.7,
+   "courbe": [
+    [
+     5,
+     126,
+     44,
+     21
+    ],
+    [
+     10,
+     154,
+     30,
+     10
+    ],
+    [
+     15,
+     226,
+     80,
+     34
+    ],
+    [
+     20,
+     321,
+     195,
+     45
+    ],
+    [
+     25,
+     370,
+     103,
+     38
+    ],
+    [
+     30,
+     362,
+     218,
+     39
+    ],
+    [
+     35,
+     363,
+     510,
+     42
+    ],
+    [
+     40,
+     369,
+     46,
+     44
+    ],
+    [
+     45,
+     392,
+     15,
+     46
+    ],
+    [
+     50,
+     342,
+     468,
+     40
+    ],
+    [
+     55,
+     500,
+     27,
+     46
+    ],
+    [
+     60,
+     556,
+     75,
+     51
+    ],
+    [
+     65,
+     548,
+     519,
+     43
+    ],
+    [
+     70,
+     557,
+     772,
+     51
+    ],
+    [
+     75,
+     573,
+     1018,
+     52
+    ],
+    [
+     80,
+     532,
+     295,
+     43
+    ],
+    [
+     85,
+     596,
+     476,
+     55
+    ],
+    [
+     90,
+     620,
+     1520,
+     41
+    ],
+    [
+     95,
+     680,
+     164,
+     43
+    ],
+    [
+     100,
+     646,
+     210,
+     54
+    ],
+    [
+     105,
+     811,
+     1011,
+     62
+    ],
+    [
+     110,
+     808,
+     1406,
+     51
+    ],
+    [
+     115,
+     777,
+     2067,
+     51
+    ],
+    [
+     120,
+     758,
+     1261,
+     55
+    ],
+    [
+     125,
+     959,
+     1582,
+     61
+    ],
+    [
+     130,
+     901,
+     1897,
+     43
+    ]
+   ],
+   "pas_s": 2,
+   "entreAchatsMax_s": 200,
+   "saisonPossible_min": 93.15,
+   "absences": 0,
+   "tempsHorsJeu_s": 0,
+   "premierAchat": {
+    "instant_s": 34,
+    "cible": "billetterie",
+    "type": "Level",
+    "niveauAvant": 1,
+    "prix": 6,
+    "avant": 6,
+    "apres": 0
+   },
+   "attenteMax": {
+    "debut_s": 5055,
+    "raison": "Solde insuffisant",
+    "cible": "billetterie",
+    "prix": 1400,
+    "solde": 16,
+    "revenu_min": 573,
+    "enFile": 5
+   },
+   "attenteMax10": {
+    "debut_s": 277,
+    "raison": "Solde insuffisant",
+    "cible": "sanitaires",
+    "prix": 60,
+    "solde": 1,
+    "revenu_min": 127,
+    "enFile": 2
+   },
+   "dernierAchat": {
+    "instant_s": 7978,
+    "cible": "toupie",
+    "type": "Speed",
+    "niveauAvant": 4,
+    "prix": 2100,
+    "avant": 2102,
+    "apres": 2
+   },
+   "etatFinal": {
+    "tempsActif_s": 7978,
+    "zones": 2,
+    "parking": 10,
+    "ouverts": 6,
+    "ventes": 5317,
+    "recettes": 69764,
+    "solde": 2,
+    "perdus": 2479,
+    "complet": 14,
+    "objectifs": 8,
+    "tousAchats": true
+   }
+  },
+  "batisseur": {
+   "profil": "batisseur",
+   "premier": 36,
+   "fin": 137.1,
+   "secheresse": 181,
+   "secheresse10": 76,
+   "revenuFin": 999,
+   "revenu10": 138,
+   "pic": 1062.857142857143,
+   "note": 2.11,
+   "gainAbsence": 0,
+   "achats": 85,
+   "achats3": 9,
+   "perdus": 2584,
+   "complet": 37,
+   "visiteursMax": 72,
+   "chevauchements": 545,
+   "marche": 286886,
+   "zones": [
+    0,
+    15.4
+   ],
+   "usage": {
+    "_marche": 0.39,
+    "_file": 0.06,
+    "billetterie": 0.19,
+    "accrobranche": 0.36,
+    "buvette": 0.1,
+    "sanitaires": 0.13,
+    "toupie": 0.26,
+    "refuge": 0.39
+   },
+   "erreurs": [],
+   "secheresseA": 131.27,
+   "courbe": [
+    [
+     5,
+     126,
+     96,
+     14
+    ],
+    [
+     10,
+     138,
+     92,
+     19
+    ],
+    [
+     15,
+     180,
+     114,
+     23
+    ],
+    [
+     20,
+     164,
+     29,
+     25
+    ],
+    [
+     25,
+     341,
+     172,
+     31
+    ],
+    [
+     30,
+     370,
+     419,
+     38
+    ],
+    [
+     35,
+     337,
+     390,
+     34
+    ],
+    [
+     40,
+     350,
+     407,
+     44
+    ],
+    [
+     45,
+     419,
+     493,
+     41
+    ],
+    [
+     50,
+     429,
+     484,
+     45
+    ],
+    [
+     55,
+     445,
+     344,
+     41
+    ],
+    [
+     60,
+     535,
+     771,
+     47
+    ],
+    [
+     65,
+     576,
+     240,
+     42
+    ],
+    [
+     70,
+     577,
+     677,
+     44
+    ],
+    [
+     75,
+     544,
+     1067,
+     36
+    ],
+    [
+     80,
+     569,
+     140,
+     42
+    ],
+    [
+     85,
+     535,
+     361,
+     39
+    ],
+    [
+     90,
+     517,
+     377,
+     41
+    ],
+    [
+     95,
+     642,
+     585,
+     53
+    ],
+    [
+     100,
+     720,
+     963,
+     59
+    ],
+    [
+     105,
+     770,
+     1510,
+     44
+    ],
+    [
+     110,
+     795,
+     94,
+     45
+    ],
+    [
+     115,
+     663,
+     1862,
+     52
+    ],
+    [
+     120,
+     758,
+     1743,
+     41
+    ],
+    [
+     125,
+     904,
+     1702,
+     57
+    ],
+    [
+     130,
+     837,
+     1320,
+     41
+    ],
+    [
+     135,
+     1061,
+     1232,
+     57
+    ]
+   ],
+   "pas_s": 3,
+   "entreAchatsMax_s": 183,
+   "saisonPossible_min": 101.32,
+   "absences": 0,
+   "tempsHorsJeu_s": 0,
+   "premierAchat": {
+    "instant_s": 36,
+    "cible": "billetterie",
+    "type": "Level",
+    "niveauAvant": 1,
+    "prix": 6,
+    "avant": 6,
+    "apres": 0
+   },
+   "attenteMax": {
+    "debut_s": 7696,
+    "raison": "Solde insuffisant",
+    "cible": "refuge",
+    "prix": 2400,
+    "solde": 5,
+    "revenu_min": 857,
+    "enFile": 0
+   },
+   "attenteMax10": {
+    "debut_s": 436,
+    "raison": "Solde insuffisant",
+    "cible": "billetterie",
+    "prix": 120,
+    "solde": 8,
+    "revenu_min": 119,
+    "enFile": 1
+   },
+   "dernierAchat": {
+    "instant_s": 8187,
+    "cible": "toupie",
+    "type": "Level",
+    "niveauAvant": 4,
+    "prix": 2500,
+    "avant": 2530,
+    "apres": 30
+   },
+   "etatFinal": {
+    "tempsActif_s": 8226,
+    "zones": 2,
+    "parking": 10,
+    "ouverts": 6,
+    "ventes": 5345,
+    "recettes": 70347,
+    "solde": 585,
+    "perdus": 2120,
+    "complet": 37,
+    "objectifs": 8,
+    "tousAchats": true
+   }
+  },
+  "obstine": {
+   "profil": "obstine",
+   "premier": 36,
+   "fin": 137.4,
+   "secheresse": 171,
+   "secheresse10": 59,
+   "revenuFin": 955,
+   "revenu10": 120.54545454545455,
+   "pic": 1025.4545454545455,
+   "note": 2.23,
+   "gainAbsence": 0,
+   "achats": 85,
+   "achats3": 9,
+   "perdus": 2626,
+   "complet": 47,
+   "visiteursMax": 72,
+   "chevauchements": 473,
+   "marche": 282349,
+   "zones": [
+    0,
+    17.55
+   ],
+   "usage": {
+    "_marche": 0.4,
+    "_file": 0.06,
+    "billetterie": 0.17,
+    "accrobranche": 0.31,
+    "buvette": 0.11,
+    "sanitaires": 0.11,
+    "toupie": 0.25,
+    "refuge": 0.41
+   },
+   "erreurs": [],
+   "secheresseA": 136.85,
+   "courbe": [
+    [
+     5,
+     113,
+     76,
+     14
+    ],
+    [
+     10,
+     121,
+     90,
+     10
+    ],
+    [
+     15,
+     150,
+     90,
+     20
+    ],
+    [
+     20,
+     201,
+     140,
+     24
+    ],
+    [
+     25,
+     324,
+     361,
+     29
+    ],
+    [
+     30,
+     369,
+     83,
+     41
+    ],
+    [
+     35,
+     315,
+     134,
+     34
+    ],
+    [
+     40,
+     397,
+     107,
+     43
+    ],
+    [
+     45,
+     378,
+     579,
+     36
+    ],
+    [
+     50,
+     452,
+     584,
+     44
+    ],
+    [
+     55,
+     395,
+     435,
+     38
+    ],
+    [
+     60,
+     535,
+     1057,
+     44
+    ],
+    [
+     65,
+     553,
+     494,
+     49
+    ],
+    [
+     70,
+     557,
+     757,
+     50
+    ],
+    [
+     75,
+     529,
+     1118,
+     43
+    ],
+    [
+     80,
+     520,
+     59,
+     39
+    ],
+    [
+     85,
+     577,
+     255,
+     50
+    ],
+    [
+     90,
+     547,
+     248,
+     38
+    ],
+    [
+     95,
+     689,
+     514,
+     52
+    ],
+    [
+     100,
+     656,
+     860,
+     52
+    ],
+    [
+     105,
+     735,
+     1271,
+     41
+    ],
+    [
+     110,
+     601,
+     1215,
+     47
+    ],
+    [
+     115,
+     703,
+     1307,
+     45
+    ],
+    [
+     120,
+     759,
+     1210,
+     48
+    ],
+    [
+     125,
+     846,
+     1236,
+     56
+    ],
+    [
+     130,
+     883,
+     1255,
+     49
+    ],
+    [
+     135,
+     874,
+     856,
+     48
+    ]
+   ],
+   "pas_s": 3,
+   "entreAchatsMax_s": 174,
+   "saisonPossible_min": 101.67,
+   "absences": 0,
+   "tempsHorsJeu_s": 0,
+   "premierAchat": {
+    "instant_s": 36,
+    "cible": "billetterie",
+    "type": "Level",
+    "niveauAvant": 1,
+    "prix": 6,
+    "avant": 6,
+    "apres": 0
+   },
+   "attenteMax": {
+    "debut_s": 8041,
+    "raison": "Solde insuffisant",
+    "cible": "toupie",
+    "prix": 2500,
+    "solde": 86,
+    "revenu_min": 874,
+    "enFile": 2
+   },
+   "attenteMax10": {
+    "debut_s": 433,
+    "raison": "Solde insuffisant",
+    "cible": "billetterie",
+    "prix": 120,
+    "solde": 0,
+    "revenu_min": 125,
+    "enFile": 3
+   },
+   "dernierAchat": {
+    "instant_s": 8214,
+    "cible": "toupie",
+    "type": "Level",
+    "niveauAvant": 4,
+    "prix": 2500,
+    "avant": 2502,
+    "apres": 2
+   },
+   "etatFinal": {
+    "tempsActif_s": 8244,
+    "zones": 2,
+    "parking": 10,
+    "ouverts": 6,
+    "ventes": 5343,
+    "recettes": 70266,
+    "solde": 504,
+    "perdus": 2164,
+    "complet": 47,
+    "objectifs": 8,
+    "tousAchats": true
+   }
+  },
+  "distrait": {
+   "profil": "distrait",
+   "premier": 40,
+   "fin": 136.66666666666666,
+   "secheresse": 147,
+   "secheresse10": 33,
+   "revenuFin": 925,
+   "revenu10": 139.63636363636365,
+   "pic": 1108.7179487179487,
+   "note": 2.34,
+   "gainAbsence": 0,
+   "achats": 85,
+   "achats3": 4,
+   "perdus": 2391,
+   "complet": 103,
+   "visiteursMax": 72,
+   "chevauchements": 403,
+   "marche": 278551,
+   "zones": [
+    0,
+    21.33
+   ],
+   "usage": {
+    "_marche": 0.39,
+    "_file": 0.06,
+    "billetterie": 0.16,
+    "accrobranche": 0.36,
+    "buvette": 0.1,
+    "sanitaires": 0.11,
+    "toupie": 0.25,
+    "refuge": 0.42
+   },
+   "erreurs": [],
+   "secheresseA": 134.45,
+   "courbe": [
+    [
+     5,
+     65,
+     39,
+     10
+    ],
+    [
+     10,
+     140,
+     142,
+     16
+    ],
+    [
+     15,
+     157,
+     47,
+     11
+    ],
+    [
+     20,
+     169,
+     129,
+     13
+    ],
+    [
+     25,
+     232,
+     320,
+     30
+    ],
+    [
+     30,
+     284,
+     614,
+     35
+    ],
+    [
+     35,
+     364,
+     322,
+     42
+    ],
+    [
+     40,
+     367,
+     273,
+     44
+    ],
+    [
+     45,
+     405,
+     453,
+     41
+    ],
+    [
+     50,
+     419,
+     407,
+     41
+    ],
+    [
+     55,
+     374,
+     345,
+     37
+    ],
+    [
+     60,
+     490,
+     769,
+     42
+    ],
+    [
+     65,
+     525,
+     370,
+     42
+    ],
+    [
+     70,
+     587,
+     797,
+     46
+    ],
+    [
+     75,
+     631,
+     259,
+     44
+    ],
+    [
+     80,
+     501,
+     372,
+     42
+    ],
+    [
+     85,
+     616,
+     601,
+     46
+    ],
+    [
+     90,
+     634,
+     1116,
+     46
+    ],
+    [
+     95,
+     603,
+     1076,
+     45
+    ],
+    [
+     100,
+     656,
+     1445,
+     53
+    ],
+    [
+     105,
+     700,
+     1258,
+     50
+    ],
+    [
+     110,
+     776,
+     1823,
+     62
+    ],
+    [
+     115,
+     751,
+     785,
+     50
+    ],
+    [
+     120,
+     832,
+     740,
+     45
+    ],
+    [
+     125,
+     855,
+     991,
+     50
+    ],
+    [
+     130,
+     897,
+     907,
+     57
+    ],
+    [
+     135,
+     1000,
+     548,
+     51
+    ]
+   ],
+   "pas_s": 40,
+   "entreAchatsMax_s": 160,
+   "saisonPossible_min": 114.33,
+   "absences": 0,
+   "tempsHorsJeu_s": 0,
+   "premierAchat": {
+    "instant_s": 40,
+    "cible": "billetterie",
+    "type": "Level",
+    "niveauAvant": 1,
+    "prix": 6,
+    "avant": 9,
+    "apres": 3
+   },
+   "attenteMax": {
+    "debut_s": 7921,
+    "raison": "Solde insuffisant",
+    "cible": "refuge",
+    "prix": 2300,
+    "solde": 117,
+    "revenu_min": 896,
+    "enFile": 2
+   },
+   "attenteMax10": {
+    "debut_s": 1,
+    "raison": "Solde insuffisant",
+    "cible": "billetterie",
+    "prix": 6,
+    "solde": 0,
+    "revenu_min": 0,
+    "enFile": 0
+   },
+   "dernierAchat": {
+    "instant_s": 8200,
+    "cible": "refuge",
+    "type": "Fare",
+    "niveauAvant": 4,
+    "prix": 2300,
+    "avant": 2335,
+    "apres": 35
+   },
+   "etatFinal": {
+    "tempsActif_s": 8200,
+    "zones": 2,
+    "parking": 10,
+    "ouverts": 6,
+    "ventes": 5390,
+    "recettes": 69797,
+    "solde": 35,
+    "perdus": 1978,
+    "complet": 103,
+    "objectifs": 8,
+    "tousAchats": true
+   }
+  },
+  "maladroit": {
+   "profil": "maladroit",
+   "premier": 40,
+   "fin": 137.06666666666666,
+   "secheresse": 170,
+   "secheresse10": 63,
+   "revenuFin": 937,
+   "revenu10": 127.63636363636364,
+   "pic": 1021.0619469026549,
+   "note": 2.16,
+   "gainAbsence": 0,
+   "achats": 85,
+   "achats3": 9,
+   "perdus": 2540,
+   "complet": 73,
+   "visiteursMax": 71,
+   "chevauchements": 634,
+   "marche": 280716,
+   "zones": [
+    0,
+    15.6
+   ],
+   "usage": {
+    "_marche": 0.4,
+    "_file": 0.06,
+    "billetterie": 0.17,
+    "accrobranche": 0.37,
+    "buvette": 0.11,
+    "sanitaires": 0.11,
+    "toupie": 0.25,
+    "refuge": 0.38
+   },
+   "erreurs": [],
+   "secheresseA": 125.23,
+   "courbe": [
+    [
+     5,
+     134,
+     13,
+     13
+    ],
+    [
+     10,
+     128,
+     108,
+     20
+    ],
+    [
+     15,
+     145,
+     81,
+     20
+    ],
+    [
+     20,
+     183,
+     199,
+     12
+    ],
+    [
+     25,
+     346,
+     159,
+     37
+    ],
+    [
+     30,
+     375,
+     459,
+     49
+    ],
+    [
+     35,
+     371,
+     42,
+     36
+    ],
+    [
+     40,
+     293,
+     13,
+     42
+    ],
+    [
+     45,
+     379,
+     488,
+     40
+    ],
+    [
+     50,
+     356,
+     425,
+     44
+    ],
+    [
+     55,
+     431,
+     288,
+     35
+    ],
+    [
+     60,
+     586,
+     942,
+     46
+    ],
+    [
+     65,
+     552,
+     445,
+     48
+    ],
+    [
+     70,
+     493,
+     780,
+     45
+    ],
+    [
+     75,
+     583,
+     937,
+     51
+    ],
+    [
+     80,
+     611,
+     312,
+     45
+    ],
+    [
+     85,
+     599,
+     741,
+     50
+    ],
+    [
+     90,
+     688,
+     1099,
+     47
+    ],
+    [
+     95,
+     566,
+     1100,
+     44
+    ],
+    [
+     100,
+     643,
+     1311,
+     59
+    ],
+    [
+     105,
+     775,
+     225,
+     46
+    ],
+    [
+     110,
+     789,
+     314,
+     52
+    ],
+    [
+     115,
+     828,
+     454,
+     54
+    ],
+    [
+     120,
+     781,
+     126,
+     49
+    ],
+    [
+     125,
+     841,
+     2135,
+     53
+    ],
+    [
+     130,
+     824,
+     1606,
+     50
+    ],
+    [
+     135,
+     964,
+     1345,
+     53
+    ]
+   ],
+   "pas_s": 8,
+   "entreAchatsMax_s": 176,
+   "saisonPossible_min": 103.12,
+   "absences": 0,
+   "tempsHorsJeu_s": 0,
+   "premierAchat": {
+    "instant_s": 40,
+    "cible": "accrobranche",
+    "type": "Level",
+    "niveauAvant": 1,
+    "prix": 6,
+    "avant": 9,
+    "apres": 3
+   },
+   "attenteMax": {
+    "debut_s": 7345,
+    "raison": "Solde insuffisant",
+    "cible": "refuge",
+    "prix": 2300,
+    "solde": 63,
+    "revenu_min": 841,
+    "enFile": 2
+   },
+   "attenteMax10": {
+    "debut_s": 369,
+    "raison": "Solde insuffisant",
+    "cible": "parking",
+    "prix": 100,
+    "solde": 2,
+    "revenu_min": 119,
+    "enFile": 1
+   },
+   "dernierAchat": {
+    "instant_s": 8176,
+    "cible": "toupie",
+    "type": "Level",
+    "niveauAvant": 4,
+    "prix": 2500,
+    "avant": 2522,
+    "apres": 22
+   },
+   "etatFinal": {
+    "tempsActif_s": 8224,
+    "zones": 2,
+    "parking": 10,
+    "ouverts": 6,
+    "ventes": 5417,
+    "recettes": 70485,
+    "solde": 723,
+    "perdus": 2134,
+    "complet": 73,
+    "objectifs": 8,
+    "tousAchats": true
+   }
+  },
+  "absent": {
+   "profil": "absent",
+   "premier": 36,
+   "fin": 29.15,
+   "secheresse": 169,
+   "secheresse10": 63,
+   "revenuFin": 962,
+   "revenu10": 365.4545454545455,
+   "pic": 854.1818181818182,
+   "note": 2.1,
+   "gainAbsence": 18,
+   "achats": 85,
+   "achats3": 9,
+   "perdus": 815,
+   "complet": 43,
+   "visiteursMax": 70,
+   "chevauchements": 8,
+   "marche": 18556,
+   "zones": [
+    0,
+    4.05
+   ],
+   "usage": {
+    "_marche": 0.4,
+    "_file": 0.06,
+    "billetterie": 0.17,
+    "accrobranche": 0.35,
+    "buvette": 0.11,
+    "sanitaires": 0.12,
+    "toupie": 0.25,
+    "refuge": 0.38
+   },
+   "erreurs": [],
+   "secheresseA": 28.42,
+   "courbe": [
+    [
+     5,
+     149,
+     111,
+     22
+    ],
+    [
+     10,
+     365,
+     430,
+     44
+    ],
+    [
+     15,
+     433,
+     747,
+     36
+    ],
+    [
+     20,
+     548,
+     1122,
+     47
+    ],
+    [
+     25,
+     631,
+     1457,
+     48
+    ]
+   ],
+   "pas_s": 3,
+   "entreAchatsMax_s": 153,
+   "saisonPossible_min": 23.73,
+   "absences": 7,
+   "tempsHorsJeu_s": 37800,
+   "premierAchat": {
+    "instant_s": 36,
+    "cible": "billetterie",
+    "type": "Level",
+    "niveauAvant": 1,
+    "prix": 6,
+    "avant": 6,
+    "apres": 0
+   },
+   "attenteMax": {
+    "debut_s": 1537,
+    "raison": "Solde insuffisant",
+    "cible": "toupie",
+    "prix": 2100,
+    "solde": 59,
+    "revenu_min": 694,
+    "enFile": 6
+   },
+   "attenteMax10": {
+    "debut_s": 385,
+    "raison": "Solde insuffisant",
+    "cible": "sanitaires",
+    "prix": 320,
+    "solde": 22,
+    "revenu_min": 270,
+    "enFile": 6
+   },
+   "dernierAchat": {
+    "instant_s": 1719,
+    "cible": "refuge",
+    "type": "Speed",
+    "niveauAvant": 4,
+    "prix": 2400,
+    "avant": 2979,
+    "apres": 579
+   },
+   "etatFinal": {
+    "tempsActif_s": 1749,
+    "zones": 2,
+    "parking": 10,
+    "ouverts": 6,
+    "ventes": 1039,
+    "recettes": 13206,
+    "solde": 1074,
+    "perdus": 391,
+    "complet": 43,
+    "objectifs": 8,
+    "tousAchats": true
+   }
+  }
+ },
+ "unites": {
+  "fin": "minutes actives jusqu’à tous les achats, -1 si inachevé",
+  "zones": "minutes actives",
+  "journal_tarification": "simulation de calibration avant réglage du premier choix, prix définitifs dans prix.json",
+  "premiere_minute": "même ouverture que le joueur à 60 et 180 s, première vente par métier, un achat au plus, attente cumulée en secondes-personnes depuis le choix",
+  "premier": "secondes actives",
+  "secheresse": "secondes sans offre accessible",
+  "secheresseA": "fin de l’attente en minutes actives",
+  "gainAbsence": "minutes de recettes",
+  "usage": "fractions mesurées pendant 8 min après 10 min de stabilisation",
+  "courbe": [
+   "minute active",
+   "pièces/min",
+   "solde",
+   "visiteurs dans le parc"
+  ]
+ }
+}

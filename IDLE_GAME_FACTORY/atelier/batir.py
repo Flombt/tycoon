@@ -285,7 +285,7 @@ def batiment(i):
             mobiles.append(dict(nom=m['nom'], sorte=m['sorte'], pivot=U(m['pivot']), vitesse=m['vitesse'],
                                 volume=[U(coords.min(0)), U(coords.max(0))]))
         fiche['niveaux'][n] = dict(triangles=tri, boite=boite, volume=volume, employes=emp, publics=pub, mobiles=mobiles,
-                                   places=[dict(lane=x['lane'], mode=x['mode'], pose=x['pose'], prop=x['prop'], cap=round(x['cap']) % 360, access=plat(x['access']), ride=plat(x['ride']), leave=plat(x['leave'])) for x in G.PLACES])
+                                   places=[dict(lane=x['lane'], mode=x['mode'], pose=x['pose'], prop=x['prop'], cap=round(x['cap']) % 360, access=plat(x['access']), ride=plat(x['ride']), leave=plat(x['leave']), **({'seatOffset': x['seatOffset']} if x.get('seatOffset') else {})) for x in G.PLACES])
         formes[str(n)] = pieces + signature(R_.values()) + hashlib.sha256(repr(G.MOBILES).encode()).hexdigest()[:16]
         # une forme identique garde son fichier : la revue 3D déjà faite reste valable
         if 'sans-export' not in ARG and (formes[str(n)] != ancienne.get(str(n)) or not os.path.exists(f'{SORTIE}/{nom}.fbx')): exporter(nom, list(R_.values()))

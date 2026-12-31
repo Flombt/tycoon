@@ -1,0 +1,355 @@
+{
+ "levels": {
+  "1": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Tablier",
+     "max_top": 2.2328,
+     "reason": "Surface foulée par les visiteurs, haute de 223 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Appuis",
+      "Sol"
+     ],
+     "box": [
+      [
+       -5.2351,
+       -3.0079,
+       -0.002
+      ],
+      [
+       5.2916,
+       0.6606,
+       0.082
+      ]
+     ],
+     "reason": "Assemblage fixe de Appuis et Sol, épaisseur commune de 8.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Appuis",
+      "Tablier"
+     ],
+     "box": [
+      [
+       -5.2351,
+       -3.0079,
+       0.1863
+      ],
+      [
+       5.2916,
+       0.6606,
+       1.2978
+      ]
+     ],
+     "reason": "Appuis est posé sur Tablier, emboîtement de 110.8 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "Tablier"
+   ],
+   "open_materials": {
+    "Tablier": [
+     "VF clair"
+    ]
+   }
+  },
+  "2": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Tablier.001",
+     "max_top": 2.5263,
+     "reason": "Surface foulée par les visiteurs, haute de 252 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Appuis.001",
+      "Sol.001"
+     ],
+     "box": [
+      [
+       -5.6439,
+       -2.912,
+       -0.002
+      ],
+      [
+       5.7154,
+       1.2678,
+       0.079
+      ]
+     ],
+     "reason": "Assemblage fixe de Appuis et Sol, épaisseur commune de 7.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Appuis.001",
+      "Tablier.001"
+     ],
+     "box": [
+      [
+       -5.6439,
+       -2.912,
+       0.2741
+      ],
+      [
+       5.7154,
+       1.2678,
+       1.5914
+      ]
+     ],
+     "reason": "Appuis.001 est posé sur Tablier.001, emboîtement de 131.3 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "Tablier.001"
+   ],
+   "open_materials": {
+    "Tablier.001": [
+     "VF clair"
+    ]
+   }
+  },
+  "3": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Tablier.002",
+     "max_top": 2.782,
+     "reason": "Surface foulée par les visiteurs, haute de 278 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Abri de départ",
+      "Tablier.002"
+     ],
+     "box": [
+      [
+       -4.9145,
+       -3.2245,
+       0.3072
+      ],
+      [
+       -4.8255,
+       -3.1355,
+       0.3339
+      ]
+     ],
+     "reason": "Abri de départ est posé sur Tablier.002, emboîtement de 2.3 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Appuis.002",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       -6.1321,
+       -2.7869,
+       -0.002
+      ],
+      [
+       6.2243,
+       1.9509,
+       0.079
+      ]
+     ],
+     "reason": "Assemblage fixe de Appuis et Sol, épaisseur commune de 7.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Appuis.002",
+      "Tablier.002"
+     ],
+     "box": [
+      [
+       -6.1321,
+       -2.7869,
+       0.3465
+      ],
+      [
+       6.2243,
+       1.9509,
+       1.8471
+      ]
+     ],
+     "reason": "Appuis.002 est posé sur Tablier.002, emboîtement de 149.7 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "Tablier.002"
+   ],
+   "open_materials": {
+    "Tablier.002": [
+     "VF clair"
+    ]
+   }
+  },
+  "4": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Tablier.003",
+     "max_top": 3.0377,
+     "reason": "Surface foulée par les visiteurs, haute de 304 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Abri de départ.001",
+      "Tablier.003"
+     ],
+     "box": [
+      [
+       -4.9145,
+       -3.2245,
+       0.2956
+      ],
+      [
+       -4.8255,
+       -3.1355,
+       0.3177
+      ]
+     ],
+     "reason": "Abri de départ.001 est posé sur Tablier.003, emboîtement de 1.8 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Appuis.003",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       -6.699,
+       -2.6557,
+       -0.002
+      ],
+      [
+       6.8173,
+       2.6342,
+       0.079
+      ]
+     ],
+     "reason": "Assemblage fixe de Appuis et Sol, épaisseur commune de 7.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Appuis.003",
+      "Tablier.003"
+     ],
+     "box": [
+      [
+       -6.699,
+       -2.6557,
+       0.4139
+      ],
+      [
+       6.8173,
+       2.6342,
+       2.1028
+      ]
+     ],
+     "reason": "Appuis.003 est posé sur Tablier.003, emboîtement de 168.5 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "Tablier.003"
+   ],
+   "open_materials": {
+    "Tablier.003": [
+     "VF clair"
+    ]
+   }
+  },
+  "5": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Tablier.004",
+     "max_top": 3.3503,
+     "reason": "Surface foulée par les visiteurs, haute de 335 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Abri de départ.002",
+      "Tablier.004"
+     ],
+     "box": [
+      [
+       -4.9145,
+       -3.2245,
+       0.2863
+      ],
+      [
+       -4.8255,
+       -3.1355,
+       0.3049
+      ]
+     ],
+     "reason": "Abri de départ.002 est posé sur Tablier.004, emboîtement de 1.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Appuis.004",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       -7.427,
+       -2.4814,
+       -0.002
+      ],
+      [
+       7.5804,
+       3.4695,
+       0.079
+      ]
+     ],
+     "reason": "Assemblage fixe de Appuis et Sol, épaisseur commune de 7.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Appuis.004",
+      "Tablier.004"
+     ],
+     "box": [
+      [
+       -7.427,
+       -2.4814,
+       0.4983
+      ],
+      [
+       7.5804,
+       3.4695,
+       2.4153
+      ]
+     ],
+     "reason": "Appuis.004 est posé sur Tablier.004, emboîtement de 191.3 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "Tablier.004"
+   ],
+   "open_materials": {
+    "Tablier.004": [
+     "VF clair"
+    ]
+   }
+  }
+ },
+ "regles": "3f0ca1e728fcb60f"
+}

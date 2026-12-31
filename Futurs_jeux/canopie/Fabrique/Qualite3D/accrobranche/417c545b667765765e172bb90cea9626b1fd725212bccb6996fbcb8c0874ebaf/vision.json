@@ -1,0 +1,11 @@
+{
+ "stamp": "0ab0fedc8b150125e140f3f0b84e529d819b3aa948109679f2a2aa2dc6090dd4",
+ "levels": {
+  "1": {"status": "vu", "note": "Passerelle en U, rampes, garde-corps et zoom relus ; structure continue et palier distinct, aucune anomalie visuelle confirmée."},
+  "2": {"status": "vu", "note": "Passerelle en S, rampe de liaison, appuis et zoom relus ; trajectoires et garde-corps cohérents, aucune anomalie confirmée."},
+  "3": {"status": "vu", "note": "Boucle ovale, rampe et abri de départ couvert relus ; les poteaux et l'auvent forment l'abri, sans pièce flottante confirmée."},
+  "4": {"status": "vu", "note": "Boucle en C, kiosque et rampes relus en jeu et en latéral ; le toit masque partiellement le raccord en dessus, mais la structure reste continue."},
+  "5": {"status": "vu", "note": "Boucle ouverte, kiosque et descentes relus ; l'ondulation des lisses suit la rampe courbe, aucun défaut confirmé."}
+ },
+ "issues": []
+}

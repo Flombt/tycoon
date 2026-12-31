@@ -1,0 +1,66 @@
+{
+ "schema": 1,
+ "couverture": {
+  "direction": {
+   "avant": "non évalué",
+   "apres": "non évalué",
+   "limites": "",
+   "operations": []
+  },
+  "carte": {
+   "avant": "non évalué",
+   "apres": "non évalué",
+   "limites": "",
+   "operations": []
+  },
+  "circulation": {
+   "avant": "non évalué",
+   "apres": "non évalué",
+   "limites": "",
+   "operations": []
+  },
+  "modeles": {
+   "avant": "non évalué",
+   "apres": "non évalué",
+   "limites": "",
+   "operations": []
+  },
+  "camera": {
+   "avant": "non évalué",
+   "apres": "non évalué",
+   "limites": "",
+   "operations": []
+  },
+  "interface": {
+   "avant": "non évalué",
+   "apres": "non évalué",
+   "limites": "",
+   "operations": []
+  },
+  "economie": {
+   "avant": "non évalué",
+   "apres": "non évalué",
+   "limites": "",
+   "operations": []
+  },
+  "animation": {
+   "avant": "non évalué",
+   "apres": "non évalué",
+   "limites": "",
+   "operations": []
+  },
+  "performance": {
+   "avant": "non évalué",
+   "apres": "non évalué",
+   "limites": "",
+   "operations": []
+  },
+  "livraison": {
+   "avant": "non évalué",
+   "apres": "non évalué",
+   "limites": "",
+   "operations": []
+  }
+ },
+ "observations": []
+}

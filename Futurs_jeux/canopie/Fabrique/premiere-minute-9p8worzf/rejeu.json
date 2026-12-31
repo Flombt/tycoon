@@ -1,0 +1,16 @@
+{
+ "schema": 1,
+ "empreinte": "a78b25c3db7fe551",
+ "mecaniques": {
+  "parc": {
+   "preuve": "parc/proof.json",
+   "reussi": true,
+   "source": "0febacf62322ddfb3a1ac42b5b59fd29c01d4842d68e8094e68ef61203bbdc81",
+   "entrees": "82893c3c87f58bab",
+   "core": "f841ac0a84ee9cdc",
+   "instantane": "parc.json",
+   "contenu": "23af691004d6b1274c31e8023a866155fa5dfce3aef17424eb82bb44596c2723",
+   "provisoire": true
+  }
+ }
+}

@@ -1,0 +1,165 @@
+{
+ "levels": {
+  "1": {
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Appuis",
+      "Sol"
+     ],
+     "box": [
+      [
+       -6.8881,
+       -5.9259,
+       -0.002
+      ],
+      [
+       6.9432,
+       0.5177,
+       0.079
+      ]
+     ],
+     "reason": "Assemblage fixe de Appuis et Sol, épaisseur commune de 7.7 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Piste"
+   ],
+   "open_materials": {
+    "Piste": [
+     "VF teal"
+    ]
+   }
+  },
+  "2": {
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Appuis.001",
+      "Sol.001"
+     ],
+     "box": [
+      [
+       -7.446,
+       -5.6396,
+       -0.002
+      ],
+      [
+       7.5291,
+       1.7726,
+       0.079
+      ]
+     ],
+     "reason": "Assemblage fixe de Appuis et Sol, épaisseur commune de 7.7 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Piste.001"
+   ],
+   "open_materials": {
+    "Piste.001": [
+     "VF teal"
+    ]
+   }
+  },
+  "3": {
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Appuis.002",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       -8.1144,
+       -5.3088,
+       -0.002
+      ],
+      [
+       8.2323,
+       3.1846,
+       0.079
+      ]
+     ],
+     "reason": "Assemblage fixe de Appuis et Sol, épaisseur commune de 7.7 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Piste.002"
+   ],
+   "open_materials": {
+    "Piste.002": [
+     "VF teal"
+    ]
+   }
+  },
+  "4": {
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Appuis.003",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       -8.8932,
+       -4.9758,
+       -0.002
+      ],
+      [
+       9.0523,
+       4.5968,
+       0.079
+      ]
+     ],
+     "reason": "Assemblage fixe de Appuis et Sol, épaisseur commune de 7.7 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Piste.003"
+   ],
+   "open_materials": {
+    "Piste.003": [
+     "VF teal"
+    ]
+   }
+  },
+  "5": {
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Appuis.004",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       -9.894,
+       -4.5613,
+       -0.002
+      ],
+      [
+       10.1069,
+       6.323,
+       0.079
+      ]
+     ],
+     "reason": "Assemblage fixe de Appuis et Sol, épaisseur commune de 7.7 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Piste.004"
+   ],
+   "open_materials": {
+    "Piste.004": [
+     "VF teal"
+    ]
+   }
+  }
+ },
+ "regles": "3f0ca1e728fcb60f"
+}

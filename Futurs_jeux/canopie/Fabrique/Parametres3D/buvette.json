@@ -1,0 +1,345 @@
+{
+ "levels": {
+  "1": {
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Comptoir",
+      "Pavillon en bois"
+     ],
+     "box": [
+      [
+       -1.9063,
+       -0.4469,
+       0.0042
+      ],
+      [
+       1.906,
+       -0.068,
+       1.162
+      ]
+     ],
+     "reason": "Assemblage fixe de Comptoir et Pavillon en bois, épaisseur commune de 37.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois",
+      "enseigne"
+     ],
+     "box": [
+      [
+       -1.792,
+       -0.632,
+       2.153
+      ],
+      [
+       1.792,
+       -0.528,
+       2.232
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 7.5 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "enseigne"
+   ],
+   "open_materials": {
+    "enseigne": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "2": {
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Comptoir.001",
+      "Pavillon en bois.001"
+     ],
+     "box": [
+      [
+       -2.5563,
+       -0.4469,
+       0.0042
+      ],
+      [
+       2.556,
+       -0.068,
+       1.162
+      ]
+     ],
+     "reason": "Assemblage fixe de Comptoir et Pavillon en bois, épaisseur commune de 37.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.001",
+      "Toiture des niveaux"
+     ],
+     "box": [
+      [
+       -2.722,
+       -0.752,
+       2.0326
+      ],
+      [
+       2.722,
+       -0.3588,
+       2.317
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 28.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.001",
+      "enseigne.001"
+     ],
+     "box": [
+      [
+       -2.442,
+       -0.632,
+       2.403
+      ],
+      [
+       2.442,
+       -0.528,
+       2.482
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 7.5 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "enseigne.001"
+   ],
+   "open_materials": {
+    "enseigne.001": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "3": {
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Comptoir.002",
+      "Pavillon en bois.002"
+     ],
+     "box": [
+      [
+       -2.8063,
+       -0.4469,
+       0.0042
+      ],
+      [
+       2.806,
+       -0.068,
+       1.162
+      ]
+     ],
+     "reason": "Assemblage fixe de Comptoir et Pavillon en bois, épaisseur commune de 37.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.002",
+      "Toiture des niveaux.001"
+     ],
+     "box": [
+      [
+       -2.972,
+       -0.752,
+       2.2826
+      ],
+      [
+       2.972,
+       2.372,
+       2.732
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 44.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.002",
+      "enseigne.002"
+     ],
+     "box": [
+      [
+       -2.692,
+       -0.632,
+       2.653
+      ],
+      [
+       2.692,
+       -0.528,
+       2.732
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 7.5 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "enseigne.002"
+   ],
+   "open_materials": {
+    "enseigne.002": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "4": {
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Comptoir.003",
+      "Pavillon en bois.003"
+     ],
+     "box": [
+      [
+       -2.8063,
+       -0.4469,
+       0.0042
+      ],
+      [
+       2.806,
+       -0.068,
+       1.162
+      ]
+     ],
+     "reason": "Assemblage fixe de Comptoir et Pavillon en bois, épaisseur commune de 37.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.003",
+      "Toiture des niveaux.002"
+     ],
+     "box": [
+      [
+       -2.972,
+       -0.752,
+       2.5326
+      ],
+      [
+       2.972,
+       2.372,
+       2.982
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 44.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.003",
+      "enseigne.003"
+     ],
+     "box": [
+      [
+       -2.692,
+       -0.632,
+       2.903
+      ],
+      [
+       2.692,
+       -0.528,
+       2.982
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 7.5 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "enseigne.003"
+   ],
+   "open_materials": {
+    "enseigne.003": [
+     "VF lueur"
+    ]
+   }
+  },
+  "5": {
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Comptoir.004",
+      "Pavillon en bois.004"
+     ],
+     "box": [
+      [
+       -2.8063,
+       -0.4469,
+       0.0042
+      ],
+      [
+       2.806,
+       -0.068,
+       1.162
+      ]
+     ],
+     "reason": "Assemblage fixe de Comptoir et Pavillon en bois, épaisseur commune de 37.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.004",
+      "Toiture des niveaux.003"
+     ],
+     "box": [
+      [
+       -2.972,
+       -0.752,
+       2.7826
+      ],
+      [
+       2.972,
+       2.372,
+       3.232
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 44.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.004",
+      "enseigne.004"
+     ],
+     "box": [
+      [
+       -2.692,
+       -0.632,
+       3.153
+      ],
+      [
+       2.692,
+       -0.528,
+       3.232
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 7.5 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "enseigne.004"
+   ],
+   "open_materials": {
+    "enseigne.004": [
+     "VF lueur"
+    ]
+   }
+  }
+ },
+ "regles": "3f0ca1e728fcb60f"
+}

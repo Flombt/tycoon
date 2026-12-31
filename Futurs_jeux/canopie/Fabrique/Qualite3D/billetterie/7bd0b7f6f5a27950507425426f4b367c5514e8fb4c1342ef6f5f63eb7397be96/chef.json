@@ -1,0 +1,96 @@
+{
+ "verdict": "VALIDÉ",
+ "counts": {
+  "BLOQUANT": 0,
+  "IMPORTANT": 0,
+  "MINEUR": 0
+ },
+ "issues": [],
+ "missing_levels": [],
+ "pending_levels": [],
+ "pending_issues": [],
+ "deduplicated": 0,
+ "reviews": {
+  "1": {
+   "status": "vu",
+   "note": "37 images relues avec les niveaux suivants ; kiosque simple, bandeau et plateau continus, enseigne lisible, aucune pièce flottante ni z-fighting confirmé."
+  },
+  "2": {
+   "status": "vu",
+   "note": "Auvent rayé rattaché, plateau continu sur toute la profondeur, deux fenêtres et enseigne lisible ; aucun défaut confirmé."
+  },
+  "3": {
+   "status": "vu",
+   "note": "Auvent et console reliés, deux mâts à boules enracinés dans le toit, trois fenêtres ; aucun défaut confirmé."
+  },
+  "4": {
+   "status": "vu",
+   "note": "Toit conique posé et zoom relus, auvent et plateau continus, quatre fenêtres ; aucun défaut confirmé."
+  },
+  "5": {
+   "status": "vu",
+   "note": "Fanion soutenu par son mât, cinq fenêtres, zooms relus ; aucune pièce flottante ni z-fighting confirmé."
+  }
+ },
+ "closed": [
+  {
+   "code": "G_SEAM",
+   "object": "Toiture des niveaux.002",
+   "problem": "Sommets coïncidents entre pièces distinctes",
+   "severity": "MINEUR",
+   "correction": "Conserver les séparations de pièces et vérifier les coutures avant toute fusion.",
+   "status": "à vérifier",
+   "stages": [
+    "source",
+    "evaluated"
+   ],
+   "position": [
+    1.008,
+    1.0,
+    2.98
+   ],
+   "measure": "48 sommets supplémentaires dans une tolérance de 0.01 mm",
+   "id": "P001",
+   "agent": "geometrie",
+   "level": 4,
+   "image": "images/n4-zone-01.png",
+   "controle": {
+    "methode": "Recherche des faces superposées, des arêtes communes et des sommets doublés de cet objet dans geometrie-4.json.",
+    "resultat": "48 sommets supplémentaires dans une tolérance de 0.01 mm. Aucune face superposée, aucune arête partagée par plus de deux faces, aucun doublon sur une même pièce.",
+    "justification": "Deux pièces séparées se touchent par un coin. Sans plan commun, rien ne scintille, et chaque pièce garde son volume.",
+    "image": "images/n4-jeu.png"
+   }
+  },
+  {
+   "code": "G_SEAM",
+   "object": "Toiture des niveaux.003",
+   "problem": "Sommets coïncidents entre pièces distinctes",
+   "severity": "MINEUR",
+   "correction": "Conserver les séparations de pièces et vérifier les coutures avant toute fusion.",
+   "status": "à vérifier",
+   "stages": [
+    "source",
+    "evaluated"
+   ],
+   "position": [
+    1.008,
+    1.0,
+    3.23
+   ],
+   "measure": "48 sommets supplémentaires dans une tolérance de 0.01 mm",
+   "id": "P002",
+   "agent": "geometrie",
+   "level": 5,
+   "image": "images/n5-zone-01.png",
+   "controle": {
+    "methode": "Recherche des faces superposées, des arêtes communes et des sommets doublés de cet objet dans geometrie-5.json.",
+    "resultat": "48 sommets supplémentaires dans une tolérance de 0.01 mm. Aucune face superposée, aucune arête partagée par plus de deux faces, aucun doublon sur une même pièce.",
+    "justification": "Deux pièces séparées se touchent par un coin. Sans plan commun, rien ne scintille, et chaque pièce garde son volume.",
+    "image": "images/n5-jeu.png"
+   }
+  }
+ ],
+ "stamp": "b8612592eece2d2e96d8c31eff1e13490dd442cc99bd90236f4f579f5535612e",
+ "source": "a243acf2b6113b168bc59e0fcba07fd460a1c55e221d1fb289e29870036afacc",
+ "version": "7bd0b7f6f5a27950507425426f4b367c5514e8fb4c1342ef6f5f63eb7397be96"
+}
