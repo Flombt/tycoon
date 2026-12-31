@@ -1,4 +1,6 @@
 """Bibliothèque de parkings : le choix, la stabilité d'un niveau à l'autre et les défauts déjà rencontrés."""
+import ast
+import builtins
 import json
 import math
 from pathlib import Path
@@ -95,10 +97,11 @@ class Parkings(unittest.TestCase):
             # Blender (largeur, longueur, hauteur) vers Unity (largeur, hauteur, longueur).
             contacts.append(((x1 + x2) / 2, z1 - rayon, y1))
 
-        atelier = SimpleNamespace(module=lambda f: f, POSES={}, tube=tube,
-                                  box=lambda *a, **k: None, emit=lambda *a, **k: None,
-                                  pique_nique=None, poubelle=None, fontaine=None, souche=None,
-                                  rondins=None, tri=None, velos=None)
+        # Toute autre pièce de l'atelier devient muette, y compris celles ajoutées plus tard aux carrosseries.
+        noms = {n.id for n in ast.walk(ast.parse((USINE / "atelier/communs.py").read_text(encoding="utf-8")))
+                if isinstance(n, ast.Name)} - set(dir(builtins))
+        atelier = SimpleNamespace(**dict.fromkeys(noms, lambda *a, **k: None) | dict(
+            module=lambda f: f, POSES={}, tube=tube, math=math, TAU=math.tau, V=tuple, clair=lambda m: m, fonce=lambda m: m))
         with patch.dict(sys.modules, {"gabarits": atelier}):
             voiture = runpy.run_path(str(USINE / "atelier/communs.py"))["voiture"]
         for sorte in range(3):
@@ -125,8 +128,12 @@ class Parkings(unittest.TestCase):
             return modele["Lieu"].champ(lieu, trace.SOL, marge, voies=False, pied=False)
 
         epis = parkings.Bibliotheque("etendu/epis", "moyen", {})
-        for n, x, y in ((1, -2.79, -4.77), (1, -2.86, -4.68), (1, -2.68, -4.78), (5, 14.11, -6.12)):
-            self.assertLess(distance(epis.niveau(n), x, y, .2 if n == 1 else .34), -.1, (n, x, y))
+        for n in (1, 5):      # chaque roue de chaque place, aux cotes des trois carrosseries
+            niveau = epis.niveau(n)
+            for p in niveau.places:
+                for large, long in ((-.66, -.92), (.66, -.92), (-.66, .92), (.66, .92)):
+                    x, y = p.x + p.ax * long - p.ay * large, p.y + p.ay * long + p.ax * large
+                    self.assertLess(distance(niveau, x, y, .2 if n == 1 else .34), -.1, (n, x, y))
         # Une place perpendiculaire garde sa profondeur initiale.
         p = parkings.Bibliotheque("etendu/quartiers", "moyen", {}).niveau(1).places[0]
         self.assertGreater(distance(SimpleNamespace(places=[p]), p.x - p.ax * 2.2, p.y - p.ay * 2.2, .2), 0)

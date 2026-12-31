@@ -146,7 +146,7 @@ def amorcer_paysage(concept, dossier):
         return
     from atelier.themes import couleurs
     monde = couleurs(concept["ambiance"])["monde"]
-    conf = kit_paysage().depart(concept["ambiance"].get("palette"), bool(monde.get("dalle")), monde["lisiere"])
+    conf = kit_paysage().depart(concept["ambiance"].get("palette"), bool(monde.get("dalle")), monde["lisiere"], concept["ambiance"].get("paysage"))
     if conf is None:
         dire("  aucun paysage composé pour cette ambiance, le jeu garde son décor simple")
     else:
@@ -272,7 +272,7 @@ def vue(concept, carte, dossier):
     for i in concept["installations"]:
         f = lire(fiches / f"{i['id']}.json")
         for n, q in f["niveaux"].items():
-            etapes.append(dict(id=i["id"], level=int(n), boite=[v for p in q["volume"] for v in p], employes=q["employes"],
+            etapes.append(dict(id=i["id"], level=int(n), boite=[v for p in q["volume"] for v in p], employes=q["employes"], publics=q.get("publics", []),
                                mobiles=[dict(nom=m["nom"], sorte=m["sorte"], vitesse=m["vitesse"],
                                              volume=[v for p in m.get("volume", ()) for v in p]) for m in q["mobiles"]]))
             pivots += [dict(modele=f"{i['id']}_{n}", nom=m["nom"], x=m["pivot"][0], y=m["pivot"][1], z=m["pivot"][2]) for m in q["mobiles"]]

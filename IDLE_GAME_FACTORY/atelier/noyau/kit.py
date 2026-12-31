@@ -51,6 +51,7 @@ def membre(j,haut,bas,peau,casque,cheveux,baudrier,gilet):
 HAUTS=('corail','bleu','jaune','framboise','turquoise','vert','violet','orange');BASPT=('nuit','anthracite','ardoise','sombre','teal');CHEV=('brun','noir','tronc2','ocre2','or_')
 @module
 def perso(pose='debout',haut='corail',bas='nuit',peau='peau',casque=None,cheveux='brun',baudrier=False,gilet=None):
+    import vf;vf.FIGES+=1      # batir.py refuse un personnage soudé au décor : anc('public', …) ou anc('employe', …) l'anime dans le jeu
     P=POSES[pose];W={}
     for j,(p,o) in JOINTS.items():
         W[j]=(W[p] if p else Matrix())@Matrix.Translation(o)@Euler([R(a) for a in P.get(j,(0,0,0))]).to_matrix().to_4x4()
@@ -65,13 +66,21 @@ _I=None
 def touffe(p,r,m,seed=0,sq=(1,1,.85),bruit=.13):
     global _I
     if not _I:b=bmesh.new();bmesh.ops.create_icosphere(b,subdivisions=2,radius=1);_I=([v.co.copy() for v in b.verts],[tuple(v.index for v in f.verts) for f in b.faces]);b.free()
-    q=random.Random(seed);vs=[V((v.x*sq[0],v.y*sq[1],v.z*sq[2]))*r*(1+q.uniform(-bruit,bruit)) for v in _I[0]];ms=[m[0] if isinstance(m,str) is False and q.random()<.7 else (m if isinstance(m,str) else q.choice(m)) for f in _I[1]]
+    q=random.Random(seed);vs=[V((v.x*sq[0],v.y*sq[1],v.z*sq[2]))*r*(1+q.uniform(-bruit,bruit)) for v in _I[0]]
+    # lumière d'en haut : dessous sombre, flancs moyens, dessus clair, frontière irrégulière
+    def ton(f):
+        if isinstance(m,str):return m
+        h=sum(_I[0][i].z for i in f)/len(f)+q.uniform(-.28,.28);return m[1] if h<-.12 else m[2] if h>.42 else m[0]
+    ms=[ton(f) for f in _I[1]]
     emit(vs,_I[1],ms,at=p,sens=None,forme=3)
 FEU=('feuille','feuille2','feuille3');PIN=('pin','pin2','pin3')
 @module
 def feuillu(h=3.4,seed=0,mats=FEU):
-    r=random.Random(seed);tube([(0,0,-.05),(.04,0,h*.25),(-.03,.03,h*.55)],[.15*h/3.4,.11*h/3.4,.07*h/3.4],'tronc',7)
-    touffe((0,0,h*.7),h*.27,mats,seed);touffe((h*.15,-h*.05,h*.53),h*.19,mats,seed+1);touffe((-h*.15,h*.04,h*.56),h*.2,mats,seed+2)
+    r=random.Random(seed);e=h/3.4;tube([(0,0,-.05),(.05*e,0,h*.2),(-.03*e,.03*e,h*.55)],[.19*e,.12*e,.07*e],'tronc',7)
+    for a in range(3):b=TAU*a/3+seed;tube([(0,0,h*.30),(h*.13*math.cos(b),h*.13*math.sin(b),h*.47)],[.06*e,.035*e],'tronc2',5)
+    touffe((0,0,h*.75),h*.225,mats,seed,(1,1,.92));n=5
+    for i in range(n):
+        b=TAU*i/n+r.uniform(-.25,.25)+seed;d=h*r.uniform(.15,.19);touffe((d*math.cos(b),d*math.sin(b),h*r.uniform(.50,.62)),h*r.uniform(.15,.19),mats,seed+i+1,(1,1,.86))
 def _houppe(z,q,H,n,t,m1,m2,creux):
     """étage de conifère : jupe à pointes régulières, deux tons alternés"""
     low=[(q*(1.06 if j%2 else .90)*math.cos(t+TAU*j/n),q*(1.06 if j%2 else .90)*math.sin(t+TAU*j/n),z+(-creux if j%2 else creux*.6)) for j in range(n)];emit(low+[(0,0,z+H),(0,0,z+creux*2.2)],[(j,(j+1)%n,n) for j in range(n)]+[((j+1)%n,j,n+1) for j in range(n)],[m2 if (j//2)%2 else m1 for j in range(n)]+['pin' if m1!='pin3' else 'pin2']*n,sens=None)
@@ -82,7 +91,7 @@ def sapin(h=3.6,seed=0,mats=PIN,etages=4,nu=.12):
         k=i/etages;z=h*(nu+(1-nu)*k*.84);q=h*(.265-.185*k)*(1+r.uniform(-.04,.04));H=min(h-z,h*(1-nu)*(.46-.08*k)) if i<etages-1 else h-z;_houppe(z,q,H,12,r.random()*6,mats[min(2,(i+1)//2)],mats[min(2,(i+2)//2)],.022*h)
 @module
 def buisson(r=.45,seed=0,fleur=None):
-    touffe((0,0,r*.5),r,FEU,seed,(1,1,.8));touffe((r*.75,r*.1,r*.35),r*.68,FEU,seed+1,(1,1,.8))
+    touffe((0,0,r*.55),r*.86,FEU,seed,(1,1,.86));touffe((r*.72,r*.05,r*.34),r*.60,FEU,seed+1,(1,1,.8));touffe((-r*.62,-r*.25,r*.32),r*.56,FEU,seed+2,(1,1,.8));touffe((r*.05,-r*.66,r*.26),r*.46,FEU,seed+3,(1,1,.78))
     if fleur:
         q=random.Random(seed)
         for i in range(8):a=q.uniform(-2.8,.2);z=q.uniform(.3,.9);boule((r*.95*math.cos(a)*math.sqrt(1-z*z*.6),r*.95*math.sin(a)*math.sqrt(1-z*z*.6),r*(.5+z*.72)),.055,fleur,5,3)
@@ -120,20 +129,22 @@ def banc(l=1.5,m='clair',dos=True):
     for x in((-.45,.45) if l<1.9 else (-.65,0,.65)):anc('assis',(x,-.02,.45),180)
 @module
 def table_ronde(m='corail',nap='creme',ch=4,par=None):
-    cyl((0,0,.70),.42,.05,nap,12);cyl((0,0,0),.05,.7,'anthracite',6);cyl((0,0,0),.24,.03,'anthracite',8)
+    cyl((0,0,.70),.44,.05,nap,14);cyl((0,0,.665),.46,.035,m,14);cyl((0,0,0),.05,.7,'anthracite',6);cyl((0,0,0),.24,.03,'anthracite',8);[cyl((.27*math.cos(a),.27*math.sin(a),.752),.085,.012,'nuage',8) for a in(.5,2.07,3.64,5.21)]
     for i in range(ch):
         a=TAU*i/ch+.5;x,y=.72*math.cos(a),.72*math.sin(a);chaise(m,at=(x,y,0),yaw=math.degrees(a)-90);anc('assis',(x*.98,y*.98,.44),(270-math.degrees(a))%360)
     cyl((.12,.05,.75),.05,.1,'ivoire',6);cyl((-.14,-.08,.75),.045,.12,'orange',6)
     if par:parasol(par)
 @module
 def chaise(m='corail'):
-    box((0,0,.42),(.38,.38,.05),m,b=0,detail=0);box((0,.18,.69),(.38,.045,.32),m,b=0,detail=0);[box((x,.18,.5),(.04,.04,.18),'anthracite',b=0) for x in(-.14,.14)]
+    box((0,0,.42),(.40,.40,.06),m,b=.012,detail=0);box((0,-.02,.455),(.30,.30,.03),clair(m),b=0,detail=0);box((0,.18,.69),(.40,.05,.30),m,b=.012,detail=0);[box((x,.18,.5),(.04,.04,.18),'anthracite',b=0) for x in(-.14,.14)]
     for x in(-.15,.15):
         for y in(-.15,.15):box((x,y,.2),(.04,.04,.4),'anthracite',b=0)
 @module
 def parasol(m='corail',r=1.15,h=2.25):
-    cyl((0,0,0),.035,h,'ivoire',6);n=8;top=(0,0,h+.32);vs=[(r*math.cos(TAU*i/n),r*math.sin(TAU*i/n),h) for i in range(n)]+[top,(0,0,h+.05)]
-    emit(vs,[(i,(i+1)%n,n) for i in range(n)]+[((i+1)%n,i,n+1) for i in range(n)],[m if i%2 else 'creme' for i in range(n)]+['creme']*n,sens=None,detail=0);boule((0,0,h+.34),.06,'or_',6,4)
+    cyl((0,0,0),.23,.07,'beton2',10);cyl((0,0,.07),.09,.10,fonce(m),8);cyl((0,0,0),.038,h,'ivoire',6);n=10;top=(0,0,h+.34);vs=[(r*math.cos(TAU*i/n),r*math.sin(TAU*i/n),h) for i in range(n)]+[top,(0,0,h+.05)]
+    emit(vs,[(i,(i+1)%n,n) for i in range(n)]+[((i+1)%n,i,n+1) for i in range(n)],[m if i%2 else 'creme' for i in range(n)]+['creme']*n,sens=None,detail=0);boule((0,0,h+.37),.065,'or_',6,4)
+    for i in range(n):      # volant festonné
+        a,b=V(vs[i]),V(vs[(i+1)%n]);c=(a+b)/2;emit([a,b,b-HAUT*.09,c-HAUT*.17,a-HAUT*.09],[(0,1,2,3,4),(4,3,2,1,0)],m if i%2 else 'creme',sens=None,detail=0)
 @module
 def pique_nique(m='clair'):
     for y in(-.28,0,.28):box((0,y,.74),(1.7,.25,.06),m,b=0,detail=0)
@@ -142,7 +153,7 @@ def pique_nique(m='clair'):
         for x in(-.45,.45):anc('assis',(x,s*.68,.47),180 if s>0 else 0)
 @module
 def lampadaire(h=2.7,double=False):
-    cyl((0,0,0),.11,.12,'anthracite',8);cyl((0,0,0),.045,h,'anthracite',6)
+    cyl((0,0,0),.16,.10,'beton2',8);cyl((0,0,0),.11,.30,'anthracite',8,.07);cyl((0,0,0),.045,h,'anthracite',6);cyl((0,0,h*.62),.07,.06,'or_',7)
     for s in((-1,1) if double else (1,)):tube([(0,0,h-.05),(0,-s*.2,h+.08),(0,-s*.45,h+.05)],.03,'anthracite',5);cyl((0,-s*.45,h-.05),.15,.09,'anthracite',8,.06);cyl((0,-s*.45,h-.08),.12,.035,'lueur',8)
 @module
 def borne(h=.75):box((0,0,h/2),(.16,.16,h),'anthracite',b=0,detail=0);box((0,-.005,h-.12),(.13,.17,.12),'lueur',b=0);box((0,0,h+.02),(.2,.2,.04),'corail',b=0)
@@ -154,9 +165,11 @@ def tri():
     for i,m in enumerate(('jaune','vert','bleu')):box((i*.46-.46,0,.45),(.42,.42,.8),'anthracite');box((i*.46-.46,-.215,.62),(.26,.02,.16),m,b=0);box((i*.46-.46,0,.88),(.44,.44,.07),m,b=0)
 @module
 def jardiniere(l=1.2,p=.42,h=.42,seed=0,fleur='rose',m='bois'):
-    box((0,0,h/2),(l,p,h),m);box((0,0,h),(l-.1,p-.1,.03),'terre2',b=0);r=random.Random(seed);n=max(2,round(l/.32))
+    box((0,0,h/2),(l-.05,p-.05,h),fonce(m),b=0);box((0,0,h),(l-.1,p-.1,.03),'terre2',b=0);r=random.Random(seed);n=max(2,round(l/.32));k=3
+    for i in range(k):box((0,-p/2+.005,h*(i+.5)/k),(l-.02,.05,h/k-.035),(m,clair(m))[i%2],b=.01,detail=0)
+    for q in(-1,1):box((q*(l/2-.03),0,h/2+.01),(.075,p+.03,h+.03),clair(m),b=.012);box((q*(l/2-.10),-p/2-.03,.03),(.12,.06,.06),fonce(m),b=0,detail=0)
     for i in range(n):
-        x=(i+.5)/n*l*.9-l*.45;touffe((x,0,h+.12),.2,FEU,seed+i,(1,.9,.95));[boule((x+r.uniform(-.13,.13),r.uniform(-.17,.02),h+r.uniform(.2,.33)),.05,fleur,5,3) for _ in range(3)]
+        x=(i+.5)/n*l*.9-l*.45;touffe((x,r.uniform(-.03,.03),h+.12),r.uniform(.17,.23),FEU,seed+i,(1,.9,.95));[boule((x+r.uniform(-.14,.14),r.uniform(-.17,.04),h+r.uniform(.22,.36)),r.uniform(.045,.065),(fleur,fleur,'ivoire')[j],5,3) for j in range(3)]
 @module
 def bac_arbre(seed=0):box((0,0,.28),(.95,.95,.56),'beton');box((0,0,.56),(.8,.8,.03),'terre2',b=0);feuillu(2.5,seed,at=(0,0,.5))
 @module
@@ -270,7 +283,8 @@ def embleme(r=.55,fond='corail',bord='ivoire'):
 @module
 def enseigne(t,w=2.2,h=.5,m='nuit',mt='ivoire',lum=False):
     """bandeau lettré, centré, face avant en y=0"""
-    box((0,.05,0),(w,.1,h),m);box((0,-.004,-h/2+.035),(w-.06,.02,.04),'corail',b=0)
+    box((0,.075,0),(w+.13,.09,h+.13),'clair',b=.02);box((0,.05,0),(w,.1,h),m);box((0,-.004,-h/2+.035),(w-.06,.02,.04),'corail',b=0)
+    for s in((-1,1) if w>1.5 else ()):tube([(s*w*.33,.08,h/2+.05),(s*w*.33,-.05,h/2+.20),(s*w*.33,-.20,h/2+.17)],.02,'anthracite',4);cyl((s*w*.33,-.20,h/2+.09),.085,.09,'anthracite',7,.045);cyl((s*w*.33,-.20,h/2+.075),.065,.02,'lueur',7)
     texte(t,(0,-.012,.01),min(h*.62,w*1.45/max(3,len(t))),'lueur' if lum else mt)
 @module
 def poteau_fleches(L=(('BLOC','corail'),('CORDES','bleu'))):
@@ -368,6 +382,10 @@ def bardage(a,b,z0,z1,m='bois',m2='clair',pas=.3,ep=.05,p2=.25,horiz=False,seed=
 def murs(x0,x1,y0,y1,z0,z1,fond='sombre',m='bois',m2='clair',style='v',pas=.3,p2=.25,seed=0):
     """volume bâti : façade et côtés habillés, arrière simple"""
     bloc(x0,x1,y0,y1,z0,z1,fond if style!='beton' else 'beton',b=0)
+    if style in 'vh' and z1-z0>1.2:      # soubassement, lisse haute et poteaux d'angle : la façade a une base et un couronnement
+        bloc(x0-.045,x1+.045,y0-.045,y1+.02,z0,z0+.20,fonce(m) if fonce(m)!=m else fond,b=.015)
+        bloc(x0-.035,x1+.035,y0-.035,y1+.02,z1-.13,z1,clair(m) if clair(m)!=m else m2,b=.012)
+        if x1-x0>.5:[box((x,y0,(z0+z1)/2),(.15,.15,z1-z0),clair(m) if clair(m)!=m else fond,b=.02,detail=0) for x in(x0,x1)]
     F=((x0,y0),(x1,y0)),((x1,y0),(x1,y1)),((x0,y1),(x0,y0))
     for i,(a,b) in enumerate(F):
         if style in'vh':bardage(a,b,z0+.003,z1-.003,m,m2,pas,p2=p2,horiz=style=='h',seed=seed+i)
@@ -387,7 +405,11 @@ def soubassement(x0,x1,y0,y1,h=.45,m=('roche','roche','acier','argent'),ep=.14,s
                 l=min(r.uniform(.4,.72),L-t);u=(t+l/2)/L;box((a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,h*(q+.5)/k),(l-.03,ep,h/k-.02),r.choice(m),rot=(0,0,yaw),b=0,detail=0);t+=l
 def terrasse(x0,x1,y0,y1,z=.16,pas=.34,m='clair',m2='bois',bord='sombre',z0=0):
     n=max(1,round((x1-x0)/pas));w=(x1-x0)/n;r=random.Random(int(x0*7+y1*3));bloc(x0+.04,x1-.04,y0+.04,y1-.04,z0,z-.05,bord,b=0)
-    for i in range(n):box((x0+(i+.5)*w,(y0+y1)/2,z-.03),(w-.025,y1-y0,.06),(m,m2)[i%2] if r.random()<.8 else m,b=0,detail=0)
+    # lames coupées à des longueurs différentes, quatre tons, nez clair en façade
+    for i in range(n):
+        x=x0+(i+.5)*w;c=(y0+y1)/2+r.uniform(-.24,.24)*(y1-y0);t=(m,m2)[i%2] if r.random()<.72 else clair(m)
+        for u,v,g in((y0+.20,c-.012,t),(c+.012,y1,r.choice((t,fonce(m2),clair(m),m)))):box((x,(u+v)/2,z-.03),(w-.025,v-u,.06),g,b=0,detail=0)
+    box(((x0+x1)/2,y0+.09,z-.028),(x1-x0,.18,.07),clair(m),b=0,detail=0)
     for a,b in(((x0,y0),(x1,y0)),((x1,y0),(x1,y1)),((x0,y0),(x0,y1))):poutre((*a,z-.07),(*b,z-.07),.08,.16,bord,0)
 def dalle(P,z=.10,m='gravier',bord='beton2',lignes=None):
     """sol minéral à bordure ; lignes = pas du calepinage"""
@@ -411,8 +433,19 @@ def dalle(P,z=.10,m='gravier',bord='beton2',lignes=None):
 def toit_pente(x0,x1,y0,y1,zf,zb,m='anthracite',rive='clair',ep=.16,pas=.75,joint='ardoise'):
     """toit à un pan, de l'avant (zf) vers l'arrière (zb), à joints debout"""
     a=math.atan2(zb-zf,y1-y0);L=math.hypot(zb-zf,y1-y0);c=V(((x0+x1)/2,(y0+y1)/2,(zf+zb)/2));q=(math.degrees(a),0,0);n=V((0,-math.sin(a),math.cos(a)));box(c,(x1-x0,L,ep),rive,rot=q,b=.02);box(c+n*(ep/2+.02),(x1-x0-.08,L-.08,.05),m,rot=q,b=0,detail=0)
-    k=max(1,round((x1-x0)/pas))
+    k=max(1,round((x1-x0)/pas));d=V((0,math.cos(a),math.sin(a)));_plaques(V((x0+.04,y0,zf))+n*(ep/2+.045),V((1,0,0)),d,n,x1-x0-.08,L,k,m,q,int(x0*10))
     for i in range(k+1):box(V((x0+.06+(x1-x0-.12)*i/k,c.y,c.z))+n*(ep/2+.07),(.05,L-.06,.07),joint,rot=q,b=0,detail=0)
+    e=V(((x0+x1)/2,y0,zf));box(e+V((0,-.03,-.01)),(x1-x0+.06,.09,.20),rive,b=.02);tube([(x0-.04,y0-.10,zf-.10),(x1+.04,y0-.10,zf-.10)],.055,joint,6)
+    if x1-x0>2:
+        for i in range(max(2,round((x1-x0)/.8))+1):u=x0+.18+(x1-x0-.36)*i/max(2,round((x1-x0)/.8));box((u,y0+.10,zf-.13),(.07,.30,.09),fonce('sombre'),b=0,detail=0)
+def _plaques(o,ux,uy,n,w,L,k,m,q,seed):
+    """bardeaux clairs et sombres, semés sans régularité entre les joints : une grande pente n'est jamais unie"""
+    if clair(m)==m:return
+    r=random.Random(seed+k);e=w/k;R_=max(3,round(L/.62));f=L/R_
+    for i in range(k):
+        for j in range(R_):
+            t=r.random()
+            if t<.42:box(o+ux*((i+.5)*e)+uy*((j+.5)*f)+n*.012,(e-.09,f-.05,.03) if abs(ux.x)>.5 else (f-.05,e-.09,.03),clair(m) if t<.25 else fonce(m),rot=q,b=0,detail=0)
 def toit_vert(x0,x1,y0,y1,z,seed=0,rive='clair',plantes=True,ep=.28):
     """toiture plate végétalisée"""
     e=.16;bloc(x0,x1,y0,y1,z,z+ep-.04,rive,b=.03);h=z+ep+.13;r=random.Random(seed);S=(x1-x0)*(y1-y0)
@@ -427,8 +460,11 @@ def toit_deux(x0,x1,y0,y1,z0,h,m='anthracite',rive='clair',deb=.45,ep=.16,pas=.7
     cx=(x0+x1)/2;w=(x1-x0)/2+deb;a=math.atan2(h,(x1-x0)/2);L=w/math.cos(a);cy=(y0+y1)/2;D=y1-y0+2*deb
     for s in(-1,1):
         n=V((s*math.sin(a),0,math.cos(a)));c=V((cx+s*w/2,cy,z0+h-math.tan(a)*w/2+ep/2));q=(0,s*math.degrees(a),0);box(c,(L,D,ep),rive,rot=q,b=.02);box(c+n*(ep/2+.02),(L-.06,D-.1,.05),m,rot=q,b=0,detail=0);k=max(1,round(D/pas))
+        _plaques(V((cx,cy-D/2+.05,z0+h+ep/2))+n*(ep/2+.045),V((0,1,0)),V((s*math.cos(a),0,-math.sin(a))),n,D-.1,L,k,m,q,int(x0*10)+s)
         for i in range(k+1):box(V((c.x,cy-D/2+.08+(D-.16)*i/k,c.z))+n*(ep/2+.07),(L-.06,.05,.07),joint,rot=q,b=0,detail=0)
-    box((cx,cy,z0+h+ep*1.35),(.34,D,.12),joint,b=.02);return a
+        u=V((cx+s*(w+.05),0,z0+h-math.tan(a)*w+ep*.2));tube([(u.x,cy-D/2-.03,u.z),(u.x,cy+D/2+.03,u.z)],.06,rive,6)
+        box((cx+s*w/2,cy-D/2-.02,z0+h-math.tan(a)*w/2+ep*.35),(L+.02,.09,ep+.14),rive,rot=q,b=.02)
+    box((cx,cy,z0+h+ep*1.35),(.34,D,.12),joint,b=.02);g=max(3,round(D/.55));[box((cx,cy-D/2+D*(i+.5)/g,z0+h+ep*1.35+.03),(.38,D/g*.55,.12),clair(joint),b=.02,detail=0) for i in range(g)];box((cx,cy-D/2-.05,z0+h+ep*1.2),(.30,.12,.30),rive,b=.03);return a
 def pignon(x0,x1,y,z0,h,m='bois',m2='clair',pas=.3,ep=.06):
     n=round((x1-x0)/pas);w=(x1-x0)/n;cx=(x0+x1)/2;H=lambda x:h*(1-abs(x-cx)/((x1-x0)/2));r=random.Random(int(x0*9))
     emit([(x0,y+.05,z0),(x1,y+.05,z0),(cx,y+.05,z0+h)],[(0,1,2)],'sombre',sens=(0,-1,0),detail=0)

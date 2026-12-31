@@ -13,6 +13,7 @@ namespace MobileTycoon.Park
         public int schema = 1, graine = 1;
         public string nom;
         public float maille = 13, variation = .1f, etendueSousBois = 42;
+        public float masse = 34, serre = .6f;      // forests: how wide a mass is, how close two trunks stand, in crowns
         public ToneSpec[] palette = Array.Empty<ToneSpec>();
         public GroundTint sol = new GroundTint();
         public Clearances degagements = new Clearances();
@@ -28,8 +29,8 @@ namespace MobileTycoon.Park
 
         public IEnumerable<string> Models()
         {
-            foreach (var r in recettes) foreach (var list in new[] { r.coeur, r.lisiere, r.tapis, r.roches }) foreach (var p in list) yield return p.m;
-            foreach (var s in secteurs) foreach (var list in new[] { s.isoles, s.raccord }) foreach (var p in list) yield return p.m;
+            foreach (var r in recettes) foreach (var list in new[] { r.coeur, r.lisiere, r.tapis, r.roches, r.culture }) foreach (var p in list) yield return p.m;
+            foreach (var s in secteurs) foreach (var list in new[] { s.isoles, s.raccord, s.bois, s.oree, s.sousBois }) foreach (var p in list) yield return p.m;
             foreach (var p in poses) if (!string.IsNullOrEmpty(p.m)) yield return p.m;
         }
 
@@ -46,6 +47,12 @@ namespace MobileTycoon.Park
                 if (s.portee <= 0) Refuse("portée nulle · " + s.id);
                 foreach (var p in s.recettes) if (!known.Contains(p.m)) Refuse($"recette inconnue · {p.m} · secteur {s.id}");
             }
+            foreach (var s in secteurs) if (s.foret > 0 && s.bois.Length < 2) Refuse("forêt d’un seul arbre · " + s.id);
+            foreach (var r in recettes) if (r.rangs > 0 && r.culture.Length < 2) Refuse("champ d’un seul modèle · " + r.id);
+            // The same thing laid by hand again and again shows as a stamp: a field, a grove or a wood is a recipe.
+            var stamps = new Dictionary<string, int>();
+            foreach (var p in poses) if (!string.IsNullOrEmpty(p.m)) stamps[p.m] = stamps.TryGetValue(p.m, out int n) ? n + 1 : 1;
+            foreach (var q in stamps) if (q.Value > 3) Refuse($"{q.Key} posé {q.Value} fois à la main · en faire une recette (bosquet, champ en rangs) ou une forêt");
             foreach (var p in poses) if (string.IsNullOrEmpty(p.m) && !known.Contains(p.recette ?? "")) Refuse("groupe posé sans modèle ni recette · " + p.id);
             foreach (string m in Models()) if (!models.Contains(m)) Refuse("modèle absent · " + m);
             foreach (var t in palette) if (Array.IndexOf(LandscapePalette.Roles, t.role) < 0) Refuse("couleur sans emploi · " + t.role);
@@ -65,12 +72,18 @@ namespace MobileTycoon.Park
         public string id;
         public float rayonMin = 4, rayonMax = 7, allonge = 1.3f, espace = 1, semis = .1f;
         public int rochesMin, rochesMax;
+        public float rangs, troncon = 2.7f;                 // a field: metres between two rows, length of one piece of row (culture)
+        public int reperes;                                 // a landmark: how many on the whole map, how far from the park, how far apart
+        public float presDe = 9, loinDe = 60, ecart = 44;
+        public PickSpec[] culture = Array.Empty<PickSpec>();
         public PickSpec[] coeur = Array.Empty<PickSpec>(), lisiere = Array.Empty<PickSpec>(), tapis = Array.Empty<PickSpec>(), roches = Array.Empty<PickSpec>();
     }
     [Serializable] public sealed class SectorSpec
     {
         public string id, nom;
         public float x, z, portee = 30, couverture = .6f, isole = .15f, prairie, lande, tailleMin = .85f, tailleMax = 1.15f, angle, densiteRaccord = .5f;
+        public float foret;                                 // share of the sector under dense woods
+        public PickSpec[] bois = Array.Empty<PickSpec>(), oree = Array.Empty<PickSpec>(), sousBois = Array.Empty<PickSpec>();
         public PickSpec[] recettes = Array.Empty<PickSpec>(), isoles = Array.Empty<PickSpec>(), raccord = Array.Empty<PickSpec>();
     }
     [Serializable] public sealed class PatchSpec { public string id, forme = "mare"; public float x, z, largeur = 10, profondeur = 8, angle, ton; }
@@ -99,14 +112,16 @@ namespace MobileTycoon.Park
             "roche", "cassure", "mousse", "herbe", "couvre_sol", "fleur", "succulente", "bois_mort" };
         static readonly string[] Usual = { "#4FA06B", "#3E8A63", "#8FB08A", "#4FAE62", "#F0A9B8", "#A9785A", "#EFE6D8", "#6B4B3E",
             "#A9A6A0", "#C9C4BA", "#93B07A", "#A9BE6E", "#8FB45E", "#F2C14E", "#6FB7A4", "#A88C72" };
-        static readonly float[] Shades = { .66f, .84f, 1, 1.13f };
+        static readonly float[] Shades = { .56f, .80f, 1, 1.20f };
+        const int Rows = 32;        // a continuous ramp: the four tones stand at 1/8, 3/8, 5/8 and 7/8
 
         public static Texture2D Paint(LandscapeSpec spec)
         {
-            var t = new Texture2D(Roles.Length, 4, TextureFormat.RGBA32, false) { name = "Palette du paysage", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            var t = new Texture2D(Roles.Length, Rows, TextureFormat.RGBA32, false) { name = "Palette du paysage", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
             for (int c = 0; c < Roles.Length; c++)
             {
                 var own = Array.Find(spec.palette, p => p.role == Roles[c])?.tons;
+                var four = new Color[4];
                 for (int k = 0; k < 4; k++)
                 {
                     Color q;
@@ -116,7 +131,13 @@ namespace MobileTycoon.Park
                         q = ParkTools.Hex(own != null && own.Length > 0 ? own[0] : Usual[c]);
                         q = new Color(q.r * Shades[k], q.g * Shades[k], Mathf.Clamp01(q.b * Shades[k] + (1 - Shades[k]) * .08f));
                     }
-                    t.SetPixel(c, k, q);
+                    four[k] = q;
+                }
+                for (int y = 0; y < Rows; y++)
+                {
+                    float v = Mathf.Clamp((y + .5f) / Rows * 4 - .5f, -.5f, 3.5f);
+                    int k = Mathf.Clamp(Mathf.FloorToInt(v), 0, 2);
+                    t.SetPixel(c, y, Color.LerpUnclamped(four[k], four[k + 1], v - k));
                 }
             }
             t.Apply(false);

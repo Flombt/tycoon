@@ -1,0 +1,17 @@
+{
+  "titre": "Animer le public des tribunes et tous les personnages de décor",
+  "controle": "Personnages rendus en Blender dans plusieurs poses et framework recompilé. L'atelier refuse un personnage soudé au décor. La revue du jeu mesure le mouvement réel de chaque tribune, du décor ou d'un bâtiment, et refuse un public immobile : ce contrôle est compilé, pas encore exécuté dans une partie.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/atelier/batir.py",
+    "IDLE_GAME_FACTORY/atelier/habitants.py",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Editor/ParkAuthoring.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkAudience.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkAudience.cs.meta",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkCatalog.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkCrowd.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkPanorama.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkReview.Opening.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkWorld.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/Shaders/ParkCrowd.shader"
+  ]
+}

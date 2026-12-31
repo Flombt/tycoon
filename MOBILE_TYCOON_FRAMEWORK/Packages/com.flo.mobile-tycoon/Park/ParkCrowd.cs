@@ -7,7 +7,7 @@ namespace MobileTycoon.Park
 {
     // Visitors and staff. The simulation says where and in which pose; this class
     // interpolates between two steps, animates, and draws one batch per outfit.
-    public sealed class ParkCrowd : IDisposable
+    public sealed partial class ParkCrowd : IDisposable
     {
         public const int Frames = 24;
         const float Stride = .94f;      // metres walked in one full cycle: the feet do not slide
@@ -70,6 +70,7 @@ namespace MobileTycoon.Park
                 states[i] = new List<Vector4>();
                 if (catalog.outfits[i].key.StartsWith("ville-")) town++;
                 else if (catalog.outfits[i].key.StartsWith("parc-")) park++;
+                else if (catalog.outfits[i].key.StartsWith("public-")) supporters++;
             }
             employee = Array.FindIndex(catalog.outfits, o => o.key == "employe");
         }
@@ -111,7 +112,7 @@ namespace MobileTycoon.Park
             {
                 var pose = sheet.poses[p];
                 clips[pose.nom] = p;
-                tempo[p] = pose.nom switch { "marche" => 0, "nage" => .62f, "barbote" => .8f, "travail" => .7f, "joie" => 1.1f, "glisse" => .9f, _ => .22f };
+                tempo[p] = pose.nom switch { "marche" => 0, "nage" => .62f, "barbote" => .8f, "travail" => .7f, "joie" => 1.1f, "glisse" => .9f, "applaudit" => 2.3f, "acclame" => 1.5f, "agite" => .9f, "tribune" => .27f, _ => .22f };
                 for (int f = 0; f <= Frames; f++)
                 {
                     SamplePose(sheet, pose, f, world);
@@ -168,6 +169,30 @@ namespace MobileTycoon.Park
                     else if (part == "Elbow") turn.x = -15 * c;
                     else if (part == "Neck") turn.x = 5 * Mathf.Sin(t);
                     return;
+                // Clapping hands meet twice as often as the body sways.
+                case "applaudit":
+                    if (part == "Elbow") turn.z = (side > 0 ? 1 : -1) * 13 * (1 + Mathf.Sin(t));
+                    else if (part == "Shoulder") turn.x = 4 * Mathf.Sin(t);
+                    else if (part == "Chest") turn.y = 4 * Mathf.Sin(t);
+                    else if (part == "Hip") shift.y = .012f * Mathf.Sin(t);
+                    return;
+                case "acclame":
+                    if (part == "Shoulder") turn = new Vector3(14 * s, 0, 9 * Mathf.Sin(t));
+                    else if (part == "Elbow") turn.x = -16 * Mathf.Max(0, c);
+                    else if (part == "Shin") turn.x = 14 * Mathf.Max(0, Mathf.Cos(2 * t));
+                    else if (part == "Leg") turn.x = -8 * Mathf.Max(0, Mathf.Cos(2 * t));
+                    else if (part == "Chest") turn.z = 4 * Mathf.Sin(t);
+                    return;
+                case "agite":
+                    if (joint == "ShoulderR") turn.z = 26 * Mathf.Sin(t);
+                    else if (joint == "ElbowR") turn.z = 14 * Mathf.Sin(t - .7f);
+                    else if (part == "Chest") turn.z = 3 * Mathf.Sin(t);
+                    return;
+                case "tribune":
+                    if (part == "Chest") turn = new Vector3(2.2f * Mathf.Sin(t), 3 * Mathf.Sin(t), 0);
+                    else if (part == "Shoulder") turn.x = 4 * s;
+                    else if (part == "Shin") turn.x = 5 * Mathf.Max(0, s);
+                    return;
                 case "joie":
                 case "glisse":
                     if (part == "Shoulder") turn = new Vector3(8 * s, 0, 7 * Mathf.Sin(t));
@@ -191,6 +216,8 @@ namespace MobileTycoon.Park
             if (captured != game || capturedTick > game.Tick)
             {
                 actors.Clear();
+                parked.Clear();
+                foreach (var stand in stands.Values) stand.settled = false;
                 captured = game;
                 capturedTick = -1;
             }
@@ -225,10 +252,47 @@ namespace MobileTycoon.Park
                     if (set != null && v.slot < set.Length && !string.IsNullOrEmpty(set[v.slot].prop)) a.prop = set[v.slot].prop;
                 }
             }
+            Garage(game);
             if (tick % 8 != 0) return;
             gone.Clear();
             foreach (var pair in actors) if (pair.Value.seen != tick) gone.Add(pair.Key);
             foreach (int id in gone) actors.Remove(id);
+        }
+
+        // ------------------------------------------------------------ vehicles waiting on their grid
+        // A kart stands on its mark until its driver sits down, then stays under them while they wait to step out.
+        // An empty one leaves the track before the others race over its place.
+        sealed class Parked { public Matrix4x4 At; public string Prop; public bool Out; public float Size; public long Seen; }
+        readonly Dictionary<int, Parked> parked = new Dictionary<int, Parked>();
+        readonly HashSet<int> driven = new HashSet<int>();
+
+        void Garage(ParkSession game)
+        {
+            driven.Clear();
+            foreach (var v in game.Visitors)
+                if (v.goal >= 0 && (v.phase == Phase.Ride || v.phase == Phase.Seated)) driven.Add(v.goal * 64 + v.slot);
+            for (int i = 0; i < game.Site.facilities.Length; i++)
+            {
+                var f = game.State.facilities[i];
+                if (f.level == 0 || !game.IsCyclicRide(i)) continue;
+                var spec = game.Site.facilities[i];
+                var set = spec.levels[f.level - 1].places;
+                for (int k = 0; set != null && k < set.Length; k++)
+                {
+                    var p = set[k];
+                    if (p.prop == null || !p.prop.StartsWith("kart") || p.ride == null || p.ride.Length < 6) continue;
+                    int key = i * 64 + k;
+                    if (!parked.TryGetValue(key, out var kart)) parked[key] = kart = new Parked();
+                    var from = new Vector3(p.ride[0], p.ride[1], p.ride[2]);
+                    var way = new Vector3(p.ride[3], p.ride[4], p.ride[5]) - from;
+                    kart.At = Matrix4x4.TRS(new Vector3(spec.x, 0, spec.z) + from, Quaternion.Euler(0, Yaw(way, 0), 0), Vector3.one);
+                    kart.Prop = p.prop;
+                    bool taken = driven.Contains(key);
+                    if (taken) kart.Size = 1;      // handed over without a jump, both ways
+                    kart.Out = !taken && f.runUntil <= game.Tick;
+                    kart.Seen = taken ? -1 : tick;
+                }
+            }
         }
 
         static float Yaw(Vector3 d, float otherwise) => d.x * d.x + d.z * d.z > 1e-6f ? Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg : otherwise;
@@ -253,7 +317,7 @@ namespace MobileTycoon.Park
         }
 #endif
 
-        public void Dismiss() => staff.Clear();
+        public void Dismiss() { staff.Clear(); foreach (var stand in stands.Values) stand.settled = false; }
 
         // ------------------------------------------------------------ one image
         public void Draw(float t, float delta, bool reduced, Camera lens)
@@ -285,6 +349,12 @@ namespace MobileTycoon.Park
                 if (a.prop != null) Prop(a.prop).Add(m * Mount);
                 if (a.upset) Prop("mecontent").Add(Matrix4x4.TRS(at + Vector3.up * (1.72f + (reduced ? 0 : .05f * Mathf.Sin(time * 4 + pair.Key))), face, Vector3.one));
             }
+            foreach (var kart in parked.Values)
+            {
+                if (kart.Seen != tick) continue;
+                kart.Size = Mathf.MoveTowards(kart.Size, kart.Out ? 1 : 0, delta * 4);
+                if (kart.Size > .01f) Prop(kart.Prop).Add(kart.At * Mount * Matrix4x4.Scale(Vector3.one * kart.Size));
+            }
             if (employee >= 0)
                 foreach (var team in staff.Values)
                     foreach (var e in team)
@@ -292,6 +362,7 @@ namespace MobileTycoon.Park
                         places[employee].Add(e.At);
                         states[employee].Add(State(e.Clip, Mathf.Repeat(time * tempo[e.Clip] + e.Shift, 1), 0, 0, 1));
                     }
+            Applaud(time, delta, reduced);
             for (int i = 0; i < places.Length; i++) Send(catalog.outfits[i].mesh, material, places[i], states[i]);
             foreach (var pair in props)
             {

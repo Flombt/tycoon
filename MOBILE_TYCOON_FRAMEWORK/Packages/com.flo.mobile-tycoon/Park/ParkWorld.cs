@@ -198,6 +198,7 @@ namespace MobileTycoon.Park
             if (scenery != null) ground.Wander = scenery.land.Wander;
             gateIndex = Array.FindIndex(spec.facilities, f => f.role == "entrance");
             Skyline = new ParkPanorama(spec, Flat, scenery != null, sheet.decor);
+            crowd.Audience(Landmark, Skyline.Stand);
             Decorate();
             var entrance = spec.facilities[gateIndex];
             bool missing = !Information.HasValue;
@@ -444,6 +445,14 @@ namespace MobileTycoon.Park
 
         readonly int gateIndex;
         internal readonly ParkPanorama Skyline;
+        const int Landmark = -1;
+
+        // Seats declared by the model itself (anchor « public » of the workshop).
+        static ParkCrowd.StandSpec Public(StageSpec stage, FacilitySpec f, int i)
+        {
+            if (stage?.publics == null || stage.publics.Length == 0) return null;
+            return new ParkCrowd.StandSpec { ride = f.role == "activity" ? i : -1, seats = System.Array.ConvertAll(stage.publics, p => new Vector4(f.x + p.at[0], p.at[1], f.z + p.at[2], p.cap)) };
+        }
         bool NearArrival(float x, float z)
         {
             if (Skyline.Reserved(x, z)) return true;
@@ -628,6 +637,8 @@ int n = 0;
             b.level = level;
             stages.TryGetValue(f.id + "/" + level, out var stage);
             crowd.Employ(i, level > 0 ? stage : null, new Vector3(f.x, 0, f.z));
+            crowd.Audience(i, level > 0 ? Public(stage, f, i) : null);
+            crowd.Open(i, true);
             if (level == 0) return;
             string key = f.id + "_" + level;
             var outline = f.batch ? b.outline : null;
@@ -653,6 +664,7 @@ int n = 0;
             bool firstLot = game.State.parkingLevel == 1 && game.State.parkingAt == 0;
             if (arrivalPaint.activeSelf != firstLot) arrivalPaint.SetActive(firstLot);
             if (Skyline.Tick(game, time, reduced)) propsVersion = -1;
+            crowd.Open(Landmark, Skyline.LandmarkVisible);
             bool entered = shown != game || season != game.State.season;
             Open(game, reduced);
             ground.Tick(delta);

@@ -138,8 +138,8 @@ namespace MobileTycoon.Park
             Checked("Simulation à la capture · " + moving + " véhicule(s) en mouvement, " + riding + " en activité");
             if (scenery.Pieces < 3 || !scenery.LandmarkVisible || scenery.Motions == 0)
                 Fault("Relief, façade ou mouvement manquant sur la première carte");
-            if (crowd == 0) Fault("Première carte sans visiteurs");
-            else Checked("Ouverture · " + crowd + " visiteurs, " + scenery.Pieces + " ensembles, " + scenery.Motions + " mécanisme(s)");
+            if (crowd == 0 && !report.premiereMinute) Fault("Aucun visiteur après la mise en route");
+            else Checked("Mise en route · " + crowd + " visiteurs, " + scenery.Pieces + " ensembles, " + scenery.Motions + " mécanisme(s)");
 
             var park = game.Session;
             bool ride = false, service = false;
@@ -245,14 +245,9 @@ namespace MobileTycoon.Park
             long start = simulation.Tick;
             var firstSale = new long[sales.Length];
             Value("amorce_pas", start);
-            // Check the fresh simulation itself. The screenshot follows a few
-            // frames later and a trip can legitimately end in the meantime.
-            if (!simulation.State.cars.Any(c => c.phase != CarPhase.Parked))
-                Fault("Pas de véhicule en mouvement au premier pas");
-            else if (!simulation.Visitors.Any(v => v.phase == Phase.Ride && v.goal >= 0 &&
-                     simulation.Site.facilities[v.goal].role == "activity"))
-                Fault("Attraction sans visiteur au premier pas");
-            else Checked("Premier pas · circulation et attraction actives ensemble");
+            if (simulation.Visitors.Count > 0 || simulation.State.cars.Any(c => c.phase == CarPhase.Parked))
+                Fault("Une partie neuve commence avec des visiteurs ou des voitures garées");
+            else Checked("Premier pas · parc prêt, sans visiteur ni voiture garée");
             simulation.Changed += e =>
             {
                 if (e.Kind != ParkEventKind.Sale || e.Coins <= 0) return;
@@ -301,7 +296,8 @@ namespace MobileTycoon.Park
                 yield break;
             }
             yield return Size(486, 864);
-            yield return new WaitForSecondsRealtime(2.5f);
+            yield return Opening();
+            yield return new WaitForSecondsRealtime(report.premiereMinute ? .2f : 1.2f);
             report.masquee = !Application.isBatchMode && !Application.isFocused;
             yield return Settle();
             if (!report.premiereMinute)
@@ -329,6 +325,8 @@ namespace MobileTycoon.Park
                     }
                 }
                 finally { game.sun.intensity = power; game.Speed = initialSpeed; }
+                yield return Country("depart");
+                yield return Audience("première activité", "1-tribune");
             }
             if (report.premiereMinute)
             {
@@ -418,7 +416,7 @@ namespace MobileTycoon.Park
         {
             var park = game.Session;
             if (park.Unlimited || game.Maximum) { Fault("La première minute exige une partie normale neuve."); yield break; }
-            long depart = park.Tick;
+            const long depart = 0;      // counted from the first instant of the game, empty park included
             var choice = ParkHud.FirstExpansion(park) ?? FirstAffordable(park);
             while (!choice.HasValue && park.Tick - depart < 60 * ParkSession.Hz)
             {
@@ -1429,6 +1427,16 @@ namespace MobileTycoon.Park
                     Hud.CloseSheet();
                     yield return new WaitForSecondsRealtime(.25f);
                     Inspect(where + " · carte");
+                    // The ticket has two faces: 30 min on offer, then its running clock.
+                    long through = game.Session.State.boostThrough;
+                    foreach (long left in new[] { 0L, 29 * 60 + 59L, 9 * 60 + 5L })
+                    {
+                        game.Session.State.boostThrough = left == 0 ? 0 : game.Session.Tick + left * ParkSession.Hz;
+                        yield return new WaitForSecondsRealtime(.3f);
+                        Inspect($"{where} · ticket {(left == 0 ? "inactif" : "actif")}");
+                        if (w == 390) yield return Shot($"8-ticket-{(large ? "grand" : "normal")}-{(left == 0 ? "inactif" : left > 600 ? "actif" : "fin")}");
+                    }
+                    game.Session.State.boostThrough = through;
                     yield return Reachable(where + " · carte", large);
                     layouts++;
                     game.View.Pan(new Vector2(200, 0));
@@ -1601,10 +1609,57 @@ namespace MobileTycoon.Park
                 for (var p = l.parent; p != null && p != Hud.Screen_; p = p.parent)
                     if (p is HudControl && (l.worldBound.xMin < p.worldBound.xMin - 1.5f || l.worldBound.xMax > p.worldBound.xMax + 1.5f || l.worldBound.yMin < p.worldBound.yMin - 1.5f || l.worldBound.yMax > p.worldBound.yMax + 1.5f)) Fault($"{where} · « {l.text} » dépasse du bouton {p.name}");
             });
+            foreach (var c in buttons) Lettering(where, c);
             if (sheet && Hud.Sheet != null)
             {
                 float share = Hud.Sheet.worldBound.height / root.height;
                 if (share > .745f) Fault($"{where} · la fiche couvre {share:P0} de l’écran");
+            }
+        }
+
+        // The ink of a button, not its boxes: a label can fit its own box and still run over the icon beside it.
+        const float InkMargin = 3, InkGap = 2;
+        internal int letteredButtons;
+
+        static Rect Ink(Label l)
+        {
+            var box = l.contentRect;
+            bool wrap = l.resolvedStyle.whiteSpace == WhiteSpace.Normal;
+            var size = l.MeasureTextSize(l.text, wrap ? box.width : 0, wrap ? VisualElement.MeasureMode.AtMost : VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
+            string align = l.resolvedStyle.unityTextAlign.ToString();
+            float x = align.EndsWith("Center") ? box.center.x - size.x * .5f : align.EndsWith("Right") ? box.xMax - size.x : box.xMin;
+            float y = align.StartsWith("Middle") ? box.center.y - size.y * .5f : align.StartsWith("Lower") ? box.yMax - size.y : box.yMin;
+            return l.LocalToWorld(new Rect(x, y, size.x, size.y));
+        }
+
+        void Lettering(string where, HudControl c)
+        {
+            var labels = c.Query<Label>().ToList().Where(l => Shown(l) && !string.IsNullOrWhiteSpace(l.text)).ToList();
+            if (labels.Count == 0) return;
+            letteredButtons++;
+            var face = c.Face.worldBound;
+            var icons = c.Query<HudIcon>().ToList().Where(Shown).Select(i => i.worldBound).ToList();
+            var lines = c.Ornaments.Select(f => c.Face.LocalToWorld(f())).ToList();
+            static float Apart(Rect a, Rect b) => Mathf.Max(Mathf.Max(a.xMin, b.xMin) - Mathf.Min(a.xMax, b.xMax), Mathf.Max(a.yMin, b.yMin) - Mathf.Min(a.yMax, b.yMax));
+            var inks = labels.Select(Ink).ToList();
+            for (int i = 0; i < labels.Count; i++)
+            {
+                var ink = inks[i];
+                string what = $"{where} · bouton {c.name} · « {labels[i].text} »";
+                if (ink.xMin < face.xMin + InkMargin || ink.xMax > face.xMax - InkMargin) Fault($"{what} touche le bord ({ink.xMin - face.xMin:0.0} et {face.xMax - ink.xMax:0.0} px de marge)");
+                foreach (var icon in icons) if (Apart(ink, icon) < InkGap) Fault($"{what} touche l’icône ({Apart(ink, icon):0.0} px)");
+                foreach (var line in lines) if (Apart(ink, line) < InkMargin) Fault($"{what} touche une décoration ({Apart(ink, line):0.0} px)");
+                for (int j = i + 1; j < labels.Count; j++)
+                {
+                    float x = Mathf.Min(ink.xMax, inks[j].xMax) - Mathf.Max(ink.xMin, inks[j].xMin), y = Mathf.Min(ink.yMax, inks[j].yMax) - Mathf.Max(ink.yMin, inks[j].yMin);
+                    if (x > 1 && y > 5) Fault($"{what} recouvre « {labels[j].text} »");
+                }
+            }
+            // A ticket: both lines sit in the middle of what the perforation leaves.
+            if (lines.Count == 1 && labels.Count > 1)
+            {
+                float middle = (lines[0].xMax + face.xMax) * .5f;
+                foreach (var ink in inks) if (Mathf.Abs(ink.center.x - middle) > 2.5f) Fault($"{where} · bouton {c.name} · texte décentré de {ink.center.x - middle:0.0} px");
             }
         }
 
@@ -1857,6 +1912,8 @@ namespace MobileTycoon.Park
             game.View.Aim(new Vector3(0, 0, (g.Site.zones[0].z1 + g.Site.zones[^1].z1) * .5f), 66, true);
             yield return new WaitForSecondsRealtime(.4f);
             yield return Shot("5-vue-large");
+            yield return Country("complet");
+            yield return Audience("parc complet", "6-tribune");
             // Where the road leaves the park: it has to turn away, with its lanes, its trees and its cars.
             var way = g.Site.parking;
             game.View.Aim(new Vector3(-way.bendFrom - (way.bendFrom > 0 ? way.bendRadius * .3f : 0), 0, way.roadZ - 4), 46, true);

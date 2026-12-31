@@ -341,7 +341,7 @@ def cadrage_depart(concept, carte, aspect=486 / 864, *, niveaux=None, camera=CAM
     sin, cos = math.sin(pente), math.cos(pente)
     volumes = [(t["x"], t["z"], t["width"], t["depth"], t["height"]) for t in ouverts]
     volumes.append((pk["x"] + (a+b)/2, pk["z"] + (sud+5.7)/2, b-a, 5.7-sud, 2))
-    volumes.extend((q["x"], q["z"], 3.4, 2.62, 2.4) for q in carte.get("decor", []) if q["m"] == "point-information")
+    volumes.extend((q["x"], q["z"], *OFFICE) for q in carte.get("decor", []) if q["m"] == "point-information")
     gauche = bas = math.inf
     droite = haut = -math.inf
     for x, z, l, p, h in volumes:
@@ -444,6 +444,8 @@ def generer(concept, essais=500):
 
 
 # -------------------------------------------------------------------- décor
+OFFICE = (5.1, 5.2, 4.5)      # emprise du bâtiment d'accueil (atelier/offices.py) : largeur, profondeur, hauteur
+RAYON_OFFICE = 2.75           # disque réservé autour de lui sur la carte
 TAILLES = dict(arbre=(1.5, 4.2), arbuste=(0.7, 0.9), rocher=(0.9, 0.9), fleur=(0.6, 0.4), banc=(1.0, 0.9), lampe=(0.4, 2.8),
                poubelle=(0.4, 0.9), objet=(1.3, 2.4), repere=(7.0, 9.5))     # rayon au sol, hauteur
 
@@ -511,8 +513,8 @@ def semer(concept, carte):
     entree = next(i for i in concept["installations"] if i["role"] == "entrance")
     porte = carte["terrains"][entree["id"]]
     accueil = carte["zones"][0]
-    rayon = 2.25
-    cote = porte["width"] / 2 + rayon + .8
+    rayon = RAYON_OFFICE
+    cote = porte["width"] / 2 + rayon + .45
     cadre = cadrage_depart(concept, carte)
     emplacements = [(round(porte["x"] + dx, 2), round(porte["z"] + dz, 2))
                     for dx in (cote, -cote, cote + 2, -cote - 2) for dz in (0, -2.5, 2.5, -4, 4)]
@@ -521,7 +523,7 @@ def semer(concept, carte):
     for x, z in emplacements:
         if not (accueil["x0"] + rayon <= x <= accueil["x1"] - rayon
                 and accueil["z0"] + rayon <= z <= accueil["z1"] - rayon
-                and libre(x, z, rayon, 2.40)):
+                and libre(x, z, rayon, OFFICE[2] * .6)):
             continue
         pris.append((x, z, rayon))
         decor.append(dict(m="point-information", x=x, z=z, r=0, s=1, zone=0, rayon=rayon))

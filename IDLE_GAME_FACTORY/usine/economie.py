@@ -14,13 +14,14 @@ from .unity import PAQUET, paquet_jeu
 MOTEUR = SOCLE / PAQUET / "Core"
 
 # Bornes tirées des deux premiers jeux : prix dérisoires, revenus incontrôlés, longues attentes et bâtiments vides ont tous existé.
-REGLES = dict(premier_achat_s=20, achats_3min=8, sec_10min_s=90, sec_max_s=210, zone2_min=(3, 25), duree_h=(1.5, 6), ecart_profils=1.5,
+REGLES = dict(premier_achat_s=60, achats_3min=8, sec_10min_s=90, sec_max_s=210, zone2_min=(3, 25), duree_h=(1.5, 6), ecart_profils=1.5,
               croissance=20, absence_min=60, occupation=(0.22, 0.95), occupation_service=(0.05, 0.97),
               note=(3.56, 5.0))  # 64 % de satisfaction, comme avant, sur l’échelle de 1 à 5 de l’interface
 
 # Tous doivent finir. Le premier achat du distrait est cadencé à 40 s et le
 # profil absent vérifie aussi le retour après sauvegarde. Ces deux cas ne
-# sont pas soumis au seuil de 20 s du premier achat.
+# sont pas soumis au seuil de 60 s du premier achat. Le parc ouvre vide : la première
+# voiture se gare, ses passagers marchent et paient avant que l'on puisse acheter.
 CHRONOMETRES = ("actif", "rentable", "batisseur", "obstine", "maladroit")
 SURETE = ("distrait", "absent")
 
@@ -32,7 +33,7 @@ _CACHE_REDUIT = "economie"
 _PORTEE_REDUITE = dict(mode_banc="economie_seule", ouverture_approximative=True, epreuves_disponibles=False)
 _CACHE_PANORAMA = "economie-panorama"
 _PORTEE_PANORAMA = dict(_PORTEE_REDUITE, ouverture_approximative=False, ouverture_panorama=True)
-_OUVERTURE = MOTEUR / "ParkSession.Opening.cs"
+_OUVERTURE = USINE / "banc/archives/ParkSession.Opening.cs"
 # ParkGame.cs de d4f514e, après _instructions. Start appelle Enter et seule
 # une sauvegarde chargée peut y remplacer le panorama. Une autre révision
 # demande une nouvelle comparaison avec le lecteur avant de la reconnaître.
@@ -308,12 +309,14 @@ def premier_choix(concept, prix):
     double = choix.get("guichet") == "places"
     cout = cout_choix(concept)
     prix["depart"] = 0
+    # La vente qui atteint le prix peut le dépasser : aucune autre offre ne doit devenir payable au même instant.
+    ecart = max([1] + [i.get("prix") or 0 for i in concept["installations"] if i["zone"] == 0 and i.get("ouvert")])
 
     def reserver(liste, debut, prioritaire=False):
         if prioritaire:
             liste[debut] = cout
             debut += 1
-        plancher = cout + 1
+        plancher = cout + ecart
         for n in range(debut, len(liste)):
             if liste[n] >= plancher:
                 break
@@ -688,4 +691,24 @@ def eprouver(dossier):
     ecrire(dossier / "epreuves.json", r)
     if r["defauts"]:
         raise Refus("Simulation à corriger", r["defauts"])
-    return r["mesures"]
+    return dict(r["mesures"], **circuler(dossier))
+
+
+def circuler(dossier):
+    """trente minutes de circulation à chaque âge du parking : arrivées continues, navettes utiles, séjours et stationnements qui finissent"""
+    if lire(dossier / "etat.json", {}).get("paquet_fige"):
+        dire("Paquet figé : la circulation d'origine est conservée, sans l'épreuve des trente minutes.")
+        return {}
+    r = banc("circuler", dossier / "Site.json")
+    ecrire(dossier / "circulation.json", r)
+    if r["defauts"]:
+        raise Refus("Circulation à corriger", r["defauts"])
+    return bilan_circulation(r)
+
+
+def bilan_circulation(r):
+    """chiffres repris dans l'état et dans les preuves de livraison"""
+    R = r["releves"]
+    return dict(premiere_voiture_s=r["premiere_voiture_s"], sans_arrivee_max_s=max(x["sans_arrivee_s"] for x in R),
+                arrets_vides=sum(x["arrets_vides"] for x in R), sejour_max_s=max(x["sejour_max_s"] for x in R),
+                parking_plein_max=max(x["plein_part"] for x in R))

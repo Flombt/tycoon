@@ -1,0 +1,10 @@
+{
+  "titre": "Construire un véritable office avec guichet, seuil, auvent, files et ligne de toit",
+  "controle": "Offices et boutiques rendus aux niveaux 1, 3 et 5 dans Blender et regardés. L'atelier refuse un office trop bas, trop étroit, trop pauvre en détail ou hors de son emprise. La qualité du bâtiment revient au regard extérieur avant livraison.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/atelier/batir.py",
+    "IDLE_GAME_FACTORY/atelier/facades.py",
+    "IDLE_GAME_FACTORY/atelier/offices.py",
+    "IDLE_GAME_FACTORY/usine/carte.py"
+  ]
+}

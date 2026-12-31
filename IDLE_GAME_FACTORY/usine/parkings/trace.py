@@ -14,6 +14,7 @@ AXE, PIETONS = -4.1, base.PIETONS            # la rampe d'accès et le passage p
 PAS, RANG, QUAI, FILET = 2.05, 3.37, 1.43, 0.08      # entraxe de deux places, recul d'une place, marche au bord de la voie, conduite à droite
 DOUBLE, SIMPLE = 2.05, 1.8                   # demi-largeur d'une voie à deux files, d'une voie simple
 RECUL, BOUT = 1.5, 3.2                       # marche arrière, longueur de voie utile après la dernière place
+DEPART, MINI = 8, 3                          # places de la première rangée : huit suffisent pour qu'une voiture arrive toutes les trente secondes ; une rangée n'ouvre jamais avec moins de trois places
 
 
 def dist(a, b):
@@ -97,15 +98,17 @@ def decaler(pts, ecarts):
 
 class Voie:
     """cotes : 'g', 'd' ou 'gd' (côtés garnis de places en s'éloignant de l'entrée). angle : 90 = bataille, 60 = épi.
-    quai : ligne suivie à pied ; pied : [(abscisse sur le quai, chemin jusqu'à la route)]. saute : une place sur n devient un îlot.
+    quai : ligne suivie à pied ; pied : [(abscisse sur le quai, chemin jusqu'à la route)]. saute : un îlot planté toutes les n places.
+    libre : cheminements qu'aucune place ne peut border de près ; par défaut, tous les chemins de `pied`.
     relais : au-delà de cette abscisse, les places ouvrent après la voie suivante. Une longue allée sans issue met trop de temps à se vider."""
 
     def __init__(self, nom, pts, parent=None, entre=None, sort=None, cotes="gd", unique=False, double=False, rang=0, angle=90,
-                 quai=None, pied=(), saute=0, phase=0.0, debut=0.0, places=True, relais=math.inf):
+                 quai=None, pied=(), saute=0, debut=0.0, places=True, relais=math.inf, libre=None):
         self.nom, self.ligne, self.parent, self.unique, self.double = nom, Ligne(pts), parent, unique, double
         self.entre = entre if entre is not None else (parent.ligne.l if parent else 0)
         self.sort = sort if sort is not None else self.entre
-        self.cotes, self.rang, self.angle, self.pied, self.saute, self.phase, self.debut = cotes if places else "", rang, angle, list(pied), saute, phase, debut
+        self.cotes, self.rang, self.angle, self.pied, self.saute, self.debut = cotes if places else "", rang, angle, list(pied), saute, debut
+        self.libre = [suite for _, suite in pied] if libre is None else libre
         self.relais = relais
         self.quai = Ligne(quai) if quai else self.ligne
         self.demi = DOUBLE if double else SIMPLE
@@ -133,11 +136,11 @@ def _chemin(l):
 
 
 class Place:
-    __slots__ = ("id", "x", "y", "z", "ax", "ay", "voie", "t", "cote", "k", "ordre", "poteau")
+    __slots__ = ("id", "x", "y", "z", "ax", "ay", "voie", "t", "cote", "k", "ordre", "poteau", "rangee")
 
     def __init__(self, id_, s, a, voie, t, cote, k):
         self.id, (self.x, self.y, self.z), (self.ax, self.ay) = id_, s, a
-        self.voie, self.t, self.cote, self.k, self.ordre, self.poteau = voie, t, cote, k, 0, False
+        self.voie, self.t, self.cote, self.k, self.ordre, self.poteau, self.rangee = voie, t, cote, k, 0, False, 0
 
     @property
     def coins(self):
@@ -149,33 +152,67 @@ class Place:
         return math.degrees(math.atan2(self.ax, self.ay))
 
 
-def _candidates(v, no):
-    """toutes les places qu'une voie pourrait porter, avant tri"""
+def _place(v, cote, t):
+    """(place à l'abscisse t de ce côté de la voie, entraxe jusqu'à la suivante), ou (None, entraxe) si le sol ou le virage l'interdit"""
     L, th = v.ligne, math.radians(v.angle)
     prof = QUAI + .44 + LONG / 2 * math.sin(th) + LARGE / 2 * abs(math.cos(th)) if v.angle != 90 else RANG
-    for cote in v.cotes:
-        s = 1 if cote == "g" else -1
-        t, k = v.phase, 0
-        while t <= L.l - (1.2 if v.unique else BOUT):
-            f, u = L.a(t), L.cap(t)
-            tour = abs(math.degrees(math.asin(max(-1, min(1, L.cap(t - .8)[0] * L.cap(t + .8)[1] - L.cap(t - .8)[1] * L.cap(t + .8)[0])))))
-            plat = abs(L.a(t - 1.7)[2] - L.a(t + 1.7)[2]) < .02
-            pas = PAS / math.sin(th)
-            if tour > 2:                         # sur un arc, les places s'écartent en éventail : l'entraxe se mesure là où elles sont le plus serrées
-                rayon = 1.6 / math.radians(tour)
-                gauche = L.cap(t - .8)[0] * L.cap(t + .8)[1] > L.cap(t - .8)[1] * L.cap(t + .8)[0]
-                serre = rayon - s * prof * 1.0 - 1.48 if (s > 0) == gauche else rayon + prof - 1.48
-                pas = max(PAS * .92, 1.9 * rayon / serre) if serre > 1.5 else 99
-            if t >= v.debut and plat and pas < 9 and not (v.saute and k % v.saute == v.saute - 1):
-                n = (-u[1] * s, u[0] * s)
-                a = (n[0] * math.sin(th) + u[0] * math.cos(th), n[1] * math.sin(th) + u[1] * math.cos(th))
-                d = prof / math.sin(th)
-                yield Place(no * 1000 + k * 2 + (s < 0), (f[0] + a[0] * d, f[1] + a[1] * d, f[2]), a, v, t, s, k)
-            if pas > 9:                          # courbe trop serrée de ce côté : on cherche plus loin
-                t += .4
-                continue
-            t += pas
-            k += 1
+    s = 1 if cote == "g" else -1
+    f, u = L.a(t), L.cap(t)
+    avant, apres = L.cap(t - .8), L.cap(t + .8)
+    tour = abs(math.degrees(math.asin(max(-1, min(1, avant[0] * apres[1] - avant[1] * apres[0])))))
+    plat = abs(L.a(t - 1.7)[2] - L.a(t + 1.7)[2]) < .02
+    pas = PAS / math.sin(th) * (1.11 if v.angle != 90 and cote == "d" else 1)      # en épi à droite, la voiture coupe plus large
+    if tour > 2:                                 # sur un arc, les places s'écartent en éventail : l'entraxe se mesure là où elles sont le plus serrées
+        rayon = 1.6 / math.radians(tour)
+        gauche = avant[0] * apres[1] > avant[1] * apres[0]
+        serre = rayon - s * prof * 1.0 - 1.48 if (s > 0) == gauche else rayon + prof - 1.48
+        pas = max(PAS * .92, 1.9 * rayon / serre) if serre > 1.5 else 99
+    if t < v.debut or not plat or pas > 9:
+        return None, pas
+    n = (-u[1] * s, u[0] * s)
+    a = (n[0] * math.sin(th) + u[0] * math.cos(th), n[1] * math.sin(th) + u[1] * math.cos(th))
+    d = prof / math.sin(th)
+    return Place(0, (f[0] + a[0] * d, f[1] + a[1] * d, f[2]), a, v, t, s, 0), pas
+
+
+def _serre(p, q):
+    """voisines trop proches pour ouvrir une portière et reculer : 2 m d'axe en axe dans une rangée droite, 1,9 m au plus étroit d'un éventail"""
+    m = .26 if p.ax * q.ax + p.ay * q.ay > math.cos(math.radians(6)) else .21
+    return base.se_touchent(base._coins(p.x, p.y, p.ax, p.ay, m), base._coins(q.x, q.y, q.ax, q.ay, m))
+
+
+def _tourne(p, q):
+    return dist((p.x, p.y), (q.x, q.y)) > 3.25 or p.ax * q.ax + p.ay * q.ay < math.cos(math.radians(32))
+
+
+def _files(v, cote, libre, grille=None):
+    """rangées possibles d'un côté d'une voie : chacune commence contre l'obstacle précédent et se remplit sans trou. Une grille
+    commune met les places d'en face dans le même alignement. `saute` laisse un îlot planté toutes les n places."""
+    fin = v.ligne.l - (1.2 if v.unique else BOUT)
+    R, t, vide, attendu = [], v.debut, True, 0
+    while t <= fin + 1e-6:
+        if vide and grille is not None:
+            t = max(t, grille + math.ceil((t - grille) / PAS - 1e-6) * PAS)
+            if t > fin + 1e-6:
+                break
+        p, pas = _place(v, cote, t)
+        if p is None or not libre(p) or R and any(_serre(p, q) for q in R[-1][-2:]):
+            t += PAS if vide and grille is not None else .1
+            vide = vide or t - attendu > .5              # un petit décalage reste dans la rangée, un vrai trou en ouvre une autre
+            continue
+        if vide or _tourne(p, R[-1][-1]):        # au coin d'une boucle, le côté suivant est une autre rangée
+            R.append([])
+        R[-1].append(p)
+        t += pas
+        vide, attendu = False, t
+        if v.saute and len(R[-1]) == v.saute:
+            t, vide = t + PAS, True
+    return [r for r in R if len(r) >= MINI]
+
+
+def droite(places):
+    """toutes les voitures regardent-elles du même côté ?"""
+    return all(p.ax * places[0].ax + p.ay * places[0].ay > math.cos(math.radians(8)) for p in places)
 
 
 def trajets(p):
@@ -251,37 +288,90 @@ def _gene(p, q):
     return base.se_touchent(base._coins(p.x, p.y, p.ax, p.ay, .09), base._coins(q.x, q.y, q.ax, q.ay, .09))
 
 
-def retenir(voies, interdits=()):
-    """places compatibles entre elles, avec les voies, les cheminements et les emprises réservées, puis avec toutes les manœuvres"""
-    P = []
-    marches = [Ligne(suite) for v in voies for _, suite in v.pied]
+def retenir(voies):
+    """rangées compatibles entre elles, avec les voies et les cheminements, puis avec toutes les manœuvres, dans leur ordre d'ouverture.
+
+    Le parking se remplit rangée après rangée : la première est droite, d'un seul tenant et proche du passage piéton. Chaque place
+    porte son rang d'ouverture, donc un niveau ne fait jamais que compléter une rangée ou en commencer une autre à côté."""
+    marches = [Ligne(suite) for v in voies for suite in v.libre]
+    rangees = []
     for no, v in enumerate(voies):
-        for p in _candidates(v, no + 1):
-            if p.y + 1.5 * abs(p.ay) + .75 * abs(p.ax) > BORD - .35:
-                continue
-            if any(_coin_dans(p, w.ligne, w.demi - .08) for w in voies if w is not v) or any(_coin_dans(p, m, .82) for m in marches):
-                continue
-            if v.ligne.proche(p.x, p.y)[0] < 2.4 or any(_gene(p, q) for q in P):
-                continue
-            if any(x0 < x < x1 and y0 < y < y1 and abs(z - p.z) < 1.5 for x0, x1, y0, y1, z in interdits for x, y in p.coins + [(p.x, p.y)]):
-                continue
-            P.append(p)
-    P.sort(key=lambda p: (p.voie.rang + 1.5 * (p.t > p.voie.relais), round(p.t, 2), p.cote, p.id))
-    # une place qui gêne la manœuvre d'une autre s'en va ; on retire d'abord celle qui gêne le plus
+        def libre(p):
+            return (p.y + 1.5 * abs(p.ay) + .75 * abs(p.ax) <= BORD - .35 and v.ligne.proche(p.x, p.y)[0] >= 2.4
+                    and not any(_coin_dans(p, w.ligne, w.demi - .08) for w in voies if w is not v) and not any(_coin_dans(p, m, .82) for m in marches)
+                    and not any(_gene(p, q) for r in rangees for q in r))
+        essais = {c: _files(v, c, libre) for c in v.cotes}
+        longue = max((r for R in essais.values() for r in R), key=len, default=None)
+        for c in v.cotes:
+            R = essais[c]
+            if longue and longue not in R and v.angle == 90 and len(v.ligne.p) == 2:
+                aligne = _files(v, c, libre, longue[0].t % PAS)
+                R = aligne if sum(map(len, aligne)) >= sum(map(len, R)) else R
+            for r in R:
+                rangees += [r]
+        k = 0
+        for r in rangees:
+            if r[0].voie is v:
+                for p in r:
+                    p.k, p.id = k, (no + 1) * 1000 + k * 2 + (p.cote < 0)
+                    k += 1
+                k += 1
+    # une place qui gêne la manœuvre d'une autre s'en va, en rognant de préférence le bout d'une rangée
+    P = [p for r in rangees for p in r]
     touche = {p.id: heurts(p, P) for p in P}
+    par = {p.id: p for p in P}
     while any(touche.values()):
         gene = {}
         for i, q in touche.items():
             for j in q:
                 gene.setdefault(j, set()).add(i)
                 gene.setdefault(i, set())
-        pire = max(gene, key=lambda i: (len(gene[i]), i))
+
+        def bout(i):
+            r = next(r for r in rangees if par[i] in r)
+            return min(r.index(par[i]), len(r) - 1 - r.index(par[i]))
+        pire = max(gene, key=lambda i: (len(gene[i]) - .6 * bout(i), i))
         del touche[pire]
         for q in touche.values():
             q.discard(pire)
-    P = [p for p in P if p.id in touche]
+        rangees = [m for r in rangees for m in _couper(r, par[pire]) if m]
+        for r in [r for r in rangees if len(r) < MINI]:
+            for p in r:
+                touche.pop(p.id, None)
+                for q in touche.values():
+                    q.discard(p.id)
+        rangees = [r for r in rangees if len(r) >= MINI]
+    return _ordonner(rangees)
+
+
+def _couper(r, p):
+    if p not in r:
+        return [r]
+    i = r.index(p)
+    return [r[:i], r[i + 1:]]
+
+
+def _ordonner(rangees):
+    """rangées dans l'ordre d'ouverture ; chacune part du bout le plus proche du passage piéton"""
+    marche = {p.id: Ligne(pieton(p)).l for r in rangees for p in r}
+    R = []
+    for r in rangees:
+        v = r[0].voie
+        loin = [p for p in r if p.t > v.relais]
+        for q, retard in ((r[:len(r) - len(loin)], 0), (loin, 1.5)) if len(loin) >= MINI and len(r) - len(loin) >= MINI else ((r, 0),):
+            q = q if marche[q[0].id] <= marche[q[-1].id] else q[::-1]
+            R.append((v.rang + retard, marche[q[0].id], q))
+    R.sort(key=lambda e: (e[0], round(e[1], 2), e[2][0].id))
+    depart = next((e for e in R if len(e[2]) >= DEPART and droite(e[2][:DEPART])), None)
+    if depart:
+        R.remove(depart)
+        R.insert(0, depart)
+    P = [p for _, _, r in R for p in r]
     for k, p in enumerate(P):
         p.ordre = k
+    for n, (_, _, r) in enumerate(R):
+        for p in r:
+            p.rangee = n
     return P
 
 
@@ -291,7 +381,7 @@ def heurts(p, P):
     r = set()
     autres = [(q, q.coins) for q in P if q is not p]
     for l in (va, recule, part):
-        for x, y, z, ux, uy in base.conduite(l, .3):
+        for x, y, z, ux, uy in base.conduite(l, .1):      # à 30 cm, le coin d'une voiture qui tourne passait inaperçu
             pres = [(q, c) for q, c in autres if abs(q.z - z) < 1.3 and abs(q.x - x) + abs(q.y - y) < 4.7 and q.id not in r]
             if pres:
                 c0 = base._coins(x, y, ux, uy, .03)
@@ -306,7 +396,7 @@ def heurts(p, P):
 CORPS = .17                    # demi-largeur d'un visiteur
 
 
-def marcheurs(pied, grain=.25):
+def marcheurs(pied, grain=.1):
     """où passent vraiment les visiteurs, à l'aller puis au retour : comme `Trail` dans le moteur, chacun tient sa droite à 20 cm
     de l'axe dès qu'il s'est éloigné de sa voiture, et le regard, lissé sur un mètre, lui fait couper les virages"""
     r = []
@@ -318,7 +408,10 @@ def marcheurs(pied, grain=.25):
             d = min(i * grain, L.l)
             a, b = L.a(min(L.l, i * grain + .5)), L.a(max(0, min(L.l, i * grain - .5)))
             h = math.hypot(a[0] - b[0], a[1] - b[1])
-            cote.append(0 if abs(a[2] - b[2]) > .05 or (L.l - i * grain if retour else i * grain) < 1.6 else .06 if L.a(d)[2] > 1 else .2)
+            p, q, s = L.a(max(0, d - .4)), L.a(d), L.a(min(L.l, d + .4))
+            u, v = (q[0] - p[0], q[1] - p[1]), (s[0] - q[0], s[1] - q[1])
+            retourne = u[0] * v[0] + u[1] * v[1] < -.3 * math.hypot(*u) * math.hypot(*v) and math.hypot(*u) * math.hypot(*v) > 0
+            cote.append(0 if retourne or abs(a[2] - b[2]) > .05 or (L.l - i * grain if retour else i * grain) < 1.6 else .06 if L.a(d)[2] > 1 else .2)
             cap.append(((a[0] - b[0]) / h, (a[1] - b[1]) / h) if h > .1 else cap[-1] if cap else (0, 1))
         for i in range(1, n):
             cote[i] = min(cote[i], cote[i - 1] + .025)

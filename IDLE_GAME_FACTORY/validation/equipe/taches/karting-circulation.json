@@ -1,0 +1,28 @@
+{
+  "titre": "Donner de la vie au parking : ouverture vide, voitures régulières et navette utile",
+  "controle": "Trente minutes simulées aux niveaux 1, 2, 3, 5, 10 et parc complet, avec cinq tirages, sur les cinq exemples et la fiche du karting. Première voiture sous cinq secondes, aucune attente d'arrivée de plus de 45 secondes, aucun arrêt de navette à vide. Contre-épreuve : l'ancien site du karting est refusé. Framework recompilé dans Unity. Partie non jouée dans Unity.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/concept.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-premiere-minute/SKILL.md",
+    "IDLE_GAME_FACTORY/banc/Banc.cs",
+    "IDLE_GAME_FACTORY/banc/Epreuves.cs",
+    "IDLE_GAME_FACTORY/banc/Flux.cs",
+    "IDLE_GAME_FACTORY/banc/archives/ParkSession.Opening.cs",
+    "IDLE_GAME_FACTORY/banc/banc.csproj",
+    "IDLE_GAME_FACTORY/exemples/miel-en-vol.json",
+    "IDLE_GAME_FACTORY/mecaniques/README.md",
+    "IDLE_GAME_FACTORY/usine/chaine.py",
+    "IDLE_GAME_FACTORY/usine/conception.py",
+    "IDLE_GAME_FACTORY/usine/economie.py",
+    "IDLE_GAME_FACTORY/usine/premiere_minute.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_concept.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_demarrage.py",
+    "IDLE_GAME_FACTORY/validation/premiere-partie/Cycles/Program.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSession.Traffic.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSession.Visitors.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSession.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSpec.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkState.cs"
+  ]
+}

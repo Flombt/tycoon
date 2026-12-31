@@ -310,7 +310,7 @@ def verifier_mesures_parc(r, donnees):
         return ["L’assemblage ne correspond pas à son empreinte."]
     site = donnees["site"]
     if (not compteurs(r, ("ticksPerSecond", "decisionTick", "warmTicks")) or r["ticksPerSecond"] != HZ
-            or r["warmTicks"] != site["warmSeconds"] * HZ or not 0 < r["decisionTick"] < 60 * HZ):
+            or r["warmTicks"] != site.get("warmSeconds", 0) * HZ or not 0 < r["decisionTick"] < 60 * HZ):
         return ["Horloge ou instant de décision du parc incohérent."]
     entree = next(i for i in site["facilities"] if i["role"] == "entrance")
     activite = next(i for i in site["facilities"] if i["id"] == donnees["activity"] and i["role"] == "activity")

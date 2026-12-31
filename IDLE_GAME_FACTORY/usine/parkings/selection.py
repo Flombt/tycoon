@@ -69,14 +69,14 @@ def lire(concept):
             t["relief"] = haut if r[haut] >= 1 and (haut != "espace" or r[haut] >= 2) else "plat"
     t.setdefault("largeur", 62)
     t.setdefault("profondeur", 46)
-    activites = [i for i in concept.get("installations", []) if i.get("role") == "activity"]
-    visiteurs = t.pop("visiteurs", None) or concept.get("ambiance", {}).get("visiteurs") or max(80, min(240, round(1.02 * sum(i["paliers"][-1]["places"] for i in activites if i.get("paliers")))))
+    from ..assemblage import affluence
+    visiteurs = t.pop("visiteurs", None) or concept.get("ambiance", {}).get("visiteurs") or affluence(concept)
     return poids, t, visiteurs
 
 
 def besoin(visiteurs):
     """places utiles au dixième niveau : environ trois visiteurs par voiture, la navette amène les autres"""
-    return max(26, min(48, round(12 + visiteurs / 7)))
+    return max(30, min(48, round(12 + visiteurs / 7)))
 
 
 def defauts_terrain(t):

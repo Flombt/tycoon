@@ -94,6 +94,8 @@ def main():
     q.add_argument("--id", help="nouvel identifiant en cas de variante")
     q = s.add_parser("produire"); q.add_argument("jeu", nargs="?"); q.add_argument("--jusque", default="livraison", choices=list(chaine.ETAPES))
     q = s.add_parser("etat"); q.add_argument("jeu", nargs="?")
+    q = s.add_parser("regard", help="préparer la revue visuelle d’un agent qui n’a pas construit le jeu, ou lire son verdict")
+    q.add_argument("jeu", nargs="?"); q.add_argument("--verdict", action="store_true", help="contrôler le verdict enregistré")
     q = s.add_parser("audit", help="actualiser les rapports locaux HTML et Markdown des dix domaines de production")
     q.add_argument("jeu")
     q.add_argument("--partage", action="store_true", help="préparer aussi une copie Markdown sans le journal, à relire avant publication")
@@ -143,6 +145,16 @@ def main():
             dire(chaine.resume(p, livrer=o.jusque == "livraison"))
         elif o.quoi == "etat":
             dire(chaine.resume(chaine.Production(chaine.trouver(o.jeu))))
+        elif o.quoi == "regard":
+            from . import regard
+            dossier = chaine.trouver(o.jeu)
+            if o.verdict:
+                regard.exiger(dossier)
+                dire("Regard extérieur favorable. La livraison peut continuer.")
+            else:
+                ou = regard.preparer(dossier)
+                dire(f"À montrer à l’agent regard-exterieur · {ou / 'regard.html'}\nModèle de réponse · {ou / 'a-remplir.json'}\n"
+                     f"Réponse à enregistrer sous · {ou / 'verdict.json'}")
         elif o.quoi == "audit":
             from . import audit
             p = chaine.Production(chaine.trouver(o.jeu))

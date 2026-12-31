@@ -80,6 +80,7 @@ class Reprise(DossierFictif, unittest.TestCase):
         p = self.production
         fichier = p.f / "epreuves.json"
         fichier.unlink()
+        (p.f / "circulation.json").unlink()
         with patch.object(p, "_epreuves", return_value={}):
             with self.assertRaisesRegex(Refus, "sans résultat"):
                 p.executer("epreuves")

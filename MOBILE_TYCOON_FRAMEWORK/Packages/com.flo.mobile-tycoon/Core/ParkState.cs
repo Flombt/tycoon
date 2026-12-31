@@ -18,8 +18,13 @@ namespace MobileTycoon.Park
         public int schema = CurrentSchema;
         public string site;
         public long tick, coins, earned, lastUtc, ticket;
-        public int nextVisitor, nextCar, served, lost, full, season, zones = 1, goal, parkingLevel = 1;
+        public int nextVisitor, nextCar, openedAt, served, lost, full, season, zones = 1, goal, parkingLevel = 1;
         public long parkingAt, shuttleAt, nextCarAt, boostThrough;
+        public long busTurn;             // the rotation decided last, and who is aboard: nobody to drop nor to take, no stop
+        public int busLoad;
+        public bool busSkips, opening;   // opening: the very first car is already near the car park
+        public long carAt;               // when the last car came, so that the road never looks closed
+        public float turnover;           // seconds a car keeps its place, learnt from those that left
         public uint seed = 2463534242;
         public float rating = .45f;
         public bool reducedMotion, hintSeen;
@@ -46,7 +51,7 @@ namespace MobileTycoon.Park
     {
         public int id, look, car = -1, goal, slot = -1, level, from, to, epoch, fare, wants, tries;
         public int next = -1;            // place booked at the counter, before the ticket is paid
-        public long done, until, since, ticket;
+        public long done, until, since, ticket, born;
         public Phase phase;
         public float along, aside, walked, hunger, thirst, relief, mood = .42f;
         public bool paid, dressed, leaving, refused;
@@ -57,7 +62,8 @@ namespace MobileTycoon.Park
     [Serializable]
     public sealed class Car
     {
-        public int id, stall, look, group, toDrop, away;
+        public int id, stall, look, group, toDrop, away, wants;
+        public bool home;                // the lot is full: this group finishes what it is doing, then goes back to its car
         public CarPhase phase;
         public long since, until, nextDrop;
     }

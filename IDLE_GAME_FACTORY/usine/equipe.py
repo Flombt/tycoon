@@ -21,26 +21,26 @@ SOURCES = {
     "qa-geometrie": "u/qa3d/geometrie.py f/validation/qa3d/comparer_imports.py",
     "qa-collisions": "u/qa3d/collisions.py",
     "qa-compatibilite": "u/qa3d/compatibilite.py",
-    "qa-vision": "u/qa3d/vues.py u/premiere_image.py u/direction.py",
+    "qa-vision": "u/qa3d/vues.py u/premiere_image.py u/direction.py u/regard.py",
     "qa-chef": "u/qa3d/chef.py",
     "concepteur": "u/conception.py u/premier_jeu.py f/exemples/*.json Futurs_jeux/*/Fabrique/concept.json",
-    "direction-artistique": "a/themes.py a/communs.py u/maquettes.py u/previsualisation.py v/DemoArt/** p/Runtime/VisualTheme.cs p/Park/ParkPanorama.cs "
+    "direction-artistique": "a/themes.py a/communs.py a/facades.py a/offices.py u/maquettes.py u/previsualisation.py v/DemoArt/** p/Runtime/VisualTheme.cs p/Park/ParkPanorama.cs "
                             "p/Park/Shaders/ParkGlass.shader p/Park/Shaders/ParkPalette.shader p/Park/Shaders/ParkWater.shader",
     "evenements": "a/escales.py a/heliport.py Integrations/Snowlift/Heliport/**",
     "audio-jeu": "u/audio.py p/Park/ParkLoudness.cs p/Park/ParkSound.cs",
     "modeleur": "KIT_BILLETTERIE/Sources/*.py KIT_RESTAURATION/Sources/*.py "
-                "KIT_PAYSAGE/Sources/** a/reperes_mecaniques.py Futurs_jeux/*/Fabrique/modeles/*.py f/exemples/modeles/*.py "
+                "KIT_PAYSAGE/Sources/** a/reperes_mecaniques.py a/habitants.py Futurs_jeux/*/Fabrique/modeles/*.py f/exemples/modeles/*.py "
                  "a/noyau/** a/finition.py a/batir.py a/gabarits.py a/traces.py a/attractions.py u/modeles.py u/aide_atelier.py",
     "terrain-parking": "f/exemples/paysages/*.json Futurs_jeux/*/Fabrique/Paysage.json "
                        "u/carte.py u/parking.py u/parkings/** a/grand_parking.py a/parkings3d.py p/Park/ParkGround.cs p/Park/ParkArrival.cs "
                        "p/Park/Shaders/ParkGround.shader p/Park/Shaders/ParkMarks.shader p/Park/Shaders/ParkLandscape.shader "
                        "p/Park/Landscape/LandscapeLand.cs p/Park/Landscape/LandscapePlan.cs p/Park/Landscape/LandscapeSpec.cs p/Park/Landscape/LandscapeMark.cs "
-                       "p/Park/Landscape/ParkScenery.cs KIT_PAYSAGE/Configurations/** KIT_PAYSAGE/installer.py",
+                       "p/Park/Landscape/ParkScenery.cs KIT_PAYSAGE/Configurations/** KIT_PAYSAGE/installer.py KIT_PAYSAGE/compositions.py",
     "flux-visiteurs": "p/Core/Mechanics/** p/Core/Course.cs p/Core/Crowd.cs p/Core/Geometry.cs p/Core/Network.cs p/Core/ParkSession.Paths.cs "
                       "p/Core/ParkSession.Traffic.cs p/Core/ParkSession.Visitors.cs p/Runtime/RoadPath.cs",
-    "animation-visiteurs": "p/Park/ParkCrowd.cs p/Park/Shaders/ParkCrowd.shader p/Runtime/VisitorVisual.cs p/Park/ParkMeshes.cs "
+    "animation-visiteurs": "p/Park/ParkCrowd.cs p/Park/ParkAudience.cs p/Park/Shaders/ParkCrowd.shader p/Runtime/VisitorVisual.cs p/Park/ParkMeshes.cs "
                           "Integrations/Snowlift/Visiteurs/Blender/**",
-    "simulation-economie": "u/economie.py p/Core/ParkSession.Opening.cs p/Core/ParkSession.Economy.cs p/Runtime/TycoonSession.cs "
+    "simulation-economie": "u/economie.py p/Core/ParkSession.Economy.cs p/Runtime/TycoonSession.cs "
                            "p/Runtime/FixedStepper.cs f/validation/commerce/equilibre.py",
     "commerce-retour": "p/Core/GuestWallet.cs p/Core/ParkSession.Commerce.cs p/Park/Commerce/StoreServices.cs "
                        "t/Commerce/PlayCommerce.cs t/Commerce/installer.py t/Commerce/serveur/service.py t/Commerce/serveur/requirements.txt",
@@ -60,7 +60,7 @@ SOURCES = {
                      "f/banc/** f/validation/premiere-partie/Cycles/** f/validation/**/test_*.py f/validation/equipe/controle_*.py "
                      "f/validation/notifications/ReminderPolicyTest.java "
                      "u/controle.py u/references.py u/preuves.py u/coherence.py "
-                     "f/validation/unity/verifier_archive_windows.py p/Park/ParkReview.cs p/Park/ParkReview.Works.cs p/Park/ParkReview.Districts.cs p/Park/WalkClearance.cs p/Park/Landscape/LandscapeReview.cs v/Tests/** "
+                     "f/validation/unity/verifier_archive_windows.py p/Park/ParkReview.cs p/Park/ParkReview.Works.cs p/Park/ParkReview.Districts.cs p/Park/ParkReview.Opening.cs p/Park/WalkClearance.cs p/Park/Landscape/LandscapeReview.cs v/Tests/** "
                      "v/Editor/TycoonChecks.cs t/Commerce/test_*.py t/Commerce/serveur/test_*.py "
                      ".github/workflows/controle-kit.yml",
     "pilote": "u/qa3d/__init__.py u/qa3d/__main__.py u/qa3d/analyser.py u/qa3d/dossier.py u/qa3d/declarer.py p/Core/ParkSession.cs f/defauts.json u/__init__.py u/__main__.py u/commun.py u/chaine.py u/skills.py u/equipe.py u/lots.py u/garde_git.py u/audit.py u/scelles.py Futurs_jeux/*/Fabrique/audit.json",

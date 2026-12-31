@@ -15,7 +15,7 @@ from pathlib import Path
 
 from atelier.traces import GABARIT
 
-from . import carte, conception, direction, economie, modeles, parkings, references, scelles, unity
+from . import carte, conception, direction, economie, modeles, parkings, references, regard, scelles, unity
 from .premiere_image import REFERENCE as REFERENCE_ACCUEIL
 from .commun import JEUX, USINE, Refus, dire, ecrire, empreinte, lire
 
@@ -79,7 +79,7 @@ class Production:
                                          ICI / "maquettes.py", ICI / "previsualisation.py",
                                          ICI / "direction.py", ICI / "premiere_image.py", REFERENCE_ACCUEIL),
                               direction.signature(self.f)],
-            "livraison": lambda: [],
+            "livraison": lambda: [] if fige else [empreinte(ICI / "regard.py"), regard.signature(self.f)],
         }[etape]()
         import hashlib
         return hashlib.sha256(repr((etape, amont, source)).encode()).hexdigest()[:16]
@@ -207,6 +207,8 @@ class Production:
         return dict(verifie=r["verifie"], mesures=mesures)
 
     def _livraison(self):
+        if not self.etat.get("paquet_fige"):
+            regard.exiger(self.d)      # un défaut visible bloque, quels que soient les autres résultats
         unity.compiler(self.d, garder=True)
         (self.d / "Jouer.cmd").write_text('@echo off\r\nstart "" "%~dp0Builds\\Windows\\Tycoon.exe" -screen-fullscreen 0 -screen-width 486 -screen-height 864\r\n', encoding="ascii", newline="")
         guide(self.d, self.concept, self.etat)

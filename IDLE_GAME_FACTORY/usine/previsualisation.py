@@ -29,7 +29,7 @@ def paysage(fabrique, *, avant=True):
     if avant and not (fabrique.parent / "ProjectSettings").exists() and (unity.KIT_PAYSAGE / "installer.py").is_file():
         ambiance = lire(fabrique / "concept.json", {}).get("ambiance", {})
         monde = themes.couleurs(ambiance)["monde"]
-        return unity.kit_paysage().depart(ambiance.get("palette"), bool(monde.get("dalle")), monde["lisiere"]) or {}
+        return unity.kit_paysage().depart(ambiance.get("palette"), bool(monde.get("dalle")), monde["lisiere"], ambiance.get("paysage")) or {}
     return {}
 
 
@@ -185,7 +185,7 @@ def direction(concept, plan, composition=None):
         "portrait 486 × 864, la caméra 2,5D, la palette du lieu, les emprises et le sens des circulations. "
         "Affirme les silhouettes, les matières, le décor et l’échelle des visiteurs. La carte centrale doit rester lisible.",
         "",
-        "- [Accueil](accueil.png). Montrer le parking habité, ses marquages, le passage, les guichets, l’office, "
+        "- [Accueil](accueil.png). Montrer le parking vide et déjà rangé, une première voiture qui arrive, les marquages, le passage, les guichets, l’office, "
         "l’activité en volume et son service payant distinct. Installer bancs, luminaires et plantations hors des trajets. "
         "Laisser les extensions dans le paysage et les commandes dégagées.",
         "- [Parc développé](parc.png). Reprendre le même univers, montrer les quartiers ouverts et la vedette visible à distance. "

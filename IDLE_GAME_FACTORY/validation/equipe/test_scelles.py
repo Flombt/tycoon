@@ -435,7 +435,7 @@ class Scelles(unittest.TestCase):
         self.assertEqual(b["calibration"]["issue"], "première minute refusée")
         self.assertEqual(b["tentatives"][0]["decision"], "refusé")
         self.assertIn("aucune vente", b["calibration"]["explication"])
-        b = self._calibrer([{"rentable": dict(premier=21)}])
+        b = self._calibrer([{"rentable": dict(premier=economie.REGLES["premier_achat_s"] + 1)}])
         self.assertEqual(b["calibration"]["issue"], "réglages inchangés")
         self.assertEqual(b["tentatives"][0]["diagnostics"][0]["ecart"], 1)
         self.assertNotIn("suivant", b["tentatives"][0]["diagnostics"][0])

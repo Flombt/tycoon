@@ -14,3 +14,6 @@ COUL=dict(bois='AD6F3C',clair='DE9D55',sombre='683A23',rouge='C94E40',turquoise=
  peau='F3C39B',peau2='B9794F',peau3='E2A37C',brun='5B3522',noir='1E242B',
  onde1='8AE8E6',onde2='5CD6E2',onde3='25AECB',ecume='F3FDFF',gazon='639B45',gazon2='74AE50',mouille='9A6A45',
  eau='2EC4D6',eau2='5FDCE6',verre='BFEAF2')
+# Tons voisins de chaque couleur du thème, calculés pour chaque jeu par themes.nuances : `_c` au soleil, `_f` à l'ombre.
+ROLES_NUANCES=('a','b','c','toit','toitj','bo','bm','bs','paille','pave')
+for _r in ROLES_NUANCES:COUL[_r+'_c'],COUL[_r+'_f']='D8A06A','8A5A35'

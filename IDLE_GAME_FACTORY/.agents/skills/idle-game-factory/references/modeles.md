@@ -60,6 +60,18 @@ Si le modèle peut servir à d'autres thèmes, l'ajouter à `atelier/gabarits.py
 
 Le catalogue copie les gabarits, décors et visites inscrits par des noms littéraux dans `exemples/modeles`. Les utilitaires locaux nécessaires suivent les instructions `import outil` et `from outil import forme`, y compris dans une fonction et avec un alias. Garder les fichiers frères dans le même dossier. L’export les charge à plat. Un import relatif comme `from .outil import forme` est donc refusé. Les paquets, appels d’import dynamique et dépendances externes sortent du périmètre de cette analyse statique. Les documenter et vérifier un export depuis une instance neuve.
 
+## Un aspect fini dès le niveau 1
+
+Un modèle passe s’il se reconnaît à sa silhouette, avec une toiture et une façade travaillées, des matières distinctes et des détails qui se lisent à la caméra du jeu. Le budget est large : 700 triangles pour un bâtiment qui en autorise 70 000 signalent un modèle inachevé.
+
+- **Façades.** `atelier/facades.py` fournit murs, rives, toits longs, frontons, tourelles, comptoirs garnis, étagères, ardoises, lanternes, damiers, treilles et massifs. Le style suit le lieu.
+- **Nuances.** `clair(m)` et `fonce(m)` donnent les deux tons voisins d’une matière. Un mur, un toit ou un feuillage d’une seule teinte paraît plat.
+- **Personnages.** Proportions, coiffures, tenues et poses variées. `atelier/habitants.py` fabrique les visiteurs, le personnel et le public.
+
+## Public de décor
+
+Aucun public ni personnage de décor figé, dans aucun jeu. Ne jamais modeler un spectateur avec des cubes ou des boules soudés au bâtiment : `anc('public', …)` pose une place, le jeu y assied un vrai petit personnage qui respire, tourne la tête, se penche et applaudit, chacun à son rythme. « Mouvements réduits » les calme. La revue mesure la part du public en mouvement et refuse un public immobile.
+
 ## Finition automatique
 
 `atelier/finition.py` passe sur chaque niveau avant les contrôles. Elle applique les échelles, remonte les pièces enterrées, ferme les volumes percés, ramène dans la parcelle ce qui dépasse un peu, sépare les faces superposées, dégage une plante posée dans un passage et fixe une enseigne qui flotte. Elle range aussi les planchers sous le nom « Sol » et les sièges occupés sous « Assise ». Inutile de refaire ces réglages dans un gabarit.
@@ -67,7 +79,7 @@ Le catalogue copie les gabarits, décors et visites inscrits par des noms litté
 ## Revue 3D avant l’intégration
 
 1. `python -B -m usine.qa3d declarer <jeu> tous` mesure sans image, inscrit les assemblages démontrés et liste le reste. Sur un ancien projet, conserver une copie des paramètres et vérifier les exceptions à marquer `"manuel": true` avant cette commande.
-2. Examiner chaque point signalé et corriger à la source ou documenter une justification mesurée. Respecter les autorisations de modification et la limite de trois essais du [protocole](../../../../validation/qa3d/README.md).
+2. Examiner chaque point signalé et corriger à la source ou documenter une justification mesurée. Changer librement la forme ou le design, autant de fois que nécessaire, selon le [protocole](../../../../validation/qa3d/README.md).
 3. Passer à `analyser`, lire les sept vues et les zooms de chaque niveau, puis lancer `conclure` et `verifier`. Si un défaut grave est mesuré, `analyser` évite le rendu. Ajouter `--images` pour examiner ce défaut en détail.
 
 ## Contrôles automatiques

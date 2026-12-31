@@ -1,6 +1,7 @@
 """Dossiers de preuves synthétiques, sans projet Unity et sans exécution du jeu."""
 import json
 from pathlib import Path
+import struct
 import sys
 import tempfile
 import unittest
@@ -8,8 +9,8 @@ from unittest.mock import patch
 import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from usine import chaine, modeles, parking, premier_jeu, preuves
-from usine.commun import ecrire
+from usine import chaine, economie, modeles, parking, premier_jeu, preuves, regard
+from usine.commun import Refus, ecrire, lire
 
 
 # Mesures de ParkReview.Load, indépendantes du jeu, de la taille et de la caméra.
@@ -107,7 +108,10 @@ class Passages(unittest.TestCase):
 
     def test_geometrie_ancienne_complete_et_tronquee(self):
         with patch.object(preuves.comparaison, "empreinte_vue_portrait", side_effect=lambda d, p: p):
-            self.assertEqual(preuves.verifier_captures(".", {}, PASSAGES), [])
+            neuf = PASSAGES | {"premiere_voiture_s": 1.8}
+            self.assertEqual(preuves.verifier_captures(".", {}, neuf), [])
+            for voiture in ({}, {"premiere_voiture_s": 6}):
+                self.assertIn("Première voiture", str(preuves.verifier_captures(".", {}, PASSAGES | voiture)))
             for cle in PASSAGES:
                 incomplet = PASSAGES.copy()
                 del incomplet[cle]
@@ -198,6 +202,18 @@ class Interface(unittest.TestCase):
                 self.assertIn(repere + ".png", str(erreurs))
 
 
+CIRCULATION = dict(defauts=[], premiere_voiture_s=1.8, releves=[
+    dict(sans_arrivee_s=31, arrets_vides=0, sejour_max_s=240, plein_part=.4)])
+
+
+def aplat(teinte):
+    """PNG portrait uni, sans dépendance d'image"""
+    bloc = lambda nom, d: struct.pack(">I", len(d)) + nom + d + struct.pack(">I", zlib.crc32(nom + d))
+    ligne = b"\0" + bytes((teinte * 7 % 256, teinte * 31 % 256, 90)) * 486
+    return (b"\x89PNG\r\n\x1a\n" + bloc(b"IHDR", struct.pack(">IIBBBBB", 486, 864, 8, 2, 0, 0, 0))
+            + bloc(b"IDAT", zlib.compress(ligne * 864)) + bloc(b"IEND", b""))
+
+
 class DossierFictif:
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -222,16 +238,17 @@ class DossierFictif:
         for nom in chaine.ETAPES:
             etapes[nom] = dict(statut="faite")
         for nom, champ, valeur in (("economie", "profils", {"actif": 43}),
-                                    ("epreuves", "mesures", SORTIES.copy()),
+                                    ("epreuves", "mesures", SORTIES | economie.bilan_circulation(CIRCULATION)),
                                     ("revue", "verifie", ["Fluidité"])):
             etapes[nom]["mesures"] = valeur if nom == "epreuves" else {champ: valeur}
-        self.mesures = dict(temps=1, amorce_pas=0, premiere_vente_pas_roue=90) | CHARGE | PASSAGES
+        self.mesures = dict(temps=1, amorce_pas=0, premiere_vente_pas_roue=90, premiere_voiture_s=1.8) | CHARGE | PASSAGES
         etapes["revue"]["mesures"]["mesures"] = self.mesures
         self.liste = [dict(nom=nom, valeur=v) for nom, v in self.mesures.items()]
         ventes = {"roue": dict(tarif=2, premiereVente_s=3)}
         minute = dict(amorce_s=0, pas_par_seconde=30, suite=dict(sansAchat=dict(installations=ventes)))
         simuler("Fabrique/equilibre.json", dict(defauts=[], profils={"actif": 43}, premiere_minute=minute))
         simuler("Fabrique/epreuves.json", dict(defauts=[], mesures=SORTIES))
+        simuler("Fabrique/circulation.json", CIRCULATION)
         simuler("Fabrique/revue/revue.json", dict(termine=True, integrale=True, defauts=[], verifie=["Fluidité"],
                                                   mesures=self.liste))
         simuler("Fabrique/Site.json", dict(facilities=[dict(id="roue", openLevel=1, fare=2)]))
@@ -264,6 +281,13 @@ class DossierFictif:
         for vue, source in (("1-accueil", "accueil"), ("2-fiche", "fiche"), ("4-parc-complet", "fin-parc"),
                             ("4-panorama", "carte"), ("4-ouest", "abri"), ("4-est", "engin"), ("7-vedette", "vol")):
             simuler(f"Fabrique/revue/{vue}.png", source)
+        # Aplats distincts : seule la présence des nouvelles vues est vérifiée ici, jamais leur beauté.
+        connues = {f"8-parking-{n:02}" for n in range(1, 11)} | {"1-accueil", "2-fiche", "4-parc-complet", "7-vedette"}
+        for n, vue in enumerate(sorted({v for L in regard.POINTS for v in L[2]} - connues), 1):
+            (self.d / f"Fabrique/revue/{vue}.png").write_bytes(aplat(n))
+        f = self.d / "Fabrique"
+        ecrire(f / "regard/verdict.json", dict(juge="regard-exterieur", a_construit=False, vues=regard.vues(f), points=[
+            dict(id=cle, verdict="conforme", constat="Vue examinée à taille réelle.") for cle in regard.CLES]))
         for nom in ("Builds/Revue/Tycoon.exe", "Builds/Windows/Tycoon.exe", "Jouer.cmd", "START_HERE.md",
                     "Builds/Revue/Tycoon_Data/Managed/MobileTycoon.dll",
                     "Builds/Windows/UnityPlayer.dll", "Builds/Windows/Tycoon_Data/globalgamemanagers"):
@@ -276,6 +300,58 @@ class DossierFictif:
         for nom in chaine.ETAPES:
             etapes[nom].update(cle=p.cle(nom), sorties=p.sorties(nom))
         ecrire(p.f / "etat.json", self.etat)
+
+
+class Regard(DossierFictif, unittest.TestCase):
+    """Un défaut vu par le juge bloque la livraison, même quand toutes les mesures sont bonnes."""
+
+    def verdict(self, **change):
+        v = lire(self.d / "Fabrique/regard/verdict.json")
+        ecrire(self.d / "Fabrique/regard/verdict.json", v | change)
+        return regard.defauts(self.d)
+
+    def test_blocages(self):
+        self.assertEqual(regard.defauts(self.d), [])
+        self.assertIn("a_construit", str(self.verdict(a_construit=True)))
+        self.verdict(a_construit=False)
+        points = lire(self.d / "Fabrique/regard/verdict.json")["points"]
+        for i, cle in enumerate(regard.CLES):
+            pire = [dict(p) for p in points]
+            pire[i] = dict(id=cle, verdict="defaut", constat="Vue bâclée, à reprendre.")
+            self.assertIn("bâclée", str(self.verdict(points=pire)))
+            with self.assertRaises(Refus):
+                self.production._livraison()
+            self.assertIn(cle, str(self.verdict(points=points[:i] + points[i + 1:])))
+            # Un « conforme » ajouté après coup n'efface pas le défaut déjà constaté.
+            double = str(self.verdict(points=pire + [points[i]]))
+            self.assertIn("deux verdicts", double)
+            self.assertIn("bâclée", double)
+        for vide in (None, "conforme", [None]):
+            self.assertIn(regard.CLES[0], str(self.verdict(points=vide)))
+        fichier = self.d / "Fabrique/regard/verdict.json"
+        sain = fichier.read_bytes()
+        fichier.write_text("{abîmé", encoding="utf-8")
+        self.assertIn("illisible", str(regard.defauts(self.d)))
+        fichier.write_bytes(sain)
+        self.assertEqual(self.verdict(points=points), [])
+        (self.d / "Fabrique/revue/1-office.png").write_bytes(aplat(90))
+        self.assertIn("captures ont changé", str(regard.defauts(self.d)))
+        (self.d / "Fabrique/regard/verdict.json").unlink()
+        self.assertIn("Aucun regard", str(regard.defauts(self.d)))
+
+    def test_page_et_modele_de_reponse(self):
+        ou = regard.preparer(self.d)
+        page = (ou / "regard.html").read_text(encoding="utf-8")
+        for v in ("5-paysage-complet-large", "8-parking-01", "1-office", "attendu-paysage.png"):
+            self.assertIn(v, page)
+        self.assertEqual([p["id"] for p in lire(ou / "a-remplir.json")["points"]], regard.CLES)
+        (self.d / "Fabrique/revue/5-paysage-complet-large.png").unlink()
+        with self.assertRaises(Refus):
+            regard.preparer(self.d)
+
+    def test_circulation_refusee(self):
+        ecrire(self.d / "Fabrique/circulation.json", CIRCULATION | {"defauts": ["bus vide"]})
+        self.assertIn("circulation", str(preuves.verifier(self.d)))
 
 
 class Preuves(DossierFictif, unittest.TestCase):
@@ -365,6 +441,8 @@ class Preuves(DossierFictif, unittest.TestCase):
                     (revue / cible).write_bytes(distincte)
                     self.sceller()
                     self.assertEqual(preuves.verifier(self.d), [])
+                    # Une vue remplacée périme aussi le verdict du regard extérieur.
+                    erreurs = [e for e in erreurs if "depuis ce verdict" not in e]
                     self.assertEqual(len(erreurs), 1, erreurs)
                     for motif in ("dupliquée", source, cible):
                         self.assertIn(motif, erreurs[0])
@@ -385,7 +463,7 @@ class Preuves(DossierFictif, unittest.TestCase):
                  + zlib.crc32(bloc).to_bytes(4, "big") + image[-12:])
         self.assertNotEqual(copie, image)
         (revue / "2-fiche.png").write_bytes(copie)
-        erreurs = preuves.verifier_captures(self.d, {"facilities": []}, PASSAGES)
+        erreurs = preuves.verifier_captures(self.d, {"facilities": []}, PASSAGES | {"premiere_voiture_s": 1.8})
         self.assertEqual(len(erreurs), 1, erreurs)
         for motif in ("dupliquée", "1-accueil.png", "2-fiche.png"):
             self.assertIn(motif, erreurs[0])

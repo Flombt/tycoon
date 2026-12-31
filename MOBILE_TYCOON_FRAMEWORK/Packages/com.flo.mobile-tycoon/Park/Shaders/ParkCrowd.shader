@@ -34,6 +34,13 @@ Shader "Mobile Tycoon/Park Crowd"
             UNITY_SETUP_INSTANCE_ID(v);
             float4 clip = UNITY_ACCESS_INSTANCED_PROP(Props, _Clip);
             float part = v.texcoord1.x;
+            // Third part: the head, turned on its own towards what the person watches.
+            if (abs(part - 2) < .5)
+            {
+                float sine = sin(clip.w), cosine = cos(clip.w);
+                v.vertex.xz = float2(v.vertex.x * cosine + v.vertex.z * sine, v.vertex.z * cosine - v.vertex.x * sine);
+                v.normal.xz = float2(v.normal.x * cosine + v.normal.z * sine, v.normal.z * cosine - v.normal.x * sine);
+            }
             float3x4 m = Part(clip.x, part) * (1 - clip.z) + Part(clip.y, part) * clip.z;
             v.vertex.xyz = mul(m, float4(v.vertex.xyz, 1));
             v.normal = normalize(mul((float3x3)m, v.normal));

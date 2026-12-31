@@ -10,7 +10,7 @@ from pathlib import Path
 import struct
 import sys
 
-from . import chaine, comparaison, conception, modeles, parking
+from . import chaine, comparaison, conception, modeles, parking, regard
 from .commun import Refus, lire
 from .qa3d import dossier as qa3d
 
@@ -318,6 +318,12 @@ def verifier_captures(racine, site, mesures, fige=False):
     interface, anomalies = vues_interface(site, mesures, fige)
     erreurs.extend(anomalies)
     vues.extend(interface)
+    if not fige:
+        # L'ouverture vide, l'office et le paysage aux trois zooms : ce que les anciennes revues ne montraient jamais.
+        vues.extend(v for L in regard.POINTS for v in L[2] if v not in vues and not v.startswith("8-parking-"))
+        voiture = mesures.get("premiere_voiture_s")
+        if not comparaison.nombre(voiture) or not 0 < voiture <= 5:
+            erreurs.append("Première voiture absente dans les cinq secondes du lecteur")
     vues.extend(f"8-parking-{n:02}" for n in range(1, len(parking.NIVEAUX) + 1))
     images = {}
     for vue in vues + groupes:
@@ -444,7 +450,14 @@ def verifier(dossier):
                     except Refus as exc:
                         erreurs.extend(exc.defauts)
             attendu = mesures if etape == "epreuves" else mesures.get(champ)
-            if not r.get(champ) or r[champ] != attendu:
+            releve = r.get(champ)
+            if etape == "epreuves" and not fige:
+                from . import economie
+                tours = rapport("Fabrique/circulation.json")
+                if tours.get("defauts") != []:
+                    erreurs.append("Fabrique/circulation.json · trente minutes de circulation à reprendre")
+                releve = dict(releve or {}, **economie.bilan_circulation(tours)) if tours.get("releves") else None
+            if not releve or releve != attendu:
                 erreurs.append(f"{chemin} · {champ} absent ou différent de l’état enregistré")
 
         fichier("Fabrique/revue/premiere-image.html")
@@ -456,6 +469,8 @@ def verifier(dossier):
         for nom in ("Builds/Revue/Tycoon.exe", "Builds/Windows/Tycoon.exe", "Jouer.cmd", "START_HERE.md",
                     "Builds/Windows/UnityPlayer.dll", "Builds/Windows/Tycoon_Data/globalgamemanagers"):
             fichier(nom)
+        if not fige:
+            erreurs.extend(regard.defauts(p.d))
         qa3d.exiger_validation(p.d, p.concept)
     except Refus as exc:
         erreurs.append(str(exc))

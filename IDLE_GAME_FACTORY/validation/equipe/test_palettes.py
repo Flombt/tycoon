@@ -14,6 +14,7 @@ sys.path.insert(0, str(USINE))
 
 from atelier import themes
 from atelier.noyau import palette
+from atelier.noyau.palette import ROLES_NUANCES
 from usine import carte, maquettes, previsualisation
 from usine.commun import Refus, ecrire, lire
 
@@ -71,7 +72,11 @@ class Ambiances(unittest.TestCase):
         self.assertEqual((monde["sol"], monde["chemin"], monde["ciel"]), ("ACBDEF", "FF8000", "234567"))
         self.assertEqual(monde["dalle"], monde["bordure"])
         self.assertEqual(monde["brume"], .25)
-        self.assertEqual(themes.retouches(ambiance), {"or_": "122A37"})
+        retouches = themes.retouches(ambiance)
+        self.assertEqual(retouches["or_"], "122A37")
+        # Chaque rôle reçoit aussi un ton clair et un ton foncé, tirés de sa couleur du jeu.
+        self.assertEqual({k for k in retouches if k != "or_"},
+                         {f"{role}_{ton}" for role in ROLES_NUANCES for ton in "cf"})
         self.assertEqual(maquettes.teintes(ambiance)["accent"], "#122A37")
         self.assertEqual(themes.couleurs({"palette": "lagon"})["monde"]["sol"], "EBD09A")
         self.assertEqual(palette.COUL["or_"], "F4B83A")

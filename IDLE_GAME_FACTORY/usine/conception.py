@@ -43,6 +43,21 @@ def _ambiance(a, dire):
         dire("ambiance.palette · nom de palette attendu")
     if "visiteurs" in a and (type(a["visiteurs"]) is not int or a["visiteurs"] <= 0):
         dire("ambiance.visiteurs · entier positif attendu")
+    if "paysage" in a:
+        from .unity import kit_paysage
+        milieux = kit_paysage().milieux()
+        if a["paysage"] not in milieux:
+            dire("ambiance.paysage · choisir parmi " + ", ".join(milieux))
+    if "office" in a:
+        q = a["office"]
+        if not isinstance(q, dict) or set(q) - {"style", "frise", "texte"}:
+            dire('ambiance.office · objet {"style", "frise", "texte"} attendu')
+        else:
+            for cle, permis in (("style", themes.OFFICES), ("frise", themes.FRISES)):
+                if cle in q and q[cle] not in permis:
+                    dire(f"ambiance.office.{cle} · choisir parmi " + ", ".join(permis))
+            if "texte" in q and (not _texte(q["texte"]) or len(q["texte"]) > 12):
+                dire("ambiance.office.texte · douze caractères au plus")
     for cle in ("decor", "couleurs", "monde", "palette_retouches"):
         valeurs = a.get(cle, {})
         if not isinstance(valeurs, dict):
@@ -277,12 +292,13 @@ def controler(c):
     if d:
         return d
     a = c.get("arrivees", {})
-    if set(a) - {"avance", "cadence"}:
-        dire("arrivees · seules avance et cadence sont réglables dans le concept")
-    if type(a.get("avance", 80)) is not int or not 0 <= a.get("avance", 80) <= 600:
-        dire("arrivees.avance · de 0 à 600 secondes entières de simulation avant ouverture")
-    if not _nombre(a.get("cadence", 9)) or not 0 < a.get("cadence", 9) <= 600:
-        dire("arrivees.cadence · intervalle positif en secondes, jusqu’à 600")
+    if set(a) & {"avance", "cadence"}:
+        dire("arrivees · avance et cadence n'existent plus : un parc ouvre vide, sa première voiture arrive en cinq secondes. Régler « intervalle » : [mini, maxi] en secondes")
+    elif set(a) - {"intervalle"}:
+        dire("arrivees · seul « intervalle » est réglable : [secondes entre deux voitures quand le parking est vide, quand il est presque plein]")
+    q = a.get("intervalle", [8, 34])
+    if not isinstance(q, (list, tuple)) or len(q) != 2 or not all(_nombre(v) for v in q) or not 2 <= q[0] < q[1] <= 38:
+        dire("arrivees.intervalle · deux nombres croissants, de 2 à 38 secondes : au-delà, l'accès paraît arrêté")
     d.extend(defauts_escale(c))
     _ambiance(c["ambiance"], dire)
     zones, inst = c["zones"], c["installations"]

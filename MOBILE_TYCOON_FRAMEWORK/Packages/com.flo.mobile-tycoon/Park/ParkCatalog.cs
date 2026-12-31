@@ -51,7 +51,7 @@ namespace MobileTycoon.Park
 
     [Serializable] public sealed class ColorSpec { public string sol, bord, chemin, bordure, route, eau, ciel, soleil, ombre, lisiere, dalle; }
     [Serializable] public sealed class DecorSpec { public string m; public float x, z, r, s, rayon; public int zone; }
-    [Serializable] public sealed class StageSpec { public string id; public int level; public float[] boite; public EmployeeSpec[] employes; public MobileSpec[] mobiles; }
+    [Serializable] public sealed class StageSpec { public string id; public int level; public float[] boite; public EmployeeSpec[] employes, publics; public MobileSpec[] mobiles; }
     [Serializable] public sealed class EmployeeSpec { public float[] at; public float cap; public string pose; }
     [Serializable] public sealed class MobileSpec { public string nom, sorte; public float vitesse; public float[] volume; }
     [Serializable] public sealed class JointSpec { public string nom; public int parent; public float x, y, z; }

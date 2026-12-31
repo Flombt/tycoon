@@ -18,12 +18,12 @@ Exemple complet et validé : [parc-aquatique.json](../../../../exemples/parc-aqu
 | `id` | minuscules et tirets, identique au dossier |
 | `titre` | 24 caractères au plus, 18 conseillés |
 | `theme`, `univers` | le thème, puis une phrase qui fixe lieu, matières et couleurs |
-| `ambiance` | `palette`, `sol`, `ciel`, `decor`, et si besoin `monde`, `couleurs` et `palette_retouches` pour remplacer une teinte de matière par son code `#RRGGBB` |
+| `ambiance` | `palette`, `sol`, `ciel`, `decor`. `paysage` impose un milieu du [kit](../../../../../KIT_PAYSAGE/README.md) (`tempere`, `campagne`, `jardin`, `montagne`, `neige`, `mediterranee`, `lagon`, `desert`). `office` règle le bâtiment d’information : `style` (`chalet`, `mas`, `grange`, `paillote`, `adobe`, `pavillon`, `capsule`), `frise` (`damier`, `rayures`, `dents`, `losanges`, `unie`), `texte` de 12 caractères au plus. Et si besoin `monde`, `couleurs` et `palette_retouches` pour remplacer une teinte de matière par son code `#RRGGBB` |
 | `zones` | `titre`, `accroche` (une phrase, pour fixer l'idée : elle ne s'affiche pas), `nouveaute` |
 | `installations` | les bâtiments |
 | `parking` | `titre`, et si l'on veut `noms` : dix noms de niveaux. `terrain` oriente le choix automatique : `relief` (`plat`, `pente`, `ville`, `littoral`, `espace`), `largeur` de 32 à 90 m, `profondeur` de 23 à 60 m, `visiteurs` de 40 à 400. `modele` et `taille` (`compact`, `moyen`, `grand`) imposent un plan de la [bibliothèque](parking.md). Voir [le site et les accès](../../tycoon-accueil/SKILL.md) |
 | `sons` | facultatif : `tempo`, `gamme`, `instrument` (marimba, guitare, boite), `fond` (mer, oiseaux, vent, foule) |
-| `arrivees` | Facultatif. `avance` en secondes entières de simulation avant l’ouverture, de 0 à 600. `cadence` en secondes entre deux groupes, positive et au plus égale à 600. |
+| `arrivees` | Facultatif. `intervalle` : deux nombres croissants entre 2 et 38, les secondes entre deux voitures quand le parking est vide puis presque plein. Par défaut `[8, 34]`, avec un tirage irrégulier. `avance` et `cadence` sont refusés : un parc ouvre vide. |
 | `premier_choix` | Facultatif. `capacite` identifie une activité ouverte qui gagne des places au prochain palier. `guichet` vaut `vitesse` ou `places`. `billets` fixe le coût commun des deux offres entre 1 et 10 billets. Au départ la caisse est vide. Comparer les temps d’attente et les soldes à 60 et 180 secondes avec et sans achat. |
 | `duree_h` | facultatif : durée visée pour un joueur actif, 3 par défaut |
 

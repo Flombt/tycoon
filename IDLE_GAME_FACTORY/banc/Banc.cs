@@ -35,6 +35,7 @@ static class Banc
 #if !ECONOMIE_SEULE
             "eprouver" => Epreuves.Tout(site, Copie),
 #endif
+            "circuler" => Flux.Tout(site, Copie),
             _ => throw new ArgumentException(a[0])
         };
         Console.Out.Write(Ecrire(sortie));
@@ -65,6 +66,28 @@ static class Banc
         l.Sort((x, y) => x.Rang.CompareTo(y.Rang));
         return l;
     }
+
+    // Le parc d'un joueur ordinaire au moment où son parking atteint ce niveau. Un cran de plus : tout est acheté.
+    internal static void Vieillir(ParkSpec s, ParkState etat, int niveau)
+    {
+        etat.visitors.Clear();
+        etat.cars.Clear();
+        foreach (var a in Ordre(s))
+        {
+            if (a.Quoi == Upgrade.Parking && a.Cran >= niveau) break;
+            if (a.Quoi == Upgrade.Level) etat.facilities[a.Index].level = a.Cran + 1;
+            else if (a.Quoi == Upgrade.Speed) etat.facilities[a.Index].speed = a.Cran + 2;
+            else if (a.Quoi == Upgrade.Fare) etat.facilities[a.Index].fare = a.Cran + 2;
+            else if (a.Quoi == Upgrade.Zone) etat.zones = a.Index + 1;
+            else etat.parkingLevel = a.Cran + 1;
+        }
+        foreach (var f in etat.facilities) { f.lanes = Array.Empty<long>(); f.boardAt = f.runUntil = f.finishAt = f.readyAt = 0; f.draining = false; }
+        etat.parkingAt = 0;
+        // La navette vient de repartir : une mesure ne commence pas au milieu d'un arrêt.
+        etat.shuttleAt = etat.tick - 20 * ParkSession.Hz;
+    }
+
+    internal static ParkSession Ouvrir(this ParkSpec site) => site.OpenForVisitors();
 
     static int Rond(double v)
     {

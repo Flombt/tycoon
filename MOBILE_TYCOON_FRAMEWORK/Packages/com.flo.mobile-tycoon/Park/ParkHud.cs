@@ -127,7 +127,10 @@ namespace MobileTycoon.Park
             Icon(home.Face, HudSymbol.Locate, 26);
             bonusButton = Button(baseLayer, "bonus", "bonus-toggle", "Doubler les recettes", ShowBonus);
             bonusButton.Face.generateVisualContent += ctx => HudDockArt.Draw(ctx, bonusButton.Face, HudLayout.Forfait, HudDockArt.Kind.Bonus, lastBonus > 0);
-            Icon(bonusButton.Face, HudSymbol.Bonus, 28);
+            bonusButton.Ornaments.Add(() => new Rect(HudDockArt.Stub - 1, 0, 2, bonusButton.Face.layout.height));
+            var stub = Box(bonusButton.Face, "bonus-stub");
+            stub.style.width = HudDockArt.Stub;
+            Icon(stub, HudSymbol.Bonus, 28);
             var labels = Box(bonusButton.Face, "bonus-labels");
             Text(labels, "Gains ×2", "bonus-heading");
             bonusTime = Text(labels, "", "bonus-clock");

@@ -124,7 +124,7 @@ namespace MobileTycoon.Park
                 // The importer mirrors X: a half turn brings the workshop axes back (façade on -Z).
                 var world = Matrix4x4.Rotate(Quaternion.Euler(0, 180, 0)) * go.transform.worldToLocalMatrix;
                 var meshes = go.GetComponentsInChildren<MeshFilter>(true).Where(f => f.sharedMesh).ToArray();
-                if (key == "employe" || key.StartsWith("ville-") || key.StartsWith("parc-")) { outfits.Add(new OutfitEntry { key = key, mesh = Keep(Outfit(key, go, meshes, parts)) }); continue; }
+                if (key == "employe" || key.StartsWith("ville-") || key.StartsWith("parc-") || key.StartsWith("public-")) { outfits.Add(new OutfitEntry { key = key, mesh = Keep(Outfit(key, go, meshes, parts)) }); continue; }
                 var entry = new ModelEntry { key = key };
                 var mobiles = new List<MobileEntry>();
                 foreach (var f in meshes)
@@ -148,8 +148,8 @@ namespace MobileTycoon.Park
                 models.Add(entry);
             }
             catalog.models = models.ToArray();
-            // Town people first, then the park outfits, then the staff: the crowd counts on it.
-            catalog.outfits = outfits.OrderBy(o => o.key.StartsWith("ville-") ? 0 : o.key.StartsWith("parc-") ? 1 : 2).ThenBy(o => o.key, StringComparer.Ordinal).ToArray();
+            // Town people first, then the park outfits, the staff, then the supporters: the crowd counts on it.
+            catalog.outfits = outfits.OrderBy(o => o.key.StartsWith("ville-") ? 0 : o.key.StartsWith("parc-") ? 1 : o.key == "employe" ? 2 : 3).ThenBy(o => o.key, StringComparer.Ordinal).ToArray();
             var known = new HashSet<string>(models.Select(m => m.key));
             foreach (var f in spec.facilities) for (int i = 1; i <= f.levels.Length; i++) if (!known.Contains(f.id + "_" + i)) throw new BuildFailedException($"Modèle absent · {f.id}_{i}");
             foreach (string key in sheet.decor.Select(d => d.m).Concat(sheet.trees).Concat(new[] { "chantier", "navette", "voiture-1", "mecontent" }).Distinct()) if (!known.Contains(key)) throw new BuildFailedException("Modèle absent · " + key);

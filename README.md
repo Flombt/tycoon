@@ -93,9 +93,11 @@ mécaniques. Avant les modèles définitifs, joue une première minute avec le c
 au thème. Vérifie la capacité réelle, le premier gain, le premier achat et son effet
 visible. Calibre le premier investissement sur le débit observé dans ce scénario.
 
-Dès la première image, donne envie de rester. Montre un lieu reconnaissable en activité.
-Cadre son accès, le parking en dix niveaux choisi pour le site, ses visiteurs et deux
-sources de revenus en plus du guichet. Rends le bénéfice du premier achat visible en jeu.
+Dès la première image, donne envie de rester. Ouvre sur un lieu reconnaissable, prêt et vide :
+bâtiments soignés, vrai paysage de forêts, de clairières et de repères lointains, office en dur,
+parking rangé dont le premier niveau est déjà fini. La première voiture entre en moins de cinq
+secondes et dépose ses passagers. Prévois deux sources de revenus en plus du guichet.
+Rends le bénéfice du premier achat visible en jeu.
 Fais découvrir le prochain projet réel et sa condition de déblocage depuis l’office.
 Vérifie que le parc monte vers le haut à droite à l’ouverture, après recentrage et au
 dézoom, y compris dans un mini-test. Ouvre des quartiers latéraux avec des repères

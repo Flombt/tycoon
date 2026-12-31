@@ -40,13 +40,25 @@ Réserver le passage avant de semer le décor. Aligner chemin piéton, traversé
 
 Toucher l’office sur la carte, retrouver chacune des installations une fois, les ouvertes avant les projets, et vérifier les conditions des futures zones. Revenir d’une fiche sans frais. L’office ne s’améliore pas. Dans un mini-test, montrer les capacités et achats disponibles du scénario. Comparer les captures du lecteur et rejouer le [contrôle de départ](../../../validation/premiere-partie/README.md).
 
+## Ouverture d’une partie neuve
+
+Le parc est prêt et vide : bâtiments ouverts, aucun visiteur, aucune voiture garée, aucune recette. La première voiture entre par la route en moins de cinq secondes, se gare, puis dépose ses passagers. Les suivantes arrivent à intervalles irréguliers, plus longs quand le parking se remplit, réglables par `arrivees.intervalle` du concept. Une sauvegarde reprend exactement où elle s’est arrêtée.
+
+Ne jamais simuler une activité avant la première image pour la rendre vivante : ni préparation cachée, ni visiteur posé d’avance, ni voiture déjà garée. L’envie d’entrer vient des bâtiments, du paysage et de l’arrivée elle-même.
+
+Un car ne s’arrête que s’il dépose ou reprend quelqu’un. Chaque visiteur a une visite bornée, rentre et libère sa place de parking. La simulation de trente minutes aux niveaux 1, 2, 3, 5, 10 et parc complet, sur plusieurs graines, bloque la livraison : 45 secondes au plus sans arrivée, aucun arrêt vide, aucun visiteur sans fin, un parking qui se libère. Résultats dans `Fabrique/circulation.json`.
+
+## Office
+
+L’office est un vrai bâtiment dès le départ : murs, porte, fenêtres, toit en volume, enseigne et accessoires accordés au lieu. Jamais une dalle sous une toile. Il se voit sur le premier écran, se touche, ne coûte rien et ne s’améliore pas. Le style vient de la palette, ou de `ambiance.office` dans le [concept](../idle-game-factory/references/concept.md). La capture `1-office.png` se compare au niveau attendu.
+
 ## Composer la première image
 
 Avant de réserver les volumes, dessiner la scène de départ en portrait. Donner au paysage un motif qui identifie le thème sans texte. Lier cette silhouette à la première activité et au parcours. Distinguer par la toiture, les matériaux et la fonction le guichet, le second commerce et le point d’information. Préserver leurs accès sous les compteurs. Une grande surface uniforme demande une justification visible, par exemple un bassin navigable.
 
 Aménager les emprises libres avec des jardins ou des infrastructures réversibles. Libérer chaque parcelle au début des travaux et vérifier l’emprise maximale, les chemins et le niveau suivant. Adapter bordures, îlots, éclairage, bancs, panneaux et marquages aux places et au thème. Garder les rampes et l’eau visibles. Ne jamais présenter des places de décor comme une capacité disponible.
 
-Le paquet Park compose ces éléments dans `ParkPanorama` et `ParkArrival`. Pour une nouvelle famille, concevoir un relief, un geste animé et des accessoires propres au site. Relire le décor de repli avant de l’accepter. Sur partie neuve, décaler les premières arrivées pendant la mise en route et conserver les coûts, le solde de départ et les trajets réels. Reprendre directement une sauvegarde existante. Contrôler à l’écran les visiteurs et l’attraction en service, les mouvements des véhicules, puis les trois encaissements séparés. Distinguer toute animation de décor de la simulation.
+Le paquet Park compose ces éléments dans `ParkPanorama` et `ParkArrival`. Pour une nouvelle famille, concevoir un relief, un geste animé et des accessoires propres au site. Relire le décor de repli avant de l’accepter. Appliquer l’[ouverture d’une partie neuve](#ouverture-dune-partie-neuve). Reprendre directement une sauvegarde existante, sans rien rejouer. Contrôler à l’écran la première voiture, ses passagers, puis les encaissements séparés. Distinguer toute animation de décor de la simulation.
 
 Comparer la capture initiale au jeu de ski et à la version précédente, avec les commandes visibles. Examiner aussi un écran étroit. La grille de contraste aide à repérer les zones à revoir. La densité seule ne valide ni la composition, ni les occultations, ni la qualité des modèles. Appliquer la [recette visuelle](../../../validation/premiere-partie/README.md) aux jeux, copies, entraînements et scénarios courts.
 
@@ -58,10 +70,7 @@ Du bas de l’écran vers le fond du parc, la carte monte vers le haut à droite
 
 ## Donner envie de poursuivre la visite
 
-1. Montrer dès la première seconde une activité reconnaissable en mouvement, ses clients et son accès. Choisir un relief, un bâtiment ou un ouvrage qui fait comprendre le thème même en masquant le titre. Laisser au joueur le temps de regarder et la liberté de toucher la carte.
-2. Exposer une décision qu’il peut prendre avec son solde de départ. Montrer le bénéfice réel, par exemple une place supplémentaire. Le repère ouvre la fiche sans débit, le bouton d’achat y indique le prix. Après l’achat, laisser finir le cycle en cours, vérifier le changement visible et le nouveau débit de visiteurs.
-3. Donner une raison de continuer. Dans l’office, afficher après les équipements ouverts la prochaine attraction, avec son prix ou le quartier requis. Pour un réseau, montrer ce que le prochain trajet ou le prochain équipement permettra. Rattacher la promesse au contenu jouable du lieu, sans fenêtre imposée ni récompense fictive.
-4. Faire essayer une partie neuve sans donner la solution. Noter ce que la personne a compris, la première action qu’elle a choisie et ce qu’elle aimerait débloquer ensuite. Si l’un des trois manque, revoir le plan ou le retour visuel et refaire l’essai. Distinguer cette observation des contrôles automatiques et d’une mesure de rétention.
+Suivre les quatre points de [la première minute](../tycoon-premiere-minute/SKILL.md#donner-envie-de-poursuivre-la-visite).
 
 ## Rapprocher la maquette de la capture
 

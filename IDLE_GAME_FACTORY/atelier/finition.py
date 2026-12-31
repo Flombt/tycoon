@@ -136,6 +136,9 @@ def nappe(N):
     return bool(l > 1e-12 and ((N[vraies] @ (m / l)) / aires[vraies]).min() > .03)      # un flanc d'équerre : c'est une boîte sans couvercle
 
 
+BOUCHES = []      # surfaces (m²) des ouvertures gauches fermées d'office : batir.py les refuse au-delà d'un demi-mètre carré
+
+
 def fermer(me):
     """soude les lés d'une même toile, puis ferme les volumes laissés ouverts. Les nappes minces restent ouvertes."""
     R, ouvertes = _coques(me)
@@ -156,12 +159,14 @@ def fermer(me):
                 for g in e.link_faces:
                     if g not in vus: vus.add(g); pile.append(g)
         bord = {e for f in coque for e in f.edges if len(e.link_faces) == 1}
-        if bord and not nappe(np.array([(f.normal * f.calc_area())[:] for f in coque])):
+        matiere = me.materials[coque[0].material_index].name.split('.')[0] if len(me.materials) else ''
+        if bord and not matiere.endswith((' ecume', ' onde1', ' eau2')) and not nappe(np.array([(f.normal * f.calc_area())[:] for f in coque])):
             neuves = bmesh.ops.holes_fill(b, edges=list(bord), sides=0)['faces']; n += len(neuves)
             for f in neuves: f.material_index = coque[0].material_index; f.smooth = False; vus.add(f)
             # un bord festonné n'est pas plan : une face unique se plierait sur les festons, on ferme en éventail
             for f in neuves: f.normal_update()
             gauches = [f for f in neuves if len(f.verts) > 3 and max(abs(f.normal.dot(v.co - f.calc_center_median())) for v in f.verts) > .001]
+            BOUCHES.extend(f.calc_area() for f in gauches if max(abs(f.normal.dot(v.co - f.calc_center_median())) for v in f.verts) > .12)      # une gouttière en virage, pas un feston
             if gauches: vus.update(bmesh.ops.poke(b, faces=gauches)['faces'])
     b.to_mesh(me); b.free(); me.update()
     return n

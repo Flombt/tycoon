@@ -65,7 +65,7 @@ Pour une production complète, les deux relectures indépendantes suivent les co
 | `qa-navigation` | Enveloppes des bateaux, niveau d’eau et zones d’accostage | Intervalles à risque, dégagement de la quille et contacts prévus |
 | `qualite-tests` | Banc, tests ciblés, régressions et contrôles de preuve | Un ou deux scénarios à risque, constat avant et après |
 | `performance` | Analyse des mesures en lecture seule | Charge, temps et limite observée |
-| `regard-exterieur` | Première impression en lecture seule | Défauts visibles localisés, sans justification préalable |
+| `regard-exterieur` | Première impression en lecture seule, puis [verdict avant livraison](niveau-attendu.md#le-regard-qui-bloque-la-livraison) | Sept points jugés sur captures. Un défaut bloque la livraison |
 | `coherence-depot` | Versions, conflits et attributions en lecture seule | Écarts et ordre de résolution avant remise |
 | `revue-commit` | Contenu indexé et périmètre de la modification | Arbre examiné et écarts avant commit |
 | `revue-push` | Destination et révisions réellement envoyées | Avis avant l’envoi et comparaison de la branche après publication |

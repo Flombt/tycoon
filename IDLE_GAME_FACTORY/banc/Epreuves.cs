@@ -116,6 +116,13 @@ static class Epreuves
             if (k % 30 == 0) Banc.Reservations(plein, Non);
         }
         Reseau(plein, itineraires, mesures, Non);
+        // Toutes les places de tous les niveaux, sans attendre qu'un visiteur passe par la mauvaise.
+        float enjambee = plein.LongestStep(out var endroit);
+        mesures["pas_max_parking"] = Math.Round(enjambee, 3);
+        Non(enjambee > .13f, $"un piéton du parking avance de {enjambee:0.00} m d'une image à l'autre ({endroit})");
+        float passage = plein.NarrowestPass(out var etroit);
+        mesures["passage_etroit_m"] = Math.Round(passage, 3);
+        Non(passage < .03f, $"une voiture frôle une place occupée à {passage:0.00} m ({etroit})");
         mesures["pas_max"] = Math.Round(saut, 3);
         Non(saut > .13, $"un visiteur saute de {saut:0.00} m d'une image à l'autre ({ou})");
         Non(sautAcces > .6, $"un passager avance de {sautAcces:0.00} m par pas");
@@ -569,7 +576,7 @@ static class Epreuves
             }
             var trajet = new ParkSession(s, etat);
             int montees = 0, descentes = 0;
-            bool reparti = false, revenu = false;
+            bool reparti = false, revenu = false, repris = false;
             for (int k = 0; k < periode; k++)
             {
                 int avant = trajet.Visitors.Count, id = trajet.State.nextVisitor;
@@ -583,12 +590,13 @@ static class Epreuves
                 if (visible && ecart > .1f && reparti) revenu = true;
                 non((arrives > 0 || retours > 0) && (!visible || Math.Abs(ecart) > .001f),
                     $"navette N{niveau} · échange de passagers hors arrêt au pas {k}");
-                if (arrives > 0 && descentes == places / 2) trajet = new ParkSession(s, copie(trajet.State));
+                if (arrives > 0 && !repris) { repris = true; trajet = new ParkSession(s, copie(trajet.State)); }
             }
             mesures[$"navette_N{niveau}_descentes"] = descentes;
             mesures[$"navette_N{niveau}_retours"] = montees;
             non(!reparti || !revenu, $"navette N{niveau} · rotation incomplète");
-            non(descentes != places || montees != places,
+            // Une navette arrive au moins à moitié pleine et repart pleine quand assez de monde l'attend.
+            non(descentes > places || descentes < (places + 1) / 2 || montees != places,
                 $"navette N{niveau} · {places} places, {descentes} descentes, {montees} retours");
             non(!trajet.Visitors.Any(v => v.id == dernier && v.phase == Phase.Shuttle),
                 $"navette N{niveau} · la personne excédentaire ne patiente pas");

@@ -26,9 +26,6 @@ class Paysage(unittest.TestCase):
         connus = {m["id"] for m in json.loads((IDLE / "KIT_PAYSAGE/bibliotheque.json").read_text(encoding="utf-8"))["modeles"]}
         for palette in THEMES:
             conf = depart(palette)
-            if palette == "neige":
-                self.assertIsNone(conf)
-                continue
             self.assertLessEqual(cites(conf), connus, palette)
             self.assertGreaterEqual(len(conf["secteurs"]), 6, palette)
             self.assertFalse(conf["nappes"] or conf["poses"] or conf["vues"], "rien de propre à une autre carte")
@@ -129,6 +126,14 @@ class Paysage(unittest.TestCase):
         self.donnee.write_text('{"poses":[{"m":"modele-introuvable"}]}', encoding="utf-8")
         with self.assertRaisesRegex(unity.Refus, "modele-introuvable"):
             unity.paysage({}, self.jeu, neuf=False)
+
+    def test_deux_recettes_au_meme_contenu(self):
+        import compositions
+        conf = compositions.composition("tempere")
+        self.assertFalse(compositions.defauts(conf))
+        copie = dict(conf["recettes"][0], id="copie")
+        conf["recettes"].append(copie)
+        self.assertIn("même contenu", str(compositions.defauts(conf)))
 
     def test_station_sans_terre(self):
         self.assertFalse(unity.paysage({"ambiance": {"palette": "foret", "monde": {"dalle": True}}}, self.jeu))

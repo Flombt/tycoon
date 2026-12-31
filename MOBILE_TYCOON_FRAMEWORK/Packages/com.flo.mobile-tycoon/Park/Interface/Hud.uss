@@ -120,11 +120,15 @@
     position: absolute;
     left: 10px;
     bottom: 12px;
-    width: 112px;
+    min-width: 116px;
     height: 50px;
 }
-.bonus-toggle .face { justify-content: flex-start; padding-left: 5px; }
-.bonus-labels { margin-left: 8px; align-items: center; width: 66px; }
+/* Le talon porte l'icône, sa largeur suit les pointillés (HudDockArt.Stub).
+   Les deux lignes se centrent dans tout le reste. Le ticket s'élargit avec son texte :
+   aucune largeur fixe, sinon un texte plus long revient sur l'icône. */
+.bonus-toggle .face { justify-content: flex-start; padding-left: 0; padding-right: 0; }
+.bonus-stub { align-items: center; justify-content: center; flex-shrink: 0; padding-left: 2px; }
+.bonus-labels { flex-grow: 1; flex-shrink: 0; align-items: center; justify-content: center; padding-left: 10px; padding-right: 11px; }
 .bonus-heading, .bonus-clock {
     color: #162d4d;
     font-size: 13px;
@@ -169,20 +173,15 @@
 .panneaux .menu { width: 108px; height: 47px; margin-top: 2px; margin-right: 0; }
 .panneaux .menu .face { padding-right: 13px; }
 .panneaux .menu-text { font-size: 15px; }
-.panneaux .bonus-toggle { top: 10px; bottom: auto; width: 126px; }
-.panneaux .bonus-labels { margin-left: 4px; width: 72px; }
+.panneaux .bonus-toggle { top: 10px; bottom: auto; }
 .panneaux .bonus-heading { font-size: 14px; }
 .large-type.forfait .menu { width: 75px; }
 .large-type.forfait .nav-symbol { display: none; }
 .large-type.forfait .menu-text { font-size: 16px; margin-left: 0; }
-.large-type.forfait .bonus-toggle { width: 130px; }
-.large-type.forfait .bonus-labels { width: 82px; }
 .large-type .bonus-heading { font-size: 16px; }
 .large-type .bonus-clock { font-size: 15px; }
 .large-type.panneaux .menu { width: 128px; }
 .large-type.panneaux .menu-text { font-size: 17px; }
-.large-type.panneaux .bonus-toggle { width: 140px; }
-.large-type.panneaux .bonus-labels { width: 86px; }
 .wide-amount.panneaux .bonus-toggle { top: 63px; }
 .wide-amount .bonus-indicator { position: absolute; left: 0; top: 51px; }
 .wide-amount .notices { top: 118px; }
@@ -256,13 +255,11 @@
 .narrow .bonus-toggle { left: 6px; }
 .narrow.forfait .menu { width: 74px; margin-right: 4px; }
 .narrow.forfait .menu-text { font-size: 12px; margin-left: 1px; }
-.narrow.forfait .bonus-toggle { width: 104px; }
-.narrow.forfait .bonus-labels { width: 60px; }
+.narrow .bonus-toggle { min-width: 104px; }
+.narrow .bonus-labels { padding-left: 8px; padding-right: 8px; }
 .narrow.forfait .bonus-heading { font-size: 12px; }
 .narrow.forfait.large-type .menu { width: 66px; }
 .narrow.forfait.large-type .menu-text { font-size: 14px; margin-left: 0; }
-.narrow.forfait.large-type .bonus-toggle { width: 120px; }
-.narrow.forfait.large-type .bonus-labels { width: 74px; }
 .narrow.forfait.large-type .bonus-heading { font-size: 14px; }
 .tight.forfait .menu, .tight.forfait.large-type .menu { width: 48px; }
 .tight.forfait .menu-text { display: none; }

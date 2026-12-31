@@ -11,7 +11,7 @@ FICHIERS = {
                 "Assets/Jeu/Modeles/*.fbx", "Assets/Jeu/Textures/*.png"),
     "sons": ("Fabrique/sons.json", "Assets/Jeu/Sons/*.wav", "Assets/Jeu/Donnees/Sons.json"),
     "economie": ("Fabrique/Site.json", "Fabrique/prix.json", "Fabrique/equilibre.json"),
-    "epreuves": ("Fabrique/epreuves.json",),
+    "epreuves": ("Fabrique/epreuves.json", "Fabrique/circulation.json"),
     "compilation": ("Builds/Revue/**/*", "Assets/Jeu/Donnees/Site.json", "Assets/Jeu/Donnees/Vue.json"),
     "revue": ("Fabrique/revue/revue.json", "Fabrique/revue/*.png",
               "Fabrique/revue/paysage-accueil.csv", "Fabrique/revue/paysage-parc.csv", "Fabrique/revue/projection.json",

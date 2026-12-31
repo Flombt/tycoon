@@ -69,7 +69,7 @@ def mesurer(levels, cfg, out):
             if total>limit:
                 geo["issues"].append(dict(code="BUDGET_"+lod,object="Export "+lod,
                     problem="Budget de triangles dépassé",position=[0,0,0],measure=f"{total} / {limit}",
-                    severity="BLOQUANT",status="mesuré",correction="Proposer une réduction ciblée sur accord."))
+                    severity="BLOQUANT",status="mesuré",correction="Réduire les pièces les plus lourdes."))
         for probe in col["frames"][0].get("shoulders",[])[:1]:
             for hit in probe["cross_sections"]:
                 if hit["margin_m"] < -cfg["tolerance"]:

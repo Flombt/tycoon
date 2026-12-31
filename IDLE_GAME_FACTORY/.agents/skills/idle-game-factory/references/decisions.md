@@ -25,7 +25,7 @@ Partir du [guide des captures actuelles](snowlift.md). Les exemples de textes su
 ## Progression
 
 - Un achat coûte nettement plus que ce que rapporte un seul visiteur. Un premier barème où un skieur payait l'amélioration a été jugé trop facile. Le prix se compte en nombre de passages : quelques-uns au début, plusieurs dizaines à la fin.
-- Le tout début est généreux et peu chargé : deux ou trois bâtiments, un premier achat en quelques secondes.
+- Le tout début est généreux et peu chargé : deux ou trois bâtiments, un premier achat dans la première minute, avec l'argent des premiers visiteurs.
 - Chaque amélioration change quelque chose qu'on voit et quelque chose qu'on mesure.
 - Peu d'idées, bien finies. Une liste de seize nouveautés a été refusée. L'inspiration est Theme Park Tycoon, puis Supermarket Tycoon.
 - La durée d'un séjour doit remplir les bâtiments : si quatre visiteurs arrivent par minute, un bain de dix secondes reste vide.
@@ -65,11 +65,11 @@ Pour chaque nouveau jeu idle ou tycoon et chaque reprise de ces mécaniques, app
 
 ## Première vue des parcs et entraînements
 
-Appliquer [tycoon-accueil](../../tycoon-accueil/SKILL.md) avant la carte et les prix. Prévoir un office cliquable, le guichet, une activité et un service rémunérés dès l’ouverture, une route et un parking habité. Contrôler les gestes sur une partie neuve et examiner les captures au cadrage réel. Les mini-tests gardent leur économie courte et signalent les éléments décoratifs dans la revue.
+Appliquer [tycoon-accueil](../../tycoon-accueil/SKILL.md) avant la carte et les prix. Prévoir un office cliquable, le guichet, une activité et un service rémunérés dès l’ouverture, une route et un parking aménagé, vide à l’ouverture d’une partie neuve. Contrôler les gestes sur une partie neuve et examiner les captures au cadrage réel. Les mini-tests gardent leur économie courte et signalent les éléments décoratifs dans la revue.
 
 ## Relief dès la première image
 
-Flo souhaite retrouver la présence visuelle de Snowlift dans chaque thème, y compris les entraînements et les mini-tests. Le [skill d’accueil](../../tycoon-accueil/SKILL.md) et la [recette de départ](../../../../validation/premiere-partie/README.md) s’appliquent à chaque reprise. Vérifier le relief, les bâtiments reconnaissables, l’aménagement du parking et le mouvement dès l’ouverture. Montrer les captures et séparer les résultats de simulation du jugement visuel.
+Flo souhaite retrouver la présence visuelle de Snowlift dans chaque thème, y compris les entraînements et les mini-tests. Le [skill d’accueil](../../tycoon-accueil/SKILL.md) et la [recette de départ](../../../../validation/premiere-partie/README.md) s’appliquent à chaque reprise. Vérifier le relief, les bâtiments reconnaissables, l’aménagement du parking et l’[arrivée de la première voiture](../../tycoon-accueil/SKILL.md#ouverture-dune-partie-neuve) en moins de cinq secondes. Montrer les captures et séparer les résultats de simulation du jugement visuel.
 
 ## Orientation et prochaine attraction
 

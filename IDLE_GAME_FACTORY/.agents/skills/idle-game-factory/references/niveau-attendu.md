@@ -6,6 +6,20 @@ Regarder les images avant d'écrire le concept, puis comparer avec les captures 
 
 Commencer par les [captures de Snowlift 1.3.0 et du parc](snowlift.md). Les réglages du nouveau jeu suivent le parc. Les vues de la station gardent leur thème et leurs fonctions propres.
 
+## Le regard qui bloque la livraison
+
+Un jeu a déjà été livré avec un office en toile, des spectateurs en cubes, un parking éparpillé et un paysage vide, alors que tous les contrôles étaient verts. Mettre donc ces trois images à côté des captures du nouveau jeu, même zoom, même format.
+
+| Paysage | Office | Parking |
+| --- | --- | --- |
+| ![Forêts denses, rochers groupés, clairière](captures/qualite/paysage.png) | ![Chalet avec toit, vitrines et enseigne](captures/qualite/office.png) | ![Rangées continues le long de l’entrée](captures/qualite/parking.png) |
+
+1. Le pilote lance `python -B -m usine regard <jeu>` : la page `Fabrique/regard/regard.html` range les captures par question, à côté du niveau attendu.
+2. Un agent qui n’a pas construit le jeu, `regard-exterieur`, répond aux sept points par `conforme` ou `defaut`, avec un constat précis.
+3. Le pilote enregistre la réponse telle quelle dans `Fabrique/regard/verdict.json`. Un point en défaut, une capture absente ou changée depuis, ou un juge qui a construit le jeu bloque la livraison.
+
+Il manque quelque chose à l’œil : corriger la source, refaire les captures et refaire juger. Ne jamais adoucir le constat ni la règle.
+
 ## Ce que montre le jeu de ski
 
 | Image | À retrouver dans chaque jeu |
@@ -28,6 +42,8 @@ Commencer par les [captures de Snowlift 1.3.0 et du parc](snowlift.md). Les rég
 
 ## Ce que l'usine produit seule
 
+Ces vues datent d'avant la reprise du paysage, de l'office, du parking et du bouton « Gains ×2 ». Elles montrent la composition d'un écran et la progression d'un parc. Pour juger la finition, se servir uniquement des trois images de « Le regard qui bloque la livraison ».
+
 | Image | Commentaire |
 | --- | --- |
 | ![Fête foraine, départ](captures/usine/fete-foraine-depart.jpg) | Premier écran d'une fête foraine produite depuis une copie neuve de ce dossier : tout ce qui est ouvert tient dans l'image, la forêt autour. |
@@ -36,7 +52,6 @@ Commencer par les [captures de Snowlift 1.3.0 et du parc](snowlift.md). Les rég
 | ![Fête foraine terminée](captures/usine/fete-foraine-complet.jpg) | « Tout au maximum ». Les autres bâtiments viennent du catalogue. |
 | ![Parc aquatique, départ](captures/usine/parc-aquatique-depart.jpg) | Même commande, autre thème, aucun modèle fait pour ce jeu. |
 | ![Parc aquatique terminé](captures/usine/parc-aquatique-complet.jpg) | Propre et vivant, mais tout vient du catalogue : deux jeux faits ainsi se ressembleraient. |
-| ![Dix niveaux de parking](captures/usine/parking-dix-niveaux.jpg) | Exemple de progression du parking, à adapter au site et à l’emprise disponible. |
 
 ## Références de finition pour une première livraison
 

@@ -97,10 +97,10 @@ class ContratConcept(unittest.TestCase):
         c = copy.deepcopy(EXEMPLES[0])
         a = next(i for i in c["installations"] if i.get("ouvert") and i["role"] == "activity")
         c.update(premier_choix=dict(capacite=a["id"], guichet="places", billets=1),
-                 arrivees=dict(avance=92, cadence=15))
+                 arrivees=dict(intervalle=[9, 34]))
         conception.exiger(c)
-        for val in ([], {"avance": True}, {"avance": -3}, {"avance": 10.1},
-                    {"cadence": 0}, {"cadence": float("inf")}, {"cadenec": 5}):
+        for val in ([], {"avance": 92, "cadence": 15}, {"intervalle": 12}, {"intervalle": [20, 8]}, {"intervalle": [0, 20]},
+                    {"intervalle": [8, 60]}, {"intervalle": [8, float("inf")]}, {"intervalle": [True, 20]}, {"cadenec": 5}):
             self.refus(dict(c, arrivees=val), "arrivees")
         for val in ("guichet", None, {}, 1):
             self.refus(dict(c, premier_choix=dict(c["premier_choix"], guichet=val)), "premier_choix")

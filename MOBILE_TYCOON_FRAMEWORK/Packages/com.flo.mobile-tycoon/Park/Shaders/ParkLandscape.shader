@@ -25,7 +25,8 @@ Shader "Mobile Tycoon/Park Landscape"
             UNITY_INITIALIZE_OUTPUT(Input, o);
             float2 at = float2(unity_ObjectToWorld._m03, unity_ObjectToWorld._m23);
             half own = draw(floor(at * 7.3)) - .5, field = sin(at.x * .061 + 1.3) * sin(at.y * .053);
-            o.lean = 1 + _Vary * ((own * 1.5 + field * .55) + half3(1.1, .25, -.9) * (draw(floor(at * 5.1) + 17) - .5));
+            // Two neighbours of one kind never have the same green: lighter or darker, warmer or cooler.
+            o.lean = 1 + _Vary * ((own * 1.9 + field * .55) + half3(1.7, .35, -1.3) * (draw(floor(at * 5.1) + 17) - .5));
         }
         void surf (Input IN, inout SurfaceOutput o)
         {

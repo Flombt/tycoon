@@ -17,6 +17,15 @@ Reliefs : `plat`, `pente`, `ville`, `littoral`, `espace`. Pour imposer un plan :
 
 Deux jeux voisins ne reçoivent pas le même plan. Un même plan change de matière, d'arbres, d'abris et de couleurs avec le jeu.
 
+## Des places rangées
+
+- Le premier niveau est un vrai petit parking : une rangée continue près de l’entrée, déjà finie.
+- Chaque niveau prolonge la dernière rangée, puis ouvre la voisine. Jamais une place ici et une autre à l’opposé.
+- Dans une rangée, les places se touchent et regardent du même côté. Les îlots plantés séparent des rangées entières.
+- L’espace pas encore ouvert reste d’un seul tenant, sans marquage ni promesse.
+
+`usine/parkings/controle.py` refuse un plan qui s’en écarte, aux dix niveaux des 27 configurations. Regarder ensuite les niveaux 1 à 5 à côté du [niveau attendu](../idle-game-factory/references/captures/qualite/parking.png) : un parking conforme aux chiffres mais éparpillé à l’œil bloque la livraison.
+
 ## Ce qui va ensemble
 
 Un plan décrit d'un coup la chaussée, les places, les marches à pied, la rampe d'accès et le portillon. Le modèle Blender, la carte, la simulation et les contrôles lisent les mêmes lignes. La route du parc se courbe avant et après le parking, hors du paysage utile. Ne jamais déplacer un arbre, une place ou un poteau dans le modèle seul : corriger le plan dans `usine/parkings/catalogue.py` ou la règle dans `atelier/parkings3d.py`.

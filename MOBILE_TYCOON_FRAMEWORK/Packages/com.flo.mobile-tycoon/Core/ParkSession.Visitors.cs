@@ -21,7 +21,8 @@ namespace MobileTycoon.Park
                     if (rank > 0) target = MathF.Max(target, line[rank - 1].along + Pitch * .92f);
                     if (v.along > target)
                     {
-                        float next = MathF.Max(target, v.along - step);
+                        // Nobody dawdles in an empty line: far from the person ahead, the walk is brisk.
+                        float next = MathF.Max(target, v.along - step * (v.along - target > 2.5f ? 1.55f : 1));
                         v.walked += v.along - next;
                         v.along = next;
                     }
@@ -246,12 +247,57 @@ namespace MobileTycoon.Park
             Raise(new ParkEvent(ParkEventKind.Sale, i, paid, v.id));
         }
 
+        // A visit has an end: once its time is over, whoever has had a ride goes home after what they are doing.
+        // The length follows the car park, so that a small one empties as fast as it fills.
+        bool Done(Visitor v)
+        {
+            if (v.car == Excursion) return false;
+            var car = v.car >= 0 ? CarOf(v) : null;
+            return car != null && car.home || (Tick - v.born) * StepSeconds > Visit;
+        }
+
+        float Visit => Math.Clamp(Lot.stalls * 13f, 75, 300);
+
+        // On the way out one guest in three stops at the shop and another sits down for a while. One stop, once,
+        // and none at all when the car park needs the place.
+        int LastStop(Visitor v)
+        {
+            if (v.car >= 0 && CarOf(v) is Car car && car.home || v.id % 3 == 0) return -1;
+            string role = v.id % 3 == 1 ? "shop" : "rest";
+            int best = -1;
+            float near = float.MaxValue;
+            for (int i = 0; i < state.facilities.Length; i++)
+            {
+                if (Site.facilities[i].role != role || state.facilities[i].level == 0 || (v.done & 1L << i) != 0 || reserved[i] >= QueuePlaces(i)) continue;
+                var path = network.Path(v.from, Site.facilities[i].door, v.epoch);
+                if (path != null && path.Length < near) { near = path.Length; best = i; }
+            }
+            return best;
+        }
+
+        // Every guest wants what the park really offers, each activity once.
+        int Program()
+        {
+            int open = 0;
+            for (int i = 0; i < state.facilities.Length; i++)
+                if (Site.facilities[i].role == "activity" && state.facilities[i].level > 0) open++;
+            return open <= 1 ? 1 : open == 2 ? 1 + (int)(Random() * 2) : 2 + (int)(Random() * (open > 4 ? 2 : 1.5f));
+        }
+
+        bool Untried(Visitor v)
+        {
+            for (int i = 0; i < state.facilities.Length; i++)
+                if (Site.facilities[i].role == "activity" && state.facilities[i].level > 0 && (v.done & 1L << i) == 0) return true;
+            return false;
+        }
+
         void Decide(Visitor v)
         {
             float elapsed = (Tick - v.since) * StepSeconds;
-            v.hunger = MathF.Min(1.2f, v.hunger + elapsed / 260);
+            // Appetites follow the length of a visit: a guest who stays a few minutes still gets hungry once.
+            v.hunger = MathF.Min(1.2f, v.hunger + elapsed / 190);
             v.thirst = MathF.Min(1.2f, v.thirst + elapsed / 190);
-            v.relief = MathF.Min(1.2f, v.relief + elapsed / 300);
+            v.relief = MathF.Min(1.2f, v.relief + elapsed / 230);
             v.epoch = state.zones;
             if (!v.paid)
             {
@@ -269,6 +315,13 @@ namespace MobileTycoon.Park
                 Walk(v, Site.facilities[v.goal].door);
                 return;
             }
+            if (Done(v))
+            {
+                int last = LastStop(v);
+                if (last >= 0) Go(v, last); else Leave(v);
+                return;
+            }
+            if (v.wants > 0 && !Untried(v)) v.wants = 0;
             int best = Choose(v);
             if (v.relief > .95f || v.hunger > 1.05f) v.mood = MathF.Max(0, v.mood - .06f);
             if (best >= 0) { Go(v, best); return; }
@@ -300,10 +353,10 @@ namespace MobileTycoon.Park
                 switch (spec.role)
                 {
                     case "activity":
-                        if (v.wants <= 0) continue;
+                        if (v.wants <= 0 || seen) continue;
                         if (Missing(v, spec.requires)) continue;
-                        // Everyone wants the star attraction, but tries what is close and new first.
-                        want = (1.1f + .1f * spec.appeal * (1 + .08f * (state.facilities[i].level - 1))) * (seen ? .4f : 1) + Random() * .7f;
+                        // Everyone wants the star attraction, but tries what is close first.
+                        want = 1.1f + .1f * spec.appeal * (1 + .08f * (state.facilities[i].level - 1)) + Random() * .7f;
                         break;
                     case "change":
                         if (seen || v.wants <= 0) continue;
@@ -321,7 +374,7 @@ namespace MobileTycoon.Park
                 float wait = 60f * reserved[i] / MathF.Max(1, PerMinute(i));
                 float score = want - path.Length / reach - wait / 70 + Random() * .55f;
                 if (spec.role != "activity") { if (score > top) { top = score; best = i; } continue; }
-                int people = Expected(i) + (seen ? 1000 : 0);
+                int people = Expected(i);
                 if (people < crowd || people == crowd && score > tie) { crowd = people; tie = score; fun = i; }
             }
             return fun >= 0 && tie > top ? fun : best;

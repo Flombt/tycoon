@@ -1,0 +1,200 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using MobileTycoon.Park;
+
+// La circulation telle que la personne la regarde : une demi-heure, à chaque âge du parking, avec plusieurs graines.
+// Ce contrôle ne lit que l'état public du moteur. Il se compile donc aussi avec le paquet d'un jeu déjà livré,
+// ce qui permet de vérifier qu'il refuse bien une ancienne circulation.
+static class Flux
+{
+    public const int Duree = 30 * 60, SansArrivee = 45, PremiereVoiture = 5;
+    // Un séjour se termine : même au bout du plus grand parc, un quart d'heure suffit à tout le monde.
+    const int SejourMax = 15 * 60, PleinSansDepart = 75;
+    const double PartPlein = .6;
+    static readonly int[] Niveaux = { 1, 2, 3, 5, 10 };
+    static readonly uint[] Graines = { 2463534242, 7919, 104729, 1299709, 15485863 };
+
+    sealed class Releve
+    {
+        public string cas;
+        public int niveau, places, arrivees, arrivees_navette, arrets_navette, arrets_vides, passages_sans_arret, descentes, montees,
+            departs, visiteurs, visiteurs_max, sejours, promenades_max, retours_max;
+        public uint graine;
+        public double sans_arrivee_s, sans_arrivee_a, sans_voiture_s, plein_part, plein_sans_depart_s, sejour_median_s, sejour_max_s, cycle_voiture_s,
+            pas_apres_30_min_s;
+    }
+
+    public static object Tout(ParkSpec s, Func<ParkState, ParkState> copie)
+    {
+        var defauts = new List<string>();
+        var plan = new List<(string cas, int niveau, uint graine)>();
+        int fin = s.parking.levels.Length;
+        foreach (uint g in Graines)
+        {
+            foreach (int n in Niveaux.Where(n => n <= fin)) plan.Add(($"parking N{n}", n, g));
+            plan.Add(("parc complet", fin + 1, g));
+        }
+        var r = new Releve[plan.Count];
+        Parallel.For(0, plan.Count, k => r[k] = Mesurer(s, copie, plan[k].cas, plan[k].niveau, plan[k].graine));
+        Ouverture(s, defauts, out double premiere);
+        foreach (var x in r)
+        {
+            void Non(bool faute, string quoi) { if (faute) defauts.Add($"{x.cas}, graine {x.graine} · {quoi}"); }
+            Non(x.sans_arrivee_s > SansArrivee, $"{x.sans_arrivee_s:0} s sans arrivée de véhicule vers {x.sans_arrivee_a / 60:0.0} min");
+            Non(x.arrets_vides > 0, $"{x.arrets_vides} arrêts de navette sans descente ni montée sur {x.arrets_navette}");
+            Non(x.places > 0 && x.arrets_navette == 0 && Sieges(s, x.niveau) > 0, "la navette annoncée ne s'arrête jamais");
+            Non(x.sejour_max_s > SejourMax, $"un visiteur reste {x.sejour_max_s / 60:0.0} min sans repartir");
+            Non(x.pas_apres_30_min_s < 0, "des visiteurs ne quittent plus le parc après sa fermeture");
+            Non(x.plein_part > PartPlein, $"parking plein {x.plein_part:P0} du temps");
+            Non(x.plein_sans_depart_s > PleinSansDepart, $"parking plein {x.plein_sans_depart_s:0} s sans qu'une voiture reparte");
+            Non(x.departs * 2 < x.arrivees, $"{x.departs} voitures reparties pour {x.arrivees} arrivées");
+            Non(x.retours_max > 2, $"un visiteur refait {x.retours_max} fois la même activité");
+            Non(x.promenades_max > 3, $"un visiteur se promène {x.promenades_max} fois de suite sans rien faire");
+        }
+        return new
+        {
+            defauts, seuils = new { duree_s = Duree, sans_arrivee_s = SansArrivee, premiere_voiture_s = PremiereVoiture, sejour_max_s = SejourMax,
+                plein_sans_depart_s = PleinSansDepart, plein_part = PartPlein, graines = Graines },
+            premiere_voiture_s = premiere, releves = r
+        };
+    }
+
+    static int Sieges(ParkSpec s, int niveau) => s.parking.levels[Math.Min(niveau, s.parking.levels.Length) - 1].shuttleSeats;
+
+    // Une partie neuve montre des bâtiments prêts et personne : la première voiture se voit arriver dans les cinq secondes.
+    static void Ouverture(ParkSpec s, List<string> defauts, out double premiere)
+    {
+        var j = s.Ouvrir();
+        if (j.Visitors.Count > 0) defauts.Add($"ouverture · {j.Visitors.Count} visiteurs déjà dans le parc");
+        int garees = j.State.cars.Count(c => c.phase == CarPhase.Parked);
+        if (garees > 0) defauts.Add($"ouverture · {garees} voitures déjà garées");
+        premiere = -1;
+        long debut = j.Tick;
+        for (int k = 0; k <= 60 * ParkSession.Hz && premiere < 0; k++)
+        {
+            if (j.State.cars.Any(c => EnVue(j, c))) premiere = Math.Round((j.Tick - debut) / (double)ParkSession.Hz, 2);
+            else j.Step();
+        }
+        if (garees > 0 || premiere < 0 || premiere > PremiereVoiture)
+            defauts.Add(premiere < 0 ? "ouverture · aucune voiture pendant la première minute" : $"ouverture · première voiture attendue en 5 s, vue à {premiere:0.0} s");
+        // Elle se gare, ses passagers entrent, et elle finit par repartir avec eux.
+        for (int k = 0; k < 480 * ParkSession.Hz && !j.State.cars.Any(c => c.phase == CarPhase.Leaving); k++) j.Step();
+        if (!j.State.cars.Any(c => c.phase == CarPhase.Leaving)) defauts.Add("ouverture · aucune voiture ne repart pendant les huit premières minutes");
+    }
+
+    // Le parking est large d'une vingtaine de mètres : à cette distance, la voiture est dans le premier écran.
+    static bool EnVue(ParkSession j, Car c) => Math.Abs(j.Where(c, j.Tick * ParkSession.StepSeconds).At.x - j.Site.parking.x) < 18;
+
+    static Releve Mesurer(ParkSpec s, Func<ParkState, ParkState> copie, string cas, int niveau, uint graine)
+    {
+        var etat = copie(new ParkSession(s).State);
+        Banc.Vieillir(s, etat, niveau);
+        etat.seed = graine;
+        etat.nextCarAt = etat.tick + 1;
+        etat.goal = s.goals?.Length ?? 0;
+        var j = new ParkSession(s, etat);
+        var x = new Releve { cas = cas, niveau = niveau, graine = graine, places = j.State.parkingLevel > 0 ? s.parking.levels[j.State.parkingLevel - 1].stalls : 0 };
+        long debut = j.Tick, derniere = debut, voiture = debut, depart = debut, plein = 0;
+        int voitures = j.State.nextCar, fin = Duree * ParkSession.Hz;
+        var entree = new Dictionary<int, long>();
+        var arrivee = new Dictionary<int, long>();
+        var sejours = new List<double>();
+        var cycles = new List<double>();
+        var vus = new Dictionary<int, (Phase phase, int but, int promenades)>();
+        var passages = new Dictionary<(int, int), int>();
+        bool arret = false, enVue = false, servi = false;
+        int descentes = 0, montees = 0;
+
+        void Silence() { double t = (j.Tick - derniere) / (double)ParkSession.Hz; if (t > x.sans_arrivee_s) { x.sans_arrivee_s = Math.Round(t, 1); x.sans_arrivee_a = (derniere - debut) / (double)ParkSession.Hz; } derniere = j.Tick; }
+
+        for (int k = 0; k < fin; k++)
+        {
+            var quai = new HashSet<int>(j.Visitors.Where(v => v.phase == Phase.Shuttle).Select(v => v.id));
+            int avant = j.State.nextVisitor;
+            j.Step();
+            if (j.State.nextCar != voitures)
+            {
+                voitures = j.State.nextCar;
+                x.arrivees++;
+                x.sans_voiture_s = Math.Max(x.sans_voiture_s, Math.Round((j.Tick - voiture) / (double)ParkSession.Hz, 1));
+                voiture = j.Tick;
+                Silence();
+            }
+
+            bool visible = j.Shuttle(j.Tick * ParkSession.StepSeconds, out var pose);
+            bool immobile = visible && Math.Abs(pose.At.x - s.parking.shuttleX) < .02f && Sieges(s, niveau) > 0;
+            if (visible) enVue = true;
+            foreach (var v in j.Visitors) { quai.Remove(v.id); if (v.id > avant && v.car == -1) descentes++; }
+            montees += quai.Count;
+            if (immobile && !arret) { arret = true; descentes = j.Visitors.Count(v => v.id > avant && v.car == -1); montees = quai.Count; }
+            else if (!immobile && arret)
+            {
+                arret = false;
+                servi = true;
+                x.arrets_navette++;
+                x.descentes += descentes; x.montees += montees;
+                if (descentes + montees == 0) x.arrets_vides++;
+                if (descentes > 0) x.arrivees_navette++;
+                if (descentes + montees > 0) Silence();          // elle dépose ou elle reprend : dans les deux cas, on la voit arriver pour quelqu'un
+            }
+            if (!visible && enVue) { if (!servi) x.passages_sans_arret++; enVue = servi = false; }
+
+            int garees = 0;
+            foreach (var c in j.State.cars)
+            {
+                if (!arrivee.ContainsKey(c.id)) arrivee[c.id] = j.Tick;
+                if (c.phase == CarPhase.Leaving && arrivee[c.id] > 0)
+                {
+                    cycles.Add((j.Tick - arrivee[c.id]) / (double)ParkSession.Hz);
+                    arrivee[c.id] = -1;
+                    x.departs++;
+                    depart = j.Tick;
+                }
+                if (c.phase != CarPhase.Leaving) garees++;
+            }
+            if (garees >= x.places) { plein++; x.plein_sans_depart_s = Math.Max(x.plein_sans_depart_s, Math.Round((j.Tick - depart) / (double)ParkSession.Hz, 1)); }
+            else depart = j.Tick;
+
+            var ici = new HashSet<int>();
+            foreach (var v in j.Visitors)
+            {
+                ici.Add(v.id);
+                if (!entree.ContainsKey(v.id)) { entree[v.id] = j.Tick; vus[v.id] = (v.phase, v.goal, 0); x.visiteurs++; }
+                var m = vus[v.id];
+                if (v.phase == Phase.Ride && m.phase != Phase.Ride && s.facilities[v.goal].role == "activity")
+                {
+                    var cle = (v.id, v.goal);
+                    passages[cle] = passages.GetValueOrDefault(cle) + 1;
+                    x.retours_max = Math.Max(x.retours_max, passages[cle]);
+                }
+                int promenades = v.phase == Phase.Ride ? 0 : v.phase == Phase.Pause && m.phase != Phase.Pause ? m.promenades + 1 : m.promenades;
+                x.promenades_max = Math.Max(x.promenades_max, promenades);
+                vus[v.id] = (v.phase, v.goal, promenades);
+                x.sejour_max_s = Math.Max(x.sejour_max_s, Math.Round((j.Tick - entree[v.id]) / (double)ParkSession.Hz, 1));
+            }
+            x.visiteurs_max = Math.Max(x.visiteurs_max, ici.Count);
+            foreach (int id in vus.Keys.Where(id => !ici.Contains(id)).ToArray())
+            {
+                sejours.Add((j.Tick - entree[id]) / (double)ParkSession.Hz);
+                vus.Remove(id);
+            }
+        }
+        Silence();
+        x.plein_part = Math.Round(plein / (double)fin, 3);
+        x.sejours = sejours.Count;
+        x.sejour_median_s = Mediane(sejours);
+        x.cycle_voiture_s = Mediane(cycles);
+
+        // Plus personne n'entre : chacun doit finir sa visite et retrouver sa voiture ou la navette.
+        var dernier = new ParkSession(s, copie(j.State));
+        dernier.State.nextCarAt = long.MaxValue;
+        int restants = dernier.State.nextVisitor + dernier.State.cars.Sum(c => c.toDrop), t0 = 0;
+        for (; t0 < SejourMax * ParkSession.Hz && dernier.Visitors.Any(v => v.id <= restants && v.car >= 0); t0++) dernier.Step();
+        x.pas_apres_30_min_s = t0 < SejourMax * ParkSession.Hz ? Math.Round(t0 / (double)ParkSession.Hz, 1) : -1;
+        return x;
+    }
+
+    static double Mediane(List<double> l) { if (l.Count == 0) return 0; l.Sort(); return Math.Round(l[l.Count / 2], 1); }
+}

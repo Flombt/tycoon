@@ -8,7 +8,7 @@
   "premier_choix": {
     "capacite": "envol",
     "guichet": "places",
-    "billets": 2
+    "billets": 1
   },
   "evenement": {
     "titre": "Le convoi des ruches",
@@ -720,7 +720,9 @@
     }
   ],
   "arrivees": {
-    "avance": 92,
-    "cadence": 15
+    "intervalle": [
+      9,
+      34
+    ]
   }
 }

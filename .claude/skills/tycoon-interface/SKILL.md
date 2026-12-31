@@ -25,6 +25,10 @@ L'interface est déjà écrite et reprise par chaque jeu : `ParkHud.cs`, `ParkHu
 
 Les cadres rouges ont été supprimés dans treize menus : le résumé qui répète la ligne du dessous, le conseil « Maintiens +1 », l'effet déjà écrit sur le bouton, l'état dont personne ne se sert, « L'autre profil sera conservé ». Le style, les couleurs et l'ordre n'ont pas bougé. Appliquer le même tri à tout écran nouveau : si une phrase redit un chiffre visible, elle part.
 
+## Le texte d'un bouton respire
+
+Aucun texte de bouton ne touche une icône, un bord ou une décoration. Laisser la largeur suivre le texte et réserver la place de l'icône et du pointillé, jamais une largeur fixe choisie pour un seul libellé. Le ticket « Gains ×2 » garde ses deux lignes centrées dans l'espace qui lui reste. La revue mesure ces écarts dans les trois formats, texte normal et agrandi, bonus actif et inactif, et garde les captures `8-ticket-*`. Un contact bloque la livraison.
+
 ## Vérifier
 
 La revue de l'usine joue ces écrans en 486 × 864, 390 × 844 et 360 × 640 et garde les captures dans `Fabrique/revue`. Regarder la carte, une fiche courte et une longue, le solde insuffisant, le maximum, les réglages et le texte agrandi. Chercher les débordements, les coupures et les textes qu'on pourrait retirer.
