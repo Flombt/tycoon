@@ -1,0 +1,682 @@
+{
+  "id": "karting",
+  "titre": "Karting Tycoon",
+  "theme": "karting",
+  "evenement": {
+    "modele": "ecurie",
+    "icone": "star",
+    "titre": "Écurie invitée",
+    "raison": "Le camion dépose un kart pour les essais privés du dimanche."
+  },
+  "univers": "Autodrome des pins, dans une pinède du Var. Vibreurs corail, stands turquoise, tours de chronométrage et pont du Grand Prix.",
+  "ambiance": {
+    "palette": "foret",
+    "sol": "herbe",
+    "ciel": "#B1E4F6",
+    "decor": {
+      "arbre": [
+        "pin",
+        "feuillu-rond"
+      ],
+      "arbuste": [
+        "buisson",
+        "herbes"
+      ],
+      "rocher": [
+        "rocher"
+      ],
+      "fleur": [
+        "massif"
+      ],
+      "banc": [
+        "banc"
+      ],
+      "lampe": [
+        "lampadaire"
+      ],
+      "poubelle": [
+        "poubelle"
+      ],
+      "objet": [
+        "drapeau",
+        "jardiniere"
+      ]
+    },
+    "couleurs": {
+      "a": "corail",
+      "b": "turquoise",
+      "c": "citron",
+      "toit": "nuit",
+      "toitj": "corail",
+      "pave": "calcaire3",
+      "piste": "anthracite",
+      "embleme": "etoile"
+    }
+  },
+  "zones": [
+    {
+      "titre": "Le Paddock",
+      "accroche": "Premiers tours sous les pins",
+      "nouveaute": "Chrono individuel et stands"
+    },
+    {
+      "titre": "Les Esses",
+      "accroche": "Changements de direction",
+      "nouveaute": "Slalom et buvette"
+    },
+    {
+      "titre": "La Corniche",
+      "accroche": "Le sommet du vallon",
+      "nouveaute": "Circuit en hauteur et podium"
+    }
+  ],
+  "parking": {
+    "titre": "Parking du paddock",
+    "terrain": {
+      "relief": "plat",
+      "largeur": 48,
+      "profondeur": 36,
+      "visiteurs": 180
+    }
+  },
+  "installations": [
+    {
+      "id": "accueil",
+      "titre": "Pass paddock",
+      "action": "Achètent leur entrée",
+      "unite": "entrées",
+      "role": "entrance",
+      "zone": 0,
+      "mode": "guichet",
+      "emprise": [
+        13,
+        7
+      ],
+      "hauteur": 6,
+      "attrait": 3,
+      "prix": 8,
+      "decor3d": "portique",
+      "paliers": [
+        {
+          "nom": "Grille",
+          "apport": "Un poste pour les passes",
+          "places": 1,
+          "duree": 5,
+          "file": 8
+        },
+        {
+          "nom": "Deux guichets",
+          "apport": "Deux familles servies à la fois",
+          "places": 2,
+          "duree": 5,
+          "file": 10
+        },
+        {
+          "nom": "Auvent rayé",
+          "apport": "Une file à l’abri",
+          "places": 3,
+          "duree": 4.5,
+          "file": 14
+        },
+        {
+          "nom": "Porche étoilé",
+          "apport": "Quatre guichets",
+          "places": 4,
+          "duree": 4.5,
+          "file": 18
+        },
+        {
+          "nom": "Grande porte",
+          "apport": "Cinq guichets et une arche",
+          "places": 5,
+          "duree": 4,
+          "file": 22
+        }
+      ],
+      "ouvert": 1
+    },
+    {
+      "id": "pins",
+      "titre": "Sprint des Pins",
+      "zone": 0,
+      "attrait": 5,
+      "prix": 12,
+      "emprise": [
+        18,
+        13
+      ],
+      "hauteur": 5,
+      "role": "activity",
+      "mode": "circuit",
+      "monture": "kart",
+      "decor3d": "pins",
+      "action": "Pilotent un kart",
+      "unite": "tours",
+      "personnel": "Mécanos",
+      "qualite": "Tarif",
+      "vedette": true,
+      "ouvert": 1,
+      "paliers": [
+        {
+          "nom": "Grille",
+          "apport": "2 karts au stand",
+          "places": 2,
+          "duree": 12,
+          "file": 8,
+          "intervalle": 6.0,
+          "voies": 1
+        },
+        {
+          "nom": "Arche",
+          "apport": "3 karts au stand",
+          "places": 3,
+          "duree": 12,
+          "file": 10,
+          "intervalle": 5.83,
+          "voies": 1
+        },
+        {
+          "nom": "Chrono",
+          "apport": "4 karts au stand",
+          "places": 4,
+          "duree": 12,
+          "file": 12,
+          "intervalle": 5.66,
+          "voies": 1
+        },
+        {
+          "nom": "Tribune",
+          "apport": "5 karts au stand",
+          "places": 5,
+          "duree": 12,
+          "file": 14,
+          "intervalle": 5.5,
+          "voies": 1
+        },
+        {
+          "nom": "Tour de piste",
+          "apport": "6 karts au stand",
+          "places": 6,
+          "duree": 12,
+          "file": 16,
+          "intervalle": 5.33,
+          "voies": 1
+        }
+      ]
+    },
+    {
+      "id": "snack",
+      "titre": "Burger des stands",
+      "action": "Déjeunent au stand",
+      "unite": "repas",
+      "role": "food",
+      "zone": 0,
+      "mode": "guichet",
+      "emprise": [
+        8,
+        6
+      ],
+      "hauteur": 4.8,
+      "attrait": 3,
+      "prix": 4,
+      "decor3d": "kiosque",
+      "paliers": [
+        {
+          "nom": "Comptoir",
+          "apport": "1 places",
+          "places": 1,
+          "duree": 7,
+          "file": 5
+        },
+        {
+          "nom": "Équipe double",
+          "apport": "2 places",
+          "places": 2,
+          "duree": 7,
+          "file": 8
+        },
+        {
+          "nom": "Pavillon",
+          "apport": "3 places",
+          "places": 3,
+          "duree": 6.5,
+          "file": 10
+        },
+        {
+          "nom": "Club",
+          "apport": "4 places",
+          "places": 4,
+          "duree": 6,
+          "file": 13
+        },
+        {
+          "nom": "Prestige",
+          "apport": "5 places",
+          "places": 5,
+          "duree": 6,
+          "file": 16
+        }
+      ],
+      "totem": "burger"
+    },
+    {
+      "id": "sanitaires",
+      "titre": "Toilettes",
+      "action": "Passent aux toilettes",
+      "unite": "passages",
+      "role": "toilet",
+      "zone": 0,
+      "mode": "poste",
+      "emprise": [
+        8,
+        6
+      ],
+      "hauteur": 4,
+      "attrait": 1,
+      "prix": 1,
+      "decor3d": "cabines",
+      "paliers": [
+        {
+          "nom": "Comptoir",
+          "apport": "2 places",
+          "places": 2,
+          "duree": 14,
+          "file": 4
+        },
+        {
+          "nom": "Équipe double",
+          "apport": "3 places",
+          "places": 3,
+          "duree": 14,
+          "file": 6
+        },
+        {
+          "nom": "Pavillon",
+          "apport": "4 places",
+          "places": 4,
+          "duree": 13,
+          "file": 8
+        },
+        {
+          "nom": "Club",
+          "apport": "6 places",
+          "places": 6,
+          "duree": 13,
+          "file": 10
+        },
+        {
+          "nom": "Prestige",
+          "apport": "8 places",
+          "places": 8,
+          "duree": 12,
+          "file": 12
+        }
+      ]
+    },
+    {
+      "id": "esses",
+      "titre": "Slalom des Esses",
+      "zone": 1,
+      "attrait": 5,
+      "prix": 16,
+      "emprise": [
+        19,
+        15
+      ],
+      "hauteur": 5.5,
+      "role": "activity",
+      "mode": "circuit",
+      "monture": "kart",
+      "decor3d": "esses",
+      "action": "Pilotent un kart",
+      "unite": "tours",
+      "personnel": "Mécanos",
+      "qualite": "Tarif",
+      "vedette": true,
+      "ouvert": 0,
+      "paliers": [
+        {
+          "nom": "Slalom",
+          "apport": "2 karts au stand",
+          "places": 2,
+          "duree": 14,
+          "file": 8,
+          "intervalle": 7.0,
+          "voies": 1
+        },
+        {
+          "nom": "Portes",
+          "apport": "3 karts au stand",
+          "places": 3,
+          "duree": 14,
+          "file": 10,
+          "intervalle": 6.8,
+          "voies": 1
+        },
+        {
+          "nom": "Tours",
+          "apport": "4 karts au stand",
+          "places": 4,
+          "duree": 14,
+          "file": 12,
+          "intervalle": 6.61,
+          "voies": 1
+        },
+        {
+          "nom": "Belvédère",
+          "apport": "5 karts au stand",
+          "places": 5,
+          "duree": 14,
+          "file": 14,
+          "intervalle": 6.41,
+          "voies": 1
+        },
+        {
+          "nom": "Épingle",
+          "apport": "6 karts au stand",
+          "places": 6,
+          "duree": 14,
+          "file": 16,
+          "intervalle": 6.22,
+          "voies": 1
+        }
+      ]
+    },
+    {
+      "id": "soda",
+      "titre": "Limonade",
+      "action": "Boivent au comptoir",
+      "unite": "verres",
+      "role": "drink",
+      "zone": 1,
+      "mode": "guichet",
+      "emprise": [
+        7,
+        6
+      ],
+      "hauteur": 4.6,
+      "attrait": 2,
+      "prix": 3,
+      "decor3d": "kiosque",
+      "paliers": [
+        {
+          "nom": "Comptoir",
+          "apport": "1 places",
+          "places": 1,
+          "duree": 6,
+          "file": 4
+        },
+        {
+          "nom": "Équipe double",
+          "apport": "2 places",
+          "places": 2,
+          "duree": 6,
+          "file": 7
+        },
+        {
+          "nom": "Pavillon",
+          "apport": "3 places",
+          "places": 3,
+          "duree": 5.5,
+          "file": 9
+        },
+        {
+          "nom": "Club",
+          "apport": "4 places",
+          "places": 4,
+          "duree": 5.5,
+          "file": 12
+        },
+        {
+          "nom": "Prestige",
+          "apport": "5 places",
+          "places": 5,
+          "duree": 5,
+          "file": 15
+        }
+      ],
+      "totem": "tasse"
+    },
+    {
+      "id": "tables",
+      "titre": "Terrasse des Esses",
+      "action": "Se posent un moment",
+      "unite": "pauses",
+      "role": "rest",
+      "zone": 1,
+      "mode": "poste",
+      "emprise": [
+        10,
+        7
+      ],
+      "hauteur": 3.6,
+      "attrait": 2,
+      "prix": 0,
+      "decor3d": "repos",
+      "paliers": [
+        {
+          "nom": "Comptoir",
+          "apport": "4 places",
+          "places": 4,
+          "duree": 26,
+          "file": 3
+        },
+        {
+          "nom": "Équipe double",
+          "apport": "6 places",
+          "places": 6,
+          "duree": 26,
+          "file": 5
+        },
+        {
+          "nom": "Pavillon",
+          "apport": "8 places",
+          "places": 8,
+          "duree": 26,
+          "file": 7
+        },
+        {
+          "nom": "Club",
+          "apport": "10 places",
+          "places": 10,
+          "duree": 26,
+          "file": 9
+        },
+        {
+          "nom": "Prestige",
+          "apport": "12 places",
+          "places": 12,
+          "duree": 26,
+          "file": 12
+        }
+      ]
+    },
+    {
+      "id": "viaduc",
+      "titre": "Grand Prix du Viaduc",
+      "zone": 2,
+      "attrait": 5,
+      "prix": 21,
+      "emprise": [
+        22,
+        18
+      ],
+      "hauteur": 6.5,
+      "role": "activity",
+      "mode": "circuit",
+      "monture": "kart",
+      "decor3d": "viaduc",
+      "action": "Pilotent un kart",
+      "unite": "tours",
+      "personnel": "Mécanos",
+      "qualite": "Tarif",
+      "vedette": true,
+      "ouvert": 0,
+      "paliers": [
+        {
+          "nom": "Rampe",
+          "apport": "2 karts au stand",
+          "places": 2,
+          "duree": 16,
+          "file": 8,
+          "intervalle": 8.0,
+          "voies": 1
+        },
+        {
+          "nom": "Viaduc",
+          "apport": "3 karts au stand",
+          "places": 3,
+          "duree": 16,
+          "file": 10,
+          "intervalle": 7.78,
+          "voies": 1
+        },
+        {
+          "nom": "Pont haut",
+          "apport": "4 karts au stand",
+          "places": 4,
+          "duree": 16,
+          "file": 12,
+          "intervalle": 7.55,
+          "voies": 1
+        },
+        {
+          "nom": "Corniche",
+          "apport": "5 karts au stand",
+          "places": 5,
+          "duree": 16,
+          "file": 14,
+          "intervalle": 7.33,
+          "voies": 1
+        },
+        {
+          "nom": "Grand Prix",
+          "apport": "6 karts au stand",
+          "places": 6,
+          "duree": 16,
+          "file": 16,
+          "intervalle": 7.1,
+          "voies": 1
+        }
+      ]
+    },
+    {
+      "id": "chapiteau",
+      "titre": "Podium",
+      "action": "Applaudissent les pilotes",
+      "unite": "spectateurs",
+      "role": "activity",
+      "zone": 2,
+      "mode": "groupe",
+      "emprise": [
+        18,
+        14
+      ],
+      "hauteur": 9,
+      "attrait": 9,
+      "prix": 10,
+      "decor3d": "spectacle",
+      "paliers": [
+        {
+          "nom": "Comptoir",
+          "apport": "10 places",
+          "places": 10,
+          "duree": 34,
+          "file": 10
+        },
+        {
+          "nom": "Équipe double",
+          "apport": "14 places",
+          "places": 14,
+          "duree": 34,
+          "file": 14
+        },
+        {
+          "nom": "Pavillon",
+          "apport": "19 places",
+          "places": 19,
+          "duree": 34,
+          "file": 18
+        },
+        {
+          "nom": "Club",
+          "apport": "25 places",
+          "places": 25,
+          "duree": 34,
+          "file": 22
+        },
+        {
+          "nom": "Prestige",
+          "apport": "30 places",
+          "places": 30,
+          "duree": 34,
+          "file": 24
+        }
+      ]
+    },
+    {
+      "id": "boutique",
+      "titre": "Club des pilotes",
+      "action": "Choisissent un souvenir",
+      "unite": "souvenirs",
+      "role": "shop",
+      "zone": 2,
+      "mode": "guichet",
+      "emprise": [
+        9,
+        7
+      ],
+      "hauteur": 5,
+      "attrait": 3,
+      "prix": 7,
+      "decor3d": "boutique",
+      "paliers": [
+        {
+          "nom": "Comptoir",
+          "apport": "1 places",
+          "places": 1,
+          "duree": 8,
+          "file": 4
+        },
+        {
+          "nom": "Équipe double",
+          "apport": "2 places",
+          "places": 2,
+          "duree": 8,
+          "file": 6
+        },
+        {
+          "nom": "Pavillon",
+          "apport": "3 places",
+          "places": 3,
+          "duree": 7.5,
+          "file": 8
+        },
+        {
+          "nom": "Club",
+          "apport": "4 places",
+          "places": 4,
+          "duree": 7,
+          "file": 11
+        },
+        {
+          "nom": "Prestige",
+          "apport": "5 places",
+          "places": 5,
+          "duree": 7,
+          "file": 14
+        }
+      ]
+    }
+  ],
+  "sons": {
+    "tempo": 112,
+    "fond": "foule",
+    "volumes": {
+      "musique": 0.24,
+      "ambiance": 0.16
+    },
+    "piste": "pins-01"
+  },
+  "duree_h": 2.5
+}

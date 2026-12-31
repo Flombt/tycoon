@@ -1,0 +1,242 @@
+{
+  "accueil": {
+    "avis": "VALIDÉ",
+    "empreinte": "57594ae050119ac2a1fe249a464df5de2ae832ce8d449917b9a082f913e2e6e4",
+    "vues": 40,
+    "coutures": 5,
+    "triangles": [
+      1996,
+      2108,
+      2220,
+      2332,
+      2444
+    ],
+    "lod0": [
+      1990,
+      2100,
+      2210,
+      2320,
+      2430
+    ],
+    "trajets": 35,
+    "segments": 80,
+    "cas": 14400,
+    "superpositions": 0
+  },
+  "pins": {
+    "avis": "VALIDÉ",
+    "empreinte": "01d3cd2773c27a4ad4aef8826bcfb182f44b78ba0869a85a4f61a9dc15697399",
+    "vues": 35,
+    "coutures": 0,
+    "triangles": [
+      3432,
+      3852,
+      4204,
+      7548,
+      8496
+    ],
+    "lod0": [
+      2020,
+      2436,
+      2788,
+      6124,
+      7062
+    ],
+    "trajets": 40,
+    "segments": 116,
+    "cas": 14400,
+    "superpositions": 0
+  },
+  "snack": {
+    "avis": "VALIDÉ",
+    "empreinte": "88f1e2bd1342712ad45afae6dd04a7c2f4633720562a4ca56a38f1c0c646057d",
+    "vues": 40,
+    "coutures": 5,
+    "triangles": [
+      708,
+      900,
+      1092,
+      1284,
+      1476
+    ],
+    "lod0": [
+      700,
+      890,
+      1080,
+      1270,
+      1460
+    ],
+    "trajets": 30,
+    "segments": 73,
+    "cas": 14400,
+    "superpositions": 0
+  },
+  "sanitaires": {
+    "avis": "VALIDÉ",
+    "empreinte": "f8becf1546232272d84049db79ec9f9db445e32349e6466274fc2abbc0f1d004",
+    "vues": 40,
+    "coutures": 5,
+    "triangles": [
+      840,
+      988,
+      1136,
+      1384,
+      1632
+    ],
+    "lod0": [
+      824,
+      968,
+      1112,
+      1352,
+      1592
+    ],
+    "trajets": 46,
+    "segments": 136,
+    "cas": 14400,
+    "superpositions": 0
+  },
+  "esses": {
+    "avis": "VALIDÉ",
+    "empreinte": "12b3373e0102d027b1b0f9552e192ae92330d05d26cc04224a63c3c19a3d8394",
+    "vues": 35,
+    "coutures": 0,
+    "triangles": [
+      2488,
+      3280,
+      3864,
+      4856,
+      5360
+    ],
+    "lod0": [
+      2254,
+      3038,
+      3602,
+      4584,
+      5052
+    ],
+    "trajets": 40,
+    "segments": 80,
+    "cas": 14400,
+    "superpositions": 0
+  },
+  "soda": {
+    "avis": "VALIDÉ",
+    "empreinte": "2888cfbbc29fe3fa0d51140c7231496da46256ab8e61dce8b9c4894224460b90",
+    "vues": 40,
+    "coutures": 5,
+    "triangles": [
+      560,
+      752,
+      944,
+      1136,
+      1328
+    ],
+    "lod0": [
+      552,
+      742,
+      932,
+      1122,
+      1312
+    ],
+    "trajets": 30,
+    "segments": 73,
+    "cas": 14400,
+    "superpositions": 0
+  },
+  "tables": {
+    "avis": "VALIDÉ",
+    "empreinte": "eed5112b86f549a7c0bcf0f8ee3ee015f8aee9f76a59d2b7899ca05225c1b379",
+    "vues": 40,
+    "coutures": 5,
+    "triangles": [
+      720,
+      864,
+      1008,
+      1152,
+      1296
+    ],
+    "lod0": [
+      700,
+      844,
+      988,
+      1132,
+      1276
+    ],
+    "trajets": 80,
+    "segments": 234,
+    "cas": 14400,
+    "superpositions": 0
+  },
+  "viaduc": {
+    "avis": "VALIDÉ",
+    "empreinte": "86ce139bccaa1a6d837b310c579d3473bc3a98aebcbe26fd9b6fe2889084e54d",
+    "vues": 38,
+    "coutures": 3,
+    "triangles": [
+      2940,
+      3236,
+      4388,
+      6204,
+      7324
+    ],
+    "lod0": [
+      2774,
+      3046,
+      4174,
+      5970,
+      7058
+    ],
+    "trajets": 40,
+    "segments": 80,
+    "cas": 14400,
+    "superpositions": 0
+  },
+  "chapiteau": {
+    "avis": "VALIDÉ",
+    "empreinte": "37132e71df2254baa68d51c17f86af8b025ef89a6e885df4abc29ab0895ea111",
+    "vues": 40,
+    "coutures": 5,
+    "triangles": [
+      1132,
+      1444,
+      1756,
+      2068,
+      2380
+    ],
+    "lod0": [
+      1116,
+      1424,
+      1732,
+      2040,
+      2348
+    ],
+    "trajets": 196,
+    "segments": 980,
+    "cas": 14400,
+    "superpositions": 0
+  },
+  "boutique": {
+    "avis": "VALIDÉ",
+    "empreinte": "a213fabc5ba344606e59afad77924797fc74411392cd0cc52eb86ac962079f27",
+    "vues": 40,
+    "coutures": 5,
+    "triangles": [
+      724,
+      916,
+      1108,
+      1300,
+      1492
+    ],
+    "lod0": [
+      716,
+      906,
+      1096,
+      1286,
+      1476
+    ],
+    "trajets": 30,
+    "segments": 73,
+    "cas": 14400,
+    "superpositions": 0
+  }
+}

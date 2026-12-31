@@ -1,0 +1,29 @@
+{
+  "sha256": "13eaa59139b1875cc5f325f7b57225487d4b4c2a278e27f21fa90a774c354bc3",
+  "premier": {
+    "revision": 4,
+    "client": [
+      486,
+      864
+    ],
+    "secondes": 38,
+    "crc_valides": 2,
+    "tick": 3434,
+    "site": "karting",
+    "pieces": 256,
+    "servis": 8
+  },
+  "reprise": {
+    "revision": 6,
+    "client": [
+      486,
+      864
+    ],
+    "secondes": 18,
+    "crc_valides": 2,
+    "tick": 3864,
+    "site": "karting",
+    "pieces": 280,
+    "servis": 10
+  }
+}

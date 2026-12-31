@@ -1,0 +1,24 @@
+{
+  "verifie": [
+    "Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran",
+    "Point d’information visible et cliquable, fiche de l’entrée, retour au répertoire et solde intact",
+    "Premier achat accessible, payé par le HUD et appliqué en partie normale"
+  ],
+  "defauts": [],
+  "mesures": [],
+  "termine": true,
+  "masquee": false,
+  "premiereMinute": true,
+  "achat": {
+    "lieu": "Pass paddock",
+    "action": "Améliorer",
+    "prix": 25,
+    "avant": 180,
+    "apres": 155,
+    "apresEffet": 163,
+    "niveauAvant": 1,
+    "niveauApres": 2,
+    "secondes": 0.0,
+    "verifie": true
+  }
+}

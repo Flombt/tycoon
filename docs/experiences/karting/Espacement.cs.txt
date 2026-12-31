@@ -1,0 +1,16 @@
+// Un nouveau moteur ne déplace jamais le kart déjà lancé.
+                    // Même axe ouvert, progression uniforme. Ajouter assez de temps
+                    // pour laisser au suivant au moins 2,6 m à la sortie du premier.
+                    if (Spec(v.goal, v.level).places?[v.slot]?.prop == "kart")
+                    {
+                        var track = Set(v.goal, v.level);
+                        float length = track.Ride[v.slot].Length;
+                        foreach (var other in state.visitors)
+                        {
+                            if (other == v || other.goal != v.goal || other.phase != Phase.Ride ||
+                                other.level != v.level || track.Lane[other.slot] != track.Lane[v.slot]) continue;
+                            long remaining = other.until - Tick;
+                            long minDuration = (long)Math.Ceiling(remaining * (double)length / (length - 2.6));
+                            v.until = Math.Max(v.until, Tick + minDuration);
+                        }
+                    }

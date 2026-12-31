@@ -1,0 +1,103 @@
+{
+  "defauts": [
+    {
+      "vu": "Rapprochement des karts à 1,993 m",
+      "origine": "Pins N5, quatre accélérations après le premier départ",
+      "cause": "Durée du premier figée et nouveau tour raccourci",
+      "prevention": "Borner la durée du suivant sur la voie commune, puis tester spatialement chaque couple de vitesses",
+      "controle": "Chrono.cs, 225 duels plus cas nominaux. Sur le même Site, premier échec au pas 576 avec le moteur de base. Minimum corrigé 2,621 m.",
+      "skill": "tycoon-cycles",
+      "agent": "qa-cycles",
+      "source": "Espacement.cs.txt"
+    },
+    {
+      "vu": "Pied ou châssis dans le départ en pente",
+      "origine": "Pins et Esses, les cinq niveaux",
+      "cause": "Dalle haute puis raccord qui commence sous le gabarit",
+      "prevention": "Prolonger le plat d’entrée et de sortie sur la longueur réelle du véhicule après réglage du quai",
+      "controle": "mesures.py pins esses, vérifier les deux extrémités, puis les passages Blender et le trajet Unity",
+      "skill": "tycoon-deplacements",
+      "agent": "qa-collisions"
+    },
+    {
+      "vu": "Vibreur traversé par la porte du slalom",
+      "origine": "Esses N5",
+      "cause": "Écart de piliers insuffisant dans le virage",
+      "prevention": "Ajuster l’ouverture à l’enveloppe en courbe et vérifier les niveaux voisins",
+      "controle": "mesures.py esses, contrôler N4 et N5, puis revue complète",
+      "skill": "idle-game-factory",
+      "agent": "qa-collisions",
+      "source": "modeles/esses.py"
+    },
+    {
+      "vu": "Auvent et pilier superposés",
+      "origine": "Accueil N5",
+      "cause": "Les deux pièces s’étendaient dans la même zone",
+      "prevention": "Raccourcir la pièce et recontrôler le raccord",
+      "controle": "Contrôle coplanaire N4/N5 et zoom du bandeau de billetterie",
+      "skill": "idle-game-factory",
+      "agent": "qa-geometrie",
+      "source": "modeles/portique.py"
+    },
+    {
+      "vu": "Une même couleur échoue dans un des deux outils",
+      "origine": "Couleur personnalisée du sol, témoin isolé",
+      "cause": "Pillow veut un dièse et le lecteur lin attend six chiffres sans dièse",
+      "prevention": "Valider le champ RVB puis le convertir aux deux frontières",
+      "controle": "python -B propositions/couleur.py",
+      "skill": "idle-game-factory",
+      "agent": "direction-artistique",
+      "source": "propositions/couleur.py"
+    },
+    {
+      "vu": "Traits turquoise sur la rampe",
+      "origine": "Viaduc N1 à N5",
+      "cause": "Chapiteau horizontal trop large sous la pente",
+      "prevention": "Réduire le rayon de 61 à 47 cm et abaisser le sommet de 7 cm. Évaluer le bord aval en fonction de la pente.",
+      "controle": "Comparer les cinq vues de jeu puis confirmer la chaussée dans Unity",
+      "skill": "idle-game-factory",
+      "agent": "qa-vision",
+      "source": "modeles/viaduc.py"
+    },
+    {
+      "vu": "Comptoir masqué et fonction peu claire",
+      "origine": "Terrasse, toilettes et limonade",
+      "cause": "Projection de l’auvent et blanc sur blanc",
+      "prevention": "Reculer le bandeau, différencier le couvercle et ajouter un pictogramme de toit",
+      "controle": "Vues jeu et échelle par niveau. Vérifier 4 à 12 gobelets, deux personnages blancs sur fond vert et couvercle jaune.",
+      "skill": "idle-game-factory",
+      "agent": "qa-vision",
+      "source": "modeles/paddock.py"
+    },
+    {
+      "vu": "Recouvrement de 3330 cm² aux tables",
+      "origine": "Deuxième terrasse, cinq niveaux",
+      "cause": "Pieds arrivant au-dessus du bandeau de support",
+      "prevention": "Arrêter les pieds en dessous à 90 cm",
+      "controle": "mesures.py tables, zéro G_OVERLAP, vérifier G_SEAM séparément",
+      "skill": "idle-game-factory",
+      "agent": "qa-geometrie",
+      "source": "modeles/paddock.py"
+    },
+    {
+      "vu": "Bouton Parc introuvable après le point information",
+      "origine": "Première minute sur profil vierge",
+      "cause": "Le test cherchait la commande avant la fin des 120 ms de fermeture animée",
+      "prevention": "Attendre que facilities soit affiché, deux secondes au plus, puis conserver le même clic et toutes les assertions",
+      "controle": "Comparer avec --jouer après recompilation de revue. Vérifier la liste, la fiche et le prix après fermeture animée.",
+      "skill": "tycoon-interface",
+      "agent": "interface-son",
+      "source": "revue.py"
+    },
+    {
+      "vu": "Kart sur l’herbe à l’ouverture du parc maximal",
+      "origine": "Caméra Pins N5 juste après Tout au maximum, simulation en pause",
+      "cause": "Le nouveau parc s’affichait avec la foule de l’ancienne session jusqu’au prochain pas. Les identifiants peuvent être réutilisés.",
+      "prevention": "Purger les acteurs et recopier les positions dès la première image de chaque session ou saison.",
+      "controle": "Revue.cs.txt, comparer chaque acteur à sa position au millimètre à l’aller et au retour, jeu en pause. Ouvrir les vues du Sprint.",
+      "skill": "tycoon-deplacements",
+      "agent": "animation-visiteurs",
+      "source": "raccord.py"
+    }
+  ]
+}
