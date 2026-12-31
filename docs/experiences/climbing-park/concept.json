@@ -1,0 +1,660 @@
+{
+  "id": "climbing-park",
+  "titre": "Climbing Park Tycoon",
+  "theme": "parc d’escalade",
+  "univers": "Les falaises de Rougeline. Des dalles de grès au milieu des pins, parées de prises corail et de cordes jaune citron.",
+  "evenement": {
+    "titre": "Cordée des crêtes",
+    "modele": "cordee",
+    "icone": "climb",
+    "raison": "Le club vient équiper les grandes voies de Rougeline."
+  },
+  "ambiance": {
+    "palette": "foret",
+    "sol": "herbe",
+    "ciel": "#BFE4EE",
+    "couleurs": {
+      "a": "corail",
+      "b": "turquoise",
+      "c": "citron",
+      "toit": "teal",
+      "toitj": "turquoise",
+      "pave": "creme",
+      "embleme": "soleil",
+      "arbres": [
+        "feuillu",
+        "pin"
+      ],
+      "arbustes": [
+        "herbes",
+        "buisson"
+      ]
+    },
+    "monde": {
+      "sol": "#ACBA72",
+      "bord": "#8FA561",
+      "chemin": "#F7DDB0",
+      "bordure": "#CA9F73",
+      "route": "#59636E",
+      "eau": "#2EC4B6",
+      "ciel": "#BFE4EE",
+      "soleil": "#FFF0D6",
+      "ombre": "#8596B1",
+      "lisiere": "#698E54"
+    },
+    "decor": {
+      "arbre": [
+        "feuillu",
+        "feuillu-rond",
+        "pin"
+      ],
+      "arbuste": [
+        "herbes",
+        "buisson-fleuri"
+      ],
+      "rocher": [
+        "rocher"
+      ],
+      "fleur": [
+        "massif"
+      ],
+      "banc": [
+        "banc"
+      ],
+      "lampe": [
+        "lampadaire"
+      ],
+      "poubelle": [
+        "poubelle"
+      ],
+      "objet": [
+        "drapeau",
+        "velos",
+        "pique-nique"
+      ]
+    }
+  },
+  "parking": {
+    "titre": "Les lacets",
+    "modele": "montagnard/lacets",
+    "taille": "moyen",
+    "terrain": {
+      "relief": "pente",
+      "largeur": 54,
+      "profondeur": 44,
+      "visiteurs": 150
+    }
+  },
+  "sons": {
+    "tempo": 96,
+    "tonique": 57,
+    "gamme": "mixolydien",
+    "instrument": "guitare",
+    "fond": "oiseaux"
+  },
+  "duree_h": 2,
+  "zones": [
+    {
+      "titre": "Rougeline",
+      "accroche": "Les premiers pas sur le grès.",
+      "nouveaute": "Deux dalles d’initiation"
+    },
+    {
+      "titre": "Les Aiguilles",
+      "accroche": "La pinède abrite les voies rapides.",
+      "nouveaute": "Grimpe de vitesse"
+    },
+    {
+      "titre": "La Fenêtre",
+      "accroche": "Le vide sous les pieds.",
+      "nouveaute": "Voies jumelles sur une arche"
+    }
+  ],
+  "installations": [
+    {
+      "id": "porte",
+      "titre": "Col de Rougeline",
+      "action": "Prennent leur billet",
+      "unite": "entrées",
+      "zone": 0,
+      "role": "entrance",
+      "prix": 6,
+      "attrait": 3,
+      "mode": "guichet",
+      "decor3d": "portique",
+      "emprise": [
+        14,
+        7
+      ],
+      "hauteur": 6,
+      "paliers": [
+        {
+          "nom": "Comptoir",
+          "apport": "1 postes en service",
+          "places": 1,
+          "duree": 4,
+          "file": 8
+        },
+        {
+          "nom": "Double service",
+          "apport": "2 postes en service",
+          "places": 2,
+          "duree": 4,
+          "file": 11
+        },
+        {
+          "nom": "Auvent",
+          "apport": "3 postes en service",
+          "places": 3,
+          "duree": 4,
+          "file": 14
+        },
+        {
+          "nom": "Galerie",
+          "apport": "4 postes en service",
+          "places": 4,
+          "duree": 4,
+          "file": 17
+        },
+        {
+          "nom": "Pavillon",
+          "apport": "5 postes en service",
+          "places": 5,
+          "duree": 4,
+          "file": 20
+        }
+      ],
+      "ouvert": 1
+    },
+    {
+      "id": "dalle",
+      "titre": "Dalle corail",
+      "action": "Grimpent sur la dalle",
+      "unite": "ascensions",
+      "zone": 0,
+      "role": "activity",
+      "prix": 8,
+      "attrait": 3,
+      "mode": "circuit",
+      "decor3d": "grimper",
+      "emprise": [
+        16,
+        9
+      ],
+      "hauteur": 12,
+      "paliers": [
+        {
+          "nom": "Premiers relais",
+          "apport": "2 cordées en parallèle",
+          "places": 2,
+          "duree": 14,
+          "file": 5,
+          "voies": 2,
+          "intervalle": 3
+        },
+        {
+          "nom": "Troisième voie",
+          "apport": "3 cordées en parallèle",
+          "places": 3,
+          "duree": 14,
+          "file": 8,
+          "voies": 3,
+          "intervalle": 3
+        },
+        {
+          "nom": "Balcon du pin",
+          "apport": "4 cordées en parallèle",
+          "places": 4,
+          "duree": 14,
+          "file": 11,
+          "voies": 4,
+          "intervalle": 3
+        },
+        {
+          "nom": "Grandes longueurs",
+          "apport": "5 cordées en parallèle",
+          "places": 5,
+          "duree": 14,
+          "file": 14,
+          "voies": 5,
+          "intervalle": 3
+        },
+        {
+          "nom": "Ligne de crête",
+          "apport": "6 cordées en parallèle",
+          "places": 6,
+          "duree": 14,
+          "file": 17,
+          "voies": 6,
+          "intervalle": 3
+        }
+      ],
+      "ouvert": 1,
+      "personnel": "Assureurs",
+      "qualite": "Tarif",
+      "icone": "Peaks",
+      "vedette": true
+    },
+    {
+      "id": "fissure",
+      "titre": "La Fissure",
+      "action": "Franchissent la fissure",
+      "unite": "passages",
+      "zone": 0,
+      "role": "activity",
+      "prix": 7,
+      "attrait": 3,
+      "mode": "circuit",
+      "decor3d": "grimper",
+      "emprise": [
+        16,
+        9
+      ],
+      "hauteur": 12,
+      "paliers": [
+        {
+          "nom": "Premiers relais",
+          "apport": "2 cordées en parallèle",
+          "places": 2,
+          "duree": 16,
+          "file": 5,
+          "voies": 2,
+          "intervalle": 3
+        },
+        {
+          "nom": "Troisième voie",
+          "apport": "3 cordées en parallèle",
+          "places": 3,
+          "duree": 16,
+          "file": 8,
+          "voies": 3,
+          "intervalle": 3
+        },
+        {
+          "nom": "Balcon du pin",
+          "apport": "4 cordées en parallèle",
+          "places": 4,
+          "duree": 16,
+          "file": 11,
+          "voies": 4,
+          "intervalle": 3
+        },
+        {
+          "nom": "Grandes longueurs",
+          "apport": "5 cordées en parallèle",
+          "places": 5,
+          "duree": 16,
+          "file": 14,
+          "voies": 5,
+          "intervalle": 3
+        },
+        {
+          "nom": "Ligne de crête",
+          "apport": "6 cordées en parallèle",
+          "places": 6,
+          "duree": 16,
+          "file": 17,
+          "voies": 6,
+          "intervalle": 3
+        }
+      ],
+      "personnel": "Assureurs",
+      "qualite": "Tarif",
+      "icone": "Peaks",
+      "vedette": false
+    },
+    {
+      "id": "panisse",
+      "titre": "Chez Panisse",
+      "action": "Goûtent la socca",
+      "unite": "repas",
+      "zone": 0,
+      "role": "food",
+      "prix": 5,
+      "attrait": 3,
+      "mode": "guichet",
+      "decor3d": "refuge",
+      "emprise": [
+        10,
+        7
+      ],
+      "hauteur": 6,
+      "paliers": [
+        {
+          "nom": "Comptoir",
+          "apport": "1 postes en service",
+          "places": 1,
+          "duree": 7,
+          "file": 5
+        },
+        {
+          "nom": "Double service",
+          "apport": "2 postes en service",
+          "places": 2,
+          "duree": 7,
+          "file": 8
+        },
+        {
+          "nom": "Auvent",
+          "apport": "3 postes en service",
+          "places": 3,
+          "duree": 7,
+          "file": 11
+        },
+        {
+          "nom": "Galerie",
+          "apport": "4 postes en service",
+          "places": 4,
+          "duree": 7,
+          "file": 14
+        },
+        {
+          "nom": "Pavillon",
+          "apport": "5 postes en service",
+          "places": 5,
+          "duree": 7,
+          "file": 17
+        }
+      ]
+    },
+    {
+      "id": "sanitaires",
+      "titre": "Sanitaires",
+      "action": "Font une pause",
+      "unite": "visites",
+      "zone": 0,
+      "role": "toilet",
+      "prix": 3,
+      "attrait": 3,
+      "mode": "guichet",
+      "decor3d": "refuge",
+      "emprise": [
+        10,
+        7
+      ],
+      "hauteur": 6,
+      "paliers": [
+        {
+          "nom": "Comptoir",
+          "apport": "1 postes en service",
+          "places": 1,
+          "duree": 10,
+          "file": 5
+        },
+        {
+          "nom": "Double service",
+          "apport": "2 postes en service",
+          "places": 2,
+          "duree": 10,
+          "file": 8
+        },
+        {
+          "nom": "Auvent",
+          "apport": "3 postes en service",
+          "places": 3,
+          "duree": 10,
+          "file": 11
+        },
+        {
+          "nom": "Galerie",
+          "apport": "4 postes en service",
+          "places": 4,
+          "duree": 10,
+          "file": 14
+        },
+        {
+          "nom": "Pavillon",
+          "apport": "5 postes en service",
+          "places": 5,
+          "duree": 10,
+          "file": 17
+        }
+      ]
+    },
+    {
+      "id": "sprint",
+      "titre": "Les Flèches",
+      "action": "Défient le chrono",
+      "unite": "sprints",
+      "zone": 1,
+      "role": "activity",
+      "prix": 14,
+      "attrait": 4,
+      "mode": "circuit",
+      "decor3d": "grimper",
+      "emprise": [
+        18,
+        10
+      ],
+      "hauteur": 14,
+      "paliers": [
+        {
+          "nom": "Premiers relais",
+          "apport": "2 cordées en parallèle",
+          "places": 2,
+          "duree": 11,
+          "file": 5,
+          "voies": 2,
+          "intervalle": 3
+        },
+        {
+          "nom": "Troisième voie",
+          "apport": "3 cordées en parallèle",
+          "places": 3,
+          "duree": 11,
+          "file": 8,
+          "voies": 3,
+          "intervalle": 3
+        },
+        {
+          "nom": "Balcon du pin",
+          "apport": "4 cordées en parallèle",
+          "places": 4,
+          "duree": 11,
+          "file": 11,
+          "voies": 4,
+          "intervalle": 3
+        },
+        {
+          "nom": "Grandes longueurs",
+          "apport": "5 cordées en parallèle",
+          "places": 5,
+          "duree": 11,
+          "file": 14,
+          "voies": 5,
+          "intervalle": 3
+        },
+        {
+          "nom": "Ligne de crête",
+          "apport": "6 cordées en parallèle",
+          "places": 6,
+          "duree": 11,
+          "file": 17,
+          "voies": 6,
+          "intervalle": 3
+        }
+      ],
+      "personnel": "Assureurs",
+      "qualite": "Tarif",
+      "icone": "Peaks",
+      "vedette": true
+    },
+    {
+      "id": "jus",
+      "titre": "Citron pressé",
+      "action": "Se désaltèrent",
+      "unite": "verres",
+      "zone": 1,
+      "role": "drink",
+      "prix": 5,
+      "attrait": 3,
+      "mode": "guichet",
+      "decor3d": "refuge",
+      "emprise": [
+        10,
+        7
+      ],
+      "hauteur": 6,
+      "paliers": [
+        {
+          "nom": "Comptoir",
+          "apport": "1 postes en service",
+          "places": 1,
+          "duree": 6,
+          "file": 5
+        },
+        {
+          "nom": "Double service",
+          "apport": "2 postes en service",
+          "places": 2,
+          "duree": 6,
+          "file": 8
+        },
+        {
+          "nom": "Auvent",
+          "apport": "3 postes en service",
+          "places": 3,
+          "duree": 6,
+          "file": 11
+        },
+        {
+          "nom": "Galerie",
+          "apport": "4 postes en service",
+          "places": 4,
+          "duree": 6,
+          "file": 14
+        },
+        {
+          "nom": "Pavillon",
+          "apport": "5 postes en service",
+          "places": 5,
+          "duree": 6,
+          "file": 17
+        }
+      ],
+      "icone": "Drop"
+    },
+    {
+      "id": "arche",
+      "titre": "Arche du levant",
+      "action": "Grimpent au-dessus du vide",
+      "unite": "traversées",
+      "zone": 2,
+      "role": "activity",
+      "prix": 22,
+      "attrait": 5,
+      "mode": "circuit",
+      "decor3d": "grimper",
+      "emprise": [
+        20,
+        11
+      ],
+      "hauteur": 16,
+      "paliers": [
+        {
+          "nom": "Premiers relais",
+          "apport": "2 cordées en parallèle",
+          "places": 2,
+          "duree": 22,
+          "file": 5,
+          "voies": 2,
+          "intervalle": 3
+        },
+        {
+          "nom": "Troisième voie",
+          "apport": "3 cordées en parallèle",
+          "places": 3,
+          "duree": 22,
+          "file": 8,
+          "voies": 3,
+          "intervalle": 3
+        },
+        {
+          "nom": "Balcon du pin",
+          "apport": "4 cordées en parallèle",
+          "places": 4,
+          "duree": 22,
+          "file": 11,
+          "voies": 4,
+          "intervalle": 3
+        },
+        {
+          "nom": "Grandes longueurs",
+          "apport": "5 cordées en parallèle",
+          "places": 5,
+          "duree": 22,
+          "file": 14,
+          "voies": 5,
+          "intervalle": 3
+        },
+        {
+          "nom": "Ligne de crête",
+          "apport": "6 cordées en parallèle",
+          "places": 6,
+          "duree": 22,
+          "file": 17,
+          "voies": 6,
+          "intervalle": 3
+        }
+      ],
+      "personnel": "Assureurs",
+      "qualite": "Tarif",
+      "icone": "Peaks",
+      "vedette": true
+    },
+    {
+      "id": "cordes",
+      "titre": "La Corderie",
+      "action": "Choisissent un mousqueton",
+      "unite": "souvenirs",
+      "zone": 2,
+      "role": "shop",
+      "prix": 12,
+      "attrait": 3,
+      "mode": "guichet",
+      "decor3d": "refuge",
+      "emprise": [
+        10,
+        7
+      ],
+      "hauteur": 6,
+      "paliers": [
+        {
+          "nom": "Comptoir",
+          "apport": "1 postes en service",
+          "places": 1,
+          "duree": 8,
+          "file": 5
+        },
+        {
+          "nom": "Double service",
+          "apport": "2 postes en service",
+          "places": 2,
+          "duree": 8,
+          "file": 8
+        },
+        {
+          "nom": "Auvent",
+          "apport": "3 postes en service",
+          "places": 3,
+          "duree": 8,
+          "file": 11
+        },
+        {
+          "nom": "Galerie",
+          "apport": "4 postes en service",
+          "places": 4,
+          "duree": 8,
+          "file": 14
+        },
+        {
+          "nom": "Pavillon",
+          "apport": "5 postes en service",
+          "places": 5,
+          "duree": 8,
+          "file": 17
+        }
+      ]
+    }
+  ]
+}

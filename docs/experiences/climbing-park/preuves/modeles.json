@@ -1,0 +1,1244 @@
+{
+ "porte": {
+  "empreinte": "0a3fec55b23d24c5f240d6fa3a5cde598811a179068a39756839d91a2712c7cb",
+  "observations": [
+   "Portique sarcelle à double sommet, caisse unique à gauche",
+   "Deux caisses, trois bandes de part et d’autre du motif",
+   "Trois guichets et deux feux en extrémité",
+   "Quatre guichets et volumes corail en toiture",
+   "Cinq guichets, rive blanche crénelée, retour à droite libre"
+  ],
+  "mesures": {
+   "1": {
+    "triangles": 888,
+    "export": {
+     "LOD0": 882,
+     "LOD1": 290
+    },
+    "closed": 32,
+    "objects": 2,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 1,
+    "paths": 3,
+    "segments": 7,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "2": {
+    "triangles": 1348,
+    "export": {
+     "LOD0": 1340,
+     "LOD1": 410
+    },
+    "closed": 47,
+    "objects": 3,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 3,
+    "paths": 5,
+    "segments": 13,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "3": {
+    "triangles": 1712,
+    "export": {
+     "LOD0": 1702,
+     "LOD1": 566
+    },
+    "closed": 62,
+    "objects": 4,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 6,
+    "paths": 7,
+    "segments": 19,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "4": {
+    "triangles": 2084,
+    "export": {
+     "LOD0": 2072,
+     "LOD1": 666
+    },
+    "closed": 75,
+    "objects": 5,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 10,
+    "paths": 9,
+    "segments": 25,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "5": {
+    "triangles": 2580,
+    "export": {
+     "LOD0": 2566,
+     "LOD1": 726
+    },
+    "closed": 109,
+    "objects": 6,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 15,
+    "paths": 11,
+    "segments": 31,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   }
+  },
+  "cas": 12800,
+  "alertes": []
+ },
+ "dalle": {
+  "empreinte": "fd76b3366d4398c97cf9c835da9c3fa6201bb9acf4b51977a8d5daba9bcb551e",
+  "observations": [
+   "Deux voies contrastées jaune et corail",
+   "Troisième panneau turquoise, contraste faible sur certaines prises",
+   "Quatrième voie rose, sommet central surélevé",
+   "Cinq voies, capot orange à droite",
+   "Six lignes de corde et deux contreforts distincts"
+  ],
+  "mesures": {
+   "1": {
+    "triangles": 1392,
+    "export": {
+     "LOD0": 1374,
+     "LOD1": 448
+    },
+    "closed": 56,
+    "objects": 4,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 6,
+    "paths": 4,
+    "segments": 12,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "2": {
+    "triangles": 2168,
+    "export": {
+     "LOD0": 2146,
+     "LOD1": 682
+    },
+    "closed": 90,
+    "objects": 5,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 10,
+    "paths": 6,
+    "segments": 18,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "3": {
+    "triangles": 3040,
+    "export": {
+     "LOD0": 3014,
+     "LOD1": 948
+    },
+    "closed": 130,
+    "objects": 6,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 15,
+    "paths": 8,
+    "segments": 24,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "4": {
+    "triangles": 3960,
+    "export": {
+     "LOD0": 3930,
+     "LOD1": 1214
+    },
+    "closed": 173,
+    "objects": 7,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 21,
+    "paths": 10,
+    "segments": 30,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "5": {
+    "triangles": 5008,
+    "export": {
+     "LOD0": 4974,
+     "LOD1": 1544
+    },
+    "closed": 224,
+    "objects": 8,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 28,
+    "paths": 12,
+    "segments": 36,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   }
+  },
+  "cas": 12800,
+  "alertes": [
+   {
+    "id": "V002",
+    "agent": "vision",
+    "level": 2,
+    "code": "CONTRASTE",
+    "object": "Troisième voie",
+    "problem": "Prises turquoise sur fond turquoise",
+    "measure": "La corde et les prises blanches restent visibles",
+    "status": "observé",
+    "severity": "MINEUR",
+    "image": "images/n2-echelle.png",
+    "position": null,
+    "correction": "Préférer un ton clair au prochain changement de palette"
+   },
+   {
+    "id": "V003",
+    "agent": "vision",
+    "level": 3,
+    "code": "CONTRASTE",
+    "object": "Troisième voie",
+    "problem": "Prises turquoise sur fond turquoise",
+    "measure": "La corde et les prises blanches restent visibles",
+    "status": "observé",
+    "severity": "MINEUR",
+    "image": "images/n3-echelle.png",
+    "position": null,
+    "correction": "Préférer un ton clair au prochain changement de palette"
+   },
+   {
+    "id": "V004",
+    "agent": "vision",
+    "level": 4,
+    "code": "CONTRASTE",
+    "object": "Troisième voie",
+    "problem": "Prises turquoise sur fond turquoise",
+    "measure": "La corde et les prises blanches restent visibles",
+    "status": "observé",
+    "severity": "MINEUR",
+    "image": "images/n4-echelle.png",
+    "position": null,
+    "correction": "Préférer un ton clair au prochain changement de palette"
+   },
+   {
+    "id": "V005",
+    "agent": "vision",
+    "level": 5,
+    "code": "CONTRASTE",
+    "object": "Troisième voie",
+    "problem": "Prises turquoise sur fond turquoise",
+    "measure": "La corde et les prises blanches restent visibles",
+    "status": "observé",
+    "severity": "MINEUR",
+    "image": "images/n5-echelle.png",
+    "position": null,
+    "correction": "Préférer un ton clair au prochain changement de palette"
+   }
+  ]
+ },
+ "fissure": {
+  "empreinte": "7aeed41631ab9ffd5bca697a7e472a8ec05b012d276289f254191132194a85f3",
+  "observations": [
+   "Deux lames ocre à hauteurs décalées",
+   "Troisième module à droite, fente libre",
+   "Deux doubles parois avec vide central",
+   "Deux voies puis trois à droite",
+   "Deux groupes de trois, rupture de crête nette"
+  ],
+  "mesures": {
+   "1": {
+    "triangles": 1376,
+    "export": {
+     "LOD0": 1358,
+     "LOD1": 432
+    },
+    "closed": 55,
+    "objects": 4,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 6,
+    "paths": 4,
+    "segments": 12,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "2": {
+    "triangles": 2184,
+    "export": {
+     "LOD0": 2162,
+     "LOD1": 666
+    },
+    "closed": 91,
+    "objects": 5,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 10,
+    "paths": 6,
+    "segments": 21,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "3": {
+    "triangles": 2976,
+    "export": {
+     "LOD0": 2950,
+     "LOD1": 916
+    },
+    "closed": 126,
+    "objects": 6,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 15,
+    "paths": 8,
+    "segments": 27,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "4": {
+    "triangles": 3944,
+    "export": {
+     "LOD0": 3914,
+     "LOD1": 1214
+    },
+    "closed": 172,
+    "objects": 7,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 21,
+    "paths": 10,
+    "segments": 35,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "5": {
+    "triangles": 4928,
+    "export": {
+     "LOD0": 4894,
+     "LOD1": 1528
+    },
+    "closed": 219,
+    "objects": 8,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 28,
+    "paths": 12,
+    "segments": 41,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   }
+  },
+  "cas": 12800,
+  "alertes": []
+ },
+ "arche": {
+  "empreinte": "8c1b226071859f162d022b80900cf72a2b2210a1d1ef86f1f178d2d69497e163",
+  "observations": [
+   "Linteau sombre et ouverture franche entre les piliers",
+   "Une voie à gauche et deux à droite",
+   "Deux paires encadrent le vide",
+   "Cinquième voie à droite, prise de hauteur",
+   "Trois voies de chaque côté, linteau toujours visible"
+  ],
+  "mesures": {
+   "1": {
+    "triangles": 1948,
+    "export": {
+     "LOD0": 1930,
+     "LOD1": 602
+    },
+    "closed": 75,
+    "objects": 4,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 6,
+    "paths": 4,
+    "segments": 12,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "2": {
+    "triangles": 2820,
+    "export": {
+     "LOD0": 2798,
+     "LOD1": 868
+    },
+    "closed": 115,
+    "objects": 5,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 10,
+    "paths": 6,
+    "segments": 18,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "3": {
+    "triangles": 3756,
+    "export": {
+     "LOD0": 3730,
+     "LOD1": 1134
+    },
+    "closed": 159,
+    "objects": 6,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 15,
+    "paths": 8,
+    "segments": 24,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "4": {
+    "triangles": 4772,
+    "export": {
+     "LOD0": 4742,
+     "LOD1": 1416
+    },
+    "closed": 208,
+    "objects": 7,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 21,
+    "paths": 10,
+    "segments": 30,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "5": {
+    "triangles": 5884,
+    "export": {
+     "LOD0": 5850,
+     "LOD1": 1762
+    },
+    "closed": 263,
+    "objects": 8,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 28,
+    "paths": 12,
+    "segments": 36,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   }
+  },
+  "cas": 12800,
+  "alertes": [
+   {
+    "id": "V002",
+    "agent": "vision",
+    "level": 2,
+    "code": "CONTRASTE",
+    "object": "Troisième voie",
+    "problem": "Prises turquoise sur fond turquoise",
+    "measure": "La corde et les prises blanches restent visibles",
+    "status": "observé",
+    "severity": "MINEUR",
+    "image": "images/n2-echelle.png",
+    "position": null,
+    "correction": "Préférer un ton clair au prochain changement de palette"
+   },
+   {
+    "id": "V003",
+    "agent": "vision",
+    "level": 3,
+    "code": "CONTRASTE",
+    "object": "Troisième voie",
+    "problem": "Prises turquoise sur fond turquoise",
+    "measure": "La corde et les prises blanches restent visibles",
+    "status": "observé",
+    "severity": "MINEUR",
+    "image": "images/n3-echelle.png",
+    "position": null,
+    "correction": "Préférer un ton clair au prochain changement de palette"
+   },
+   {
+    "id": "V004",
+    "agent": "vision",
+    "level": 4,
+    "code": "CONTRASTE",
+    "object": "Troisième voie",
+    "problem": "Prises turquoise sur fond turquoise",
+    "measure": "La corde et les prises blanches restent visibles",
+    "status": "observé",
+    "severity": "MINEUR",
+    "image": "images/n4-echelle.png",
+    "position": null,
+    "correction": "Préférer un ton clair au prochain changement de palette"
+   },
+   {
+    "id": "V005",
+    "agent": "vision",
+    "level": 5,
+    "code": "CONTRASTE",
+    "object": "Troisième voie",
+    "problem": "Prises turquoise sur fond turquoise",
+    "measure": "La corde et les prises blanches restent visibles",
+    "status": "observé",
+    "severity": "MINEUR",
+    "image": "images/n5-echelle.png",
+    "position": null,
+    "correction": "Préférer un ton clair au prochain changement de palette"
+   }
+  ]
+ },
+ "sprint": {
+  "empreinte": "e42e1e6b82d5578f41f34d116bdbf488eda3a8bdbae0ab827989ccc24022fc5d",
+  "observations": [
+   "Deux couronnements citron, fanions distincts au zoom",
+   "Troisième voie bleue et ligne de départ dégagée",
+   "Quatre sommets, liseré jaune continu à distance",
+   "Cinq relais alignés en éventail",
+   "Six couloirs, silhouette proche de la Dalle à petite échelle"
+  ],
+  "mesures": {
+   "1": {
+    "triangles": 1584,
+    "export": {
+     "LOD0": 1566,
+     "LOD1": 516
+    },
+    "closed": 64,
+    "objects": 4,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 6,
+    "paths": 4,
+    "segments": 12,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "2": {
+    "triangles": 2488,
+    "export": {
+     "LOD0": 2466,
+     "LOD1": 784
+    },
+    "closed": 104,
+    "objects": 5,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 10,
+    "paths": 6,
+    "segments": 18,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "3": {
+    "triangles": 3456,
+    "export": {
+     "LOD0": 3430,
+     "LOD1": 1052
+    },
+    "closed": 148,
+    "objects": 6,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 15,
+    "paths": 8,
+    "segments": 24,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "4": {
+    "triangles": 4520,
+    "export": {
+     "LOD0": 4490,
+     "LOD1": 1384
+    },
+    "closed": 198,
+    "objects": 7,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 21,
+    "paths": 10,
+    "segments": 28,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "5": {
+    "triangles": 5648,
+    "export": {
+     "LOD0": 5614,
+     "LOD1": 1716
+    },
+    "closed": 252,
+    "objects": 8,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 28,
+    "paths": 12,
+    "segments": 36,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   }
+  },
+  "cas": 12800,
+  "alertes": [
+   {
+    "id": "V002",
+    "agent": "vision",
+    "level": 2,
+    "code": "CONTRASTE",
+    "object": "Troisième voie",
+    "problem": "Prises turquoise sur fond turquoise",
+    "measure": "La corde et les prises blanches restent visibles",
+    "status": "observé",
+    "severity": "MINEUR",
+    "image": "images/n2-echelle.png",
+    "position": null,
+    "correction": "Préférer un ton clair au prochain changement de palette"
+   },
+   {
+    "id": "V003",
+    "agent": "vision",
+    "level": 3,
+    "code": "CONTRASTE",
+    "object": "Troisième voie",
+    "problem": "Prises turquoise sur fond turquoise",
+    "measure": "La corde et les prises blanches restent visibles",
+    "status": "observé",
+    "severity": "MINEUR",
+    "image": "images/n3-echelle.png",
+    "position": null,
+    "correction": "Préférer un ton clair au prochain changement de palette"
+   },
+   {
+    "id": "V004",
+    "agent": "vision",
+    "level": 4,
+    "code": "CONTRASTE",
+    "object": "Troisième voie",
+    "problem": "Prises turquoise sur fond turquoise",
+    "measure": "La corde et les prises blanches restent visibles",
+    "status": "observé",
+    "severity": "MINEUR",
+    "image": "images/n4-echelle.png",
+    "position": null,
+    "correction": "Préférer un ton clair au prochain changement de palette"
+   },
+   {
+    "id": "V005",
+    "agent": "vision",
+    "level": 5,
+    "code": "CONTRASTE",
+    "object": "Troisième voie",
+    "problem": "Prises turquoise sur fond turquoise",
+    "measure": "La corde et les prises blanches restent visibles",
+    "status": "observé",
+    "severity": "MINEUR",
+    "image": "images/n5-echelle.png",
+    "position": null,
+    "correction": "Préférer un ton clair au prochain changement de palette"
+   }
+  ]
+ },
+ "panisse": {
+  "empreinte": "27ecfda4b3b347fdb4c955caf178b2d6c07adce42cfa945b46a1d7a8cc335593",
+  "observations": [
+   "Sandwich de toit, un poste",
+   "Deux postes, bande corail sur chaque rive",
+   "Trois postes et store rayé",
+   "Quatre postes et feux aux angles",
+   "Cinq postes, deux lucarnes autour du repère central"
+  ],
+  "mesures": {
+   "1": {
+    "triangles": 780,
+    "export": {
+     "LOD0": 772,
+     "LOD1": 230
+    },
+    "closed": 23,
+    "objects": 2,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 1,
+    "paths": 2,
+    "segments": 6,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "2": {
+    "triangles": 1172,
+    "export": {
+     "LOD0": 1162,
+     "LOD1": 320
+    },
+    "closed": 35,
+    "objects": 3,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 3,
+    "paths": 4,
+    "segments": 12,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "3": {
+    "triangles": 1872,
+    "export": {
+     "LOD0": 1860,
+     "LOD1": 480
+    },
+    "closed": 54,
+    "objects": 4,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 6,
+    "paths": 6,
+    "segments": 18,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "4": {
+    "triangles": 2432,
+    "export": {
+     "LOD0": 2418,
+     "LOD1": 666
+    },
+    "closed": 72,
+    "objects": 5,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 10,
+    "paths": 8,
+    "segments": 24,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "5": {
+    "triangles": 3088,
+    "export": {
+     "LOD0": 3072,
+     "LOD1": 816
+    },
+    "closed": 90,
+    "objects": 6,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 15,
+    "paths": 10,
+    "segments": 30,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   }
+  },
+  "cas": 12800,
+  "alertes": []
+ },
+ "jus": {
+  "empreinte": "5904e93f489d044d33026de0c048610989281b03f10dbffe23a51cbd3b8b97a4",
+  "observations": [
+   "Gobelet de toit, un poste",
+   "Deux postes, bande turquoise sur chaque rive",
+   "Trois postes et store rayé",
+   "Quatre postes et feux aux angles",
+   "Cinq postes, deux lucarnes autour du repère central"
+  ],
+  "mesures": {
+   "1": {
+    "triangles": 624,
+    "export": {
+     "LOD0": 616,
+     "LOD1": 174
+    },
+    "closed": 18,
+    "objects": 2,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 1,
+    "paths": 2,
+    "segments": 6,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "2": {
+    "triangles": 1016,
+    "export": {
+     "LOD0": 1006,
+     "LOD1": 264
+    },
+    "closed": 30,
+    "objects": 3,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 3,
+    "paths": 4,
+    "segments": 12,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "3": {
+    "triangles": 1716,
+    "export": {
+     "LOD0": 1704,
+     "LOD1": 424
+    },
+    "closed": 49,
+    "objects": 4,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 6,
+    "paths": 6,
+    "segments": 18,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "4": {
+    "triangles": 2276,
+    "export": {
+     "LOD0": 2262,
+     "LOD1": 610
+    },
+    "closed": 67,
+    "objects": 5,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 10,
+    "paths": 8,
+    "segments": 24,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "5": {
+    "triangles": 2932,
+    "export": {
+     "LOD0": 2916,
+     "LOD1": 760
+    },
+    "closed": 85,
+    "objects": 6,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 15,
+    "paths": 10,
+    "segments": 30,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   }
+  },
+  "cas": 12800,
+  "alertes": []
+ },
+ "cordes": {
+  "empreinte": "c9ed91794ecf1d7eabf89b86dd0347a9b69a35aa3017344928ded85dc0d19f61",
+  "observations": [
+   "Sac de toit, un poste",
+   "Deux postes, bande rose sur chaque rive",
+   "Trois postes et store rayé",
+   "Quatre postes et feux aux angles",
+   "Cinq postes, deux lucarnes autour du repère central"
+  ],
+  "mesures": {
+   "1": {
+    "triangles": 680,
+    "export": {
+     "LOD0": 672,
+     "LOD1": 170
+    },
+    "closed": 20,
+    "objects": 2,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 1,
+    "paths": 2,
+    "segments": 6,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "2": {
+    "triangles": 1072,
+    "export": {
+     "LOD0": 1062,
+     "LOD1": 260
+    },
+    "closed": 32,
+    "objects": 3,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 3,
+    "paths": 4,
+    "segments": 12,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "3": {
+    "triangles": 1772,
+    "export": {
+     "LOD0": 1760,
+     "LOD1": 420
+    },
+    "closed": 51,
+    "objects": 4,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 6,
+    "paths": 6,
+    "segments": 18,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "4": {
+    "triangles": 2332,
+    "export": {
+     "LOD0": 2318,
+     "LOD1": 606
+    },
+    "closed": 69,
+    "objects": 5,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 10,
+    "paths": 8,
+    "segments": 24,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "5": {
+    "triangles": 2988,
+    "export": {
+     "LOD0": 2972,
+     "LOD1": 756
+    },
+    "closed": 87,
+    "objects": 6,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 15,
+    "paths": 10,
+    "segments": 30,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   }
+  },
+  "cas": 12800,
+  "alertes": []
+ },
+ "sanitaires": {
+  "empreinte": "2bd8a40ce4d5548d5c17ce176d0d8e8e36d638e1f4773e660bfeb25d34d3e83c",
+  "observations": [
+   "Duo de pictogrammes de toit, un poste",
+   "Deux postes, bande bleue sur chaque rive",
+   "Trois postes et store rayé",
+   "Quatre postes et feux aux angles",
+   "Cinq postes, deux lucarnes autour du repère central"
+  ],
+  "mesures": {
+   "1": {
+    "triangles": 648,
+    "export": {
+     "LOD0": 634,
+     "LOD1": 192
+    },
+    "closed": 18,
+    "objects": 1,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 0,
+    "paths": 2,
+    "segments": 6,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "2": {
+    "triangles": 956,
+    "export": {
+     "LOD0": 934,
+     "LOD1": 262
+    },
+    "closed": 25,
+    "objects": 1,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 0,
+    "paths": 4,
+    "segments": 12,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "3": {
+    "triangles": 1572,
+    "export": {
+     "LOD0": 1542,
+     "LOD1": 402
+    },
+    "closed": 39,
+    "objects": 1,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 0,
+    "paths": 6,
+    "segments": 18,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "4": {
+    "triangles": 2048,
+    "export": {
+     "LOD0": 2010,
+     "LOD1": 568
+    },
+    "closed": 52,
+    "objects": 1,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 0,
+    "paths": 8,
+    "segments": 24,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   },
+   "5": {
+    "triangles": 2620,
+    "export": {
+     "LOD0": 2574,
+     "LOD1": 698
+    },
+    "closed": 65,
+    "objects": 1,
+    "frames": [
+     1
+    ],
+    "animated": false,
+    "pairs_per_frame": 0,
+    "paths": 10,
+    "segments": 30,
+    "contacts": 0,
+    "allowed_joints": 0,
+    "blocked": 0,
+    "hidden": 0,
+    "unsupported": 0
+   }
+  },
+  "cas": 12800,
+  "alertes": []
+ }
+}
