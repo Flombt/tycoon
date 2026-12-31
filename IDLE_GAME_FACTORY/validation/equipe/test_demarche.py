@@ -1,4 +1,5 @@
 """Chaque preuve exigée bloque vraiment, au bon moment. Ni Unity, ni Blender, ni fabrication de jeu."""
+import contextlib
 import copy
 import json
 from pathlib import Path
@@ -176,7 +177,8 @@ class Paysage(DossierFictif, unittest.TestCase):
             def jouer(jeu, scenario, ou):
                 appels.append(json.loads(Path(scenario).read_text(encoding="utf-8"))["etapes"])
                 raise FileNotFoundError("paysage.json")
-        with patch.object(paysage, "_module", return_value=Lecteur), self.assertRaisesRegex(Refus, "interrompu"):
+        with patch.object(paysage, "_module", return_value=Lecteur), patch.object(unity, "_tour_de_revue", contextlib.nullcontext), \
+                self.assertRaisesRegex(Refus, "interrompu"):
             self.production._paysage()
         self.assertEqual([e["fait"] for e in appels[0]].count("coins"), 2)
         with patch.object(paysage, "SCENARIO", self.d / "absent.json"), self.assertRaisesRegex(Refus, "obligatoires"):
