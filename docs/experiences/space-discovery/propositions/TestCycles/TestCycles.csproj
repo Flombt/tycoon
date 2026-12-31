@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <CorePath Condition="'$(CorePath)' == ''">$(MSBuildThisFileDirectory)../../../../../MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core</CorePath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(CorePath)/**/*.cs" />
+  </ItemGroup>
+</Project>
