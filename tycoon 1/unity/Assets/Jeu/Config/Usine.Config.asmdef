@@ -1,0 +1,6 @@
+{
+  "name": "Usine.Config",
+  "rootNamespace": "Usine",
+  "references": [],
+  "noEngineReferences": true
+}

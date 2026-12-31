@@ -1,0 +1,1241 @@
+{
+ "levels": {
+  "1": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.001",
+     "max_top": 0.232,
+     "reason": "Surface foulée par les visiteurs, haute de 23 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Conduites",
+      "Source"
+     ],
+     "box": [
+      [
+       0.1506,
+       0.7161,
+       0.1832
+      ],
+      [
+       0.6887,
+       0.8348,
+       0.3858
+      ]
+     ],
+     "reason": "Assemblage fixe de Conduites et Source, épaisseur commune de 11.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Conduites",
+      "Structure"
+     ],
+     "box": [
+      [
+       -0.188,
+       0.5506,
+       0.2943
+      ],
+      [
+       0.188,
+       0.8894,
+       0.472
+      ]
+     ],
+     "reason": "Assemblage fixe de Conduites et Structure, épaisseur commune de 17.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Marmite",
+      "Sol"
+     ],
+     "box": [
+      [
+       -1.2558,
+       2.1837,
+       0.048
+      ],
+      [
+       1.2558,
+       4.3594,
+       0.052
+      ]
+     ],
+     "reason": "Assemblage fixe de Marmite et Sol, épaisseur commune de 0.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Marmite",
+      "Source"
+     ],
+     "box": [
+      [
+       -1.1968,
+       2.2177,
+       0.0029
+      ],
+      [
+       1.1968,
+       4.3686,
+       0.262
+      ]
+     ],
+     "reason": "Assemblage fixe de Marmite et Source, épaisseur commune de 25.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Marmite",
+      "Structure"
+     ],
+     "box": [
+      [
+       -0.188,
+       1.9944,
+       1.2202
+      ],
+      [
+       0.188,
+       2.259,
+       1.5917
+      ]
+     ],
+     "reason": "Assemblage fixe de Marmite et Structure, épaisseur commune de 26.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol",
+      "Sol.001"
+     ],
+     "box": [
+      [
+       -0.838,
+       0.4662,
+       0.048
+      ],
+      [
+       0.838,
+       0.602,
+       0.052
+      ]
+     ],
+     "reason": "Sol est posé sur Sol.001, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol",
+      "Source"
+     ],
+     "box": [
+      [
+       -2.4776,
+       0.7786,
+       0.048
+      ],
+      [
+       2.502,
+       5.0999,
+       0.052
+      ]
+     ],
+     "reason": "Assemblage fixe de Sol et Source, épaisseur commune de 0.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Marmite",
+      "Mobile panache"
+     ],
+     "box": [
+      [
+       -0.2312,
+       2.8735,
+       3.2237
+      ],
+      [
+       0.072,
+       3.2967,
+       3.7236
+      ]
+     ],
+     "reason": "le panache s'échappe de la marmite",
+     "manuel": true
+    }
+   ],
+   "nappes": [
+    "Sol",
+    "Source"
+   ],
+   "open_materials": {
+    "Sol": [
+     "VF gravier"
+    ],
+    "Source": [
+     "VF eau",
+     "VF ecume",
+     "VF onde1"
+    ]
+   }
+  },
+  "2": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.002",
+     "max_top": 0.232,
+     "reason": "Surface foulée par les visiteurs, haute de 23 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Chaudière",
+      "Cheminées"
+     ],
+     "box": [
+      [
+       1.241,
+       3.4052,
+       1.9621
+      ],
+      [
+       1.4452,
+       3.9118,
+       2.4379
+      ]
+     ],
+     "reason": "Assemblage fixe de Chaudière et Cheminées, épaisseur commune de 20.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Chaudière",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       -1.626,
+       1.7405,
+       0.078
+      ],
+      [
+       1.626,
+       4.9595,
+       0.132
+      ]
+     ],
+     "reason": "Chaudière est posé sur Sol.002, emboîtement de 5.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cheminées",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       1.9552,
+       3.3552,
+       0.078
+      ],
+      [
+       3.0448,
+       4.4448,
+       0.132
+      ]
+     ],
+     "reason": "Cheminées est posé sur Sol.002, emboîtement de 5.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Conduites.001",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       2.827,
+       0.651,
+       0.1211
+      ],
+      [
+       2.931,
+       0.789,
+       0.132
+      ]
+     ],
+     "reason": "Conduites.001 est posé sur Sol.002, emboîtement de 0.7 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Conduites.001",
+      "Structure.001"
+     ],
+     "box": [
+      [
+       -0.2035,
+       0.7137,
+       0.1827
+      ],
+      [
+       0.2035,
+       0.8348,
+       0.4173
+      ]
+     ],
+     "reason": "Assemblage fixe de Conduites et Structure, épaisseur commune de 11.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.002",
+      "Structure.001"
+     ],
+     "box": [
+      [
+       -0.094,
+       0.7137,
+       0.1064
+      ],
+      [
+       0.094,
+       1.6263,
+       0.132
+      ]
+     ],
+     "reason": "Structure.001 est posé sur Sol.002, emboîtement de 2.2 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cheminées",
+      "Mobile panache0"
+     ],
+     "box": [
+      [
+       2.3466,
+       3.7466,
+       5.358
+      ],
+      [
+       2.6534,
+       4.0534,
+       5.422
+      ]
+     ],
+     "reason": "le panache sort de la cheminée : le nuage naît dans le conduit",
+     "manuel": true
+    }
+   ],
+   "nappes": [],
+   "open_materials": {}
+  },
+  "3": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.003",
+     "max_top": 0.232,
+     "reason": "Surface foulée par les visiteurs, haute de 23 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Chaudière.001",
+      "Cheminées.001"
+     ],
+     "box": [
+      [
+       -1.3327,
+       3.5011,
+       2.1621
+      ],
+      [
+       -1.0353,
+       4.0092,
+       2.6379
+      ]
+     ],
+     "reason": "Assemblage fixe de Chaudière et Cheminées, épaisseur commune de 29.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Chaudière.001",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       -3.864,
+       1.8514,
+       0.078
+      ],
+      [
+       -0.836,
+       4.8486,
+       0.144
+      ]
+     ],
+     "reason": "Chaudière.001 est posé sur Sol.003, emboîtement de 6.2 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Chaudière.001",
+      "enseigne"
+     ],
+     "box": [
+      [
+       -1.302,
+       3.284,
+       2.268
+      ],
+      [
+       -0.8838,
+       3.402,
+       2.732
+      ]
+     ],
+     "reason": "Assemblage fixe de Chaudière et enseigne, épaisseur commune de 11.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Chaudière.002",
+      "Cheminées.001"
+     ],
+     "box": [
+      [
+       1.034,
+       3.501,
+       2.1621
+      ],
+      [
+       1.3337,
+       4.009,
+       2.6379
+      ]
+     ],
+     "reason": "Assemblage fixe de Chaudière et Cheminées, épaisseur commune de 29.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Chaudière.002",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       0.836,
+       1.8514,
+       0.078
+      ],
+      [
+       3.864,
+       4.8486,
+       0.144
+      ]
+     ],
+     "reason": "Chaudière.002 est posé sur Sol.003, emboîtement de 6.2 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Chaudière.002",
+      "enseigne"
+     ],
+     "box": [
+      [
+       0.8838,
+       3.284,
+       2.268
+      ],
+      [
+       1.302,
+       3.402,
+       2.732
+      ]
+     ],
+     "reason": "Assemblage fixe de Chaudière et enseigne, épaisseur commune de 11.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cheminées.001",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       -0.5448,
+       3.3552,
+       0.078
+      ],
+      [
+       0.5448,
+       4.4448,
+       0.144
+      ]
+     ],
+     "reason": "Cheminées.001 est posé sur Sol.003, emboîtement de 6.2 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Conduites.002",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       -4.681,
+       0.6345,
+       0.1211
+      ],
+      [
+       4.681,
+       0.8055,
+       0.144
+      ]
+     ],
+     "reason": "Conduites.002 est posé sur Sol.003, emboîtement de 1.9 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Conduites.002",
+      "Structure.002"
+     ],
+     "box": [
+      [
+       -2.5535,
+       0.7143,
+       0.1788
+      ],
+      [
+       2.5535,
+       0.8348,
+       0.4212
+      ]
+     ],
+     "reason": "Assemblage fixe de Conduites et Structure, épaisseur commune de 11.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.003",
+      "Structure.002"
+     ],
+     "box": [
+      [
+       -2.4606,
+       0.7143,
+       0.1064
+      ],
+      [
+       2.4606,
+       1.7257,
+       0.144
+      ]
+     ],
+     "reason": "Structure.002 est posé sur Sol.003, emboîtement de 3.4 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.003",
+      "jardiniere.002"
+     ],
+     "box": [
+      [
+       -6.127,
+       -4.812,
+       -0.002
+      ],
+      [
+       -6.063,
+       -4.388,
+       0.132
+      ]
+     ],
+     "reason": "jardiniere.002 est posé sur Sol.003, emboîtement de 13.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.003",
+      "jardiniere.003"
+     ],
+     "box": [
+      [
+       6.063,
+       -4.812,
+       -0.002
+      ],
+      [
+       6.127,
+       -4.388,
+       0.132
+      ]
+     ],
+     "reason": "jardiniere.003 est posé sur Sol.003, emboîtement de 13.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cheminées.001",
+      "Mobile panache0.001"
+     ],
+     "box": [
+      [
+       -0.2645,
+       3.6355,
+       5.8895
+      ],
+      [
+       0.2645,
+       4.1645,
+       6.222
+      ]
+     ],
+     "reason": "le panache sort de la cheminée : le nuage naît dans le conduit",
+     "manuel": true
+    }
+   ],
+   "nappes": [
+    "Sol.003",
+    "enseigne"
+   ],
+   "open_materials": {
+    "Sol.003": [
+     "VF beton",
+     "VF gravier2",
+     "VF sable"
+    ],
+    "enseigne": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "4": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.004",
+     "max_top": 0.232,
+     "reason": "Surface foulée par les visiteurs, haute de 23 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Chaudière.003",
+      "Cheminées.002"
+     ],
+     "box": [
+      [
+       -1.756,
+       3.486,
+       0.075
+      ],
+      [
+       -1.2058,
+       4.105,
+       3.1063
+      ]
+     ],
+     "reason": "Assemblage fixe de Chaudière et Cheminées, épaisseur commune de 54.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Chaudière.003",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       -4.214,
+       1.8514,
+       0.075
+      ],
+      [
+       -1.186,
+       4.8486,
+       0.144
+      ]
+     ],
+     "reason": "Chaudière.003 est posé sur Sol.004, emboîtement de 6.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Chaudière.004",
+      "Cheminées.002"
+     ],
+     "box": [
+      [
+       1.2058,
+       3.4857,
+       0.075
+      ],
+      [
+       1.7554,
+       4.1053,
+       3.1076
+      ]
+     ],
+     "reason": "Assemblage fixe de Chaudière et Cheminées, épaisseur commune de 54.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Chaudière.004",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       1.186,
+       1.8514,
+       0.0709
+      ],
+      [
+       4.214,
+       4.8486,
+       0.144
+      ]
+     ],
+     "reason": "Chaudière.004 est posé sur Sol.004, emboîtement de 6.9 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cheminées.002",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       -1.4476,
+       3.4024,
+       0.0737
+      ],
+      [
+       1.4476,
+       4.3976,
+       0.144
+      ]
+     ],
+     "reason": "Cheminées.002 est posé sur Sol.004, emboîtement de 6.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Conduites.003",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       -4.402,
+       0.2781,
+       -0.0053
+      ],
+      [
+       4.402,
+       0.8055,
+       0.16
+      ]
+     ],
+     "reason": "Conduites.003 est posé sur Sol.004, emboîtement de 16.1 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Conduites.003",
+      "Structure.003"
+     ],
+     "box": [
+      [
+       -2.9035,
+       0.714,
+       0.128
+      ],
+      [
+       2.9035,
+       0.908,
+       0.472
+      ]
+     ],
+     "reason": "Assemblage fixe de Conduites et Structure, épaisseur commune de 19.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Passerelle",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       -4.167,
+       1.633,
+       -0.002
+      ],
+      [
+       4.167,
+       5.267,
+       0.144
+      ]
+     ],
+     "reason": "Passerelle est posé sur Sol.004, emboîtement de 14.2 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Passerelle",
+      "enseigne.001"
+     ],
+     "box": [
+      [
+       -1.692,
+       1.568,
+       3.338
+      ],
+      [
+       1.692,
+       1.592,
+       3.562
+      ]
+     ],
+     "reason": "Assemblage fixe de Passerelle et enseigne, épaisseur commune de 2.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.004",
+      "Structure.003"
+     ],
+     "box": [
+      [
+       -2.8106,
+       0.714,
+       0.1064
+      ],
+      [
+       2.8106,
+       1.726,
+       0.144
+      ]
+     ],
+     "reason": "Structure.003 est posé sur Sol.004, emboîtement de 3.4 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cheminées.002",
+      "Mobile panache0.002"
+     ],
+     "box": [
+      [
+       -0.5312,
+       3.5551,
+       6.3605
+      ],
+      [
+       0.2873,
+       4.3587,
+       7.122
+      ]
+     ],
+     "reason": "le panache sort de la cheminée : le nuage naît dans le conduit",
+     "manuel": true
+    }
+   ],
+   "nappes": [
+    "Sol.004",
+    "enseigne.001"
+   ],
+   "open_materials": {
+    "Sol.004": [
+     "VF beton",
+     "VF gravier2",
+     "VF sable"
+    ],
+    "enseigne.001": [
+     "VF lueur"
+    ]
+   }
+  },
+  "5": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.005",
+     "max_top": 0.232,
+     "reason": "Surface foulée par les visiteurs, haute de 23 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Chaudière.005",
+      "Cheminées.003"
+     ],
+     "box": [
+      [
+       -3.0253,
+       3.6004,
+       2.7621
+      ],
+      [
+       -2.6563,
+       4.1056,
+       3.2379
+      ]
+     ],
+     "reason": "Assemblage fixe de Chaudière et Cheminées, épaisseur commune de 36.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Chaudière.005",
+      "Sol.005"
+     ],
+     "box": [
+      [
+       -5.252,
+       1.9623,
+       0.078
+      ],
+      [
+       -2.498,
+       4.7378,
+       0.144
+      ]
+     ],
+     "reason": "Chaudière.005 est posé sur Sol.005, emboîtement de 6.2 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Chaudière.006",
+      "Cheminées.003"
+     ],
+     "box": [
+      [
+       2.6502,
+       3.6005,
+       2.7621
+      ],
+      [
+       3.0247,
+       4.1056,
+       3.2379
+      ]
+     ],
+     "reason": "Assemblage fixe de Chaudière et Cheminées, épaisseur commune de 37.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Chaudière.006",
+      "Sol.005"
+     ],
+     "box": [
+      [
+       2.498,
+       1.9623,
+       0.078
+      ],
+      [
+       5.252,
+       4.7378,
+       0.144
+      ]
+     ],
+     "reason": "Chaudière.006 est posé sur Sol.005, emboîtement de 6.2 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Chaudière.007",
+      "Passerelle.001"
+     ],
+     "box": [
+      [
+       -0.5071,
+       1.546,
+       2.8754
+      ],
+      [
+       0.5071,
+       1.692,
+       3.562
+      ]
+     ],
+     "reason": "Assemblage fixe de Chaudière et Passerelle, épaisseur commune de 14.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Chaudière.007",
+      "Sol.005"
+     ],
+     "box": [
+      [
+       -1.962,
+       1.408,
+       0.075
+      ],
+      [
+       1.962,
+       5.292,
+       0.144
+      ]
+     ],
+     "reason": "Chaudière.007 est posé sur Sol.005, emboîtement de 6.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Chaudière.007",
+      "enseigne.002"
+     ],
+     "box": [
+      [
+       -0.3318,
+       1.474,
+       3.288
+      ],
+      [
+       0.3318,
+       1.567,
+       3.4496
+      ]
+     ],
+     "reason": "Assemblage fixe de Chaudière et enseigne, épaisseur commune de 8.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cheminées.003",
+      "Sol.005"
+     ],
+     "box": [
+      [
+       -2.4976,
+       3.4024,
+       0.078
+      ],
+      [
+       2.4976,
+       4.3976,
+       0.144
+      ]
+     ],
+     "reason": "Cheminées.003 est posé sur Sol.005, emboîtement de 6.2 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Conduites.004",
+      "Sol.005"
+     ],
+     "box": [
+      [
+       -5.252,
+       0.2774,
+       -0.0055
+      ],
+      [
+       5.252,
+       0.8055,
+       0.16
+      ]
+     ],
+     "reason": "Conduites.004 est posé sur Sol.005, emboîtement de 16.2 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Conduites.004",
+      "Structure.004"
+     ],
+     "box": [
+      [
+       -3.898,
+       0.5702,
+       0.128
+      ],
+      [
+       3.898,
+       0.908,
+       0.472
+      ]
+     ],
+     "reason": "Assemblage fixe de Conduites et Structure, épaisseur commune de 33.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Passerelle.001",
+      "Sol.005"
+     ],
+     "box": [
+      [
+       -5.017,
+       1.633,
+       -0.002
+      ],
+      [
+       5.017,
+       5.267,
+       0.144
+      ]
+     ],
+     "reason": "Passerelle.001 est posé sur Sol.005, emboîtement de 14.2 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Passerelle.001",
+      "enseigne.002"
+     ],
+     "box": [
+      [
+       -1.692,
+       1.568,
+       3.338
+      ],
+      [
+       1.692,
+       1.592,
+       3.562
+      ]
+     ],
+     "reason": "Assemblage fixe de Passerelle et enseigne, épaisseur commune de 2.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.005",
+      "Structure.004"
+     ],
+     "box": [
+      [
+       -4.0106,
+       0.6224,
+       0.1064
+      ],
+      [
+       4.0106,
+       1.825,
+       0.144
+      ]
+     ],
+     "reason": "Structure.004 est posé sur Sol.005, emboîtement de 3.4 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Chaudière.007",
+      "Cheminées.003"
+     ],
+     "box": [
+      [
+       -1.9528,
+       2.758,
+       0.078
+      ],
+      [
+       1.9528,
+       4.2893,
+       5.1653
+      ]
+     ],
+     "reason": "la cheminée sort de sa chaudière",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cheminées.003",
+      "Mobile panache0.003"
+     ],
+     "box": [
+      [
+       -2.2188,
+       3.6812,
+       6.7475
+      ],
+      [
+       -1.7812,
+       4.1188,
+       6.922
+      ]
+     ],
+     "reason": "le panache sort de la cheminée : le nuage naît dans le conduit",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cheminées.003",
+      "Mobile panache1"
+     ],
+     "box": [
+      [
+       1.7812,
+       3.6812,
+       6.7475
+      ],
+      [
+       2.2188,
+       4.1188,
+       6.922
+      ]
+     ],
+     "reason": "le panache sort de la cheminée : le nuage naît dans le conduit",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cheminées.003",
+      "Mobile panache2"
+     ],
+     "box": [
+      [
+       -0.2188,
+       3.1312,
+       6.5475
+      ],
+      [
+       0.2188,
+       3.5688,
+       6.722
+      ]
+     ],
+     "reason": "le panache sort de la cheminée : le nuage naît dans le conduit",
+     "manuel": true
+    }
+   ],
+   "nappes": [
+    "Sol.005",
+    "enseigne.002"
+   ],
+   "open_materials": {
+    "Sol.005": [
+     "VF beton",
+     "VF gravier2",
+     "VF sable"
+    ],
+    "enseigne.002": [
+     "VF lueur"
+    ]
+   }
+  }
+ },
+ "regles": "3f0ca1e728fcb60f"
+}

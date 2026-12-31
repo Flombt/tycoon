@@ -1,0 +1,5 @@
+{
+  "name": "MobileTycoon.Tests.PlayMode",
+  "references": ["MobileTycoon", "Unity.InputSystem"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

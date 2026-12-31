@@ -1,0 +1,29 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Atelier · Car Factory</title>
+<!-- Vue de contrôle, sans interface : l'usine terminée (ou ?neuf), équivalent des vitrines Blender du dépôt. -->
+<style>html,body{margin:0;height:100%;background:#8ccb66;overflow:hidden}canvas{width:100vw;height:100vh;display:block;touch-action:none}#e{position:fixed;left:8px;bottom:8px;font:12px system-ui;background:#fffc;padding:4px 8px;border-radius:6px}</style>
+<canvas id="c"></canvas><div id="e"></div>
+<script src="../js/core/geometry.js"></script><script src="../js/core/wallet.js"></script><script src="../js/core/store.js"></script><script src="../js/core/layout.js"></script><script src="../js/core/session.js"></script><script src="../js/config/site.js"></script><script src="../js/config/prices.js"></script>
+<script src="../js/view/gl.js"></script><script src="../js/view/kit.js"></script><script src="../js/view/models.js"></script><script src="../js/view/camera.js"></script><script src="../js/view/world.js"></script>
+<script>
+const { Site } = Usine; Usine.applyPrices(Site, Usine.Prices);
+const q = new URLSearchParams(location.search), canvas = document.getElementById('c'), gl = new Usine.Renderer(canvas);
+const g = q.has('neuf') ? new Usine.FactorySession(Site) : Usine.FactorySession.complete(Site), world = new Usine.World(gl, Site);
+const cam = new Usine.Camera({ x: +(q.get('x') || -4), z: +(q.get('z') || -4), size: +(q.get('s') || 15) }), clock = new Usine.FixedStepper(30);
+if (q.has('n')) { const n = +q.get('n'); g.state.zones = +(q.get('zones') || 5); g.state.facilities.forEach((f, i) => { if (f.id !== 'showroom') f.level = i < n ? +(q.get('l') || 1) : 0; }); }
+cam.bounds = { x0: -90, x1: 60, z0: -40, z1: 45 };
+let last = performance.now(), n = 0, acc = 0;
+function frame(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  const r = Math.min(2, devicePixelRatio), w = innerWidth, h = innerHeight;
+  if (canvas.width !== Math.round(w * r) || canvas.height !== Math.round(h * r)) { canvas.width = Math.round(w * r); canvas.height = Math.round(h * r); }
+  cam.resize(w, h); clock.advance(dt, false, () => g.step()); cam.step(dt); cam.update();
+  world.draw(g, clock.interpolation, dt, now / 1000, cam, { particles: true });
+  gl.render(cam, now / 1000, [.55, .8, .4], true);
+  n++; acc += dt; if (acc > 1) { document.getElementById('e').textContent = `${Math.round(n / acc)} i/s · ${Math.round(gl.stats.triangles / 1000)} k triangles · ${gl.stats.calls} appels`; n = acc = 0; }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+let p = null; canvas.onpointerdown = e => p = [e.clientX, e.clientY]; onpointerup = () => p = null;
+onpointermove = e => { if (p) { cam.pan(e.clientX - p[0], e.clientY - p[1]); p = [e.clientX, e.clientY]; } };
+canvas.addEventListener('wheel', e => { e.preventDefault(); cam.zoom(Math.exp(-e.deltaY * .0015), e.clientX, e.clientY); }, { passive: false });
+</script></html>

@@ -1,0 +1,18 @@
+{
+  "titre": "Projeter le paysage réel et les courses mobiles sans remplacer la maquette de départ",
+  "controle": "Comparer les essences, poses et densités des deux relevés Unity. Confronter les sommets aux dimensions exportées, refuser une erreur d’un pixel et tout mélange de revues. Vérifier les écrans du lecteur et les archives figées.",
+  "livrables": [
+    ".claude/skills/tycoon-terrain/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/chaine.py",
+    "IDLE_GAME_FACTORY/usine/maquettes.py",
+    "IDLE_GAME_FACTORY/usine/previsualisation.py",
+    "IDLE_GAME_FACTORY/usine/scelles.py",
+    "IDLE_GAME_FACTORY/usine/unity.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_palettes.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_scelles.py",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/Landscape/LandscapeReview.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkReview.cs"
+  ]
+}

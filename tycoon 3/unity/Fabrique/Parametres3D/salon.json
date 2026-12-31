@@ -1,0 +1,998 @@
+{
+ "levels": {
+  "1": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol",
+     "max_top": 0.1453,
+     "reason": "Surface foulée par les visiteurs, haute de 14 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "table_ronde",
+     "max_top": 1.002,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuisine",
+      "Sol"
+     ],
+     "box": [
+      [
+       -1.752,
+       2.648,
+       0.095
+      ],
+      [
+       1.752,
+       4.352,
+       0.132
+      ]
+     ],
+     "reason": "Cuisine est posé sur Sol, emboîtement de 3.3 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fixations",
+      "Toiture"
+     ],
+     "box": [
+      [
+       -0.3248,
+       2.378,
+       2.1532
+      ],
+      [
+       0.3241,
+       2.4251,
+       2.2056
+      ]
+     ],
+     "reason": "Assemblage fixe de Fixations et Toiture, épaisseur commune de 4.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fixations",
+      "parasol"
+     ],
+     "box": [
+      [
+       -0.2403,
+       2.1659,
+       2.378
+      ],
+      [
+       0.2379,
+       2.2228,
+       2.3918
+      ]
+     ],
+     "reason": "Assemblage fixe de Fixations et parasol, épaisseur commune de 1.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol",
+      "table_ronde"
+     ],
+     "box": [
+      [
+       -0.8646,
+       0.2854,
+       0.1237
+      ],
+      [
+       0.8646,
+       2.0146,
+       0.132
+      ]
+     ],
+     "reason": "table_ronde est posé sur Sol, emboîtement de 0.4 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "parasol",
+      "table_ronde"
+     ],
+     "box": [
+      [
+       -0.037,
+       1.1177,
+       0.128
+      ],
+      [
+       0.037,
+       1.1823,
+       0.882
+      ]
+     ],
+     "reason": "Assemblage fixe de parasol et table_ronde, épaisseur commune de 6.1 cm, hors des trajets."
+    }
+   ],
+   "nappes": [],
+   "open_materials": {}
+  },
+  "2": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.001",
+     "max_top": 0.146,
+     "reason": "Surface foulée par les visiteurs, haute de 14 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "table_ronde.001",
+     "max_top": 1.002,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "seat",
+     "object": "table_ronde.002",
+     "max_top": 1.002,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuisine.001",
+      "Sol.001"
+     ],
+     "box": [
+      [
+       -2.952,
+       2.148,
+       0.0947
+      ],
+      [
+       2.952,
+       4.352,
+       0.132
+      ]
+     ],
+     "reason": "Cuisine.001 est posé sur Sol.001, emboîtement de 3.3 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fixations.001",
+      "Toiture.001"
+     ],
+     "box": [
+      [
+       -1.8031,
+       1.728,
+       2.2694
+      ],
+      [
+       1.8031,
+       1.772,
+       2.3385
+      ]
+     ],
+     "reason": "Assemblage fixe de Fixations et Toiture, épaisseur commune de 4.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fixations.001",
+      "enseigne"
+     ],
+     "box": [
+      [
+       -1.7876,
+       1.634,
+       2.288
+      ],
+      [
+       1.7876,
+       1.752,
+       2.3878
+      ]
+     ],
+     "reason": "Assemblage fixe de Fixations et enseigne, épaisseur commune de 9.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fixations.001",
+      "parasol.001"
+     ],
+     "box": [
+      [
+       -1.3054,
+       1.5609,
+       2.378
+      ],
+      [
+       -1.2483,
+       1.602,
+       2.3907
+      ]
+     ],
+     "reason": "Assemblage fixe de Fixations et parasol, épaisseur commune de 0.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fixations.001",
+      "parasol.002"
+     ],
+     "box": [
+      [
+       1.2461,
+       1.561,
+       2.378
+      ],
+      [
+       1.3045,
+       1.602,
+       2.3907
+      ]
+     ],
+     "reason": "Assemblage fixe de Fixations et parasol, épaisseur commune de 0.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.001",
+      "table_ronde.001"
+     ],
+     "box": [
+      [
+       -2.1395,
+       -0.4146,
+       0.1237
+      ],
+      [
+       -0.4104,
+       1.3146,
+       0.132
+      ]
+     ],
+     "reason": "table_ronde.001 est posé sur Sol.001, emboîtement de 0.4 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.001",
+      "table_ronde.002"
+     ],
+     "box": [
+      [
+       0.4104,
+       -0.4146,
+       0.1237
+      ],
+      [
+       2.1395,
+       1.3146,
+       0.132
+      ]
+     ],
+     "reason": "table_ronde.002 est posé sur Sol.001, emboîtement de 0.4 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture.001",
+      "enseigne"
+     ],
+     "box": [
+      [
+       -1.792,
+       1.728,
+       2.298
+      ],
+      [
+       1.792,
+       1.752,
+       2.502
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et enseigne, épaisseur commune de 2.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "parasol.001",
+      "table_ronde.001"
+     ],
+     "box": [
+      [
+       -1.312,
+       0.4177,
+       0.128
+      ],
+      [
+       -1.238,
+       0.4823,
+       0.882
+      ]
+     ],
+     "reason": "Assemblage fixe de parasol et table_ronde, épaisseur commune de 6.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "parasol.002",
+      "table_ronde.002"
+     ],
+     "box": [
+      [
+       1.238,
+       0.4177,
+       0.128
+      ],
+      [
+       1.312,
+       0.4823,
+       0.882
+      ]
+     ],
+     "reason": "Assemblage fixe de parasol et table_ronde, épaisseur commune de 6.1 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "enseigne"
+   ],
+   "open_materials": {
+    "enseigne": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "3": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.002",
+     "max_top": 0.114,
+     "reason": "Surface foulée par les visiteurs, haute de 11 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "table_ronde.003",
+     "max_top": 0.982,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "seat",
+     "object": "table_ronde.004",
+     "max_top": 0.982,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "seat",
+     "object": "table_ronde.005",
+     "max_top": 0.982,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuisine.002",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       -3.752,
+       1.963,
+       0.095
+      ],
+      [
+       3.752,
+       4.277,
+       0.114
+      ]
+     ],
+     "reason": "Cuisine.002 est posé sur Sol.002, emboîtement de 1.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuisine.002",
+      "Toiture.002"
+     ],
+     "box": [
+      [
+       -3.752,
+       2.248,
+       2.5438
+      ],
+      [
+       3.752,
+       2.5065,
+       2.602
+      ]
+     ],
+     "reason": "Assemblage fixe de Cuisine et Toiture, épaisseur commune de 5.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fixations.002",
+      "Toiture.002"
+     ],
+     "box": [
+      [
+       -1.8031,
+       1.6427,
+       2.4626
+      ],
+      [
+       1.8031,
+       1.6887,
+       2.5336
+      ]
+     ],
+     "reason": "Assemblage fixe de Fixations et Toiture, épaisseur commune de 4.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fixations.002",
+      "enseigne.001"
+     ],
+     "box": [
+      [
+       -1.7994,
+       1.4923,
+       2.4426
+      ],
+      [
+       1.7996,
+       1.532,
+       2.5038
+      ]
+     ],
+     "reason": "Assemblage fixe de Fixations et enseigne, épaisseur commune de 3.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.002",
+      "table_ronde.003"
+     ],
+     "box": [
+      [
+       -3.4145,
+       -0.4146,
+       0.11
+      ],
+      [
+       -1.6854,
+       1.3146,
+       0.114
+      ]
+     ],
+     "reason": "table_ronde.003 est posé sur Sol.002, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.002",
+      "table_ronde.004"
+     ],
+     "box": [
+      [
+       -0.8646,
+       -0.4146,
+       0.11
+      ],
+      [
+       0.8646,
+       1.3146,
+       0.114
+      ]
+     ],
+     "reason": "table_ronde.004 est posé sur Sol.002, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.002",
+      "table_ronde.005"
+     ],
+     "box": [
+      [
+       1.6854,
+       -0.4146,
+       0.11
+      ],
+      [
+       3.4145,
+       1.3146,
+       0.114
+      ]
+     ],
+     "reason": "table_ronde.005 est posé sur Sol.002, emboîtement de 0.0 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "Sol.002",
+    "enseigne.001"
+   ],
+   "open_materials": {
+    "Sol.002": [
+     "VF beton",
+     "VF gravier2",
+     "VF sable"
+    ],
+    "enseigne.001": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "4": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.003",
+     "max_top": 0.114,
+     "reason": "Surface foulée par les visiteurs, haute de 11 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "table_ronde.006",
+     "max_top": 0.982,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "seat",
+     "object": "table_ronde.007",
+     "max_top": 0.982,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "seat",
+     "object": "table_ronde.008",
+     "max_top": 0.982,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuisine.003",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       -4.3804,
+       1.8623,
+       0.0943
+      ],
+      [
+       4.377,
+       4.277,
+       0.114
+      ]
+     ],
+     "reason": "Cuisine.003 est posé sur Sol.003, emboîtement de 1.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuisine.003",
+      "Toiture.003"
+     ],
+     "box": [
+      [
+       -4.452,
+       2.198,
+       2.7794
+      ],
+      [
+       4.452,
+       4.352,
+       2.802
+      ]
+     ],
+     "reason": "Assemblage fixe de Cuisine et Toiture, épaisseur commune de 1.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pergola",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       -4.412,
+       -1.017,
+       -0.002
+      ],
+      [
+       4.412,
+       1.667,
+       0.114
+      ]
+     ],
+     "reason": "Pergola est posé sur Sol.003, emboîtement de 11.2 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.003",
+      "table_ronde.006"
+     ],
+     "box": [
+      [
+       -3.4145,
+       -0.5146,
+       0.11
+      ],
+      [
+       -1.6854,
+       1.2146,
+       0.114
+      ]
+     ],
+     "reason": "table_ronde.006 est posé sur Sol.003, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.003",
+      "table_ronde.007"
+     ],
+     "box": [
+      [
+       -0.857,
+       -0.5146,
+       0.11
+      ],
+      [
+       0.857,
+       1.2146,
+       0.114
+      ]
+     ],
+     "reason": "table_ronde.007 est posé sur Sol.003, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.003",
+      "table_ronde.008"
+     ],
+     "box": [
+      [
+       1.6854,
+       -0.5146,
+       0.11
+      ],
+      [
+       3.4145,
+       1.2146,
+       0.114
+      ]
+     ],
+     "reason": "table_ronde.008 est posé sur Sol.003, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture.003",
+      "Toiture.004"
+     ],
+     "box": [
+      [
+       -1.227,
+       1.5035,
+       3.6956
+      ],
+      [
+       1.2222,
+       1.5748,
+       3.7977
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et Toiture, épaisseur commune de 6.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture.004",
+      "enseigne.002"
+     ],
+     "box": [
+      [
+       -1.227,
+       1.3552,
+       3.1914
+      ],
+      [
+       1.2222,
+       1.4303,
+       3.312
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et enseigne, épaisseur commune de 7.1 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Sol.003",
+    "enseigne.002"
+   ],
+   "open_materials": {
+    "Sol.003": [
+     "VF beton",
+     "VF gravier2",
+     "VF sable"
+    ],
+    "enseigne.002": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "5": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.004",
+     "max_top": 0.114,
+     "reason": "Surface foulée par les visiteurs, haute de 11 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "table_ronde.009",
+     "max_top": 0.982,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "seat",
+     "object": "table_ronde.010",
+     "max_top": 0.982,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "seat",
+     "object": "table_ronde.011",
+     "max_top": 0.982,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "seat",
+     "object": "table_ronde.012",
+     "max_top": 0.982,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuisine.004",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       -5.402,
+       1.6617,
+       0.0937
+      ],
+      [
+       5.402,
+       4.352,
+       0.114
+      ]
+     ],
+     "reason": "Cuisine.004 est posé sur Sol.004, emboîtement de 1.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuisine.004",
+      "Toiture.005"
+     ],
+     "box": [
+      [
+       -5.452,
+       1.998,
+       2.9799
+      ],
+      [
+       5.452,
+       4.352,
+       3.002
+      ]
+     ],
+     "reason": "Assemblage fixe de Cuisine et Toiture, épaisseur commune de 1.8 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.004",
+      "jardiniere.004"
+     ],
+     "box": [
+      [
+       -5.552,
+       0.288,
+       -0.002
+      ],
+      [
+       -5.193,
+       0.712,
+       0.114
+      ]
+     ],
+     "reason": "jardiniere.004 est posé sur Sol.004, emboîtement de 11.2 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.004",
+      "table_ronde.009"
+     ],
+     "box": [
+      [
+       -4.657,
+       -0.7146,
+       0.11
+      ],
+      [
+       -2.9605,
+       1.0146,
+       0.114
+      ]
+     ],
+     "reason": "table_ronde.009 est posé sur Sol.004, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.004",
+      "table_ronde.010"
+     ],
+     "box": [
+      [
+       -2.1396,
+       -0.7146,
+       0.11
+      ],
+      [
+       -0.4105,
+       1.0146,
+       0.114
+      ]
+     ],
+     "reason": "table_ronde.010 est posé sur Sol.004, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.004",
+      "table_ronde.011"
+     ],
+     "box": [
+      [
+       0.4105,
+       -0.7146,
+       0.11
+      ],
+      [
+       2.1396,
+       1.0146,
+       0.114
+      ]
+     ],
+     "reason": "table_ronde.011 est posé sur Sol.004, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.004",
+      "table_ronde.012"
+     ],
+     "box": [
+      [
+       2.9605,
+       -0.7146,
+       0.11
+      ],
+      [
+       4.657,
+       1.0146,
+       0.114
+      ]
+     ],
+     "reason": "table_ronde.012 est posé sur Sol.004, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure",
+      "Toiture.005"
+     ],
+     "box": [
+      [
+       2.959,
+       2.5947,
+       3.778
+      ],
+      [
+       3.7933,
+       3.5053,
+       4.0041
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et Toiture, épaisseur commune de 22.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture.005",
+      "Toiture.006"
+     ],
+     "box": [
+      [
+       -1.227,
+       1.3089,
+       4.1536
+      ],
+      [
+       1.2222,
+       1.3753,
+       4.2533
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et Toiture, épaisseur commune de 6.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture.006",
+      "enseigne.003"
+     ],
+     "box": [
+      [
+       -1.227,
+       1.1547,
+       3.3933
+      ],
+      [
+       1.2222,
+       1.2239,
+       3.512
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et enseigne, épaisseur commune de 6.5 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Sol.004",
+    "enseigne.003"
+   ],
+   "open_materials": {
+    "Sol.004": [
+     "VF beton",
+     "VF gravier2",
+     "VF sable"
+    ],
+    "enseigne.003": [
+     "VF lueur"
+    ]
+   }
+  }
+ },
+ "regles": "3f0ca1e728fcb60f"
+}

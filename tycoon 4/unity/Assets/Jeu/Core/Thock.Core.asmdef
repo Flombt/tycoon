@@ -1,0 +1,1 @@
+{ "name": "Thock.Core", "rootNamespace": "Thock", "references": ["Thock.Config"], "noEngineReferences": true, "autoReferenced": true }

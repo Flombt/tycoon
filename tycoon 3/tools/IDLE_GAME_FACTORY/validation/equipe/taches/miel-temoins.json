@@ -1,0 +1,11 @@
+{
+  "titre": "Vérifier les contacts des pneus et les vues des groupes avant de valider la revue",
+  "controle": "Trois carrosseries comparées aux quatre sondes de stationnement. Défauts volontaires de 1 cm en hauteur et en longueur détectés. Vue absente et vue dupliquée reproduites avant correction, refusées avant et après calcul des empreintes. 267 tests réussis avec les dépendances d’image. Revue Windows de 58 contrôles, 87 mesures et 63 captures distinctes, dont sept vues de groupe. Dossier complet vérifié.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/chaine.py",
+    "IDLE_GAME_FACTORY/usine/preuves.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_parkings.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_preuves.py"
+  ]
+}

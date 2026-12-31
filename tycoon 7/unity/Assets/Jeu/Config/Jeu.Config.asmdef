@@ -1,0 +1,7 @@
+{
+    "name": "Jeu.Config",
+    "rootNamespace": "ClesEnMain",
+    "references": [],
+    "noEngineReferences": true,
+    "autoReferenced": true
+}

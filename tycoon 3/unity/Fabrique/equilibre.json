@@ -1,0 +1,6355 @@
+{
+ "tours": 1,
+ "defauts": [],
+ "duree_h": 3.63,
+ "premier_achat_s": 2,
+ "achats_3min": 13,
+ "zones_min": [
+  0,
+  11.63,
+  59.1
+ ],
+ "revenus": [
+  282.05128205128204,
+  2119
+ ],
+ "attente_max_s": 168,
+ "occupation": {
+  "_marche": 0.41,
+  "_file": 0.16,
+  "bureau": 0.28,
+  "chaufferie": 0.29,
+  "moulin": 0.31,
+  "_manque_moulin": 0,
+  "cantine": 0.06,
+  "lavabos": 0.14,
+  "teinturerie": 0.27,
+  "_manque_teinturerie": 0,
+  "essai": 0.26,
+  "limonade": 0.11,
+  "terrasse": 0.11,
+  "envol": 0.23,
+  "_manque_envol": 0,
+  "orage": 0.19,
+  "bocaux": 0.08,
+  "_manque_bocaux": 0,
+  "salon": 0.12
+ },
+ "note": 4.78,
+ "profils": {
+  "actif": 217.5,
+  "rentable": 216.9,
+  "batisseur": 219.9,
+  "obstine": 220.4,
+  "distrait": 228.7,
+  "maladroit": 221.3,
+  "absent": 48.4
+ },
+ "objectif_h": 3.6,
+ "tour_retenu": 1,
+ "tentatives": [
+  {
+   "tour": 1,
+   "cible_h": 3.6,
+   "courbe": 1.1,
+   "pente": 1.0,
+   "elan": 1.0,
+   "duree_actif_min": 217.53,
+   "defauts": [],
+   "changements": {},
+   "diagnostics": [],
+   "attentes_10min": {
+    "actif": {
+     "duree_s": 47,
+     "origine": {
+      "debut_s": 229,
+      "raison": "Solde insuffisant",
+      "cible": "moulin",
+      "prix": 65,
+      "solde": 1,
+      "revenu_min": 81,
+      "enFile": 7
+     }
+    },
+    "rentable": {
+     "duree_s": 37,
+     "origine": {
+      "debut_s": 27,
+      "raison": "Solde insuffisant",
+      "cible": "cantine",
+      "prix": 15,
+      "solde": 3,
+      "revenu_min": 17,
+      "enFile": 0
+     }
+    },
+    "batisseur": {
+     "duree_s": 58,
+     "origine": {
+      "debut_s": 358,
+      "raison": "Solde insuffisant",
+      "cible": "chaufferie",
+      "prix": 80,
+      "solde": 5,
+      "revenu_min": 66,
+      "enFile": 5
+     }
+    },
+    "obstine": {
+     "duree_s": 64,
+     "origine": {
+      "debut_s": 319,
+      "raison": "Solde insuffisant",
+      "cible": "moulin",
+      "prix": 65,
+      "solde": 7,
+      "revenu_min": 56,
+      "enFile": 1
+     }
+    },
+    "distrait": {
+     "duree_s": 0,
+     "origine": null
+    },
+    "maladroit": {
+     "duree_s": 47,
+     "origine": {
+      "debut_s": 97,
+      "raison": "Solde insuffisant",
+      "cible": "parking",
+      "prix": 40,
+      "solde": 2,
+      "revenu_min": 55,
+      "enFile": 3
+     }
+    },
+    "absent": {
+     "duree_s": 56,
+     "origine": {
+      "debut_s": 271,
+      "raison": "Solde insuffisant",
+      "cible": "lavabos",
+      "prix": 120,
+      "solde": 5,
+      "revenu_min": 91,
+      "enFile": 7
+     }
+    }
+   },
+   "decision": "accepté",
+   "explication": "Essai 1 accepté. Les sept profils et la première minute respectent les règles du banc."
+  }
+ ],
+ "journal_tarification": [
+  {
+   "t": 0,
+   "quoi": "Level",
+   "qui": 2,
+   "cran": 0,
+   "prix": 55,
+   "revenu": 0
+  },
+  {
+   "t": 0.13,
+   "quoi": "Level",
+   "qui": 4,
+   "cran": 0,
+   "prix": 80,
+   "revenu": 3
+  },
+  {
+   "t": 0.28,
+   "quoi": "Speed",
+   "qui": 0,
+   "cran": 0,
+   "prix": 20,
+   "revenu": 7
+  },
+  {
+   "t": 0.46,
+   "quoi": "Speed",
+   "qui": 1,
+   "cran": 0,
+   "prix": 15,
+   "revenu": 14
+  },
+  {
+   "t": 1.5,
+   "quoi": "Speed",
+   "qui": 2,
+   "cran": 0,
+   "prix": 25,
+   "revenu": 28
+  },
+  {
+   "t": 2.04,
+   "quoi": "Speed",
+   "qui": 3,
+   "cran": 0,
+   "prix": 40,
+   "revenu": 46
+  },
+  {
+   "t": 2.22,
+   "quoi": "Speed",
+   "qui": 4,
+   "cran": 0,
+   "prix": 4,
+   "revenu": 44
+  },
+  {
+   "t": 2.62,
+   "quoi": "Fare",
+   "qui": 0,
+   "cran": 0,
+   "prix": 12,
+   "revenu": 36
+  },
+  {
+   "t": 3.04,
+   "quoi": "Fare",
+   "qui": 1,
+   "cran": 0,
+   "prix": 20,
+   "revenu": 44
+  },
+  {
+   "t": 3.77,
+   "quoi": "Fare",
+   "qui": 2,
+   "cran": 0,
+   "prix": 25,
+   "revenu": 53
+  },
+  {
+   "t": 4,
+   "quoi": "Level",
+   "qui": 0,
+   "cran": 1,
+   "prix": 17,
+   "revenu": 58
+  },
+  {
+   "t": 4.23,
+   "quoi": "Fare",
+   "qui": 3,
+   "cran": 0,
+   "prix": 15,
+   "revenu": 47
+  },
+  {
+   "t": 4.49,
+   "quoi": "Fare",
+   "qui": 4,
+   "cran": 0,
+   "prix": 8,
+   "revenu": 49
+  },
+  {
+   "t": 5.17,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 1,
+   "prix": 40,
+   "revenu": 51
+  },
+  {
+   "t": 5.44,
+   "quoi": "Level",
+   "qui": 1,
+   "cran": 1,
+   "prix": 19,
+   "revenu": 55
+  },
+  {
+   "t": 6.55,
+   "quoi": "Level",
+   "qui": 2,
+   "cran": 1,
+   "prix": 65,
+   "revenu": 54
+  },
+  {
+   "t": 6.84,
+   "quoi": "Level",
+   "qui": 3,
+   "cran": 1,
+   "prix": 20,
+   "revenu": 50
+  },
+  {
+   "t": 7.8,
+   "quoi": "Level",
+   "qui": 4,
+   "cran": 1,
+   "prix": 95,
+   "revenu": 82
+  },
+  {
+   "t": 8.17,
+   "quoi": "Speed",
+   "qui": 0,
+   "cran": 1,
+   "prix": 25,
+   "revenu": 89
+  },
+  {
+   "t": 8.5,
+   "quoi": "Speed",
+   "qui": 1,
+   "cran": 1,
+   "prix": 25,
+   "revenu": 88
+  },
+  {
+   "t": 8.84,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 2,
+   "prix": 80,
+   "revenu": 121
+  },
+  {
+   "t": 9.19,
+   "quoi": "Speed",
+   "qui": 2,
+   "cran": 1,
+   "prix": 40,
+   "revenu": 127
+  },
+  {
+   "t": 9.55,
+   "quoi": "Speed",
+   "qui": 3,
+   "cran": 1,
+   "prix": 190,
+   "revenu": 140
+  },
+  {
+   "t": 9.92,
+   "quoi": "Speed",
+   "qui": 4,
+   "cran": 1,
+   "prix": 45,
+   "revenu": 144
+  },
+  {
+   "t": 10.3,
+   "quoi": "Fare",
+   "qui": 0,
+   "cran": 1,
+   "prix": 100,
+   "revenu": 178
+  },
+  {
+   "t": 10.7,
+   "quoi": "Fare",
+   "qui": 1,
+   "cran": 1,
+   "prix": 80,
+   "revenu": 178
+  },
+  {
+   "t": 11.11,
+   "quoi": "Fare",
+   "qui": 2,
+   "cran": 1,
+   "prix": 130,
+   "revenu": 222
+  },
+  {
+   "t": 11.53,
+   "quoi": "Level",
+   "qui": 0,
+   "cran": 2,
+   "prix": 100,
+   "revenu": 238
+  },
+  {
+   "t": 11.96,
+   "quoi": "Fare",
+   "qui": 3,
+   "cran": 1,
+   "prix": 150,
+   "revenu": 281
+  },
+  {
+   "t": 12.41,
+   "quoi": "Fare",
+   "qui": 4,
+   "cran": 1,
+   "prix": 80,
+   "revenu": 262
+  },
+  {
+   "t": 12.86,
+   "quoi": "Zone",
+   "qui": 1,
+   "cran": 1,
+   "prix": 190,
+   "revenu": 287
+  },
+  {
+   "t": 13.33,
+   "quoi": "Level",
+   "qui": 1,
+   "cran": 2,
+   "prix": 270,
+   "revenu": 323
+  },
+  {
+   "t": 13.81,
+   "quoi": "Level",
+   "qui": 2,
+   "cran": 2,
+   "prix": 130,
+   "revenu": 309
+  },
+  {
+   "t": 14.3,
+   "quoi": "Level",
+   "qui": 3,
+   "cran": 2,
+   "prix": 160,
+   "revenu": 349
+  },
+  {
+   "t": 14.94,
+   "quoi": "Level",
+   "qui": 4,
+   "cran": 2,
+   "prix": 120,
+   "revenu": 295
+  },
+  {
+   "t": 15.45,
+   "quoi": "Level",
+   "qui": 5,
+   "cran": 0,
+   "prix": 280,
+   "revenu": 331
+  },
+  {
+   "t": 15.98,
+   "quoi": "Level",
+   "qui": 6,
+   "cran": 0,
+   "prix": 110,
+   "revenu": 338
+  },
+  {
+   "t": 16.52,
+   "quoi": "Level",
+   "qui": 7,
+   "cran": 0,
+   "prix": 280,
+   "revenu": 377
+  },
+  {
+   "t": 17.08,
+   "quoi": "Level",
+   "qui": 8,
+   "cran": 0,
+   "prix": 180,
+   "revenu": 383
+  },
+  {
+   "t": 17.64,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 3,
+   "prix": 420,
+   "revenu": 407
+  },
+  {
+   "t": 18.22,
+   "quoi": "Speed",
+   "qui": 0,
+   "cran": 2,
+   "prix": 200,
+   "revenu": 370
+  },
+  {
+   "t": 18.81,
+   "quoi": "Speed",
+   "qui": 1,
+   "cran": 2,
+   "prix": 310,
+   "revenu": 458
+  },
+  {
+   "t": 19.41,
+   "quoi": "Speed",
+   "qui": 2,
+   "cran": 2,
+   "prix": 370,
+   "revenu": 468
+  },
+  {
+   "t": 20.03,
+   "quoi": "Speed",
+   "qui": 3,
+   "cran": 2,
+   "prix": 240,
+   "revenu": 516
+  },
+  {
+   "t": 20.66,
+   "quoi": "Speed",
+   "qui": 4,
+   "cran": 2,
+   "prix": 390,
+   "revenu": 532
+  },
+  {
+   "t": 21.3,
+   "quoi": "Speed",
+   "qui": 5,
+   "cran": 0,
+   "prix": 410,
+   "revenu": 566
+  },
+  {
+   "t": 21.95,
+   "quoi": "Speed",
+   "qui": 6,
+   "cran": 0,
+   "prix": 270,
+   "revenu": 553
+  },
+  {
+   "t": 22.61,
+   "quoi": "Speed",
+   "qui": 7,
+   "cran": 0,
+   "prix": 350,
+   "revenu": 515
+  },
+  {
+   "t": 23.29,
+   "quoi": "Speed",
+   "qui": 8,
+   "cran": 0,
+   "prix": 390,
+   "revenu": 512
+  },
+  {
+   "t": 23.98,
+   "quoi": "Fare",
+   "qui": 0,
+   "cran": 2,
+   "prix": 290,
+   "revenu": 515
+  },
+  {
+   "t": 24.69,
+   "quoi": "Fare",
+   "qui": 1,
+   "cran": 2,
+   "prix": 380,
+   "revenu": 501
+  },
+  {
+   "t": 25.4,
+   "quoi": "Fare",
+   "qui": 2,
+   "cran": 2,
+   "prix": 390,
+   "revenu": 511
+  },
+  {
+   "t": 26.13,
+   "quoi": "Level",
+   "qui": 0,
+   "cran": 3,
+   "prix": 420,
+   "revenu": 537
+  },
+  {
+   "t": 26.87,
+   "quoi": "Fare",
+   "qui": 3,
+   "cran": 2,
+   "prix": 400,
+   "revenu": 512
+  },
+  {
+   "t": 27.62,
+   "quoi": "Fare",
+   "qui": 4,
+   "cran": 2,
+   "prix": 290,
+   "revenu": 476
+  },
+  {
+   "t": 28.39,
+   "quoi": "Fare",
+   "qui": 5,
+   "cran": 0,
+   "prix": 480,
+   "revenu": 533
+  },
+  {
+   "t": 29.17,
+   "quoi": "Fare",
+   "qui": 6,
+   "cran": 0,
+   "prix": 450,
+   "revenu": 579
+  },
+  {
+   "t": 29.98,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 4,
+   "prix": 500,
+   "revenu": 536
+  },
+  {
+   "t": 30.79,
+   "quoi": "Fare",
+   "qui": 7,
+   "cran": 0,
+   "prix": 500,
+   "revenu": 583
+  },
+  {
+   "t": 31.6,
+   "quoi": "Fare",
+   "qui": 8,
+   "cran": 0,
+   "prix": 500,
+   "revenu": 601
+  },
+  {
+   "t": 32.44,
+   "quoi": "Level",
+   "qui": 1,
+   "cran": 3,
+   "prix": 410,
+   "revenu": 591
+  },
+  {
+   "t": 33.28,
+   "quoi": "Level",
+   "qui": 2,
+   "cran": 3,
+   "prix": 550,
+   "revenu": 642
+  },
+  {
+   "t": 34.14,
+   "quoi": "Level",
+   "qui": 3,
+   "cran": 3,
+   "prix": 600,
+   "revenu": 632
+  },
+  {
+   "t": 35.01,
+   "quoi": "Level",
+   "qui": 4,
+   "cran": 3,
+   "prix": 700,
+   "revenu": 759
+  },
+  {
+   "t": 35.89,
+   "quoi": "Level",
+   "qui": 5,
+   "cran": 1,
+   "prix": 650,
+   "revenu": 762
+  },
+  {
+   "t": 36.78,
+   "quoi": "Level",
+   "qui": 6,
+   "cran": 1,
+   "prix": 500,
+   "revenu": 626
+  },
+  {
+   "t": 37.69,
+   "quoi": "Level",
+   "qui": 7,
+   "cran": 1,
+   "prix": 650,
+   "revenu": 631
+  },
+  {
+   "t": 38.61,
+   "quoi": "Level",
+   "qui": 8,
+   "cran": 1,
+   "prix": 700,
+   "revenu": 737
+  },
+  {
+   "t": 39.55,
+   "quoi": "Speed",
+   "qui": 0,
+   "cran": 3,
+   "prix": 550,
+   "revenu": 685
+  },
+  {
+   "t": 40.49,
+   "quoi": "Speed",
+   "qui": 1,
+   "cran": 3,
+   "prix": 750,
+   "revenu": 701
+  },
+  {
+   "t": 41.45,
+   "quoi": "Speed",
+   "qui": 2,
+   "cran": 3,
+   "prix": 800,
+   "revenu": 774
+  },
+  {
+   "t": 42.43,
+   "quoi": "Speed",
+   "qui": 3,
+   "cran": 3,
+   "prix": 750,
+   "revenu": 800
+  },
+  {
+   "t": 43.41,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 5,
+   "prix": 750,
+   "revenu": 777
+  },
+  {
+   "t": 44.41,
+   "quoi": "Speed",
+   "qui": 4,
+   "cran": 3,
+   "prix": 700,
+   "revenu": 724
+  },
+  {
+   "t": 45.43,
+   "quoi": "Speed",
+   "qui": 5,
+   "cran": 1,
+   "prix": 700,
+   "revenu": 710
+  },
+  {
+   "t": 46.45,
+   "quoi": "Speed",
+   "qui": 6,
+   "cran": 1,
+   "prix": 1000,
+   "revenu": 831
+  },
+  {
+   "t": 47.49,
+   "quoi": "Speed",
+   "qui": 7,
+   "cran": 1,
+   "prix": 850,
+   "revenu": 892
+  },
+  {
+   "t": 48.54,
+   "quoi": "Speed",
+   "qui": 8,
+   "cran": 1,
+   "prix": 700,
+   "revenu": 758
+  },
+  {
+   "t": 49.61,
+   "quoi": "Fare",
+   "qui": 0,
+   "cran": 3,
+   "prix": 800,
+   "revenu": 744
+  },
+  {
+   "t": 50.69,
+   "quoi": "Fare",
+   "qui": 1,
+   "cran": 3,
+   "prix": 700,
+   "revenu": 733
+  },
+  {
+   "t": 51.78,
+   "quoi": "Fare",
+   "qui": 2,
+   "cran": 3,
+   "prix": 750,
+   "revenu": 656
+  },
+  {
+   "t": 52.89,
+   "quoi": "Level",
+   "qui": 0,
+   "cran": 4,
+   "prix": 850,
+   "revenu": 720
+  },
+  {
+   "t": 54.01,
+   "quoi": "Fare",
+   "qui": 3,
+   "cran": 3,
+   "prix": 1000,
+   "revenu": 790
+  },
+  {
+   "t": 55.14,
+   "quoi": "Fare",
+   "qui": 4,
+   "cran": 3,
+   "prix": 950,
+   "revenu": 830
+  },
+  {
+   "t": 56.28,
+   "quoi": "Fare",
+   "qui": 5,
+   "cran": 1,
+   "prix": 850,
+   "revenu": 837
+  },
+  {
+   "t": 57.44,
+   "quoi": "Fare",
+   "qui": 6,
+   "cran": 1,
+   "prix": 800,
+   "revenu": 766
+  },
+  {
+   "t": 58.61,
+   "quoi": "Fare",
+   "qui": 7,
+   "cran": 1,
+   "prix": 1100,
+   "revenu": 787
+  },
+  {
+   "t": 59.8,
+   "quoi": "Fare",
+   "qui": 8,
+   "cran": 1,
+   "prix": 1000,
+   "revenu": 845
+  },
+  {
+   "t": 61,
+   "quoi": "Zone",
+   "qui": 2,
+   "cran": 2,
+   "prix": 1000,
+   "revenu": 882
+  },
+  {
+   "t": 62.21,
+   "quoi": "Level",
+   "qui": 1,
+   "cran": 4,
+   "prix": 1100,
+   "revenu": 813
+  },
+  {
+   "t": 63.43,
+   "quoi": "Level",
+   "qui": 2,
+   "cran": 4,
+   "prix": 1200,
+   "revenu": 815
+  },
+  {
+   "t": 64.67,
+   "quoi": "Level",
+   "qui": 3,
+   "cran": 4,
+   "prix": 1000,
+   "revenu": 844
+  },
+  {
+   "t": 65.92,
+   "quoi": "Level",
+   "qui": 4,
+   "cran": 4,
+   "prix": 1200,
+   "revenu": 868
+  },
+  {
+   "t": 67.19,
+   "quoi": "Level",
+   "qui": 5,
+   "cran": 2,
+   "prix": 1300,
+   "revenu": 922
+  },
+  {
+   "t": 68.47,
+   "quoi": "Level",
+   "qui": 6,
+   "cran": 2,
+   "prix": 1000,
+   "revenu": 861
+  },
+  {
+   "t": 69.76,
+   "quoi": "Level",
+   "qui": 7,
+   "cran": 2,
+   "prix": 1200,
+   "revenu": 984
+  },
+  {
+   "t": 71.07,
+   "quoi": "Level",
+   "qui": 8,
+   "cran": 2,
+   "prix": 1300,
+   "revenu": 910
+  },
+  {
+   "t": 72.39,
+   "quoi": "Level",
+   "qui": 9,
+   "cran": 0,
+   "prix": 1300,
+   "revenu": 1049
+  },
+  {
+   "t": 73.72,
+   "quoi": "Level",
+   "qui": 10,
+   "cran": 0,
+   "prix": 1700,
+   "revenu": 923
+  },
+  {
+   "t": 75.06,
+   "quoi": "Level",
+   "qui": 11,
+   "cran": 0,
+   "prix": 1200,
+   "revenu": 939
+  },
+  {
+   "t": 76.42,
+   "quoi": "Level",
+   "qui": 12,
+   "cran": 0,
+   "prix": 1200,
+   "revenu": 802
+  },
+  {
+   "t": 77.8,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 6,
+   "prix": 1500,
+   "revenu": 942
+  },
+  {
+   "t": 79.19,
+   "quoi": "Speed",
+   "qui": 5,
+   "cran": 2,
+   "prix": 1200,
+   "revenu": 808
+  },
+  {
+   "t": 80.59,
+   "quoi": "Speed",
+   "qui": 6,
+   "cran": 2,
+   "prix": 1400,
+   "revenu": 923
+  },
+  {
+   "t": 82,
+   "quoi": "Speed",
+   "qui": 7,
+   "cran": 2,
+   "prix": 1400,
+   "revenu": 964
+  },
+  {
+   "t": 83.43,
+   "quoi": "Speed",
+   "qui": 8,
+   "cran": 2,
+   "prix": 1200,
+   "revenu": 908
+  },
+  {
+   "t": 84.87,
+   "quoi": "Speed",
+   "qui": 9,
+   "cran": 0,
+   "prix": 1200,
+   "revenu": 852
+  },
+  {
+   "t": 86.32,
+   "quoi": "Speed",
+   "qui": 10,
+   "cran": 0,
+   "prix": 1400,
+   "revenu": 916
+  },
+  {
+   "t": 87.79,
+   "quoi": "Speed",
+   "qui": 11,
+   "cran": 0,
+   "prix": 1400,
+   "revenu": 900
+  },
+  {
+   "t": 89.28,
+   "quoi": "Speed",
+   "qui": 12,
+   "cran": 0,
+   "prix": 1400,
+   "revenu": 1079
+  },
+  {
+   "t": 90.77,
+   "quoi": "Fare",
+   "qui": 5,
+   "cran": 2,
+   "prix": 1200,
+   "revenu": 824
+  },
+  {
+   "t": 92.28,
+   "quoi": "Fare",
+   "qui": 6,
+   "cran": 2,
+   "prix": 1600,
+   "revenu": 919
+  },
+  {
+   "t": 93.87,
+   "quoi": "Fare",
+   "qui": 7,
+   "cran": 2,
+   "prix": 1300,
+   "revenu": 789
+  },
+  {
+   "t": 95.41,
+   "quoi": "Fare",
+   "qui": 8,
+   "cran": 2,
+   "prix": 1400,
+   "revenu": 879
+  },
+  {
+   "t": 97.26,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 7,
+   "prix": 1800,
+   "revenu": 954
+  },
+  {
+   "t": 98.82,
+   "quoi": "Fare",
+   "qui": 9,
+   "cran": 0,
+   "prix": 1400,
+   "revenu": 917
+  },
+  {
+   "t": 100.4,
+   "quoi": "Fare",
+   "qui": 10,
+   "cran": 0,
+   "prix": 1600,
+   "revenu": 934
+  },
+  {
+   "t": 101.99,
+   "quoi": "Fare",
+   "qui": 11,
+   "cran": 0,
+   "prix": 1600,
+   "revenu": 1071
+  },
+  {
+   "t": 103.6,
+   "quoi": "Fare",
+   "qui": 12,
+   "cran": 0,
+   "prix": 1400,
+   "revenu": 929
+  },
+  {
+   "t": 105.22,
+   "quoi": "Level",
+   "qui": 5,
+   "cran": 3,
+   "prix": 1600,
+   "revenu": 960
+  },
+  {
+   "t": 106.85,
+   "quoi": "Level",
+   "qui": 6,
+   "cran": 3,
+   "prix": 1700,
+   "revenu": 1057
+  },
+  {
+   "t": 108.5,
+   "quoi": "Level",
+   "qui": 7,
+   "cran": 3,
+   "prix": 1800,
+   "revenu": 1048
+  },
+  {
+   "t": 110.16,
+   "quoi": "Level",
+   "qui": 8,
+   "cran": 3,
+   "prix": 1800,
+   "revenu": 1052
+  },
+  {
+   "t": 111.83,
+   "quoi": "Level",
+   "qui": 9,
+   "cran": 1,
+   "prix": 1600,
+   "revenu": 1009
+  },
+  {
+   "t": 113.73,
+   "quoi": "Level",
+   "qui": 10,
+   "cran": 1,
+   "prix": 2100,
+   "revenu": 1064
+  },
+  {
+   "t": 115.43,
+   "quoi": "Level",
+   "qui": 11,
+   "cran": 1,
+   "prix": 1800,
+   "revenu": 1111
+  },
+  {
+   "t": 117.15,
+   "quoi": "Level",
+   "qui": 12,
+   "cran": 1,
+   "prix": 2000,
+   "revenu": 1127
+  },
+  {
+   "t": 119.06,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 8,
+   "prix": 2300,
+   "revenu": 1215
+  },
+  {
+   "t": 120.81,
+   "quoi": "Speed",
+   "qui": 5,
+   "cran": 3,
+   "prix": 1800,
+   "revenu": 1130
+  },
+  {
+   "t": 122.57,
+   "quoi": "Speed",
+   "qui": 6,
+   "cran": 3,
+   "prix": 2100,
+   "revenu": 1176
+  },
+  {
+   "t": 124.34,
+   "quoi": "Speed",
+   "qui": 7,
+   "cran": 3,
+   "prix": 2200,
+   "revenu": 1203
+  },
+  {
+   "t": 126.12,
+   "quoi": "Speed",
+   "qui": 8,
+   "cran": 3,
+   "prix": 2000,
+   "revenu": 1279
+  },
+  {
+   "t": 127.92,
+   "quoi": "Speed",
+   "qui": 9,
+   "cran": 1,
+   "prix": 2400,
+   "revenu": 1351
+  },
+  {
+   "t": 129.74,
+   "quoi": "Speed",
+   "qui": 10,
+   "cran": 1,
+   "prix": 2400,
+   "revenu": 1281
+  },
+  {
+   "t": 131.56,
+   "quoi": "Speed",
+   "qui": 11,
+   "cran": 1,
+   "prix": 1900,
+   "revenu": 1082
+  },
+  {
+   "t": 133.4,
+   "quoi": "Speed",
+   "qui": 12,
+   "cran": 1,
+   "prix": 1900,
+   "revenu": 1044
+  },
+  {
+   "t": 135.26,
+   "quoi": "Fare",
+   "qui": 5,
+   "cran": 3,
+   "prix": 2400,
+   "revenu": 1292
+  },
+  {
+   "t": 137.13,
+   "quoi": "Fare",
+   "qui": 6,
+   "cran": 3,
+   "prix": 2300,
+   "revenu": 1209
+  },
+  {
+   "t": 139.01,
+   "quoi": "Fare",
+   "qui": 7,
+   "cran": 3,
+   "prix": 2200,
+   "revenu": 1188
+  },
+  {
+   "t": 140.91,
+   "quoi": "Fare",
+   "qui": 8,
+   "cran": 3,
+   "prix": 2500,
+   "revenu": 1359
+  },
+  {
+   "t": 142.82,
+   "quoi": "Fare",
+   "qui": 9,
+   "cran": 1,
+   "prix": 2100,
+   "revenu": 1109
+  },
+  {
+   "t": 144.74,
+   "quoi": "Fare",
+   "qui": 10,
+   "cran": 1,
+   "prix": 2200,
+   "revenu": 1129
+  },
+  {
+   "t": 146.68,
+   "quoi": "Fare",
+   "qui": 11,
+   "cran": 1,
+   "prix": 2400,
+   "revenu": 1176
+  },
+  {
+   "t": 148.64,
+   "quoi": "Fare",
+   "qui": 12,
+   "cran": 1,
+   "prix": 2300,
+   "revenu": 1147
+  },
+  {
+   "t": 150.6,
+   "quoi": "Level",
+   "qui": 5,
+   "cran": 4,
+   "prix": 2400,
+   "revenu": 1247
+  },
+  {
+   "t": 152.58,
+   "quoi": "Level",
+   "qui": 6,
+   "cran": 4,
+   "prix": 2600,
+   "revenu": 1267
+  },
+  {
+   "t": 154.58,
+   "quoi": "Level",
+   "qui": 7,
+   "cran": 4,
+   "prix": 2600,
+   "revenu": 1278
+  },
+  {
+   "t": 156.59,
+   "quoi": "Level",
+   "qui": 8,
+   "cran": 4,
+   "prix": 2600,
+   "revenu": 1321
+  },
+  {
+   "t": 158.61,
+   "quoi": "Level",
+   "qui": 9,
+   "cran": 2,
+   "prix": 3000,
+   "revenu": 1453
+  },
+  {
+   "t": 160.65,
+   "quoi": "Level",
+   "qui": 10,
+   "cran": 2,
+   "prix": 2600,
+   "revenu": 1230
+  },
+  {
+   "t": 162.7,
+   "quoi": "Level",
+   "qui": 11,
+   "cran": 2,
+   "prix": 2500,
+   "revenu": 1281
+  },
+  {
+   "t": 164.77,
+   "quoi": "Level",
+   "qui": 12,
+   "cran": 2,
+   "prix": 2800,
+   "revenu": 1414
+  },
+  {
+   "t": 166.85,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 9,
+   "prix": 3000,
+   "revenu": 1292
+  },
+  {
+   "t": 168.94,
+   "quoi": "Speed",
+   "qui": 9,
+   "cran": 2,
+   "prix": 3100,
+   "revenu": 1444
+  },
+  {
+   "t": 171.05,
+   "quoi": "Speed",
+   "qui": 10,
+   "cran": 2,
+   "prix": 3000,
+   "revenu": 1447
+  },
+  {
+   "t": 173.17,
+   "quoi": "Speed",
+   "qui": 11,
+   "cran": 2,
+   "prix": 3400,
+   "revenu": 1504
+  },
+  {
+   "t": 175.31,
+   "quoi": "Speed",
+   "qui": 12,
+   "cran": 2,
+   "prix": 2600,
+   "revenu": 1231
+  },
+  {
+   "t": 177.46,
+   "quoi": "Fare",
+   "qui": 9,
+   "cran": 2,
+   "prix": 3400,
+   "revenu": 1511
+  },
+  {
+   "t": 179.62,
+   "quoi": "Fare",
+   "qui": 10,
+   "cran": 2,
+   "prix": 3500,
+   "revenu": 1642
+  },
+  {
+   "t": 181.8,
+   "quoi": "Fare",
+   "qui": 11,
+   "cran": 2,
+   "prix": 3400,
+   "revenu": 1578
+  },
+  {
+   "t": 183.99,
+   "quoi": "Fare",
+   "qui": 12,
+   "cran": 2,
+   "prix": 3300,
+   "revenu": 1565
+  },
+  {
+   "t": 186.43,
+   "quoi": "Level",
+   "qui": 9,
+   "cran": 3,
+   "prix": 3600,
+   "revenu": 1575
+  },
+  {
+   "t": 188.7,
+   "quoi": "Level",
+   "qui": 10,
+   "cran": 3,
+   "prix": 3100,
+   "revenu": 1299
+  },
+  {
+   "t": 190.94,
+   "quoi": "Level",
+   "qui": 11,
+   "cran": 3,
+   "prix": 3500,
+   "revenu": 1523
+  },
+  {
+   "t": 193.19,
+   "quoi": "Level",
+   "qui": 12,
+   "cran": 3,
+   "prix": 4000,
+   "revenu": 1674
+  },
+  {
+   "t": 195.64,
+   "quoi": "Speed",
+   "qui": 9,
+   "cran": 3,
+   "prix": 3700,
+   "revenu": 1347
+  },
+  {
+   "t": 197.92,
+   "quoi": "Speed",
+   "qui": 10,
+   "cran": 3,
+   "prix": 3800,
+   "revenu": 1555
+  },
+  {
+   "t": 200.23,
+   "quoi": "Speed",
+   "qui": 11,
+   "cran": 3,
+   "prix": 4100,
+   "revenu": 1766
+  },
+  {
+   "t": 202.54,
+   "quoi": "Speed",
+   "qui": 12,
+   "cran": 3,
+   "prix": 4100,
+   "revenu": 1869
+  },
+  {
+   "t": 204.86,
+   "quoi": "Fare",
+   "qui": 9,
+   "cran": 3,
+   "prix": 4100,
+   "revenu": 1676
+  },
+  {
+   "t": 207.78,
+   "quoi": "Fare",
+   "qui": 10,
+   "cran": 3,
+   "prix": 4200,
+   "revenu": 1360
+  },
+  {
+   "t": 210.13,
+   "quoi": "Fare",
+   "qui": 11,
+   "cran": 3,
+   "prix": 4600,
+   "revenu": 1895
+  },
+  {
+   "t": 212.49,
+   "quoi": "Fare",
+   "qui": 12,
+   "cran": 3,
+   "prix": 4300,
+   "revenu": 1804
+  },
+  {
+   "t": 215.35,
+   "quoi": "Level",
+   "qui": 9,
+   "cran": 4,
+   "prix": 4300,
+   "revenu": 1633
+  },
+  {
+   "t": 217.74,
+   "quoi": "Level",
+   "qui": 10,
+   "cran": 4,
+   "prix": 4600,
+   "revenu": 1615
+  },
+  {
+   "t": 220.15,
+   "quoi": "Level",
+   "qui": 11,
+   "cran": 4,
+   "prix": 4600,
+   "revenu": 1784
+  },
+  {
+   "t": 222.57,
+   "quoi": "Level",
+   "qui": 12,
+   "cran": 4,
+   "prix": 5000,
+   "revenu": 2034
+  }
+ ],
+ "calibration": {
+  "issue": "validé",
+  "explication": "Essai 1 sur 1 · validé. Les sept profils et la première minute respectent les règles du banc. Profil actif en 217.53 min.",
+  "ecart_duree_actif_min": 0.0,
+  "effets_choix": [
+   {
+    "duree_s": 60,
+    "cible": "bureau",
+    "type": "Fare",
+    "debit": 12,
+    "ecart_solde": -7,
+    "ecart_attente_s": 0.0,
+    "explication": "bureau (tarif) à 60 s · -7 pièces et +0 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 60,
+    "cible": "chaufferie",
+    "type": "Speed",
+    "debit": 15,
+    "ecart_solde": -15,
+    "ecart_attente_s": -2.9,
+    "explication": "chaufferie (vitesse) à 60 s · -15 pièces et -2.9 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 60,
+    "cible": "cantine",
+    "type": "Fare",
+    "debit": 15,
+    "ecart_solde": -15,
+    "ecart_attente_s": 0.0,
+    "explication": "cantine (tarif) à 60 s · -15 pièces et +0 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 60,
+    "cible": "bureau",
+    "type": "Level",
+    "debit": 17,
+    "ecart_solde": -17,
+    "ecart_attente_s": -15.967,
+    "explication": "bureau (niveau) à 60 s · -17 pièces et -15.967 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 60,
+    "cible": "chaufferie",
+    "type": "Level",
+    "debit": 19,
+    "ecart_solde": -28,
+    "ecart_attente_s": 14.033,
+    "explication": "chaufferie (niveau) à 60 s · -28 pièces et +14.033 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 60,
+    "cible": "bureau",
+    "type": "Speed",
+    "debit": 20,
+    "ecart_solde": -20,
+    "ecart_attente_s": 0.333,
+    "explication": "bureau (vitesse) à 60 s · -20 pièces et +0.333 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 60,
+    "cible": "chaufferie",
+    "type": "Fare",
+    "debit": 20,
+    "ecart_solde": -15,
+    "ecart_attente_s": 0.0,
+    "explication": "chaufferie (tarif) à 60 s · -15 pièces et +0 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 60,
+    "cible": "cantine",
+    "type": "Level",
+    "debit": 20,
+    "ecart_solde": -20,
+    "ecart_attente_s": 0.0,
+    "explication": "cantine (niveau) à 60 s · -20 pièces et +0 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 60,
+    "cible": "cantine",
+    "type": "Speed",
+    "debit": 40,
+    "ecart_solde": -40,
+    "ecart_attente_s": 0.0,
+    "explication": "cantine (vitesse) à 60 s · -40 pièces et +0 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 60,
+    "cible": "parking",
+    "type": "Parking",
+    "debit": 40,
+    "ecart_solde": -35,
+    "ecart_attente_s": 32.266,
+    "explication": "parking (parking) à 60 s · -35 pièces et +32.266 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 60,
+    "cible": "moulin",
+    "type": "Level",
+    "debit": 55,
+    "ecart_solde": -55,
+    "ecart_attente_s": -48.4,
+    "explication": "moulin (niveau) à 60 s · -55 pièces et -48.4 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 60,
+    "cible": "lavabos",
+    "type": "Level",
+    "debit": 80,
+    "ecart_solde": -80,
+    "ecart_attente_s": 0.0,
+    "explication": "lavabos (niveau) à 60 s · -80 pièces et +0 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 180,
+    "cible": "bureau",
+    "type": "Fare",
+    "debit": 12,
+    "ecart_solde": -7,
+    "ecart_attente_s": 0.0,
+    "explication": "bureau (tarif) à 180 s · -7 pièces et +0 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 180,
+    "cible": "chaufferie",
+    "type": "Speed",
+    "debit": 15,
+    "ecart_solde": -10,
+    "ecart_attente_s": -7.034,
+    "explication": "chaufferie (vitesse) à 180 s · -10 pièces et -7.034 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 180,
+    "cible": "cantine",
+    "type": "Fare",
+    "debit": 15,
+    "ecart_solde": -8,
+    "ecart_attente_s": 0.0,
+    "explication": "cantine (tarif) à 180 s · -8 pièces et +0 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 180,
+    "cible": "bureau",
+    "type": "Level",
+    "debit": 17,
+    "ecart_solde": -7,
+    "ecart_attente_s": -24.8,
+    "explication": "bureau (niveau) à 180 s · -7 pièces et -24.8 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 180,
+    "cible": "chaufferie",
+    "type": "Level",
+    "debit": 19,
+    "ecart_solde": -22,
+    "ecart_attente_s": -29.334,
+    "explication": "chaufferie (niveau) à 180 s · -22 pièces et -29.334 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 180,
+    "cible": "bureau",
+    "type": "Speed",
+    "debit": 20,
+    "ecart_solde": -20,
+    "ecart_attente_s": 0.066,
+    "explication": "bureau (vitesse) à 180 s · -20 pièces et +0.066 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 180,
+    "cible": "chaufferie",
+    "type": "Fare",
+    "debit": 20,
+    "ecart_solde": 2,
+    "ecart_attente_s": 0.0,
+    "explication": "chaufferie (tarif) à 180 s · +2 pièces et +0 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 180,
+    "cible": "cantine",
+    "type": "Level",
+    "debit": 20,
+    "ecart_solde": -7,
+    "ecart_attente_s": -5.1,
+    "explication": "cantine (niveau) à 180 s · -7 pièces et -5.1 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 180,
+    "cible": "cantine",
+    "type": "Speed",
+    "debit": 40,
+    "ecart_solde": -40,
+    "ecart_attente_s": -0.534,
+    "explication": "cantine (vitesse) à 180 s · -40 pièces et -0.534 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 180,
+    "cible": "parking",
+    "type": "Parking",
+    "debit": 40,
+    "ecart_solde": 14,
+    "ecart_attente_s": 498.1,
+    "explication": "parking (parking) à 180 s · +14 pièces et +498.1 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 180,
+    "cible": "moulin",
+    "type": "Level",
+    "debit": 55,
+    "ecart_solde": -99,
+    "ecart_attente_s": -27.534,
+    "explication": "moulin (niveau) à 180 s · -99 pièces et -27.534 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 180,
+    "cible": "lavabos",
+    "type": "Level",
+    "debit": 80,
+    "ecart_solde": -83,
+    "ecart_attente_s": -6.134,
+    "explication": "lavabos (niveau) à 180 s · -83 pièces et -6.134 secondes-personnes en file face au témoin sans achat."
+   }
+  ],
+  "occupation": [
+   {
+    "passage": 1,
+    "changements": {},
+    "hors_cible": {
+     "chaufferie": {
+      "mesure": 0.14,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "moulin": {
+      "mesure": 0.13,
+      "bornes": [
+       0.1925,
+       0.95
+      ]
+     },
+     "teinturerie": {
+      "mesure": 0.07,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "essai": {
+      "mesure": 0.12,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "envol": {
+      "mesure": 0.19,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "orage": {
+      "mesure": 0.05,
+      "bornes": [
+       0.1925,
+       0.95
+      ]
+     }
+    }
+   },
+   {
+    "passage": 2,
+    "changements": {
+     "durees.chaufferie": [
+      1,
+      1.9
+     ],
+     "durees.moulin": [
+      1,
+      1.9
+     ],
+     "durees.teinturerie": [
+      1,
+      1.9
+     ],
+     "durees.essai": [
+      1,
+      1.9
+     ],
+     "durees.envol": [
+      1,
+      1.89
+     ],
+     "durees.orage": [
+      1,
+      1.9
+     ]
+    },
+    "hors_cible": {
+     "bureau": {
+      "mesure": 0.04,
+      "bornes": [
+       0.0625,
+       0.97
+      ]
+     },
+     "chaufferie": {
+      "mesure": 0.15,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "teinturerie": {
+      "mesure": 0.13,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "essai": {
+      "mesure": 0.2,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "envol": {
+      "mesure": 0.26,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "orage": {
+      "mesure": 0.12,
+      "bornes": [
+       0.1925,
+       0.95
+      ]
+     }
+    }
+   },
+   {
+    "passage": 3,
+    "changements": {
+     "durees.chaufferie": [
+      1.9,
+      3.61
+     ],
+     "durees.teinturerie": [
+      1.9,
+      3.61
+     ],
+     "durees.essai": [
+      1.9,
+      3.42
+     ],
+     "durees.envol": [
+      1.89,
+      2.62
+     ],
+     "durees.orage": [
+      1.9,
+      3.61
+     ],
+     "durees.bureau": [
+      1,
+      1.9
+     ]
+    },
+    "hors_cible": {
+     "bureau": {
+      "mesure": 0.02,
+      "bornes": [
+       0.0625,
+       0.97
+      ]
+     },
+     "chaufferie": {
+      "mesure": 0.24,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "moulin": {
+      "mesure": 0.15,
+      "bornes": [
+       0.1925,
+       0.95
+      ]
+     },
+     "teinturerie": {
+      "mesure": 0.19,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "orage": {
+      "mesure": 0.17,
+      "bornes": [
+       0.1925,
+       0.95
+      ]
+     }
+    }
+   },
+   {
+    "passage": 4,
+    "changements": {
+     "durees.moulin": [
+      1.9,
+      3.61
+     ],
+     "durees.bureau": [
+      1.9,
+      3.61
+     ],
+     "attraits.chaufferie": [
+      1,
+      1.14
+     ],
+     "attraits.teinturerie": [
+      1,
+      1.14
+     ],
+     "attraits.orage": [
+      1,
+      1.14
+     ]
+    },
+    "hors_cible": {
+     "chaufferie": {
+      "mesure": 0.18,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "moulin": {
+      "mesure": 0.15,
+      "bornes": [
+       0.1925,
+       0.95
+      ]
+     },
+     "teinturerie": {
+      "mesure": 0.22,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "orage": {
+      "mesure": 0.18,
+      "bornes": [
+       0.1925,
+       0.95
+      ]
+     }
+    }
+   },
+   {
+    "passage": 5,
+    "changements": {
+     "attraits.chaufferie": [
+      1.14,
+      1.3
+     ],
+     "attraits.teinturerie": [
+      1.14,
+      1.3
+     ],
+     "attraits.orage": [
+      1.14,
+      1.3
+     ],
+     "attraits.moulin": [
+      1,
+      1.14
+     ]
+    },
+    "hors_cible": {
+     "bureau": {
+      "mesure": 0.05,
+      "bornes": [
+       0.0625,
+       0.97
+      ]
+     },
+     "chaufferie": {
+      "mesure": 0.22,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "teinturerie": {
+      "mesure": 0.21,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "orage": {
+      "mesure": 0.19,
+      "bornes": [
+       0.1925,
+       0.95
+      ]
+     }
+    }
+   },
+   {
+    "passage": 6,
+    "changements": {
+     "durees.bureau": [
+      3.61,
+      6.86
+     ],
+     "attraits.chaufferie": [
+      1.3,
+      1.48
+     ],
+     "attraits.teinturerie": [
+      1.3,
+      1.48
+     ],
+     "attraits.orage": [
+      1.3,
+      1.48
+     ]
+    },
+    "hors_cible": {
+     "bureau": {
+      "mesure": 0.06,
+      "bornes": [
+       0.0625,
+       0.97
+      ]
+     },
+     "chaufferie": {
+      "mesure": 0.09,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "moulin": {
+      "mesure": 0.14,
+      "bornes": [
+       0.1925,
+       0.95
+      ]
+     },
+     "teinturerie": {
+      "mesure": 0.22,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     }
+    }
+   },
+   {
+    "passage": 7,
+    "changements": {
+     "attraits.chaufferie": [
+      1.48,
+      1.69
+     ],
+     "attraits.teinturerie": [
+      1.48,
+      1.69
+     ],
+     "attraits.moulin": [
+      1.14,
+      1.3
+     ],
+     "attraits.bureau": [
+      1,
+      1.14
+     ]
+    },
+    "hors_cible": {
+     "bureau": {
+      "mesure": 0.03,
+      "bornes": [
+       0.0625,
+       0.97
+      ]
+     },
+     "chaufferie": {
+      "mesure": 0.16,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "moulin": {
+      "mesure": 0.18,
+      "bornes": [
+       0.1925,
+       0.95
+      ]
+     },
+     "teinturerie": {
+      "mesure": 0.23,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "essai": {
+      "mesure": 0.27,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "envol": {
+      "mesure": 0.26,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     }
+    }
+   },
+   {
+    "passage": 8,
+    "changements": {
+     "attraits.chaufferie": [
+      1.69,
+      1.93
+     ],
+     "attraits.teinturerie": [
+      1.69,
+      1.93
+     ],
+     "attraits.moulin": [
+      1.3,
+      1.48
+     ],
+     "attraits.bureau": [
+      1.14,
+      1.3
+     ],
+     "attraits.essai": [
+      1,
+      1.14
+     ],
+     "attraits.envol": [
+      1,
+      1.14
+     ]
+    },
+    "hors_cible": {
+     "chaufferie": {
+      "mesure": 0.12,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "moulin": {
+      "mesure": 0.18,
+      "bornes": [
+       0.1925,
+       0.95
+      ]
+     },
+     "teinturerie": {
+      "mesure": 0.23,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "envol": {
+      "mesure": 0.26,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     }
+    }
+   },
+   {
+    "passage": 9,
+    "changements": {
+     "attraits.chaufferie": [
+      1.93,
+      2.2
+     ],
+     "attraits.teinturerie": [
+      1.93,
+      2.2
+     ],
+     "attraits.moulin": [
+      1.48,
+      1.69
+     ],
+     "attraits.envol": [
+      1.14,
+      1.3
+     ]
+    },
+    "hors_cible": {
+     "bureau": {
+      "mesure": 0.06,
+      "bornes": [
+       0.0625,
+       0.97
+      ]
+     },
+     "chaufferie": {
+      "mesure": 0.16,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "teinturerie": {
+      "mesure": 0.21,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "orage": {
+      "mesure": 0.16,
+      "bornes": [
+       0.1925,
+       0.95
+      ]
+     }
+    }
+   },
+   {
+    "passage": 10,
+    "changements": {
+     "attraits.orage": [
+      1.48,
+      1.69
+     ],
+     "attraits.bureau": [
+      1.3,
+      1.48
+     ]
+    },
+    "hors_cible": {
+     "bureau": {
+      "mesure": 0,
+      "bornes": [
+       0.0625,
+       0.97
+      ]
+     },
+     "chaufferie": {
+      "mesure": 0.18,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "teinturerie": {
+      "mesure": 0.27,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "essai": {
+      "mesure": 0.25,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     }
+    }
+   },
+   {
+    "passage": 11,
+    "changements": {
+     "attraits.bureau": [
+      1.48,
+      1.69
+     ],
+     "attraits.essai": [
+      1.14,
+      1.3
+     ]
+    },
+    "hors_cible": {
+     "bureau": {
+      "mesure": 0,
+      "bornes": [
+       0.0625,
+       0.97
+      ]
+     },
+     "chaufferie": {
+      "mesure": 0.17,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "teinturerie": {
+      "mesure": 0.26,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     }
+    }
+   },
+   {
+    "passage": 12,
+    "changements": {
+     "attraits.bureau": [
+      1.69,
+      1.93
+     ]
+    },
+    "hors_cible": {
+     "chaufferie": {
+      "mesure": 0.19,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "moulin": {
+      "mesure": 0.17,
+      "bornes": [
+       0.1925,
+       0.95
+      ]
+     },
+     "teinturerie": {
+      "mesure": 0.22,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "essai": {
+      "mesure": 0.22,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "orage": {
+      "mesure": 0.17,
+      "bornes": [
+       0.1925,
+       0.95
+      ]
+     }
+    }
+   },
+   {
+    "passage": 13,
+    "changements": {
+     "attraits.orage": [
+      1.69,
+      1.93
+     ],
+     "attraits.moulin": [
+      1.69,
+      1.93
+     ],
+     "attraits.essai": [
+      1.3,
+      1.48
+     ]
+    },
+    "hors_cible": {
+     "chaufferie": {
+      "mesure": 0.12,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "moulin": {
+      "mesure": 0.15,
+      "bornes": [
+       0.1925,
+       0.95
+      ]
+     },
+     "teinturerie": {
+      "mesure": 0.21,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     }
+    }
+   },
+   {
+    "passage": 14,
+    "changements": {
+     "attraits.moulin": [
+      1.93,
+      2.2
+     ]
+    },
+    "hors_cible": {
+     "bureau": {
+      "mesure": 0,
+      "bornes": [
+       0.0625,
+       0.97
+      ]
+     },
+     "chaufferie": {
+      "mesure": 0.17,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "moulin": {
+      "mesure": 0.19,
+      "bornes": [
+       0.1925,
+       0.95
+      ]
+     },
+     "teinturerie": {
+      "mesure": 0.24,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "essai": {
+      "mesure": 0.23,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "premiere_minute": {
+  "duree_s": 60,
+  "amorce_s": 117,
+  "pas_par_seconde": 30,
+  "decision_s": 0,
+  "soldeAvant": 126,
+  "recettesAvant": 0,
+  "sansAchat": {
+   "cible": null,
+   "type": null,
+   "prix": 0,
+   "debit": 0,
+   "niveauAvant": null,
+   "niveauApres": null,
+   "premiereRecette_s": 7.4,
+   "recettes": 55,
+   "ventes": 12,
+   "primesDepuisChoix": 0,
+   "solde": 181,
+   "ecartRecettes": 0,
+   "ecartSolde": 0,
+   "secondesPersonnesEnFileDepuisChoix": 178.867,
+   "installations": {
+    "bureau": {
+     "premiereVente_s": 12.833,
+     "places": 1,
+     "picEnServiceDepuisChoix": 1,
+     "ventes": 5,
+     "chantier": false,
+     "tarif": 4,
+     "debitTheoriqueParMin": 8.9,
+     "travaux_s": 0,
+     "secondesPersonnesEnFileDepuisChoix": 67.9,
+     "ventesApresTravaux": null
+    },
+    "chaufferie": {
+     "premiereVente_s": 7.4,
+     "places": 3,
+     "picEnServiceDepuisChoix": 3,
+     "ventes": 7,
+     "chantier": false,
+     "tarif": 5,
+     "debitTheoriqueParMin": 9,
+     "travaux_s": 0,
+     "secondesPersonnesEnFileDepuisChoix": 101.7,
+     "ventesApresTravaux": null
+    },
+    "cantine": {
+     "premiereVente_s": null,
+     "places": 1,
+     "picEnServiceDepuisChoix": 1,
+     "ventes": 0,
+     "chantier": false,
+     "tarif": 5,
+     "debitTheoriqueParMin": 6.2,
+     "travaux_s": 0,
+     "secondesPersonnesEnFileDepuisChoix": 9.267,
+     "ventesApresTravaux": null
+    }
+   }
+  },
+  "choix": [
+   {
+    "cible": "bureau",
+    "type": "Fare",
+    "prix": 12,
+    "debit": 12,
+    "niveauAvant": 1,
+    "niveauApres": 2,
+    "premiereRecette_s": 7.4,
+    "recettes": 60,
+    "ventes": 12,
+    "primesDepuisChoix": 0,
+    "solde": 174,
+    "ecartRecettes": 5,
+    "ecartSolde": -7,
+    "secondesPersonnesEnFileDepuisChoix": 178.867,
+    "installations": {
+     "bureau": {
+      "premiereVente_s": 12.833,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 5,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 8.9,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 67.9,
+      "ventesApresTravaux": null
+     },
+     "chaufferie": {
+      "premiereVente_s": 7.4,
+      "places": 3,
+      "picEnServiceDepuisChoix": 3,
+      "ventes": 7,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 9,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 101.7,
+      "ventesApresTravaux": null
+     },
+     "cantine": {
+      "premiereVente_s": null,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 0,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 6.2,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 9.267,
+      "ventesApresTravaux": null
+     }
+    }
+   },
+   {
+    "cible": "chaufferie",
+    "type": "Speed",
+    "prix": 15,
+    "debit": 15,
+    "niveauAvant": 1,
+    "niveauApres": 2,
+    "premiereRecette_s": 7.4,
+    "recettes": 55,
+    "ventes": 12,
+    "primesDepuisChoix": 0,
+    "solde": 166,
+    "ecartRecettes": 0,
+    "ecartSolde": -15,
+    "secondesPersonnesEnFileDepuisChoix": 175.967,
+    "installations": {
+     "bureau": {
+      "premiereVente_s": 12.833,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 5,
+      "chantier": false,
+      "tarif": 4,
+      "debitTheoriqueParMin": 8.9,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 67.9,
+      "ventesApresTravaux": null
+     },
+     "chaufferie": {
+      "premiereVente_s": 7.4,
+      "places": 3,
+      "picEnServiceDepuisChoix": 3,
+      "ventes": 7,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 9.5,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 98.8,
+      "ventesApresTravaux": null
+     },
+     "cantine": {
+      "premiereVente_s": null,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 0,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 6.2,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 9.267,
+      "ventesApresTravaux": null
+     }
+    }
+   },
+   {
+    "cible": "cantine",
+    "type": "Fare",
+    "prix": 15,
+    "debit": 15,
+    "niveauAvant": 1,
+    "niveauApres": 2,
+    "premiereRecette_s": 7.4,
+    "recettes": 55,
+    "ventes": 12,
+    "primesDepuisChoix": 0,
+    "solde": 166,
+    "ecartRecettes": 0,
+    "ecartSolde": -15,
+    "secondesPersonnesEnFileDepuisChoix": 178.867,
+    "installations": {
+     "bureau": {
+      "premiereVente_s": 12.833,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 5,
+      "chantier": false,
+      "tarif": 4,
+      "debitTheoriqueParMin": 8.9,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 67.9,
+      "ventesApresTravaux": null
+     },
+     "chaufferie": {
+      "premiereVente_s": 7.4,
+      "places": 3,
+      "picEnServiceDepuisChoix": 3,
+      "ventes": 7,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 9,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 101.7,
+      "ventesApresTravaux": null
+     },
+     "cantine": {
+      "premiereVente_s": null,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 0,
+      "chantier": false,
+      "tarif": 6,
+      "debitTheoriqueParMin": 6.2,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 9.267,
+      "ventesApresTravaux": null
+     }
+    }
+   },
+   {
+    "cible": "bureau",
+    "type": "Level",
+    "prix": 17,
+    "debit": 17,
+    "niveauAvant": 1,
+    "niveauApres": 2,
+    "premiereRecette_s": 7.4,
+    "recettes": 55,
+    "ventes": 11,
+    "primesDepuisChoix": 0,
+    "solde": 164,
+    "ecartRecettes": 0,
+    "ecartSolde": -17,
+    "secondesPersonnesEnFileDepuisChoix": 162.9,
+    "installations": {
+     "bureau": {
+      "premiereVente_s": 19.667,
+      "places": 2,
+      "picEnServiceDepuisChoix": 2,
+      "ventes": 5,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 8.5,
+      "travaux_s": 4.5,
+      "secondesPersonnesEnFileDepuisChoix": 56.133,
+      "ventesApresTravaux": 5
+     },
+     "chaufferie": {
+      "premiereVente_s": 7.4,
+      "places": 3,
+      "picEnServiceDepuisChoix": 3,
+      "ventes": 6,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 9,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 97.5,
+      "ventesApresTravaux": null
+     },
+     "cantine": {
+      "premiereVente_s": null,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 0,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 6.2,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 9.267,
+      "ventesApresTravaux": null
+     }
+    }
+   },
+   {
+    "cible": "chaufferie",
+    "type": "Level",
+    "prix": 19,
+    "debit": 19,
+    "niveauAvant": 1,
+    "niveauApres": 2,
+    "premiereRecette_s": 7.4,
+    "recettes": 46,
+    "ventes": 10,
+    "primesDepuisChoix": 0,
+    "solde": 153,
+    "ecartRecettes": -9,
+    "ecartSolde": -28,
+    "secondesPersonnesEnFileDepuisChoix": 192.9,
+    "installations": {
+     "bureau": {
+      "premiereVente_s": 12.833,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 5,
+      "chantier": false,
+      "tarif": 4,
+      "debitTheoriqueParMin": 8.9,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 67.9,
+      "ventesApresTravaux": null
+     },
+     "chaufferie": {
+      "premiereVente_s": 7.4,
+      "places": 4,
+      "picEnServiceDepuisChoix": 4,
+      "ventes": 4,
+      "chantier": false,
+      "tarif": 6,
+      "debitTheoriqueParMin": 8.3,
+      "travaux_s": 31.067,
+      "secondesPersonnesEnFileDepuisChoix": 115.733,
+      "ventesApresTravaux": 1
+     },
+     "cantine": {
+      "premiereVente_s": 42.667,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 1,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 6.2,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 9.267,
+      "ventesApresTravaux": null
+     }
+    }
+   },
+   {
+    "cible": "bureau",
+    "type": "Speed",
+    "prix": 20,
+    "debit": 20,
+    "niveauAvant": 1,
+    "niveauApres": 2,
+    "premiereRecette_s": 7.4,
+    "recettes": 55,
+    "ventes": 12,
+    "primesDepuisChoix": 0,
+    "solde": 161,
+    "ecartRecettes": 0,
+    "ecartSolde": -20,
+    "secondesPersonnesEnFileDepuisChoix": 179.2,
+    "installations": {
+     "bureau": {
+      "premiereVente_s": 12.5,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 5,
+      "chantier": false,
+      "tarif": 4,
+      "debitTheoriqueParMin": 9.3,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 66.567,
+      "ventesApresTravaux": null
+     },
+     "chaufferie": {
+      "premiereVente_s": 7.4,
+      "places": 3,
+      "picEnServiceDepuisChoix": 3,
+      "ventes": 7,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 9,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 103.367,
+      "ventesApresTravaux": null
+     },
+     "cantine": {
+      "premiereVente_s": null,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 0,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 6.2,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 9.267,
+      "ventesApresTravaux": null
+     }
+    }
+   },
+   {
+    "cible": "chaufferie",
+    "type": "Fare",
+    "prix": 20,
+    "debit": 20,
+    "niveauAvant": 1,
+    "niveauApres": 2,
+    "premiereRecette_s": 7.4,
+    "recettes": 60,
+    "ventes": 12,
+    "primesDepuisChoix": 0,
+    "solde": 166,
+    "ecartRecettes": 5,
+    "ecartSolde": -15,
+    "secondesPersonnesEnFileDepuisChoix": 178.867,
+    "installations": {
+     "bureau": {
+      "premiereVente_s": 12.833,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 5,
+      "chantier": false,
+      "tarif": 4,
+      "debitTheoriqueParMin": 8.9,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 67.9,
+      "ventesApresTravaux": null
+     },
+     "chaufferie": {
+      "premiereVente_s": 7.4,
+      "places": 3,
+      "picEnServiceDepuisChoix": 3,
+      "ventes": 7,
+      "chantier": false,
+      "tarif": 6,
+      "debitTheoriqueParMin": 9,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 101.7,
+      "ventesApresTravaux": null
+     },
+     "cantine": {
+      "premiereVente_s": null,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 0,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 6.2,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 9.267,
+      "ventesApresTravaux": null
+     }
+    }
+   },
+   {
+    "cible": "cantine",
+    "type": "Level",
+    "prix": 20,
+    "debit": 20,
+    "niveauAvant": 1,
+    "niveauApres": 2,
+    "premiereRecette_s": 7.4,
+    "recettes": 55,
+    "ventes": 12,
+    "primesDepuisChoix": 0,
+    "solde": 161,
+    "ecartRecettes": 0,
+    "ecartSolde": -20,
+    "secondesPersonnesEnFileDepuisChoix": 178.867,
+    "installations": {
+     "bureau": {
+      "premiereVente_s": 12.833,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 5,
+      "chantier": false,
+      "tarif": 4,
+      "debitTheoriqueParMin": 8.9,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 67.9,
+      "ventesApresTravaux": null
+     },
+     "chaufferie": {
+      "premiereVente_s": 7.4,
+      "places": 3,
+      "picEnServiceDepuisChoix": 3,
+      "ventes": 7,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 9,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 101.7,
+      "ventesApresTravaux": null
+     },
+     "cantine": {
+      "premiereVente_s": null,
+      "places": 2,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 0,
+      "chantier": false,
+      "tarif": 6,
+      "debitTheoriqueParMin": 12.3,
+      "travaux_s": 4.5,
+      "secondesPersonnesEnFileDepuisChoix": 9.267,
+      "ventesApresTravaux": 0
+     }
+    }
+   },
+   {
+    "cible": "cantine",
+    "type": "Speed",
+    "prix": 40,
+    "debit": 40,
+    "niveauAvant": 1,
+    "niveauApres": 2,
+    "premiereRecette_s": 7.4,
+    "recettes": 55,
+    "ventes": 12,
+    "primesDepuisChoix": 0,
+    "solde": 141,
+    "ecartRecettes": 0,
+    "ecartSolde": -40,
+    "secondesPersonnesEnFileDepuisChoix": 178.867,
+    "installations": {
+     "bureau": {
+      "premiereVente_s": 12.833,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 5,
+      "chantier": false,
+      "tarif": 4,
+      "debitTheoriqueParMin": 8.9,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 67.9,
+      "ventesApresTravaux": null
+     },
+     "chaufferie": {
+      "premiereVente_s": 7.4,
+      "places": 3,
+      "picEnServiceDepuisChoix": 3,
+      "ventes": 7,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 9,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 101.7,
+      "ventesApresTravaux": null
+     },
+     "cantine": {
+      "premiereVente_s": null,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 0,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 6.5,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 9.267,
+      "ventesApresTravaux": null
+     }
+    }
+   },
+   {
+    "cible": "parking",
+    "type": "Parking",
+    "prix": 40,
+    "debit": 40,
+    "niveauAvant": 1,
+    "niveauApres": 2,
+    "premiereRecette_s": 7.4,
+    "recettes": 60,
+    "ventes": 13,
+    "primesDepuisChoix": 0,
+    "solde": 146,
+    "ecartRecettes": 5,
+    "ecartSolde": -35,
+    "secondesPersonnesEnFileDepuisChoix": 211.133,
+    "installations": {
+     "bureau": {
+      "premiereVente_s": 12.833,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 5,
+      "chantier": false,
+      "tarif": 4,
+      "debitTheoriqueParMin": 8.9,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 105.3,
+      "ventesApresTravaux": null
+     },
+     "chaufferie": {
+      "premiereVente_s": 7.4,
+      "places": 3,
+      "picEnServiceDepuisChoix": 3,
+      "ventes": 7,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 9,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 96.567,
+      "ventesApresTravaux": null
+     },
+     "cantine": {
+      "premiereVente_s": 56.267,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 1,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 6.2,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 9.267,
+      "ventesApresTravaux": null
+     }
+    }
+   },
+   {
+    "cible": "moulin",
+    "type": "Level",
+    "prix": 55,
+    "debit": 55,
+    "niveauAvant": 0,
+    "niveauApres": 1,
+    "premiereRecette_s": 7.4,
+    "recettes": 45,
+    "ventes": 10,
+    "primesDepuisChoix": 10,
+    "solde": 126,
+    "ecartRecettes": -10,
+    "ecartSolde": -55,
+    "secondesPersonnesEnFileDepuisChoix": 130.467,
+    "installations": {
+     "bureau": {
+      "premiereVente_s": 12.833,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 5,
+      "chantier": false,
+      "tarif": 4,
+      "debitTheoriqueParMin": 8.9,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 67.9,
+      "ventesApresTravaux": null
+     },
+     "chaufferie": {
+      "premiereVente_s": 7.4,
+      "places": 3,
+      "picEnServiceDepuisChoix": 3,
+      "ventes": 5,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 9,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 21,
+      "ventesApresTravaux": null
+     },
+     "moulin": {
+      "premiereVente_s": null,
+      "places": 6,
+      "picEnServiceDepuisChoix": 0,
+      "ventes": 0,
+      "chantier": false,
+      "tarif": 7,
+      "debitTheoriqueParMin": 10.7,
+      "travaux_s": 3,
+      "secondesPersonnesEnFileDepuisChoix": 41.567,
+      "ventesApresTravaux": 0
+     },
+     "cantine": {
+      "premiereVente_s": null,
+      "places": 1,
+      "picEnServiceDepuisChoix": 0,
+      "ventes": 0,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 6.2,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 0,
+      "ventesApresTravaux": null
+     }
+    }
+   },
+   {
+    "cible": "lavabos",
+    "type": "Level",
+    "prix": 80,
+    "debit": 80,
+    "niveauAvant": 0,
+    "niveauApres": 1,
+    "premiereRecette_s": 7.4,
+    "recettes": 55,
+    "ventes": 12,
+    "primesDepuisChoix": 0,
+    "solde": 101,
+    "ecartRecettes": 0,
+    "ecartSolde": -80,
+    "secondesPersonnesEnFileDepuisChoix": 178.867,
+    "installations": {
+     "bureau": {
+      "premiereVente_s": 12.833,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 5,
+      "chantier": false,
+      "tarif": 4,
+      "debitTheoriqueParMin": 8.9,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 67.9,
+      "ventesApresTravaux": null
+     },
+     "chaufferie": {
+      "premiereVente_s": 7.4,
+      "places": 3,
+      "picEnServiceDepuisChoix": 3,
+      "ventes": 7,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 9,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 101.7,
+      "ventesApresTravaux": null
+     },
+     "cantine": {
+      "premiereVente_s": null,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 0,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 6.2,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 9.267,
+      "ventesApresTravaux": null
+     },
+     "lavabos": {
+      "premiereVente_s": null,
+      "places": 2,
+      "picEnServiceDepuisChoix": 0,
+      "ventes": 0,
+      "chantier": false,
+      "tarif": 1,
+      "debitTheoriqueParMin": 6.5,
+      "travaux_s": 3,
+      "secondesPersonnesEnFileDepuisChoix": 0,
+      "ventesApresTravaux": 0
+     }
+    }
+   }
+  ],
+  "suite": {
+   "duree_s": 180,
+   "sansAchat": {
+    "cible": null,
+    "type": null,
+    "prix": 0,
+    "debit": 0,
+    "niveauAvant": null,
+    "niveauApres": null,
+    "premiereRecette_s": 7.4,
+    "recettes": 175,
+    "ventes": 36,
+    "primesDepuisChoix": 0,
+    "solde": 301,
+    "ecartRecettes": 0,
+    "ecartSolde": 0,
+    "secondesPersonnesEnFileDepuisChoix": 488.167,
+    "installations": {
+     "bureau": {
+      "premiereVente_s": 12.833,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 5,
+      "chantier": false,
+      "tarif": 4,
+      "debitTheoriqueParMin": 8.9,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 67.9,
+      "ventesApresTravaux": null
+     },
+     "chaufferie": {
+      "premiereVente_s": 7.4,
+      "places": 3,
+      "picEnServiceDepuisChoix": 3,
+      "ventes": 24,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 9,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 351.667,
+      "ventesApresTravaux": null
+     },
+     "cantine": {
+      "premiereVente_s": 61.4,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 7,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 6.2,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 68.6,
+      "ventesApresTravaux": null
+     }
+    }
+   },
+   "choix": [
+    {
+     "cible": "bureau",
+     "type": "Fare",
+     "prix": 12,
+     "debit": 12,
+     "niveauAvant": 1,
+     "niveauApres": 2,
+     "premiereRecette_s": 7.4,
+     "recettes": 180,
+     "ventes": 36,
+     "primesDepuisChoix": 0,
+     "solde": 294,
+     "ecartRecettes": 5,
+     "ecartSolde": -7,
+     "secondesPersonnesEnFileDepuisChoix": 488.167,
+     "installations": {
+      "bureau": {
+       "premiereVente_s": 12.833,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 5,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 8.9,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 67.9,
+       "ventesApresTravaux": null
+      },
+      "chaufferie": {
+       "premiereVente_s": 7.4,
+       "places": 3,
+       "picEnServiceDepuisChoix": 3,
+       "ventes": 24,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 9,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 351.667,
+       "ventesApresTravaux": null
+      },
+      "cantine": {
+       "premiereVente_s": 61.4,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 7,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 6.2,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 68.6,
+       "ventesApresTravaux": null
+      }
+     }
+    },
+    {
+     "cible": "chaufferie",
+     "type": "Speed",
+     "prix": 15,
+     "debit": 15,
+     "niveauAvant": 1,
+     "niveauApres": 2,
+     "premiereRecette_s": 7.4,
+     "recettes": 180,
+     "ventes": 37,
+     "primesDepuisChoix": 0,
+     "solde": 291,
+     "ecartRecettes": 5,
+     "ecartSolde": -10,
+     "secondesPersonnesEnFileDepuisChoix": 481.133,
+     "installations": {
+      "bureau": {
+       "premiereVente_s": 12.833,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 5,
+       "chantier": false,
+       "tarif": 4,
+       "debitTheoriqueParMin": 8.9,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 67.9,
+       "ventesApresTravaux": null
+      },
+      "chaufferie": {
+       "premiereVente_s": 7.4,
+       "places": 3,
+       "picEnServiceDepuisChoix": 3,
+       "ventes": 25,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 9.5,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 337.433,
+       "ventesApresTravaux": null
+      },
+      "cantine": {
+       "premiereVente_s": 60.433,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 7,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 6.2,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 75.8,
+       "ventesApresTravaux": null
+      }
+     }
+    },
+    {
+     "cible": "cantine",
+     "type": "Fare",
+     "prix": 15,
+     "debit": 15,
+     "niveauAvant": 1,
+     "niveauApres": 2,
+     "premiereRecette_s": 7.4,
+     "recettes": 182,
+     "ventes": 36,
+     "primesDepuisChoix": 0,
+     "solde": 293,
+     "ecartRecettes": 7,
+     "ecartSolde": -8,
+     "secondesPersonnesEnFileDepuisChoix": 488.167,
+     "installations": {
+      "bureau": {
+       "premiereVente_s": 12.833,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 5,
+       "chantier": false,
+       "tarif": 4,
+       "debitTheoriqueParMin": 8.9,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 67.9,
+       "ventesApresTravaux": null
+      },
+      "chaufferie": {
+       "premiereVente_s": 7.4,
+       "places": 3,
+       "picEnServiceDepuisChoix": 3,
+       "ventes": 24,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 9,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 351.667,
+       "ventesApresTravaux": null
+      },
+      "cantine": {
+       "premiereVente_s": 61.4,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 7,
+       "chantier": false,
+       "tarif": 6,
+       "debitTheoriqueParMin": 6.2,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 68.6,
+       "ventesApresTravaux": null
+      }
+     }
+    },
+    {
+     "cible": "bureau",
+     "type": "Level",
+     "prix": 17,
+     "debit": 17,
+     "niveauAvant": 1,
+     "niveauApres": 2,
+     "premiereRecette_s": 7.4,
+     "recettes": 185,
+     "ventes": 37,
+     "primesDepuisChoix": 0,
+     "solde": 294,
+     "ecartRecettes": 10,
+     "ecartSolde": -7,
+     "secondesPersonnesEnFileDepuisChoix": 463.367,
+     "installations": {
+      "bureau": {
+       "premiereVente_s": 19.667,
+       "places": 2,
+       "picEnServiceDepuisChoix": 2,
+       "ventes": 5,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 8.5,
+       "travaux_s": 4.5,
+       "secondesPersonnesEnFileDepuisChoix": 56.133,
+       "ventesApresTravaux": 5
+      },
+      "chaufferie": {
+       "premiereVente_s": 7.4,
+       "places": 3,
+       "picEnServiceDepuisChoix": 3,
+       "ventes": 24,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 9,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 319.833,
+       "ventesApresTravaux": null
+      },
+      "cantine": {
+       "premiereVente_s": 61.4,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 8,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 6.2,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 87.4,
+       "ventesApresTravaux": null
+      }
+     }
+    },
+    {
+     "cible": "chaufferie",
+     "type": "Level",
+     "prix": 19,
+     "debit": 19,
+     "niveauAvant": 1,
+     "niveauApres": 2,
+     "premiereRecette_s": 7.4,
+     "recettes": 172,
+     "ventes": 32,
+     "primesDepuisChoix": 0,
+     "solde": 279,
+     "ecartRecettes": -3,
+     "ecartSolde": -22,
+     "secondesPersonnesEnFileDepuisChoix": 458.833,
+     "installations": {
+      "bureau": {
+       "premiereVente_s": 12.833,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 5,
+       "chantier": false,
+       "tarif": 4,
+       "debitTheoriqueParMin": 8.9,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 67.9,
+       "ventesApresTravaux": null
+      },
+      "chaufferie": {
+       "premiereVente_s": 7.4,
+       "places": 4,
+       "picEnServiceDepuisChoix": 4,
+       "ventes": 20,
+       "chantier": false,
+       "tarif": 6,
+       "debitTheoriqueParMin": 8.3,
+       "travaux_s": 31.067,
+       "secondesPersonnesEnFileDepuisChoix": 314.1,
+       "ventesApresTravaux": 17
+      },
+      "cantine": {
+       "premiereVente_s": 42.667,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 7,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 6.2,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 76.833,
+       "ventesApresTravaux": null
+      }
+     }
+    },
+    {
+     "cible": "bureau",
+     "type": "Speed",
+     "prix": 20,
+     "debit": 20,
+     "niveauAvant": 1,
+     "niveauApres": 2,
+     "premiereRecette_s": 7.4,
+     "recettes": 175,
+     "ventes": 36,
+     "primesDepuisChoix": 0,
+     "solde": 281,
+     "ecartRecettes": 0,
+     "ecartSolde": -20,
+     "secondesPersonnesEnFileDepuisChoix": 488.233,
+     "installations": {
+      "bureau": {
+       "premiereVente_s": 12.5,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 5,
+       "chantier": false,
+       "tarif": 4,
+       "debitTheoriqueParMin": 9.3,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 66.567,
+       "ventesApresTravaux": null
+      },
+      "chaufferie": {
+       "premiereVente_s": 7.4,
+       "places": 3,
+       "picEnServiceDepuisChoix": 3,
+       "ventes": 24,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 9,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 352.867,
+       "ventesApresTravaux": null
+      },
+      "cantine": {
+       "premiereVente_s": 61.4,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 7,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 6.2,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 68.8,
+       "ventesApresTravaux": null
+      }
+     }
+    },
+    {
+     "cible": "chaufferie",
+     "type": "Fare",
+     "prix": 20,
+     "debit": 20,
+     "niveauAvant": 1,
+     "niveauApres": 2,
+     "premiereRecette_s": 7.4,
+     "recettes": 197,
+     "ventes": 36,
+     "primesDepuisChoix": 0,
+     "solde": 303,
+     "ecartRecettes": 22,
+     "ecartSolde": 2,
+     "secondesPersonnesEnFileDepuisChoix": 488.167,
+     "installations": {
+      "bureau": {
+       "premiereVente_s": 12.833,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 5,
+       "chantier": false,
+       "tarif": 4,
+       "debitTheoriqueParMin": 8.9,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 67.9,
+       "ventesApresTravaux": null
+      },
+      "chaufferie": {
+       "premiereVente_s": 7.4,
+       "places": 3,
+       "picEnServiceDepuisChoix": 3,
+       "ventes": 24,
+       "chantier": false,
+       "tarif": 6,
+       "debitTheoriqueParMin": 9,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 351.667,
+       "ventesApresTravaux": null
+      },
+      "cantine": {
+       "premiereVente_s": 61.4,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 7,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 6.2,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 68.6,
+       "ventesApresTravaux": null
+      }
+     }
+    },
+    {
+     "cible": "cantine",
+     "type": "Level",
+     "prix": 20,
+     "debit": 20,
+     "niveauAvant": 1,
+     "niveauApres": 2,
+     "premiereRecette_s": 7.4,
+     "recettes": 188,
+     "ventes": 37,
+     "primesDepuisChoix": 0,
+     "solde": 294,
+     "ecartRecettes": 13,
+     "ecartSolde": -7,
+     "secondesPersonnesEnFileDepuisChoix": 483.067,
+     "installations": {
+      "bureau": {
+       "premiereVente_s": 12.833,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 5,
+       "chantier": false,
+       "tarif": 4,
+       "debitTheoriqueParMin": 8.9,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 67.9,
+       "ventesApresTravaux": null
+      },
+      "chaufferie": {
+       "premiereVente_s": 7.4,
+       "places": 3,
+       "picEnServiceDepuisChoix": 3,
+       "ventes": 24,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 9,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 337.3,
+       "ventesApresTravaux": null
+      },
+      "cantine": {
+       "premiereVente_s": 60.933,
+       "places": 2,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 8,
+       "chantier": false,
+       "tarif": 6,
+       "debitTheoriqueParMin": 12.3,
+       "travaux_s": 4.5,
+       "secondesPersonnesEnFileDepuisChoix": 77.867,
+       "ventesApresTravaux": 8
+      }
+     }
+    },
+    {
+     "cible": "cantine",
+     "type": "Speed",
+     "prix": 40,
+     "debit": 40,
+     "niveauAvant": 1,
+     "niveauApres": 2,
+     "premiereRecette_s": 7.4,
+     "recettes": 175,
+     "ventes": 36,
+     "primesDepuisChoix": 0,
+     "solde": 261,
+     "ecartRecettes": 0,
+     "ecartSolde": -40,
+     "secondesPersonnesEnFileDepuisChoix": 487.633,
+     "installations": {
+      "bureau": {
+       "premiereVente_s": 12.833,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 5,
+       "chantier": false,
+       "tarif": 4,
+       "debitTheoriqueParMin": 8.9,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 67.9,
+       "ventesApresTravaux": null
+      },
+      "chaufferie": {
+       "premiereVente_s": 7.4,
+       "places": 3,
+       "picEnServiceDepuisChoix": 3,
+       "ventes": 24,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 9,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 354.067,
+       "ventesApresTravaux": null
+      },
+      "cantine": {
+       "premiereVente_s": 60.9,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 7,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 6.5,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 65.667,
+       "ventesApresTravaux": null
+      }
+     }
+    },
+    {
+     "cible": "parking",
+     "type": "Parking",
+     "prix": 40,
+     "debit": 40,
+     "niveauAvant": 1,
+     "niveauApres": 2,
+     "premiereRecette_s": 7.4,
+     "recettes": 229,
+     "ventes": 49,
+     "primesDepuisChoix": 0,
+     "solde": 315,
+     "ecartRecettes": 54,
+     "ecartSolde": 14,
+     "secondesPersonnesEnFileDepuisChoix": 986.267,
+     "installations": {
+      "bureau": {
+       "premiereVente_s": 12.833,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 16,
+       "chantier": false,
+       "tarif": 4,
+       "debitTheoriqueParMin": 8.9,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 351.867,
+       "ventesApresTravaux": null
+      },
+      "chaufferie": {
+       "premiereVente_s": 7.4,
+       "places": 3,
+       "picEnServiceDepuisChoix": 3,
+       "ventes": 24,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 9,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 534.567,
+       "ventesApresTravaux": null
+      },
+      "cantine": {
+       "premiereVente_s": 56.267,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 9,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 6.2,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 99.833,
+       "ventesApresTravaux": null
+      }
+     }
+    },
+    {
+     "cible": "moulin",
+     "type": "Level",
+     "prix": 55,
+     "debit": 55,
+     "niveauAvant": 0,
+     "niveauApres": 1,
+     "premiereRecette_s": 7.4,
+     "recettes": 121,
+     "ventes": 22,
+     "primesDepuisChoix": 10,
+     "solde": 202,
+     "ecartRecettes": -54,
+     "ecartSolde": -99,
+     "secondesPersonnesEnFileDepuisChoix": 460.633,
+     "installations": {
+      "bureau": {
+       "premiereVente_s": 12.833,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 5,
+       "chantier": false,
+       "tarif": 4,
+       "debitTheoriqueParMin": 8.9,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 67.9,
+       "ventesApresTravaux": null
+      },
+      "chaufferie": {
+       "premiereVente_s": 7.4,
+       "places": 3,
+       "picEnServiceDepuisChoix": 3,
+       "ventes": 8,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 9,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 71.867,
+       "ventesApresTravaux": null
+      },
+      "moulin": {
+       "premiereVente_s": 87.8,
+       "places": 6,
+       "picEnServiceDepuisChoix": 4,
+       "ventes": 8,
+       "chantier": false,
+       "tarif": 7,
+       "debitTheoriqueParMin": 10.7,
+       "travaux_s": 3,
+       "secondesPersonnesEnFileDepuisChoix": 311.6,
+       "ventesApresTravaux": 8
+      },
+      "cantine": {
+       "premiereVente_s": 173.933,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 1,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 6.2,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 9.267,
+       "ventesApresTravaux": null
+      }
+     }
+    },
+    {
+     "cible": "lavabos",
+     "type": "Level",
+     "prix": 80,
+     "debit": 80,
+     "niveauAvant": 0,
+     "niveauApres": 1,
+     "premiereRecette_s": 7.4,
+     "recettes": 172,
+     "ventes": 37,
+     "primesDepuisChoix": 0,
+     "solde": 218,
+     "ecartRecettes": -3,
+     "ecartSolde": -83,
+     "secondesPersonnesEnFileDepuisChoix": 482.033,
+     "installations": {
+      "bureau": {
+       "premiereVente_s": 12.833,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 5,
+       "chantier": false,
+       "tarif": 4,
+       "debitTheoriqueParMin": 8.9,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 67.9,
+       "ventesApresTravaux": null
+      },
+      "chaufferie": {
+       "premiereVente_s": 7.4,
+       "places": 3,
+       "picEnServiceDepuisChoix": 3,
+       "ventes": 23,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 9,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 326.133,
+       "ventesApresTravaux": null
+      },
+      "cantine": {
+       "premiereVente_s": 61.4,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 7,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 6.2,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 73.333,
+       "ventesApresTravaux": null
+      },
+      "lavabos": {
+       "premiereVente_s": 156.7,
+       "places": 2,
+       "picEnServiceDepuisChoix": 2,
+       "ventes": 2,
+       "chantier": false,
+       "tarif": 1,
+       "debitTheoriqueParMin": 6.5,
+       "travaux_s": 3,
+       "secondesPersonnesEnFileDepuisChoix": 14.667,
+       "ventesApresTravaux": 2
+      }
+     }
+    }
+   ]
+  },
+  "defauts": []
+ },
+ "profils_chronometres": [
+  "actif",
+  "rentable",
+  "batisseur",
+  "obstine",
+  "maladroit"
+ ],
+ "profils_surete": [
+  "distrait",
+  "absent"
+ ],
+ "profil_le_plus_lent": "distrait",
+ "profil_attente_max": "actif",
+ "mesures_par_profil": {
+  "actif": {
+   "profil": "actif",
+   "premier": 2,
+   "fin": 217.53333333333333,
+   "secheresse": 168,
+   "secheresse10": 47,
+   "revenuFin": 2119,
+   "revenu10": 282.05128205128204,
+   "pic": 2315.2941176470586,
+   "note": 4.78,
+   "gainAbsence": 0,
+   "achats": 177,
+   "achats3": 13,
+   "perdus": 7,
+   "complet": 1446,
+   "visiteursMax": 96,
+   "chevauchements": 724,
+   "marche": 791813,
+   "zones": [
+    0,
+    11.63,
+    59.1
+   ],
+   "usage": {
+    "_marche": 0.41,
+    "_file": 0.16,
+    "bureau": 0.28,
+    "chaufferie": 0.29,
+    "moulin": 0.31,
+    "_manque_moulin": 0,
+    "cantine": 0.06,
+    "lavabos": 0.14,
+    "teinturerie": 0.27,
+    "_manque_teinturerie": 0,
+    "essai": 0.26,
+    "limonade": 0.11,
+    "terrasse": 0.11,
+    "envol": 0.23,
+    "_manque_envol": 0,
+    "orage": 0.19,
+    "bocaux": 0.08,
+    "_manque_bocaux": 0,
+    "salon": 0.12
+   },
+   "erreurs": [],
+   "secheresseA": 205.23,
+   "courbe": [
+    [
+     5,
+     107,
+     80,
+     21
+    ],
+    [
+     10,
+     282,
+     92,
+     53
+    ],
+    [
+     15,
+     415,
+     66,
+     67
+    ],
+    [
+     20,
+     561,
+     384,
+     82
+    ],
+    [
+     25,
+     503,
+     231,
+     78
+    ],
+    [
+     30,
+     649,
+     301,
+     83
+    ],
+    [
+     35,
+     732,
+     220,
+     83
+    ],
+    [
+     40,
+     795,
+     524,
+     84
+    ],
+    [
+     45,
+     767,
+     478,
+     82
+    ],
+    [
+     50,
+     824,
+     261,
+     83
+    ],
+    [
+     55,
+     855,
+     573,
+     87
+    ],
+    [
+     60,
+     826,
+     950,
+     85
+    ],
+    [
+     65,
+     912,
+     813,
+     83
+    ],
+    [
+     70,
+     990,
+     853,
+     83
+    ],
+    [
+     75,
+     1013,
+     554,
+     84
+    ],
+    [
+     80,
+     1011,
+     735,
+     83
+    ],
+    [
+     85,
+     943,
+     1317,
+     85
+    ],
+    [
+     90,
+     917,
+     663,
+     87
+    ],
+    [
+     95,
+     1113,
+     1062,
+     86
+    ],
+    [
+     100,
+     1130,
+     278,
+     85
+    ],
+    [
+     105,
+     1064,
+     379,
+     84
+    ],
+    [
+     110,
+     1040,
+     1668,
+     84
+    ],
+    [
+     115,
+     1078,
+     1745,
+     85
+    ],
+    [
+     120,
+     1266,
+     1486,
+     83
+    ],
+    [
+     125,
+     1148,
+     637,
+     85
+    ],
+    [
+     130,
+     1163,
+     1817,
+     84
+    ],
+    [
+     135,
+     1137,
+     529,
+     83
+    ],
+    [
+     140,
+     1208,
+     2084,
+     83
+    ],
+    [
+     145,
+     1277,
+     1669,
+     87
+    ],
+    [
+     150,
+     1245,
+     301,
+     84
+    ],
+    [
+     155,
+     1270,
+     1586,
+     84
+    ],
+    [
+     160,
+     1441,
+     604,
+     90
+    ],
+    [
+     165,
+     1595,
+     1848,
+     87
+    ],
+    [
+     170,
+     1388,
+     2601,
+     85
+    ],
+    [
+     175,
+     1487,
+     3316,
+     83
+    ],
+    [
+     180,
+     1674,
+     831,
+     85
+    ],
+    [
+     185,
+     1556,
+     1337,
+     93
+    ],
+    [
+     190,
+     1492,
+     1869,
+     91
+    ],
+    [
+     195,
+     1818,
+     2958,
+     96
+    ],
+    [
+     200,
+     1440,
+     3281,
+     93
+    ],
+    [
+     205,
+     1546,
+     3782,
+     83
+    ],
+    [
+     210,
+     1731,
+     196,
+     80
+    ],
+    [
+     215,
+     2241,
+     878,
+     89
+    ]
+   ],
+   "pas_s": 2,
+   "entreAchatsMax_s": 170,
+   "saisonPossible_min": 162.27,
+   "absences": 0,
+   "tempsHorsJeu_s": 0,
+   "premierAchat": {
+    "instant_s": 2,
+    "cible": "bureau",
+    "type": "Fare",
+    "niveauAvant": 1,
+    "prix": 12,
+    "avant": 126,
+    "apres": 114
+   },
+   "attenteMax": {
+    "debut_s": 12147,
+    "raison": "Solde insuffisant",
+    "cible": "envol",
+    "prix": 4300,
+    "solde": 87,
+    "revenu_min": 1994,
+    "enFile": 9
+   },
+   "attenteMax10": {
+    "debut_s": 229,
+    "raison": "Solde insuffisant",
+    "cible": "moulin",
+    "prix": 65,
+    "solde": 1,
+    "revenu_min": 81,
+    "enFile": 7
+   },
+   "dernierAchat": {
+    "instant_s": 13032,
+    "cible": "salon",
+    "type": "Level",
+    "niveauAvant": 4,
+    "prix": 5000,
+    "avant": 5008,
+    "apres": 8
+   },
+   "etatFinal": {
+    "tempsActif_s": 13052,
+    "zones": 3,
+    "parking": 10,
+    "ouverts": 13,
+    "ventes": 12089,
+    "recettes": 239184,
+    "solde": 569,
+    "perdus": 7,
+    "complet": 1412,
+    "objectifs": 13,
+    "tousAchats": true
+   }
+  },
+  "rentable": {
+   "profil": "rentable",
+   "premier": 2,
+   "fin": 216.93333333333334,
+   "secheresse": 131,
+   "secheresse10": 37,
+   "revenuFin": 1824,
+   "revenu10": 273.3333333333333,
+   "pic": 2410.3636363636365,
+   "note": 4.79,
+   "gainAbsence": 0,
+   "achats": 177,
+   "achats3": 11,
+   "perdus": 7,
+   "complet": 966,
+   "visiteursMax": 96,
+   "chevauchements": 760,
+   "marche": 829368,
+   "zones": [
+    0,
+    6.57,
+    23.83
+   ],
+   "usage": {
+    "_marche": 0.42,
+    "_file": 0.15,
+    "bureau": 0.29,
+    "chaufferie": 0.32,
+    "moulin": 0.3,
+    "_manque_moulin": 0,
+    "cantine": 0.06,
+    "lavabos": 0.16,
+    "teinturerie": 0.21,
+    "_manque_teinturerie": 0,
+    "essai": 0.2,
+    "limonade": 0.11,
+    "terrasse": 0.13,
+    "envol": 0.24,
+    "_manque_envol": 0,
+    "orage": 0.17,
+    "bocaux": 0.1,
+    "_manque_bocaux": 0,
+    "salon": 0.12
+   },
+   "erreurs": [],
+   "secheresseA": 170.32,
+   "courbe": [
+    [
+     5,
+     116,
+     9,
+     28
+    ],
+    [
+     10,
+     273,
+     217,
+     51
+    ],
+    [
+     15,
+     475,
+     209,
+     82
+    ],
+    [
+     20,
+     513,
+     7,
+     82
+    ],
+    [
+     25,
+     535,
+     127,
+     81
+    ],
+    [
+     30,
+     641,
+     398,
+     88
+    ],
+    [
+     35,
+     651,
+     6,
+     84
+    ],
+    [
+     40,
+     714,
+     163,
+     82
+    ],
+    [
+     45,
+     710,
+     814,
+     91
+    ],
+    [
+     50,
+     718,
+     682,
+     80
+    ],
+    [
+     55,
+     879,
+     674,
+     86
+    ],
+    [
+     60,
+     812,
+     228,
+     82
+    ],
+    [
+     65,
+     636,
+     252,
+     80
+    ],
+    [
+     70,
+     833,
+     307,
+     89
+    ],
+    [
+     75,
+     993,
+     344,
+     85
+    ],
+    [
+     80,
+     840,
+     1025,
+     86
+    ],
+    [
+     85,
+     953,
+     677,
+     85
+    ],
+    [
+     90,
+     930,
+     547,
+     89
+    ],
+    [
+     95,
+     1072,
+     1213,
+     85
+    ],
+    [
+     100,
+     806,
+     288,
+     82
+    ],
+    [
+     105,
+     941,
+     540,
+     85
+    ],
+    [
+     110,
+     1012,
+     808,
+     91
+    ],
+    [
+     115,
+     1048,
+     813,
+     86
+    ],
+    [
+     120,
+     1000,
+     1448,
+     84
+    ],
+    [
+     125,
+     1289,
+     384,
+     92
+    ],
+    [
+     130,
+     1414,
+     454,
+     83
+    ],
+    [
+     135,
+     1330,
+     465,
+     94
+    ],
+    [
+     140,
+     1298,
+     1029,
+     85
+    ],
+    [
+     145,
+     1169,
+     259,
+     79
+    ],
+    [
+     150,
+     1307,
+     2327,
+     91
+    ],
+    [
+     155,
+     1555,
+     1990,
+     83
+    ],
+    [
+     160,
+     1478,
+     1970,
+     86
+    ],
+    [
+     165,
+     1357,
+     1182,
+     86
+    ],
+    [
+     170,
+     1331,
+     2505,
+     84
+    ],
+    [
+     175,
+     1617,
+     139,
+     86
+    ],
+    [
+     180,
+     1707,
+     352,
+     93
+    ],
+    [
+     185,
+     1582,
+     344,
+     83
+    ],
+    [
+     190,
+     1439,
+     1346,
+     90
+    ],
+    [
+     195,
+     1603,
+     1858,
+     85
+    ],
+    [
+     200,
+     1781,
+     3609,
+     83
+    ],
+    [
+     205,
+     1934,
+     494,
+     86
+    ],
+    [
+     210,
+     1616,
+     980,
+     84
+    ],
+    [
+     215,
+     2109,
+     3423,
+     95
+    ]
+   ],
+   "pas_s": 2,
+   "entreAchatsMax_s": 184,
+   "saisonPossible_min": 168.23,
+   "absences": 0,
+   "tempsHorsJeu_s": 0,
+   "premierAchat": {
+    "instant_s": 2,
+    "cible": "moulin",
+    "type": "Level",
+    "niveauAvant": 0,
+    "prix": 55,
+    "avant": 126,
+    "apres": 71
+   },
+   "attenteMax": {
+    "debut_s": 10089,
+    "raison": "Solde insuffisant",
+    "cible": "orage",
+    "prix": 3000,
+    "solde": 43,
+    "revenu_min": 1369,
+    "enFile": 13
+   },
+   "attenteMax10": {
+    "debut_s": 27,
+    "raison": "Solde insuffisant",
+    "cible": "cantine",
+    "prix": 15,
+    "solde": 3,
+    "revenu_min": 17,
+    "enFile": 0
+   },
+   "dernierAchat": {
+    "instant_s": 13016,
+    "cible": "orage",
+    "type": "Speed",
+    "niveauAvant": 4,
+    "prix": 3800,
+    "avant": 3840,
+    "apres": 40
+   },
+   "etatFinal": {
+    "tempsActif_s": 13016,
+    "zones": 3,
+    "parking": 10,
+    "ouverts": 13,
+    "ventes": 11960,
+    "recettes": 238655,
+    "solde": 40,
+    "perdus": 7,
+    "complet": 935,
+    "objectifs": 13,
+    "tousAchats": true
+   }
+  },
+  "batisseur": {
+   "profil": "batisseur",
+   "premier": 3,
+   "fin": 219.95,
+   "secheresse": 163,
+   "secheresse10": 58,
+   "revenuFin": 2025,
+   "revenu10": 175.3846153846154,
+   "pic": 2267.2566371681414,
+   "note": 4.88,
+   "gainAbsence": 0,
+   "achats": 177,
+   "achats3": 11,
+   "perdus": 0,
+   "complet": 1520,
+   "visiteursMax": 96,
+   "chevauchements": 793,
+   "marche": 793866,
+   "zones": [
+    0,
+    12.65,
+    55.75
+   ],
+   "usage": {
+    "_marche": 0.42,
+    "_file": 0.15,
+    "bureau": 0.27,
+    "chaufferie": 0.26,
+    "moulin": 0.28,
+    "_manque_moulin": 0,
+    "cantine": 0.08,
+    "lavabos": 0.15,
+    "teinturerie": 0.2,
+    "_manque_teinturerie": 0,
+    "essai": 0.31,
+    "limonade": 0.13,
+    "terrasse": 0.14,
+    "envol": 0.24,
+    "_manque_envol": 0,
+    "orage": 0.2,
+    "bocaux": 0.09,
+    "_manque_bocaux": 0,
+    "salon": 0.1
+   },
+   "erreurs": [],
+   "secheresseA": 185.62,
+   "courbe": [
+    [
+     5,
+     59,
+     41,
+     9
+    ],
+    [
+     10,
+     175,
+     105,
+     32
+    ],
+    [
+     15,
+     346,
+     116,
+     59
+    ],
+    [
+     20,
+     442,
+     240,
+     73
+    ],
+    [
+     25,
+     558,
+     361,
+     80
+    ],
+    [
+     30,
+     588,
+     203,
+     86
+    ],
+    [
+     35,
+     606,
+     382,
+     81
+    ],
+    [
+     40,
+     692,
+     588,
+     82
+    ],
+    [
+     45,
+     832,
+     176,
+     85
+    ],
+    [
+     50,
+     710,
+     78,
+     84
+    ],
+    [
+     55,
+     767,
+     351,
+     85
+    ],
+    [
+     60,
+     890,
+     727,
+     86
+    ],
+    [
+     65,
+     879,
+     908,
+     82
+    ],
+    [
+     70,
+     914,
+     542,
+     84
+    ],
+    [
+     75,
+     951,
+     1057,
+     84
+    ],
+    [
+     80,
+     986,
+     982,
+     89
+    ],
+    [
+     85,
+     919,
+     346,
+     83
+    ],
+    [
+     90,
+     945,
+     1088,
+     87
+    ],
+    [
+     95,
+     1051,
+     1605,
+     84
+    ],
+    [
+     100,
+     1157,
+     698,
+     86
+    ],
+    [
+     105,
+     1095,
+     1227,
+     84
+    ],
+    [
+     110,
+     1012,
+     1246,
+     81
+    ],
+    [
+     115,
+     1124,
+     1358,
+     82
+    ],
+    [
+     120,
+     1293,
+     1142,
+     89
+    ],
+    [
+     125,
+     990,
+     422,
+     84
+    ],
+    [
+     130,
+     1202,
+     2017,
+     83
+    ],
+    [
+     135,
+     1183,
+     700,
+     83
+    ],
+    [
+     140,
+     1257,
+     2216,
+     84
+    ],
+    [
+     145,
+     1110,
+     977,
+     89
+    ],
+    [
+     150,
+     1321,
+     2337,
+     83
+    ],
+    [
+     155,
+     1352,
+     1613,
+     85
+    ],
+    [
+     160,
+     1258,
+     391,
+     83
+    ],
+    [
+     165,
+     1407,
+     1335,
+     84
+    ],
+    [
+     170,
+     1641,
+     3024,
+     85
+    ],
+    [
+     175,
+     1634,
+     954,
+     94
+    ],
+    [
+     180,
+     1456,
+     2173,
+     84
+    ],
+    [
+     185,
+     1453,
+     2982,
+     90
+    ],
+    [
+     190,
+     1557,
+     3205,
+     84
+    ],
+    [
+     195,
+     1471,
+     3630,
+     84
+    ],
+    [
+     200,
+     1791,
+     3994,
+     84
+    ],
+    [
+     205,
+     1613,
+     4169,
+     96
+    ],
+    [
+     210,
+     1842,
+     471,
+     96
+    ],
+    [
+     215,
+     2169,
+     1534,
+     85
+    ]
+   ],
+   "pas_s": 3,
+   "entreAchatsMax_s": 165,
+   "saisonPossible_min": 164.57,
+   "absences": 0,
+   "tempsHorsJeu_s": 0,
+   "premierAchat": {
+    "instant_s": 3,
+    "cible": "moulin",
+    "type": "Level",
+    "niveauAvant": 0,
+    "prix": 55,
+    "avant": 126,
+    "apres": 71
+   },
+   "attenteMax": {
+    "debut_s": 10975,
+    "raison": "Solde insuffisant",
+    "cible": "orage",
+    "prix": 3500,
+    "solde": 22,
+    "revenu_min": 1749,
+    "enFile": 11
+   },
+   "attenteMax10": {
+    "debut_s": 358,
+    "raison": "Solde insuffisant",
+    "cible": "chaufferie",
+    "prix": 80,
+    "solde": 5,
+    "revenu_min": 66,
+    "enFile": 5
+   },
+   "dernierAchat": {
+    "instant_s": 13155,
+    "cible": "salon",
+    "type": "Level",
+    "niveauAvant": 4,
+    "prix": 5000,
+    "avant": 5200,
+    "apres": 200
+   },
+   "etatFinal": {
+    "tempsActif_s": 13197,
+    "zones": 3,
+    "parking": 10,
+    "ouverts": 13,
+    "ventes": 12102,
+    "recettes": 239673,
+    "solde": 1058,
+    "perdus": 0,
+    "complet": 1468,
+    "objectifs": 13,
+    "tousAchats": true
+   }
+  },
+  "obstine": {
+   "profil": "obstine",
+   "premier": 3,
+   "fin": 220.45,
+   "secheresse": 161,
+   "secheresse10": 64,
+   "revenuFin": 2158,
+   "revenu10": 184.6153846153846,
+   "pic": 2126.727272727273,
+   "note": 4.91,
+   "gainAbsence": 0,
+   "achats": 177,
+   "achats3": 12,
+   "perdus": 5,
+   "complet": 1657,
+   "visiteursMax": 96,
+   "chevauchements": 764,
+   "marche": 788516,
+   "zones": [
+    0,
+    14.35,
+    60.9
+   ],
+   "usage": {
+    "_marche": 0.43,
+    "_file": 0.14,
+    "bureau": 0.28,
+    "chaufferie": 0.25,
+    "moulin": 0.24,
+    "_manque_moulin": 0,
+    "cantine": 0.08,
+    "lavabos": 0.16,
+    "teinturerie": 0.24,
+    "_manque_teinturerie": 0,
+    "essai": 0.31,
+    "limonade": 0.14,
+    "terrasse": 0.17,
+    "envol": 0.26,
+    "_manque_envol": 0,
+    "orage": 0.16,
+    "bocaux": 0.11,
+    "_manque_bocaux": 0,
+    "salon": 0.13
+   },
+   "erreurs": [],
+   "secheresseA": 220.23,
+   "courbe": [
+    [
+     5,
+     64,
+     27,
+     7
+    ],
+    [
+     10,
+     185,
+     74,
+     30
+    ],
+    [
+     15,
+     356,
+     82,
+     57
+    ],
+    [
+     20,
+     512,
+     54,
+     80
+    ],
+    [
+     25,
+     552,
+     118,
+     82
+    ],
+    [
+     30,
+     700,
+     220,
+     82
+    ],
+    [
+     35,
+     607,
+     77,
+     87
+    ],
+    [
+     40,
+     716,
+     326,
+     84
+    ],
+    [
+     45,
+     753,
+     457,
+     84
+    ],
+    [
+     50,
+     832,
+     408,
+     88
+    ],
+    [
+     55,
+     794,
+     120,
+     85
+    ],
+    [
+     60,
+     822,
+     194,
+     83
+    ],
+    [
+     65,
+     857,
+     383,
+     87
+    ],
+    [
+     70,
+     942,
+     191,
+     84
+    ],
+    [
+     75,
+     980,
+     192,
+     84
+    ],
+    [
+     80,
+     880,
+     293,
+     83
+    ],
+    [
+     85,
+     901,
+     859,
+     85
+    ],
+    [
+     90,
+     1001,
+     248,
+     86
+    ],
+    [
+     95,
+     1011,
+     692,
+     91
+    ],
+    [
+     100,
+     1052,
+     1003,
+     84
+    ],
+    [
+     105,
+     1027,
+     1687,
+     83
+    ],
+    [
+     110,
+     1002,
+     1470,
+     84
+    ],
+    [
+     115,
+     1010,
+     1217,
+     87
+    ],
+    [
+     120,
+     1060,
+     1030,
+     91
+    ],
+    [
+     125,
+     1046,
+     243,
+     83
+    ],
+    [
+     130,
+     1115,
+     1481,
+     83
+    ],
+    [
+     135,
+     1128,
+     832,
+     84
+    ],
+    [
+     140,
+     1220,
+     2114,
+     96
+    ],
+    [
+     145,
+     1323,
+     1380,
+     84
+    ],
+    [
+     150,
+     1256,
+     439,
+     84
+    ],
+    [
+     155,
+     1299,
+     1727,
+     83
+    ],
+    [
+     160,
+     1255,
+     629,
+     84
+    ],
+    [
+     165,
+     1386,
+     1431,
+     84
+    ],
+    [
+     170,
+     1292,
+     2140,
+     83
+    ],
+    [
+     175,
+     1416,
+     562,
+     96
+    ],
+    [
+     180,
+     1631,
+     1411,
+     83
+    ],
+    [
+     185,
+     1574,
+     1978,
+     86
+    ],
+    [
+     190,
+     1563,
+     2460,
+     81
+    ],
+    [
+     195,
+     1710,
+     3048,
+     85
+    ],
+    [
+     200,
+     1858,
+     3720,
+     84
+    ],
+    [
+     205,
+     1651,
+     3811,
+     82
+    ],
+    [
+     210,
+     1729,
+     4269,
+     85
+    ],
+    [
+     215,
+     2005,
+     4669,
+     85
+    ],
+    [
+     220,
+     1793,
+     4154,
+     87
+    ]
+   ],
+   "pas_s": 3,
+   "entreAchatsMax_s": 162,
+   "saisonPossible_min": 164.42,
+   "absences": 0,
+   "tempsHorsJeu_s": 0,
+   "premierAchat": {
+    "instant_s": 3,
+    "cible": "bureau",
+    "type": "Fare",
+    "niveauAvant": 1,
+    "prix": 12,
+    "avant": 126,
+    "apres": 114
+   },
+   "attenteMax": {
+    "debut_s": 13054,
+    "raison": "Solde insuffisant",
+    "cible": "salon",
+    "prix": 5000,
+    "solde": 43,
+    "revenu_min": 2108,
+    "enFile": 17
+   },
+   "attenteMax10": {
+    "debut_s": 319,
+    "raison": "Solde insuffisant",
+    "cible": "moulin",
+    "prix": 65,
+    "solde": 7,
+    "revenu_min": 56,
+    "enFile": 1
+   },
+   "dernierAchat": {
+    "instant_s": 13215,
+    "cible": "salon",
+    "type": "Level",
+    "niveauAvant": 4,
+    "prix": 5000,
+    "avant": 5031,
+    "apres": 31
+   },
+   "etatFinal": {
+    "tempsActif_s": 13227,
+    "zones": 3,
+    "parking": 10,
+    "ouverts": 13,
+    "ventes": 12114,
+    "recettes": 238931,
+    "solde": 316,
+    "perdus": 5,
+    "complet": 1632,
+    "objectifs": 13,
+    "tousAchats": true
+   }
+  },
+  "distrait": {
+   "profil": "distrait",
+   "premier": 40,
+   "fin": 228.66666666666666,
+   "secheresse": 151,
+   "secheresse10": 0,
+   "revenuFin": 1745,
+   "revenu10": 137.94871794871796,
+   "pic": 2164.3636363636365,
+   "note": 4.8,
+   "gainAbsence": 0,
+   "achats": 177,
+   "achats3": 4,
+   "perdus": 0,
+   "complet": 1795,
+   "visiteursMax": 96,
+   "chevauchements": 761,
+   "marche": 786883,
+   "zones": [
+    0,
+    8,
+    52.67
+   ],
+   "usage": {
+    "_marche": 0.43,
+    "_file": 0.15,
+    "bureau": 0.32,
+    "chaufferie": 0.23,
+    "moulin": 0.2,
+    "_manque_moulin": 0,
+    "cantine": 0.06,
+    "lavabos": 0.16,
+    "teinturerie": 0.23,
+    "_manque_teinturerie": 0,
+    "essai": 0.25,
+    "limonade": 0.13,
+    "terrasse": 0.19,
+    "envol": 0.23,
+    "_manque_envol": 0,
+    "orage": 0.18,
+    "bocaux": 0.11,
+    "_manque_bocaux": 0,
+    "salon": 0.14
+   },
+   "erreurs": [],
+   "secheresseA": 209.18,
+   "courbe": [
+    [
+     5,
+     35,
+     35,
+     8
+    ],
+    [
+     10,
+     138,
+     259,
+     33
+    ],
+    [
+     15,
+     239,
+     399,
+     49
+    ],
+    [
+     20,
+     281,
+     585,
+     62
+    ],
+    [
+     25,
+     365,
+     309,
+     70
+    ],
+    [
+     30,
+     422,
+     291,
+     71
+    ],
+    [
+     35,
+     482,
+     242,
+     76
+    ],
+    [
+     40,
+     576,
+     818,
+     86
+    ],
+    [
+     45,
+     649,
+     415,
+     79
+    ],
+    [
+     50,
+     804,
+     681,
+     82
+    ],
+    [
+     55,
+     861,
+     500,
+     83
+    ],
+    [
+     60,
+     761,
+     675,
+     84
+    ],
+    [
+     65,
+     832,
+     730,
+     83
+    ],
+    [
+     70,
+     864,
+     882,
+     82
+    ],
+    [
+     75,
+     909,
+     447,
+     88
+    ],
+    [
+     80,
+     921,
+     1586,
+     84
+    ],
+    [
+     85,
+     955,
+     1121,
+     83
+    ],
+    [
+     90,
+     906,
+     1622,
+     84
+    ],
+    [
+     95,
+     1079,
+     880,
+     87
+    ],
+    [
+     100,
+     1051,
+     1578,
+     84
+    ],
+    [
+     105,
+     1047,
+     691,
+     87
+    ],
+    [
+     110,
+     1125,
+     1602,
+     88
+    ],
+    [
+     115,
+     1128,
+     1395,
+     84
+    ],
+    [
+     120,
+     1171,
+     818,
+     87
+    ],
+    [
+     125,
+     1291,
+     1618,
+     88
+    ],
+    [
+     130,
+     1125,
+     2387,
+     83
+    ],
+    [
+     135,
+     996,
+     1114,
+     82
+    ],
+    [
+     140,
+     1093,
+     2305,
+     90
+    ],
+    [
+     145,
+     1334,
+     2147,
+     96
+    ],
+    [
+     150,
+     1322,
+     1039,
+     95
+    ],
+    [
+     155,
+     1223,
+     2626,
+     85
+    ],
+    [
+     160,
+     1354,
+     1841,
+     86
+    ],
+    [
+     165,
+     1439,
+     648,
+     86
+    ],
+    [
+     170,
+     1367,
+     2159,
+     84
+    ],
+    [
+     175,
+     1711,
+     1195,
+     84
+    ],
+    [
+     180,
+     1288,
+     1716,
+     84
+    ],
+    [
+     185,
+     1318,
+     2309,
+     86
+    ],
+    [
+     190,
+     1341,
+     2152,
+     86
+    ],
+    [
+     195,
+     1435,
+     2993,
+     92
+    ],
+    [
+     200,
+     1696,
+     956,
+     89
+    ],
+    [
+     205,
+     1663,
+     1279,
+     87
+    ],
+    [
+     210,
+     1365,
+     980,
+     87
+    ],
+    [
+     215,
+     1848,
+     560,
+     88
+    ],
+    [
+     220,
+     1803,
+     5374,
+     84
+    ],
+    [
+     225,
+     1735,
+     643,
+     96
+    ]
+   ],
+   "pas_s": 40,
+   "entreAchatsMax_s": 160,
+   "saisonPossible_min": 171.02,
+   "absences": 0,
+   "tempsHorsJeu_s": 0,
+   "premierAchat": {
+    "instant_s": 40,
+    "cible": "chaufferie",
+    "type": "Speed",
+    "niveauAvant": 1,
+    "prix": 15,
+    "avant": 158,
+    "apres": 143
+   },
+   "attenteMax": {
+    "debut_s": 12401,
+    "raison": "Solde insuffisant",
+    "cible": "envol",
+    "prix": 4100,
+    "solde": 272,
+    "revenu_min": 1580,
+    "enFile": 8
+   },
+   "attenteMax10": null,
+   "dernierAchat": {
+    "instant_s": 13640,
+    "cible": "envol",
+    "type": "Level",
+    "niveauAvant": 4,
+    "prix": 4300,
+    "avant": 5274,
+    "apres": 974
+   },
+   "etatFinal": {
+    "tempsActif_s": 13720,
+    "zones": 3,
+    "parking": 10,
+    "ouverts": 13,
+    "ventes": 12415,
+    "recettes": 242902,
+    "solde": 4287,
+    "perdus": 0,
+    "complet": 1779,
+    "objectifs": 13,
+    "tousAchats": true
+   }
+  },
+  "maladroit": {
+   "profil": "maladroit",
+   "premier": 8,
+   "fin": 221.33333333333334,
+   "secheresse": 156,
+   "secheresse10": 47,
+   "revenuFin": 1992,
+   "revenu10": 246.15384615384616,
+   "pic": 2180.892857142857,
+   "note": 4.74,
+   "gainAbsence": 0,
+   "achats": 177,
+   "achats3": 12,
+   "perdus": 17,
+   "complet": 1548,
+   "visiteursMax": 96,
+   "chevauchements": 722,
+   "marche": 793782,
+   "zones": [
+    0,
+    13.47,
+    62.67
+   ],
+   "usage": {
+    "_marche": 0.41,
+    "_file": 0.15,
+    "bureau": 0.23,
+    "chaufferie": 0.26,
+    "moulin": 0.27,
+    "_manque_moulin": 0,
+    "cantine": 0.08,
+    "lavabos": 0.15,
+    "teinturerie": 0.23,
+    "_manque_teinturerie": 0,
+    "essai": 0.24,
+    "limonade": 0.11,
+    "terrasse": 0.16,
+    "envol": 0.26,
+    "_manque_envol": 0,
+    "orage": 0.2,
+    "bocaux": 0.08,
+    "_manque_bocaux": 0,
+    "salon": 0.13
+   },
+   "erreurs": [],
+   "secheresseA": 198.6,
+   "courbe": [
+    [
+     5,
+     84,
+     22,
+     17
+    ],
+    [
+     10,
+     246,
+     100,
+     48
+    ],
+    [
+     15,
+     366,
+     52,
+     61
+    ],
+    [
+     20,
+     450,
+     104,
+     80
+    ],
+    [
+     25,
+     570,
+     364,
+     81
+    ],
+    [
+     30,
+     588,
+     237,
+     76
+    ],
+    [
+     35,
+     670,
+     222,
+     84
+    ],
+    [
+     40,
+     735,
+     389,
+     84
+    ],
+    [
+     45,
+     720,
+     387,
+     82
+    ],
+    [
+     50,
+     767,
+     325,
+     84
+    ],
+    [
+     55,
+     893,
+     1001,
+     85
+    ],
+    [
+     60,
+     850,
+     867,
+     87
+    ],
+    [
+     65,
+     758,
+     899,
+     83
+    ],
+    [
+     70,
+     879,
+     636,
+     88
+    ],
+    [
+     75,
+     834,
+     185,
+     85
+    ],
+    [
+     80,
+     945,
+     1410,
+     83
+    ],
+    [
+     85,
+     1044,
+     352,
+     82
+    ],
+    [
+     90,
+     888,
+     1045,
+     83
+    ],
+    [
+     95,
+     1007,
+     1645,
+     87
+    ],
+    [
+     100,
+     1151,
+     1813,
+     84
+    ],
+    [
+     105,
+     1021,
+     1594,
+     83
+    ],
+    [
+     110,
+     1091,
+     951,
+     83
+    ],
+    [
+     115,
+     1059,
+     1135,
+     83
+    ],
+    [
+     120,
+     1228,
+     660,
+     82
+    ],
+    [
+     125,
+     1118,
+     1899,
+     83
+    ],
+    [
+     130,
+     1097,
+     675,
+     85
+    ],
+    [
+     135,
+     1224,
+     163,
+     87
+    ],
+    [
+     140,
+     1211,
+     1285,
+     83
+    ],
+    [
+     145,
+     1241,
+     2408,
+     86
+    ],
+    [
+     150,
+     1282,
+     1265,
+     87
+    ],
+    [
+     155,
+     1323,
+     558,
+     89
+    ],
+    [
+     160,
+     1395,
+     1817,
+     94
+    ],
+    [
+     165,
+     1190,
+     49,
+     84
+    ],
+    [
+     170,
+     1510,
+     1296,
+     84
+    ],
+    [
+     175,
+     1445,
+     2329,
+     84
+    ],
+    [
+     180,
+     1744,
+     215,
+     88
+    ],
+    [
+     185,
+     1530,
+     971,
+     96
+    ],
+    [
+     190,
+     1821,
+     1739,
+     90
+    ],
+    [
+     195,
+     1407,
+     2324,
+     85
+    ],
+    [
+     200,
+     1612,
+     2309,
+     81
+    ],
+    [
+     205,
+     1742,
+     2446,
+     86
+    ],
+    [
+     210,
+     1886,
+     2880,
+     90
+    ],
+    [
+     215,
+     1775,
+     2977,
+     84
+    ],
+    [
+     220,
+     1810,
+     3072,
+     94
+    ]
+   ],
+   "pas_s": 8,
+   "entreAchatsMax_s": 160,
+   "saisonPossible_min": 169.82,
+   "absences": 0,
+   "tempsHorsJeu_s": 0,
+   "premierAchat": {
+    "instant_s": 8,
+    "cible": "bureau",
+    "type": "Level",
+    "niveauAvant": 1,
+    "prix": 17,
+    "avant": 131,
+    "apres": 114
+   },
+   "attenteMax": {
+    "debut_s": 11761,
+    "raison": "Solde insuffisant",
+    "cible": "salon",
+    "prix": 4000,
+    "solde": 88,
+    "revenu_min": 1686,
+    "enFile": 15
+   },
+   "attenteMax10": {
+    "debut_s": 97,
+    "raison": "Solde insuffisant",
+    "cible": "parking",
+    "prix": 40,
+    "solde": 2,
+    "revenu_min": 55,
+    "enFile": 3
+   },
+   "dernierAchat": {
+    "instant_s": 13256,
+    "cible": "salon",
+    "type": "Level",
+    "niveauAvant": 4,
+    "prix": 5000,
+    "avant": 5123,
+    "apres": 123
+   },
+   "etatFinal": {
+    "tempsActif_s": 13280,
+    "zones": 3,
+    "parking": 10,
+    "ouverts": 13,
+    "ventes": 12250,
+    "recettes": 239362,
+    "solde": 747,
+    "perdus": 17,
+    "complet": 1521,
+    "objectifs": 13,
+    "tousAchats": true
+   }
+  },
+  "absent": {
+   "profil": "absent",
+   "premier": 3,
+   "fin": 48.4,
+   "secheresse": 129,
+   "secheresse10": 56,
+   "revenuFin": 1695,
+   "revenu10": 398.46153846153845,
+   "pic": 1957.8378378378377,
+   "note": 4.8,
+   "gainAbsence": 17.999941037735848,
+   "achats": 177,
+   "achats3": 14,
+   "perdus": 0,
+   "complet": 385,
+   "visiteursMax": 96,
+   "chevauchements": 111,
+   "marche": 129291,
+   "zones": [
+    0,
+    4.1,
+    16.1
+   ],
+   "usage": {
+    "_marche": 0.42,
+    "_file": 0.15,
+    "bureau": 0.27,
+    "chaufferie": 0.31,
+    "moulin": 0.28,
+    "_manque_moulin": 0,
+    "cantine": 0.08,
+    "lavabos": 0.16,
+    "teinturerie": 0.2,
+    "_manque_teinturerie": 0,
+    "essai": 0.27,
+    "limonade": 0.14,
+    "terrasse": 0.15,
+    "envol": 0.24,
+    "_manque_envol": 0,
+    "orage": 0.13,
+    "bocaux": 0.1,
+    "_manque_bocaux": 0,
+    "salon": 0.11
+   },
+   "erreurs": [],
+   "secheresseA": 47.2,
+   "courbe": [
+    [
+     5,
+     104,
+     70,
+     37
+    ],
+    [
+     10,
+     398,
+     173,
+     61
+    ],
+    [
+     15,
+     749,
+     269,
+     84
+    ],
+    [
+     20,
+     935,
+     350,
+     87
+    ],
+    [
+     25,
+     975,
+     1240,
+     95
+    ],
+    [
+     30,
+     1178,
+     328,
+     84
+    ],
+    [
+     35,
+     1355,
+     196,
+     88
+    ],
+    [
+     40,
+     1305,
+     1030,
+     87
+    ],
+    [
+     45,
+     1598,
+     3969,
+     96
+    ]
+   ],
+   "pas_s": 3,
+   "entreAchatsMax_s": 132,
+   "saisonPossible_min": 36.72,
+   "absences": 12,
+   "tempsHorsJeu_s": 64800,
+   "premierAchat": {
+    "instant_s": 3,
+    "cible": "bureau",
+    "type": "Fare",
+    "niveauAvant": 1,
+    "prix": 12,
+    "avant": 126,
+    "apres": 114
+   },
+   "attenteMax": {
+    "debut_s": 2704,
+    "raison": "Solde insuffisant",
+    "cible": "salon",
+    "prix": 4300,
+    "solde": 423,
+    "revenu_min": 1645,
+    "enFile": 12
+   },
+   "attenteMax10": {
+    "debut_s": 271,
+    "raison": "Solde insuffisant",
+    "cible": "lavabos",
+    "prix": 120,
+    "solde": 5,
+    "revenu_min": 91,
+    "enFile": 7
+   },
+   "dernierAchat": {
+    "instant_s": 2904,
+    "cible": "bocaux",
+    "type": "Fare",
+    "niveauAvant": 4,
+    "prix": 4600,
+    "avant": 19949,
+    "apres": 15349
+   },
+   "etatFinal": {
+    "tempsActif_s": 2904,
+    "zones": 3,
+    "parking": 10,
+    "ouverts": 13,
+    "ventes": 2390,
+    "recettes": 46775,
+    "solde": 15349,
+    "perdus": 0,
+    "complet": 365,
+    "objectifs": 13,
+    "tousAchats": true
+   }
+  }
+ },
+ "unites": {
+  "fin": "minutes actives jusqu’à tous les achats, -1 si inachevé",
+  "zones": "minutes actives",
+  "journal_tarification": "simulation de calibration avant réglage du premier choix, prix définitifs dans prix.json",
+  "premiere_minute": "même ouverture que le joueur à 60 et 180 s, première vente par métier, un achat au plus, attente cumulée en secondes-personnes depuis le choix",
+  "premier": "secondes actives",
+  "secheresse": "secondes sans offre accessible",
+  "secheresseA": "fin de l’attente en minutes actives",
+  "gainAbsence": "minutes de recettes",
+  "usage": "fractions mesurées pendant 8 min après 10 min de stabilisation",
+  "courbe": [
+   "minute active",
+   "pièces/min",
+   "solde",
+   "visiteurs dans le parc"
+  ]
+ }
+}

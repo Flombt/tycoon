@@ -1,0 +1,14 @@
+{
+  "titre": "Partager le départ du parc et contrôler les cycles, les retours et la circulation",
+  "controle": "Cinq parcs avec sept profils chacun, services payants et gratuits, files pleines, excursions de cinquante passagers et reprise après deux rechargements. Banc sans défaut sur 136, 196, 196, 136 et 276 mesures. Huit scénarios de départ avec le site du verger, dont une file plus courte que la capacité.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/banc/Banc.cs",
+    "IDLE_GAME_FACTORY/banc/Epreuves.cs",
+    "IDLE_GAME_FACTORY/validation/premiere-partie/Cycles/Program.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSession.Economy.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSession.Traffic.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSession.Visitors.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSession.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSpec.cs"
+  ]
+}

@@ -1,0 +1,55 @@
+---
+name: tycoon-capitalisation
+description: À chaque bug de tycoon découvert ou idée réutilisable, transformer la leçon en comportement par défaut, skill opérationnel et contrôle court. Attribuer les problèmes importants à un agent spécialisé.
+---
+
+# Éviter la répétition d’un défaut
+
+## Dès la découverte
+
+1. Reproduire sur copie. Noter le contexte, le résultat observé et celui attendu. Distinguer une hypothèse, un défaut confirmé et une amélioration. Une idée utile ne devient pas un faux rapport de bug.
+2. Chercher par symptôme et cause dans [le registre](../../../defauts.json), les skills et le [plan d’équipe](../idle-game-factory/references/equipe.md). Enrichir le cas et le spécialiste existants si le même mécanisme est déjà couvert.
+3. Corriger la cause dans le jeu. Quand elle est partagée, corriger aussi le générateur, le paquet ou le gabarit commun et préserver les autres univers. Définir les conditions d’application et le comportement de repli.
+
+## Journal de fabrication
+
+Conserver le détail du cas dans `Fabrique/audit.json`. La commande `python -B -m usine audit "<jeu>"` crée la trame des anciens projets, valide les observations et produit `Fabrique/AUDIT.md` et le rapport interactif autonome `Fabrique/AUDIT.html`. Le journal regroupe les tentatives par étape et les constats par domaine. Indiquer dans la preuve l’essai qui relie le symptôme à la correction. Compléter à chaque jalon, y compris si une opération fonctionne mais demande des reprises manuelles.
+
+Pour chaque observation, renseigner un `id` unique, le `domaine` du tableau, le `statut` (`ouvert`, `à vérifier`, `vérifié`) et les champs `contexte`, `cause`, `impact`, `depannage`, `correction`, `futurs` et `preuve`. Donner à chaque domaine une couverture avant et après ainsi que ses limites. Justifier tout passage à « complet » par un test rejouable sur le périmètre annoncé. Laisser « non évalué » si la preuve manque.
+
+Dans `couverture`, le tableau facultatif `operations` permet de distinguer les progrès partiels au sein d’un domaine. Pour chaque entrée, donner un `nom` distinct, `avant`, `apres` et `preuve` sur le même périmètre. Une vérification de dix niveaux dans Unity sur ordinateur laisse le test sur téléphone à part. Les comptes décrivent uniquement la sélection documentée. Ils ne mesurent ni un pourcentage du jeu fini ni des heures économisées.
+
+Conserver les détails de partie, les chemins locaux et la demande dans le projet privé. Dans le registre partagé, ne conserver que la cause réutilisable et le contrôle court après relecture.
+
+À la reprise, exécuter `python -B -m usine skills`. Examiner les références signalées, y compris si le guide principal n’a pas changé. Le suivi couvre les liens Markdown relatifs directs vers des fichiers locaux dans le dépôt ou le dossier du guide externe. Il exclut les liens distants et ne parcourt pas les renvois en cascade. Enregistrer seulement les lectures effectuées. Conserver la révision de départ et distinguer les règles déjà fournies par les autres projets des contrôles ajoutés ici.
+
+### Préparer une synthèse à partager
+
+Chaque exécution de `usine audit` produit aussi `Fabrique/AUDIT-chiffres.md`. Utiliser cette édition lorsqu’on veut comparer la couverture sans relire les notes. Le tableau n’utilise que les domaines connus du kit et des comptages. Les titres, chemins, identifiants, notes, justificatifs et incidents en sont absents. Une série sans opération renseignée compte zéro opération. Le tableau ne lui attribue aucun taux.
+
+Chaque observation peut indiquer dans `sources` la liste des fichiers du kit concernés, avec leur chemin depuis la racine du dépôt. La fiche de prévention se concentre sur le correctif commun. L’audit peut également citer un témoin, un outil de mesure ou la recette d’exemple qui expose le problème.
+
+Avec `python -B -m usine audit "<jeu>" --partage`, relire `Fabrique/AUDIT-partage.md`. Cette édition exclut les tentatives de production et le journal brut. Elle refuse une source absente, extérieure au kit ou propre à un projet privé, ainsi que les chemins de profil Windows détectés par le garde Git. Le texte libre et le titre du jeu nécessitent une relecture humaine. Après cette relecture, copier la synthèse retenue dans `docs/experiences/<jeu>/AUDIT.md` où ses liens relatifs prennent effet. Vérifier les liens sur la révision destinée au dépôt. L’outil ne publie aucun fichier.
+
+Le brouillon détaillé signale la rubrique qui contient une adresse de contact, un chemin local reconnaissable ou un lien libre. Conserver les liens au code dans `sources`. En cas de refus, la dernière édition reste intacte et date de la précédente exécution réussie. Corriger la rubrique et relancer la commande avant tout partage. Les noms de personnes, données commerciales et autres renseignements contextuels nécessitent toujours une relecture du brouillon détaillé.
+
+Le sommaire Markdown regroupe les symptômes par domaine. Pour citer une observation depuis un bilan, reprendre le fragment stable du sommaire. Le contrôle de `usine/references.py` examine les chemins, la casse et les renvois explicites vers les constats dans `docs/experiences`. Si un ancien bilan cite une source déplacée, rétablir un chemin valide ou rattacher la citation à la révision historique concernée. Relire le sens des renvois et les preuves illustrées.
+
+## Choisir une action durable
+
+| Signal | Travail à faire |
+| --- | --- |
+| Geste répétable, amélioration utile à plusieurs jeux | Créer ou enrichir un skill avec déclencheur, action, exemple et critère de réussite. Automatiser les étapes déterministes dans l’outil concerné. Le référencer dans le parcours utilisé par défaut et vérifier son activation. |
+| Plantage, blocage de progression, mauvaise transaction, perte de sauvegarde, collision ou défaut visuel majeur ou récurrent | Attribuer la prévention à un agent spécialisé. Si le risque n’a pas de responsable capable de le contrôler, créer le profil Claude et son miroir Codex, déclarer sa mission, ses limites et sa preuve dans le plan. Faire relire indépendamment le résultat. |
+| Les deux | Combiner la procédure avec la vérification indépendante. Un contrôle exécutable doit pouvoir détecter à nouveau le symptôme. |
+| Cas isolé ou non reproduit | Consigner le contexte et la prochaine observation utile. Conserver la mention « à vérifier » tant que la preuve manque. |
+
+Pour tester une production fictive, lui donner son propre registre de lots sous le dossier temporaire. Simuler les variables sur une copie de l’environnement et limiter leur portée au processus testé. Rejouer le test avec une réservation active dans le projet réel puis enchaîner les suites concernées dans le même processus.
+
+## Avant d’annoncer la correction
+
+Pour chaque défaut, renseigner dans le registre `vu`, `origine`, `cause`, `prevention`, `controle`, `skill` et `agent`. Utiliser les identifiants réels des profils. Si un fichier unique porte le correctif, ajouter son chemin relatif dans `source` et lui associer son responsable du plan. Ajouter aussi `repere` si plusieurs fichiers présentent des fonctions proches. Choisir un identifiant stable du code, sans numéro de ligne. Le contrôle automatique vérifie l’attribution et la présence du mot entier dans le fichier. Le lecteur indépendant examine la fonction citée et son lien avec le défaut, car une simple mention dans un commentaire peut suffire au contrôle automatique. Pour un fichier réservé au pilote, désigner `coherence-depot` ou `qa-capitalisation` pour la relecture. Le pilote reste seul chargé des écritures. Par exemple, une barre droite au-dessus du manège relève de `tycoon-cycles` et de `qa-cycles`. Son contrôle compare un cadran au guichet et un cadran pendant un tour à la taille du jeu.
+
+Exécuter le plus petit cas qui échouait puis son témoin valide. Pour un rendu, examiner la capture à la caméra du jeu. Faire relire les preuves par `qa-capitalisation` avant livraison. Depuis `IDLE_GAME_FACTORY`, vérifier `python -B -m usine equipe --mission capitalisation`, puis le contrôle ciblé concerné. Le test du registre vérifie les références. Il ne prouve pas le comportement dans le jeu.
+
+Garder le kit réutilisable sans chemins privés, sauvegardes ni ressources propres au jeu. Respecter les autorisations de publication de la tâche en cours.

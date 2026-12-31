@@ -1,0 +1,40 @@
+---
+name: tycoon-evenements
+description: Concevoir et intégrer par défaut un événement de décor cohérent avec le thème de chaque tycoon ou idle. Utiliser pour un véhicule, une animation, une arrivée spéciale, une offre latérale, une zone de livraison, un élément Blender ou un nouveau thème.
+---
+
+# Événements du décor
+
+Avant de choisir un objet, décrire dans le dossier de fabrication qui arrive, pourquoi la visite rapporte quelque chose, où le joueur la remarque et comment elle repart. L'événement doit rester compréhensible sans texte explicatif à l'écran.
+
+| Univers | Exemple | Ancrage |
+| --- | --- | --- |
+| Station de ski | Hélicoptère d'une liaison alpine | Hélistation au bord du parking, rotor dégagé |
+| Escalade | Véhicule d'un club avec cordes et matériel | Zone de déchargement du club |
+| Parc aquatique | Chariot de bouées d'un groupe de nageurs | Desserte du bassin |
+| Fête foraine | Roulotte de la parade | Allée de spectacle |
+| Ferme pédagogique | Marchand de la récolte | Quai de la coopérative |
+
+1. Choisir deux idées compatibles avec l'activité, comparer leur lisibilité depuis la caméra de départ et leur emprise, puis réaliser la meilleure. Le choix reste propre au jeu. Un hélicoptère de ski ne devient jamais la valeur par défaut. Ne pas transformer une urgence ou un secours en récompense payante.
+2. Documenter `evenement` dans le [concept](../idle-game-factory/references/concept.md). Le [catalogue](../../../atelier/escales.py) fournit les exemples. Si le thème est nouveau, créer une silhouette et une raison interne, choisir ou créer un pictogramme adapté, puis enregistrer le constructeur dans `communs.ESCALES` depuis `Fabrique/modeles`. Un thème sans proposition utile doit être complété avant export. Pour un élément fixe, aérien ou nautique, adapter explicitement l'ancrage et le mouvement au lieu.
+3. Garder les sources Blender éditables. Tester la taille réelle, la palette, les niveaux de détail et le contact avec le sol. Dégager l'approche, les arbres, les ombres, les piétons et les véhicules réguliers. Séparer la voie du car et le stationnement de l'événement. Prévoir une entrée et un départ physiques, un arrêt lisible et un mode de mouvement réduit.
+4. Dès la première zone, l'objet à l'arrêt et sa petite icône ouvrent la même offre. Le contexte reste dans le décor. Afficher uniquement le nom, le gain et les actions. Survoler les scènes de jour et en mouvement. Vérifier la fermeture, le refus, la réussite, l'expiration et l'absence de doublon après rechargement.
+5. Capturer la scène générale et le détail en jeu sur deux univers distincts. Refuser un véhicule sans lien, une simple recoloration, un trajet à travers le mobilier ou une scène qui nécessite une phrase pour être comprise.
+
+## Visite en car
+
+Si le parc accueille aussi un car, vérifier les 50 identifiants du quai au retour et compter les passagers encore en visite, même après la dernière vente. Recharger à 19 et 43 secondes en conservant les places, les envies et la suite des tirages. Les repas et pauses améliorent le confort sans rallonger le programme du groupe. Vérifier en parallèle les prolongations des visiteurs individuels avec les mêmes tirages. Contrôler le départ puis la nouvelle disponibilité du car au lancement et à pleine charge.
+
+## Contrat de construction
+
+La fonction enregistrée dans `communs.ESCALES` se lance sans argument. Le véhicule regarde vers +Y. Rester entre −1,01 et +1,01 m sur X et −2,84 et +2,84 m sur Y. La base touche le sol à ±2 cm, le sommet reste sous 3,40 m, le premier niveau de détail sous 16 000 triangles. Les limites exactes d'export sont dans [batir.py](../../../atelier/batir.py).
+
+Pour un nouveau symbole, ajouter simultanément son nom à `ICONES` dans [escales.py](../../../atelier/escales.py) et son dessin dans [TradeArt.cs](../../../../MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/Commerce/TradeArt.cs). Pour un jardin botanique, `flower` représente une fleur. Contrôler le dessin à 20 et 34 unités. Exécuter le contrôle de l'usine puis l'export Blender du jeu. Un fichier JSON valide ne prouve ni la présence du modèle ni son dégagement.
+
+## Coexistence avec un car à quai
+
+Sur la revue intégrale, lire les trois captures `1-visite-et-car.png`, `1-visite-proche.png` et `1-visite-large.png`. Le lecteur contrôle l’arrêt dans le cadre d’accueil, puis à deux zooms sur les trois formats portrait. Il teste la cible du véhicule de visite et s’assure que le centre du car n’ouvre pas l’offre.
+
+Deux rectangles alignés sur l’écran peuvent se chevaucher par leurs coins vides. Projeter les demi-arêtes des volumes et vérifier leurs axes de séparation. À quai, exiger un écart strictement positif. En approche et au départ, relever séparément les images où les deux volumes sont dans le champ et les recouvrements partiels. Une intersection dans le monde ou un centre couvert reste bloquant. La marge de `visite_ecart_px` est une borne inférieure sur les volumes, pas une mesure du vide entre textures.
+
+Le car affrété et la navette du parking suivent deux trajets distincts. Lorsqu’une navette est prévue, vérifier aussi `1-visite-navette.png`. Sur une partie jetable, la revue garde la visite à quai durant un cycle de desserte. Lire `visite_navette_*` pour le nombre de pas, les positions observées dans le champ, les recouvrements et la marge minimale. La navette au quai doit rester libre et le véhicule de l’offre doit être sélectionnable.

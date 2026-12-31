@@ -1,0 +1,1 @@
+{ "name": "Thock.Editor", "references": ["Thock.Config", "Thock.Core", "Thock.Audio", "Thock.Jeu"], "includePlatforms": ["Editor"], "autoReferenced": true }

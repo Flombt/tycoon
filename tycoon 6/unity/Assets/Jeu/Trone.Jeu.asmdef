@@ -1,0 +1,5 @@
+{
+  "name": "Trone.Jeu",
+  "rootNamespace": "Trone",
+  "references": ["Trone.Config", "Trone.Core", "Unity.InputSystem"]
+}

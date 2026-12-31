@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Banc de rendu</title>
+<style>html,body{margin:0;height:100%;overflow:hidden}canvas{width:100vw;height:100vh;display:block}#i{position:fixed;left:4px;top:4px;font:11px monospace;color:#fff;text-shadow:0 1px 2px #000}</style><canvas id="c"></canvas><div id="i"></div>
+<script src="../js/config/site.js"></script><script src="../js/config/prices.js"></script><script src="../js/core/layout.js"></script><script src="../js/core/wallet.js"></script><script src="../js/core/store.js"></script><script src="../js/core/session.js"></script>
+<script src="../js/view/gl.js"></script><script src="../js/view/camera.js"></script><script src="../js/view/kit.js"></script><script src="../js/view/models.js"></script><script src="../js/view/world.js"></script>
+<script>
+// ?complet=1  &x=0&z=0&zoom=1&heure=.1  : regarder un endroit précis, sans interface.
+const q = new URLSearchParams(location.search), c = document.getElementById('c');
+const s = window.s = q.get('complet') ? T.Session.complete(null) : new T.Session(), r = window.r = new T.Rendu(c), v = window.v = new T.Ville(r), cam = window.cam = new T.Camera();
+v.enseigne('Clés en Main', '#e8503a'); if (q.get('ville')) s.e.ville = +q.get('ville');
+const d = Math.min(2, devicePixelRatio); c.width = innerWidth * d; c.height = innerHeight * d; cam.taille(innerWidth, innerHeight); cam.quartiers = s.e.quartiers; cam.aller(+(q.get('x') || 0), +(q.get('z') || 3.5), +(q.get('zoom') || 1)); if (q.get('heure')) v.heure = +q.get('heure');
+const cad = new T.Cadence(); let avant = performance.now(), ms = 0;
+(function image(t) { const dt = Math.min(.1, (t - avant) / 1000 || 0); avant = t; cad.avancer(dt, false, () => s.pas()); cam.avancer(dt, true); const a = performance.now(); v.dessiner(s, cam, dt, cad.part); ms += (performance.now() - a - ms) * .05; document.getElementById('i').textContent = ms.toFixed(1) + ' ms · ' + r.dessins + ' lots · ' + Math.round(r.tris / 1000) + 'k tri · ' + r.n; requestAnimationFrame(image); })(avant);
+</script>

@@ -1,0 +1,6 @@
+<linker>
+  <!-- La sauvegarde lit et écrit les champs par leur nom : rien ne doit en être retiré. -->
+  <assembly fullname="Trone.Config" preserve="all"/>
+  <assembly fullname="Trone.Core" preserve="all"/>
+  <assembly fullname="Trone.Jeu" preserve="all"/>
+</linker>

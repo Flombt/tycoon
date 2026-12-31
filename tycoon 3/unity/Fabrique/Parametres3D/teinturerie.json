@@ -1,0 +1,1480 @@
+{
+ "levels": {
+  "1": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol",
+     "max_top": 0.143,
+     "reason": "Surface foulée par les visiteurs, haute de 14 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve",
+      "Sol"
+     ],
+     "box": [
+      [
+       -1.167,
+       -2.317,
+       0.094
+      ],
+      [
+       1.167,
+       0.017,
+       0.143
+      ]
+     ],
+     "reason": "Cuve est posé sur Sol, emboîtement de 4.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve",
+      "Structure"
+     ],
+     "box": [
+      [
+       -0.6384,
+       -1.8395,
+       0.7136
+      ],
+      [
+       0.6384,
+       -1.4336,
+       0.752
+      ]
+     ],
+     "reason": "Assemblage fixe de Cuve et Structure, épaisseur commune de 3.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol",
+      "Séchoir"
+     ],
+     "box": [
+      [
+       -2.667,
+       0.783,
+       -0.002
+      ],
+      [
+       2.667,
+       0.917,
+       0.132
+      ]
+     ],
+     "reason": "Séchoir est posé sur Sol, emboîtement de 13.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve",
+      "Mobile bain0"
+     ],
+     "box": [
+      [
+       -0.3548,
+       -1.5872,
+       0.7132
+      ],
+      [
+       0.2892,
+       -0.7603,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    }
+   ],
+   "nappes": [],
+   "open_materials": {}
+  },
+  "2": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.001",
+     "max_top": 0.143,
+     "reason": "Surface foulée par les visiteurs, haute de 14 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.001",
+      "Sol.001"
+     ],
+     "box": [
+      [
+       -2.792,
+       -2.317,
+       0.094
+      ],
+      [
+       -0.458,
+       0.017,
+       0.143
+      ]
+     ],
+     "reason": "Cuve.001 est posé sur Sol.001, emboîtement de 4.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.001",
+      "Structure.001"
+     ],
+     "box": [
+      [
+       -2.1598,
+       -1.8782,
+       0.7136
+      ],
+      [
+       -1.015,
+       -1.5593,
+       0.8235
+      ]
+     ],
+     "reason": "Assemblage fixe de Cuve et Structure, épaisseur commune de 10.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.002",
+      "Sol.001"
+     ],
+     "box": [
+      [
+       0.458,
+       -2.317,
+       0.094
+      ],
+      [
+       2.792,
+       0.017,
+       0.143
+      ]
+     ],
+     "reason": "Cuve.002 est posé sur Sol.001, emboîtement de 4.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.002",
+      "Structure.001"
+     ],
+     "box": [
+      [
+       1.0902,
+       -1.8782,
+       0.7136
+      ],
+      [
+       2.1598,
+       -1.5593,
+       0.752
+      ]
+     ],
+     "reason": "Assemblage fixe de Cuve et Structure, épaisseur commune de 3.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.001",
+      "Séchoir.001"
+     ],
+     "box": [
+      [
+       -4.067,
+       1.233,
+       -0.002
+      ],
+      [
+       4.067,
+       2.767,
+       0.132
+      ]
+     ],
+     "reason": "Séchoir.001 est posé sur Sol.001, emboîtement de 13.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.001",
+      "Mobile bain0.001"
+     ],
+     "box": [
+      [
+       -1.9798,
+       -1.5872,
+       0.7132
+      ],
+      [
+       -1.3358,
+       -0.7603,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.002",
+      "Mobile bain1"
+     ],
+     "box": [
+      [
+       1.2289,
+       -1.6097,
+       0.6946
+      ],
+      [
+       2.0777,
+       -0.8152,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    }
+   ],
+   "nappes": [],
+   "open_materials": {}
+  },
+  "3": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.002",
+     "max_top": 0.144,
+     "reason": "Surface foulée par les visiteurs, haute de 14 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Bidons",
+      "Conduites"
+     ],
+     "box": [
+      [
+       -3.3366,
+       1.098,
+       0.2495
+      ],
+      [
+       -3.158,
+       1.602,
+       0.5006
+      ]
+     ],
+     "reason": "Assemblage fixe de Bidons et Conduites, épaisseur commune de 17.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Bidons",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       -4.752,
+       1.098,
+       0.098
+      ],
+      [
+       -2.388,
+       1.602,
+       0.144
+      ]
+     ],
+     "reason": "Bidons est posé sur Sol.002, emboîtement de 4.2 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Conduites",
+      "Halle"
+     ],
+     "box": [
+      [
+       -0.082,
+       1.815,
+       0.6903
+      ],
+      [
+       0.082,
+       1.8847,
+       1.505
+      ]
+     ],
+     "reason": "Assemblage fixe de Conduites et Halle, épaisseur commune de 6.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.003",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       -4.417,
+       -2.317,
+       0.094
+      ],
+      [
+       -2.083,
+       0.017,
+       0.144
+      ]
+     ],
+     "reason": "Cuve.003 est posé sur Sol.002, emboîtement de 4.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.003",
+      "Structure.002"
+     ],
+     "box": [
+      [
+       -3.7848,
+       -1.8782,
+       0.7136
+      ],
+      [
+       -2.64,
+       -1.5593,
+       0.8235
+      ]
+     ],
+     "reason": "Assemblage fixe de Cuve et Structure, épaisseur commune de 10.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.004",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       -1.167,
+       -1.897,
+       0.094
+      ],
+      [
+       1.167,
+       0.437,
+       0.144
+      ]
+     ],
+     "reason": "Cuve.004 est posé sur Sol.002, emboîtement de 4.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.004",
+      "Structure.002"
+     ],
+     "box": [
+      [
+       -0.5348,
+       -1.4582,
+       0.7136
+      ],
+      [
+       0.5348,
+       -1.1393,
+       0.752
+      ]
+     ],
+     "reason": "Assemblage fixe de Cuve et Structure, épaisseur commune de 3.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.005",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       2.083,
+       -2.317,
+       0.094
+      ],
+      [
+       4.417,
+       0.017,
+       0.144
+      ]
+     ],
+     "reason": "Cuve.005 est posé sur Sol.002, emboîtement de 4.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.005",
+      "Structure.002"
+     ],
+     "box": [
+      [
+       2.9855,
+       -1.8395,
+       0.7136
+      ],
+      [
+       3.5145,
+       -1.722,
+       0.752
+      ]
+     ],
+     "reason": "Assemblage fixe de Cuve et Structure, épaisseur commune de 3.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fixations",
+      "Halle"
+     ],
+     "box": [
+      [
+       -1.7031,
+       1.778,
+       3.628
+      ],
+      [
+       1.7031,
+       1.812,
+       3.6831
+      ]
+     ],
+     "reason": "Assemblage fixe de Fixations et Halle, épaisseur commune de 3.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fixations",
+      "enseigne"
+     ],
+     "box": [
+      [
+       -1.702,
+       1.728,
+       3.618
+      ],
+      [
+       1.702,
+       1.762,
+       3.6831
+      ]
+     ],
+     "reason": "Assemblage fixe de Fixations et enseigne, épaisseur commune de 3.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Halle",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       -5.282,
+       1.814,
+       0.098
+      ],
+      [
+       5.282,
+       6.152,
+       0.144
+      ]
+     ],
+     "reason": "Halle est posé sur Sol.002, emboîtement de 4.2 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.002",
+      "Séchoir.002"
+     ],
+     "box": [
+      [
+       -4.667,
+       2.383,
+       -0.002
+      ],
+      [
+       4.667,
+       2.517,
+       0.144
+      ]
+     ],
+     "reason": "Séchoir.002 est posé sur Sol.002, emboîtement de 14.2 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.003",
+      "Mobile bain0.002"
+     ],
+     "box": [
+      [
+       -3.6048,
+       -1.5872,
+       0.7132
+      ],
+      [
+       -2.9608,
+       -0.7603,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.004",
+      "Mobile bain1.001"
+     ],
+     "box": [
+      [
+       -0.3961,
+       -1.1897,
+       0.6946
+      ],
+      [
+       0.4527,
+       -0.3952,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.005",
+      "Mobile bain2"
+     ],
+     "box": [
+      [
+       2.7805,
+       -1.4487,
+       0.6938
+      ],
+      [
+       3.7015,
+       -0.7192,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    }
+   ],
+   "nappes": [
+    "Sol.002",
+    "enseigne"
+   ],
+   "open_materials": {
+    "Sol.002": [
+     "VF beton",
+     "VF gravier2",
+     "VF sable"
+    ],
+    "enseigne": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "4": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.003",
+     "max_top": 0.144,
+     "reason": "Surface foulée par les visiteurs, haute de 14 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Bidons.001",
+      "Conduites.001"
+     ],
+     "box": [
+      [
+       -4.9616,
+       1.1303,
+       0.2495
+      ],
+      [
+       -4.828,
+       1.5697,
+       0.471
+      ]
+     ],
+     "reason": "Assemblage fixe de Bidons et Conduites, épaisseur commune de 13.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Bidons.001",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       -5.952,
+       1.098,
+       0.098
+      ],
+      [
+       -2.968,
+       1.602,
+       0.144
+      ]
+     ],
+     "reason": "Bidons.001 est posé sur Sol.003, emboîtement de 4.2 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.006",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       -6.042,
+       -2.317,
+       0.094
+      ],
+      [
+       -3.708,
+       0.017,
+       0.144
+      ]
+     ],
+     "reason": "Cuve.006 est posé sur Sol.003, emboîtement de 4.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.006",
+      "Structure.003"
+     ],
+     "box": [
+      [
+       -5.4098,
+       -1.8782,
+       0.7136
+      ],
+      [
+       -4.265,
+       -1.5593,
+       0.8235
+      ]
+     ],
+     "reason": "Assemblage fixe de Cuve et Structure, épaisseur commune de 10.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.007",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       -2.792,
+       -1.897,
+       0.094
+      ],
+      [
+       -0.458,
+       0.437,
+       0.144
+      ]
+     ],
+     "reason": "Cuve.007 est posé sur Sol.003, emboîtement de 4.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.007",
+      "Structure.003"
+     ],
+     "box": [
+      [
+       -2.1598,
+       -1.4582,
+       0.7136
+      ],
+      [
+       -1.0902,
+       -1.1393,
+       0.752
+      ]
+     ],
+     "reason": "Assemblage fixe de Cuve et Structure, épaisseur commune de 3.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.008",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       0.458,
+       -2.317,
+       0.094
+      ],
+      [
+       2.792,
+       0.017,
+       0.144
+      ]
+     ],
+     "reason": "Cuve.008 est posé sur Sol.003, emboîtement de 4.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.008",
+      "Structure.003"
+     ],
+     "box": [
+      [
+       1.3605,
+       -1.8395,
+       0.7136
+      ],
+      [
+       1.8895,
+       -1.722,
+       0.752
+      ]
+     ],
+     "reason": "Assemblage fixe de Cuve et Structure, épaisseur commune de 3.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.009",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       3.708,
+       -1.897,
+       0.094
+      ],
+      [
+       6.042,
+       0.437,
+       0.144
+      ]
+     ],
+     "reason": "Cuve.009 est posé sur Sol.003, emboîtement de 4.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.009",
+      "Structure.003"
+     ],
+     "box": [
+      [
+       4.5687,
+       -1.5313,
+       0.7136
+      ],
+      [
+       5.1395,
+       -1.302,
+       0.8219
+      ]
+     ],
+     "reason": "Assemblage fixe de Cuve et Structure, épaisseur commune de 10.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fixations.001",
+      "Halle.001"
+     ],
+     "box": [
+      [
+       -1.703,
+       1.7973,
+       4.6501
+      ],
+      [
+       1.703,
+       1.8431,
+       4.6931
+      ]
+     ],
+     "reason": "Assemblage fixe de Fixations et Halle, épaisseur commune de 3.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fixations.001",
+      "enseigne.001"
+     ],
+     "box": [
+      [
+       -1.6888,
+       1.7162,
+       4.6855
+      ],
+      [
+       1.6886,
+       1.762,
+       4.774
+      ]
+     ],
+     "reason": "Assemblage fixe de Fixations et enseigne, épaisseur commune de 4.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Halle.001",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       -6.482,
+       1.821,
+       0.098
+      ],
+      [
+       6.482,
+       6.152,
+       0.144
+      ]
+     ],
+     "reason": "Halle.001 est posé sur Sol.003, emboîtement de 4.2 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.003",
+      "Séchoir.003"
+     ],
+     "box": [
+      [
+       -5.867,
+       2.383,
+       -0.002
+      ],
+      [
+       5.867,
+       3.967,
+       0.144
+      ]
+     ],
+     "reason": "Séchoir.003 est posé sur Sol.003, emboîtement de 14.2 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.006",
+      "Mobile bain0.003"
+     ],
+     "box": [
+      [
+       -5.2298,
+       -1.5872,
+       0.7132
+      ],
+      [
+       -4.5858,
+       -0.7603,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.007",
+      "Mobile bain1.002"
+     ],
+     "box": [
+      [
+       -2.0211,
+       -1.1897,
+       0.6946
+      ],
+      [
+       -1.1723,
+       -0.3952,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.008",
+      "Mobile bain2.001"
+     ],
+     "box": [
+      [
+       1.1555,
+       -1.4487,
+       0.6938
+      ],
+      [
+       2.0765,
+       -0.7192,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.009",
+      "Mobile bain3"
+     ],
+     "box": [
+      [
+       4.4119,
+       -0.9926,
+       0.6941
+      ],
+      [
+       5.3401,
+       -0.2923,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    }
+   ],
+   "nappes": [
+    "Sol.003",
+    "enseigne.001"
+   ],
+   "open_materials": {
+    "Sol.003": [
+     "VF beton",
+     "VF gravier2",
+     "VF sable"
+    ],
+    "enseigne.001": [
+     "VF lueur"
+    ]
+   }
+  },
+  "5": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.004",
+     "max_top": 0.144,
+     "reason": "Surface foulée par les visiteurs, haute de 14 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Bidons.002",
+      "Conduites.002"
+     ],
+     "box": [
+      [
+       -6.5866,
+       1.098,
+       0.2495
+      ],
+      [
+       -6.408,
+       1.602,
+       0.4942
+      ]
+     ],
+     "reason": "Assemblage fixe de Bidons et Conduites, épaisseur commune de 17.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Bidons.002",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       -7.452,
+       1.098,
+       0.098
+      ],
+      [
+       -3.848,
+       1.602,
+       0.144
+      ]
+     ],
+     "reason": "Bidons.002 est posé sur Sol.004, emboîtement de 4.2 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.010",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       -7.667,
+       -2.317,
+       0.094
+      ],
+      [
+       -5.333,
+       0.017,
+       0.144
+      ]
+     ],
+     "reason": "Cuve.010 est posé sur Sol.004, emboîtement de 4.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.010",
+      "Structure.004"
+     ],
+     "box": [
+      [
+       -7.0348,
+       -1.8782,
+       0.7136
+      ],
+      [
+       -5.89,
+       -1.5593,
+       0.8235
+      ]
+     ],
+     "reason": "Assemblage fixe de Cuve et Structure, épaisseur commune de 10.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.011",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       -4.417,
+       -1.897,
+       0.094
+      ],
+      [
+       -2.083,
+       0.437,
+       0.144
+      ]
+     ],
+     "reason": "Cuve.011 est posé sur Sol.004, emboîtement de 4.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.011",
+      "Structure.004"
+     ],
+     "box": [
+      [
+       -3.7848,
+       -1.4582,
+       0.7136
+      ],
+      [
+       -2.7152,
+       -1.1393,
+       0.752
+      ]
+     ],
+     "reason": "Assemblage fixe de Cuve et Structure, épaisseur commune de 3.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.012",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       -1.167,
+       -2.317,
+       0.094
+      ],
+      [
+       1.167,
+       0.017,
+       0.144
+      ]
+     ],
+     "reason": "Cuve.012 est posé sur Sol.004, emboîtement de 4.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.012",
+      "Structure.004"
+     ],
+     "box": [
+      [
+       -0.5348,
+       -1.8782,
+       0.7136
+      ],
+      [
+       0.6378,
+       -1.5593,
+       0.8202
+      ]
+     ],
+     "reason": "Assemblage fixe de Cuve et Structure, épaisseur commune de 10.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.013",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       2.083,
+       -1.897,
+       0.094
+      ],
+      [
+       4.417,
+       0.437,
+       0.144
+      ]
+     ],
+     "reason": "Cuve.013 est posé sur Sol.004, emboîtement de 4.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.013",
+      "Structure.004"
+     ],
+     "box": [
+      [
+       2.9437,
+       -1.5313,
+       0.7136
+      ],
+      [
+       3.5145,
+       -1.302,
+       0.8219
+      ]
+     ],
+     "reason": "Assemblage fixe de Cuve et Structure, épaisseur commune de 10.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.014",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       5.333,
+       -2.317,
+       0.094
+      ],
+      [
+       7.667,
+       0.017,
+       0.144
+      ]
+     ],
+     "reason": "Cuve.014 est posé sur Sol.004, emboîtement de 4.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.014",
+      "Structure.004"
+     ],
+     "box": [
+      [
+       6.2355,
+       -1.8395,
+       0.7136
+      ],
+      [
+       6.7664,
+       -1.7201,
+       0.7839
+      ]
+     ],
+     "reason": "Assemblage fixe de Cuve et Structure, épaisseur commune de 6.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fixations.002",
+      "Halle.002"
+     ],
+     "box": [
+      [
+       -1.7031,
+       1.518,
+       5.698
+      ],
+      [
+       1.7031,
+       1.5622,
+       5.7345
+      ]
+     ],
+     "reason": "Assemblage fixe de Fixations et Halle, épaisseur commune de 3.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fixations.002",
+      "enseigne.002"
+     ],
+     "box": [
+      [
+       -1.7004,
+       1.4278,
+       5.5384
+      ],
+      [
+       1.7009,
+       1.4958,
+       5.582
+      ]
+     ],
+     "reason": "Assemblage fixe de Fixations et enseigne, épaisseur commune de 4.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Halle.002",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       -7.982,
+       1.558,
+       0.098
+      ],
+      [
+       7.982,
+       6.152,
+       0.144
+      ]
+     ],
+     "reason": "Halle.002 est posé sur Sol.004, emboîtement de 4.2 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.004",
+      "Séchoir.004"
+     ],
+     "box": [
+      [
+       -7.367,
+       2.383,
+       -0.002
+      ],
+      [
+       7.367,
+       3.967,
+       0.144
+      ]
+     ],
+     "reason": "Séchoir.004 est posé sur Sol.004, emboîtement de 14.2 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.004",
+      "lampadaire.002"
+     ],
+     "box": [
+      [
+       -8.162,
+       -5.912,
+       -0.005
+      ],
+      [
+       -7.938,
+       -5.688,
+       0.132
+      ]
+     ],
+     "reason": "lampadaire.002 est posé sur Sol.004, emboîtement de 13.3 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.004",
+      "lampadaire.003"
+     ],
+     "box": [
+      [
+       7.938,
+       -5.912,
+       -0.005
+      ],
+      [
+       8.162,
+       -5.688,
+       0.132
+      ]
+     ],
+     "reason": "lampadaire.003 est posé sur Sol.004, emboîtement de 13.3 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.010",
+      "Mobile bain0.004"
+     ],
+     "box": [
+      [
+       -6.8548,
+       -1.5872,
+       0.7132
+      ],
+      [
+       -6.2108,
+       -0.7603,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.011",
+      "Mobile bain1.003"
+     ],
+     "box": [
+      [
+       -3.6461,
+       -1.1897,
+       0.6946
+      ],
+      [
+       -2.7973,
+       -0.3952,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.012",
+      "Mobile bain2.002"
+     ],
+     "box": [
+      [
+       -0.4695,
+       -1.4487,
+       0.6938
+      ],
+      [
+       0.4515,
+       -0.7192,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.013",
+      "Mobile bain3.001"
+     ],
+     "box": [
+      [
+       2.7869,
+       -0.9926,
+       0.6941
+      ],
+      [
+       3.7151,
+       -0.2923,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.014",
+      "Mobile bain4"
+     ],
+     "box": [
+      [
+       6.1429,
+       -1.5663,
+       0.6516
+      ],
+      [
+       6.8744,
+       -0.6555,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    }
+   ],
+   "nappes": [
+    "Halle.002",
+    "Sol.004",
+    "enseigne.002"
+   ],
+   "open_materials": {
+    "Halle.002": [
+     "VF verre"
+    ],
+    "Sol.004": [
+     "VF beton",
+     "VF gravier2",
+     "VF sable"
+    ],
+    "enseigne.002": [
+     "VF lueur"
+    ]
+   }
+  }
+ },
+ "regles": "3f0ca1e728fcb60f"
+}

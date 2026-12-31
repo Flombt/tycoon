@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Contrôles sans Unity, lancés par "dotnet run" : rules, economy, trace ou modeles (voir START_HERE.md) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>9</LangVersion>
+    <RootNamespace>Orbitri.Tests</RootNamespace>
+    <AssemblyName>Tests</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Assets/Jeu/Config/*.cs" />
+    <Compile Include="../Assets/Jeu/Core/*.cs" />
+    <Compile Include="../Assets/Jeu/View/Kit.cs;../Assets/Jeu/View/Models.cs;../Assets/Jeu/View/Station.cs;../Assets/Jeu/UI/Numbers.cs" />
+  </ItemGroup>
+</Project>

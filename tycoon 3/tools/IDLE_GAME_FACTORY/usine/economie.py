@@ -1,0 +1,692 @@
+"""Équilibrage : le banc fait jouer le vrai moteur, ce module lit les résultats, ajuste et recommence."""
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import re
+import subprocess
+
+from . import plateforme
+from .assemblage import assembler, cout_choix, duree
+from .commun import CACHE, COPIE, SOCLE, USINE, Refus, dire, ecrire, empreinte, lire
+from .unity import PAQUET, paquet_jeu
+
+MOTEUR = SOCLE / PAQUET / "Core"
+
+# Bornes tirées des deux premiers jeux : prix dérisoires, revenus incontrôlés, longues attentes et bâtiments vides ont tous existé.
+REGLES = dict(premier_achat_s=20, achats_3min=8, sec_10min_s=90, sec_max_s=210, zone2_min=(3, 25), duree_h=(1.5, 6), ecart_profils=1.5,
+              croissance=20, absence_min=60, occupation=(0.22, 0.95), occupation_service=(0.05, 0.97),
+              note=(3.56, 5.0))  # 64 % de satisfaction, comme avant, sur l’échelle de 1 à 5 de l’interface
+
+# Tous doivent finir. Le premier achat du distrait est cadencé à 40 s et le
+# profil absent vérifie aussi le retour après sauvegarde. Ces deux cas ne
+# sont pas soumis au seuil de 20 s du premier achat.
+CHRONOMETRES = ("actif", "rentable", "batisseur", "obstine", "maladroit")
+SURETE = ("distrait", "absent")
+
+
+# Deux propriétés utilisées uniquement par les épreuves des paquets récents.
+# Une erreur dans le moteur, le tarif ou tout autre membre bloque le banc entier.
+_ANCIEN = re.compile(r"\bEpreuves\.cs\(\d+,\d+\).*\bCS(?:0117|1061)\b.*\bParkSession\b.*\b(?:ArrivalsClosed|ParkingBuildProgress)\b")
+_CACHE_REDUIT = "economie"
+_PORTEE_REDUITE = dict(mode_banc="economie_seule", ouverture_approximative=True, epreuves_disponibles=False)
+_CACHE_PANORAMA = "economie-panorama"
+_PORTEE_PANORAMA = dict(_PORTEE_REDUITE, ouverture_approximative=False, ouverture_panorama=True)
+_OUVERTURE = MOTEUR / "ParkSession.Opening.cs"
+# ParkGame.cs de d4f514e, après _instructions. Start appelle Enter et seule
+# une sauvegarde chargée peut y remplacer le panorama. Une autre révision
+# demande une nouvelle comparaison avec le lecteur avant de la reconnaître.
+_LECTEUR_PANORAMA = "6e1a2ce6a2f66eafb43016fc199cc9b5ee1226834ed578a0f201536a2f782e06"
+
+
+def sources_banc(moteur):
+    """Mêmes dépendances pour l'exécutable en cache et les étapes de la chaîne."""
+    sources = (USINE / "banc", moteur)
+    if moteur == MOTEUR:
+        return sources
+    parc = moteur.parent / "Park"
+    return (*sources, _OUVERTURE, parc / "ParkPanorama.cs", parc / "ParkGame.cs", parc / "ParkCatalog.cs")
+
+
+# Reconnaître uniquement la forme du lecteur historique. On ne compile jamais
+# le code du panorama. Les littéraux sont indivisibles, y compris leurs espaces.
+_MOTS_CS = re.compile(r"""//[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\w+|==|!=|=>|>=|<=|\?\?|\|\||&&|\+\+|--|\S""")
+
+
+def _instructions(chemin):
+    source = chemin.read_text("utf-8-sig")
+    # Deux blocs de débogage du lecteur Windows sont absents en partie normale.
+    # Une directive inconnue ou un littéral complexe laisse l'amorce approximative.
+    if chemin.name == "ParkGame.cs":
+        source = re.sub(r"(?m)^#if UNITY_EDITOR \|\| PARK_REVIEW\n[^#]*^#endif[ \t]*$", "", source)
+    if any(s in source for s in ('/*', '@"', '"""')):
+        raise ValueError
+    mots = []
+    for mot in _MOTS_CS.findall(source):
+        if mot.startswith("//"):
+            continue
+        if mot in ('"', "'", "#"):
+            raise ValueError
+        # Une accolade ou un appel écrit dans une chaîne ne doit rien déclencher.
+        mots.append("@" + mot.encode().hex() if mot[0] in ('"', "'") else mot)
+    code = " ".join(mots)
+    if re.search(r"\busing \w+ = ", code):
+        raise ValueError
+    return code
+
+
+def _corps(code, signature):
+    signature = " " + " ".join(_MOTS_CS.findall(signature + " {")) + " "
+    code = " " + code + " "
+    if code.count(signature) != 1:
+        raise ValueError
+    suite = code.split(signature)[1].strip()
+    profondeur = 1
+    for i, mot in enumerate(suite):
+        profondeur += (mot == "{") - (mot == "}")
+        if not profondeur:
+            return suite[:i].strip()
+    raise ValueError
+
+
+def _empreinte_lecteur(chemin):
+    return hashlib.sha256(_instructions(chemin).encode("utf-8")).hexdigest()
+
+
+def _classe(chemin, signature):
+    return _corps(_corps(_instructions(chemin), "namespace MobileTycoon.Park"), signature)
+
+
+def _panorama_equivalent(moteur):
+    """Autoriser la seule passerelle dont le code d'ouverture actif concorde."""
+    try:
+        if any("OpenForVisitors" in p.read_text("utf-8-sig") for p in moteur.glob("Park*.cs")):
+            return False
+        _classe(moteur / "ParkSpec.cs", "public sealed class ParkSpec")
+        _classe(moteur / "ParkSession.cs", "public sealed partial class ParkSession")
+        parc = moteur.parent / "Park"
+        if _empreinte_lecteur(parc / "ParkGame.cs") != _LECTEUR_PANORAMA:
+            return False
+        catalogue = _classe(parc / "ParkCatalog.cs", "public static class ParkTools")
+        if catalogue.count("static Vector3 V ( this P3 p ) => new Vector3 ( p . x , p . y , p . z ) ;") != 1:
+            return False
+        actuel = _classe(_OUVERTURE, "public sealed partial class ParkSession")
+        ancien = _classe(parc / "ParkPanorama.cs", "internal sealed class ParkPanorama")
+        ouverture = _corps(ancien, "internal static ParkSession Open(ParkSpec s)")
+        garde = "if ( warm <= 0 || warm > 180 ) return new ParkSession ( s ) ; "
+        if not ouverture.startswith("float cadence = s . arrival . carSeconds ; int warm = s . warmSeconds ; " + garde):
+            return False
+        signature = "static bool Prime(ParkSpec s)"
+
+        def comparer(code):
+            return code.replace("Mathf . ", "Math . ").replace("ParkSession . Hz", "Hz").replace(". At . V ( ) . x", ". At . x")
+
+        return (comparer(ouverture.replace(garde, "", 1)) == _corps(actuel, "internal static ParkSession OpenForVisitors(ParkSpec s)")
+                and comparer(_corps(ancien, signature)) == _corps(actuel, signature))
+    except (OSError, ValueError):
+        return False
+
+
+def _construire(moteur, lieu, cle, *, economie_seule=False, panorama=False):
+    args = [plateforme.dotnet() or "dotnet", "build", str(USINE / "banc/banc.csproj"), "-c", "Release", "-v", "q", "--nologo",
+            f"-p:Core={moteur}{os.sep}", f"-p:Sorties={lieu}{os.sep}",
+            f"-p:EconomieSeule={str(economie_seule).lower()}", f"-p:OuverturePanorama={str(panorama).lower()}"]
+    r = subprocess.run(args, env=plateforme.milieu(), capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode:
+        lignes = (r.stdout + "\n" + r.stderr).splitlines()
+        erreurs = list(dict.fromkeys(l.strip() for l in lignes if re.search(r"\b(?:error|erreur)\b(?!\()", l, re.I)))
+        return erreurs or ["Le SDK .NET 10 manque peut-être : python -m usine poste"]
+    (lieu / "empreinte.txt").write_text(cle)
+    return []
+
+
+def compiler(moteur=MOTEUR, *, commande=None):
+    """Le banc complet reste prioritaire, y compris pour un paquet figé."""
+    if not moteur.is_dir():
+        raise Refus("Moteur de simulation introuvable", ["Restaurer le dossier Core du paquet du jeu."])
+    cle = empreinte(*sources_banc(moteur))
+    lieu = CACHE / f"banc-{COPIE}" / cle
+    repli = moteur != MOTEUR and commande in ("tarifer", "occuper", "jouer", "minute", "charge")
+    panorama = repli and _panorama_equivalent(moteur)
+    reduit = lieu / (_CACHE_PANORAMA if panorama else _CACHE_REDUIT)
+    for dossier in ((lieu, reduit) if repli else (lieu,)):
+        sortie = dossier / "bin" / plateforme.BANC
+        marque = dossier / "empreinte.txt"
+        if sortie.is_file() and marque.is_file() and marque.read_text() == cle:
+            return sortie
+    erreurs = _construire(moteur, lieu, cle)
+    if erreurs and moteur != MOTEUR and all(_ANCIEN.search(e) for e in erreurs):
+        if not repli:
+            raise _SondesAbsentes("Paquet figé incompatible avec les épreuves actuelles", [
+                "Conserver le jeu original et paquet_fige dans Fabrique/etat.json.",
+                "Sur une copie du jeu, rapprocher les modifications du paquet du socle actuel puis rejouer les épreuves.",
+                *erreurs[:8]])
+        dire("Paquet figé ancien. Simulations économiques et relevé de charge partiel disponibles.")
+        lieu = reduit
+        erreurs = _construire(moteur, lieu, cle, economie_seule=True, panorama=panorama)
+    if erreurs:
+        raise Refus("Le moteur ne compile pas", erreurs[:8])
+    return lieu / "bin" / plateforme.BANC
+
+
+def _mesure(texte):
+    valeur = float(texte)
+    if not math.isfinite(valeur):
+        raise ValueError(f"mesure non finie · {texte}")
+    return valeur
+
+
+def banc(commande, site, *args):
+    fabrique = Path(site).resolve().parent
+    fige = lire(fabrique / "etat.json", {}).get("paquet_fige", False)
+    moteur = paquet_jeu(fabrique.parent, fige) / "Core"
+    exe = compiler(moteur, commande=commande)
+    r = subprocess.run([str(exe), commande, str(site), *map(str, args)], env=plateforme.milieu(), capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode:
+        raise Refus(f"Banc « {commande} » arrêté", [l.strip() for l in r.stderr.splitlines() if "Exception" in l or "bloqu" in l][:3] or r.stderr.splitlines()[:3])
+    # NaN échappe aux deux bornes, même lorsque celles-ci sont obligatoires.
+    try:
+        resultat = json.loads(r.stdout, parse_float=_mesure, parse_constant=_mesure)
+    except ValueError as exc:
+        raise Refus(f"Banc « {commande} » illisible", [str(exc)]) from exc
+    # Seuls les profils et la première minute appellent OpenForVisitors.
+    # Le binaire réduit peut être réutilisé sans repasser par la compilation.
+    mode = Path(exe).parent.parent.name
+    if fige and commande in ("jouer", "minute") and mode in (_CACHE_REDUIT, _CACHE_PANORAMA):
+        for mesure in (resultat if commande == "jouer" else [resultat]):
+            mesure.update(_PORTEE_PANORAMA if mode == _CACHE_PANORAMA else _PORTEE_REDUITE)
+    return resultat
+
+
+def _bornes_occupation(installation, marge=1.0):
+    cle = "occupation" if installation["role"] == "activity" else "occupation_service"
+    bas, haut = REGLES[cle]
+    # Un départ groupé laisse des sièges vides entre deux séances.
+    return bas * (0.7 if installation["mode"] == "groupe" else 1) * marge, haut
+
+
+def juger(concept, bilans, *, controles=None):
+    """Les défauts et leur diagnostic chiffré proviennent des mêmes comparaisons."""
+    R, d = REGLES, []
+    P = {b["profil"]: b for b in bilans}
+    if len(P) != len(bilans) or set(P) != set(CHRONOMETRES + SURETE):
+        raise Refus("Profils de progression incomplets", ["Profils reçus · " + ", ".join(b["profil"] for b in bilans)])
+
+    def verifier(regle, profil, valeur, unite, bornes, message, *, installation=None, origine=None):
+        bas, haut = bornes
+        seuil = None
+        if valeur is not None:
+            if bas is not None and valeur < bas:
+                seuil = bas
+            elif haut is not None and valeur > haut:
+                seuil = haut
+        conforme = valeur is not None and seuil is None
+        if not conforme:
+            d.append(message)
+        if controles is None:
+            return
+        facteur = 100 if unite == "%" else 1
+        mesure = None if valeur is None else round(valeur * facteur, 6)
+        c = dict(regle=regle, profil=profil, mesure=mesure, unite=unite, conforme=conforme)
+        if installation:
+            c["installation"] = installation
+        if not conforme:
+            c["motif"] = message
+            if seuil is not None:
+                c.update(seuil=round(seuil * facteur, 6), ecart=round((valeur - seuil) * facteur, 6))
+            if origine:
+                c["origine"] = origine
+        controles[(regle, profil, installation)] = c
+
+    for b in bilans:
+        n = b["profil"]
+        for e in sorted(set(b["erreurs"])):
+            d.append(f"{n} : {e}")
+            if controles is not None:
+                controles[("moteur", n, e)] = dict(regle="moteur", profil=n, conforme=False, motif=d[-1])
+        verifier("fin", n, b["fin"] if b["fin"] >= 0 else None, "min", (None, None),
+                 f"{n} : la partie ne se termine pas (blocage ou prix hors d'atteinte)")
+        verifier("premier_achat_s", n, b["premier"] if b["premier"] >= 0 else None, "s",
+                 (None, R["premier_achat_s"] if n in CHRONOMETRES else None),
+                 f"{n} : aucun achat effectué" if b["premier"] < 0 else f"{n} : premier achat à {b['premier']:.0f} s")
+        # Accepter une attente un peu plus longue pour ces trois styles de jeu.
+        debut = R["sec_10min_s"] * (1.6 if n in ("obstine", "maladroit", "absent") else 1)
+        verifier("sec_10min_s", n, b["secheresse10"], "s", (None, debut),
+                 f"{n} : {b['secheresse10']:.0f} s sans rien pouvoir acheter dans les dix premières minutes",
+                 origine=b.get("attenteMax10"))
+        verifier("sec_max_s", n, b["secheresse"], "s", (None, R["sec_max_s"]),
+                 f"{n} : {b['secheresse']:.0f} s sans rien pouvoir acheter vers {b.get('secheresseA', '?')} min",
+                 origine=b.get("attenteMax"))
+        verifier("absence_min", n, b["gainAbsence"], "min", (None, R["absence_min"]),
+                 f"{n} : une absence rapporte {b['gainAbsence']:.0f} min de revenus")
+    a = P["actif"]
+    verifier("achats_3min", "actif", a["achats3"], "achats", (R["achats_3min"], None),
+             f"seulement {a['achats3']} achats en trois minutes")
+    zone = a["zones"][1]
+    verifier("zone2_min", "actif", zone if zone >= 0 else None, "min", R["zone2_min"],
+             f"deuxième zone à {zone} min" if zone >= 0 else "deuxième zone non atteinte")
+    verifier("duree_h", "actif", a["fin"] / 60 if a["fin"] >= 0 else None, "h", R["duree_h"],
+             f"progression complète en {a['fin'] / 60:.1f} h" if a["fin"] >= 0 else "progression complète non atteinte")
+    base = max(1, a["revenu10"])
+    verifier("croissance", "actif", a["revenuFin"], "pièces/min", (None, base * R["croissance"] * len(concept["zones"])),
+             f"revenus multipliés par {a['revenuFin'] / base:.0f} après la dixième minute")
+    fins = [b["fin"] for b in bilans if b["profil"] != "absent" and b["fin"] > 0]
+    if fins:
+        rapport = max(fins) / min(fins)
+        verifier("ecart_profils", "hors absence", rapport, "fois", (None, R["ecart_profils"]),
+                 f"un style de jeu va {rapport:.1f} fois plus vite qu'un autre")
+    verifier("note", "actif", a["note"], "étoiles", R["note"], f"satisfaction finale de {a['note']} étoiles")
+    for i in concept["installations"]:
+        k = i["id"]
+        u = a["usage"].get(k, 0)
+        verifier("occupation", "actif", u, "%", _bornes_occupation(i),
+                 f"{k} : " + (f"occupé à {u:.0%} seulement en fin de partie" if u < 0.5 else f"saturé ({u:.0%})"),
+                 installation=k)
+    return d
+
+
+def _usages(concept, usage, marge=1.0):
+    """Installations trop vides ou saturées."""
+    hors = {}
+    for i in concept["installations"]:
+        bas, haut = _bornes_occupation(i, marge)
+        u = usage.get(i["id"], 0)
+        if u < bas or u > haut:
+            hors[i["id"]] = u
+    return hors
+
+
+def premier_choix(concept, prix):
+    """Conserver le choix du témoin dans les tarifs réels, si le concept le demande.
+
+    On laisse les projets antérieurs, les niveaux acquis et les autres zones intacts.
+    L'offre suivante doit coûter davantage, même après un arrondi du banc.
+    """
+    choix = concept.get("premier_choix")
+    if choix is None:
+        return
+    double = choix.get("guichet") == "places"
+    cout = cout_choix(concept)
+    prix["depart"] = 0
+
+    def reserver(liste, debut, prioritaire=False):
+        if prioritaire:
+            liste[debut] = cout
+            debut += 1
+        plancher = cout + 1
+        for n in range(debut, len(liste)):
+            if liste[n] >= plancher:
+                break
+            liste[n] = plancher
+            plancher += 1
+
+    for i in concept["installations"]:
+        if i["zone"] != 0:
+            continue
+        offre = prix["installations"][i["id"]]
+        guichet = i["role"] == "entrance"
+        reserver(offre["niveaux"], i.get("ouvert", 0), i["id"] == choix["capacite"] or (guichet and double))
+        reserver(offre["vitesse"], 0, guichet and not double)
+        if i.get("prix") != 0:
+            reserver(offre["tarif"], 0)
+    reserver(prix["parking"], 1)
+    reserver(prix["zones"], 1)
+
+
+def verifier_choix(concept, minute):
+    """Les deux achats voulus sont-ils vraiment disponibles et appliqués dans le lecteur ?"""
+    choix = concept.get("premier_choix")
+    if not choix:
+        return []
+    cible = choix["capacite"]
+    caisse = next(i["id"] for i in concept["installations"] if i["role"] == "entrance")
+    attendu = {(caisse, "Level" if choix.get("guichet") == "places" else "Speed"), (cible, "Level")}
+    cout = cout_choix(concept)
+    erreurs = []
+    for r in (minute, minute["suite"]):
+        offres = r["choix"]
+        if (len(offres) != 2 or {(p["cible"], p["type"]) for p in offres} != attendu
+                or any(p["prix"] != cout or p["debit"] != cout for p in offres)):
+            erreurs.append(f"premier choix à {r['duree_s']} s · les deux options de {cout} pièces ne sont pas disponibles")
+            continue
+        if r["duree_s"] == 180:
+            for p in offres:
+                cle = p["cible"]
+                attribut = "places" if p["type"] == "Level" else "debitTheoriqueParMin"
+                if p["installations"][cle][attribut] <= r["sansAchat"]["installations"][cle][attribut]:
+                    erreurs.append(f"premier choix sans effet sur {attribut} · {cle}")
+    return erreurs
+
+
+def _changements(avant, apres):
+    """Comparer les coefficients utilisés par deux passages effectivement simulés."""
+    if avant is None:
+        return {}
+    return {k: [avant.get(k, 1), v] for k, v in apres.items() if avant.get(k, 1) != v}
+
+
+def _effets_choix(minute):
+    """Écart observé face à la branche sans achat au même instant."""
+    effets = []
+    types = dict(Level="niveau", Speed="vitesse", Fare="tarif", Zone="quartier", Parking="parking")
+    attente = "secondesPersonnesEnFileDepuisChoix"
+    for r in (minute, minute.get("suite", {})):
+        temoin = r.get("sansAchat", {})
+        for achat in r.get("choix", []):
+            if not all("solde" in x and attente in x for x in (temoin, achat)):
+                continue  # Les rapports anciens sans témoin ne permettent pas cette comparaison.
+            solde = achat["solde"] - temoin["solde"]
+            file = round(achat[attente] - temoin[attente], 3)
+            nature = types.get(achat["type"], achat["type"])
+            effets.append(dict(duree_s=r["duree_s"], cible=achat["cible"], type=achat["type"],
+                                debit=achat["debit"], ecart_solde=solde, ecart_attente_s=file,
+                                explication=f"{achat['cible']} ({nature}) à {r['duree_s']} s · "
+                                            f"{solde:+} pièces et {file:+g} secondes-personnes en file face au témoin sans achat."))
+    return effets
+
+
+def _piste(diagnostic):
+    """Un contrôle à rejouer, sans attribuer à un seul réglage l'effet des changements simultanés."""
+    regle = diagnostic["regle"]
+    origine = diagnostic.get("origine", {})
+    if regle in ("sec_10min_s", "sec_max_s"):
+        cible = origine.get("cible") or "l’offre la plus proche"
+        if origine.get("raison") == "Travaux en cours":
+            return f"Examiner la fin du chantier et les offres concurrentes autour de {cible}."
+        return f"Comparer au début de l’attente le prix de {cible}, le solde et les recettes."
+    if regle == "occupation":
+        cible = diagnostic["installation"]
+        return f"Comparer durée, capacité et fréquentation de {cible} au dernier niveau."
+    if regle in ("premier_achat_s", "zone2_min", "achats_3min"):
+        return "Rejouer les premières ventes et vérifier les prix et les conditions de déblocage."
+    if regle in ("duree_h", "croissance", "ecart_profils"):
+        return "Comparer les durées, les tarifs et les recettes des profils aux mêmes jalons."
+    if regle == "absence_min":
+        return "Comparer la récompense avec les recettes actives et le plafond hors ligne."
+    if regle == "note":
+        return "Examiner les files et les refus aux heures de pointe."
+    return "Rejouer le profil en échec et vérifier le dernier achat possible."
+
+
+def _expliquer(tentatives, retenu, arret, minute, erreurs_minute):
+    """La sélection du tarif le moins défectueux n'est pas une validation du jeu."""
+    choix = tentatives[retenu - 1]
+    if choix["defauts"]:
+        issue = arret
+        raison = f"Minimum de {len(choix['defauts'])} défaut(s) sur les profils, premier essai en cas d’égalité."
+    elif erreurs_minute:
+        issue = "première minute refusée"
+        raison = "Les sept profils passent, puis la comparaison des achats échoue."
+    else:
+        issue = "validé"
+        raison = "Les sept profils et la première minute respectent les règles du banc."
+    texte = f"Essai {retenu} sur {len(tentatives)} · {issue}. {raison}"
+    if minute.get("ouverture_approximative"):
+        texte += " Ouverture approximative du paquet figé. La charge reste à vérifier."
+    elif minute.get("ouverture_panorama"):
+        texte += " Amorce conforme au panorama du paquet figé. Les épreuves de charge restent indisponibles."
+    if erreurs_minute:
+        texte += " " + " · ".join(erreurs_minute)
+    premier = tentatives[0]["duree_actif_min"]
+    duree = choix["duree_actif_min"]
+    delta = None
+    if premier >= 0 and duree >= 0:
+        delta = round(duree - premier, 2)
+        if retenu > 1:
+            texte += f" Profil actif de {premier:g} à {duree:g} min ({delta:+g} min)."
+        else:
+            texte += f" Profil actif en {duree:g} min."
+
+    for essai in tentatives:
+        decision = "écarté" if essai is not choix else "accepté" if issue == "validé" else "refusé"
+        essai["decision"] = decision
+        lignes = [f"Essai {essai['tour']} {decision}."]
+        for diag in essai["diagnostics"]:
+            phrase = diag["motif"]
+            if "seuil" in diag:
+                unite = diag["unite"]
+                ecart = "points" if unite == "%" else unite
+                phrase += f" · seuil {diag['seuil']:g} {unite} · écart {diag['ecart']:+g} {ecart}"
+                suite = diag.get("suivant")
+                if suite and suite["mesure"] is not None:
+                    phrase += f" · essai suivant {suite['mesure']:g} {unite}"
+            lignes.append(phrase + ".")
+            if not diag.get("suivant", {}).get("conforme"):
+                diag["piste"] = _piste(diag)
+                lignes.append(diag["piste"])
+        if essai is choix:
+            lignes.append(raison)
+        if essai["changements"]:
+            valeurs = [f"{k} de {a:g} à {b:g}" for k, (a, b) in essai["changements"].items()]
+            lignes.append("Réglages modifiés depuis le précédent essai · " + ", ".join(valeurs) + ".")
+        essai["explication"] = " ".join(lignes)
+    return dict(issue=issue, explication=texte, ecart_duree_actif_min=delta,
+                effets_choix=[] if erreurs_minute else _effets_choix(minute))
+
+
+def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
+    """cherche des durées puis des prix qui passent toutes les règles ; écrit prix.json et Site.json"""
+    heures = heures or concept.get("duree_h", 3)
+    objectif_h = heures
+    tours = tours or max(5, 4 + len(concept["zones"]))     # plus de zones, plus de réglages à accorder
+    site = dossier / "Site.json"
+    durees, attraits, courbe, pente, elan, meilleur = {}, {}, 1.1, 1.0, 1.0, None
+    modes = {i["id"]: i["role"] for i in concept["installations"]}
+
+    PAR_ID = {i["id"]: i for i in concept["installations"]}
+
+    def ajuster(k, u, cible):
+        """séjour plus long ou plus court ; si la durée est déjà à sa limite crédible, c'est l'envie d'y aller qui change"""
+        i, n = PAR_ID[k], len(PAR_ID[k]["paliers"])
+        place = (fiches or {}).get(k, {}).get(str(n), ())
+        f = durees.get(k, 1)
+        g = round(max(0.5, min(7, f * (0.8 if u > 0.5 else min(1.9, max(1.12, cible / max(u, 0.02)))))), 2)
+        if duree(i, n, g, place) != duree(i, n, f, place):
+            durees[k] = g
+        else:
+            attraits[k] = round(max(0.6, min(2.2, attraits.get(k, 1) * (0.88 if u > 0.5 else 1.14))), 2)
+
+    def tarifer():
+        ecrire(site, assembler(concept, carte, fiches, dict(durees=durees, attraits=attraits, pente=pente)), compact=True)
+        prix = banc("tarifer", site, heures, courbe, elan)
+        premier_choix(concept, prix)
+        prix["durees"], prix["attraits"], prix["pente"] = dict(durees), dict(attraits), pente
+        return prix
+
+    def coefficients():
+        return {f"{nom}.{cle}": v for nom, table in (("durees", durees), ("attraits", attraits))
+                for cle, v in table.items()}
+
+    # 1. les durées : un bâtiment agrandi ne doit pas rester vide
+    passages, precedent = [], None
+    for tour in range(14):
+        ecrire(site, assembler(concept, carte, fiches, dict(durees=durees, attraits=attraits, pente=pente)), compact=True)
+        usage = banc("occuper", site)
+        hors = _usages(concept, usage, 1.25)
+        courant = coefficients()
+        passages.append(dict(passage=tour + 1, changements=_changements(precedent, courant),
+                             hors_cible={k: dict(mesure=u, bornes=_bornes_occupation(PAR_ID[k], 1.25))
+                                         for k, u in hors.items()}))
+        precedent = courant
+        avant = dict(durees), dict(attraits)
+        for k, u in hors.items():
+            ajuster(k, u, 0.36 if modes[k] == "activity" else 0.14)
+        if (durees, attraits) == avant:
+            break
+    dire(f"  occupation après {tour + 1} passage(s) · {len(hors)} hors cible préparatoire, "
+         f"{usage['_marche']:.0%} du temps à marcher, {usage['_file']:.0%} en file")
+    # 2. les prix, jugés par sept façons de jouer
+    tentatives, precedent = [], None
+    arret = "limite d’essais"
+    for tour in range(1, tours + 1):
+        prix = tarifer()
+        journal = prix.pop("journal")
+        ecrire(site, assembler(concept, carte, fiches, prix), compact=True)
+        bilans = banc("jouer", site, max(9, heures * 3))
+        controles = {}
+        d = juger(concept, bilans, controles=controles)
+        diagnostics = [c for c in controles.values() if not c["conforme"]]
+        if tentatives:
+            for c in tentatives[-1]["diagnostics"]:
+                cle = c["regle"], c["profil"], c.get("installation")
+                if cle in controles:
+                    resultat = controles[cle]
+                    c["suivant"] = dict(mesure=resultat["mesure"], conforme=resultat["conforme"])
+        parametres = dict(cible_h=round(heures, 3), courbe=round(courbe, 3), pente=pente, elan=elan)
+        courant = {**parametres, **coefficients()}
+        actif = next(b for b in bilans if b["profil"] == "actif")
+        tentatives.append(dict(tour=tour, **parametres,
+                               duree_actif_min=round(actif["fin"], 2), defauts=d,
+                               changements=_changements(precedent, courant), diagnostics=diagnostics,
+                               attentes_10min={b["profil"]: dict(duree_s=b["secheresse10"],
+                                                               origine=b.get("attenteMax10")) for b in bilans}))
+        precedent = courant
+        dire(f"  équilibrage {tour} : {len(d)} défaut(s)" + (f", {d[0]}" if d else ""))
+        if meilleur is None or len(d) < len(meilleur[0]):
+            meilleur = (d, prix, bilans, journal, tour)
+        if not d:
+            break
+        reglages = dict(durees), dict(attraits), courbe, heures, pente, elan
+        regles = {c["regle"] for c in diagnostics}
+        if "croissance" in regles:
+            pente = round(max(0.4, pente * 0.8), 3)
+        for k, u in _usages(concept, actif["usage"]).items():
+            ajuster(k, u, u * 1.3)
+        debut = "sec_10min_s" in regles
+        if debut and elan > 0.5:
+            elan = round(elan - 0.1, 2)      # les tout premiers prix ne dépendent ni de la courbe ni de la durée
+        if "sec_max_s" in regles or debut and reglages[-1] <= 0.5:
+            courbe = max(0.6, courbe - 0.15)
+            heures *= 0.93
+        elif "duree_h" in regles:
+            heures *= 1.15 if actif["fin"] / 60 < REGLES["duree_h"][0] else 0.85
+        if (durees, attraits, courbe, heures, pente, elan) == reglages:
+            arret = "réglages inchangés"
+            break          # plus aucun réglage disponible : inutile de rejouer la même partie
+    d, prix, bilans, journal, retenu = meilleur
+    ecrire(dossier / "prix.json", prix)
+    ecrire(site, assembler(concept, carte, fiches, prix), compact=True)
+    a = next(b for b in bilans if b["profil"] == "actif")
+    minute = banc("minute", site)
+    erreurs_minute = minute["defauts"] + verifier_choix(concept, minute)
+    d = d + erreurs_minute
+    calibration = _expliquer(tentatives, retenu, arret, minute, erreurs_minute)
+    calibration["occupation"] = passages
+    lent = max((b for b in bilans if b["fin"] >= 0), key=lambda b: b["fin"], default=None)
+    attente = max((b for b in bilans if b["profil"] != "absent"), key=lambda b: b["secheresse"])
+    ouverture = "même ouverture que le joueur"
+    if minute.get("ouverture_approximative"):
+        ouverture = "ouverture approximative sans les ajustements de préparation et d’arrivée du lecteur figé"
+        dire(f"  Banc économique · {ouverture}. Épreuves de charge indisponibles.")
+    elif minute.get("ouverture_panorama"):
+        ouverture = "même amorce que le panorama du lecteur figé, sans épreuves de charge"
+    bilan = dict(tours=tour, defauts=d, duree_h=round(a["fin"] / 60, 2), premier_achat_s=a["premier"], achats_3min=a["achats3"], zones_min=a["zones"],
+                 revenus=[a["revenu10"], a["revenuFin"]], attente_max_s=attente["secheresse"],
+                 occupation=a["usage"], note=a["note"], profils={b["profil"]: round(b["fin"], 1) for b in bilans},
+                 objectif_h=objectif_h, tour_retenu=retenu, tentatives=tentatives, journal_tarification=journal,
+                 calibration=calibration,
+                 premiere_minute=minute, profils_chronometres=CHRONOMETRES, profils_surete=SURETE,
+                 profil_le_plus_lent=lent["profil"] if lent else None, profil_attente_max=attente["profil"],
+                 mesures_par_profil={b["profil"]: b for b in bilans},
+                 unites=dict(fin="minutes actives jusqu’à tous les achats, -1 si inachevé", zones="minutes actives",
+                             journal_tarification="simulation de calibration avant réglage du premier choix, prix définitifs dans prix.json",
+                             premiere_minute=f"{ouverture} à 60 et 180 s, première vente par métier, un achat au plus, attente cumulée en secondes-personnes depuis le choix",
+                             premier="secondes actives", secheresse="secondes sans offre accessible",
+                             secheresseA="fin de l’attente en minutes actives", gainAbsence="minutes de recettes",
+                             usage="fractions mesurées pendant 8 min après 10 min de stabilisation",
+                             courbe=["minute active", "pièces/min", "solde", "visiteurs dans le parc"]))
+    if minute.get("mode_banc") == "economie_seule":
+        bilan.update(_PORTEE_PANORAMA if minute.get("ouverture_panorama") else _PORTEE_REDUITE)
+    ecrire(dossier / "equilibre.json", bilan)
+    dire("  " + calibration["explication"])
+    if d:
+        for piste in dict.fromkeys(c["piste"] for c in tentatives[retenu - 1]["diagnostics"] if "piste" in c):
+            dire("  " + piste)
+        raise Refus(f"Économie non validée après {tour} essai(s)", d)
+    if concept.get("premier_choix"):
+        for effet in calibration["effets_choix"]:
+            dire("  " + effet["explication"])
+    dire(f"  {len(bilans)} profils terminés · actif {bilan['duree_h']:.2f} h · plus lent {lent['profil']} {lent['fin']:.1f} min"
+         f" · attente maximale hors absences {attente['secheresse']} s ({attente['profil']})"
+         f" · {len(minute['choix'])} choix comparés à la partie sans achat")
+    return bilan
+
+
+class _SondesAbsentes(Refus):
+    """Refus spécifique des anciens moteurs sans les deux sondes connues."""
+
+
+def _entrees_charge(dossier):
+    site = dossier / "Site.json"
+    if not lire(dossier / "etat.json", {}).get("paquet_fige"):
+        raise Refus("Diagnostic réservé à une archive", ["Le paquet du jeu doit être figé."])
+    moteur = paquet_jeu(dossier.parent, True) / "Core"
+    return dict(site=empreinte(site), moteur=empreinte(moteur), banc=empreinte(*sources_banc(moteur)))
+
+
+def _verifier_charge(dossier, rapport):
+    """Une mesure comparable au calcul d'occupation ne suffit jamais à valider le jeu."""
+    if (not isinstance(rapport, dict) or rapport.get("charge_partielle") is not True
+            or rapport.get("epreuves_completes") is not False
+            or not isinstance(rapport.get("mesures"), dict) or not isinstance(rapport.get("defauts"), list)
+            or rapport.get("entrees") != _entrees_charge(dossier)):
+        raise Refus("Diagnostic d’archive invalide", ["Moteur, banc, site ou structure du relevé différents."])
+    m = rapport["mesures"]
+    defauts = list(rapport["defauts"])
+    if (m.get("charge_partielle") is not True or m.get("prechauffage_s") != 600
+            or m.get("duree_s") != 480 or m.get("releves") != 240):
+        defauts.append("Fenêtre d’observation incomplète.")
+    pic = m.get("visiteurs_pic")
+    if (type(pic) is not int or pic < 1 or any(type(m.get(k)) is not int or not 0 <= m[k] <= pic
+                                              for k in ("file_pic", "reservations_pic"))):
+        defauts.append("Comptages de visiteurs incohérents.")
+    lieux = {f["id"] for f in lire(dossier / "Site.json")["facilities"]}
+    services = m.get("services")
+    if (not lieux or not isinstance(services, dict) or set(services) != lieux
+            or any(type(v) is not int or v < 1 for v in services.values())):
+        defauts.append("Installation absente ou sans service pendant la mesure.")
+    usage = m.get("occupation")
+    if (not isinstance(usage, dict) or set(usage) != lieux | {"_marche", "_file"}
+            or any(type(v) not in (int, float) or not 0 <= v <= 1 for v in usage.values())):
+        defauts.append("Mesures d’occupation incohérentes.")
+    if defauts:
+        raise Refus("Charge partielle à examiner", [str(v) for v in defauts[:8]])
+
+
+def charge_archive(dossier, *, relire=False):
+    cible = dossier / "charge-archive.json"
+    if relire:
+        rapport = lire(cible)
+    else:
+        entrees = _entrees_charge(dossier)
+        rapport = banc("charge", dossier / "Site.json")
+        if not isinstance(rapport, dict):
+            raise Refus("Diagnostic d’archive invalide", ["Rapport de charge illisible."])
+        rapport["entrees"] = entrees
+        rapport["epreuves_completes"] = False
+        _verifier_charge(dossier, rapport)
+        ecrire(cible, rapport)
+        rapport = lire(cible)
+    _verifier_charge(dossier, rapport)
+    return rapport["mesures"]
+
+
+def eprouver(dossier):
+    """blocages, réservations, sauvegarde, fichiers coupés, améliorations sans effet"""
+    try:
+        r = banc("eprouver", dossier / "Site.json")
+    except _SondesAbsentes as absence:
+        try:
+            charge_archive(dossier)
+            precision = "Relevé de charge partiel conservé dans charge-archive.json. Les épreuves restent bloquées."
+        except Refus as erreur:
+            precision = "Diagnostic de charge indisponible · " + str(erreur)
+        raise Refus(absence.titre, [precision, *absence.defauts]) from absence
+    if not isinstance(r, dict) or "charge_partielle" in r or (
+            isinstance(r.get("mesures"), dict) and "charge_partielle" in r["mesures"]):
+        raise Refus("Épreuves du parc incomplètes", ["Un diagnostic partiel ne vaut pas validation."])
+    ecrire(dossier / "epreuves.json", r)
+    if r["defauts"]:
+        raise Refus("Simulation à corriger", r["defauts"])
+    return r["mesures"]

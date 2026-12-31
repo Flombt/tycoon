@@ -1,0 +1,88 @@
+# Modèles 3D
+
+`python -m usine modeles <jeu> <id> --vue <dossier>` construit un bâtiment et produit une seule planche avec ses cinq niveaux et des visiteurs en place. La regarder une fois ; ne pas multiplier les rendus.
+
+## Dessiner une enseigne
+
+Sur une installation `kiosque` ou `boutique` de rôle `food`, `drink` ou `shop`, en mode `guichet` à cinq niveaux, retirer la clé `totem` et ajouter, par exemple, cet objet à la recette.
+
+```json
+{
+  "motif": {
+    "contour": [[0, 2], [1, 1], [0.65, 0], [-0.65, 0], [-1, 1]],
+    "fond": "nuit",
+    "face": "c"
+  }
+}
+```
+
+Dessiner de face, avec x vers la droite et z vers le haut. Relier 3 à 48 sommets dans l’ordre du pourtour. La fermeture est automatique. Éviter les sommets répétés, alignements inutiles, croisements et contacts entre côtés non voisins. L’atelier centre le motif, le met à l’échelle et construit le relief, le support et ses variantes. Le contour reste éditable dans le concept et les maillages dans Blender.
+
+`fond` et `face` désignent deux rôles de la palette. Par défaut, `nuit` et `c`. Le concept refuse deux couleurs devenues identiques après teinte et retouche, ainsi que deux vitrines identiques. Changer la teinte, l’objet ou sa forme en fonction de ce que vend le lieu. Le modèle sans `motif` conserve sa recette antérieure.
+
+Vérifier sur les planches des cinq niveaux que le produit est identifiable et que le nom reste dégagé, y compris au niveau 5. Le test `validation.equipe.test_finition.Finition.test_motifs_en_relief_sur_cinq_niveaux` rouvre deux séries de modèles et contrôle la séparation à la caméra de référence. Une silhouette ajourée, plusieurs pièces mobiles ou un volume sculpté demandent encore une recette propre.
+
+## Ajouter un modèle propre à un jeu
+
+Créer `Fabrique/modeles/<nom>.py` :
+
+```python
+from gabarits import *
+
+@gabarit('fusee')
+def fusee(n):              # n : niveau, de 1 à 5
+    C, F, l, p, k = s.C, s.F, s.l, s.p, s.k      # couleurs, façade (vers -Y), largeur, profondeur, places
+    ...
+```
+
+`python -m usine atelier` liste toutes les briques, `python -m usine atelier garde poutre` donne leurs paramètres.
+
+Pour une visite à pied surélevée, `coursive(L, demi)` pose le plancher, les garde-corps et les appuis le long de la même ligne que le trajet donné à `place`.
+
+`place(...)` pose un visiteur avec son trajet, `employe(...)` un membre de l'équipe, `mobile(nom, sorte, pivot, vitesse)` une pièce animée (`rotation`, `toupie`, `houle`, `balance`). Un exemple complet et vérifié : [montagnes_russes.py](../../../../exemples/modeles/montagnes_russes.py), circuit à véhicules de cinq niveaux. Pour une autre famille, lire le gabarit voisin de `atelier/gabarits.py` avant d'écrire : quelques fonctions suffisent.
+
+Pour un groupe qui s’élève, conserver le même nom de mobile aux cinq niveaux, donner la hauteur en mètres à `mobile(nom, 'elevation', pivot, hauteur)` puis déclarer le trajet de chaque place avec trois points dans l’ordre bas, haut, bas et `mode='elevation'`. Pour un plateau à rotation rigide employer `mode='manege'` avec le pivot et le nombre de tours du mobile. Le test de silhouette inclut toutes les pièces mobiles. Le sol de marche est calculé sur la partie immobile. Les origines des modules déplacés sont vérifiées dans le repère du terrain.
+
+Dès la première géométrie, utiliser [les mesures sur copie](../../../../validation/qa3d/README.md) pour corriger les contacts et les pivots avant de produire les sept vues par niveau. Vérifier aussi les côtés, l’échelle portrait et l’évolution des niveaux après import.
+
+Dans le concept, l'installation prend `"decor3d": "fusee"`. Sur un `circuit`, `monture` choisit le véhicule de chaque visiteur (`wagon`, `kart`, `bouee`, `barque`, `cheval`…) : il suit la pente et le virage de la ligne donnée à `place`.
+
+Ordre de travail qui marche :
+
+1. Une fonction calcule la ligne de l'action (rail, câble, toboggan) à partir du niveau et de l'emprise. Tout le reste en découle : supports, bords, trajet.
+2. Le quai devant, entrée à gauche en `-l/4`, sortie à droite en `+l/4`, aux mêmes endroits à tous les niveaux.
+3. Une pièce maîtresse par niveau, avec `with part('Nom'):` pour que les messages la désignent.
+4. Construire, regarder la planche, corriger. Compter 10 à 30 secondes par essai.
+
+Si le modèle peut servir à d'autres thèmes, l'ajouter à `atelier/gabarits.py`, à la liste de [concept.md](concept.md) et aux pictogrammes de `usine/unity.py`.
+
+## Ranger les dépendances d’un exemple
+
+Le catalogue copie les gabarits, décors et visites inscrits par des noms littéraux dans `exemples/modeles`. Les utilitaires locaux nécessaires suivent les instructions `import outil` et `from outil import forme`, y compris dans une fonction et avec un alias. Garder les fichiers frères dans le même dossier. L’export les charge à plat. Un import relatif comme `from .outil import forme` est donc refusé. Les paquets, appels d’import dynamique et dépendances externes sortent du périmètre de cette analyse statique. Les documenter et vérifier un export depuis une instance neuve.
+
+## Finition automatique
+
+`atelier/finition.py` passe sur chaque niveau avant les contrôles. Elle applique les échelles, remonte les pièces enterrées, ferme les volumes percés, ramène dans la parcelle ce qui dépasse un peu, sépare les faces superposées, dégage une plante posée dans un passage et fixe une enseigne qui flotte. Elle range aussi les planchers sous le nom « Sol » et les sièges occupés sous « Assise ». Inutile de refaire ces réglages dans un gabarit.
+
+## Revue 3D avant l’intégration
+
+1. `python -B -m usine.qa3d declarer <jeu> tous` mesure sans image, inscrit les assemblages démontrés et liste le reste. Sur un ancien projet, conserver une copie des paramètres et vérifier les exceptions à marquer `"manuel": true` avant cette commande.
+2. Examiner chaque point signalé et corriger à la source ou documenter une justification mesurée. Respecter les autorisations de modification et la limite de trois essais du [protocole](../../../../validation/qa3d/README.md).
+3. Passer à `analyser`, lire les sept vues et les zooms de chaque niveau, puis lancer `conclure` et `verifier`. Si un défaut grave est mesuré, `analyser` évite le rendu. Ajouter `--images` pour examiner ce défaut en détail.
+
+## Contrôles automatiques
+
+Pendant une retouche, lancer `python -B -m usine.qa3d mesurer ../Futurs_jeux/JEU IDENTIFIANT` sur le dernier export. Le rapport dans `Fabrique/Mesures3D` permet de corriger les appuis, intersections, origines et budgets avant de calculer les vues. Une mesure seule ne vaut pas admission. Le [contrôle 3D complet](../../../../validation/qa3d/README.md) reste nécessaire sur la version finale.
+
+Nombre de places, emprise, hauteur, triangles, trajets qui traversent un mur, pieds sur le sol, espacement des visiteurs, silhouette assez différente d'un niveau à l'autre, orientation et taille exactes après import dans Unity.
+
+## Ce qui se juge à l'œil
+
+Aux niveaux extrêmes, compter les postes visibles et les comparer aux places promises. Observer de profil la jonction entre soubassement, façade et toiture. Examiner de dessus la plus grande enseigne ou le plus large accessoire, sa prise sur le toit et sa distance aux rebords. À la caméra du jeu, vérifier que les ornements restent lisibles à côté des visiteurs et que le couronnement reste visible en haut de course.
+
+- Le niveau 1 a l'air modeste mais fini, le niveau 5 donne envie.
+- Les visiteurs sont dans le bassin, sur le siège, sous la douche, pas à côté.
+- La façade et l'action se voient depuis la caméra du jeu.
+- Toits, garde-corps, escaliers et eau sont soignés.
+
+Les `.blend` éditables sont dans `Fabrique/Blender`. Une retouche à la main serait perdue à la prochaine construction : la reporter dans le gabarit. Le cache recalcule le groupe concerné si une sortie Blender, une texture ou un FBX diffère. Garder les gabarits propres au jeu dans `Fabrique/modeles` et les primitives partagées dans l’atelier.

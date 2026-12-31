@@ -1,0 +1,12 @@
+/Library/
+/Temp/
+/Logs/
+/obj/
+/UserSettings/
+/Builds/
+/Validation/
+*.csproj
+*.sln
+!/Tests/Tests.csproj
+/Tests/bin/
+/Tests/obj/

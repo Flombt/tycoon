@@ -1,0 +1,176 @@
+"""Bibliothèque de parkings : le choix, la stabilité d'un niveau à l'autre et les défauts déjà rencontrés."""
+import json
+import math
+from pathlib import Path
+import re
+import runpy
+import sys
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+USINE = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(USINE))
+from usine import carte, parkings
+from usine.assemblage import assembler
+from usine.parkings import catalogue, controle, selection, trace
+
+FERME = json.loads((USINE / "exemples/ferme.json").read_text(encoding="utf-8-sig"))
+
+
+def jeu(ident="essai", theme="", **parking):
+    return dict(FERME, id=ident, titre=ident, theme=theme or FERME.get("theme", ""), parking=dict(titre="Parking", **parking))
+
+
+class Parkings(unittest.TestCase):
+    def test_choix_suit_le_terrain(self):
+        for relief, familles in {"pente": {"terrasses", "montagnard"}, "littoral": {"portuaire"}, "ville": {"souterrain", "etages"}, "espace": {"orbital"}}.items():
+            c = selection.choisir(jeu(theme="parc", terrain=dict(relief=relief, largeur=60, profondeur=50, visiteurs=150)))
+            self.assertIn(c["modele"].split("/")[0], familles, relief)
+            self.assertTrue(c["raisons"])
+
+    def test_emprise_et_variete(self):
+        c = jeu(terrain=dict(relief="ville", largeur=40, profondeur=30, visiteurs=120))
+        un = selection.choisir(c)
+        w, e, s = parkings.Bibliotheque(un["modele"], un["taille"], {}).reserve()
+        self.assertLessEqual(e - w, 40)
+        self.assertNotEqual(un["modele"], selection.choisir(c, [un["modele"]])["modele"])
+
+    def test_choix_fige_et_ancien_jeu_intact(self):
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "Jeu/Fabrique"
+            (f / "fiches").mkdir(parents=True)
+            a = parkings.figer(jeu("un"), f)
+            self.assertEqual(a, parkings.figer(jeu("un", theme="port de mer"), f))
+            g = Path(t) / "Ancien/Fabrique"
+            (g / "fiches").mkdir(parents=True)
+            (g / "fiches/parking.json").write_text("{}", encoding="utf-8")
+            self.assertEqual("classique", parkings.figer(jeu("deux"), g)["modele"])
+
+    def test_places_et_trajets_stables(self):
+        """condition pour ouvrir une extension sans arrêter la circulation"""
+        for ref in ("etendu/epis", "souterrain/patio", "etages/helice", "montagnard/lacets"):
+            avant = {}
+            for n in (1, 5, 10):
+                P = parkings.Bibliotheque(ref, "moyen", {}).donnees(n)
+                ici = {p["id"]: p for p in P}
+                for i, p in avant.items():
+                    self.assertEqual(p, ici[i], f"{ref} place {i}")
+                avant = ici
+
+    def test_parvis_fourni_par_le_modele(self):
+        """Le sol planté et les marquages du modèle restent visibles dès le premier niveau."""
+        plantes = ("vegetalise/verger", "vegetalise/clairieres", "vegetalise/canopee")
+        for ref in (*plantes, "etendu/epis", "portuaire/quais", "orbital/bras", "classique"):
+            with self.subTest(ref=ref):
+                c = jeu("route", theme="jardin", modele=ref, taille="compact")
+                niveaux = assembler(c, carte.generer(c, essais=8))["parking"]["levels"]
+                self.assertEqual([i for i, n in enumerate(niveaux, 1) if n.get("modelForecourt")],
+                                 [1] if ref in plantes else [])
+                if ref in plantes:
+                    places = {p["id"]: p for p in niveaux[1]["places"]}
+                    for p in niveaux[0]["places"]:
+                        self.assertEqual(places[p["id"]], p)
+
+    def test_sondes_sur_les_pneus_des_trois_carrosseries(self):
+        """Les sondes du banc Unity visent les contacts des pneus dessinés par l'atelier."""
+        source = (USINE / "validation/parkings/EssaiParkings.cs").read_text(encoding="utf-8-sig")
+        source = re.sub(r"//[^\n]*|/\*.*?\*/", "", source, flags=re.S)
+        tableau = re.search(r"Vector3\s*\[\s*\]\s+pneus\s*=\s*\{([^}]*)\}", source)
+        self.assertIsNotNone(tableau, "Tableau des sondes de pneus introuvable")
+        sondes = [tuple(float(v.strip().rstrip("fF")) for v in xyz.split(","))
+                  for xyz in re.findall(r"new\s+Vector3\s*\(([^()]*)\)", tableau[1])]
+        self.assertEqual(len(sondes), 4)
+        self.assertEqual(len(set(sondes)), 4)
+
+        # Appeler le générateur réel. Seules les primitives graphiques sont remplacées.
+        contacts = []
+
+        def tube(axe, rayon, couleur, *args, **kwargs):
+            if couleur != "noir":  # écarter les jantes
+                return
+            (x1, y1, z1), (x2, y2, z2) = axe
+            self.assertEqual((y1, z1), (y2, z2), "Essieu incliné, revoir la projection du pneu")
+            # Blender (largeur, longueur, hauteur) vers Unity (largeur, hauteur, longueur).
+            contacts.append(((x1 + x2) / 2, z1 - rayon, y1))
+
+        atelier = SimpleNamespace(module=lambda f: f, POSES={}, tube=tube,
+                                  box=lambda *a, **k: None, emit=lambda *a, **k: None,
+                                  pique_nique=None, poubelle=None, fontaine=None, souche=None,
+                                  rondins=None, tri=None, velos=None)
+        with patch.dict(sys.modules, {"gabarits": atelier}):
+            voiture = runpy.run_path(str(USINE / "atelier/communs.py"))["voiture"]
+        for sorte in range(3):
+            with self.subTest(sorte=sorte):
+                contacts.clear()
+                voiture(sorte=sorte)
+                self.assertCountEqual([tuple(round(v, 6) for v in point) for point in contacts], sondes)
+
+    def test_appui_du_virage_en_epi(self):
+        """Les quatre centres de pneus signalés par Unity doivent reposer sur la dalle."""
+
+        # Évaluer le champ réel en un point, sans charger Blender ni NumPy en CI.
+        scalaire = SimpleNamespace(abs=abs, minimum=min, maximum=max, hypot=math.hypot)
+        atelier = SimpleNamespace(module=lambda f: f, delaunay_2d_cdt=None)
+        modules = {"numpy": scalaire, "gabarits": atelier, "grand_parking": atelier, "mathutils.geometry": atelier}
+        with patch.dict(sys.modules, modules), patch.object(sys, "path", sys.path.copy()):
+            modele = runpy.run_path(str(USINE / "atelier/parkings3d.py"))
+        champ = modele["Champ"].__new__(modele["Champ"])
+        champ.vide = lambda: 99.
+
+        def distance(niveau, x, y, marge):
+            champ.gx, champ.gy = x, y
+            lieu = SimpleNamespace(C=champ, N=niveau)
+            return modele["Lieu"].champ(lieu, trace.SOL, marge, voies=False, pied=False)
+
+        epis = parkings.Bibliotheque("etendu/epis", "moyen", {})
+        for n, x, y in ((1, -2.79, -4.77), (1, -2.86, -4.68), (1, -2.68, -4.78), (5, 14.11, -6.12)):
+            self.assertLess(distance(epis.niveau(n), x, y, .2 if n == 1 else .34), -.1, (n, x, y))
+        # Une place perpendiculaire garde sa profondeur initiale.
+        p = parkings.Bibliotheque("etendu/quartiers", "moyen", {}).niveau(1).places[0]
+        self.assertGreater(distance(SimpleNamespace(places=[p]), p.x - p.ax * 2.2, p.y - p.ay * 2.2, .2), 0)
+
+    def test_deux_voies_superposees_refusees(self):
+        def voie(nom, pts):
+            v = trace.Voie(nom, [(0, 0, 0), (1, 0, 0)])
+            v.ligne = trace.Ligne(pts)
+            return v
+
+        class Ouvert:
+            def __init__(self, *voies):
+                self.ouvert = {v: v.ligne.l for v in voies}
+        a, b, c = voie("étage", [(0, 0, 2.2), (12, 0, 2.2)]), voie("rampe", [(0, .8, 2.2), (12, .8, 3.4)]), voie("dessus", [(0, .8, 4.4), (12, .8, 4.4)])
+        self.assertTrue(controle.etages_trop_proches("essai", Ouvert(a, b)))
+        self.assertFalse(controle.etages_trop_proches("essai", Ouvert(a, c)))
+
+    def test_cabine_hors_des_allees(self):
+        """l'ascenseur de la tour hélice était posé sur l'allée du rez-de-chaussée : 21 trajets le traversaient"""
+        haut = [(4, -8, 2.2), (4, -4, 2.2), (4, -4, .05), (4, 5, .05)]
+        allee = [(4, -9, .05), (4, 5, .05)]
+        trajets = {1: (0, 0, 0, haut), 2: (0, 0, 0, allee)}
+        self.assertTrue(controle.cabines_sur_une_allee("essai", trajets))
+        a_cote = [(4, -8, 2.2), (4, -4, 2.2), (5.3, -4, 2.2), (5.3, -4, .05), (4, -4, .05), (4, 5, .05)]
+        self.assertFalse(controle.cabines_sur_une_allee("essai", {1: (0, 0, 0, a_cote), 2: (0, 0, 0, allee)}))
+
+    def test_marcheur_reel(self):
+        """le marcheur tient sa droite : l'axe seul laissait passer un contact de 16 cm"""
+        M = trace.marcheurs([(0, 0, .05), (0, 10, .05)])
+        milieu = min(M[:len(M) // 2], key=lambda p: abs(p[1] - 5))
+        self.assertAlmostEqual(.2, abs(milieu[0]), places=2)
+        self.assertGreater(trace.QUAI - .2 - trace.FILET, 1.07)
+
+    def test_carte_et_simulation_lisent_le_meme_plan(self):
+        c = jeu("route", modele="etendu/quartiers")
+        k = carte.generer(c, essais=60)
+        p = assembler(c, k)["parking"]
+        self.assertGreater(p["bendRadius"], 0)
+        w, e, _ = parkings.Bibliotheque("etendu/quartiers", "moyen", {}).reserve()
+        self.assertGreaterEqual(p["bendFrom"], max(abs(w), abs(e)) * .5)
+        self.assertEqual([len(n["places"]) for n in p["levels"]], catalogue.capacites("etendu/quartiers", "moyen"))
+        self.assertTrue(all(b["south"] <= a["south"] for a, b in zip(p["levels"], p["levels"][1:])))
+        self.assertTrue(math.isfinite(p["bendAngle"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

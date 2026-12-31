@@ -1,0 +1,46 @@
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T12:56:22.011615+01:00", "cle": "0fa3d83b0f3791a8"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T12:56:22.013221+01:00", "cle": "0fa3d83b0f3791a8", "secondes": 0.0}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T12:56:22.014748+01:00", "cle": "5053aab6f76e4618"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T12:56:25.481598+01:00", "cle": "5053aab6f76e4618", "secondes": 3.5}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T12:56:25.534578+01:00", "cle": "041749ff1db64187"}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T12:56:25.652586+01:00", "cle": "041749ff1db64187", "secondes": 0.1}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T12:56:25.653211+01:00", "cle": "7de22136518e7537"}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T12:56:25.987510+01:00", "cle": "7de22136518e7537", "secondes": 0.3}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T12:56:26.013002+01:00", "cle": "5ee91bb29ea771e6"}
+{"etape": "economie", "statut": "faite", "date": "2026-12-31T12:56:45.129946+01:00", "cle": "5ee91bb29ea771e6", "secondes": 19.1}
+{"etape": "epreuves", "statut": "en cours", "date": "2026-12-31T12:56:45.134750+01:00", "cle": "951cc9e3c8e4d1ec"}
+{"etape": "epreuves", "statut": "à corriger", "date": "2026-12-31T12:56:56.608058+01:00", "cle": "951cc9e3c8e4d1ec", "secondes": 11.5, "titre": "Simulation à corriger", "defauts": ["moulin N1 · marche sur place avant de quitter le rang", "moulin N2 · marche sur place avant de quitter le rang", "moulin N3 · marche sur place avant de quitter le rang", "moulin N4 · marche sur place avant de quitter le rang", "moulin N5 · marche sur place avant de quitter le rang"]}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T12:57:17.022143+01:00", "cle": "e1e7a0f5c0c30bd5"}
+{"etape": "economie", "statut": "faite", "date": "2026-12-31T12:57:38.959075+01:00", "cle": "e1e7a0f5c0c30bd5", "secondes": 22.0}
+{"etape": "epreuves", "statut": "en cours", "date": "2026-12-31T12:57:38.961872+01:00", "cle": "428f6ffb274cc186"}
+{"etape": "epreuves", "statut": "faite", "date": "2026-12-31T12:57:50.551443+01:00", "cle": "428f6ffb274cc186", "secondes": 11.6}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T13:09:01.294729+01:00", "cle": "92e509a79c2fb76f"}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T13:09:01.400246+01:00", "cle": "92e509a79c2fb76f", "secondes": 0.1}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T13:09:01.431888+01:00", "cle": "c3c741660f0a6e3d"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T13:09:15.796063+01:00", "cle": "c3c741660f0a6e3d", "secondes": 14.4, "titre": "Économie non validée après 1 essai(s)", "defauts": ["chaufferie : occupé à 18% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T13:17:52.184154+01:00", "cle": "cd5e46c87f2446d5"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T13:17:52.186060+01:00", "cle": "cd5e46c87f2446d5", "secondes": 0.0}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T13:17:52.187689+01:00", "cle": "fcefa61c649b0128"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T13:17:54.484175+01:00", "cle": "fcefa61c649b0128", "secondes": 2.3}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T13:17:54.529317+01:00", "cle": "25ca574927903329"}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T13:18:00.744026+01:00", "cle": "25ca574927903329", "secondes": 6.2}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T13:18:00.746751+01:00", "cle": "09c347a58c8fd935"}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T13:18:00.798964+01:00", "cle": "09c347a58c8fd935", "secondes": 0.1}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T13:18:00.815661+01:00", "cle": "467e64e649956a38"}
+{"etape": "economie", "statut": "faite", "date": "2026-12-31T13:18:11.373761+01:00", "cle": "467e64e649956a38", "secondes": 10.6}
+{"etape": "epreuves", "statut": "en cours", "date": "2026-12-31T13:18:11.377787+01:00", "cle": "0aa1d354d1792955"}
+{"etape": "epreuves", "statut": "faite", "date": "2026-12-31T13:18:18.515115+01:00", "cle": "0aa1d354d1792955", "secondes": 7.1}
+{"etape": "compilation", "statut": "en cours", "date": "2026-12-31T13:24:38.847861+01:00", "cle": "4c1f38281f2a6282"}
+{"etape": "compilation", "statut": "faite", "date": "2026-12-31T13:24:54.875552+01:00", "cle": "4e39fd0b527f687b", "secondes": 16.0}
+{"etape": "revue", "statut": "en cours", "date": "2026-12-31T13:38:33.341744+01:00", "cle": "ab97608ed1c8d514"}
+{"etape": "revue", "statut": "à corriger", "date": "2026-12-31T13:42:12.210431+01:00", "cle": "ab97608ed1c8d514", "secondes": 218.9, "titre": "Revue du jeu compilé", "defauts": ["Fenêtre 486×864 refusée (640×480).", "Fenêtre 390×844 refusée (640×480).", "Fenêtre 360×640 refusée (640×480).", "Zone sûre · piece passe sous l’encoche ou la barre du bas.", "zone sûre · cible non atteignable · piece · (0.00, 0.00) · reçu piece", "zone sûre · cible non atteignable · piece · (-1.00, 0.00) · reçu piece", "zone sûre · cible non atteignable · piece · (1.00, 0.00) · reçu piece", "zone sûre · cible non atteignable · piece · (0.00, 1.00) · reçu piece", "zone sûre · cible non atteignable · piece · (0.00, -1.00) · reçu piece", "zone sûre · cible non atteignable · boutique · (0.00, 0.00) · reçu boutique", "zone sûre · cible non atteignable · boutique · (-1.00, 0.00) · reçu boutique", "zone sûre · cible non atteignable · boutique · (1.00, 0.00) · reçu boutique", "zone sûre · cible non atteignable · boutique · (0.00, 1.00) · reçu boutique", "zone sûre · cible non atteignable · boutique · (0.00, -1.00) · reçu boutique", "zone sûre · cible non atteignable · escale · (0.00, 0.00) · reçu escale", "zone sûre · cible non atteignable · escale · (-1.00, 0.00) · reçu escale", "zone sûre · cible non atteignable · escale · (1.00, 0.00) · reçu escale", "zone sûre · cible non atteignable · escale · (0.00, 1.00) · reçu escale", "zone sûre · cible non atteignable · escale · (0.00, -1.00) · reçu escale"]}
+{"etape": "compilation", "statut": "en cours", "date": "2026-12-31T14:05:29.987958+01:00", "cle": "26ea2d8ad2d6e246"}
+{"etape": "compilation", "statut": "faite", "date": "2026-12-31T14:05:34.784007+01:00", "cle": "26ea2d8ad2d6e246", "secondes": 4.8}
+{"etape": "revue", "statut": "en cours", "date": "2026-12-31T14:05:34.785302+01:00", "cle": "5e34d540fb1550a7"}
+{"etape": "revue", "statut": "à corriger", "date": "2026-12-31T14:08:46.586668+01:00", "cle": "5e34d540fb1550a7", "secondes": 191.8, "titre": "Revue du jeu compilé", "defauts": ["Le véhicule de visite traverse le car · arrivée"]}
+{"etape": "compilation", "statut": "en cours", "date": "2026-12-31T14:36:35.815028+01:00", "cle": "66359a4700a3eeb6"}
+{"etape": "compilation", "statut": "faite", "date": "2026-12-31T14:36:42.519872+01:00", "cle": "1bf893a7ec350dba", "secondes": 6.7}
+{"etape": "revue", "statut": "en cours", "date": "2026-12-31T14:49:29.551790+01:00", "cle": "174090efe68850eb"}
+{"etape": "revue", "statut": "faite", "date": "2026-12-31T14:52:48.716743+01:00", "cle": "174090efe68850eb", "secondes": 199.2}
+{"etape": "livraison", "statut": "en cours", "date": "2026-12-31T14:52:49.492915+01:00", "cle": "a63da3e86224b47f"}
+{"etape": "livraison", "statut": "faite", "date": "2026-12-31T14:52:55.319738+01:00", "cle": "a63da3e86224b47f", "secondes": 5.8}

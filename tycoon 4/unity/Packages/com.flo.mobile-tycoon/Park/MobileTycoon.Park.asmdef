@@ -1,0 +1,5 @@
+{
+  "name": "MobileTycoon.Park",
+  "rootNamespace": "MobileTycoon.Park",
+  "references": ["MobileTycoon", "MobileTycoon.Core", "Unity.InputSystem"]
+}

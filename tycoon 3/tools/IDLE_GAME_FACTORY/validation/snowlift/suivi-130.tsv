@@ -1,0 +1,100 @@
+Secondes	Tick	Événement du car ou état du visiteur suivi
+0.0	26499	+0s au sol=0 accueil=0 forfaits=0 locations=0 retours=0 retard=0,012
+20.045	27100	68-BusReception-Parking (-19.46, 0.12, -6.50)
+22.451	27172	68-BusPlatform-Parking (-16.88, 0.12, -4.35)
+26.162	27284	68-WalkingToGate-Parking (-11.13, 0.12, -5.45)
+30.074	27401	+30s au sol=26 accueil=21 forfaits=0 locations=0 retours=0 retard=0,020
+37.796	27633	68-Queueing-Parking (8.79, 0.12, -4.94)
+40.102	27702	68-Paying-Parking (8.79, 0.12, -1.12)
+42.107	27762	68-Inside-Rope (8.79, 0.12, -1.00)
+44.011	27819	68-Activity-Rope (8.79, 0.12, 2.33)
+60.065	28301	+60s au sol=101 accueil=76 forfaits=15 locations=4 retours=0 retard=0,011
+90.059	29201	+90s au sol=176 accueil=132 forfaits=34 locations=12 retours=0 retard=0,005
+120.064	30101	+120s au sol=200 accueil=135 forfaits=54 locations=21 retours=0 retard=0,009
+150.073	31001	+150s au sol=200 accueil=114 forfaits=76 locations=29 retours=0 retard=0,019
+180.079	31901	+180s au sol=200 accueil=91 forfaits=97 locations=33 retours=0 retard=0,024
+210.026	32800	+210s au sol=200 accueil=69 forfaits=120 locations=38 retours=0 retard=0,000
+240.071	33701	+240s au sol=200 accueil=47 forfaits=143 locations=43 retours=0 retard=0,017
+270.074	34601	+270s au sol=200 accueil=44 forfaits=154 locations=45 retours=0 retard=0,019
+300.037	35500	+300s au sol=200 accueil=39 forfaits=157 locations=49 retours=2 retard=0,016
+306.471	35693	68-ToRestaurant-Rope (9.65, 0.12, 5.14)
+327.2	36315	68-Ordering-Rope (-18.41, 0.24, 10.61)
+330.013	36399	+330s au sol=200 accueil=36 forfaits=162 locations=52 retours=3 retard=0,025
+330.514	36414	68-Dining-Rope (-18.41, 0.24, 10.61)
+342.475	36773	68-LeavingRestaurant-Rope (-18.41, 0.24, 10.55)
+348.707	36960	68-Bath-Rope (-11.83, 0.12, 4.30)
+360.065	37301	+360s au sol=200 accueil=30 forfaits=167 locations=59 retours=5 retard=0,010
+390.013	38199	+390s au sol=200 accueil=27 forfaits=171 locations=62 retours=6 retard=0,025
+420.051	39100	+420s au sol=200 accueil=25 forfaits=175 locations=65 retours=9 retard=0,030
+450.012	39999	+450s au sol=200 accueil=19 forfaits=178 locations=72 retours=16 retard=0,024
+480.035	40900	+480s au sol=200 accueil=15 forfaits=184 locations=75 retours=26 retard=0,014
+510.049	41800	+510s au sol=200 accueil=12 forfaits=186 locations=78 retours=38 retard=0,028
+540.074	42701	+540s au sol=200 accueil=8 forfaits=190 locations=82 retours=55 retard=0,020
+570.003	43599	+570s au sol=200 accueil=6 forfaits=192 locations=83 retours=64 retard=0,015
+600.018	44499	+600s au sol=200 accueil=0 forfaits=198 locations=92 retours=76 retard=0,030
+630.045	45400	+630s au sol=200 accueil=0 forfaits=200 locations=98 retours=91 retard=0,024
+660.083	46301	+660s au sol=200 accueil=0 forfaits=200 locations=100 retours=101 retard=0,029
+690.085	47201	+690s au sol=200 accueil=0 forfaits=200 locations=100 retours=112 retard=0,030
+720.008	48099	+720s au sol=200 accueil=0 forfaits=200 locations=100 retours=117 retard=0,020
+750.012	48999	+750s au sol=200 accueil=0 forfaits=200 locations=100 retours=127 retard=0,024
+780.009	49899	+780s au sol=200 accueil=0 forfaits=200 locations=100 retours=135 retard=0,021
+810.019	50799	+810s au sol=200 accueil=0 forfaits=200 locations=100 retours=138 retard=0,032
+840.03	51700	+840s au sol=200 accueil=0 forfaits=200 locations=100 retours=141 retard=0,009
+870.068	52601	+870s au sol=200 accueil=0 forfaits=200 locations=100 retours=146 retard=0,014
+900.053	53500	+900s au sol=200 accueil=0 forfaits=200 locations=100 retours=148 retard=0,032
+925.636	54268	68-Returning-Rope (-12.30, 0.12, 3.50)
+930.049	54400	+930s au sol=200 accueil=0 forfaits=200 locations=100 retours=153 retard=0,028
+932.059	54461	128-Activity-Parking (10.57, 0.12, -2.37)
+935.369	54560	128-Returning-Parking (9.65, 0.12, 5.14)
+955.254	55156	90-Bath-Carpet (-52.28, 0.12, 0.46)
+960.077	55301	+960s au sol=200 accueil=0 forfaits=200 locations=100 retours=158 retard=0,022
+971.316	55638	90-Returning-Carpet (-12.31, 0.12, 3.44)
+977.543	55825	86-Bath-Rope (-55.95, 0.12, 0.50)
+989.993	56199	+990s au sol=200 accueil=0 forfaits=200 locations=100 retours=162 retard=0,005
+995.011	56349	86-Returning-Rope (-12.30, 0.12, 3.50)
+1001.34	56539	109-Returning-Rope (-15.33, 0.12, -3.35)
+1002.042	56560	134-Returning-Rope (-12.46, 0.12, 1.84)
+1007.564	56726	187-Activity-Parking (45.48, 3.78, 9.29)
+1020.008	57099	+1020s au sol=200 accueil=0 forfaits=200 locations=100 retours=171 retard=0,020
+1050.008	57999	+1050s au sol=200 accueil=0 forfaits=200 locations=100 retours=176 retard=0,020
+1077.805	58833	187-Returning-Parking (9.65, 0.12, 5.20)
+1080.01	58899	+1080s au sol=200 accueil=0 forfaits=200 locations=100 retours=179 retard=0,022
+1097.067	59411	157-Bath-Carpet (-16.77, 0.12, 1.85)
+1098.972	59468	157-Returning-Carpet (-12.30, 0.12, 3.50)
+1105.693	59670	209-Bath-Tow (-19.15, 0.12, 1.43)
+1108.599	59757	209-Returning-Tow (-12.31, 0.12, 3.44)
+1110.003	59799	+1110s au sol=200 accueil=0 forfaits=200 locations=100 retours=186 retard=0,015
+1114.917	59946	259-Activity-Sorbiers (12.91, 0.12, -4.22)
+1119.732	60091	259-Returning-Sorbiers (9.65, 0.12, 5.20)
+1140.02	60699	+1140s au sol=200 accueil=0 forfaits=200 locations=100 retours=189 retard=0,032
+1170.008	61599	+1170s au sol=200 accueil=0 forfaits=200 locations=100 retours=189 retard=0,020
+1175.528	61765	161-Bath-Rope (-60.35, 2.54, 21.90)
+1200.009	62499	+1200s au sol=200 accueil=0 forfaits=200 locations=100 retours=189 retard=0,021
+1203.217	62595	161-Returning-Rope (-12.30, 0.12, 3.50)
+1225.905	63276	169-Bath-Carpet (-60.35, 2.54, 21.90)
+1230.021	63399	+1230s au sol=200 accueil=0 forfaits=200 locations=100 retours=190 retard=0,033
+1253.618	64107	169-Returning-Carpet (-12.31, 0.12, 3.44)
+1260.048	64300	+1260s au sol=200 accueil=0 forfaits=200 locations=100 retours=191 retard=0,027
+1260.049	64300	185-Returning-Carpet (-13.47, 0.12, -3.71)
+1261.757	64352	241-Bath-Parking (-62.45, 2.58, 8.53)
+1284.044	65020	241-Returning-Parking (-12.30, 0.12, 3.50)
+1290.066	65201	+1290s au sol=200 accueil=0 forfaits=200 locations=100 retours=192 retard=0,011
+1291.37	65240	235-Bath-Tow (-60.34, 2.54, 21.90)
+1319.057	66071	235-Returning-Tow (-12.31, 0.12, 3.37)
+1320.061	66101	+1320s au sol=200 accueil=0 forfaits=200 locations=100 retours=193 retard=0,006
+1324.675	66239	183-Bath-Rope (-18.60, 0.12, 1.55)
+1327.385	66320	183-Returning-Rope (-12.31, 0.12, 3.38)
+1333.608	66507	231-Bath-Rope (-44.73, 0.12, 0.50)
+1346.666	66899	231-Returning-Rope (-12.30, 0.12, 3.50)
+1350.078	67001	+1350s au sol=200 accueil=0 forfaits=200 locations=100 retours=195 retard=0,024
+1352.887	67085	249-Bath-Carpet (-32.07, 0.12, 0.80)
+1360.87	67325	249-Returning-Carpet (-12.30, 0.12, 3.50)
+1366.386	67490	251-Returning-Rope (-12.47, 0.12, 1.67)
+1380.081	67901	+1380s au sol=200 accueil=0 forfaits=200 locations=100 retours=198 retard=0,026
+1387.336	68119	265-Bath-Carpet (-60.34, 2.54, 21.90)
+1409.999	68799	+1410s au sol=200 accueil=0 forfaits=200 locations=100 retours=198 retard=0,010
+1415.006	68949	265-Returning-Carpet (-12.31, 0.12, 3.44)
+1421.517	69144	267-Bath-Rope (-36.26, 0.12, 0.51)
+1431.239	69436	267-Returning-Rope (-12.31, 0.12, 3.38)
+1438.35	69649	bilan sol=200 forfaits=200 locations=100 retours=200 suivis=21 départs=25,25,25,25,24,26,25,25
+1438.35	69649	terminé

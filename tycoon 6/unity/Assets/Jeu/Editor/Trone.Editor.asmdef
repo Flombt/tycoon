@@ -1,0 +1,6 @@
+{
+  "name": "Trone.Editor",
+  "rootNamespace": "Trone",
+  "references": ["Trone.Config", "Trone.Core", "Trone.Jeu", "Unity.InputSystem"],
+  "includePlatforms": ["Editor"]
+}

@@ -1,0 +1,185 @@
+"""Finition automatique et mesure des trajets, vérifiées dans Blender sur une petite scène fabriquée."""
+import json
+import shutil
+import subprocess
+import tempfile
+import sys
+import unittest
+from pathlib import Path
+
+ICI = Path(__file__).resolve().parent
+sys.path.insert(0, str(ICI.parents[1]))
+from usine import conception, modeles
+from atelier import themes, traces
+
+
+def recettes_motifs():
+    """Un fruit sur le chariot de la ferme et un poisson sur le pavillon du lagon."""
+    for exemple, cle, motif in (
+        ("ferme", "gouter", dict(fond="pave", face="a", contour=[
+            [0, 7], [1, 9], [3, 10], [2, 8], [1, 7], [3, 7.5], [5, 6], [5.5, 4],
+            [4, 1], [2, 0], [0, .6], [-2, 0], [-4, 1], [-5.5, 4], [-5, 6], [-3, 7.5]])),
+        ("parc-aquatique", "boutique", dict(fond="nuit", face="b", contour=[
+            [-5, 3], [-2, 1], [0, 2.5], [1, 4], [2.4, 2.5], [4, 2], [6, 0], [4, -2],
+            [1, -2.5], [-2, -1], [-5, -3], [-4, 0]])),
+    ):
+        concept = json.loads((ICI.parents[1] / "exemples" / f"{exemple}.json").read_bytes())
+        lieu = next(i for i in concept["installations"] if i["id"] == cle)
+        lieu.pop("totem", None)
+        lieu["motif"] = motif
+        yield conception.exiger(concept), cle
+
+
+class Finition(unittest.TestCase):
+    def test_retouche_de_motif_isolee(self):
+        for concept, cle in recettes_motifs():
+            with self.subTest(kiosque=cle), tempfile.TemporaryDirectory() as dossier:
+                premier = modeles.attendus(concept, Path(dossier))
+                lieu = next(i for i in concept["installations"] if i["id"] == cle)
+                lieu["motif"]["contour"][0][0] -= .1
+                nouveau = modeles.attendus(conception.exiger(concept), Path(dossier))
+                self.assertEqual([n for n in premier if premier[n] != nouveau[n]], [cle])
+
+    def test_motifs_en_relief_sur_cinq_niveaux(self):
+        try:
+            blender = modeles.blender()
+        except Exception as e:
+            self.skipTest(f"Blender absent : {e}")
+
+        def executer(*arguments):
+            r = subprocess.run([blender, "-b", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1",
+                                *arguments], capture_output=True, encoding="utf-8", errors="replace", timeout=180)
+            self.assertEqual(r.returncode, 0, (r.stdout + r.stderr)[-1500:])
+            return r.stdout.splitlines()
+
+        lecture = """import bpy, json
+from math import sin, cos, radians
+
+def hauteurs(*objets):
+    # Coordonnée selon la normale à la façade projetée par atelier/batir.vue.
+    # Son terme en x s'annule, y compris pour un niveau rangé loin du centre.
+    a, h = radians(46), radians(-11.5)
+    for o in objets:
+        for v in o.data.vertices:
+            p = o.matrix_world @ v.co
+            yield sin(a) * p.y + cos(a) * cos(h) * p.z
+
+for col in bpy.data.collections:
+    for obj in col.objects:
+        if not obj.name.startswith("Motif en relief"):
+            continue
+        cadre, = [o for o in col.objects if o.name.startswith("Cadre de l’insigne")]
+        ecart = None
+        if int(col.name.rsplit(" N", 1)[-1]) >= 3:
+            plaque, = [o for o in col.objects if o.name.startswith("enseigne")]
+            ecart = min(hauteurs(cadre, obj)) - max(hauteurs(plaque))
+        print("INSIGNE " + json.dumps(dict(niveau=col.name, sommets=len(obj.data.vertices),
+            face=[m.name for m in obj.data.materials], cadre=[m.name for m in cadre.data.materials],
+            volume=all(v > 0 for v in obj.dimensions), ecart=ecart)))
+"""
+        for concept, cle in recettes_motifs():
+            with self.subTest(kiosque=cle), tempfile.TemporaryDirectory() as dossier:
+                racine = Path(dossier)
+                fab = racine / "Fabrique"
+                fab.mkdir()
+                (fab / "concept.json").write_text(json.dumps(concept), encoding="utf-8")
+                lignes = executer("--python", str(ICI.parents[1] / "atelier/batir.py"), "--", dossier, cle)
+                bilan, = [json.loads(l[9:]) for l in lignes if l.startswith("RESULTAT ")]
+                self.assertEqual(bilan["id"], cle)
+                self.assertEqual(bilan["defauts"], [])
+                fiche = json.loads((fab / "fiches" / f"{cle}.json").read_bytes())["niveaux"]
+                lieu = next(i for i in concept["installations"] if i["id"] == cle)
+                largeur, profondeur = lieu["emprise"]
+                for n, palier in enumerate(lieu["paliers"], 1):
+                    niveau = fiche[str(n)]
+                    self.assertTrue((racine / "Assets/Jeu/Modeles" / f"{cle}_{n}.fbx").stat().st_size)
+                    self.assertEqual(len(niveau["places"]), palier["places"])
+                    self.assertEqual(len(niveau["employes"]), palier["places"])
+                    for place in niveau["places"]:
+                        self.assertEqual(place["access"][:3], [-largeur / 4, 0, -profondeur / 2 + .15])
+                        self.assertEqual(place["leave"][-3:], [largeur / 4, 0, -profondeur / 2 + .15])
+                # Ouvrir la source exportée à neuf. Une fiche valide ne prouve pas la présence de l'insigne.
+                lignes = executer(str(fab / "Blender" / f"{cle}.blend"), "--python-expr", lecture)
+                objets = [json.loads(l[8:]) for l in lignes if l.startswith("INSIGNE ")]
+                self.assertCountEqual([o["niveau"] for o in objets], [f"{cle} N{n}" for n in range(1, 6)])
+                points, fond, face = traces.insigne(lieu["motif"])
+                couleurs = themes.nuancer(themes.couleurs(concept["ambiance"]), themes.teinte(concept, lieu))
+                for o in objets:
+                    self.assertTrue(o["volume"])
+                    self.assertEqual(o["sommets"], 2 * len(points))
+                    self.assertEqual(o["face"], ["VF " + couleurs[face]])
+                    self.assertIn("VF " + couleurs[fond], o["cadre"])
+                    if o["ecart"] is not None:
+                        self.assertGreater(o["ecart"], 0, o["niveau"] + " · le médaillon masque le nom")
+
+    def lancer(self, script, preuve):
+        try:
+            blender = modeles.blender()
+        except Exception as e:
+            self.skipTest(f"Blender absent : {e}")
+        r = subprocess.run([blender, "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(ICI / script)],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+        self.assertIn(preuve, r.stdout, (r.stdout + r.stderr)[-1500:])
+
+    def test_scene(self):
+        self.lancer("controle_finition.py", "CONTROLE_FINITION_OK")
+
+    def test_pente_immergee_et_bord_sec(self):
+        """Une rampe sous l'eau garde sa pente. La rive émergée garde sa marche à la sortie."""
+        try:
+            blender = modeles.blender()
+        except Exception as e:
+            self.skipTest(f"Blender absent : {e}")
+        usine = ICI.parents[1]
+        with tempfile.TemporaryDirectory() as dossier:
+            fab = Path(dossier) / "Fabrique"
+            fab.mkdir()
+            shutil.copyfile(usine / "exemples/parc-aquatique.json", fab / "concept.json")
+            r = subprocess.run([blender, "-b", "--factory-startup", "--python-exit-code", "1",
+                                "--python", str(usine / "atelier" / "batir.py"), "--", dossier, "vagues", "n=1"],
+                               capture_output=True, encoding="utf-8", errors="replace", timeout=180)
+            self.assertEqual(r.returncode, 0, (r.stdout + r.stderr)[-1500:])
+            niveau = json.loads((fab / "fiches/vagues.json").read_bytes())["niveaux"]["1"]
+            self.assertGreater(len(niveau["places"]), 1)
+            for place in niveau["places"]:
+                for nom in ("access", "leave"):
+                    trajet = place[nom]
+                    marches = []
+                    for i in range(3, len(trajet), 3):
+                        x, y, z, a, b, c = trajet[i-3:i+3]
+                        if abs(y-b) > .035 and (a-x)**2 + (c-z)**2 < .05**2:
+                            marches.append((y, b))
+                    self.assertTrue(marches, f"{nom} · la marche du bord sec a disparu")
+                    self.assertGreaterEqual(min(min(m) for m in marches), -.06,
+                                            f"{nom} · marche ajoutée sous l'eau {marches}")
+
+    def test_derniers_paliers_circuits(self):
+        """Le contrôle rapide des exemples isolait chaque palier et perdait la comparaison N4 → N5."""
+        try:
+            blender = modeles.blender()
+        except Exception as e:
+            self.skipTest(f"Blender absent : {e}")
+        usine = ICI.parents[1]
+        for exemple, cle in (("ferme", "tracteurs"), ("parc-aquatique", "riviere")):
+            with self.subTest(circuit=cle), tempfile.TemporaryDirectory() as dossier:
+                fab = Path(dossier) / "Fabrique"
+                fab.mkdir()
+                shutil.copyfile(usine / "exemples" / f"{exemple}.json", fab / "concept.json")
+                r = subprocess.run([blender, "-b", "--factory-startup", "--python-exit-code", "1",
+                                    "--python", str(usine / "atelier" / "batir.py"), "--", dossier,
+                                    cle, "n=4,5", "sans-export"],
+                                   capture_output=True, encoding="utf-8", errors="replace", timeout=180)
+                trace = (r.stdout + r.stderr)[-1500:]
+                self.assertEqual(r.returncode, 0, trace)
+                resultats = [json.loads(l[9:]) for l in r.stdout.splitlines() if l.startswith("RESULTAT ")]
+                self.assertEqual([x["id"] for x in resultats], [cle], trace)
+                self.assertEqual(resultats[0]["defauts"], [])
+                self.assertEqual(set(resultats[0]["triangles"]), {"4", "5"})
+
+    def test_exemples(self):
+        """une brique de l'atelier retouchée ne casse aucun modèle d'exemple"""
+        self.lancer("controle_exemples.py", "CONTROLE_EXEMPLES_OK")
+
+
+if __name__ == "__main__":
+    unittest.main()

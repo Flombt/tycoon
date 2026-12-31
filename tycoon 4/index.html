@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="theme-color" content="#2f5e57">
+<title>THOCK! L’usine à claviers</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='3' width='30' height='28' rx='8' fill='%23b94518'/%3E%3Crect x='1' y='1' width='30' height='26' rx='8' fill='%23ef6a3a'/%3E%3Cpath d='M9 8h14v4h-5v11h-4V12H9z' fill='%23fff4dd'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="labels"><button id="next" hidden></button><button id="drone" hidden aria-label="Ouvrir le colis du drone"></button></div>
+
+<div id="purse">
+  <button id="gems" aria-label="Joyaux et coffrets"><span class="ico"></span><b>0</b><u>+</u></button>
+  <div id="coins"><span class="ico"></span><div><b>0</b><small></small></div></div>
+</div>
+<div id="tools"><div id="halls"></div><button id="center" hidden aria-label="Recentrer"></button></div>
+
+<div id="strip">
+  <div id="combo"><b>0</b><span>combo</span></div>
+  <div id="word" aria-live="off"></div>
+  <button id="frenzy" aria-label="Lancer la frénésie"><i></i><span>Frénésie</span></button>
+</div>
+
+<section id="sheet"><button id="sheet-close" aria-label="Fermer"></button><div id="sheet-body"></div></section>
+<nav id="tabs"></nav>
+<canvas id="fx"></canvas>
+<div id="start"><h1 aria-label="THOCK!"><span>T</span><span>H</span><span>O</span><span>C</span><span>K</span><span class="bang">!</span></h1><p>Appuie sur une touche</p></div>
+<div id="modal"></div>
+
+<script src="js/config/site.js"></script><script src="js/core/base.js"></script><script src="js/core/session.js"></script>
+<script src="js/audio/synth.js"></script><script src="js/audio/sound.js"></script><script src="js/view/gl.js"></script>
+<script src="js/view/world.js"></script><script src="js/view/deck.js"></script><script src="js/view/fx.js"></script>
+<script src="js/ui/hud.js"></script><script src="js/main.js"></script>
+</body>
+</html>

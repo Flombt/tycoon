@@ -1,0 +1,10 @@
+{
+  "titre": "Expliquer le choix et les refus de calibration par profil",
+  "controle": "Rejouer les sept profils sur cinq parcs. Conserver neuf essais, les tarifs et les mesures de référence. Vérifier les bornes, les pistes, le témoin sans achat, les égalités, les mesures non finies et le refus de la première minute dans test_scelles.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-premiere-minute/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/economie.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_scelles.py"
+  ]
+}

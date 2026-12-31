@@ -1,0 +1,427 @@
+{
+ "defauts": 0,
+ "pieces": {
+  "nombre": 61,
+  "defauts": [],
+  "raccords_verifies": [
+   "Dalle_4x4 répétée : sections gauche et droite identiques (10 points)",
+   "Plancher_4x4 répétée : sections gauche et droite identiques (34 points)",
+   "Toit_2P_4x4 répétée : sections gauche et droite identiques (34 points)",
+   "Verriere_4x4 répétée : sections gauche et droite identiques (42 points)",
+   "Couverture_Legere_4x4 répétée : sections gauche et droite identiques (24 points)",
+   "Rive_Egout_2P_4 répétée : sections gauche et droite identiques (15 points)",
+   "Rive_Egout_Toile_4 répétée : sections gauche et droite identiques (10 points)",
+   "Cheneau_2P_4 répétée : sections gauche et droite identiques (12 points)",
+   "Cheneau_Toile_4 répétée : sections gauche et droite identiques (12 points)",
+   "Solin_2P_4 répétée : sections gauche et droite identiques (7 points)",
+   "Solin_Toile_4 répétée : sections gauche et droite identiques (7 points)",
+   "Pignon_2P_4 reprend le profil de Toit_2P_4x4 (28 points)",
+   "Rive_Egout_2P_4 : dessous aligné, recouvrement de 50 mm",
+   "Angle_Rive_2P_G prolonge la rive (12 points)",
+   "Angle_Rive_2P_D prolonge la rive (12 points)",
+   "Pignon_Toile_4 reprend le profil de Couverture_Legere_4x4 (18 points)",
+   "Rive_Egout_Toile_4 : dessous aligné, recouvrement de 0 mm",
+   "Angle_Rive_Toile_G prolonge la rive (7 points)",
+   "Angle_Rive_Toile_D prolonge la rive (7 points)",
+   "Verriere_4x4 : mêmes appuis que Toit_2P_4x4",
+   "Facade_Pleine_Refuge_4 : largeur 3,76 m, pied à 0,06 m, tête à 2.96 m",
+   "Facade_Pleine_Refuge_4 : raccords de bord communs",
+   "Facade_Vitree_Refuge_4 : largeur 3,76 m, pied à 0,06 m, tête à 2.96 m",
+   "Facade_Vitree_Refuge_4 : raccords de bord communs",
+   "Facade_Entree_Refuge_4 : largeur 3,76 m, pied à 0,06 m, tête à 2.96 m",
+   "Facade_Entree_Refuge_4 : raccords de bord communs",
+   "Facade_Baie_Refuge_4 : largeur 3,76 m, pied à 0,06 m, tête à 2.96 m",
+   "Facade_Baie_Refuge_4 : raccords de bord communs",
+   "Facade_Porte_Service_Refuge_4 : largeur 3,76 m, pied à 0,06 m, tête à 2.96 m",
+   "Facade_Porte_Service_Refuge_4 : raccords de bord communs",
+   "Facade_Pleine_Aqua_4 : largeur 3,76 m, pied à 0,06 m, tête à 2.96 m",
+   "Facade_Pleine_Aqua_4 : raccords de bord communs",
+   "Facade_Vitree_Aqua_4 : largeur 3,76 m, pied à 0,06 m, tête à 2.96 m",
+   "Facade_Vitree_Aqua_4 : raccords de bord communs",
+   "Facade_Entree_Aqua_4 : largeur 3,76 m, pied à 0,06 m, tête à 2.96 m",
+   "Facade_Entree_Aqua_4 : raccords de bord communs",
+   "Facade_Baie_Aqua_4 : largeur 3,76 m, pied à 0,06 m, tête à 2.96 m",
+   "Facade_Baie_Aqua_4 : raccords de bord communs",
+   "Facade_Porte_Service_Aqua_4 : largeur 3,76 m, pied à 0,06 m, tête à 2.96 m",
+   "Facade_Porte_Service_Aqua_4 : raccords de bord communs",
+   "Facade_Muret_Aqua_4 : largeur 3,76 m, pied à 0,06 m, tête à 0.93 m",
+   "Facade_Muret_Aqua_4 : raccords de bord communs"
+  ],
+  "essai_Repetition_Refuge": {
+   "travees": 4,
+   "pieces": 58,
+   "jours": 0,
+   "croisements": 0
+  },
+  "essai_Repetition_Aqua": {
+   "travees": 4,
+   "pieces": 58,
+   "jours": 0,
+   "croisements": 0
+  },
+  "essai_Noue_Refuge": {
+   "travees": 4,
+   "pieces": 53,
+   "jours": 0,
+   "croisements": 0
+  },
+  "essai_Noue_Aqua": {
+   "travees": 4,
+   "pieces": 53,
+   "jours": 0,
+   "croisements": 0
+  }
+ },
+ "assemblages": {
+  "Kiosque_Refuge": {
+   "defauts": [],
+   "croisements": {},
+   "orientations": {
+    "0": {
+     "files": {
+      "01": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82
+     },
+     "degagement_min": 0.255
+    },
+    "90": {
+     "files": {
+      "01": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82
+     },
+     "degagement_min": 0.255
+    },
+    "180": {
+     "files": {
+      "01": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82
+     },
+     "degagement_min": 0.255
+    },
+    "270": {
+     "files": {
+      "01": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82
+     },
+     "degagement_min": 0.255
+    }
+   }
+  },
+  "Kiosque_Aqua": {
+   "defauts": [],
+   "croisements": {},
+   "orientations": {
+    "0": {
+     "files": {
+      "01": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82
+     },
+     "degagement_min": 0.255
+    },
+    "90": {
+     "files": {
+      "01": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82
+     },
+     "degagement_min": 0.255
+    },
+    "180": {
+     "files": {
+      "01": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82
+     },
+     "degagement_min": 0.255
+    },
+    "270": {
+     "files": {
+      "01": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82
+     },
+     "degagement_min": 0.255
+    }
+   }
+  },
+  "Restaurant_Refuge": {
+   "defauts": [],
+   "croisements": {},
+   "orientations": {
+    "0": {
+     "files": {
+      "01": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82,
+      "R_Passage_Salle": 3.76,
+      "R_Passage_Couvert": 1.88
+     },
+     "degagement_min": 0.255
+    },
+    "90": {
+     "files": {
+      "01": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82,
+      "R_Passage_Salle": 3.74,
+      "R_Passage_Couvert": 1.86
+     },
+     "degagement_min": 0.255
+    },
+    "180": {
+     "files": {
+      "01": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82,
+      "R_Passage_Salle": 3.76,
+      "R_Passage_Couvert": 1.88
+     },
+     "degagement_min": 0.255
+    },
+    "270": {
+     "files": {
+      "01": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82,
+      "R_Passage_Salle": 3.72,
+      "R_Passage_Couvert": 1.86
+     },
+     "degagement_min": 0.255
+    }
+   }
+  },
+  "Restaurant_Aqua": {
+   "defauts": [],
+   "croisements": {},
+   "orientations": {
+    "0": {
+     "files": {
+      "01": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82,
+      "R_Passage_Salle": 3.76,
+      "R_Passage_Couvert": 1.88
+     },
+     "degagement_min": 0.255
+    },
+    "90": {
+     "files": {
+      "01": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82,
+      "R_Passage_Salle": 3.72,
+      "R_Passage_Couvert": 1.86
+     },
+     "degagement_min": 0.255
+    },
+    "180": {
+     "files": {
+      "01": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82,
+      "R_Passage_Salle": 3.76,
+      "R_Passage_Couvert": 1.88
+     },
+     "degagement_min": 0.255
+    },
+    "270": {
+     "files": {
+      "01": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82,
+      "R_Passage_Salle": 3.72,
+      "R_Passage_Couvert": 1.86
+     },
+     "degagement_min": 0.255
+    }
+   }
+  },
+  "Halle_Refuge": {
+   "defauts": [],
+   "croisements": {},
+   "orientations": {
+    "0": {
+     "files": {
+      "01": 0.504,
+      "02": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82,
+      "R_Passage_Salle": 1.6,
+      "R_Passage_Tables_02": 1.82,
+      "R_Passage_Halle": 6.0
+     },
+     "degagement_min": 0.251
+    },
+    "90": {
+     "files": {
+      "01": 0.504,
+      "02": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82,
+      "R_Passage_Salle": 1.58,
+      "R_Passage_Tables_02": 1.82,
+      "R_Passage_Halle": 6.0
+     },
+     "degagement_min": 0.251
+    },
+    "180": {
+     "files": {
+      "01": 0.504,
+      "02": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82,
+      "R_Passage_Salle": 1.58,
+      "R_Passage_Tables_02": 1.82,
+      "R_Passage_Halle": 6.0
+     },
+     "degagement_min": 0.251
+    },
+    "270": {
+     "files": {
+      "01": 0.504,
+      "02": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82,
+      "R_Passage_Salle": 1.56,
+      "R_Passage_Tables_02": 1.82,
+      "R_Passage_Halle": 6.0
+     },
+     "degagement_min": 0.251
+    }
+   }
+  },
+  "Halle_Aqua": {
+   "defauts": [],
+   "croisements": {},
+   "orientations": {
+    "0": {
+     "files": {
+      "01": 0.504,
+      "02": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82,
+      "R_Passage_Salle": 2.4,
+      "R_Passage_Tables_02": 1.82,
+      "R_Passage_Halle": 6.0
+     },
+     "degagement_min": 0.251
+    },
+    "90": {
+     "files": {
+      "01": 0.504,
+      "02": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82,
+      "R_Passage_Salle": 2.4,
+      "R_Passage_Tables_02": 1.82,
+      "R_Passage_Halle": 6.0
+     },
+     "degagement_min": 0.251
+    },
+    "180": {
+     "files": {
+      "01": 0.504,
+      "02": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82,
+      "R_Passage_Salle": 2.4,
+      "R_Passage_Tables_02": 1.82,
+      "R_Passage_Halle": 6.0
+     },
+     "degagement_min": 0.251
+    },
+    "270": {
+     "files": {
+      "01": 0.504,
+      "02": 0.504
+     },
+     "passages": {
+      "R_Passage_Terrasse": 5.94,
+      "R_Passage_Sortie": 3.94,
+      "R_Passage_Tables_01": 3.82,
+      "R_Passage_Salle": 2.4,
+      "R_Passage_Tables_02": 1.82,
+      "R_Passage_Halle": 6.0
+     },
+     "degagement_min": 0.251
+    }
+   }
+  }
+ },
+ "assises_et_acces_stables": 53,
+ "unity": "TOTAL · 71 imports · 0 écarts"
+}

@@ -1,0 +1,547 @@
+{
+  "unites": "m-s",
+  "tolerance_m": 0.01,
+  "resolution_s": 0.002,
+  "objets": [
+    {
+      "id": "yacht-a",
+      "type": "bateau",
+      "demi_xy": [
+        2,
+        1
+      ],
+      "z_local": [
+        -1,
+        2
+      ],
+      "poses": [
+        {
+          "t": 0,
+          "xyz": [
+            -10,
+            0,
+            0
+          ],
+          "cap": 0
+        },
+        {
+          "t": 1,
+          "xyz": [
+            -4,
+            0.36,
+            0.12
+          ],
+          "cap": 0
+        },
+        {
+          "t": 2,
+          "xyz": [
+            1,
+            0.66,
+            0
+          ],
+          "cap": 0
+        }
+      ]
+    },
+    {
+      "id": "yacht-b",
+      "type": "bateau",
+      "demi_xy": [
+        2,
+        1
+      ],
+      "z_local": [
+        -1,
+        2
+      ],
+      "poses": [
+        {
+          "t": 0,
+          "xyz": [
+            6,
+            -4,
+            0
+          ],
+          "cap": 180
+        },
+        {
+          "t": 1,
+          "xyz": [
+            -1,
+            -4,
+            0.12
+          ],
+          "cap": 180
+        },
+        {
+          "t": 2,
+          "xyz": [
+            -8,
+            -4,
+            0
+          ],
+          "cap": 180
+        }
+      ]
+    },
+    {
+      "id": "quai",
+      "type": "quai",
+      "demi_xy": [
+        3,
+        1
+      ],
+      "z_local": [
+        -2,
+        1
+      ],
+      "poses": [
+        {
+          "t": 0,
+          "xyz": [
+            1,
+            2.9,
+            0
+          ],
+          "cap": 0
+        }
+      ]
+    },
+    {
+      "id": "defense",
+      "type": "pare-battage",
+      "demi_xy": [
+        2.5,
+        0.075
+      ],
+      "z_local": [
+        -0.4,
+        0.4
+      ],
+      "poses": [
+        {
+          "t": 0,
+          "xyz": [
+            1,
+            1.705,
+            0
+          ],
+          "cap": 0
+        }
+      ]
+    },
+    {
+      "id": "passerelle",
+      "type": "obstacle",
+      "demi_xy": [
+        1,
+        4
+      ],
+      "z_local": [
+        2.5,
+        3.2
+      ],
+      "poses": [
+        {
+          "t": 0,
+          "xyz": [
+            -7,
+            0,
+            0
+          ],
+          "cap": 0
+        }
+      ]
+    }
+  ],
+  "sondes": [
+    {
+      "bateau": "yacht-a",
+      "nom": "proue",
+      "t": 0,
+      "xy": [
+        -8.4,
+        0.0
+      ],
+      "eau_physique": 0,
+      "eau_visuelle": 0,
+      "flottaison": 0,
+      "quille": -1,
+      "pont": 1.35,
+      "fond": -4
+    },
+    {
+      "bateau": "yacht-a",
+      "nom": "poupe",
+      "t": 0,
+      "xy": [
+        -11.6,
+        0.0
+      ],
+      "eau_physique": 0,
+      "eau_visuelle": 0,
+      "flottaison": 0,
+      "quille": -1,
+      "pont": 1.35,
+      "fond": -4
+    },
+    {
+      "bateau": "yacht-a",
+      "nom": "babord",
+      "t": 0,
+      "xy": [
+        -10.0,
+        0.75
+      ],
+      "eau_physique": 0,
+      "eau_visuelle": 0,
+      "flottaison": 0,
+      "quille": -1,
+      "pont": 1.35,
+      "fond": -4
+    },
+    {
+      "bateau": "yacht-a",
+      "nom": "tribord",
+      "t": 0,
+      "xy": [
+        -10.0,
+        -0.75
+      ],
+      "eau_physique": 0,
+      "eau_visuelle": 0,
+      "flottaison": 0,
+      "quille": -1,
+      "pont": 1.35,
+      "fond": -4
+    },
+    {
+      "bateau": "yacht-a",
+      "nom": "proue",
+      "t": 1,
+      "xy": [
+        -2.4,
+        0.36
+      ],
+      "eau_physique": 0.12,
+      "eau_visuelle": 0.12,
+      "flottaison": 0.12,
+      "quille": -0.88,
+      "pont": 1.4700000000000002,
+      "fond": -4
+    },
+    {
+      "bateau": "yacht-a",
+      "nom": "poupe",
+      "t": 1,
+      "xy": [
+        -5.6,
+        0.36
+      ],
+      "eau_physique": 0.12,
+      "eau_visuelle": 0.12,
+      "flottaison": 0.12,
+      "quille": -0.88,
+      "pont": 1.4700000000000002,
+      "fond": -4
+    },
+    {
+      "bateau": "yacht-a",
+      "nom": "babord",
+      "t": 1,
+      "xy": [
+        -4.0,
+        1.11
+      ],
+      "eau_physique": 0.12,
+      "eau_visuelle": 0.12,
+      "flottaison": 0.12,
+      "quille": -0.88,
+      "pont": 1.4700000000000002,
+      "fond": -4
+    },
+    {
+      "bateau": "yacht-a",
+      "nom": "tribord",
+      "t": 1,
+      "xy": [
+        -4.0,
+        -0.39
+      ],
+      "eau_physique": 0.12,
+      "eau_visuelle": 0.12,
+      "flottaison": 0.12,
+      "quille": -0.88,
+      "pont": 1.4700000000000002,
+      "fond": -4
+    },
+    {
+      "bateau": "yacht-a",
+      "nom": "proue",
+      "t": 2,
+      "xy": [
+        2.6,
+        0.66
+      ],
+      "eau_physique": 0,
+      "eau_visuelle": 0,
+      "flottaison": 0,
+      "quille": -1,
+      "pont": 1.35,
+      "fond": -4
+    },
+    {
+      "bateau": "yacht-a",
+      "nom": "poupe",
+      "t": 2,
+      "xy": [
+        -0.6,
+        0.66
+      ],
+      "eau_physique": 0,
+      "eau_visuelle": 0,
+      "flottaison": 0,
+      "quille": -1,
+      "pont": 1.35,
+      "fond": -4
+    },
+    {
+      "bateau": "yacht-a",
+      "nom": "babord",
+      "t": 2,
+      "xy": [
+        1.0,
+        1.41
+      ],
+      "eau_physique": 0,
+      "eau_visuelle": 0,
+      "flottaison": 0,
+      "quille": -1,
+      "pont": 1.35,
+      "fond": -4
+    },
+    {
+      "bateau": "yacht-a",
+      "nom": "tribord",
+      "t": 2,
+      "xy": [
+        1.0,
+        -0.09
+      ],
+      "eau_physique": 0,
+      "eau_visuelle": 0,
+      "flottaison": 0,
+      "quille": -1,
+      "pont": 1.35,
+      "fond": -4
+    },
+    {
+      "bateau": "yacht-b",
+      "nom": "proue",
+      "t": 0,
+      "xy": [
+        4.4,
+        -4.0
+      ],
+      "eau_physique": 0,
+      "eau_visuelle": 0,
+      "flottaison": 0,
+      "quille": -1,
+      "pont": 1.35,
+      "fond": -4
+    },
+    {
+      "bateau": "yacht-b",
+      "nom": "poupe",
+      "t": 0,
+      "xy": [
+        7.6,
+        -4.0
+      ],
+      "eau_physique": 0,
+      "eau_visuelle": 0,
+      "flottaison": 0,
+      "quille": -1,
+      "pont": 1.35,
+      "fond": -4
+    },
+    {
+      "bateau": "yacht-b",
+      "nom": "babord",
+      "t": 0,
+      "xy": [
+        6.0,
+        -4.75
+      ],
+      "eau_physique": 0,
+      "eau_visuelle": 0,
+      "flottaison": 0,
+      "quille": -1,
+      "pont": 1.35,
+      "fond": -4
+    },
+    {
+      "bateau": "yacht-b",
+      "nom": "tribord",
+      "t": 0,
+      "xy": [
+        6.0,
+        -3.25
+      ],
+      "eau_physique": 0,
+      "eau_visuelle": 0,
+      "flottaison": 0,
+      "quille": -1,
+      "pont": 1.35,
+      "fond": -4
+    },
+    {
+      "bateau": "yacht-b",
+      "nom": "proue",
+      "t": 1,
+      "xy": [
+        -2.6,
+        -4.0
+      ],
+      "eau_physique": 0.12,
+      "eau_visuelle": 0.12,
+      "flottaison": 0.12,
+      "quille": -0.88,
+      "pont": 1.4700000000000002,
+      "fond": -4
+    },
+    {
+      "bateau": "yacht-b",
+      "nom": "poupe",
+      "t": 1,
+      "xy": [
+        0.6,
+        -4.0
+      ],
+      "eau_physique": 0.12,
+      "eau_visuelle": 0.12,
+      "flottaison": 0.12,
+      "quille": -0.88,
+      "pont": 1.4700000000000002,
+      "fond": -4
+    },
+    {
+      "bateau": "yacht-b",
+      "nom": "babord",
+      "t": 1,
+      "xy": [
+        -1.0,
+        -4.75
+      ],
+      "eau_physique": 0.12,
+      "eau_visuelle": 0.12,
+      "flottaison": 0.12,
+      "quille": -0.88,
+      "pont": 1.4700000000000002,
+      "fond": -4
+    },
+    {
+      "bateau": "yacht-b",
+      "nom": "tribord",
+      "t": 1,
+      "xy": [
+        -1.0,
+        -3.25
+      ],
+      "eau_physique": 0.12,
+      "eau_visuelle": 0.12,
+      "flottaison": 0.12,
+      "quille": -0.88,
+      "pont": 1.4700000000000002,
+      "fond": -4
+    },
+    {
+      "bateau": "yacht-b",
+      "nom": "proue",
+      "t": 2,
+      "xy": [
+        -9.6,
+        -4.0
+      ],
+      "eau_physique": 0,
+      "eau_visuelle": 0,
+      "flottaison": 0,
+      "quille": -1,
+      "pont": 1.35,
+      "fond": -4
+    },
+    {
+      "bateau": "yacht-b",
+      "nom": "poupe",
+      "t": 2,
+      "xy": [
+        -6.4,
+        -4.0
+      ],
+      "eau_physique": 0,
+      "eau_visuelle": 0,
+      "flottaison": 0,
+      "quille": -1,
+      "pont": 1.35,
+      "fond": -4
+    },
+    {
+      "bateau": "yacht-b",
+      "nom": "babord",
+      "t": 2,
+      "xy": [
+        -8.0,
+        -4.75
+      ],
+      "eau_physique": 0,
+      "eau_visuelle": 0,
+      "flottaison": 0,
+      "quille": -1,
+      "pont": 1.35,
+      "fond": -4
+    },
+    {
+      "bateau": "yacht-b",
+      "nom": "tribord",
+      "t": 2,
+      "xy": [
+        -8.0,
+        -3.25
+      ],
+      "eau_physique": 0,
+      "eau_visuelle": 0,
+      "flottaison": 0,
+      "quille": -1,
+      "pont": 1.35,
+      "fond": -4
+    }
+  ],
+  "amortisseurs": [
+    {
+      "bateau": "yacht-a",
+      "pare_battage": "defense",
+      "t": [
+        1.6,
+        2
+      ],
+      "zone_xy": [
+        [
+          -1.6,
+          1.62
+        ],
+        [
+          3.6,
+          1.79
+        ]
+      ],
+      "recouvrement_max_m": 0.04
+    }
+  ],
+  "seuils": {
+    "eau_m": 0.04,
+    "flottaison_m": 0.12,
+    "sous_quille_m": 0.25,
+    "pont_m": 0
+  }
+}

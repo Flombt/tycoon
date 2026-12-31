@@ -1,0 +1,20 @@
+{"etapes": [
+ {"fait": "vue", "nom": "01-depart", "x": 0, "z": -2, "l": 38},
+ {"fait": "vue", "nom": "02-depart-large", "x": 2, "z": 30, "l": 103},
+ {"fait": "controle", "nom": "depart"},
+ {"fait": "achat", "id": "fissure"},
+ {"fait": "achat", "id": "panisse"},
+ {"fait": "achat", "id": "sanitaires"},
+ {"fait": "achat", "id": "zone:1"},
+ {"fait": "achat", "id": "sprint"},
+ {"fait": "achat", "id": "jus"},
+ {"fait": "achat", "id": "zone:2"},
+ {"fait": "achat", "id": "cordes"},
+ {"fait": "vue", "nom": "03-parcelle-avant", "x": -18, "z": 98, "l": 52},
+ {"fait": "controle", "nom": "avant achat de l’arche"},
+ {"fait": "achat", "id": "arche"},
+ {"fait": "vue", "nom": "04-parcelle-apres", "x": -18, "z": 98, "l": 52},
+ {"fait": "vue", "nom": "05-parc-large", "x": 2, "z": 56, "l": 103},
+ {"fait": "vue", "nom": "06-lac", "x": 44, "z": 78, "l": 52},
+ {"fait": "controle", "nom": "parc complet"}
+]}

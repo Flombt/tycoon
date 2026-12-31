@@ -1,0 +1,774 @@
+{
+ "id": "val-des-fossiles",
+ "titre": "Le Val des Fossiles",
+ "theme": "fouilles paléontologiques",
+ "univers": "Au fond d'un canyon rouge, une petite équipe dégage un os, puis deux. Chaque amélioration fait avancer le chantier, jusqu'au squelette géant qui se dresse au-dessus des falaises.",
+ "evenement": {
+  "modele": "convoi-crane",
+  "icone": "star",
+  "titre": "Convoi du musée",
+  "raison": "Le musée loue le site et emporte un crâne pour son exposition."
+ },
+ "ambiance": {
+  "palette": "desert",
+  "sol": "terre",
+  "ciel": "#FBE2C4",
+  "couleurs": {
+   "a": "corail",
+   "b": "teal",
+   "c": "or_",
+   "embleme": "soleil",
+   "toit": "ocre4",
+   "toitj": "ocre2",
+   "pave": "calcaire3"
+  },
+  "monde": {
+   "sol": "E3A66B",
+   "bord": "C98650",
+   "chemin": "F6E2BE",
+   "bordure": "B9793F",
+   "route": "655F63",
+   "ciel": "FBE2C4",
+   "soleil": "FFE6BE",
+   "ombre": "A090B4",
+   "lisiere": "D08E58"
+  },
+  "decor": {
+   "arbre": [
+    "cactus",
+    "acacia"
+   ],
+   "arbuste": [
+    "herbes",
+    "buisson"
+   ],
+   "rocher": [
+    "roche-rouge"
+   ],
+   "fleur": [
+    "touffe-seche",
+    "massif"
+   ],
+   "banc": [
+    "banc"
+   ],
+   "lampe": [
+    "lampadaire"
+   ],
+   "poubelle": [
+    "poubelle"
+   ],
+   "objet": [
+    "cotes-enfouies",
+    "caisse-fossile",
+    "tonneau"
+   ],
+   "repere": [
+    "mesa"
+   ],
+   "lisiere": [
+    "aiguille-rouge",
+    "cactus",
+    "acacia",
+    "aiguille-basse"
+   ]
+  }
+ },
+ "zones": [
+  {
+   "titre": "La Carrière",
+   "accroche": "Les premiers os sortent du sable",
+   "nouveaute": "fouille au pinceau, puis tamis à eau"
+  },
+  {
+   "titre": "Le Laboratoire",
+   "accroche": "Les wagonnets et les moulages",
+   "nouveaute": "première attraction à véhicules, atelier et coin repos"
+  },
+  {
+   "titre": "Le Canyon des Géants",
+   "accroche": "Le squelette géant domine le site",
+   "nouveaute": "attraction vedette de douze mètres, théâtre et comptoir du musée"
+  }
+ ],
+ "parking": {
+  "titre": "Parking du canyon"
+ },
+ "installations": [
+  {
+   "id": "accueil",
+   "titre": "Billetterie",
+   "action": "Achètent leur entrée",
+   "unite": "entrées",
+   "role": "entrance",
+   "zone": 0,
+   "mode": "guichet",
+   "emprise": [
+    13,
+    7
+   ],
+   "hauteur": 6,
+   "attrait": 3,
+   "prix": 4,
+   "decor3d": "porte-fossile",
+   "paliers": [
+    {
+     "nom": "Poste de chantier",
+     "apport": "Un guichet pour ouvrir le site",
+     "places": 1,
+     "duree": 5,
+     "file": 8
+    },
+    {
+     "nom": "Deux guichets",
+     "apport": "Deux familles servies à la fois",
+     "places": 2,
+     "duree": 5,
+     "file": 10
+    },
+    {
+     "nom": "Auvent de toile",
+     "apport": "Une file à l’abri",
+     "places": 3,
+     "duree": 4.5,
+     "file": 14
+    },
+    {
+     "nom": "Porche d’ivoire",
+     "apport": "Quatre guichets",
+     "places": 4,
+     "duree": 4.5,
+     "file": 18
+    },
+    {
+     "nom": "Porte des Géants",
+     "apport": "Cinq guichets sous les défenses",
+     "places": 5,
+     "duree": 4,
+     "file": 22
+    }
+   ],
+   "ouvert": 1,
+   "personnel": "Guichetiers"
+  },
+  {
+   "id": "fouilles",
+   "titre": "Grand bac de fouilles",
+   "action": "Dégagent des os au pinceau",
+   "unite": "fouilles",
+   "role": "activity",
+   "zone": 0,
+   "mode": "poste",
+   "emprise": [
+    16,
+    13
+   ],
+   "hauteur": 5,
+   "attrait": 6,
+   "prix": 5,
+   "decor3d": "bac-fouilles", "icone": "Dig",
+   "paliers": [
+    {
+     "nom": "Premier carré",
+     "apport": "Quatre apprentis fouilleurs",
+     "places": 4,
+     "duree": 24,
+     "file": 8
+    },
+    {
+     "nom": "Carré balisé",
+     "apport": "Six places",
+     "places": 6,
+     "duree": 24,
+     "file": 11
+    },
+    {
+     "nom": "Dais de toile",
+     "apport": "Neuf places à l’ombre",
+     "places": 9,
+     "duree": 24,
+     "file": 14
+    },
+    {
+     "nom": "Grand quadrillage",
+     "apport": "Douze places",
+     "places": 12,
+     "duree": 24,
+     "file": 18
+    },
+    {
+     "nom": "Chantier école",
+     "apport": "Seize places et une nageoire entière",
+     "places": 16,
+     "duree": 24,
+     "file": 22
+    }
+   ],
+   "ouvert": 1,
+   "personnel": "Guides"
+  },
+  {
+   "id": "tamis",
+   "titre": "Tamis aux trésors",
+   "action": "Lavent leurs trouvailles",
+   "unite": "trouvailles",
+   "role": "activity",
+   "zone": 0,
+   "mode": "poste",
+   "emprise": [
+    12,
+    8
+   ],
+   "hauteur": 4.5,
+   "attrait": 4,
+   "prix": 4,
+   "decor3d": "tamis", "icone": "Sieve",
+   "paliers": [
+    {
+     "nom": "Une goulotte",
+     "apport": "Trois tamis",
+     "places": 3,
+     "duree": 20,
+     "file": 5
+    },
+    {
+     "nom": "Double goulotte",
+     "apport": "Cinq tamis",
+     "places": 5,
+     "duree": 20,
+     "file": 8
+    },
+    {
+     "nom": "Roue à eau",
+     "apport": "Sept tamis",
+     "places": 7,
+     "duree": 20,
+     "file": 10
+    },
+    {
+     "nom": "Auvent",
+     "apport": "Neuf tamis",
+     "places": 9,
+     "duree": 20,
+     "file": 13
+    },
+    {
+     "nom": "Grand lavoir",
+     "apport": "Douze tamis",
+     "places": 12,
+     "duree": 20,
+     "file": 16
+    }
+   ],
+   "requis": "fouilles",
+   "personnel": "Guides"
+  },
+  {
+   "id": "cantine",
+   "ouvert": 1,
+   "titre": "Cantine du chantier",
+   "action": "Prennent un repas chaud",
+   "unite": "repas",
+   "role": "food",
+   "zone": 0,
+   "mode": "guichet",
+   "emprise": [
+    8,
+    6
+   ],
+   "hauteur": 4.8,
+   "attrait": 3,
+   "prix": 4,
+   "decor3d": "kiosque",
+   "totem": "burger",
+   "paliers": [
+    {
+     "nom": "Chariot",
+     "apport": "Un cuisinier",
+     "places": 1,
+     "duree": 7,
+     "file": 5
+    },
+    {
+     "nom": "Cabane",
+     "apport": "Deux comptoirs",
+     "places": 2,
+     "duree": 7,
+     "file": 8
+    },
+    {
+     "nom": "Pignon de bois",
+     "apport": "Trois comptoirs",
+     "places": 3,
+     "duree": 6.5,
+     "file": 10
+    },
+    {
+     "nom": "Terrasse haute",
+     "apport": "Quatre comptoirs",
+     "places": 4,
+     "duree": 6,
+     "file": 13
+    },
+    {
+     "nom": "Grande cantine",
+     "apport": "Cinq comptoirs",
+     "places": 5,
+     "duree": 6,
+     "file": 16
+    }
+   ],
+   "personnel": "Cuisiniers"
+  },
+  {
+   "id": "sanitaires",
+   "titre": "Toilettes",
+   "action": "Passent aux toilettes",
+   "unite": "passages",
+   "role": "toilet",
+   "zone": 0,
+   "mode": "poste",
+   "emprise": [
+    8,
+    6
+   ],
+   "hauteur": 4,
+   "attrait": 1,
+   "prix": 1,
+   "decor3d": "cabines",
+   "paliers": [
+    {
+     "nom": "Deux cabines",
+     "apport": "Deux places",
+     "places": 2,
+     "duree": 14,
+     "file": 4
+    },
+    {
+     "nom": "Trois cabines",
+     "apport": "Trois places",
+     "places": 3,
+     "duree": 14,
+     "file": 6
+    },
+    {
+     "nom": "Bloc peint",
+     "apport": "Quatre places",
+     "places": 4,
+     "duree": 13,
+     "file": 8
+    },
+    {
+     "nom": "Lavabos",
+     "apport": "Six places",
+     "places": 6,
+     "duree": 13,
+     "file": 10
+    },
+    {
+     "nom": "Grand bloc",
+     "apport": "Huit places",
+     "places": 8,
+     "duree": 12,
+     "file": 12
+    }
+   ]
+  },
+  {
+   "id": "wagonnets",
+   "titre": "Wagonnets de la mine",
+   "action": "Filent dans les galeries",
+   "unite": "tours",
+   "role": "activity",
+   "zone": 1,
+   "mode": "circuit",
+   "emprise": [
+    17,
+    13
+   ],
+   "hauteur": 6.2,
+   "attrait": 7,
+   "prix": 8,
+   "decor3d": "mine-wagonnets", "icone": "Cart",
+   "paliers": [
+    {
+     "nom": "Voie de terre",
+     "apport": "Quatre wagonnets",
+     "places": 4,
+     "duree": 22,
+     "file": 6,
+     "intervalle": 5
+    },
+    {
+     "nom": "Portique",
+     "apport": "Cinq wagonnets",
+     "places": 5,
+     "duree": 22,
+     "file": 9,
+     "intervalle": 4.4
+    },
+    {
+     "nom": "Passerelle",
+     "apport": "Six wagonnets, départs rapprochés",
+     "places": 6,
+     "duree": 22,
+     "file": 12,
+     "intervalle": 3.7
+    },
+    {
+     "nom": "Arche de pierre",
+     "apport": "Huit wagonnets",
+     "places": 8,
+     "duree": 22,
+     "file": 15,
+     "intervalle": 2.8
+    },
+    {
+     "nom": "Chevalement",
+     "apport": "Neuf wagonnets",
+     "places": 9,
+     "duree": 22,
+     "file": 20,
+     "intervalle": 2.4
+    }
+   ],
+   "monture": "wagon"
+  },
+  {
+   "id": "labo",
+   "titre": "Atelier des moulages",
+   "action": "Moulent leur propre fossile",
+   "unite": "moulages",
+   "role": "activity",
+   "zone": 1,
+   "mode": "poste",
+   "emprise": [
+    13,
+    10
+   ],
+   "hauteur": 6,
+   "attrait": 6,
+   "prix": 9,
+   "decor3d": "atelier-moulage", "icone": "Shell",
+   "paliers": [
+    {
+     "nom": "Tente de terrain",
+     "apport": "Quatre établis",
+     "places": 4,
+     "duree": 28,
+     "file": 6
+    },
+    {
+     "nom": "Tente double",
+     "apport": "Six établis",
+     "places": 6,
+     "duree": 28,
+     "file": 9
+    },
+    {
+     "nom": "Halle de bois",
+     "apport": "Huit établis",
+     "places": 8,
+     "duree": 28,
+     "file": 11
+    },
+    {
+     "nom": "Verrière",
+     "apport": "Onze établis",
+     "places": 11,
+     "duree": 28,
+     "file": 14
+    },
+    {
+     "nom": "Laboratoire",
+     "apport": "Quatorze établis sous le crâne",
+     "places": 14,
+     "duree": 28,
+     "file": 18
+    }
+   ],
+   "personnel": "Mouleurs"
+  },
+  {
+   "id": "limonade",
+   "titre": "Limonade du canyon",
+   "action": "Boivent bien frais",
+   "unite": "boissons",
+   "role": "drink",
+   "zone": 1,
+   "mode": "guichet",
+   "emprise": [
+    7,
+    6
+   ],
+   "hauteur": 4.6,
+   "attrait": 2,
+   "prix": 3,
+   "decor3d": "kiosque",
+   "totem": "verre",
+   "paliers": [
+    {
+     "nom": "Petit chariot",
+     "apport": "Un comptoir",
+     "places": 1,
+     "duree": 6,
+     "file": 4
+    },
+    {
+     "nom": "Stand de toile",
+     "apport": "Deux comptoirs",
+     "places": 2,
+     "duree": 6,
+     "file": 7
+    },
+    {
+     "nom": "Pignon",
+     "apport": "Trois comptoirs",
+     "places": 3,
+     "duree": 5.5,
+     "file": 9
+    },
+    {
+     "nom": "Terrasse",
+     "apport": "Quatre comptoirs",
+     "places": 4,
+     "duree": 5.5,
+     "file": 12
+    },
+    {
+     "nom": "Grande buvette",
+     "apport": "Cinq comptoirs",
+     "places": 5,
+     "duree": 5,
+     "file": 15
+    }
+   ],
+   "personnel": "Serveurs"
+  },
+  {
+   "id": "oasis",
+   "titre": "Halte à l’ombre",
+   "action": "Soufflent un moment",
+   "unite": "pauses",
+   "role": "rest",
+   "zone": 1,
+   "mode": "poste",
+   "emprise": [
+    10,
+    7
+   ],
+   "hauteur": 3.6,
+   "attrait": 2,
+   "prix": 0,
+   "decor3d": "repos",
+   "paliers": [
+    {
+     "nom": "Quatre places",
+     "apport": "Un premier coin calme",
+     "places": 4,
+     "duree": 26,
+     "file": 3
+    },
+    {
+     "nom": "Parasols",
+     "apport": "Six places",
+     "places": 6,
+     "duree": 26,
+     "file": 5
+    },
+    {
+     "nom": "Terrasse",
+     "apport": "Huit places",
+     "places": 8,
+     "duree": 26,
+     "file": 7
+    },
+    {
+     "nom": "Guirlandes",
+     "apport": "Dix places",
+     "places": 10,
+     "duree": 26,
+     "file": 9
+    },
+    {
+     "nom": "Grand jardin",
+     "apport": "Douze places",
+     "places": 12,
+     "duree": 26,
+     "file": 12
+    }
+   ]
+  },
+  {
+   "id": "geant",
+   "titre": "Le Géant du Val",
+   "action": "Marchent autour du squelette",
+   "unite": "visites",
+   "role": "activity",
+   "zone": 2,
+   "mode": "circuit",
+   "emprise": [
+    22,
+    17
+   ],
+   "hauteur": 12,
+   "attrait": 12,
+   "prix": 15,
+   "decor3d": "squelette-geant", "icone": "Bone",
+   "paliers": [
+    {
+     "nom": "Les pattes",
+     "apport": "Quatre visiteurs au pied du bassin",
+     "places": 4,
+     "duree": 26,
+     "file": 8,
+     "intervalle": 6.5
+    },
+    {
+     "nom": "La queue",
+     "apport": "Cinq visiteurs, le squelette s’allonge",
+     "places": 5,
+     "duree": 26,
+     "file": 11,
+     "intervalle": 5.2
+    },
+    {
+     "nom": "La cage",
+     "apport": "Sept visiteurs sous les côtes",
+     "places": 7,
+     "duree": 27,
+     "file": 14,
+     "intervalle": 3.9
+    },
+    {
+     "nom": "Le cou",
+     "apport": "Neuf visiteurs, le cou se dresse",
+     "places": 9,
+     "duree": 28,
+     "file": 18,
+     "intervalle": 3.1
+    },
+    {
+     "nom": "Le Géant entier",
+     "apport": "Onze visiteurs face au crâne",
+     "places": 11,
+     "duree": 28,
+     "file": 24,
+     "intervalle": 2.6
+    }
+   ],
+   "vedette": true,
+   "personnel": "Guides"
+  },
+  {
+   "id": "theatre",
+   "titre": "Théâtre des âges",
+   "action": "Regardent l’histoire du Val",
+   "unite": "séances",
+   "role": "activity",
+   "zone": 2,
+   "mode": "groupe",
+   "emprise": [
+    18,
+    14
+   ],
+   "hauteur": 9,
+   "attrait": 9,
+   "prix": 10,
+   "decor3d": "spectacle",
+   "paliers": [
+    {
+     "nom": "Estrade",
+     "apport": "Dix spectateurs",
+     "places": 10,
+     "duree": 34,
+     "file": 10
+    },
+    {
+     "nom": "Rideaux",
+     "apport": "Quatorze spectateurs",
+     "places": 14,
+     "duree": 34,
+     "file": 14
+    },
+    {
+     "nom": "Gradins",
+     "apport": "Dix-neuf spectateurs",
+     "places": 19,
+     "duree": 34,
+     "file": 18
+    },
+    {
+     "nom": "Projecteurs",
+     "apport": "Vingt-cinq spectateurs",
+     "places": 25,
+     "duree": 34,
+     "file": 22
+    },
+    {
+     "nom": "Grande scène",
+     "apport": "Trente spectateurs",
+     "places": 30,
+     "duree": 34,
+     "file": 24
+    }
+   ],
+   "personnel": "Conteurs"
+  },
+  {
+   "id": "boutique",
+   "titre": "Comptoir du musée",
+   "action": "Choisissent un souvenir",
+   "unite": "souvenirs",
+   "role": "shop",
+   "zone": 2,
+   "mode": "guichet",
+   "emprise": [
+    9,
+    7
+   ],
+   "hauteur": 5,
+   "attrait": 3,
+   "prix": 7,
+   "decor3d": "boutique",
+   "paliers": [
+    {
+     "nom": "Étal",
+     "apport": "Un vendeur",
+     "places": 1,
+     "duree": 8,
+     "file": 4
+    },
+    {
+     "nom": "Cabane",
+     "apport": "Deux caisses",
+     "places": 2,
+     "duree": 8,
+     "file": 6
+    },
+    {
+     "nom": "Vitrine",
+     "apport": "Trois caisses",
+     "places": 3,
+     "duree": 7.5,
+     "file": 8
+    },
+    {
+     "nom": "Grande enseigne",
+     "apport": "Quatre caisses",
+     "places": 4,
+     "duree": 7,
+     "file": 11
+    },
+    {
+     "nom": "Maison du musée",
+     "apport": "Cinq caisses",
+     "places": 5,
+     "duree": 7,
+     "file": 14
+    }
+   ],
+   "personnel": "Vendeurs"
+  }
+ ]
+}

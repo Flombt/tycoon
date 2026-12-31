@@ -1,0 +1,6 @@
+{
+  "name": "Vallee.Core",
+  "rootNamespace": "Vallee",
+  "references": [],
+  "noEngineReferences": true
+}

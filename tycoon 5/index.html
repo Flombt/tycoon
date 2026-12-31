@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1230">
+<title>Orbitri</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%232F8FD8'/%3E%3Cellipse cx='16' cy='17' rx='15' ry='5' fill='none' stroke='%23FF7A2F' stroke-width='3' transform='rotate(-18 16 16)'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="scene" tabindex="0" aria-label="La station de tri. Flèches pour se déplacer, plus et moins pour zoomer."></canvas>
+<canvas id="over" aria-hidden="true"></canvas>
+
+<div id="hud" hidden>
+  <button id="planet" class="planet" data-act="carnet" aria-label="Propreté de l’orbite"></button>
+  <div class="purse">
+    <button id="gems" class="pill" data-act="gems" aria-label="Joyaux"></button>
+    <div id="coins" class="pill coins" aria-label="Pièces"></div>
+  </div>
+  <button id="center" class="round" data-act="center" aria-label="Recentrer la vue" hidden></button>
+  <div id="offer" hidden></div>
+  <nav>
+    <button id="boost" class="ticket" data-act="boost"></button>
+    <button id="book" class="cream" data-act="carnet"></button>
+    <button id="plant" class="dest" data-act="usine"></button>
+    <button id="tune" class="cream square" data-act="reglages" aria-label="Réglages"></button>
+  </nav>
+</div>
+
+<section id="sheet" role="dialog" aria-modal="false" aria-labelledby="tab" hidden>
+  <div id="grip"><i></i><h1 id="tab"></h1></div>
+  <button id="shut" data-act="close" aria-label="Fermer"></button>
+  <div id="page"></div>
+</section>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="halt" hidden></div>
+
+<script src="js/config/site.js"></script>
+<script src="js/core/track.js"></script>
+<script src="js/core/store.js"></script>
+<script src="js/core/wallet.js"></script>
+<script src="js/core/session.js"></script>
+<script src="js/view/gl.js"></script>
+<script src="js/view/kit.js"></script>
+<script src="js/view/models.js"></script>
+<script src="js/view/station.js"></script>
+<script src="js/view/world.js"></script>
+<script src="js/view/camera.js"></script>
+<script src="js/view/overlay.js"></script>
+<script src="js/audio/sound.js"></script>
+<script src="js/ui/icons.js"></script>
+<script src="js/ui/pages.js"></script>
+<script src="js/ui/hud.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

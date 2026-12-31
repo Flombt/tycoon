@@ -1,0 +1,45 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement name="safe-area" class="safe" picking-mode="Ignore">
+    <ui:VisualElement name="header" class="header">
+      <ui:VisualElement class="masthead">
+        <ui:VisualElement name="icon" class="icon" picking-mode="Ignore" />
+        <ui:Label name="title" class="title" />
+        <ui:Label name="wallet" class="wallet" />
+      </ui:VisualElement>
+      <ui:VisualElement class="status">
+        <ui:Label name="goal" class="goal" />
+        <ui:Label name="count" class="count" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:Label name="toast" class="toast" picking-mode="Ignore" />
+    <ui:VisualElement name="sheet" class="sheet">
+      <ui:VisualElement class="sheet-head">
+        <ui:Label name="sheet-title" class="sheet-title" />
+        <ui:Button name="close" text="Fermer" />
+      </ui:VisualElement>
+      <ui:ScrollView name="sheet-scroll" class="sheet-scroll">
+        <ui:VisualElement name="catalogue" />
+        <ui:VisualElement name="facility">
+          <ui:Label name="facility-name" class="name" />
+          <ui:Label name="activity" class="quiet" />
+          <ui:Label name="queue" class="details" />
+          <ui:Button name="upgrade-0" class="choice primary" />
+          <ui:Button name="upgrade-1" class="choice" />
+          <ui:Button name="upgrade-2" class="choice" />
+        </ui:VisualElement>
+        <ui:VisualElement name="options">
+          <ui:Toggle name="reduced" label="Mouvements réduits" />
+          <ui:Button name="save" text="Enregistrer" class="choice" />
+          <ui:Label name="storage" class="quiet" />
+          <ui:Label class="quiet" text="Glisser pour déplacer. Pincer ou utiliser la molette pour zoomer." />
+        </ui:VisualElement>
+      </ui:ScrollView>
+    </ui:VisualElement>
+    <ui:VisualElement name="dock" class="dock">
+      <ui:Button name="facilities" text="Bâtiments" class="primary" />
+      <ui:Button name="home" text="Centrer" />
+      <ui:Button name="pause" text="Pause" />
+      <ui:Button name="settings" text="Réglages" />
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,209 @@
+# Usine à Nuages
+
+Une manufacture de cuivre et de toile claire, perchée au-dessus de la mer de nuages. On y capte la vapeur, on file le nuage, on le teint d'aurore, puis chacun s'envole avec le sien.
+
+- Jouer : double-clic sur `Jouer.command` (Mac, portrait 486 × 864).
+- Modifier : changer `Fabrique/concept.json`, puis lancer `python -m usine produire "tycoon 3/unity"` depuis `IDLE_GAME_FACTORY`. Seules les étapes concernées sont refaites.
+- Modèles éditables : `Fabrique/Blender/*.blend`. Un modèle propre à ce jeu s'écrit dans `Fabrique/modeles/*.py`.
+- `Site.json`, `Vue.json`, la scène et les maillages sont générés : ne pas les corriger à la main.
+- Sauvegardes : dossier de l'application, deux profils séparés (partie et essai).
+
+## Vérifié dans le jeu compilé
+
+- Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran
+- Vue haut droite · ouverture · 28 px à droite pour 100 px de montée
+- Simulation à la capture · 1 véhicule(s) en mouvement, 2 en activité
+- Ouverture · 7 visiteurs, 4 ensembles, 2 mécanisme(s)
+- Activité et service payants ouverts dès le départ
+- Premier pas · circulation et attraction actives ensemble
+- bureau · 5 passages en 180 s · 20 pièces · première vente à 12.8 s
+- chaufferie · 24 passages en 180 s · 120 pièces · première vente à 7.4 s
+- cantine · 7 passages en 180 s · 35 pièces · première vente à 61.4 s
+- Prochaine attraction · Moulin à nuages
+- Point d’information visible et cliquable, fiche de l’entrée, retour au répertoire et solde intact
+- Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran
+- Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran
+- Véhicules · cinq témoins de séparation à l’écran
+- Ouverture de la boutique au pointeur et retour à la carte
+- Vidéo interrompue sans consommation de l’offre
+- Offre identique par le bouton et par le véhicule avec un car à quai
+- Gains normaux conservés sans pub
+- Le déplacement de la caméra n’ouvre et n’achète rien
+- Recentrage
+- Vue haut droite · après déplacement · 28 px à droite pour 100 px de montée
+- Vue haut droite · dézoom · 28 px à droite pour 100 px de montée
+- Vue haut droite · dézoom · 28 px à droite pour 100 px de montée
+- Zoom dans les deux sens · molette 1 et 120
+- Toucher un bâtiment ouvre sa fiche
+- Défiler sur un bouton d’achat n’achète rien
+- Un appui achète un seul niveau
+- Un devis déjà payé est refusé
+- Toucher en dehors ferme la fiche
+- Chacun marche sur un chemin dessiné, au départ
+- Le terrain s’agrandit avec chaque bâtiment ; avant l’achat, la forêt ne montre rien
+- Chacun marche sur un chemin dessiné, après une ouverture
+- molette réglages · 486×864 · aller et retour sans zoom ni achat
+- molette réglages · 486×864 texte agrandi · aller et retour sans zoom ni achat
+- molette réglages · 390×844 · aller et retour sans zoom ni achat
+- molette réglages · 390×844 texte agrandi · aller et retour sans zoom ni achat
+- molette réglages · 360×640 · aller et retour sans zoom ni achat
+- molette réglages · 360×640 texte agrandi · aller et retour sans zoom ni achat
+- 48 fiches lues sur 3 formats, texte normal et agrandi
+- Zone sûre avec encoche et barre du bas
+- Travaux · installation · attente à 99 % puis niveau 2 / 5
+- Travaux · parking · attente à 99 % puis niveau 3 / 10
+- Deux profils indépendants, partie reprise avec ses visiteurs
+- Tout au maximum depuis les réglages, sans toucher aux sauvegardes, puis retour à la partie
+- Échec du disque simulé, joyaux et identifiant de commande annulés ensemble
+- Réinitialisation annulée si la sauvegarde ne peut pas être écrite
+- Sauvegarde rétablie dès la libération du dossier
+- Sauvegarde écrite et relue
+- Sans argent, rien ne s’achète, et le bouton montre seulement le prix
+- Suivre un visiteur, puis reprendre la main en glissant
+- Renommer et réinitialiser demandent une confirmation, le retour fonctionne
+- Passagers en mouvement · Moulin à nuages
+- Passagers en mouvement · Théâtre d'orage
+- Tous les niveaux construits jusqu’au dernier dans le vrai lecteur
+- Chacun marche sur un chemin dessiné, parc complet
+- Attraction vedette · Tour d'envol
+- Vue haut droite · panorama · 28 px à droite pour 100 px de montée
+- Passagers en mouvement · Moulin à nuages
+- Passagers en mouvement · Théâtre d'orage
+- Fluidité mesurée sur ce PC avec le parc complet
+- cas géométriques de passage : 20.0
+- paysage_accueil_x : -3.4
+- paysage_accueil_z : -2.6
+- paysage_accueil_largeur : 43.4
+- paysage_accueil_elements : 0.0
+- paysage_accueil_visibles : 0.0
+- haut_bureau : 0.6
+- haut_chaufferie : 0.8
+- haut_cantine : 0.7
+- amorce_pas : 3510.0
+- premiere_vente_pas_bureau : 385.0
+- premiere_vente_pas_chaufferie : 222.0
+- premiere_vente_pas_cantine : 1842.0
+- lumiere_initiale : 1.0
+- lumiere_douce : 0.8
+- lumiere_forte : 1.2
+- portrait_390_844_x : -3.3
+- portrait_390_844_z : -2.9
+- portrait_390_844_largeur : 43.4
+- portrait_390_844_haut_bureau : 0.6
+- portrait_390_844_haut_chaufferie : 0.7
+- portrait_390_844_haut_cantine : 0.6
+- portrait_360_640_x : -3.4
+- portrait_360_640_z : -2.6
+- portrait_360_640_largeur : 43.4
+- portrait_360_640_haut_bureau : 0.6
+- portrait_360_640_haut_chaufferie : 0.8
+- portrait_360_640_haut_cantine : 0.7
+- visite_navette_niveau : 2.0
+- visite_navette_pas : 1800.0
+- visite_navette_positions : 262.0
+- visite_navette_recouvrements : 0.0
+- visite_navette_ecart_px : 169.5
+- visite_arrivee_images : 239.0
+- visite_depart_images : 400.0
+- visite_recouvrements : 71.0
+- visite_cadrages : 7.0
+- visite_ecart_px : 3.5
+- Largeur après un cran 1 : 36.3
+- Largeur après un cran 120 : 36.3
+- commandes_texte_486_normal : 15.0
+- molette réglages · 486×864 · avant : 0.0
+- molette réglages · 486×864 · aller : 72.0
+- molette réglages · 486×864 · retour : 0.0
+- molette réglages · 486×864 · dérive caméra m : 0.0
+- commandes_texte_486_agrandi : 18.0
+- molette réglages · 486×864 texte agrandi · avant : 0.0
+- molette réglages · 486×864 texte agrandi · aller : 72.0
+- molette réglages · 486×864 texte agrandi · retour : 0.0
+- molette réglages · 486×864 texte agrandi · dérive caméra m : 0.0
+- commandes_texte_390_normal : 15.0
+- molette réglages · 390×844 · avant : 0.0
+- molette réglages · 390×844 · aller : 72.0
+- molette réglages · 390×844 · retour : 0.0
+- molette réglages · 390×844 · dérive caméra m : 0.0
+- commandes_texte_390_agrandi : 18.0
+- molette réglages · 390×844 texte agrandi · avant : 0.0
+- molette réglages · 390×844 texte agrandi · aller : 72.0
+- molette réglages · 390×844 texte agrandi · retour : 0.0
+- molette réglages · 390×844 texte agrandi · dérive caméra m : 0.0
+- commandes_texte_360_normal : 15.0
+- molette réglages · 360×640 · avant : 0.0
+- molette réglages · 360×640 · aller : 72.0
+- molette réglages · 360×640 · retour : 0.0
+- molette réglages · 360×640 · dérive caméra m : 0.0
+- commandes_texte_360_agrandi : 18.0
+- molette réglages · 360×640 texte agrandi · avant : 0.0
+- molette réglages · 360×640 texte agrandi · aller : 72.0
+- molette réglages · 360×640 texte agrandi · retour : 0.0
+- molette réglages · 360×640 texte agrandi · dérive caméra m : 0.0
+- fiches contrôlées : 48.0
+- commandes_formats : 6.0
+- commandes_cibles : 402.0
+- commandes_points : 2010.0
+- commandes_defilement : 107.0
+- commandes_libelles : 1161.0
+- commandes_agrandis : 576.0
+- travaux_installation_niveau : 1.0
+- travaux_installation_limite : 5.0
+- travaux_installation_cycle : 1.0
+- travaux_installation_attente_pct : 99.0
+- travaux_installation_sortie_pct : 99.0
+- travaux_installation_pas : 1091.0
+- travaux_installation_fin_pct : 40.0
+- travaux_parking_niveau : 2.0
+- travaux_parking_limite : 10.0
+- travaux_parking_navette : 1.0
+- travaux_parking_attente_pct : 99.0
+- travaux_parking_pas : 272.0
+- travaux_parking_fin_pct : 30.0
+- ouverture tout au maximum ms : 1389.0
+- 3-ouverture-moulin · passagers : 1.0
+- 3-ouverture-orage · passagers : 1.0
+- visiteurs du parc complet : 93.0
+- paysage_parc_x : 0.0
+- paysage_parc_z : 75.7
+- paysage_parc_largeur : 123.6
+- paysage_parc_elements : 0.0
+- paysage_parc_visibles : 0.0
+- quartier_1_batiments : 5.0
+- quartier_1_cadres : 5.0
+- quartier_1_masques : 0.0
+- quartier_1_largeur : 42.2
+- quartier_1_marge_px : 9.2
+- quartier_1_debord_px : 0.0
+- quartier_2_batiments : 4.0
+- quartier_2_cadres : 4.0
+- quartier_2_masques : 0.0
+- quartier_2_largeur : 35.2
+- quartier_2_marge_px : 11.1
+- quartier_2_debord_px : 0.0
+- quartier_3_batiments : 4.0
+- quartier_3_cadres : 4.0
+- quartier_3_masques : 0.0
+- quartier_3_largeur : 47.5
+- quartier_3_marge_px : 8.2
+- quartier_3_debord_px : 0.0
+- 6-cycle · passagers : 3.0
+- 6-cycle-orage · passagers : 6.0
+- allées contrôlées sous le relief : 10.0
+- couples pièce fixe hors relief et allée : 75.0
+- couples rotation et allée : 20.0
+- image moyenne ms · vue proche : 0.5
+- image 95e centile ms · vue proche : 0.6
+- image moyenne ms · vue large : 0.6
+- image 95e centile ms · vue large : 0.6
+- mémoire Mo : 252.0
+- lots de foule : 11.0
+- sons joués : 52.0
+- rendu hors écran : 0.0
+
+Progression complète calculée : 3.63 h pour un joueur actif.
+
+## Non vérifié
+
+- Aucun essai sur téléphone, aucun APK (à demander explicitement).
+- L'intérêt du jeu dans la durée se juge en jouant.

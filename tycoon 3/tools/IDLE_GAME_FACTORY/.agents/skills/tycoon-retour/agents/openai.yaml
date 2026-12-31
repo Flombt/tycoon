@@ -1,0 +1,4 @@
+interface:
+  display_name: "Gains hors ligne"
+  short_description: "Régler les retours, la vidéo ×2 et le paiement ×3"
+  default_prompt: "Utilise $tycoon-retour. Intègre le retour hors ligne et prouve que les trois choix produisent le bon total après redémarrage."

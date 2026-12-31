@@ -1,0 +1,6 @@
+{
+  "name": "Trone.Core",
+  "rootNamespace": "Trone",
+  "references": ["Trone.Config"],
+  "noEngineReferences": true
+}

@@ -1,0 +1,516 @@
+{
+ "levels": {
+  "1": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol",
+     "max_top": 0.127,
+     "reason": "Surface foulée par les visiteurs, haute de 12 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol",
+      "Tour de jeu"
+     ],
+     "box": [
+      [
+       -2.791,
+       2.6378,
+       0.113
+      ],
+      [
+       -1.357,
+       4.0718,
+       0.117
+      ]
+     ],
+     "reason": "Tour de jeu est posé sur Sol, emboîtement de 0.0 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "Sol",
+    "Tour de jeu"
+   ],
+   "open_materials": {
+    "Sol": [
+     "VF tapis",
+     "VF tapis2"
+    ],
+    "Tour de jeu": [
+     "VF cobalt",
+     "VF corail",
+     "VF creme"
+    ]
+   }
+  },
+  "2": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.001",
+     "max_top": 0.242,
+     "reason": "Surface foulée par les visiteurs, haute de 24 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.001",
+      "Tour de jeu.001"
+     ],
+     "box": [
+      [
+       -3.096,
+       2.3738,
+       0.113
+      ],
+      [
+       -1.662,
+       3.8078,
+       0.117
+      ]
+     ],
+     "reason": "Tour de jeu.001 est posé sur Sol.001, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure",
+      "enseigne"
+     ],
+     "box": [
+      [
+       -1.502,
+       -4.852,
+       1.848
+      ],
+      [
+       1.502,
+       -4.778,
+       2.352
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et enseigne, épaisseur commune de 7.0 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Sol.001",
+    "Tour de jeu.001",
+    "enseigne"
+   ],
+   "open_materials": {
+    "Sol.001": [
+     "VF tapis",
+     "VF tapis2"
+    ],
+    "Tour de jeu.001": [
+     "VF cobalt",
+     "VF corail",
+     "VF creme"
+    ],
+    "enseigne": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "3": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.002",
+     "max_top": 0.242,
+     "reason": "Surface foulée par les visiteurs, haute de 24 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.002",
+      "Structure.001"
+     ],
+     "box": [
+      [
+       -4.383,
+       -2.32,
+       0.098
+      ],
+      [
+       4.2875,
+       0.0744,
+       0.242
+      ]
+     ],
+     "reason": "Structure.001 est posé sur Sol.002, emboîtement de 14.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.002",
+      "Tour de jeu.002"
+     ],
+     "box": [
+      [
+       -3.3705,
+       2.1362,
+       0.113
+      ],
+      [
+       -1.9365,
+       3.5702,
+       0.117
+      ]
+     ],
+     "reason": "Tour de jeu.002 est posé sur Sol.002, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.002",
+      "Tour de jeu.003"
+     ],
+     "box": [
+      [
+       1.6711,
+       2.345,
+       0.098
+      ],
+      [
+       3.1051,
+       3.779,
+       0.127
+      ]
+     ],
+     "reason": "Tour de jeu.003 est posé sur Sol.002, emboîtement de 2.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure.001",
+      "enseigne.001"
+     ],
+     "box": [
+      [
+       -1.502,
+       -4.852,
+       1.848
+      ],
+      [
+       1.502,
+       -4.778,
+       2.352
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et enseigne, épaisseur commune de 7.0 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Sol.002",
+    "Tour de jeu.002",
+    "Tour de jeu.003",
+    "enseigne.001"
+   ],
+   "open_materials": {
+    "Sol.002": [
+     "VF tapis",
+     "VF tapis2"
+    ],
+    "Tour de jeu.002": [
+     "VF cobalt",
+     "VF corail",
+     "VF creme"
+    ],
+    "Tour de jeu.003": [
+     "VF cobalt",
+     "VF creme",
+     "VF or_"
+    ],
+    "enseigne.001": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "4": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.003",
+     "max_top": 0.242,
+     "reason": "Surface foulée par les visiteurs, haute de 24 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.003",
+      "Structure.002"
+     ],
+     "box": [
+      [
+       -4.7344,
+       -2.9805,
+       0.098
+      ],
+      [
+       4.6301,
+       -0.444,
+       0.242
+      ]
+     ],
+     "reason": "Structure.002 est posé sur Sol.003, emboîtement de 14.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.003",
+      "Tour de jeu.004"
+     ],
+     "box": [
+      [
+       -3.6145,
+       1.925,
+       0.113
+      ],
+      [
+       -2.1805,
+       3.359,
+       0.117
+      ]
+     ],
+     "reason": "Tour de jeu.004 est posé sur Sol.003, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.003",
+      "Tour de jeu.005"
+     ],
+     "box": [
+      [
+       1.8907,
+       2.153,
+       0.113
+      ],
+      [
+       3.3248,
+       3.587,
+       0.127
+      ]
+     ],
+     "reason": "Tour de jeu.005 est posé sur Sol.003, emboîtement de 1.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.003",
+      "Tour de jeu.006"
+     ],
+     "box": [
+      [
+       -0.717,
+       2.381,
+       0.098
+      ],
+      [
+       0.717,
+       3.815,
+       0.117
+      ]
+     ],
+     "reason": "Tour de jeu.006 est posé sur Sol.003, emboîtement de 1.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure.002",
+      "enseigne.002"
+     ],
+     "box": [
+      [
+       -1.502,
+       -4.852,
+       1.848
+      ],
+      [
+       1.502,
+       -4.778,
+       2.352
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et enseigne, épaisseur commune de 7.0 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Sol.003",
+    "Tour de jeu.004",
+    "Tour de jeu.005",
+    "Tour de jeu.006",
+    "enseigne.002"
+   ],
+   "open_materials": {
+    "Sol.003": [
+     "VF tapis",
+     "VF tapis2"
+    ],
+    "Tour de jeu.004": [
+     "VF cobalt",
+     "VF corail",
+     "VF creme"
+    ],
+    "Tour de jeu.005": [
+     "VF cobalt",
+     "VF creme",
+     "VF or_"
+    ],
+    "Tour de jeu.006": [
+     "VF corail",
+     "VF creme",
+     "VF or_"
+    ],
+    "enseigne.002": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "5": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.004",
+     "max_top": 0.242,
+     "reason": "Surface foulée par les visiteurs, haute de 24 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.004",
+      "Structure.003"
+     ],
+     "box": [
+      [
+       -4.954,
+       -3.3933,
+       0.098
+      ],
+      [
+       4.8442,
+       -0.768,
+       0.242
+      ]
+     ],
+     "reason": "Structure.003 est posé sur Sol.004, emboîtement de 14.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.004",
+      "Tour de jeu.007"
+     ],
+     "box": [
+      [
+       -3.767,
+       1.793,
+       0.098
+      ],
+      [
+       -2.333,
+       3.227,
+       0.117
+      ]
+     ],
+     "reason": "Tour de jeu.007 est posé sur Sol.004, emboîtement de 1.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.004",
+      "Tour de jeu.008"
+     ],
+     "box": [
+      [
+       2.028,
+       2.033,
+       0.098
+      ],
+      [
+       3.462,
+       3.467,
+       0.127
+      ]
+     ],
+     "reason": "Tour de jeu.008 est posé sur Sol.004, emboîtement de 2.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.004",
+      "Tour de jeu.009"
+     ],
+     "box": [
+      [
+       -0.717,
+       2.273,
+       0.113
+      ],
+      [
+       0.717,
+       3.707,
+       0.117
+      ]
+     ],
+     "reason": "Tour de jeu.009 est posé sur Sol.004, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure.003",
+      "enseigne.003"
+     ],
+     "box": [
+      [
+       -1.502,
+       -4.852,
+       1.848
+      ],
+      [
+       1.502,
+       -4.778,
+       2.352
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et enseigne, épaisseur commune de 7.0 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Sol.004",
+    "Tour de jeu.007",
+    "Tour de jeu.008",
+    "Tour de jeu.009",
+    "enseigne.003"
+   ],
+   "open_materials": {
+    "Sol.004": [
+     "VF tapis",
+     "VF tapis2"
+    ],
+    "Tour de jeu.007": [
+     "VF cobalt",
+     "VF corail",
+     "VF creme"
+    ],
+    "Tour de jeu.008": [
+     "VF cobalt",
+     "VF creme",
+     "VF or_"
+    ],
+    "Tour de jeu.009": [
+     "VF corail",
+     "VF creme",
+     "VF or_"
+    ],
+    "enseigne.003": [
+     "VF ivoire"
+    ]
+   }
+  }
+ },
+ "regles": "3f0ca1e728fcb60f"
+}

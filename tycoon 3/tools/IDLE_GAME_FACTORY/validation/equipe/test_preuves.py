@@ -1,0 +1,544 @@
+"""Dossiers de preuves synthétiques, sans projet Unity et sans exécution du jeu."""
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+import zlib
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from usine import chaine, modeles, parking, premier_jeu, preuves
+from usine import plateforme
+from usine.commun import ecrire
+
+
+# Mesures de ParkReview.Load, indépendantes du jeu, de la taille et de la caméra.
+CHARGE = {"image moyenne ms · vue proche": 0.3, "image 95e centile ms · vue proche": 0.4,
+          "image moyenne ms · vue large": 0.3, "image 95e centile ms · vue large": 0.4,
+          "mémoire Mo": 213.8, "lots de foule": 7, "sons joués": 54}
+PASSAGES = {"cas géométriques de passage": 20, "allées contrôlées sous le relief": 1,
+            "couples pièce fixe hors relief et allée": 2, "couples rotation et allée": 0}
+SORTIES = dict(visiteurs=75, sorties_limite_s=.5, sorties_interruptions=0)
+
+
+def sortie(nom="roue_N1", mode="manege", groupe=4, pas=16):
+    cycle = dict(places=4, file=groupe, passagers=groupe, sortie_pas=pas)
+    if pas >= 16:
+        cycle["reprise_sortie_pas"] = 16
+    traces = dict(segments=15 if groupe > 1 else 0, paires_pas=12 if groupe > 1 else 0,
+                  croisements_entre_pas=0, superposition_s=0, continu_s=0, marge_continue_s=.5)
+    return {f"{mode}_{nom}_{k}": v for k, v in cycle.items()} | {f"sortie_{nom}_{k}": v for k, v in traces.items()}
+
+
+# Les noms changent d'un système à l'autre : les demander à plateforme.
+EXE_REVUE, EXE_LIVRE = (plateforme.programme(plateforme.lecteur(essais)).as_posix() for essais in (True, False))
+PIECES = [Path(p).as_posix() for p in plateforme.pieces()]
+
+
+class Charge(unittest.TestCase):
+    def valide(self, mesures):
+        return preuves.revue_complete(dict(termine=True, integrale=True, defauts=[], verifie=["Charge"],
+                                           mesures=[dict(nom=k, valeur=v) for k, v in mesures.items()]))
+
+    def test_sondes_obligatoires_meme_avec_le_marqueur_integral(self):
+        self.assertTrue(self.valide(CHARGE))  # avant l'indicateur de rendu hors écran
+        rapport = CHARGE | {"rendu hors écran": 1, "amorce_pas": 0, "lots de foule": 0, "sons joués": 0}
+        self.assertTrue(self.valide(rapport))
+        for absent in CHARGE:
+            with self.subTest(absent=absent):
+                self.assertFalse(self.valide({k: v for k, v in rapport.items() if k != absent}))
+
+    def test_coordonnees_signees_sans_relacher_les_compteurs(self):
+        vue = {f"paysage_{etat}_{axe}": -35.1 for etat in ("accueil", "parc") for axe in ("x", "z")}
+        vue.update({f"portrait_{taille}_{axe}": -7 for taille in ("360_640", "390_844") for axe in ("x", "z")})
+        self.assertFalse(self.valide(CHARGE | dict(portrait_360_640_largeur=-2)))
+        self.assertTrue(self.valide(CHARGE | vue))
+        for cle, valeur in (("paysage_parc_x", True), ("paysage_parc_z", float("-inf")),
+                            ("paysage_accueil_x", "2"), ("paysage_parc_elements", -1),
+                            ("paysage_accueil_largeur", -4), ("paysage_autre_x", -2)):
+            with self.subTest(cle=cle):
+                self.assertFalse(self.valide(CHARGE | vue | {cle: valeur}))
+
+    def test_charge_invalide_et_limite_du_lecteur(self):
+        p95 = "image 95e centile ms · vue large"
+        self.assertTrue(self.valide(CHARGE | {p95: 16.600000381469727, "rendu hors écran": 0}))
+        for nom, valeur in ((p95, 16.61), (p95, 0), (p95, float("nan")), ("image moyenne ms · vue proche", 0),
+                            ("mémoire Mo", 0), ("mémoire Mo", float("inf")), ("mémoire Mo", True),
+                            ("lots de foule", 2.5), ("sons joués", -1), ("rendu hors écran", 2)):
+            with self.subTest(nom=nom, valeur=valeur):
+                self.assertFalse(self.valide(CHARGE | {nom: valeur}))
+
+
+class Passages(unittest.TestCase):
+    def test_sortie_longue_courte_et_passager_seul(self):
+        niveau = dict(slots=4, queue=10, places=[dict(mode="manege")])
+        site = dict(facilities=[dict(id="roue", role="activity", batch=True, levels=[niveau])])
+        valide = SORTIES | sortie()
+        self.assertEqual(preuves.verifier_sorties(site, valide), [])
+        self.assertEqual(preuves.verifier_sorties(site, SORTIES | sortie(pas=15, groupe=1)), [])
+        self.assertEqual(preuves.verifier_sorties(site, SORTIES | sortie(pas=15, groupe=2)), [])
+        for absent in set(valide) - {"visiteurs"}:
+            with self.subTest(absent=absent):
+                incomplet = valide.copy()
+                del incomplet[absent]
+                self.assertTrue(preuves.verifier_sorties(site, incomplet))
+                self.assertTrue(preuves.verifier_sorties(site, incomplet, fige=True))
+        for k, v in (("sorties_interruptions", 1), ("sorties_interruptions", False), ("sorties_limite_s", .51),
+                     ("manege_roue_N1_reprise_sortie_pas", 15), ("manege_roue_N1_passagers", 1),
+                     ("sortie_roue_N1_segments", 0), ("sortie_roue_N1_croisements_entre_pas", 16),
+                     ("sortie_roue_N1_continu_s", float("nan")), ("sortie_roue_N1_marge_continue_s", .49),
+                     ("sortie_roue_N1_superposition_s", .5), ("sortie_roue_N2_segments", 1)):
+            with self.subTest(cle=k):
+                self.assertTrue(preuves.verifier_sorties(site, valide | {k: v}))
+        critique = valide | dict(sortie_roue_N1_continu_s=.5, sortie_roue_N1_marge_continue_s=0)
+        self.assertTrue(preuves.verifier_sorties(site, critique))
+        ancien = {"sortie_roue_N1_superposition_s": .1}
+        self.assertEqual(preuves.verifier_sorties(site, ancien, fige=True), [])
+        self.assertTrue(preuves.verifier_sorties(site, ancien | {"charge_partielle": True}, fige=True))
+        self.assertTrue(preuves.verifier_sorties(site, valide | {"charge_partielle": True}, fige=False))
+        self.assertTrue(preuves.verifier_sorties(site, ancien))
+
+    def test_vitesse_et_palier_intermediaire(self):
+        niveaux = [dict(slots=4, queue=8, places=[dict(mode=mode)]) for mode in ("manege", "elevation", "fixe")]
+        site = dict(walkSpeed=1.2, facilities=[dict(id="roue", role="activity", batch=True, levels=niveaux)])
+        mesures = SORTIES | sortie() | sortie("roue_N3", "cycle")
+        self.assertIn("roue_N2", str(preuves.verifier_sorties(site, mesures)))
+        mesures.update(sortie("roue_N2", "elevation"))
+        self.assertTrue(preuves.verifier_sorties(site, mesures))
+        mesures["sorties_limite_s"] = .6
+        for n in range(1, 4):
+            mesures[f"sortie_roue_N{n}_marge_continue_s"] = .6
+        self.assertEqual(preuves.verifier_sorties(site, mesures), [])
+
+    def test_geometrie_ancienne_complete_et_tronquee(self):
+        with patch.object(preuves.comparaison, "empreinte_vue_portrait", side_effect=lambda d, p: p):
+            self.assertEqual(preuves.verifier_captures(".", {}, PASSAGES), [])
+            for cle in PASSAGES:
+                incomplet = PASSAGES.copy()
+                del incomplet[cle]
+                for fige in (False, True):
+                    with self.subTest(cle=cle, fige=fige):
+                        self.assertIn(cle, str(preuves.verifier_captures(".", {}, incomplet, fige)))
+                self.assertTrue(preuves.verifier_captures(".", {}, PASSAGES | {cle: PASSAGES[cle] - .5}))
+            ancien = {"allées contrôlées sous le relief": 2}
+            self.assertEqual(preuves.verifier_captures(".", {}, ancien, True), [])
+            self.assertTrue(preuves.verifier_captures(".", {}, ancien))
+
+
+class Interface(unittest.TestCase):
+    def setUp(self):
+        self.site = dict(schema=2, eventName="Tournée", zones=[{}, {}], facilities=[
+            dict(id="cafe", role="food", zone=0, levels=[{}, {}]),
+            dict(id="roue", role="activity", zone=1, batch=True, levels=[dict(slots=3)] * 5)],
+            parking=dict(levels=[{}, dict(shuttleSeats=4, shuttleSeconds=60)] + [{}] * 8))
+        self.lecture = dict(
+            commandes_formats=6, commandes_cibles=24, commandes_points=120, commandes_defilement=3,
+            commandes_texte_486_normal=16, commandes_texte_486_agrandi=18,
+            commandes_texte_390_normal=16, commandes_texte_390_agrandi=18,
+            commandes_texte_360_normal=16, commandes_texte_360_agrandi=18,
+            commandes_libelles=57, commandes_agrandis=26, lumiere_initiale=2, lumiere_douce=1.6,
+            lumiere_forte=2.4000001, visite_arrivee_images=16, visite_depart_images=32,
+            visite_cadrages=7, visite_recouvrements=13, visite_ecart_px=3.25,
+            visite_navette_niveau=2, visite_navette_pas=1800, visite_navette_positions=140,
+            visite_navette_recouvrements=3, visite_navette_ecart_px=130,
+            quartier_1_batiments=1, quartier_1_cadres=1, quartier_1_masques=1,
+            quartier_1_largeur=34.5, quartier_1_marge_px=3, quartier_1_debord_px=0,
+            quartier_2_batiments=1, quartier_2_cadres=0, quartier_2_masques=0,
+            quartier_2_largeur=56, quartier_2_marge_px=0, quartier_2_debord_px=1.75,
+            travaux_installation_niveau=1, travaux_installation_limite=5, travaux_installation_cycle=1,
+            travaux_installation_attente_pct=99, travaux_installation_sortie_pct=99,
+            travaux_installation_fin_pct=40, travaux_installation_pas=60,
+            travaux_parking_niveau=2, travaux_parking_limite=10, travaux_parking_navette=1,
+            travaux_parking_attente_pct=99, travaux_parking_fin_pct=30, travaux_parking_pas=24)
+
+    def test_incomplet_meme_sur_copie_figee(self):
+        vues, erreurs = preuves.vues_interface(self.site, self.lecture)
+        self.assertEqual(erreurs, [])
+        self.assertEqual(len(set(vues)), 17)
+        self.assertEqual(preuves.vues_interface(self.site, {}, fige=True), ([], []))
+        self.assertTrue(preuves.vues_interface(self.site, {})[1])
+        for cle in self.lecture:
+            m = self.lecture.copy()
+            del m[cle]
+            with self.subTest(manque=cle):
+                self.assertTrue(preuves.vues_interface(self.site, m, fige=True)[1])
+                self.assertTrue(preuves.vues_interface(self.site, self.lecture | {cle: True})[1])
+
+    def test_quartier_coupe_signale_et_non_bloquant(self):
+        for cle, valeur in dict(quartier_1_cadres=0, quartier_2_cadres=1, quartier_2_marge_px=.1,
+                                quartier_2_masques=1, quartier_1_batiments=2, quartier_1_largeur=0,
+                                commandes_formats=5, commandes_agrandis=57, commandes_points=119,
+                                commandes_texte_486_normal=18, commandes_texte_390_agrandi=15,
+                                commandes_texte_360_agrandi=16, visite_navette_pas=1799,
+                                visite_navette_positions=1801, visite_navette_recouvrements=141,
+                                visite_navette_niveau=1, visite_navette_ecart_px=0,
+                                commandes_defilement=0, visite_cadrages=6, visite_depart_images=0,
+                                visite_recouvrements=49, visite_ecart_px=0, lumiere_douce=2.4,
+                                travaux_installation_sortie_pct=100, travaux_installation_fin_pct=99,
+                                travaux_installation_niveau=2, travaux_installation_cycle=0,
+                                travaux_parking_fin_pct=20, travaux_parking_navette=0, travaux_parking_pas=0,
+                                travaux_parking_niveau=3, travaux_parking_attente_pct=100).items():
+            with self.subTest(cle=cle):
+                self.assertTrue(preuves.vues_interface(self.site, self.lecture | {cle: valeur})[1])
+
+    def test_vente_individuelle_sans_navette_ni_escale(self):
+        del self.site["eventName"]
+        self.site["parking"]["levels"][1].clear()
+        self.site["facilities"][1]["batch"] = False
+        m = {k: v for k, v in self.lecture.items() if not k.startswith(("visite_", "travaux_parking_"))}
+        m.update(travaux_installation_limite=2, travaux_installation_fin_pct=100, travaux_installation_cycle=0)
+        vues, erreurs = preuves.vues_interface(self.site, m)
+        self.assertEqual(erreurs, [])
+        self.assertEqual(len(vues), 11)
+        self.assertTrue(preuves.vues_interface(self.site, m | dict(travaux_parking_niveau=1))[1])
+
+    def test_aucun_ecran_de_comparaison_substituable(self):
+        vues, _ = preuves.vues_interface(self.site, self.lecture)
+        for repere in vues:
+            def cle(racine, image):
+                return "même vue" if Path(image).stem in (repere, "1-accueil") else image
+            with self.subTest(repere=repere), patch.object(preuves.comparaison, "empreinte_vue_portrait", cle):
+                erreurs = preuves.verifier_captures(".", self.site, PASSAGES | self.lecture)
+                self.assertIn("dupliquée", str(erreurs))
+                self.assertIn(repere + ".png", str(erreurs))
+
+
+class DossierFictif:
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.d = Path(temp.name).resolve() / "Vérification fictive"
+        # Vrais PNG portrait distincts. La scène de ces références n'est pas évaluée ici.
+        captures = premier_jeu.CAPTURES / "snowlift-130"
+
+        def simuler(nom, valeur=None):
+            p = self.d / nom
+            p.parent.mkdir(parents=True, exist_ok=True)
+            if p.suffix == ".png":
+                p.write_bytes((captures / f"{valeur}.png").read_bytes())
+            else:
+                p.write_text(json.dumps(valeur) if valeur else "témoin", encoding="utf-8")
+
+        concept = dict(titre="A", theme="A", ambiance={}, installations=[dict(id="roue", paliers=[{}])])
+        simuler("Fabrique/concept.json", concept)
+        self.production = p = chaine.Production(self.d)
+        self.etat = p.etat
+        etapes = self.etat["etapes"]
+        for nom in chaine.ETAPES:
+            etapes[nom] = dict(statut="faite")
+        for nom, champ, valeur in (("economie", "profils", {"actif": 43}),
+                                    ("epreuves", "mesures", SORTIES.copy()),
+                                    ("revue", "verifie", ["Fluidité"])):
+            etapes[nom]["mesures"] = valeur if nom == "epreuves" else {champ: valeur}
+        self.mesures = dict(temps=1, amorce_pas=0, premiere_vente_pas_roue=90) | CHARGE | PASSAGES
+        etapes["revue"]["mesures"]["mesures"] = self.mesures
+        self.liste = [dict(nom=nom, valeur=v) for nom, v in self.mesures.items()]
+        ventes = {"roue": dict(tarif=2, premiereVente_s=3)}
+        minute = dict(amorce_s=0, pas_par_seconde=30, suite=dict(sansAchat=dict(installations=ventes)))
+        simuler("Fabrique/equilibre.json", dict(defauts=[], profils={"actif": 43}, premiere_minute=minute))
+        simuler("Fabrique/epreuves.json", dict(defauts=[], mesures=SORTIES))
+        simuler("Fabrique/revue/revue.json", dict(termine=True, integrale=True, defauts=[], verifie=["Fluidité"],
+                                                  mesures=self.liste))
+        simuler("Fabrique/Site.json", dict(facilities=[dict(id="roue", openLevel=1, fare=2)]))
+        for nom in ("Fabrique/carte", "Fabrique/prix", "Fabrique/fiches/personnages"):
+            simuler(nom + ".json", {"présent": True})
+        cles = modeles.attendus(p.concept, p.d)
+        registre = {nom: dict(cle=cle) for nom, cle in cles.items()}
+        registre["personnages"]["triangles"] = {"ville-1": 1584}
+        simuler("Fabrique/modeles.json", registre)
+        simuler("Assets/Jeu/Modeles/ville-1.fbx")
+        simuler("Fabrique/sons.json", {"mesures": {"clic": 0.1}})
+        simuler("Assets/Jeu/Donnees/Sons.json", {"sons": [{"cle": "clic"}]})
+        simuler("Assets/Jeu/Sons/clic.wav")
+        for nom in cles:
+            simuler(f"Fabrique/Blender/{nom}.blend")
+        for nom in ("navette", "escale"):
+            simuler(f"Assets/Jeu/Modeles/{nom}.fbx")
+        for nom, taille in (("parking", len(parking.NIVEAUX)), ("roue", 1)):
+            niveaux = {str(n): {"volume": 1} for n in range(1, taille + 1)}
+            simuler(f"Fabrique/fiches/{nom}.json", dict(niveaux=niveaux))
+            for n in niveaux:
+                simuler(f"Assets/Jeu/Modeles/{nom}_{n}.fbx")
+        parkings = ("parking", "arrivee", "billetterie", "approche", "quai-libere",
+                    "guichet", "affluence", "car50", "guichet-120", "debut-parc")
+        self.assertEqual(len(parkings), len(parking.NIVEAUX))
+        for n, source in enumerate(parkings, 1):
+            simuler(f"Fabrique/revue/8-parking-{n:02}.png", source)
+        simuler("Fabrique/revue/premiere-image.html")
+        simuler("Fabrique/revue/premiere-image.json", dict(schema=1, capture="1-accueil.png", mini=False, jeu={}, reference={}))
+        for vue, source in (("1-accueil", "accueil"), ("2-fiche", "fiche"), ("4-parc-complet", "fin-parc"),
+                            ("4-panorama", "carte"), ("4-ouest", "abri"), ("4-est", "engin"), ("7-vedette", "vol")):
+            simuler(f"Fabrique/revue/{vue}.png", source)
+        for nom in (EXE_REVUE, EXE_LIVRE, plateforme.LANCEUR, "START_HERE.md",
+                    "Builds/Revue/Tycoon_Data/Managed/MobileTycoon.dll", *PIECES):
+            simuler(nom)
+        self.sceller()
+
+    def sceller(self):
+        p = self.production
+        etapes = self.etat["etapes"]
+        for nom in chaine.ETAPES:
+            etapes[nom].update(cle=p.cle(nom), sorties=p.sorties(nom))
+        ecrire(p.f / "etat.json", self.etat)
+
+
+class Preuves(DossierFictif, unittest.TestCase):
+
+    def test_ouverture_separee_du_prix_et_du_premier_encaissement(self):
+        ventes = {"manege": dict(tarif=8, premiereVente_s=13.533),
+                  "service": dict(tarif=2, premiereVente_s=13.867),
+                  "parvis": dict(tarif=0, premiereVente_s=None)}
+        minute = dict(amorce_s=136, pas_par_seconde=30, suite=dict(sansAchat=dict(installations=ventes)))
+        mesures = dict(amorce_pas=4080, premiere_vente_pas_manege=406, premiere_vente_pas_service=416)
+        self.assertEqual(preuves.confronter_ouverture(minute, mesures), [])
+        for nom in mesures:
+            with self.subTest(nom=nom):
+                modifie = mesures.copy()
+                modifie[nom] -= 1
+                self.assertTrue(preuves.confronter_ouverture(minute, modifie))
+                del modifie[nom]
+                self.assertTrue(preuves.confronter_ouverture(minute, modifie))
+        ventes["service"]["premiereVente_s"] = None
+        self.assertTrue(preuves.confronter_ouverture(minute, mesures))
+        self.assertEqual(preuves.confronter_ouverture(minute, {}, fige=True), [])
+
+    def test_vente_omise_ou_dupliquee(self):
+        minute = json.loads((self.d / "Fabrique/equilibre.json").read_bytes())["premiere_minute"]
+        site = json.loads((self.d / "Fabrique/Site.json").read_bytes())
+        self.assertEqual(preuves.confronter_ouverture(minute, self.mesures, site=site), [])
+        site["facilities"].append(dict(id="cafe", openLevel=1, fare=3))
+        self.assertIn("cafe", str(preuves.confronter_ouverture(minute, self.mesures, site=site)))
+        for absent in (None, {}, dict(minute, suite={}), dict(minute, suite={"sansAchat": {"installations": {}}})):
+            self.assertTrue(preuves.confronter_ouverture(absent, self.mesures))
+        self.assertEqual(preuves.confronter_ouverture(None, {}, fige=True), [])
+        self.assertTrue(preuves.confronter_ouverture(None, self.mesures, fige=True))
+        self.assertTrue(preuves.confronter_ouverture(minute, dict(self.mesures, premiere_vente_pas_cafe=90)))
+        self.assertTrue(preuves.confronter_ouverture(minute, dict(self.mesures, amorce_pas=False)))
+        revue = dict(termine=True, integrale=True, defauts=[], verifie=["OK"], mesures=self.liste)
+        self.assertTrue(preuves.revue_complete(revue))
+        self.assertFalse(preuves.revue_complete(dict(revue, mesures=self.liste + [self.liste[1]])))
+
+    def test_economie_suit_les_places(self):
+        f = self.d / "Fabrique/fiches/roue.json"
+        f.write_text(json.dumps(dict(niveaux={"1": {"volume": 1, "places": [1]}})), encoding="utf-8")
+        self.assertIn("economie · empreinte périmée", preuves.verifier(self.d))
+
+    def test_coherent_sans_modification(self):
+        def instantane():
+            return {p: p.read_bytes() for p in self.d.rglob("*") if p.is_file()}
+        avant = instantane()
+        with patch("usine.qa3d.dossier.exiger_validation") as qa:
+            self.assertEqual(preuves.verifier(self.d), [])
+            qa.assert_called_once_with(self.d, self.production.concept)
+        self.assertEqual(instantane(), avant)
+
+    def test_rapport_scelle_mais_controles_omis_a_la_source(self):
+        racine = self.d / "Fabrique"
+        sorties = self.etat["etapes"]["epreuves"]["mesures"]
+        del sorties["sorties_interruptions"]
+        ecrire(racine / "epreuves.json", dict(defauts=[], mesures=sorties))
+        cle = "couples rotation et allée"
+        del self.mesures[cle]
+        revue = racine / "revue/revue.json"
+        rapport = json.loads(revue.read_bytes())
+        rapport["mesures"] = [m for m in rapport["mesures"] if m["nom"] != cle]
+        ecrire(revue, rapport)
+        self.sceller()
+        with patch("usine.qa3d.dossier.exiger_validation"):
+            erreurs = preuves.verifier(self.d)
+        self.assertEqual(len(erreurs), 2, erreurs)
+        self.assertIn("sorties_interruptions", str(erreurs))
+        self.assertIn(cle, str(erreurs))
+
+    def test_refus_3d_reel_meme_avec_toutes_les_sorties(self):
+        erreurs = preuves.verifier(self.d)
+        self.assertEqual(len(erreurs), 1, erreurs)
+        self.assertIn("Contrôle 3D requis", erreurs[0])
+        self.assertIn("roue", erreurs[0])
+
+    def test_captures_dupliquees_avant_calcul_des_empreintes(self):
+        revue = self.d / "Fabrique/revue"
+        with patch("usine.qa3d.dossier.exiger_validation"):
+            for source, cible in (("8-parking-01.png", "8-parking-10.png"), ("1-accueil.png", "2-fiche.png"),
+                                  ("4-ouest.png", "4-est.png")):
+                with self.subTest(cible=cible):
+                    distincte = (revue / cible).read_bytes()
+                    (revue / cible).write_bytes((revue / source).read_bytes())
+                    self.sceller()
+                    erreurs = preuves.verifier(self.d)
+                    (revue / cible).write_bytes(distincte)
+                    self.sceller()
+                    self.assertEqual(preuves.verifier(self.d), [])
+                    self.assertEqual(len(erreurs), 1, erreurs)
+                    for motif in ("dupliquée", source, cible):
+                        self.assertIn(motif, erreurs[0])
+
+    def test_vue_dupliquee_apres_recompression(self):
+        revue = self.d / "Fabrique/revue"
+        image = (revue / "1-accueil.png").read_bytes()
+        pos = 8
+        flux = bytearray()
+        while pos < len(image):
+            n = int.from_bytes(image[pos:pos + 4], "big")
+            if image[pos + 4:pos + 8] == b"IDAT":
+                flux.extend(image[pos + 8:pos + 8 + n])
+            pos += n + 12
+        # Conserver les lignes réelles, changer la compression et le nombre de blocs.
+        bloc = b"IDAT" + zlib.compress(zlib.decompress(flux), level=0)
+        copie = (image[:33] + (len(bloc) - 4).to_bytes(4, "big") + bloc
+                 + zlib.crc32(bloc).to_bytes(4, "big") + image[-12:])
+        self.assertNotEqual(copie, image)
+        (revue / "2-fiche.png").write_bytes(copie)
+        erreurs = preuves.verifier_captures(self.d, {"facilities": []}, PASSAGES)
+        self.assertEqual(len(erreurs), 1, erreurs)
+        for motif in ("dupliquée", "1-accueil.png", "2-fiche.png"):
+            self.assertIn(motif, erreurs[0])
+
+    def test_niveaux_extremes_et_file_plus_courte_que_le_modele(self):
+        def niveau(places):
+            return dict(slots=places, queue=10, places=[dict(mode="elevation")])
+        site = dict(facilities=[dict(id="vol", role="activity", batch=True, levels=[niveau(4), niveau(6), niveau(8)])])
+        mesures = {}
+        # Une file utilisable de trois personnes au premier niveau ne déclenche pas d'essai supplémentaire.
+        for n, capacite, clients in ((1, 4, 3), (3, 8, 8)):
+            for nom, valeur in (("capacité", capacite), ("attendus", clients), ("embarqués", clients),
+                               ("positions rendues", clients * 4), ("dérive mm", 15)):
+                mesures[f"6-plein-vol-{n} · {nom}"] = valeur
+        self.assertEqual(preuves.vues_groupes(site, mesures), (["6-plein-vol-1", "6-plein-vol-3"], []))
+        self.assertEqual(preuves.vues_groupes(site, {}, fige=True), ([], []))
+        self.assertTrue(preuves.vues_groupes(site, {})[1])
+        for cle in mesures:
+            with self.subTest(absent=cle):
+                self.assertTrue(preuves.vues_groupes(site, {k: v for k, v in mesures.items() if k != cle})[1])
+        for cle, valeur in (("6-plein-vol-3 · dérive mm", 15.01), ("6-plein-vol-1 · positions rendues", 13),
+                            ("6-plein-vol-1 · embarqués", 4), ("6-plein-vol-2 · attendus", 6)):
+            with self.subTest(cle=cle):
+                self.assertTrue(preuves.vues_groupes(site, mesures | {cle: valeur})[1])
+
+    def test_groupes_avant_et_apres_scellement(self):
+        # Une plateforme à un seul niveau doit produire deux vues différentes.
+        revue = self.d / "Fabrique/revue"
+        site = self.d / "Fabrique/Site.json"
+        plan = json.loads(site.read_text(encoding="utf-8"))
+        niveau = dict(slots=4, queue=10, places=[dict(mode="manege")])
+        plan["facilities"][0].update(batch=True, role="activity", levels=[niveau])
+        ecrire(site, plan)
+        sorties = self.etat["etapes"]["epreuves"]["mesures"]
+        sorties.update(sortie())
+        ecrire(self.d / "Fabrique/epreuves.json", dict(defauts=[], mesures=sorties))
+        rapport = json.loads((revue / "revue.json").read_text(encoding="utf-8"))
+        plein, court = "6-plein-roue-1", "6-file-courte-roue-1"
+        for nom, nombre in ((plein, 4), (court, 3)):
+            for cle, valeur in (("capacité", 4), ("embarqués", nombre), ("attendus", nombre),
+                                ("positions rendues", 4 * nombre), ("dérive mm", .4)):
+                self.mesures[nom + " · " + cle] = valeur
+        rapport["mesures"] = [dict(nom=k, valeur=v) for k, v in self.mesures.items()]
+        ecrire(revue / "revue.json", rapport)
+        captures = premier_jeu.CAPTURES / "snowlift-130"
+        vue = (captures / "tapis-1.png").read_bytes()
+        (revue / (plein + ".png")).write_bytes(vue)
+        cible = revue / (court + ".png")
+        with patch.object(chaine.unity, "reviser", return_value=rapport), patch("usine.qa3d.dossier.exiger_validation"):
+            for erreur, contenu in (("absente", None), ("dupliquée", vue), ("", (captures / "tapis-5.png").read_bytes())):
+                with self.subTest(erreur=erreur):
+                    if contenu:
+                        cible.write_bytes(contenu)
+                    self.sceller()
+                    if erreur:
+                        with self.assertRaises(chaine.Refus):
+                            self.production._revue()
+                        details = str(preuves.verifier(self.d))
+                        self.assertIn(erreur, details)
+                        self.assertIn(court, details)
+                    else:
+                        self.assertEqual(self.production._revue()["mesures"], self.mesures)
+                        self.assertEqual(preuves.verifier(self.d), [])
+
+    def test_revue_partielle_et_mesures_falsifiees(self):
+        chemin = self.d / "Fabrique/revue/revue.json"
+        rapport = json.loads(chemin.read_text(encoding="utf-8"))
+        for motif, changement in (("partielle", dict(premiereMinute=True)),
+                                  ("partielle", dict(integrale=False)),
+                                  ("partielle", dict(integrale=1)),
+                                  ("partielle", dict(mesures=[dict(nom="temps", valeur=True)])),
+                                  ("mesures différentes", dict(mesures=[dict(nom="temps", valeur=999)] + self.liste[1:]))):
+            with self.subTest(motif=motif):
+                ecrire(chemin, rapport | changement)
+                self.assertIn(motif, str(preuves.verifier(self.d)))
+
+    def test_un_controle_isole_ne_valide_pas_la_chaine(self):
+        ancien = dict(termine=True, defauts=[], verifie=["Plan"], mesures=[dict(nom="temps", valeur=1)])
+        for r in [ancien, dict(ancien, integrale=False), dict(ancien, integrale=True,
+                  mesures=[dict(nom="temps", valeur=float("nan"))])]:
+            with patch.object(chaine.unity, "reviser", return_value=r):
+                with self.assertRaisesRegex(chaine.Refus, "Revue partielle"):
+                    self.production._revue()
+        with patch.object(chaine.unity, "reviser", return_value=dict(ancien, integrale=True, mesures=self.liste)):
+            self.assertEqual(self.production._revue()["mesures"], self.mesures)
+
+    def test_lanceur_sans_double_retour_chariot(self):
+        with patch.object(chaine.unity, "compiler"), patch.object(chaine, "guide"):
+            self.production._livraison()
+        lanceur = (self.d / plateforme.LANCEUR).read_bytes()
+        self.assertNotIn(b"\r\r", lanceur)
+        self.assertEqual(lanceur.count(b"\r\n"), 0 if plateforme.MAC else 2)
+
+    def test_son_et_personnage_perdus(self):
+        for chemin in ("Assets/Jeu/Modeles/ville-1.fbx", "Assets/Jeu/Sons/clic.wav"):
+            (self.d / chemin).unlink()
+        erreurs = str(preuves.verifier(self.d))
+        self.assertIn("ville-1.fbx", erreurs)
+        self.assertIn("clic.wav", erreurs)
+
+    def test_etat_refuse_un_faux_termine(self):
+        (self.d / plateforme.LANCEUR).unlink()
+        self.assertIn("suite", chaine.resume(chaine.Production(self.d)))
+        with self.assertRaisesRegex(chaine.Refus, plateforme.LANCEUR):
+            chaine.resume(chaine.Production(self.d), livrer=True)
+
+    def test_exe_isole(self):
+        moteur = next(p for p in PIECES if "UnityPlayer" in p)
+        (self.d / moteur).unlink()
+        self.assertIn(Path(moteur).name, str(preuves.verifier(self.d)))
+
+    def test_etat_fait_preuves_manquantes(self):
+        manquants = ("Fabrique/modeles.json", "Fabrique/fiches/roue.json", "Fabrique/epreuves.json",
+                     "Fabrique/revue/7-vedette.png", EXE_LIVRE, plateforme.LANCEUR)
+        for nom in manquants:
+            (self.d / nom).unlink()
+        erreurs = "\n".join(preuves.verifier(self.d)).replace("\\", "/")
+        for nom in manquants:
+            self.assertIn(nom, erreurs)
+
+    def test_revue_inachevee_et_echec_du_banc(self):
+        for nom, changement in (("revue/revue", dict(termine=False)), ("epreuves", dict(defauts=["collision"])),
+                                ("equilibre", dict(profils={"actif": 99}))):
+            p = self.d / f"Fabrique/{nom}.json"
+            p.write_text(json.dumps(json.loads(p.read_text(encoding="utf-8")) | changement), encoding="utf-8")
+        erreurs = "\n".join(preuves.verifier(self.d))
+        for motif in ("inachevée", "collision", "profils"):
+            self.assertIn(motif, erreurs)
+
+    def test_perime_ou_interrompu(self):
+        p = self.d / "Fabrique/concept.json"
+        p.write_bytes(p.read_bytes() + b"\n")
+        self.etat["etapes"]["livraison"]["statut"] = "en cours"
+        (self.d / "Fabrique/etat.json").write_text(json.dumps(self.etat), encoding="utf-8")
+        erreurs = "\n".join(preuves.verifier(self.d))
+        self.assertIn("concept · empreinte périmée", erreurs)
+        self.assertIn("livraison · étape", erreurs)
+
+    def test_invalide_ou_inexistant(self):
+        self.assertTrue(preuves.verifier(None))
+        ecrire(self.d / "Fabrique/etat.json", {"etapes": []})
+        self.assertIn("etat.json", str(preuves.verifier(self.d)))
+        (self.d / "Fabrique/etat.json").write_text("{", encoding="utf-8")
+        self.assertTrue(preuves.verifier(self.d))
+        inconnu = self.d / "inconnu"
+        self.assertTrue(preuves.verifier(inconnu))
+        self.assertFalse(inconnu.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

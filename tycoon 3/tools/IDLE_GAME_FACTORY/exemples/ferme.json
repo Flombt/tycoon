@@ -1,0 +1,742 @@
+{
+ "id": "ferme-tilleuls",
+ "titre": "La Ferme aux Tilleuls",
+ "theme": "ferme pédagogique",
+ "evenement": {"modele": "recolte", "icone": "harvest", "titre": "Jour de marché", "raison": "La coopérative achète la récolte du jour."},
+ "univers": "Une vieille cour de ferme entre deux champs s'ouvre aux familles : bois rouge, foin blond, tilleuls et barrières blanches.",
+ "ambiance": {
+  "palette": "ferme",
+  "sol": "herbe",
+  "ciel": "#CFE6F2",
+  "decor": {
+   "arbre": [
+    "feuillu",
+    "feuillu-rond"
+   ],
+   "arbuste": [
+    "buisson",
+    "buisson-fleuri",
+    "herbes"
+   ],
+   "rocher": [
+    "rocher"
+   ],
+   "fleur": [
+    "massif"
+   ],
+   "banc": [
+    "banc"
+   ],
+   "lampe": [
+    "lampadaire"
+   ],
+   "poubelle": [
+    "tri"
+   ],
+   "objet": [
+    "botte",
+    "tonneau",
+    "jardiniere"
+   ]
+  }
+ },
+ "zones": [
+  {
+   "titre": "La Cour",
+   "accroche": "Les animaux et le goûter",
+   "nouveaute": "premiers animaux, premier goûter"
+  },
+  {
+   "titre": "Le Verger",
+   "accroche": "Le tracteur et le manège sous les arbres",
+   "nouveaute": "première balade en véhicule et premier manège"
+  },
+  {
+   "titre": "Le Pré du Haut",
+   "accroche": "La grande grange et son spectacle",
+   "nouveaute": "premier spectacle assis et la vue sur tout le domaine"
+  }
+ ],
+ "parking": {"titre": "Parking du pré"},
+ "installations": [
+  {
+   "id": "accueil",
+   "titre": "Accueil",
+   "action": "Achètent leur entrée",
+   "unite": "entrées",
+   "role": "entrance",
+   "zone": 0,
+   "mode": "guichet",
+   "emprise": [
+    13,
+    7
+   ],
+   "hauteur": 5.5,
+   "attrait": 3,
+   "prix": 4,
+   "decor3d": "accueil",
+   "paliers": [
+    {
+     "nom": "Table de bois",
+     "apport": "Un guichet pour ouvrir la ferme",
+     "places": 1,
+     "duree": 5,
+     "file": 8
+    },
+    {
+     "nom": "Second guichet",
+     "apport": "Deux familles servies à la fois",
+     "places": 2,
+     "duree": 5,
+     "file": 10
+    },
+    {
+     "nom": "Auvent rouge",
+     "apport": "Une file à l’ombre",
+     "places": 3,
+     "duree": 4.5,
+     "file": 14
+    },
+    {
+     "nom": "Porche des Tilleuls",
+     "apport": "Quatre guichets",
+     "places": 4,
+     "duree": 4.5,
+     "file": 18
+    },
+    {
+     "nom": "Grande porte",
+     "apport": "Cinq guichets et une arche",
+     "places": 5,
+     "duree": 4,
+     "file": 22
+    }
+   ],
+   "ouvert": 1
+  },
+  {
+   "id": "chevres",
+   "titre": "Les Chèvres",
+   "action": "Nourrissent les chèvres",
+   "unite": "caresses",
+   "role": "activity",
+   "zone": 0,
+   "mode": "libre",
+   "emprise": [
+    13,
+    10
+   ],
+   "hauteur": 4,
+   "attrait": 4,
+   "prix": 5,
+   "decor3d": "enclos",
+   "paliers": [
+    {
+     "nom": "Petit enclos",
+     "apport": "Quatre visiteurs parmi les chèvres",
+     "places": 4,
+     "duree": 20,
+     "file": 5
+    },
+    {
+     "nom": "Enclos et abri",
+     "apport": "Sept visiteurs",
+     "places": 7,
+     "duree": 20,
+     "file": 7
+    },
+    {
+     "nom": "Passerelle",
+     "apport": "Dix visiteurs, un pont pour les chèvres",
+     "places": 10,
+     "duree": 20,
+     "file": 9
+    },
+    {
+     "nom": "Grand enclos",
+     "apport": "Treize visiteurs",
+     "places": 13,
+     "duree": 20,
+     "file": 11
+    },
+    {
+     "nom": "Village des chèvres",
+     "apport": "Dix-sept visiteurs",
+     "places": 17,
+     "duree": 20,
+     "file": 14
+    }
+   ],
+   "ouvert": 1,
+   "animaux": [
+    "chevre",
+    "mouton"
+   ]
+  },
+  {
+   "id": "jeux",
+   "titre": "Jeux de paille",
+   "action": "Grimpent dans la paille",
+   "unite": "parties",
+   "role": "activity",
+   "zone": 0,
+   "mode": "libre",
+   "emprise": [
+    13,
+    11
+   ],
+   "hauteur": 6,
+   "attrait": 4.5,
+   "prix": 6,
+   "decor3d": "aire",
+   "paliers": [
+    {
+     "nom": "Bottes de foin",
+     "apport": "Quatre enfants",
+     "places": 4,
+     "duree": 24,
+     "file": 5
+    },
+    {
+     "nom": "Toboggan de bois",
+     "apport": "Sept enfants",
+     "places": 7,
+     "duree": 24,
+     "file": 7
+    },
+    {
+     "nom": "Cabane perchée",
+     "apport": "Dix enfants",
+     "places": 10,
+     "duree": 24,
+     "file": 9
+    },
+    {
+     "nom": "Fort de paille",
+     "apport": "Quatorze enfants",
+     "places": 14,
+     "duree": 24,
+     "file": 11
+    },
+    {
+     "nom": "Citadelle de foin",
+     "apport": "Dix-huit enfants",
+     "places": 18,
+     "duree": 24,
+     "file": 14
+    }
+   ]
+  },
+  {
+   "id": "gouter",
+   "ouvert": 1,
+   "titre": "Le Goûter",
+   "action": "Prennent un goûter",
+   "unite": "goûters",
+   "role": "food",
+   "zone": 0,
+   "mode": "guichet",
+   "emprise": [
+    8,
+    6
+   ],
+   "hauteur": 4.8,
+   "attrait": 1,
+   "prix": 5,
+   "decor3d": "kiosque",
+   "paliers": [
+    {
+     "nom": "Charrette à lait",
+     "apport": "Un comptoir",
+     "places": 1,
+     "duree": 7,
+     "file": 4
+    },
+    {
+     "nom": "Kiosque à crêpes",
+     "apport": "Service plus rapide",
+     "places": 1,
+     "duree": 5,
+     "file": 6
+    },
+    {
+     "nom": "Double comptoir",
+     "apport": "Deux comptoirs",
+     "places": 2,
+     "duree": 5,
+     "file": 8
+    },
+    {
+     "nom": "Laiterie",
+     "apport": "Trois comptoirs",
+     "places": 3,
+     "duree": 5,
+     "file": 10
+    },
+    {
+     "nom": "Grande laiterie",
+     "apport": "Quatre comptoirs",
+     "places": 4,
+     "duree": 4.5,
+     "file": 12
+    }
+   ],
+   "totem": "tasse"
+  },
+  {
+   "id": "sanitaires",
+   "titre": "Sanitaires",
+   "action": "Passent aux toilettes",
+   "unite": "passages",
+   "role": "toilet",
+   "zone": 0,
+   "mode": "poste",
+   "emprise": [
+    8,
+    6
+   ],
+   "hauteur": 4,
+   "attrait": 0.5,
+   "prix": 1,
+   "decor3d": "cabines",
+   "paliers": [
+    {
+     "nom": "Deux cabines",
+     "apport": "Les visiteurs restent plus longtemps",
+     "places": 2,
+     "duree": 10,
+     "file": 4
+    },
+    {
+     "nom": "Bloc de bois",
+     "apport": "Quatre cabines",
+     "places": 4,
+     "duree": 10,
+     "file": 5
+    },
+    {
+     "nom": "Bloc carrelé",
+     "apport": "Six cabines",
+     "places": 6,
+     "duree": 9,
+     "file": 6
+    },
+    {
+     "nom": "Sanitaires familiaux",
+     "apport": "Huit cabines",
+     "places": 8,
+     "duree": 9,
+     "file": 8
+    },
+    {
+     "nom": "Pavillon",
+     "apport": "Dix cabines",
+     "places": 10,
+     "duree": 8,
+     "file": 10
+    }
+   ]
+  },
+  {
+   "id": "tracteurs",
+   "titre": "Les Tracteurs",
+   "action": "Conduisent un tracteur",
+   "unite": "tours",
+   "role": "activity",
+   "zone": 1,
+   "mode": "circuit",
+   "emprise": [
+    17,
+    13
+   ],
+   "hauteur": 4.5,
+   "attrait": 6,
+   "prix": 11,
+   "decor3d": "boucle",
+   "paliers": [
+    {
+     "nom": "Boucle du verger",
+     "apport": "Trois tracteurs",
+     "places": 3,
+     "duree": 34,
+     "file": 6,
+     "intervalle": 8
+    },
+    {
+     "nom": "Tour du puits",
+     "apport": "Cinq tracteurs",
+     "places": 5,
+     "duree": 34,
+     "file": 8,
+     "intervalle": 6
+    },
+    {
+     "nom": "Pont de bois",
+     "apport": "Sept tracteurs",
+     "places": 7,
+     "duree": 34,
+     "file": 10,
+     "intervalle": 4.8
+    },
+    {
+     "nom": "Grande boucle",
+     "apport": "Neuf tracteurs",
+     "places": 9,
+     "duree": 34,
+     "file": 12,
+     "intervalle": 3.8
+    },
+    {
+     "nom": "Route des champs",
+     "apport": "Onze tracteurs",
+     "places": 11,
+     "duree": 34,
+     "file": 14,
+     "intervalle": 3.1
+    }
+   ],
+   "monture": "kart"
+  },
+  {
+   "id": "manege",
+   "titre": "Le Manège",
+   "action": "Tournent sur les chevaux",
+   "unite": "tours de manège",
+   "role": "activity",
+   "zone": 1,
+   "mode": "groupe",
+   "emprise": [
+    14,
+    14
+   ],
+   "hauteur": 7,
+   "attrait": 7,
+   "prix": 12,
+   "decor3d": "manege",
+   "paliers": [
+    {
+     "nom": "Petit manège",
+     "apport": "Huit chevaux de bois",
+     "places": 8,
+     "duree": 26,
+     "file": 10,
+     "intervalle": 8
+    },
+    {
+     "nom": "Manège peint",
+     "apport": "Douze places",
+     "places": 12,
+     "duree": 26,
+     "file": 14,
+     "intervalle": 8
+    },
+    {
+     "nom": "Toile rayée",
+     "apport": "Seize places",
+     "places": 16,
+     "duree": 26,
+     "file": 16,
+     "intervalle": 7
+    },
+    {
+     "nom": "Manège à étage",
+     "apport": "Vingt places",
+     "places": 20,
+     "duree": 26,
+     "file": 20,
+     "intervalle": 7
+    },
+    {
+     "nom": "Grand carrousel",
+     "apport": "Vingt-quatre places",
+     "places": 24,
+     "duree": 26,
+     "file": 24,
+     "intervalle": 6
+    }
+   ],
+   "vedette": 1,
+   "monture": "cheval"
+  },
+  {
+   "id": "auberge",
+   "titre": "L’Auberge",
+   "action": "Déjeunent à table",
+   "unite": "repas",
+   "role": "food",
+   "zone": 1,
+   "mode": "poste",
+   "emprise": [
+    12,
+    9
+   ],
+   "hauteur": 6,
+   "attrait": 2,
+   "prix": 16,
+   "decor3d": "restaurant",
+   "paliers": [
+    {
+     "nom": "Quatre tables",
+     "apport": "Quatre convives",
+     "places": 4,
+     "duree": 32,
+     "file": 4
+    },
+    {
+     "nom": "Terrasse",
+     "apport": "Six convives",
+     "places": 6,
+     "duree": 32,
+     "file": 6
+    },
+    {
+     "nom": "Cuisine ouverte",
+     "apport": "Neuf convives",
+     "places": 9,
+     "duree": 30,
+     "file": 8
+    },
+    {
+     "nom": "Grande salle",
+     "apport": "Douze convives",
+     "places": 12,
+     "duree": 30,
+     "file": 10
+    },
+    {
+     "nom": "Table du fermier",
+     "apport": "Seize convives",
+     "places": 16,
+     "duree": 28,
+     "file": 12
+    }
+   ]
+  },
+  {
+   "id": "piquenique",
+   "titre": "Pique-nique",
+   "action": "Se reposent sous les arbres",
+   "unite": "pauses",
+   "role": "rest",
+   "zone": 1,
+   "mode": "poste",
+   "emprise": [
+    10,
+    7
+   ],
+   "hauteur": 3.6,
+   "attrait": 1.5,
+   "prix": 5,
+   "decor3d": "repos",
+   "paliers": [
+    {
+     "nom": "Quatre places",
+     "apport": "Une pause à l’ombre",
+     "places": 4,
+     "duree": 26,
+     "file": 3
+    },
+    {
+     "nom": "Coin des tilleuls",
+     "apport": "Six places",
+     "places": 6,
+     "duree": 26,
+     "file": 4
+    },
+    {
+     "nom": "Ponton du verger",
+     "apport": "Huit places",
+     "places": 8,
+     "duree": 26,
+     "file": 5
+    },
+    {
+     "nom": "Terrasse",
+     "apport": "Dix places",
+     "places": 10,
+     "duree": 24,
+     "file": 6
+    },
+    {
+     "nom": "Grand ombrage",
+     "apport": "Douze places",
+     "places": 12,
+     "duree": 24,
+     "file": 8
+    }
+   ]
+  },
+  {
+   "id": "grange",
+   "titre": "La Grange",
+   "action": "Regardent le spectacle",
+   "unite": "places",
+   "role": "activity",
+   "zone": 2,
+   "mode": "groupe",
+   "emprise": [
+    18,
+    14
+   ],
+   "hauteur": 9,
+   "attrait": 10,
+   "prix": 24,
+   "decor3d": "spectacle",
+   "paliers": [
+    {
+     "nom": "Scène de foin",
+     "apport": "Dix spectateurs",
+     "places": 10,
+     "duree": 40,
+     "file": 12,
+     "intervalle": 10
+    },
+    {
+     "nom": "Bancs de bois",
+     "apport": "Seize spectateurs",
+     "places": 16,
+     "duree": 40,
+     "file": 16,
+     "intervalle": 10
+    },
+    {
+     "nom": "Rideau rouge",
+     "apport": "Vingt spectateurs",
+     "places": 20,
+     "duree": 40,
+     "file": 20,
+     "intervalle": 9
+    },
+    {
+     "nom": "Grande scène",
+     "apport": "Vingt-six spectateurs",
+     "places": 26,
+     "duree": 40,
+     "file": 22,
+     "intervalle": 9
+    },
+    {
+     "nom": "Théâtre de la grange",
+     "apport": "Trente spectateurs",
+     "places": 30,
+     "duree": 40,
+     "file": 24,
+     "intervalle": 8
+    }
+   ],
+   "vedette": 1
+  },
+  {
+   "id": "poneys",
+   "titre": "Les Poneys",
+   "action": "Brossent les poneys",
+   "unite": "soins",
+   "role": "activity",
+   "zone": 2,
+   "mode": "libre",
+   "emprise": [
+    14,
+    11
+   ],
+   "hauteur": 5,
+   "attrait": 8,
+   "prix": 18,
+   "decor3d": "enclos",
+   "paliers": [
+    {
+     "nom": "Un paddock",
+     "apport": "Quatre cavaliers",
+     "places": 4,
+     "duree": 28,
+     "file": 5
+    },
+    {
+     "nom": "Écurie",
+     "apport": "Sept cavaliers",
+     "places": 7,
+     "duree": 28,
+     "file": 7
+    },
+    {
+     "nom": "Double paddock",
+     "apport": "Dix cavaliers",
+     "places": 10,
+     "duree": 28,
+     "file": 9
+    },
+    {
+     "nom": "Grande écurie",
+     "apport": "Treize cavaliers",
+     "places": 13,
+     "duree": 28,
+     "file": 11
+    },
+    {
+     "nom": "Haras",
+     "apport": "Seize cavaliers",
+     "places": 16,
+     "duree": 28,
+     "file": 14
+    }
+   ],
+   "animaux": [
+    "poney",
+    "cheval"
+   ]
+  },
+  {
+   "id": "boutique",
+   "titre": "La Boutique",
+   "action": "Choisissent un souvenir",
+   "unite": "souvenirs",
+   "role": "shop",
+   "zone": 2,
+   "mode": "guichet",
+   "emprise": [
+    9,
+    7
+   ],
+   "hauteur": 5,
+   "attrait": 1.5,
+   "prix": 18,
+   "decor3d": "boutique",
+   "paliers": [
+    {
+     "nom": "Étal de confitures",
+     "apport": "Un comptoir",
+     "places": 1,
+     "duree": 8,
+     "file": 4
+    },
+    {
+     "nom": "Cabane à miel",
+     "apport": "Encaissement plus rapide",
+     "places": 1,
+     "duree": 6,
+     "file": 6
+    },
+    {
+     "nom": "Épicerie",
+     "apport": "Deux comptoirs",
+     "places": 2,
+     "duree": 6,
+     "file": 8
+    },
+    {
+     "nom": "Grande épicerie",
+     "apport": "Trois comptoirs",
+     "places": 3,
+     "duree": 6,
+     "file": 10
+    },
+    {
+     "nom": "Halle du fermier",
+     "apport": "Quatre comptoirs",
+     "places": 4,
+     "duree": 5.5,
+     "file": 12
+    }
+   ]
+  }
+ ]
+}

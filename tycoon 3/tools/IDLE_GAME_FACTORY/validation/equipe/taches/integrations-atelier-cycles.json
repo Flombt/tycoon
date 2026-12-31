@@ -1,0 +1,15 @@
+{
+  "titre": "Brancher les extensions Blender et le cycle Stateless",
+  "controle": "Chargement de MPFB2, ND et Ucupaint dans le profil Blender 5.3.1 dédié. Création d’une source .blend avec un rig de 53 os. Compilation .NET Standard et essai de départ, de refus et de reprise en cours de trajet depuis les deux DLL produites.",
+  "livrables": [
+    "MEMOIRE.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-outils-externes/SKILL.md",
+    "Integrations/README.md",
+    "Integrations/Atelier_Blender/blender_atelier.py",
+    "Integrations/Atelier_Blender/extensions.json",
+    "Integrations/Atelier_Blender/personnage.py",
+    "Integrations/Cycles/CycleAttraction.cs",
+    "Integrations/Cycles/Tycoon.Cycles.csproj"
+  ]
+}

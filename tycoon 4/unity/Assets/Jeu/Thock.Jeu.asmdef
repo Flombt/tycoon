@@ -1,0 +1,1 @@
+{ "name": "Thock.Jeu", "rootNamespace": "Thock", "references": ["Thock.Config", "Thock.Core", "Thock.Audio", "Unity.InputSystem"], "autoReferenced": true }

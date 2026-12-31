@@ -1,0 +1,17 @@
+# Recréé par Unity, Python et les essais
+.DS_Store
+__pycache__/
+obj/
+bin/
+Library/
+Temp/
+Logs/
+UserSettings/
+/tycoon */unity/Builds/
+/tycoon */unity/Validation/
+/tycoon 3/.cache-usine/
+/tycoon 3/unity/Fabrique/Qualite3D/
+/tycoon 3/unity/Fabrique/revue/
+/tycoon 3/unity/Fabrique/revues-interrompues/
+/tycoon 3/unity/Fabrique/*.log
+/tycoon 3/unity/Fabrique/production.mutex

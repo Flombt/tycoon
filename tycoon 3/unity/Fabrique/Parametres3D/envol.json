@@ -1,0 +1,1314 @@
+{
+ "levels": {
+  "1": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.004",
+     "max_top": 0.209,
+     "reason": "Surface foulée par les visiteurs, haute de 21 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Consoles",
+      "Rail"
+     ],
+     "box": [
+      [
+       -1.4034,
+       -1.6567,
+       1.3147
+      ],
+      [
+       2.4462,
+       2.9967,
+       4.0158
+      ]
+     ],
+     "reason": "Assemblage fixe de Consoles et Rail, épaisseur commune de 269.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Margelle",
+      "Sol.001"
+     ],
+     "box": [
+      [
+       -1.148,
+       1.104,
+       0.0928
+      ],
+      [
+       0.7025,
+       1.6213,
+       0.1688
+      ]
+     ],
+     "reason": "Assemblage fixe de Margelle et Sol, épaisseur commune de 7.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Margelle",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       -2.1522,
+       -1.6732,
+       -0.0095
+      ],
+      [
+       2.2494,
+       2.6986,
+       0.151
+      ]
+     ],
+     "reason": "Assemblage fixe de Margelle et Sol, épaisseur commune de 15.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Mâts",
+      "Rail"
+     ],
+     "box": [
+      [
+       -3.8388,
+       -0.7763,
+       0.6266
+      ],
+      [
+       4.4833,
+       4.8641,
+       3.6787
+      ]
+     ],
+     "reason": "Assemblage fixe de Mâts et Rail, épaisseur commune de 304.8 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Mâts",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       -5.6967,
+       -1.8744,
+       -0.002
+      ],
+      [
+       5.6895,
+       6.2468,
+       0.142
+      ]
+     ],
+     "reason": "Assemblage fixe de Mâts et Sol, épaisseur commune de 14.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Rail",
+      "Sol"
+     ],
+     "box": [
+      [
+       -3.4106,
+       -4.915,
+       0.018
+      ],
+      [
+       3.7692,
+       -2.7912,
+       0.2011
+      ]
+     ],
+     "reason": "Assemblage fixe de Rail et Sol, épaisseur commune de 17.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.001",
+      "Tour"
+     ],
+     "box": [
+      [
+       -1.104,
+       -0.554,
+       0.184
+      ],
+      [
+       1.104,
+       1.654,
+       0.222
+      ]
+     ],
+     "reason": "Assemblage fixe de Sol et Tour, épaisseur commune de 3.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sommet",
+      "Tour"
+     ],
+     "box": [
+      [
+       -0.2329,
+       0.3165,
+       5.698
+      ],
+      [
+       0.2329,
+       0.7835,
+       5.716
+      ]
+     ],
+     "reason": "Assemblage fixe de Sommet et Tour, épaisseur commune de 1.4 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Sommet"
+   ],
+   "open_materials": {
+    "Sommet": [
+     "VF corail"
+    ]
+   }
+  },
+  "2": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.009",
+     "max_top": 0.209,
+     "reason": "Surface foulée par les visiteurs, haute de 21 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Consoles.001",
+      "Rail.001"
+     ],
+     "box": [
+      [
+       -2.5438,
+       -1.9942,
+       0.905
+      ],
+      [
+       2.5448,
+       3.0955,
+       5.7477
+      ]
+     ],
+     "reason": "Assemblage fixe de Consoles et Rail, épaisseur commune de 483.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Margelle.001",
+      "Sol.006"
+     ],
+     "box": [
+      [
+       -1.7402,
+       -1.207,
+       -0.002
+      ],
+      [
+       1.757,
+       2.307,
+       0.222
+      ]
+     ],
+     "reason": "Assemblage fixe de Margelle et Sol, épaisseur commune de 22.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Margelle.001",
+      "Sol.008"
+     ],
+     "box": [
+      [
+       -2.3076,
+       -1.7899,
+       -0.0095
+      ],
+      [
+       2.3494,
+       2.8154,
+       0.151
+      ]
+     ],
+     "reason": "Assemblage fixe de Margelle et Sol, épaisseur commune de 15.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Margelle.001",
+      "Tour.001"
+     ],
+     "box": [
+      [
+       -1.4195,
+       -0.9142,
+       0.198
+      ],
+      [
+       1.2496,
+       1.872,
+       0.3263
+      ]
+     ],
+     "reason": "Assemblage fixe de Margelle et Tour, épaisseur commune de 12.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Mâts.001",
+      "Rail.001"
+     ],
+     "box": [
+      [
+       -4.8201,
+       -1.4417,
+       0.8848
+      ],
+      [
+       4.1779,
+       5.5651,
+       5.7712
+      ]
+     ],
+     "reason": "Assemblage fixe de Mâts et Rail, épaisseur commune de 488.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Mâts.001",
+      "Sol.007"
+     ],
+     "box": [
+      [
+       -6.1618,
+       -2.0685,
+       -0.002
+      ],
+      [
+       6.1616,
+       6.7097,
+       0.142
+      ]
+     ],
+     "reason": "Assemblage fixe de Mâts et Sol, épaisseur commune de 14.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Rail.001",
+      "Sol.005"
+     ],
+     "box": [
+      [
+       -3.9289,
+       -5.4149,
+       0.018
+      ],
+      [
+       5.1513,
+       -1.5385,
+       0.2504
+      ]
+     ],
+     "reason": "Assemblage fixe de Rail et Sol, épaisseur commune de 22.8 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.006",
+      "Sol.008"
+     ],
+     "box": [
+      [
+       -1.7242,
+       -1.207,
+       -0.002
+      ],
+      [
+       1.757,
+       2.3069,
+       0.1403
+      ]
+     ],
+     "reason": "Assemblage fixe de Sol et Sol, épaisseur commune de 13.8 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.006",
+      "Tour.001"
+     ],
+     "box": [
+      [
+       -1.51,
+       -0.96,
+       0.198
+      ],
+      [
+       1.51,
+       2.06,
+       0.222
+      ]
+     ],
+     "reason": "Assemblage fixe de Sol et Tour, épaisseur commune de 2.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sommet.001",
+      "Tour.001"
+     ],
+     "box": [
+      [
+       -0.882,
+       -0.3099,
+       7.448
+      ],
+      [
+       0.882,
+       1.4099,
+       7.502
+      ]
+     ],
+     "reason": "Assemblage fixe de Sommet et Tour, épaisseur commune de 5.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Consoles.001",
+      "Tour.001"
+     ],
+     "box": [
+      [
+       -1.012,
+       -0.5138,
+       0.4401
+      ],
+      [
+       1.131,
+       1.753,
+       5.2559
+      ]
+     ],
+     "reason": "les consoles sont scellées au cœur de la tour",
+     "manuel": true
+    }
+   ],
+   "nappes": [
+    "Sommet.001"
+   ],
+   "open_materials": {
+    "Sommet.001": [
+     "VF cobalt",
+     "VF corail",
+     "VF creme"
+    ]
+   }
+  },
+  "3": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.014",
+     "max_top": 0.209,
+     "reason": "Surface foulée par les visiteurs, haute de 21 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Consoles.002",
+      "Rail.002"
+     ],
+     "box": [
+      [
+       -2.5328,
+       -1.9833,
+       0.7757
+      ],
+      [
+       2.534,
+       3.216,
+       7.5779
+      ]
+     ],
+     "reason": "Assemblage fixe de Consoles et Rail, épaisseur commune de 506.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Margelle.002",
+      "Sol.011"
+     ],
+     "box": [
+      [
+       -2.0096,
+       -1.477,
+       -0.002
+      ],
+      [
+       2.027,
+       2.577,
+       0.222
+      ]
+     ],
+     "reason": "Assemblage fixe de Margelle et Sol, épaisseur commune de 22.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Margelle.002",
+      "Sol.013"
+     ],
+     "box": [
+      [
+       -4.6011,
+       -1.8241,
+       -0.0097
+      ],
+      [
+       4.9542,
+       5.5541,
+       0.151
+      ]
+     ],
+     "reason": "Assemblage fixe de Margelle et Sol, épaisseur commune de 15.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Margelle.002",
+      "Tour.002"
+     ],
+     "box": [
+      [
+       -1.7281,
+       -1.1878,
+       0.198
+      ],
+      [
+       1.742,
+       2.2894,
+       0.422
+      ]
+     ],
+     "reason": "Assemblage fixe de Margelle et Tour, épaisseur commune de 22.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Mâts.002",
+      "Rail.002"
+     ],
+     "box": [
+      [
+       -5.4198,
+       -1.7005,
+       0.6493
+      ],
+      [
+       5.1298,
+       6.1147,
+       7.4039
+      ]
+     ],
+     "reason": "Assemblage fixe de Mâts et Rail, épaisseur commune de 675.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Mâts.002",
+      "Sol.012"
+     ],
+     "box": [
+      [
+       -6.6246,
+       -2.2592,
+       -0.002
+      ],
+      [
+       6.6001,
+       7.1493,
+       0.142
+      ]
+     ],
+     "reason": "Assemblage fixe de Mâts et Sol, épaisseur commune de 14.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Rail.002",
+      "Sol.010"
+     ],
+     "box": [
+      [
+       -4.2397,
+       -5.9146,
+       0.018
+      ],
+      [
+       5.6507,
+       -1.7454,
+       0.2162
+      ]
+     ],
+     "reason": "Assemblage fixe de Rail et Sol, épaisseur commune de 19.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.011",
+      "Sol.013"
+     ],
+     "box": [
+      [
+       -2.0059,
+       -1.477,
+       -0.002
+      ],
+      [
+       2.027,
+       2.577,
+       0.1496
+      ]
+     ],
+     "reason": "Assemblage fixe de Sol et Sol, épaisseur commune de 14.8 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.011",
+      "Tour.002"
+     ],
+     "box": [
+      [
+       -1.742,
+       -1.192,
+       0.198
+      ],
+      [
+       1.742,
+       2.292,
+       0.222
+      ]
+     ],
+     "reason": "Assemblage fixe de Sol et Tour, épaisseur commune de 2.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.014",
+      "Structure"
+     ],
+     "box": [
+      [
+       -5.567,
+       -6.527,
+       -0.002
+      ],
+      [
+       5.567,
+       -6.393,
+       0.172
+      ]
+     ],
+     "reason": "Structure est posé sur Sol.014, emboîtement de 17.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sommet.002",
+      "Tour.002"
+     ],
+     "box": [
+      [
+       -1.0475,
+       -0.5043,
+       9.298
+      ],
+      [
+       1.0566,
+       1.5997,
+       9.3022
+      ]
+     ],
+     "reason": "Assemblage fixe de Sommet et Tour, épaisseur commune de 0.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Consoles.002",
+      "Tour.002"
+     ],
+     "box": [
+      [
+       -1.2073,
+       -0.7197,
+       0.4393
+      ],
+      [
+       1.3312,
+       1.9261,
+       7.0955
+      ]
+     ],
+     "reason": "les consoles sont scellées au cœur de la tour",
+     "manuel": true
+    }
+   ],
+   "nappes": [
+    "Structure"
+   ],
+   "open_materials": {
+    "Structure": [
+     "VF corail",
+     "VF creme"
+    ]
+   }
+  },
+  "4": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.019",
+     "max_top": 0.209,
+     "reason": "Surface foulée par les visiteurs, haute de 21 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Consoles.003",
+      "Rail.003"
+     ],
+     "box": [
+      [
+       -2.82,
+       -2.2723,
+       0.6048
+      ],
+      [
+       2.8206,
+       3.3532,
+       9.0356
+      ]
+     ],
+     "reason": "Assemblage fixe de Consoles et Rail, épaisseur commune de 562.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Margelle.003",
+      "Sol.016"
+     ],
+     "box": [
+      [
+       -2.2113,
+       -1.6795,
+       -0.002
+      ],
+      [
+       2.2295,
+       2.7795,
+       0.222
+      ]
+     ],
+     "reason": "Assemblage fixe de Margelle et Sol, épaisseur commune de 22.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Margelle.003",
+      "Sol.018"
+     ],
+     "box": [
+      [
+       -4.9475,
+       -1.9293,
+       -0.0097
+      ],
+      [
+       5.3301,
+       5.9405,
+       0.151
+      ]
+     ],
+     "reason": "Assemblage fixe de Margelle et Sol, épaisseur commune de 15.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Margelle.003",
+      "Tour.003"
+     ],
+     "box": [
+      [
+       -1.9145,
+       -1.366,
+       0.198
+      ],
+      [
+       1.916,
+       2.466,
+       0.422
+      ]
+     ],
+     "reason": "Assemblage fixe de Margelle et Tour, épaisseur commune de 22.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Mâts.003",
+      "Rail.003"
+     ],
+     "box": [
+      [
+       -5.8657,
+       -1.891,
+       0.8969
+      ],
+      [
+       5.6313,
+       6.4753,
+       9.0856
+      ]
+     ],
+     "reason": "Assemblage fixe de Mâts et Rail, épaisseur commune de 818.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Mâts.003",
+      "Sol.017"
+     ],
+     "box": [
+      [
+       -6.9698,
+       -2.3879,
+       -0.002
+      ],
+      [
+       6.9924,
+       7.54,
+       0.142
+      ]
+     ],
+     "reason": "Assemblage fixe de Mâts et Sol, épaisseur commune de 14.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Rail.003",
+      "Sol.015"
+     ],
+     "box": [
+      [
+       -5.0174,
+       -6.314,
+       0.018
+      ],
+      [
+       6.2673,
+       -1.4845,
+       0.228
+      ]
+     ],
+     "reason": "Assemblage fixe de Rail et Sol, épaisseur commune de 20.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.016",
+      "Sol.018"
+     ],
+     "box": [
+      [
+       -2.2167,
+       -1.6795,
+       -0.002
+      ],
+      [
+       2.2295,
+       2.7795,
+       0.151
+      ]
+     ],
+     "reason": "Assemblage fixe de Sol et Sol, épaisseur commune de 14.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.016",
+      "Tour.003"
+     ],
+     "box": [
+      [
+       -1.916,
+       -1.366,
+       0.198
+      ],
+      [
+       1.916,
+       2.466,
+       0.222
+      ]
+     ],
+     "reason": "Assemblage fixe de Sol et Tour, épaisseur commune de 2.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.019",
+      "Structure.001"
+     ],
+     "box": [
+      [
+       -5.867,
+       -6.927,
+       -0.002
+      ],
+      [
+       5.867,
+       -6.708,
+       0.172
+      ]
+     ],
+     "reason": "Structure.001 est posé sur Sol.019, emboîtement de 17.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sommet.003",
+      "Tour.003"
+     ],
+     "box": [
+      [
+       -1.1562,
+       -0.612,
+       10.698
+      ],
+      [
+       1.1578,
+       1.702,
+       10.7022
+      ]
+     ],
+     "reason": "Assemblage fixe de Sommet et Tour, épaisseur commune de 0.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure.001",
+      "enseigne"
+     ],
+     "box": [
+      [
+       -2.002,
+       -6.912,
+       2.3197
+      ],
+      [
+       2.002,
+       -6.808,
+       2.5253
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et enseigne, épaisseur commune de 10.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Consoles.003",
+      "Tour.003"
+     ],
+     "box": [
+      [
+       -1.4267,
+       -0.9774,
+       0.4383
+      ],
+      [
+       1.52,
+       2.1191,
+       8.5544
+      ]
+     ],
+     "reason": "les consoles sont scellées au cœur de la tour",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Mobile couronne.002",
+      "Sommet.003"
+     ],
+     "box": [
+      [
+       -1.052,
+       -0.3411,
+       11.9222
+      ],
+      [
+       1.052,
+       1.4658,
+       12.3801
+      ]
+     ],
+     "reason": "le nuage soufflé entoure la flèche du sommet",
+     "manuel": true
+    }
+   ],
+   "nappes": [
+    "Structure.001",
+    "enseigne"
+   ],
+   "open_materials": {
+    "Structure.001": [
+     "VF corail",
+     "VF creme"
+    ],
+    "enseigne": [
+     "VF lueur"
+    ]
+   }
+  },
+  "5": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.024",
+     "max_top": 0.209,
+     "reason": "Surface foulée par les visiteurs, haute de 21 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Consoles.004",
+      "Rail.004"
+     ],
+     "box": [
+      [
+       -2.9202,
+       -2.3728,
+       0.6114
+      ],
+      [
+       2.9022,
+       3.4681,
+       10.548
+      ]
+     ],
+     "reason": "Assemblage fixe de Consoles et Rail, épaisseur commune de 581.8 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Lumières",
+      "Rail.004"
+     ],
+     "box": [
+      [
+       -6.9658,
+       -5.7372,
+       0.3743
+      ],
+      [
+       6.7488,
+       7.0521,
+       10.7373
+      ]
+     ],
+     "reason": "Assemblage fixe de Lumières et Rail, épaisseur commune de 1035.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Margelle.004",
+      "Sol.021"
+     ],
+     "box": [
+      [
+       -2.4225,
+       -1.882,
+       -0.002
+      ],
+      [
+       2.432,
+       2.982,
+       0.222
+      ]
+     ],
+     "reason": "Assemblage fixe de Margelle et Sol, épaisseur commune de 22.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Margelle.004",
+      "Sol.023"
+     ],
+     "box": [
+      [
+       -5.2939,
+       -2.1072,
+       -0.0097
+      ],
+      [
+       5.706,
+       6.3269,
+       0.151
+      ]
+     ],
+     "reason": "Assemblage fixe de Margelle et Sol, épaisseur commune de 15.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Margelle.004",
+      "Tour.004"
+     ],
+     "box": [
+      [
+       -2.09,
+       -1.54,
+       0.198
+      ],
+      [
+       2.09,
+       2.64,
+       0.422
+      ]
+     ],
+     "reason": "Assemblage fixe de Margelle et Tour, épaisseur commune de 22.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Mâts.004",
+      "Rail.004"
+     ],
+     "box": [
+      [
+       -6.282,
+       -2.0669,
+       0.7211
+      ],
+      [
+       6.0816,
+       6.8829,
+       10.4794
+      ]
+     ],
+     "reason": "Assemblage fixe de Mâts et Rail, épaisseur commune de 894.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Mâts.004",
+      "Sol.022"
+     ],
+     "box": [
+      [
+       -7.3625,
+       -2.5659,
+       -0.002
+      ],
+      [
+       7.3393,
+       7.8888,
+       0.142
+      ]
+     ],
+     "reason": "Assemblage fixe de Mâts et Sol, épaisseur commune de 14.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Rail.004",
+      "Sol.020"
+     ],
+     "box": [
+      [
+       -5.2991,
+       -6.7132,
+       0.018
+      ],
+      [
+       6.9235,
+       0.582,
+       0.2491
+      ]
+     ],
+     "reason": "Assemblage fixe de Rail et Sol, épaisseur commune de 22.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.021",
+      "Sol.023"
+     ],
+     "box": [
+      [
+       -2.4196,
+       -1.882,
+       -0.002
+      ],
+      [
+       2.432,
+       2.982,
+       0.151
+      ]
+     ],
+     "reason": "Assemblage fixe de Sol et Sol, épaisseur commune de 14.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.021",
+      "Tour.004"
+     ],
+     "box": [
+      [
+       -2.09,
+       -1.54,
+       0.198
+      ],
+      [
+       2.09,
+       2.64,
+       0.222
+      ]
+     ],
+     "reason": "Assemblage fixe de Sol et Tour, épaisseur commune de 2.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.024",
+      "Structure.002"
+     ],
+     "box": [
+      [
+       -6.267,
+       -7.327,
+       -0.002
+      ],
+      [
+       6.267,
+       -7.108,
+       0.172
+      ]
+     ],
+     "reason": "Structure.002 est posé sur Sol.024, emboîtement de 17.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sommet.004",
+      "Tour.004"
+     ],
+     "box": [
+      [
+       -1.2612,
+       -0.717,
+       11.698
+      ],
+      [
+       1.2628,
+       1.807,
+       11.7022
+      ]
+     ],
+     "reason": "Assemblage fixe de Sommet et Tour, épaisseur commune de 0.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure.002",
+      "enseigne.001"
+     ],
+     "box": [
+      [
+       -2.002,
+       -7.312,
+       2.3197
+      ],
+      [
+       2.002,
+       -7.208,
+       2.5174
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et enseigne, épaisseur commune de 10.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Consoles.004",
+      "Tour.004"
+     ],
+     "box": [
+      [
+       -1.5891,
+       -1.146,
+       0.4385
+      ],
+      [
+       1.6775,
+       2.3019,
+       10.0935
+      ]
+     ],
+     "reason": "les consoles sont scellées au cœur de la tour",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Mobile couronne.003",
+      "Sommet.004"
+     ],
+     "box": [
+      [
+       -0.5798,
+       -0.1016,
+       13.3709
+      ],
+      [
+       0.5011,
+       1.1919,
+       13.6876
+      ]
+     ],
+     "reason": "le nuage soufflé entoure la flèche du sommet",
+     "manuel": true
+    }
+   ],
+   "nappes": [
+    "Structure.002",
+    "enseigne.001"
+   ],
+   "open_materials": {
+    "Structure.002": [
+     "VF corail",
+     "VF creme"
+    ],
+    "enseigne.001": [
+     "VF lueur"
+    ]
+   }
+  }
+ },
+ "regles": "3f0ca1e728fcb60f"
+}

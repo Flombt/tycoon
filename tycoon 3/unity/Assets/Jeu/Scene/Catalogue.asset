@@ -1,0 +1,867 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc40bc7a6e753394589ef784fd322450, type: 3}
+  m_Name: Catalogue
+  m_EditorClassIdentifier: MobileTycoon.Park::MobileTycoon.Park.ParkCatalog
+  site: {fileID: 4900000, guid: 8f8998ca577d848b2b4b900a0fe325cd, type: 3}
+  sheet: {fileID: 4900000, guid: 3c4c103fe85d1458584d24a31cec88e6, type: 3}
+  landscape: {fileID: 0}
+  palette: {fileID: 2100000, guid: 2a120fb2de1a644ebb63e10f157c06a3, type: 2}
+  crowd: {fileID: 2100000, guid: 92251a6c51c4844828a34d325f19c913, type: 2}
+  ground: {fileID: 2100000, guid: 596682779d7d84a3fb6324b4eb52c4bf, type: 2}
+  marks: {fileID: 2100000, guid: d3bfc2c632cf74365934b902626e767b, type: 2}
+  water: {fileID: 2100000, guid: 4c15d87a560934f7d8e692bdde3ba0f1, type: 2}
+  glass: {fileID: 2100000, guid: bbbe7d72b0304439c915a577d7cf8d4a, type: 2}
+  scenery: {fileID: 0}
+  panel: {fileID: 11400000, guid: 0c85fa9ca1b9d4a738aee5a98922574a, type: 2}
+  style: {fileID: 7433441132597879392, guid: 108a4fa74f97f2f48a22c9dfd1c5cdb5, type: 3}
+  models:
+  - key: banc
+    near: {fileID: -4785472646360311804, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 6339736708521700150, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: bien-aurore
+    near: {fileID: -3270687603129017110, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -386281186181947362, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: bien-nuage
+    near: {fileID: -3487353250364254095, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 538281719945175531, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: bien-vapeur
+    near: {fileID: -1272253894622690825, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -4032259134256191666, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: bocaux_1
+    near: {fileID: 6268814118079277060, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 2048590614239905952, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: bocaux_2
+    near: {fileID: 4202706837426658299, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -1594909569389480692, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: bocaux_3
+    near: {fileID: -4525138370563783345, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -4687404049448348776, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: bocaux_4
+    near: {fileID: 4346077923726891955, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 4450871922605895963, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: bocaux_5
+    near: {fileID: -6124340687981226278, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -3904604165745540257, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: bonbonne
+    near: {fileID: -3363309439565108365, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -7813039965783672747, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: bouee-2
+    near: {fileID: 5445899246655410020, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -2352856626423734001, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: bouee
+    near: {fileID: 5826782716538534747, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 6367688050369956397, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: buisson-fleuri
+    near: {fileID: 7682509748749932009, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 8451764309712422291, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: bureau_1
+    near: {fileID: -5787359983152012315, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 9029441574780184525, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: bureau_2
+    near: {fileID: 6213605806715998538, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -577937055180782026, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: bureau_3
+    near: {fileID: -2485972487763675381, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -6767873871835445736, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: bureau_4
+    near: {fileID: -3081596496549331741, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 6268911145179533848, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: bureau_5
+    near: {fileID: -2908465987716357433, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -1172811731827532830, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: cantine_1
+    near: {fileID: -2280279448643884762, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -2812968460246646969, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: cantine_2
+    near: {fileID: 8227931948704728526, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 7542117857208695369, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: cantine_3
+    near: {fileID: -5326508438683957014, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -4260773033788296938, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: cantine_4
+    near: {fileID: 9061378901879790577, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -7913693449692310938, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: cantine_5
+    near: {fileID: -8041278231388549461, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -3881386674456638204, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: chantier
+    near: {fileID: 2172288545914413549, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 5848577956348677065, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: chaufferie_1
+    near: {fileID: -4574866329914327351, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 2109116422412087822, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 7521707090348638340, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    glass: {fileID: 0}
+    mobiles:
+    - name: panache
+      mesh: {fileID: -4911990640777914607, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0, y: 4.9, z: 3.1}
+  - key: chaufferie_2
+    near: {fileID: 1996726619957636680, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -6410246434048144254, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles:
+    - name: panache0
+      mesh: {fileID: 5479848977099237367, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 2.5, y: 7.15, z: 3.9}
+  - key: chaufferie_3
+    near: {fileID: -2015422933573159794, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 7238150904700264533, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles:
+    - name: panache0
+      mesh: {fileID: 3129638574448022954, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0, y: 7.95, z: 3.9}
+  - key: chaufferie_4
+    near: {fileID: 2418723087692883142, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 2554218836949131672, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles:
+    - name: panache0
+      mesh: {fileID: 1918942143597574721, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0, y: 8.6, z: 3.9}
+  - key: chaufferie_5
+    near: {fileID: -1144570934011193248, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 5405043821647492880, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles:
+    - name: panache0
+      mesh: {fileID: 4808760765717074242, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: -2, y: 8.45, z: 3.9}
+    - name: panache1
+      mesh: {fileID: -8630111078479961837, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 2, y: 8.45, z: 3.9}
+    - name: panache2
+      mesh: {fileID: -4663993711495252452, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0, y: 8.25, z: 3.35}
+  - key: cumulus-bas
+    near: {fileID: -526543800369804165, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 8920831231392973040, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: cumulus-haut
+    near: {fileID: 4688585776637285237, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 6501993312739468402, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: cumulus
+    near: {fileID: -6985565723445478618, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -3813130580758523770, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: envol_1
+    near: {fileID: -1925923296555137561, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -6361930296665239749, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: envol_2
+    near: {fileID: -1121964884321059573, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -2538976482726581027, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles:
+    - name: couronne
+      mesh: {fileID: 5561195059216511236, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0, y: 0, z: 0.55}
+  - key: envol_3
+    near: {fileID: 4670138409607228934, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 8260334094317836741, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles:
+    - name: couronne
+      mesh: {fileID: 8565179866060002167, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0, y: 0, z: 0.55}
+  - key: envol_4
+    near: {fileID: -7731677746687943247, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -7236759309246598676, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles:
+    - name: couronne
+      mesh: {fileID: 2960973758950855884, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0, y: 0, z: 0.55}
+  - key: envol_5
+    near: {fileID: -8432290893587513847, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -2196389633969557392, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles:
+    - name: couronne
+      mesh: {fileID: -3803052492816476984, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0, y: 0, z: 0.55}
+  - key: escale
+    near: {fileID: 6463780828994456013, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -3501782127777059667, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: essai_1
+    near: {fileID: 5215815208525437040, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 5207242142140138467, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: essai_2
+    near: {fileID: 1656378926288459777, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 115539804605104497, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: essai_3
+    near: {fileID: -9142944855922640193, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 5189665988857955893, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: essai_4
+    near: {fileID: 7879125934347192297, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 5380163089641926958, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: essai_5
+    near: {fileID: -8332182798224746825, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 7921115190535249327, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: jardiniere
+    near: {fileID: -7806528051163452180, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -2745333424581462537, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: lampadaire
+    near: {fileID: 6824179737315562265, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -851072001474970028, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: lavabos_1
+    near: {fileID: -529561859155121292, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 6751321254405355826, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: lavabos_2
+    near: {fileID: 3809845695043758957, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 5528727719683711442, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: lavabos_3
+    near: {fileID: -6379927226205280418, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -4955216928173433607, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: -3557104721456797492, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: lavabos_4
+    near: {fileID: -845291001870870073, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 1830347973237533562, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: -7466979647946417152, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    glass: {fileID: 4447216936879874800, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    mobiles: []
+  - key: lavabos_5
+    near: {fileID: 5230247368366334726, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -8442458454455990775, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: limonade_1
+    near: {fileID: -8048383883627997390, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -5466234901299468151, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: limonade_2
+    near: {fileID: -143936851124644814, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -5461578310319891303, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: limonade_3
+    near: {fileID: -8867086861431589527, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 6295154737251476863, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: limonade_4
+    near: {fileID: -7356842037250231899, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -4493313270952886541, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: limonade_5
+    near: {fileID: -1466122909504766033, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -8653398626061809415, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: manche-a-air
+    near: {fileID: 6246991708549513266, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -6490675976503463948, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: massif
+    near: {fileID: -1551017187673108639, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -8909413421279385499, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: mecontent
+    near: {fileID: -5666611254587943719, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 3769018165424618010, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: moulin_1
+    near: {fileID: -1487437478994574248, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -6814489277827568785, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles:
+    - name: ailes
+      mesh: {fileID: 3401899413416129060, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0, y: 3.45, z: 4.43}
+    - name: cabestan
+      mesh: {fileID: -9144955156257891827, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0, y: 0, z: -3.15}
+  - key: moulin_2
+    near: {fileID: -3002966859649581800, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 337392116191502175, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles:
+    - name: ailes
+      mesh: {fileID: -2430962472763333116, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0, y: 4.2, z: 4.19}
+    - name: cabestan
+      mesh: {fileID: 3452725945232026820, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0, y: 0, z: -2.4}
+  - key: moulin_3
+    near: {fileID: -7925221117701521689, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 2655085712030394492, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles:
+    - name: ailes
+      mesh: {fileID: 6018193484090691701, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0, y: 5.75, z: 4.14}
+    - name: cabestan
+      mesh: {fileID: -4013465579908523901, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0, y: 0, z: -1.9}
+  - key: moulin_4
+    near: {fileID: 8436751598634192710, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 3904384575230685035, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles:
+    - name: ailes
+      mesh: {fileID: 3340364407155917701, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0, y: 6.75, z: 4.09}
+    - name: cabestan
+      mesh: {fileID: -5991155420657528580, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0, y: 0, z: -1.55}
+  - key: moulin_5
+    near: {fileID: -4942087682968399167, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 4112354407734945015, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles:
+    - name: ailes
+      mesh: {fileID: 9030000807863052538, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0, y: 7.55, z: 4.04}
+    - name: cabestan
+      mesh: {fileID: -407322423347687715, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0, y: 0, z: -1.3}
+  - key: navette
+    near: {fileID: 4158811070815595664, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -2980314607265255771, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: nuee
+    near: {fileID: 5099717031294576343, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -3791173040613993974, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: orage_1
+    near: {fileID: -1988890245196605451, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -4796207487740314884, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: orage_2
+    near: {fileID: -7757940776536167385, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 2188588551642883672, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: orage_3
+    near: {fileID: 3216832389705451507, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 5740694235922346795, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: orage_4
+    near: {fileID: 2322425278971941806, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -5261337391653057896, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: orage_5
+    near: {fileID: 178523944261243798, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 7898015460854947146, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: parking_1
+    near: {fileID: -691475177602976746, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -4563143063557277569, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: parking_10
+    near: {fileID: -4514836427900076719, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -5802782218209697652, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: parking_2
+    near: {fileID: -3296090791389581286, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -6413210403267275332, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: parking_3
+    near: {fileID: 8714661570552258637, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -1767550314438760173, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: parking_4
+    near: {fileID: -1977789149789100239, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 4083900610463513559, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: parking_5
+    near: {fileID: -8841348378413136997, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 1518622393336329287, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: parking_6
+    near: {fileID: -8350292255771088664, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 1963048777809869435, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: parking_7
+    near: {fileID: 1090845096867754249, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -4097735469325237363, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: parking_8
+    near: {fileID: -5195298706080984249, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 3182189614905862473, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: parking_9
+    near: {fileID: -9156651120829129433, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 6559608679096272131, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: point-information
+    near: {fileID: 6837563152180704942, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -4879052873006981624, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: rocher
+    near: {fileID: -2966147222219297866, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -8810466223263797940, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: salon_1
+    near: {fileID: 3737317193651059702, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -6747803785099636769, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: salon_2
+    near: {fileID: -3162810742517345185, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 128534375981445067, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: salon_3
+    near: {fileID: 2810333136886204554, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -3852152107979715613, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: salon_4
+    near: {fileID: 8992644100433582378, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -6026150583996252170, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: salon_5
+    near: {fileID: 7473992782642922822, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -5205155576382129386, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: sapin
+    near: {fileID: 6563095560063332388, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 6750752165368421052, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: teinturerie_1
+    near: {fileID: -5550781222370995555, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -875941337228625750, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles:
+    - name: bain0
+      mesh: {fileID: -2929509507916036542, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0, y: 0, z: -1.15}
+  - key: teinturerie_2
+    near: {fileID: 2505823567105651536, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -4791458761236233957, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles:
+    - name: bain0
+      mesh: {fileID: 6634089819467553615, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: -1.62, y: 0, z: -1.15}
+    - name: bain1
+      mesh: {fileID: 7234701898290092176, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 1.62, y: 0, z: -1.15}
+  - key: teinturerie_3
+    near: {fileID: 2712348621244919680, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -3135948897803916092, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles:
+    - name: bain0
+      mesh: {fileID: -6540251122998347571, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: -3.25, y: 0, z: -1.15}
+    - name: bain1
+      mesh: {fileID: 6249727712878573653, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0, y: 0, z: -0.73}
+    - name: bain2
+      mesh: {fileID: 8569476138987081448, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 3.25, y: 0, z: -1.15}
+  - key: teinturerie_4
+    near: {fileID: 4920106364066800771, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 605031796300044819, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles:
+    - name: bain0
+      mesh: {fileID: -423263067546800287, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: -4.88, y: 0, z: -1.15}
+    - name: bain1
+      mesh: {fileID: 8995393119145096176, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: -1.62, y: 0, z: -0.73}
+    - name: bain2
+      mesh: {fileID: -4522392551101479335, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 1.62, y: 0, z: -1.15}
+    - name: bain3
+      mesh: {fileID: -1409305746983642220, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 4.88, y: 0, z: -0.73}
+  - key: teinturerie_5
+    near: {fileID: 4622364568607542478, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -1976362623453389158, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 4424065435300287654, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    mobiles:
+    - name: bain0
+      mesh: {fileID: 8749070196441241616, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: -6.5, y: 0, z: -1.15}
+    - name: bain1
+      mesh: {fileID: 5280070552853262882, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: -3.25, y: 0, z: -0.73}
+    - name: bain2
+      mesh: {fileID: -2964488909683007493, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0, y: 0, z: -1.15}
+    - name: bain3
+      mesh: {fileID: 5607847982150982995, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 3.25, y: 0, z: -0.73}
+    - name: bain4
+      mesh: {fileID: 1630265745333198688, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 6.5, y: 0, z: -1.15}
+  - key: terrasse_1
+    near: {fileID: 1136026395422001146, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 5196423546923973508, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: terrasse_2
+    near: {fileID: 2148601880666308085, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -2817997593212392707, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: terrasse_3
+    near: {fileID: 2581040916902732861, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -5887144275644129989, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: terrasse_4
+    near: {fileID: 212332632408724796, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 8299791939850223322, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: terrasse_5
+    near: {fileID: 1098666388056611283, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -2327510216031245658, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: tri
+    near: {fileID: 8974240938233643290, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -6751223488540942508, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles: []
+  - key: voiture-1
+    near: {fileID: 4098909646416956907, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 5562651321955840078, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles:
+    - name: portiere
+      mesh: {fileID: 2597657711686815396, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0.735, y: 0, z: 0.46}
+  - key: voiture-2
+    near: {fileID: -4989241619555003227, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -3447428148506774488, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles:
+    - name: portiere
+      mesh: {fileID: 4426713269357565381, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0.735, y: 0, z: 0.46}
+  - key: voiture-3
+    near: {fileID: 1868045348322296501, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 5935243589072994813, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles:
+    - name: portiere
+      mesh: {fileID: 4318851221860637263, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0.735, y: 0, z: 0.46}
+  - key: voiture-4
+    near: {fileID: 8956505655874652090, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -1261146103563816360, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles:
+    - name: portiere
+      mesh: {fileID: 2757152397065786709, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0.735, y: 0, z: 0.46}
+  - key: voiture-5
+    near: {fileID: 5478771092590636523, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: -1586044526378630455, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles:
+    - name: portiere
+      mesh: {fileID: -5637187578701530468, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0.735, y: 0, z: 0.46}
+  - key: voiture-6
+    near: {fileID: -1791843660437296823, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    far: {fileID: 1405652767534790430, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+    water: {fileID: 0}
+    glass: {fileID: 0}
+    mobiles:
+    - name: portiere
+      mesh: {fileID: -1013846993693280122, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+      pivot: {x: 0.735, y: 0, z: 0.46}
+  scenics: []
+  outfits:
+  - key: ville-1
+    mesh: {fileID: 2445478580746564417, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+  - key: ville-2
+    mesh: {fileID: 6478687780098974466, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+  - key: ville-3
+    mesh: {fileID: -8996099341518908144, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+  - key: ville-4
+    mesh: {fileID: -7530197742467068283, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+  - key: ville-5
+    mesh: {fileID: 8324178861674682035, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+  - key: ville-6
+    mesh: {fileID: -2556103891935261127, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+  - key: parc-1
+    mesh: {fileID: -5655199711312087019, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+  - key: parc-2
+    mesh: {fileID: -6430719935394274623, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+  - key: parc-3
+    mesh: {fileID: 8283791000614152904, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+  - key: parc-4
+    mesh: {fileID: 3053969427281940551, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+  - key: parc-5
+    mesh: {fileID: 95758668706036934, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+  - key: parc-6
+    mesh: {fileID: -5051605734909046463, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+  - key: employe
+    mesh: {fileID: 7868464189887841015, guid: 674c14b2aa2d7437987c170b149c6f82, type: 2}
+  sounds:
+  - key: musique
+    clip: {fileID: 8300000, guid: b2e2f8c9c9f95491999195e9714bc192, type: 3}
+    volume: 0.34
+    cooldown: 0
+    voices: 1
+  - key: ambiance
+    clip: {fileID: 8300000, guid: 3dc587b2b22fa4fe78d437c2b77e36d4, type: 3}
+    volume: 0.3
+    cooldown: 0
+    voices: 1
+  - key: lieu-eau
+    clip: {fileID: 8300000, guid: 874832d626c9e4e4c882d6dbe57afa17, type: 3}
+    volume: 0.34
+    cooldown: 0
+    voices: 1
+  - key: lieu-activite
+    clip: {fileID: 8300000, guid: 048b4c2cdc66a46959e9a71d327d8d77, type: 3}
+    volume: 0.26
+    cooldown: 0
+    voices: 1
+  - key: lieu-repas
+    clip: {fileID: 8300000, guid: ddb1559826bb844d9ae37ebf2133b40a, type: 3}
+    volume: 0.22
+    cooldown: 0
+    voices: 1
+  - key: lieu-calme
+    clip: {fileID: 8300000, guid: 19d8c2b6a21bc4677ae9217bc4308cc5, type: 3}
+    volume: 0.2
+    cooldown: 0
+    voices: 1
+  - key: clic
+    clip: {fileID: 8300000, guid: 5437613b445544cdab608eb55d26eb7f, type: 3}
+    volume: 0.34
+    cooldown: 0.06
+    voices: 1
+  - key: achat
+    clip: {fileID: 8300000, guid: 7f8b9dfd383d94eaeb22e309cdfa7091, type: 3}
+    volume: 0.46
+    cooldown: 0.1
+    voices: 2
+  - key: refus
+    clip: {fileID: 8300000, guid: a111a0b27506441b2a91e7ce0940af27, type: 3}
+    volume: 0.3
+    cooldown: 0.25
+    voices: 1
+  - key: ouverture
+    clip: {fileID: 8300000, guid: fa01b9a734678428b8760b1dfb57f0c7, type: 3}
+    volume: 0.55
+    cooldown: 0.4
+    voices: 1
+  - key: objectif
+    clip: {fileID: 8300000, guid: c873e7c536b4d4edd95c63ce4df5df11, type: 3}
+    volume: 0.5
+    cooldown: 0.6
+    voices: 1
