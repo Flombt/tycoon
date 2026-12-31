@@ -1,0 +1,249 @@
+"""Chaque preuve exigée bloque vraiment, au bon moment. Ni Unity, ni Blender, ni fabrication de jeu."""
+import copy
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from usine import chaine, conception, demarche, economie, essai, paysage, preuves, regard, unity
+from usine.commun import Refus, USINE, ecrire, lire
+from usine.parkings import selection
+from usine.qa3d import dossier as qa3d
+from validation.equipe.test_preuves import DossierFictif, fiche_complete
+
+
+class Fiche(DossierFictif, unittest.TestCase):
+    def fiche(self, **change):
+        ecrire(self.d / demarche.FICHE, fiche_complete(self.production.concept) | change)
+        return {nom: d for _, nom, d in demarche.manques(self.production)}
+
+    def test_complete_puis_chaque_case_vide_bloque(self):
+        self.assertEqual(self.fiche(), {})
+        for nom, (etape, _) in demarche.POINTS.items():
+            for vide in (None, "", {}, [], "ok", [None], {"roue": None}):
+                with self.subTest(preuve=nom, valeur=vide):
+                    self.assertEqual(list(self.fiche(**{nom: vide})), [nom])
+            with self.assertRaisesRegex(Refus, nom):
+                demarche.exiger(self.production, etape)
+            with self.assertRaisesRegex(Refus, "avant l'étape"):
+                self.production._livraison()
+
+    def test_phrase_recopiee_ou_image_inventee(self):
+        f = fiche_complete(self.production.concept)
+        for r in f["references"]:
+            r["retenu"] = "Reprendre la même densité et les mêmes couleurs partout"
+        self.assertIn("même commentaire", str(self.fiche(references=f["references"])))
+        f = fiche_complete(self.production.concept)
+        f["references"][0]["image"] = "captures/inventee.png"
+        self.assertIn("introuvable", str(self.fiche(references=f["references"])))
+        f = fiche_complete(self.production.concept)
+        f["evenement"][1]["retenue"] = True
+        self.assertIn("une seule idée", str(self.fiche(evenement=f["evenement"])))
+        self.production.concept["evenement"] = {"titre": "Jour de marché"}
+        self.assertIn("Jour de marché", str(self.fiche()))
+
+    def test_version_actuelle_jamais_ouverte(self):
+        ecrire(self.d / "Fabrique/essai/trace.json", dict(compilation="ancienne"))
+        self.assertIn("usine essayer", str(self.fiche()))
+        with patch.object(subprocess, "Popen") as ouvrir, patch.object(Path, "is_file", return_value=True):
+            essai.ouvrir(self.d)
+        self.assertIn("Tycoon.exe", ouvrir.call_args[0][0][0])
+        self.assertIn("--suivre", str(self.fiche()))            # une fenêtre ouverte sans rien regarder ne suffit pas
+        trace = self.d / "Fabrique/essai/trace.json"
+        ecrire(trace, demarche.lire(trace) | dict(images=demarche.PHOTOS))
+        self.assertEqual(self.fiche(), {})
+        (self.d / "Fabrique/essai/suivi/02.png").unlink()
+        self.assertIn("deux images regardées", str(self.fiche()))
+
+    def test_partie_photographiee(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow absent : la planche ne peut pas être composée")
+        vues = iter([None] + [Image.new("RGB", (120, 200), (n, 0, 9)) for n in range(12)] + [None] * 20)
+
+        def photo(h):
+            im = next(vues)
+            if im:
+                im.putpixel((3, 3), (255, 255, 255))
+            return im
+        with patch.object(subprocess, "Popen") as jeu, patch.object(Path, "is_file", return_value=True), patch.object(essai.sys, "platform", "win32"), \
+                patch.object(essai, "_fenetre", return_value=1), patch.object(essai, "_photo", photo):
+            jeu.return_value.poll.return_value = None
+            ou = essai.suivre(self.d, photos=12, pas=0)
+            jeu.return_value.kill.assert_called_once()
+            self.assertEqual(demarche.lire(ou / "trace.json")["images"], 12)
+            self.assertEqual(len(list((ou / "suivi").glob("*.png"))), 12)
+            with self.assertRaisesRegex(Refus, "photographié"):          # fenêtre réduite ou fermée
+                essai.suivre(self.d, photos=12, pas=0)
+
+    def test_etat_avant_le_concept(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = chaine.nouveau("essai", "Un parc", t)
+            texte = chaine.resume(chaine.Production(d))
+            for nom in ("references", "regles", "evenement", "rappel"):
+                self.assertIn(f"« {nom} » avant concept", texte)
+            self.assertIn("mode_d_emploi", demarche.lire(d / "Fabrique/demarche.json"))
+
+    def test_ordre_et_cases_preparees(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = chaine.nouveau("essai", "Un parc", t)
+            self.assertEqual(set(lire(d / demarche.FICHE)), set(demarche.POINTS) | {"mode_d_emploi"})
+            ecrire(d / "Fabrique/concept.json", dict(titre="A", installations=[dict(id="roue")]))
+            with self.assertRaisesRegex(Refus, "references"):      # refusé avant même de lire le concept
+                chaine.Production(d).produire("concept")
+            f = lire(d / demarche.FICHE)
+            self.assertIn("roue", f["batiments"])
+            f["parking"] = "Écrit à la main"
+            ecrire(d / demarche.FICHE, f)
+            demarche.completer(d / "Fabrique", dict(installations=[dict(id="roue"), dict(id="cafe")]))
+            self.assertEqual(lire(d / demarche.FICHE)["parking"], "Écrit à la main")
+            etat = chaine.resume(chaine.Production(d))
+            self.assertLess(etat.index("« references » avant concept"), etat.index("« batiments » avant modeles"))
+        self.assertEqual({e for e, _ in demarche.POINTS.values()} - set(chaine.ETAPES), set())
+
+    def test_ancien_jeu_fige_exempte(self):
+        (self.d / demarche.FICHE).unlink()
+        self.assertTrue(demarche.manques(self.production))
+        self.etat["paquet_fige"] = True
+        self.assertEqual(demarche.manques(self.production), [])
+        self.assertTrue(self.production.faite("paysage"))
+
+    def test_trois_refus_identiques(self):
+        def echouer():
+            raise Refus("Économie non validée", [f"billetterie occupée à {self.essai} %"])
+        with patch.object(self.production, "_economie", echouer), patch.object(self.production, "faite", return_value=False):
+            for self.essai in range(1, 4):
+                with self.assertRaises(Refus) as pris:
+                    self.production.executer("economie")
+                self.assertEqual("MÊME REFUS" in str(pris.exception), self.essai == 3)
+
+
+class Paysage(DossierFictif, unittest.TestCase):
+    def setUp(self):
+        super().setUp()
+        self.production.concept["ambiance"] = {}      # un lieu avec de la terre : la recette est exigée
+        ecrire(self.d / "Assets/Jeu/Donnees/Paysage.json", unity.kit_paysage().depart("foret"))
+    def defauts(self):
+        return str(paysage.verifier(self.d, self.production.concept))
+
+    def test_rapport_absent_en_echec_ou_incomplet(self):
+        self.assertEqual(self.defauts(), "[]")
+        f = self.d / "Fabrique/paysage/paysage.json"
+        sain = lire(f)
+        for change, attendu in ((dict(termine=False), "échec"), (dict(defauts=["vide de 20 m"]), "vide de 20 m"), (dict(controles=["départ"]), "1 contrôle")):
+            ecrire(f, sain | change)
+            self.assertIn(attendu, self.defauts())
+        f.unlink()
+        self.assertIn("n'a pas été joué", self.defauts())
+        ecrire(f, sain)
+        (self.d / "Fabrique/paysage/complet-sud-est.png").unlink()
+        self.assertIn("complet-sud-est", self.defauts())
+
+    def test_recette_jamais_reglee_ou_bacle(self):
+        donnee, a = self.d / "Assets/Jeu/Donnees/Paysage.json", self.production.concept["ambiance"]
+        a["palette"] = "foret"
+        conf = unity.kit_paysage().depart("foret", False, paysage.couleurs(a)["monde"]["lisiere"])
+        ecrire(donnee, conf)
+        self.assertIn("jamais réglée", self.defauts())
+        conf["secteurs"][0]["couverture"] = .61
+        ecrire(donnee, conf)
+        self.assertEqual(self.defauts(), "[]")
+        # Une plante modélisée pour ce seul jeu est acceptée quand son fichier existe, refusée sinon.
+        conf["poses"] = [{"m": "lavande-du-lieu", "x": 0, "z": 0}]
+        ecrire(donnee, conf)
+        self.assertIn("lavande-du-lieu", self.defauts())
+        propre = self.d / "Assets/Jeu/Paysage/Locaux/lavande-du-lieu.fbx"
+        propre.parent.mkdir(parents=True)
+        propre.write_bytes(b"fbx")
+        self.assertEqual(self.defauts(), "[]")
+        for r in conf["recettes"]:
+            r.pop("reperes", None)
+        ecrire(donnee, conf)
+        self.assertIn("repère", self.defauts())
+        donnee.unlink()
+        self.assertIn("Aucun paysage composé", self.defauts())
+
+    def test_scenario_vraiment_joue_a_l_etape(self):
+        appels = []
+
+        class Lecteur:
+            @staticmethod
+            def jouer(jeu, scenario, ou):
+                appels.append(json.loads(Path(scenario).read_text(encoding="utf-8"))["etapes"])
+                raise FileNotFoundError("paysage.json")
+        with patch.object(paysage, "_module", return_value=Lecteur), self.assertRaisesRegex(Refus, "interrompu"):
+            self.production._paysage()
+        self.assertEqual([e["fait"] for e in appels[0]].count("coins"), 2)
+        with patch.object(paysage, "SCENARIO", self.d / "absent.json"), self.assertRaisesRegex(Refus, "obligatoires"):
+            self.production._paysage()
+        self.assertFalse(self.production.faite("paysage"), "les anciennes vues ne restent pas valables")
+
+    def test_site_sans_terre(self):
+        self.production.concept["ambiance"] = dict(monde=dict(dalle=True))
+        (self.d / "Assets/Jeu/Donnees/Paysage.json").unlink()
+        f = self.d / "Fabrique/paysage/paysage.json"
+        ecrire(f, dict(termine=False, defauts=["Aucun paysage composé : ce jeu garde l’ancienne forêt."]))
+        self.assertEqual(self.defauts(), "[]")
+        ecrire(f, dict(termine=False, defauts=["Achat refusé · roue"]))
+        self.assertIn("Achat refusé", self.defauts())
+        f.unlink()
+        self.assertIn("jamais joué", self.defauts())
+        self.assertIn("jamais joué", str(preuves.verifier(self.d)))
+
+    def test_changement_du_scenario_perime_l_etape(self):
+        self.assertTrue(self.production.faite("paysage"))
+        with patch.object(paysage, "sources", return_value="autre"):
+            self.assertFalse(self.production.faite("paysage"))
+            self.assertIn("paysage · empreinte périmée", preuves.verifier(self.d))
+
+
+class Regles(unittest.TestCase):
+    def test_juge_une_phrase_par_capture(self):
+        self.assertTrue({f"8-parking-{n:02}" for n in range(1, 11)} <= set(regard.POINTS[2][2]))
+
+    def test_choix_paye_pour_rien(self):
+        c = dict(premier_choix=dict(capacite="piste"), installations=[dict(id="caisse", role="entrance", prix=4, ouvert=1), dict(id="piste", role="activity", prix=5)])
+        cout, file = economie.cout_choix(c), "secondesPersonnesEnFileDepuisChoix"
+
+        def tour(s, solde, attente):
+            i = lambda n: {k: dict(places=n, debitTheoriqueParMin=n) for k in ("caisse", "piste")}
+            offre = lambda cible, genre: dict(cible=cible, type=genre, prix=cout, debit=cout, installations=i(2), solde=solde, **{file: attente})
+            return dict(duree_s=s, sansAchat=dict(solde=100, installations=i(1), **{file: 50}), choix=[offre("caisse", "Speed"), offre("piste", "Level")])
+        for solde, attente, bon in ((100 - cout, 52, False), (100 - cout, 40, True), (100, 52, True)):
+            erreurs = economie.verifier_choix(c, tour(60, 0, 99) | dict(suite=tour(180, solde, attente)))
+            self.assertEqual(not erreurs, bon, erreurs)
+
+    def test_arbres_du_parking_accordes(self):
+        c = lire(USINE / "exemples/ferme.json")
+        for ambiance, attendu in ((dict(palette="foret", decor=dict(arbre=["cypres", "olivier"])), {"cypres", "feuillu"}),
+                                  (dict(palette="foret", paysage="mediterranee"), {"cypres", "feuillu"}), (dict(palette="desert"), {"palmier", "cactus"})):
+            c["ambiance"] = ambiance
+            for ref in ("etendu/verger", "terrasses/restanques"):
+                self.assertLessEqual(set(selection.style(c, ref)["essence"].split("/")), attendu)
+
+    def test_deux_affluences_annoncees(self):
+        c = lire(USINE / "exemples/miel-en-vol.json")
+        self.assertEqual(conception.controler(c), [])
+        c = copy.deepcopy(c)
+        c["ambiance"]["visiteurs"] = 80
+        self.assertIn("deux nombres", str(conception.controler(c)))
+
+    def test_relecture_3d_sans_ouvrir_les_vues(self):
+        vu = lambda note, vues=qa3d.VUES: dict(status="vu", note=note, vues=sorted(vues))
+        qa3d.exiger_lecture("roue", {"1": vu("Toit net"), "2": vu("Toit agrandi")})
+        for niveaux in ({"1": dict(status="vu", note="Toit net")}, {"1": vu("Toit net", ["jeu", "avant"])}, {"1": vu("Toit net"), "2": vu("toit net ")}):
+            with self.assertRaises(ValueError):
+                qa3d.exiger_lecture("roue", niveaux)
+        points = {f"P{n}": dict(justification=f"Jeu de {n} mm vérifié sur le gros plan P{n}") for n in range(6)}
+        with self.assertRaisesRegex(ValueError, "plus de cinq"):
+            qa3d.exiger_justifications("roue", points)
+        qa3d.exiger_justifications("roue", dict(list(points.items())[:5]))
+
+
+if __name__ == "__main__":
+    unittest.main()

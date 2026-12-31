@@ -43,7 +43,7 @@ Pour les rotations et les élévations, la revue du lecteur remplit les niveaux 
 2. Avec une capacité d’au moins trois, embarquer deux visiteurs à 0 puis 1,5 s. Vérifier l’absence de départ à 2 s et le départ au premier pas atteignant 3,5 s si personne d’autre ne monte. Contrôler la jauge du visiteur en caisse, la transition et la reprise avec le même identifiant.
 3. Aux niveaux 1 et 5, remplir la file puis vérifier que le premier départ emmène toutes les personnes présentes, dans la limite des places. Le contrôle `validation/premiere-partie/Cycles` rejoue ce cas.
 
-Le pilote utilise la mission `cycles` du [plan d’équipe](../idle-game-factory/references/equipe.md). Transmettre à `qa-cycles` les instants, la capacité, les identifiants, les états et les captures correspondantes. Obtenir une preuve de simulation et une preuve visuelle distinctes.
+Si le travail est réparti, le pilote utilise la mission `cycles` du [plan d’équipe](../idle-game-factory/references/equipe.md). Transmettre à `qa-cycles` les instants, la capacité, les identifiants, les états et les captures correspondantes. Obtenir une preuve de simulation et une preuve visuelle distinctes.
 
 ## Mesurer les sorties sans manquer un croisement
 

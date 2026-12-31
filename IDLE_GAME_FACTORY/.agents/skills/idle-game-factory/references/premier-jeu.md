@@ -1,6 +1,6 @@
 # Concevoir et vérifier le premier jeu à partir d’une phrase
 
-Toutes les commandes ci-dessous partent de `IDLE_GAME_FACTORY`. Claude Code et Codex suivent le même parcours.
+Compléments aux étapes 1, 3, 4 et 8 du [skill](../SKILL.md), qui fixe seul l’ordre et les preuves. Toutes les commandes ci-dessous partent de `IDLE_GAME_FACTORY`. Claude Code et Codex suivent le même parcours.
 
 ## 1. Démarrer avec des références
 

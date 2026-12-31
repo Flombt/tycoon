@@ -7,7 +7,7 @@ Au premier message d’une nouvelle conversation, lire cette page une fois. Elle
 - **Question, idée ou mise à jour des règles.** Répondre à la demande. La consultation du dépôt ne déclenche ni création de jeu, ni ouverture de fenêtre, ni compilation, ni envoi.
 - **Outils de production.** Appliquer [tycoon-outils-externes](IDLE_GAME_FACTORY/.agents/skills/tycoon-outils-externes/SKILL.md) dès qu’un personnage articulé, une pièce rigide, une texture ou un cycle d’attraction justifie un outil intégré.
 - **Montage vidéo.** Pour une bande-annonce ou un assemblage de rushes, appliquer [tycoon-montage](IDLE_GAME_FACTORY/.agents/skills/tycoon-montage/SKILL.md) dès la demande. Préparer le plan de coupe, lancer l’export MoviePy et livrer le MP4 avec son plan rééditable.
-- **Nouveau jeu.** Suivre [idle-game-factory](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md). Avant le concept, consulter les [références visuelles](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/niveau-attendu.md), le [plan de tests](BUGS-ET-CORRECTIONS/09-prevention/01-plan-de-tests-pour-un-autre-jeu.md) et les cas pertinents des [52 fiches de la station](BUGS-ET-CORRECTIONS/README.md) et des [15 fiches sur les arrivées, l’interface et le commerce](IDLE_GAME_FACTORY/validation/commerce/corrections/README.md). Adapter les capacités, les trajets et le décor au jeu demandé. Passer par les [outils de premier jeu](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/premier-jeu.md) pour garder les mêmes repères entre le brief, le plan avant construction et le premier achat joué sous Windows.
+- **Nouveau jeu.** Suivre les onze étapes obligatoires en tête du [skill de l’usine](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md). La chaîne refuse d’avancer ou de livrer sans la preuve de chaque étape.
 - **Premier écran.** Ski Tycoon est le nom employé par Flo pour Snowlift Valley. Comparer la première partie du nouveau jeu à la station et vérifier le trajet du point d’information vers la fiche d’une installation. [Recette de la première partie](IDLE_GAME_FACTORY/validation/premiere-partie/README.md)
 - **Sens de la vue.** Le parc monte vers le haut à droite comme dans Snowlift, dans chaque jeu, entraînement et mini-test. Mesurer la projection au sol à l’ouverture, après recentrage et au dézoom. Viser 28 pixels vers la droite pour 100 de montée.
 - **Envie de continuer.** Ouvrir sur un lieu prêt et vide, puis faire entrer la première voiture en moins de cinq secondes ([ouverture](IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md#ouverture-dune-partie-neuve)). Aucune activité simulée avant la première image. Rendre visible un premier gain accessible et son effet, puis la prochaine attraction avec son coût ou le quartier à débloquer. Tester ce que comprend une personne qui découvre la carte sans consigne. [Première minute](IDLE_GAME_FACTORY/.agents/skills/tycoon-premiere-minute/SKILL.md)
@@ -15,18 +15,17 @@ Au premier message d’une nouvelle conversation, lire cette page une fois. Elle
 
 ## Accueil, découverte et temps de service
 
-- Appliquer [Accueil](IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md), [Exploration](IDLE_GAME_FACTORY/.agents/skills/tycoon-exploration/SKILL.md) et [Cycles](IDLE_GAME_FACTORY/.agents/skills/tycoon-cycles/SKILL.md) dès la conception. Choisir ensemble l’arrivée et son accès, ouvrir des quartiers latéraux avec des repères lointains et afficher les cadrans circulaires de Snowlift au guichet et sur les manèges.
+- Choisir ensemble l’arrivée et son accès, ouvrir des quartiers latéraux avec des repères lointains et afficher les cadrans circulaires de Snowlift au guichet et sur les manèges : [Accueil](IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md), [Exploration](IDLE_GAME_FACTORY/.agents/skills/tycoon-exploration/SKILL.md), [Cycles](IDLE_GAME_FACTORY/.agents/skills/tycoon-cycles/SKILL.md).
 - Pour une création ambitieuse, la préférence de projet est d’essayer Astra 6.3 en réflexion élevée s’il est disponible, avant 6.2 seul. Garder le réglage demandé par la personne. Comparer les résultats à brief, durée et critères identiques avant de conclure sur leur qualité.
 
-## Travail en équipe
+## Équipe et publication
 
-Pour une création ou une correction de jeu, appliquer le [plan d’équipe](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/equipe.md). Le pilote délègue les lots indépendants à plusieurs agents dans la limite des places disponibles. Il vérifie le partage des sources avec `python -B -m usine equipe` depuis `IDLE_GAME_FACTORY`, réserve les sources avec `python -B -m usine.lots` avant les écritures parallèles, rassemble les preuves et garde seul la main sur les validations partagées. Si la délégation est indisponible, couvrir les mêmes responsabilités et le signaler. Une simple consultation de contexte ne lance aucune équipe.
-
-Pour les jeux IDLE de Flo, chaque avancée locale validée doit être enregistrée, commitée et envoyée sur `Flombt/tycoon` sans attendre de nouveau rappel. Cette autorisation permanente vise les livrables partageables de la tâche, sur `main` par défaut. Activer [tycoon-publication](IDLE_GAME_FACTORY/.agents/skills/tycoon-publication/SKILL.md) et l’agent `suivi-publication` à chaque avancée et dès toute mention de push ou d’envoi sur le repo. Suivre le [contrôle Git](IDLE_GAME_FACTORY/validation/equipe/GIT.md) et confirmer chaque tâche sur GitHub. Respecter toute limite explicite du tour. Une simple consultation ou relecture reste en lecture seule.
+- Déléguer est facultatif ([plan d’équipe](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/equipe.md)). Seul le regard extérieur avant livraison doit venir d’un agent qui n’a pas construit le jeu.
+- Fabrique, règles et contrôles validés : commit et envoi sur `main` de `Flombt/tycoon`, sans redemander. Jeu fini : sa propre branche, seulement si la personne le demande, sans `Builds/Revue`. Procédure : [tycoon-publication](IDLE_GAME_FACTORY/.agents/skills/tycoon-publication/SKILL.md), relue par `suivi-publication`.
 
 ## Contrôles 3D
 
-Pour chaque bâtiment de la fabrique, lancer la [revue 3D à cinq agents](IDLE_GAME_FACTORY/validation/qa3d/README.md) après les modèles et la carte. Modifier librement les formes et les designs du jeu en cours, sans accord préalable et avec autant d’essais que nécessaire, jusqu’au [niveau attendu](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/niveau-attendu.md#le-regard-qui-bloque-la-livraison). Travailler sur copie et ne toucher à aucun autre jeu. Une image non examinée reste à vérifier. La compilation exige des preuves complètes pour les modèles en cours.
+Pour chaque bâtiment de la fabrique, lancer la [revue 3D](IDLE_GAME_FACTORY/validation/qa3d/README.md) après les modèles et la carte. Modifier librement les formes et les designs du jeu en cours, sans accord préalable et avec autant d’essais que nécessaire, jusqu’au [niveau attendu](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/niveau-attendu.md#le-regard-qui-bloque-la-livraison). Travailler sur copie et ne toucher à aucun autre jeu. Une image non examinée reste à vérifier. La compilation exige des preuves complètes pour les modèles en cours.
 
 Pour les bassins et les ports, appliquer les [contrôles de l’eau et de la navigation](IDLE_GAME_FACTORY/validation/maritime/README.md). Écarter toute échelle ou rampe déconnectée, toute marche qui se coupe visuellement dans la berge et toute plaque opaque qui masque la surface animée. Contrôler les ancrages, les appuis et les passages depuis la caméra de jeu et en vue rasante.
 
@@ -34,7 +33,7 @@ Pour un écart de gameplay lié à un modèle importé, faire rejouer le même c
 
 ## Regard avant livraison
 
-Tous les contrôles peuvent passer sur un jeu laid. Un agent qui n’a pas construit le jeu juge les captures sur sept points : paysage, ouverture, parking, modèles, office, public animé et boutons. Un seul défaut bloque la livraison. Commande : `python -B -m usine regard <jeu>`.
+Tous les contrôles peuvent passer sur un jeu laid. Un agent qui n’a pas construit le jeu juge les captures sur sept points : paysage, ouverture, parking, modèles, office, public animé et boutons. Un seul défaut bloque la livraison, de même qu’une capture sans phrase du juge. Commande : `python -B -m usine regard <jeu>`.
 
 ## Quelle image fait foi ?
 
@@ -57,20 +56,14 @@ La [fabrique](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md) et le
 | [Économie](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/commerce.md) | Parcours gratuit intégral, joyau turquoise unique, une confirmation par dépense. Au retour, conserver la base gratuite, proposer ×2 par vidéo ou ×3 contre des joyaux. Aucun double crédit ni prélèvement sur un autre profil. Signaler les simulations. Services réels inactifs sans configuration dédiée. |
 | [Notifications](IDLE_GAME_FACTORY/.agents/skills/tycoon-notifications/SKILL.md) | Dès le concept d’un nouveau tycoon, choisir un jalon utile et la bonne fiche à ouvrir. Sur Android, après consentement, viser 18 h 30 heure locale et limiter à deux notifications par jour. |
 | [Essais](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/essais.md) | Commencer par un ou deux scénarios critiques. Réutiliser les résultats encore valables. Justifier un test long par un risque lié à la durée ou une demande explicite. Aucun jeu jetable pour vérifier un correctif. Tester sur une copie, préserver les autres applications et respecter le silence demandé. |
-| [Livraison](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/telephone.md) | Windows vertical 486 × 864 par défaut. Ne compiler ni tester d’APK sans demande explicite pour la tâche en cours. Aucun envoi externe sans autorisation. Distinguer vérifications effectuées, simulations et limites. |
+| [Livraison](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/telephone.md) | Windows vertical 486 × 864 par défaut. Ne compiler ni tester d’APK sans demande explicite pour la tâche en cours. Distinguer vérifications effectuées, simulations et limites. |
 
 ## Faire évoluer la mémoire
 
 Quand une préférence durable est précisée, corriger la règle à sa source et vérifier les consignes voisines. Un bug réutilisable rejoint le [registre des défauts](IDLE_GAME_FACTORY/defauts.json) avec sa cause, son correctif et un contrôle ciblé. Garder les particularités d’un jeu dans son dossier. Ne jamais publier les conversations brutes, les sauvegardes, les identifiants privés ou les chemins personnels.
 
-## Première minute et comparaison
-
-Pour un jeu neuf, appliquer [tycoon-premiere-minute](IDLE_GAME_FACTORY/.agents/skills/tycoon-premiere-minute/SKILL.md) avant les modèles définitifs. Rejouer l’exemple de marina, de réseau ferroviaire ou d’aéroport si son cycle convient. Sinon, faire une scène de départ centrée sur la mécanique demandée. Relier la première décision à un effet mesurable sur le jeu livré.
-
-Pour comparer deux révisions du kit sur des demandes identiques, suivre le [comparatif du premier prompt](IDLE_GAME_FACTORY/validation/premier-prompt/README.md).
-
 ## Prévenir les récidives
 
-Appliquer [tycoon-capitalisation](IDLE_GAME_FACTORY/.agents/skills/tycoon-capitalisation/SKILL.md) dès qu’un bug ou une idée automatisable apparaît. Créer ou renforcer le skill pour toute procédure reproductible. Pour un problème important, créer un agent spécialisé si la responsabilité manque. Intégrer la prévention par défaut, inscrire le contrôle dans le registre et transmettre la preuve à `qa-capitalisation` avant livraison.
+Un bug utile aux autres jeux se corrige à la source, avec un contrôle et une ligne au registre : [tycoon-capitalisation](IDLE_GAME_FACTORY/.agents/skills/tycoon-capitalisation/SKILL.md). Une règle que la chaîne ne contrôle pas finit oubliée : préférer un refus à une consigne.
 
 Le [bilan de Port d’Azur](IDLE_GAME_FACTORY/validation/maritime/PORT-AZUR.md) documente la première minute, le débarquement avec file active, les places de service et les preuves d’une scène Unity native. Suivre la [vérification de la livraison Windows](IDLE_GAME_FACTORY/validation/unity/README.md#valider-une-scène-unity-native-et-son-lecteur) si un ZIP fait partie de la remise.

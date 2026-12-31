@@ -13,7 +13,7 @@ import time
 
 from .. import modeles
 from ..commun import lire, ecrire, Refus
-from ..chaine import Verrou
+from ..chaine import JEUX, Verrou
 from .declarer import coutures, declarer
 from .dossier import digest, parametrer, examiner, chemin, exiger_declarations
 
@@ -219,7 +219,8 @@ def main():
     parser.add_argument("--sortie",type=Path,help="dossier neuf hors production pour un seul bâtiment")
     parser.add_argument("--images",action="store_true",help="rendre les images même si un défaut est déjà mesuré")
     args = parser.parse_args()
-    jeu = args.jeu.resolve()
+    # un simple nom de jeu suffit, comme pour les autres commandes
+    jeu = args.jeu.resolve() if (args.jeu/"Fabrique").is_dir() or args.jeu.name != str(args.jeu) else JEUX/args.jeu
     try:
         if not (jeu/"Fabrique").is_dir():
             raise ValueError("Projet de la fabrique attendu")

@@ -249,8 +249,9 @@ def defauts(conf):
             d.append(f"secteur {s['id']} · forêt sans lisière")
         if s.get("couverture", .6) < .5 and s.get("foret", 0) < .3:
             d.append(f"secteur {s['id']} · presque rien n'y pousse")
-    if not any(r.get("reperes") for r in conf.get("recettes", [])):
-        d.append("aucun repère lointain : une recette avec « reperes » est attendue")
+    reperes = sum(r.get("reperes", 0) for r in conf.get("recettes", []))
+    if reperes < 3:
+        d.append(f"{reperes} repère(s) lointain(s), trois attendus : une recette avec « reperes »")
     comptes = {}
     for p in conf.get("poses", []):
         if p.get("m"):

@@ -7,7 +7,7 @@ Exemple complet et validé : [parc-aquatique.json](../../../../exemples/parc-aqu
 - Partir d'un lieu précis (« une crique qui devient un parc aquatique »), pas d'une catégorie.
 - Chaque bâtiment répond à une envie ou à un besoin d'un visiteur. S'il ne change rien pour lui, le retirer.
 - Chaque zone apporte une chose jamais vue : autre façon de jouer, autre service ou attraction vedette. La dernière contient la plus spectaculaire.
-- Première zone de 5 ou 6 bâtiments. Ouvrir le guichet, une activité et un service distinct. Les deux derniers reçoivent des clients, rapportent et peuvent être améliorés. Réserver en plus un office gratuit qui ouvre le répertoire, sans palier ni chantier.
+- Première zone de 5 ou 6 bâtiments. Ouvrir le guichet, une activité et un service distinct. Les deux derniers reçoivent des clients, rapportent et peuvent être améliorés. L’office gratuit qui ouvre le répertoire s’ajoute tout seul : le régler dans `ambiance.office`, jamais dans `installations`.
 - Chaque palier se voit : une pièce, un étage, une piste, une toiture de plus. Le nom du palier dit laquelle.
 - Repère de taille : 3 zones et 12 à 14 bâtiments donnent environ 3 h. Une demande plus ambitieuse peut monter à 7 zones et 40 bâtiments.
 
@@ -95,12 +95,12 @@ Prévoir une arrivée dès le premier quartier. Décrire dans le concept le choi
 }
 ```
 
-Utiliser le [skill des événements](../../tycoon-evenements/SKILL.md). Les modèles fournis sont associés à leur thème. Pour un autre univers, créer le modèle en Python dans `Fabrique/modeles`, importer `communs`, puis enregistrer une fonction sans argument sous `communs.ESCALES["nom_du_modele"]`. Le constructeur emploie les primitives de [l'atelier](../../../../atelier/communs.py). Le nez regarde vers +Y et le sol est à Z = 0. Le quai accepte un véhicule centré de largeur 2,02 m, longueur 5,68 m et hauteur 3,40 m au maximum. Pour une autre forme d'arrivée, prévoir une implantation spécifique, son contrôle de dégagement et une interaction adaptée.
+Utiliser le [skill des événements](../../tycoon-evenements/SKILL.md). Les modèles fournis sont associés à leur thème. Pour un autre univers, donner son nom ici dès l’étape 3, puis créer le modèle en Python à l’étape 4 dans `Fabrique/modeles`, importer `communs`, puis enregistrer une fonction sans argument sous `communs.ESCALES["nom_du_modele"]`. Le constructeur emploie les primitives de [l'atelier](../../../../atelier/communs.py). Le nez regarde vers +Y et le sol est à Z = 0. Le quai accepte un véhicule centré de largeur 2,02 m, longueur 5,68 m et hauteur 3,40 m au maximum. Pour une autre forme d'arrivée, prévoir une implantation spécifique, son contrôle de dégagement et une interaction adaptée.
 
 Les icônes intégrées sont `star`, `climb`, `float`, `fair`, `cash`, `flight`, `flower` et `harvest`. Ajouter une icône propre dans `TradeArt.cs` et le catalogue si cela rend le thème plus reconnaissable. Le titre contient 3 à 21 caractères, la raison 12 à 80, et la clef du modèle 2 à 48.
 
 ## Première vue et signature du thème
 
-Décrire la grande silhouette de l’activité, l’architecture du service, les matériaux et accessoires du parking, le mouvement visible avant le premier clic et le devenir des parcelles encore libres. Les reprendre en 3D dans la vue réelle. Vérifier le [parcours et la comparaison](../../../../validation/premiere-partie/README.md) dès la première version jouable, y compris pour un mini-test.
+Décrire la grande silhouette de l’activité, l’architecture du service, les matériaux et accessoires du parking, le mouvement visible dès la première voiture, le parc étant vide à l’ouverture, et le devenir des parcelles encore libres. Les reprendre en 3D dans la vue réelle. Vérifier le [parcours et la comparaison](../../../../validation/premiere-partie/README.md) dès la première version jouable, y compris pour un mini-test.
 
 Écrire ce que le joueur verra bouger, le gain qu’il peut obtenir et ce qu’il aura envie de débloquer ensuite. Placer ces éléments sur une vue qui monte vers le haut à droite depuis l’entrée, même en mini-test.

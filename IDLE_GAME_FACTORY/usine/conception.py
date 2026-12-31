@@ -404,6 +404,9 @@ def controler(c):
             dire(f"zone {zone['titre']} : aucune activité")
         vus_modes |= modes
         vus_roles |= roles
+    annonces = {(c["parking"].get("terrain") or {}).get("visiteurs"), c.get("ambiance", {}).get("visiteurs")} - {None}
+    if len(annonces) > 1:
+        dire("visiteurs · parking.terrain et ambiance annoncent deux nombres différents : n'en garder qu'un")
     for role, nom in (("toilet", "des toilettes"), ("food", "de quoi manger")):
         if not any(i["role"] == role and i["zone"] <= 1 for i in inst):
             dire(f"prévoir {nom} dans les deux premières zones : les visiteurs repartent mécontents sinon")

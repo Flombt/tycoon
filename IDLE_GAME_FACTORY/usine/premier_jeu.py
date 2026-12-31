@@ -230,24 +230,15 @@ def brief(idee, reference=None):
 Ouvre les images suivantes de {nom}, puis choisis le cadre, la densité et les gestes à reprendre.
 {images}
 
-Lis aussi IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/premier-jeu.md.
-Applique IDLE_GAME_FACTORY/.agents/skills/tycoon-notifications/SKILL.md dès le concept. Choisis le jalon qui justifie un rappel Android et la fiche à ouvrir.
-Les commandes suivantes se lancent depuis IDLE_GAME_FACTORY.
+Suis dans l’ordre les onze étapes obligatoires en tête de IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md.
+La chaîne refuse d’avancer sans la preuve de chaque étape. `python -B -m usine etat <jeu>` dit laquelle manque.
+Applique aussi IDLE_GAME_FACTORY/.agents/skills/tycoon-notifications/SKILL.md pour choisir le rappel de l’étape 2.
+Les commandes se lancent depuis IDLE_GAME_FACTORY. Points à ne pas oublier pendant ces étapes :
 
-1. Fixe un lieu précis. Décris la première action, le premier achat accessible et son effet,
-   une attraction reconnaissable au départ et la vedette que le joueur découvrira plus tard.
-   Prépare les deux contrôles les plus pertinents avec les fiches de régression.
-   Teste la première visite sans consigne. Note ce qu’une personne comprend du lieu, du
-   premier bénéfice et du projet suivant. Distingue ses réponses des essais automatiques.
-2. Crée le dossier avec `python -B -m usine nouveau <jeu> "<demande d’origine>"` et écris
-   Fabrique/concept.json selon son contrat existant. `python -B -m usine previsualiser <jeu>`
-   valide ce concept et la carte, puis construit le plan et les vues cibles avant la modélisation.
-   Ouvre ces images et affine la composition. Si ton outil peut générer des images, utilise
-   le brief dans Fabrique/previsualisation pour illustrer les cadrages retenus à partir du plan.
-3. Crée les modèles originaux. Pour un parcours sur mesure compatible, utilise
-   `python -B -m usine attraction <jeu> <installation> <passerelle|descente>`.
-   Recrée les maquettes si le concept ou la carte ont changé et contrôle les cinq niveaux dans Blender.
-4. Fabrique et vérifie le jeu. `python -B -m usine comparer <jeu> --jouer` rapproche la revue Windows,
-   les vues cibles et les références. Examine le trajet, le premier achat et son résultat avant
-   de remettre Jouer.cmd. La planche ne remplace pas l'essai dans le vrai lecteur.
+- Étape 2. Fixe un lieu précis, la première action, le premier achat accessible et son effet, une attraction
+  reconnaissable au départ et la vedette que le joueur découvrira plus tard.
+- Étape 3. `python -B -m usine nouveau <jeu> "<demande d’origine>"` crée le dossier, `python -B -m usine previsualiser <jeu>`
+  dessine le plan et les vues cibles. Ouvre-les et affine la composition avant de modeler.
+- Étape 4. Pour un parcours sur mesure, `python -B -m usine attraction <jeu> <installation> <passerelle|descente>`.
+- Étape 8. `python -B -m usine comparer <jeu> --jouer` rapproche la revue, les vues cibles et les références.
 """

@@ -13,7 +13,7 @@ Comparer un achat avant et après à la taille du joueur. Vérifier les élémen
 
 ## Choisir une implantation réalisable
 
-La [bibliothèque de parkings](../tycoon-parking/SKILL.md) choisit le plan pendant l’étape `concept`. Lui décrire le terrain réel dans `parking.terrain` : relief, largeur, profondeur, visiteurs attendus. Lire ensuite la raison du choix et les trois plans suivants avec `python -m usine parkings choisir JEU`.
+La [bibliothèque de parkings](../tycoon-parking/SKILL.md) choisit le plan pendant l’étape `concept`. Lui décrire le terrain réel dans `parking.terrain` : relief, largeur, profondeur, visiteurs attendus. Lire ensuite la raison du choix et les trois plans suivants avec `python -B -m usine parkings choisir <jeu>`, une fois le concept écrit.
 
 Comparer les modules réellement disponibles avec le site. Pour chaque famille candidate, relever les dimensions des dix niveaux, la capacité, les raccords de voirie, la place pour manœuvrer, la hauteur, le relief, les obstacles et l’espace restant pour la dernière extension. Éliminer les candidats incompatibles avant de choisir la silhouette la plus juste.
 
@@ -30,7 +30,7 @@ Le terrain passe avant le thème. Imposer un plan avec `parking.modele` quand le
 
 Concevoir la route avec le parking et le paysage. Réserver son extension, faire arriver la voie depuis une limite crédible, raccorder les entrées, sorties et arrêts. Éviter la bande droite qui coupe toute la scène. Suivre la périphérie ou le relief quand c’est praticable. Aucun bout de route ni apparition de véhicule au dézoom. Garder le passage piéton court, visible et protégé. Aligner le tracé, les trajectoires et les réservations. Vérifier la descente, l’encaissement, le retour au véhicule et la sortie.
 
-Le pilote lance la mission `accueil` du [plan d’équipe](../idle-game-factory/references/equipe.md). Remettre le choix motivé du module, les emprises initiale et maximale, une vue de l’entrée dès le niveau 1 et une trace du changement de niveau le plus risqué avec une voiture déjà garée. Lors d’une extension souterraine, vérifier le passage des rampes et la continuité de la place réservée. Suivre les [contrôles de circulation](../idle-game-factory/references/parking.md) et la [revue 3D](../../../validation/qa3d/README.md).
+Si le travail est réparti, le pilote lance la mission `accueil` du [plan d’équipe](../idle-game-factory/references/equipe.md). Remettre le choix motivé du module, les emprises initiale et maximale, une vue de l’entrée dès le niveau 1 et une trace du changement de niveau le plus risqué avec une voiture déjà garée. Lors d’une extension souterraine, vérifier le passage des rampes et la continuité de la place réservée. Suivre les [contrôles de circulation](../idle-game-factory/references/parking.md) et la [revue 3D](../../../validation/qa3d/README.md).
 
 ## Première carte sur un profil neuf
 

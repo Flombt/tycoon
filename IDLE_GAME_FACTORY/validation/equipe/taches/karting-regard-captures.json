@@ -1,0 +1,11 @@
+{
+  "titre": "Faire juger chaque capture et chaque vue 3D, sans phrase en série",
+  "controle": "Une capture muette, une phrase répétée, une vue 3D non citée ou plus de cinq justifications identiques bloquent. Tests de regard et de revue 3D réussis.",
+  "livrables": [
+    ".claude/agents/regard-exterieur.md",
+    ".codex/agents/regard-exterieur.toml",
+    "IDLE_GAME_FACTORY/usine/qa3d/dossier.py",
+    "IDLE_GAME_FACTORY/usine/regard.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_qa3d.py"
+  ]
+}

@@ -166,6 +166,7 @@ def examiner(out,cfg):
     avis=lire(out/"vision.json") if (out/"vision.json").exists() else None
     if avis is not None:
         exiger(avis["stamp"]==stamp,"Relecture périmée. Mesures ou images modifiées.")
+        exiger_lecture(cfg["name"], avis["levels"])
         for r in avis["issues"]:
             exiger(r["image"] in par_n[str(r["level"])], "Image hors niveau")
     # Un risque hypothétique peut être clos par une contre-mesure positive
@@ -174,6 +175,7 @@ def examiner(out,cfg):
     if (out/"contre-mesures.json").is_file():
         suivi = lire(out/"contre-mesures.json")
         exiger(suivi["stamp"] == stamp, "Contre-mesures périmées")
+        exiger_justifications(cfg["name"], suivi["points"])
         par_id = {r["id"]:r for r in lignes}
         for ident, preuve in suivi["points"].items():
             r = par_id[ident]
@@ -191,6 +193,27 @@ def examiner(out,cfg):
     bilan["closed"]=clos
     bilan.update(stamp=stamp,source=cfg["sha256"],version=cfg["stamp"])
     return bilan, par_n, stamp
+
+
+def exiger_lecture(nom, niveaux):
+    """« vu » engage : les sept vues ouvertes, et une note propre à ce niveau."""
+    notes = []
+    for k, q in niveaux.items():
+        if not isinstance(q, dict) or q.get("status") != "vu":
+            continue
+        vues = q.get("vues")
+        if not isinstance(vues, list) or set(map(str, vues)) != VUES:
+            raise ValueError(f"{nom} N{k} · « vues » doit citer les sept vues ouvertes : {', '.join(sorted(VUES))}")
+        notes.append(str(q.get("note", "")).strip().casefold())
+    if len(notes) != len(set(notes)):
+        raise ValueError(f"{nom} · la même note sert à deux niveaux : écrire ce qui se voit sur chacun")
+
+
+def exiger_justifications(nom, points):
+    """Un texte produit en série par un script ne prouve pas que les gros plans ont été ouverts."""
+    dits = [re.sub(r"[\W\d_]+", " ", str(p.get("justification", "")).casefold()).strip() for p in points.values() if isinstance(p, dict)]
+    if dits and max(map(dits.count, dits)) > 5:
+        raise ValueError(f"{nom} · une même justification ferme plus de cinq alertes : ouvrir les gros plans, ou corriger la cause")
 
 
 def exiger_voisins(metrics, cfg):

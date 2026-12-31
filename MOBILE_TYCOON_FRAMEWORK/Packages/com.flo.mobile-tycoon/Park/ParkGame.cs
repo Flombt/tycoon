@@ -173,6 +173,9 @@ namespace MobileTycoon.Park
                 store.Load<ParkSession>(_ => null);
             }
             Session = next ?? ParkPanorama.Open(spec);
+            // Two players never meet the same first cars. A scripted run (-park-save) keeps the seed the bench knows.
+            if (next == null && Array.IndexOf(Environment.GetCommandLineArgs(), "-park-save") < 0) Session.State.seed ^= (uint)DateTime.UtcNow.Ticks | 1u;
+            if (Session.State.seed == 0) Session.State.seed = 1;
             Session.Unlimited = trial;
             Preferences.trial = trial;
             if (string.IsNullOrEmpty(Session.State.name)) Session.State.name = Label(spec.title);

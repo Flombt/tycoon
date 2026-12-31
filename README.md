@@ -18,7 +18,7 @@ Les [cinq agents qualité 3D](IDLE_GAME_FACTORY/validation/qa3d/README.md) contr
 
 La [revue dans Unity](IDLE_GAME_FACTORY/validation/unity/README.md) prolonge le contrôle du modèle importé et permet de rejouer un trajet problématique avec une graine fixe.
 
-Pour un nouveau jeu, le pilote répartit la création entre les spécialistes disponibles. Il regroupe les tests et contrôle le dossier livré. Les deux outils disposent des mêmes spécialités. La commande d’équipe donne leur nombre à partir des profils actifs. Un seul outil suffit. Ouvrir le dépôt à sa racine dans une nouvelle session. Pour voir la répartition sans lancer de modèle ni de jeu, exécuter `python -B -m usine equipe` depuis `IDLE_GAME_FACTORY`.
+Pour un nouveau jeu, un seul agent extérieur est obligatoire : celui qui juge le résultat sans l’avoir construit. Répartir le reste entre des spécialistes est facultatif. Les deux outils disposent des mêmes spécialités. La commande d’équipe donne leur nombre à partir des profils actifs. Un seul outil suffit. Ouvrir le dépôt à sa racine dans une nouvelle session. Pour voir la répartition sans lancer de modèle ni de jeu, exécuter `python -B -m usine equipe` depuis `IDLE_GAME_FACTORY`.
 
 [Activer les contrôles Git et vérifier une publication](IDLE_GAME_FACTORY/validation/equipe/GIT.md)
 

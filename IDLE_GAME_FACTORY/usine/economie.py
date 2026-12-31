@@ -358,6 +358,11 @@ def verifier_choix(concept, minute):
                 attribut = "places" if p["type"] == "Level" else "debitTheoriqueParMin"
                 if p["installations"][cle][attribut] <= r["sansAchat"]["installations"][cle][attribut]:
                     erreurs.append(f"premier choix sans effet sur {attribut} · {cle}")
+                # Trois minutes plus tard, l'achat a rapporté ou raccourci la file. Sinon la personne a payé pour rien.
+                solde, file = "solde", "secondesPersonnesEnFileDepuisChoix"
+                temoin = r["sansAchat"]
+                if all(k in x for x in (p, temoin) for k in (solde, file)) and p[solde] - temoin[solde] <= -p["debit"] and p[file] >= temoin[file]:
+                    erreurs.append(f"premier choix perdant · {cle} · ni recette ni file plus courte après 180 s : agrandir les places ou choisir guichet « places »")
     return erreurs
 
 

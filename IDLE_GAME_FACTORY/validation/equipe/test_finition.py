@@ -118,7 +118,7 @@ for col in bpy.data.collections:
         except Exception as e:
             self.skipTest(f"Blender absent : {e}")
         r = subprocess.run([blender, "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(ICI / script)],
-                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)      # cinq minutes ne suffisent pas quand un autre jeu se fabrique à côté
         self.assertIn(preuve, r.stdout, (r.stdout + r.stderr)[-1500:])
 
     def test_scene(self):

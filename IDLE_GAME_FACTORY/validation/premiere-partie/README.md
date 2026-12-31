@@ -69,7 +69,7 @@ Les revues Windows du paquet Park, du premier achat et des trois mini-tests prod
 
 Comparer le haut, le centre et le bas hors des commandes. Le quadrillage repère des cases presque uniformes, sans noter le style. Une capture inutilisable, horizontale ou quasiment unie échoue. Examiner visuellement les silhouettes coupées, les terrains en attente, les collisions avec les parcours et la lisibilité des cibles. Rejouer avec puis sans animation réduite. La vue `1-ouverture` montre un parc neuf, prêt et vide. Vérifier dans `1-accueil`, prise plus tard, le mouvement de la circulation et de l’activité. Les ventes sur 180 secondes restent un test séparé. Sur les mini-tests, vérifier les cinq captures et les recettes distinctes du transport et du café.
 
-Les trois mini-tests chargent le premier trajet en cours. Dans chaque rapport, contrôler que openingMoving et openingWaiting sont positifs et que openingCoins vaut 24. Le compteur de la minute démarre à la première vue jouable. La préparation du scénario ne rapporte aucune pièce. Les contrôles unitaires des trajets restent à leur origine temporelle.
+Les trois mini-tests de transport (marina, trains, aéroport) chargent le premier trajet en cours. Un jeu fabriqué ouvre toujours vide. Dans chaque rapport, contrôler que openingMoving et openingWaiting sont positifs et que openingCoins vaut 24. Le compteur de la minute démarre à la première vue jouable. La préparation du scénario ne rapporte aucune pièce. Les contrôles unitaires des trajets restent à leur origine temporelle.
 
 ## Direction et envie de continuer
 

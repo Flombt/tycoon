@@ -10,7 +10,7 @@ from pathlib import Path
 import struct
 import sys
 
-from . import chaine, comparaison, conception, modeles, parking, regard
+from . import chaine, comparaison, conception, demarche, modeles, parking, paysage, regard
 from .commun import Refus, lire
 from .qa3d import dossier as qa3d
 
@@ -371,6 +371,8 @@ def verifier(dossier):
         if not isinstance(etapes, dict) or not etapes:
             return ["Fabrique/etat.json absent ou sans étapes"]
         for nom in chaine.ETAPES:
+            if nom == "paysage" and p.etat.get("paquet_fige"):
+                continue
             etape = etapes.get(nom, {})
             if not isinstance(etape, dict) or etape.get("statut") != "faite" or etape.get("defauts"):
                 erreurs.append(f"{nom} · étape absente, incomplète ou en échec")
@@ -470,6 +472,8 @@ def verifier(dossier):
                     "Builds/Windows/UnityPlayer.dll", "Builds/Windows/Tycoon_Data/globalgamemanagers"):
             fichier(nom)
         if not fige:
+            erreurs.extend(paysage.verifier(p.d, p.concept))
+            erreurs.extend(f"{nom} · {d[0]}" for _, nom, d in demarche.manques(p))
             erreurs.extend(regard.defauts(p.d))
         qa3d.exiger_validation(p.d, p.concept)
     except Refus as exc:

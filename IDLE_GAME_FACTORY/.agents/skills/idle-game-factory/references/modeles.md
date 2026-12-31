@@ -1,6 +1,6 @@
 # Modèles 3D
 
-`python -m usine modeles <jeu> <id> --vue <dossier>` construit un bâtiment et produit une seule planche avec ses cinq niveaux et des visiteurs en place. La regarder une fois ; ne pas multiplier les rendus.
+`python -m usine modeles <jeu> <id> --vue <dossier>` construit un bâtiment et produit une seule planche avec ses cinq niveaux et des visiteurs en place. La regarder après chaque correction, jusqu’au niveau attendu.
 
 ## Dessiner une enseigne
 

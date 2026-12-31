@@ -48,7 +48,7 @@ SOURCES = {
     "interface-son": "p/Park/Mechanics/** p/Park/ParkHud*.cs p/Runtime/TycoonHud.cs "
                      "p/Runtime/WorldGestures.cs p/Runtime/TycoonCamera.cs p/Park/Interface/** p/Park/Commerce/Trade*.cs "
                      "p/Park/Commerce/Resources/** v/UI/** MOBILE_TYCOON_FRAMEWORK/Assets/UI?Toolkit/**",
-    "integration-unity": "u/premiere_minute.py u/assemblage.py u/unity.py u/poste.py u/essai.py p/Park/ParkCatalog.cs p/Park/ParkGame.cs "
+    "integration-unity": "u/premiere_minute.py u/assemblage.py u/unity.py u/paysage.py u/poste.py u/essai.py p/Park/ParkCatalog.cs p/Park/ParkGame.cs "
                          "p/Park/ParkGeometry.cs p/Park/ParkWorld.cs p/Runtime/SiteDefinition.cs p/Runtime/TycoonGame.cs "
                          "p/Runtime/TycoonWorld.cs p/Editor/** p/Core/ParkSpec.cs p/Core/*.asmdef p/Park/*.asmdef "
                          "p/Core/Notifications/** u/telephone.py p/Park/ParkPhoneProbe.cs "
@@ -59,7 +59,7 @@ SOURCES = {
     "qualite-tests": "u/comparaison.py u/planche_premiere_partie.py f/validation/premier-prompt/** f/validation/mecaniques/** "
                      "f/banc/** f/validation/premiere-partie/Cycles/** f/validation/**/test_*.py f/validation/equipe/controle_*.py "
                      "f/validation/notifications/ReminderPolicyTest.java "
-                     "u/controle.py u/references.py u/preuves.py u/coherence.py "
+                     "u/controle.py u/references.py u/preuves.py u/demarche.py u/coherence.py "
                      "f/validation/unity/verifier_archive_windows.py p/Park/ParkReview.cs p/Park/ParkReview.Works.cs p/Park/ParkReview.Districts.cs p/Park/ParkReview.Opening.cs p/Park/WalkClearance.cs p/Park/Landscape/LandscapeReview.cs v/Tests/** "
                      "v/Editor/TycoonChecks.cs t/Commerce/test_*.py t/Commerce/serveur/test_*.py "
                      ".github/workflows/controle-kit.yml",
@@ -77,6 +77,7 @@ ETAPES = {
     "economie": ("simulation-economie", "commerce-retour"),
     "epreuves": ("qualite-tests", "sauvegardes"),
     "compilation": ("integration-unity", "performance"),
+    "paysage": ("terrain-parking", "regard-exterieur"),
     "revue": ("regard-exterieur", "qualite-tests"),
     "livraison": ("livraison", "integration-unity"),
 }

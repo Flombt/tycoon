@@ -37,6 +37,8 @@ ACCORD = {
     "littoral": dict(portuaire=1, etendu=.2, terrasses=.2, vegetalise=.1, etages=0, futuriste=0),
     "espace": dict(orbital=1),
 }
+CONNUES = ("cypres", "sapin", "palmier", "cactus", "feuillu", "boule")
+MILIEUX = {"mediterranee": ["cypres", "feuillu"], "neige": ["sapin"], "montagne": ["sapin"], "lagon": ["palmier"], "desert": ["palmier", "cactus"]}
 ESSENCES = {"pente": "sapin", "littoral": "palmier", "ville": "boule", "plat": "feuillu", "espace": "cristal"}
 MATIERES = {"etendu": ("bois", "pierre", "metal"), "souterrain": ("beton", "pierre"), "etages": ("beton", "metal", "bois"), "terrasses": ("pierre", "brique"),
             "montagnard": ("bois", "pierre"), "portuaire": ("bois", "metal"), "futuriste": ("coque", "metal"), "orbital": ("coque", "metal"), "vegetalise": ("bois", "pierre")}
@@ -148,8 +150,11 @@ def style(concept, ref):
     M = MATIERES[fam]
     essence = {"montagnard": "sapin", "orbital": "cristal", "futuriste": "boule", "terrasses": "cypres"}.get(fam) or ESSENCES[t["relief"]]
     if fam not in ("orbital", "futuriste"):      # les arbres du parking sont ceux du parc : pas de sapins dans un canyon
-        arbres = themes.couleurs(concept.get("ambiance", {}))["arbres"]
-        if concept.get("ambiance", {}).get("palette") and essence not in arbres:
+        a = concept.get("ambiance", {})
+        # Le décor écrit pour ce jeu, puis son milieu, puis sa palette : des sapins ont poussé autour d'un parking provençal.
+        semes = [e if e in CONNUES else "feuillu" for e in (a.get("decor") or {}).get("arbre") or [] if isinstance(e, str)]
+        arbres = list(dict.fromkeys(semes)) or MILIEUX.get(a.get("paysage")) or themes.couleurs(a)["arbres"]
+        if (a.get("palette") or semes or a.get("paysage")) and essence not in arbres:
             essence = "/".join(arbres)      # plusieurs espèces : elles se mélangent
     return dict(graine=g % 100000, essence=essence, matiere=M[g // 7 % len(M)], couleurs="".join(("abc", "bca", "cab")[g // 31 % 3]),
                 abri=("voile", "pergola", "panneau")[g // 101 % 3])

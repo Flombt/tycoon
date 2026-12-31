@@ -9,7 +9,7 @@ python -m usine audit <jeu> [--partage]            actualiser les rapports HTML 
 python -m usine telephone <jeu> [--copie <dossier> | --trace <csv>]   vérifier les entrées hors ligne
 python -m usine produire [jeu] [--jusque etape]     reprend toujours au bon endroit
 python -m usine etat [jeu]                          où en est la production
-python -m usine essayer [jeu] [--volume 0.08]       ouvrir le jeu à faible volume, sur une partie d'essai
+python -m usine essayer [jeu] [--suivre]            ouvrir le jeu à faible volume ; --suivre photographie trois minutes de partie
 python -m usine premiere-minute [jeu]              rejouer une mécanique dans son témoin Windows
 python -m usine modeles <jeu> <id...> [--vue DOSSIER]   refaire ou regarder quelques modèles
 python -m usine atelier [mots...]                   les briques de modélisation et leurs paramètres
@@ -104,13 +104,13 @@ def main():
     choix = q.add_mutually_exclusive_group()
     choix.add_argument("--copie", type=Path, help="préparer un dossier de diagnostic neuf, sans compilation")
     choix.add_argument("--trace", type=Path, help="analyser un CSV fourni pour cette révision du jeu")
-    q = s.add_parser("essayer"); q.add_argument("jeu", nargs="?"); q.add_argument("--volume", type=float)
+    q = s.add_parser("essayer"); q.add_argument("jeu", nargs="?"); q.add_argument("--volume", type=float); q.add_argument("--suivre", action="store_true")
     premiere_minute.ajouter_arguments(s.add_parser("premiere-minute", help="jouer et contrôler le premier choix de gestion"))
     q = s.add_parser("modeles"); q.add_argument("jeu"); q.add_argument("noms", nargs="+"); q.add_argument("--vue")
     q = s.add_parser("controle"); q = s.add_parser("poste")
     q = s.add_parser("atelier", help="chercher une brique de modélisation"); q.add_argument("mots", nargs="*")
     q = s.add_parser("parkings", help="bibliothèque de parkings : voir, choisir, contrôler, exporter")
-    q.add_argument("action", nargs="?", default="liste", choices=("liste", "choisir", "controle", "circulation", "modeles", "exporter")); q.add_argument("arguments", nargs="*")
+    q.add_argument("action", nargs="?", default="liste", choices=("liste", "choisir", "controle", "mesurer", "circulation", "modeles", "exporter")); q.add_argument("arguments", nargs="*")
     q.add_argument("--taille", default="moyen", choices=("compact", "moyen", "grand")); q.add_argument("--concept"); q.add_argument("--vue")
     q = s.add_parser("skills"); q.add_argument("--lu", nargs="*")
     q = s.add_parser("equipe", help="contrôler les rôles et proposer une répartition")
@@ -136,9 +136,9 @@ def main():
             d = chaine.nouveau(o.id, o.demande, o.ou)
             dire(f'Dossier prêt · {d}\nÉcrire {d / "Fabrique/concept.json"} avec references/concept.md.\n'
                  f'Plan et maquettes · python -m usine previsualiser "{d}"\n'
-                 f'Premier essai · python -m usine premiere-minute "{d}" --mecanique parc\n'
+                 f'Preuves à remplir au fil des étapes · {d / "Fabrique/demarche.json"}\n'
                  'Puis préparer les modèles et leur revue 3D avant la compilation.')
-            dire(skills.annonce() or "  Skills : aucun changement depuis la dernière production")
+            dire("  Étape 2 du skill : ouvrir les images, lire les cinq skills de conception. Les autres fiches attendent leur étape.")
         elif o.quoi == "produire":
             p = chaine.Production(chaine.trouver(o.jeu))
             p.produire(o.jusque)
@@ -153,8 +153,8 @@ def main():
                 dire("Regard extérieur favorable. La livraison peut continuer.")
             else:
                 ou = regard.preparer(dossier)
-                dire(f"À montrer à l’agent regard-exterieur · {ou / 'regard.html'}\nModèle de réponse · {ou / 'a-remplir.json'}\n"
-                     f"Réponse à enregistrer sous · {ou / 'verdict.json'}")
+                dire(f"À donner à un agent qui n’a pas construit le jeu · {ou / 'consigne.txt'}\nPages à juger · {ou / 'regard.html'}\n"
+                     f"Sa réponse, sans la modifier, sous · {ou / 'verdict.json'}\nPuis · python -m usine regard \"{dossier}\" --verdict")
         elif o.quoi == "audit":
             from . import audit
             p = chaine.Production(chaine.trouver(o.jeu))
@@ -192,7 +192,7 @@ def main():
             dire("Contrôle hors ligne. Appareil, signature et distribution non vérifiés.")
         elif o.quoi == "essayer":
             from . import essai
-            essai.ouvrir(chaine.trouver(o.jeu), o.volume)
+            essai.suivre(chaine.trouver(o.jeu)) if o.suivre else essai.ouvrir(chaine.trouver(o.jeu), o.volume)
         elif o.quoi == "premiere-minute":
             premiere_minute.commande(o)
         elif o.quoi == "equipe":

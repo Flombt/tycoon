@@ -107,7 +107,8 @@ def affluence(c):
     """assez de visiteurs pour que les attractions finies vivent et que le dernier parking tourne, sans dépasser ce qu'un téléphone
     peut animer. Un plafond trop bas laisse les voitures dehors et les navettes vides : il suit aussi les places de parking."""
     activites = sum(i["paliers"][-1]["places"] for i in c.get("installations", []) if i.get("role") == "activity" and i.get("paliers"))
-    return max(150, min(240, round(1.35 * activites)))
+    annonce = ((c.get("parking") or {}).get("terrain") or {}).get("visiteurs") or 0      # le parking est dimensionné dessus : le jeu aussi
+    return max(150, min(240, max(annonce, round(1.35 * activites))))
 
 
 def assembler(c, carte, fiches=None, prix=None):

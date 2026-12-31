@@ -41,6 +41,7 @@ class Reprise(DossierFictif, unittest.TestCase):
             "economie": "Fabrique/Site.json",
             "epreuves": "Fabrique/epreuves.json",
             "compilation": "Builds/Revue/Tycoon_Data/Managed/MobileTycoon.dll",
+            "paysage": "Fabrique/paysage/paysage.json",
             "revue": "Fabrique/revue/2-fiche.png",
             "livraison": "Builds/Windows/Tycoon_Data/globalgamemanagers",
         }

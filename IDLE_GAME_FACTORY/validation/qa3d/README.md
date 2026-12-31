@@ -17,8 +17,8 @@ python -B -m usine.qa3d analyser ../Futurs_jeux/parc billetterie
 ~~~
 
 1. Le pilote lance `declarer` sans image. Examiner les points restants, les corriger ou les justifier avant la mesure complète. L’outil appelle Blender en arrière-plan sur une copie identifiée par SHA-256. L’exécution automatique des scripts embarqués est désactivée. Le chemin du rapport imprimé mène au dossier `Fabrique/Qualite3D/<identifiant>/<empreinte>/`. Il conserve les anciennes versions. Une nouvelle exécution des mêmes entrées vérifie le dossier existant. L’option `--sortie` crée un dossier de diagnostic séparé pour un bâtiment, sans autoriser la mise en production.
-2. Déléguer la relecture des mesures aux trois premiers agents. Transmettre à l’agent Vision les images de `vues.json`, les références du jeu et la taille d’affichage. La commande Python produit les vues. Le pilote appelle ensuite une IA capable de voir les images. Sans lecture effective, laisser les niveaux en attente. Aucun appel de service payant ou de modèle par le script. Pour rapprocher les sept vues natives d’un même niveau sans les redimensionner, utiliser un environnement avec Pillow et lancer `python -B -m usine.qa3d planches ../Futurs_jeux/parc tous`. Examiner aussi les zooms d’anomalie. Une réserve de lisibilité peut indiquer sa vue exacte sans attribuer de coordonnées fictives.
-3. Compléter `vision.json` à partir de la relecture. Garder la valeur générée de `stamp`. Le pilote rassemble les résultats, puis confie au chef la relecture de la décision et du tableau après les commandes suivantes.
+2. Relire les mesures, puis les images, dans l’ordre des cinq responsabilités ci-dessous. Les confier à des agents quand la session le permet. Transmettre à la relecture Vision les images de `vues.json`, les références du jeu et la taille d’affichage. La commande Python produit les vues. Sans lecture effective, laisser les niveaux en attente. Aucun appel de service payant ou de modèle par le script. Pour rapprocher les sept vues natives d’un même niveau sans les redimensionner, lancer (Pillow est signalé par `usine poste` s’il manque) `python -B -m usine.qa3d planches ../Futurs_jeux/parc tous`. Examiner aussi les zooms d’anomalie. Une réserve de lisibilité peut indiquer sa vue exacte sans attribuer de coordonnées fictives.
+3. Compléter `vision.json` à partir de la relecture : `"levels": {"1": {"status": "vu", "note": "<ce qui se voit à ce niveau>", "vues": ["jeu", "avant", "arriere", "droite", "gauche", "dessus", "echelle"]}}`. Ne citer que les vues ouvertes : il les faut toutes les sept, avec une note propre à chaque niveau. Une même justification ne ferme pas plus de cinq alertes. Garder la valeur générée de `stamp`. Le pilote rassemble les résultats, puis confie au chef la relecture de la décision et du tableau après les commandes suivantes.
 
 ~~~powershell
 python -B -m usine.qa3d conclure ../Futurs_jeux/parc billetterie
@@ -26,7 +26,7 @@ python -B -m usine.qa3d verifier ../Futurs_jeux/parc billetterie
 ~~~
 
 4. Ouvrir `Rapport.html`. Le tableau exporté dans `problemes.csv` contient objet, problème, position, mesure, gravité, image et correction, ainsi que l’identifiant, l’agent, le statut et le niveau. Les preuves regroupées restent dans `chef.json`. Les fichiers bruts conservent les positions détaillées. Les mesures d’un groupe de faces renvoient à une position représentative.
-5. Pour une nouvelle création, préparer le jeu avec `python -B -m usine produire ../Futurs_jeux/parc --jusque modeles`. Suivre ce protocole pour toutes les installations, puis reprendre la production avec la même commande sans `--jusque modeles`. Les étapes indépendantes déjà vérifiées restent acquises. En cas de refus, reprendre uniquement les versions affectées.
+5. Pour une nouvelle création, préparer le jeu avec `python -B -m usine produire ../Futurs_jeux/parc --jusque modeles`. Suivre ce protocole pour toutes les installations, puis reprendre à l’étape 6 du [skill](../../.agents/skills/idle-game-factory/SKILL.md) avec `--jusque paysage`. Les étapes indépendantes déjà vérifiées restent acquises. En cas de refus, reprendre uniquement les versions affectées.
 
 | Commande | Interprétation du résultat |
 | --- | --- |
@@ -82,7 +82,7 @@ Un fichier facultatif `Fabrique/Parametres3D/<identifiant>.json` ajuste `camera`
 
 Déclarer sous `levels` les pivots individuels connus, les matériaux des panneaux ouverts et les contacts intentionnels, avec une raison par entrée. Un contact `joint` exige les deux noms et une boîte locale en XYZ. `ground` borne l’ancrage sous le sol. `walkable` fixe la hauteur maximale d’un support praticable et maintient le contrôle des pieds. Ne jamais recopier les exceptions d’un autre jeu. Le cas billetterie illustre aussi une sonde facultative d’épaule sur une portion droite.
 
-Dans `vision.json`, ajouter une entrée par niveau dans `levels`. Par exemple, `"1": {"status": "vu", "note": "La silhouette du kiosque se distingue à la taille initiale."}`. Utiliser le statut `à vérifier` pour une revue incomplète. Les constatations précises vont dans `issues`. Exemple de constat relié à une mesure existante du même niveau, en conservant un chemin de la liste de vues.
+Dans `vision.json`, ajouter une entrée par niveau dans `levels`. Le format est celui de l’étape 3 ci-dessus, `vues` compris. Utiliser le statut `à vérifier` pour une revue incomplète. Les constatations précises vont dans `issues`. Exemple de constat relié à une mesure existante du même niveau, en conservant un chemin de la liste de vues.
 
 ~~~json
 {

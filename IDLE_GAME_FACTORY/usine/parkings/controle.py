@@ -177,6 +177,30 @@ def ressemblances(mini=1.0):
     return [f"{a} et {b} : même plan à {e:.2f} m près" for i, a in enumerate(L) for b in L[i + 1:] if (e := ecart(a, b)) < mini]
 
 
+def _mesure(q):
+    return " ".join(q), C.mesurer(*q)
+
+
+def mesurer_plans():
+    """réécrire la table lue par le sélecteur, après un changement de plan"""
+    import concurrent.futures as cf
+    import json
+    from pathlib import Path
+    with cf.ProcessPoolExecutor(6) as ex:
+        t = dict(ex.map(_mesure, [(r, taille) for r in C.CONFIGS for taille in C.TAILLES], chunksize=3))
+    lignes = ",\n".join(f"  {json.dumps(k, ensure_ascii=False)}: {json.dumps(v)}" for k, v in t.items())
+    Path(__file__).with_name("mesures.json").write_text(f'{{"empreinte": "{C._sources()}", "mesures": {{\n{lignes}\n}}}}\n', encoding="utf-8", newline="\n")
+    return len(t)
+
+
+def table_a_jour():
+    """la table suit les plans, et une mesure refaite donne la même valeur"""
+    if len(C.table()) != len(C.CONFIGS) * len(C.TAILLES):
+        return ["usine/parkings/mesures.json ne correspond plus aux plans : python -B -m usine parkings mesurer"]
+    ref = sorted(C.CONFIGS)[len(C._sources()) % len(C.CONFIGS)]
+    return [] if C.mesurer(ref, "compact") == C.mesures(ref, "compact") else [f"mesure périmée · {ref}"]
+
+
 def controler(refs=None):
     """toutes les configurations, réparties sur quelques processus"""
     import concurrent.futures as cf
@@ -186,4 +210,4 @@ def controler(refs=None):
     with cf.ProcessPoolExecutor(6) as ex:
         ressemble = ex.submit(ressemblances)
         d = [x for q in ex.map(configuration, refs) for x in q]
-        return d + (ressemble.result() if len(refs) == len(C.CONFIGS) else [])
+        return d + (ressemble.result() + table_a_jour() if len(refs) == len(C.CONFIGS) else [])

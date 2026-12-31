@@ -9,7 +9,7 @@ from unittest.mock import patch
 import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from usine import chaine, economie, modeles, parking, premier_jeu, preuves, regard
+from usine import chaine, demarche, economie, modeles, parking, paysage, premier_jeu, preuves, regard
 from usine.commun import Refus, ecrire, lire
 
 
@@ -214,6 +214,27 @@ def aplat(teinte):
             + bloc(b"IDAT", zlib.compress(ligne * 864)) + bloc(b"IEND", b""))
 
 
+def fiche_complete(concept):
+    """Une fiche de preuves remplie comme on l'attend, une phrase propre à chaque case."""
+    f = demarche.base(concept)
+    autres = ("parkings/etendu.jpg", "ski-archives/chalet.png")
+    for r, q in zip(f["references"][3:], autres):
+        r["image"] = demarche.CAPTURES.rsplit("/", 1)[0] + "/" + q
+    for r in f["references"]:
+        r["retenu"] = f"Reprendre de {Path(r['image']).stem} la masse des arbres et le rythme des toits"
+    f["regles"] = {n: f"Le parc applique {n} dès le premier quartier avec sa propre entrée" for n in f["regles"]}
+    f["evenement"] = [dict(idee="Grande parade", raison="La troupe répète déjà sur la place et attire les familles", retenue=True),
+                      dict(idee="Feu de joie", raison="Trop loin du métier du parc et illisible de jour", retenue=False)]
+    f["rappel"] = dict(jalon="Quand la grande roue finit son premier agrandissement", ouvre="roue")
+    f["parking"] = "Le terrain est plat et étroit, ce plan tient en deux rangées devant l'entrée"
+    f["batiments"] = {k: dict(silhouette=f"Grand cercle ouvert sur le ciel pour {k}", toit_facade="Toit rayé et façade en bois peint",
+                              objets=["caisse", "barrière", "fanion"], mouvement="La roue tourne lentement") for k in f["batiments"]}
+    f["paysage"] = dict(avant="Le coin sud-est restait une prairie nue sans aucun arbre", change="Une forêt et deux rochers ferment maintenant ce coin de carte")
+    f["suivi"] = {n: dict(du="portail d'entrée", au="sortie du parc", images=["suivi/01", "suivi/02"], constat=f"Le parcours {n} se termine sans arrêt ni traversée du décor") for n in f["suivi"]}
+    f["limites"] = {n: f"Point {n} non vérifié sur un vrai appareil" for n in f["limites"]}
+    return f
+
+
 class DossierFictif:
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -230,7 +251,7 @@ class DossierFictif:
             else:
                 p.write_text(json.dumps(valeur) if valeur else "témoin", encoding="utf-8")
 
-        concept = dict(titre="A", theme="A", ambiance={}, installations=[dict(id="roue", paliers=[{}])])
+        concept = dict(titre="A", theme="A", ambiance=dict(monde=dict(dalle=True)), installations=[dict(id="roue", paliers=[{}])])
         simuler("Fabrique/concept.json", concept)
         self.production = p = chaine.Production(self.d)
         self.etat = p.etat
@@ -286,8 +307,13 @@ class DossierFictif:
         for n, vue in enumerate(sorted({v for L in regard.POINTS for v in L[2]} - connues), 1):
             (self.d / f"Fabrique/revue/{vue}.png").write_bytes(aplat(n))
         f = self.d / "Fabrique"
-        ecrire(f / "regard/verdict.json", dict(juge="regard-exterieur", a_construit=False, vues=regard.vues(f), points=[
+        ecrire(f / "paysage/paysage.json", dict(termine=True, defauts=[], controles=["départ", "avant", "après"], mesures=[]))
+        for n, vue in enumerate(paysage.VUES, 100):
+            (f / f"paysage/{vue}.png").write_bytes(aplat(n))
+        ecrire(f / "regard/verdict.json", dict(juge="regard-exterieur", a_construit=False, vues=regard.vues(f),
+                                                  captures={v: f"Vue {v} : arbres, chemins et bâtiments finis." for v in regard.vues(f)}, points=[
             dict(id=cle, verdict="conforme", constat="Vue examinée à taille réelle.") for cle in regard.CLES]))
+        ecrire(f / "demarche.json", fiche_complete(p.concept))
         for nom in ("Builds/Revue/Tycoon.exe", "Builds/Windows/Tycoon.exe", "Jouer.cmd", "START_HERE.md",
                     "Builds/Revue/Tycoon_Data/Managed/MobileTycoon.dll",
                     "Builds/Windows/UnityPlayer.dll", "Builds/Windows/Tycoon_Data/globalgamemanagers"):
@@ -300,6 +326,10 @@ class DossierFictif:
         for nom in chaine.ETAPES:
             etapes[nom].update(cle=p.cle(nom), sorties=p.sorties(nom))
         ecrire(p.f / "etat.json", self.etat)
+        ecrire(p.f / "essai/trace.json", dict(compilation=etapes["compilation"]["cle"], images=demarche.PHOTOS))
+        for n in ("01", "02"):
+            (p.f / "essai/suivi").mkdir(parents=True, exist_ok=True)
+            (p.f / f"essai/suivi/{n}.png").write_bytes(b"image fictive")
 
 
 class Regard(DossierFictif, unittest.TestCase):

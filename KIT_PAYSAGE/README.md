@@ -27,7 +27,7 @@ Un jeu créé par l’usine reçoit dès sa première compilation un paysage com
 - **Aucune répétition visible.** Plusieurs variantes par essence, tailles et orientations tirées au sort. Un même motif posé à la main dix fois est un tampon.
 - **Des modèles soignés**, avec plusieurs nuances par matière. Une boule sur un bâton ne passe pas.
 
-`compositions.defauts` refuse une recette vide, répétée ou sans forêt avant même Blender. Dans le lecteur, `LandscapeReview` refuse un vide de plus de 14,5 m, un arbre qui dépasse 32 % des plants et tout élément décollé. Il reste à regarder les six captures `5-paysage-depart-*` et `5-paysage-complet-*`, proche, normal et large, à côté du [niveau attendu](../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/qualite/paysage.png). Un paysage pauvre bloque la livraison, même si toutes les mesures passent.
+`compositions.defauts` refuse une recette vide, répétée ou sans forêt avant même Blender. Dans le lecteur, `LandscapeReview` refuse un vide de plus de 14,5 m, un arbre qui dépasse 32 % des plants et tout élément décollé. Regarder d’abord les treize vues de `Fabrique/paysage`, à l’étape 7 de la fabrication, puis après la revue les six captures `5-paysage-depart-*` et `5-paysage-complet-*`, proche, normal et large, à côté du [niveau attendu](../IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/qualite/paysage.png). Un paysage pauvre bloque la livraison, même si toutes les mesures passent.
 
 Pour aller plus loin que le paysage de départ :
 
@@ -108,7 +108,7 @@ Strates : `arbre`, `rocher`, `buisson`, `sol`.
 
 ## Contrôles
 
-`jouer` exécute un scénario dans le vrai jeu, sur une partie jetable et sans son. Le scénario `commun.json` convient à tous les jeux : il photographie les bords au zoom le plus large et la dernière grande parcelle avant et après son achat. L’étape `controle` vérifie chaque plante debout (passages, route, bassins, bâtiments, pied au sol, plantes qui se traversent, passage masqué), la répétition d’un même arbre, le plus grand vide et les visiteurs en marche. `mesure` relève le coût. `travelling` photographie un déplacement de caméra. `--ancien` rejoue tout avec l’ancienne forêt.
+`jouer` exécute un scénario dans le vrai jeu, sur une partie jetable et sans son. Le scénario `commun.json` est **obligatoire** : `usine produire <jeu> --jusque paysage` le joue, et la livraison est refusée sans lui. La recette de départ jamais réglée est refusée aussi, comme une composition de moins de trois repères. Ce scénario convient à tous les jeux : il photographie les bords au zoom le plus large et la dernière grande parcelle avant et après son achat. L’étape `controle` vérifie chaque plante debout (passages, route, bassins, bâtiments, pied au sol, plantes qui se traversent, passage masqué), la répétition d’un même arbre, le plus grand vide et les visiteurs en marche. `mesure` relève le coût. `travelling` photographie un déplacement de caméra. `--ancien` rejoue tout avec l’ancienne forêt.
 
 `retoucher` ouvre le paysage dans Unity, déplace, retire et copie des groupes, règle un secteur, ajoute et remplace un modèle local, puis vérifie que le reste n’a pas bougé. Le fichier du jeu est remis en place à la fin.
 

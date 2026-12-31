@@ -1,4 +1,4 @@
-"""python -m usine parkings [liste | choisir JEU | controle [REF…] | circulation [REF…] | modeles [REF…] | exporter REF DOSSIER]
+"""python -m usine parkings [liste | choisir JEU | controle [REF…] | mesurer | circulation [REF…] | modeles [REF…] | exporter REF DOSSIER]
 
 REF : « famille » ou « famille/configuration ». `exporter` produit un dossier à copier dans n'importe quel projet Unity."""
 import tempfile
@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .. import modeles
-from ..commun import Refus, dire, ecrire, lire
+from ..commun import JEUX, Refus, dire, ecrire, lire
 from . import Bibliotheque, catalogue, circulation, controle, selection
 
 
@@ -21,6 +21,8 @@ def refs(demandes):
 
 def _concept(chemin):
     p = Path(chemin)
+    if not p.exists() and (JEUX / str(chemin)).is_dir():       # un simple nom de jeu suffit
+        p = JEUX / str(chemin)
     p = p if p.is_file() else p / "Fabrique/concept.json"
     if not p.is_file():
         raise Refus("Concept introuvable", [str(p)])
@@ -101,6 +103,8 @@ def executer(o):
     q = o.arguments
     if o.action == "liste":
         liste()
+    elif o.action == "mesurer":
+        dire(f"{controle.mesurer_plans()} mesures écrites pour le sélecteur")
     elif o.action == "choisir":
         if len(q) != 1:
             raise Refus("Préciser le jeu", ["python -m usine parkings choisir DOSSIER_DU_JEU"])

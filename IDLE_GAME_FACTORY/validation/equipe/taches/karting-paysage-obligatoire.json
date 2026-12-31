@@ -1,0 +1,13 @@
+{
+  "titre": "Rendre le scénario commun du paysage obligatoire avant la revue et la livraison",
+  "controle": "Rapport absent, incomplet, recette de départ ou composition vide refusés. La recette de l'ancien karting est refusée sur une copie temporaire. Le rendu reste à confirmer sur un prochain jeu.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/usine/paysage.py",
+    "IDLE_GAME_FACTORY/usine/preuves.py",
+    "IDLE_GAME_FACTORY/usine/scelles.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_preuves.py",
+    "KIT_PAYSAGE/README.md",
+    "KIT_PAYSAGE/compositions.py",
+    "KIT_PAYSAGE/installer.py"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "titre": "Refuser un premier choix perdant, une affluence contradictoire et un parking étranger au lieu",
+  "controle": "L'ancien karting est refusé pour son premier choix et sa circulation, rejoués sur une copie temporaire avec son moteur d'origine. Table des parkings vérifiée par usine parkings controle.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/banc/Flux.cs",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/assemblage.py",
+    "IDLE_GAME_FACTORY/usine/conception.py",
+    "IDLE_GAME_FACTORY/usine/controle.py",
+    "IDLE_GAME_FACTORY/usine/economie.py",
+    "IDLE_GAME_FACTORY/usine/parkings/catalogue.py",
+    "IDLE_GAME_FACTORY/usine/parkings/commande.py",
+    "IDLE_GAME_FACTORY/usine/parkings/controle.py",
+    "IDLE_GAME_FACTORY/usine/parkings/mesures.json",
+    "IDLE_GAME_FACTORY/usine/parkings/selection.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_finition.py",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkGame.cs"
+  ]
+}

@@ -15,6 +15,7 @@ Quand le pilote remet `Fabrique/regard/regard.html` et `a-remplir.json`, ouvrir 
 
 - `verdict` vaut `conforme` ou `defaut`. Dans le doute, `defaut`.
 - `constat` dit ce qui se voit et où, en une ou deux phrases. « Correct » ne suffit pas.
+- `captures` reçoit une phrase différente par image : ce qu’elle montre, y compris aux bords. Ne jamais commenter une image non ouverte.
 - `a_construit` vaut `false`, à condition de n’avoir écrit ni le concept, ni un modèle, ni le code de ce jeu. Sinon refuser la mission.
 - Garder `vues` telles quelles et rendre le JSON complet au pilote.
 

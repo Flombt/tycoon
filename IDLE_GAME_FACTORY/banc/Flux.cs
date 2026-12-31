@@ -12,7 +12,9 @@ static class Flux
     public const int Duree = 30 * 60, SansArrivee = 45, PremiereVoiture = 5;
     // Un séjour se termine : même au bout du plus grand parc, un quart d'heure suffit à tout le monde.
     const int SejourMax = 15 * 60, PleinSansDepart = 75;
-    const double PartPlein = .6;
+    // Un petit parking doit se renouveler vite ; plus tard, la moitié des visites tient en dix minutes.
+    const int CycleDepart = 5 * 60, SejourMedian = 10 * 60;
+    const double PartPlein = .5;
     static readonly int[] Niveaux = { 1, 2, 3, 5, 10 };
     static readonly uint[] Graines = { 2463534242, 7919, 104729, 1299709, 15485863 };
 
@@ -46,6 +48,9 @@ static class Flux
             Non(x.arrets_vides > 0, $"{x.arrets_vides} arrêts de navette sans descente ni montée sur {x.arrets_navette}");
             Non(x.places > 0 && x.arrets_navette == 0 && Sieges(s, x.niveau) > 0, "la navette annoncée ne s'arrête jamais");
             Non(x.sejour_max_s > SejourMax, $"un visiteur reste {x.sejour_max_s / 60:0.0} min sans repartir");
+            Non(x.sejour_median_s > SejourMedian, $"une visite sur deux dépasse {x.sejour_median_s / 60:0.0} min");
+            Non(x.niveau == 1 && x.cycle_voiture_s > CycleDepart, $"une voiture occupe sa place {x.cycle_voiture_s / 60:0.0} min au premier parking");
+            Non(s.maxVisitors < 240 && x.visiteurs_max >= s.maxVisitors, $"plafond de {s.maxVisitors} visiteurs atteint : voitures et navette ne trouvent plus de place");
             Non(x.pas_apres_30_min_s < 0, "des visiteurs ne quittent plus le parc après sa fermeture");
             Non(x.plein_part > PartPlein, $"parking plein {x.plein_part:P0} du temps");
             Non(x.plein_sans_depart_s > PleinSansDepart, $"parking plein {x.plein_sans_depart_s:0} s sans qu'une voiture reparte");
@@ -56,7 +61,7 @@ static class Flux
         return new
         {
             defauts, seuils = new { duree_s = Duree, sans_arrivee_s = SansArrivee, premiere_voiture_s = PremiereVoiture, sejour_max_s = SejourMax,
-                plein_sans_depart_s = PleinSansDepart, plein_part = PartPlein, graines = Graines },
+                plein_sans_depart_s = PleinSansDepart, plein_part = PartPlein, sejour_median_s = SejourMedian, cycle_depart_s = CycleDepart, graines = Graines },
             premiere_voiture_s = premiere, releves = r
         };
     }

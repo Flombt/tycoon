@@ -4,7 +4,10 @@ Une configuration décrit ses voies ; `trace.py` en tire des rangées. Le parkin
 rangée droite de huit places près de l'entrée, puis chaque niveau complète une rangée ou en ouvre une nouvelle. Une place garde
 son numéro et sa position d'un niveau à l'autre, donc une voiture garée ne bouge pas quand le parking grandit."""
 import functools
+import hashlib
+import json
 import math
+from pathlib import Path
 
 from .trace import AXE, BORD, BOUT, DEPART, ETAGE, MINI, PAS, PIETONS, QUAI, SOL, Ligne, Voie, arc, decaler, dist, retenir, trajets
 
@@ -602,8 +605,29 @@ def capacites(ref, taille="moyen"):
     return [niveau(ref, n, taille).capacite for n in range(1, 11)]
 
 
+def _sources():
+    """empreinte des plans, la même sous Windows et Linux"""
+    ici = Path(__file__).parent
+    textes = [(p.name, p.read_text(encoding="utf-8")) for p in (ici / "catalogue.py", ici / "trace.py", ici.parent / "parking.py")]
+    return hashlib.sha256(repr(textes).encode()).hexdigest()[:16]
+
+
+@functools.lru_cache(maxsize=1)
+def table():
+    """mesures déjà faites sur ces plans exacts ; les refaire prend plus d'une minute"""
+    try:
+        t = json.loads(Path(__file__).with_name("mesures.json").read_text(encoding="utf-8"))
+        return t["mesures"] if t.get("empreinte") == _sources() else {}
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
 def mesures(ref, taille="moyen"):
     """emprise et capacité réelles, lues par le sélecteur"""
+    return dict(table().get(f"{ref} {taille}") or mesurer(ref, taille))
+
+
+def mesurer(ref, taille="moyen"):
     a, b = niveau(ref, 1, taille), niveau(ref, 10, taille)
     w, e, s, n = b.emprise()
     w1, e1, _, _ = a.emprise()

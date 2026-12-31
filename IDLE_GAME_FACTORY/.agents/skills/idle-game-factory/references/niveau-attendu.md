@@ -2,7 +2,7 @@
 
 La référence est la station de ski (Snowlift Valley), faite à la main, lot après lot. Via Ferrata a repris ses règles et a pris beaucoup moins de temps. L'usine a tiré de ces deux jeux tout ce qui se répète. Ce qui ne se répète pas, le caractère d'un lieu, reste à créer pour chaque jeu : c'est là que se joue l'écart entre un jeu correct et un jeu de ce niveau.
 
-Regarder les images avant d'écrire le concept, puis comparer avec les captures du nouveau jeu avant de livrer.
+Ouvrir les images avant d'écrire le concept et noter dans `Fabrique/demarche.json` ce que le jeu en reprend. Les comparer aux captures avant de livrer.
 
 Commencer par les [captures de Snowlift 1.3.0 et du parc](snowlift.md). Les réglages du nouveau jeu suivent le parc. Les vues de la station gardent leur thème et leurs fonctions propres.
 
@@ -15,7 +15,7 @@ Un jeu a déjà été livré avec un office en toile, des spectateurs en cubes, 
 | ![Forêts denses, rochers groupés, clairière](captures/qualite/paysage.png) | ![Chalet avec toit, vitrines et enseigne](captures/qualite/office.png) | ![Rangées continues le long de l’entrée](captures/qualite/parking.png) |
 
 1. Le pilote lance `python -B -m usine regard <jeu>` : la page `Fabrique/regard/regard.html` range les captures par question, à côté du niveau attendu.
-2. Un agent qui n’a pas construit le jeu, `regard-exterieur`, répond aux sept points par `conforme` ou `defaut`, avec un constat précis.
+2. Un agent qui n’a pas construit le jeu, `regard-exterieur`, écrit une phrase par capture et répond aux sept points par `conforme` ou `defaut`, avec un constat précis.
 3. Le pilote enregistre la réponse telle quelle dans `Fabrique/regard/verdict.json`. Un point en défaut, une capture absente ou changée depuis, ou un juge qui a construit le jeu bloque la livraison.
 
 Il manque quelque chose à l’œil : corriger la source, refaire les captures et refaire juger. Ne jamais adoucir le constat ni la règle.
@@ -57,7 +57,7 @@ Ces vues datent d'avant la reprise du paysage, de l'office, du parking et du bou
 
 - **Snowlift Valley** donne la référence de densité du relief, de lisibilité du guichet et de circulation des personnages. Examiner le [premier écran](captures/snowlift-130/accueil.png) et la [vue de domaine](captures/ski/domaine.jpg).
 - **Via Ferrata** donne la référence d’intégration du parking et des installations au relief. Examiner [le départ](captures/via-ferrata/depart.jpg) et [l’installation en progression](captures/via-ferrata/accrobranche-niveau-5.jpg).
-- **La Belle Étoile** donne la référence d’un univers reconnaissable à son arrivée et à ses lointains. Examiner [l’arrivée orbitale](captures/espace/accueil.png) et [les quartiers ouverts](captures/espace/panorama.png).
+- **La Belle Étoile** (dossier `captures/espace`) donne la référence d’un univers reconnaissable à son arrivée et à ses lointains. Examiner [l’arrivée orbitale](captures/espace/accueil.png) et [les quartiers ouverts](captures/espace/panorama.png).
 
 Pour la revue du jeu livré, regarder un premier écran et une vue après amélioration avec la caméra du jeu. Relever les silhouettes propres au thème, l’intégration des voies et du décor, les mouvements observés et la lisibilité du HUD. Un environnement encore composé de volumes provisoires est au stade du témoin. Reprendre le niveau de finition des références en l’adaptant au lieu.
 
@@ -68,7 +68,7 @@ Pour la revue du jeu livré, regarder un premier écran et une vue après améli
 3. **Chaque niveau ajoute une chose visible de loin**, pas une décoration : une boucle, un étage, un tunnel, une cascade, un second quai.
 4. **Le niveau 1 est modeste mais fini.** Pas de chantier vide, pas de bâtiment triste.
 5. **Un décor qui raconte le lieu** : palette retouchée dans `ambiance`, objets choisis dans `decor`, noms de lieux précis.
-6. **Regarder la planche des cinq niveaux**, corriger, regarder encore. Deux ou trois passages suffisent en général ; ne pas livrer le premier jet sans l'avoir regardé.
+6. **Regarder la planche des cinq niveaux**, corriger, regarder encore, autant de fois que nécessaire. Un premier jet ne se livre pas.
 
 ## Avant de livrer, se demander
 

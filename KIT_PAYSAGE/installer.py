@@ -31,8 +31,8 @@ def milieux():
     return tuple(compositions.MILIEUX)
 
 
-def verifier_recette(conf):
-    """Contrôler une recette du catalogue avant de lancer Blender, sans charger Unity."""
+def verifier_recette(conf, locaux=()):
+    """Contrôler une recette avant de lancer Blender, sans charger Unity. locaux : plantes modélisées pour ce jeu."""
     if not isinstance(conf, dict) or conf.get("schema") != 1:
         raise ValueError("Schéma de paysage inconnu")
 
@@ -55,7 +55,7 @@ def verifier_recette(conf):
     if references - recettes:
         raise ValueError("Recettes absentes · " + ", ".join(sorted(references - recettes)))
     connus = {m["id"] for m in json.loads((KIT / "bibliotheque.json").read_text(encoding="utf-8"))["modeles"]}
-    absents = {m for m in cites(conf) if m not in connus or not (KIT / "Modeles" / f"{m}.fbx").is_file()}
+    absents = {m for m in cites(conf) - set(locaux) if m not in connus or not (KIT / "Modeles" / f"{m}.fbx").is_file()}
     if absents:
         raise ValueError("Modèles de paysage absents · " + ", ".join(sorted(absents)))
     import compositions

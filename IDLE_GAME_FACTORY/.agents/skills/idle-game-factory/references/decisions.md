@@ -24,7 +24,7 @@ Partir du [guide des captures actuelles](snowlift.md). Les exemples de textes su
 
 ## Progression
 
-- Un achat coûte nettement plus que ce que rapporte un seul visiteur. Un premier barème où un skieur payait l'amélioration a été jugé trop facile. Le prix se compte en nombre de passages : quelques-uns au début, plusieurs dizaines à la fin.
+- Un achat coûte nettement plus que ce que rapporte un seul visiteur. Seule exception : le tout premier, payé par les deux ou trois premiers. Un premier barème où un skieur payait l'amélioration a été jugé trop facile. Le prix se compte en nombre de passages : quelques-uns au début, plusieurs dizaines à la fin.
 - Le tout début est généreux et peu chargé : deux ou trois bâtiments, un premier achat dans la première minute, avec l'argent des premiers visiteurs.
 - Chaque amélioration change quelque chose qu'on voit et quelque chose qu'on mesure.
 - Peu d'idées, bien finies. Une liste de seize nouveautés a été refusée. L'inspiration est Theme Park Tycoon, puis Supermarket Tycoon.
@@ -55,13 +55,13 @@ Partir du [guide des captures actuelles](snowlift.md). Les exemples de textes su
 ## Livraison
 
 - Livrer Windows par défaut. Ne compiler ni tester d’APK sans demande explicite pour la tâche en cours. Une ancienne autorisation ne vaut pas pour une nouvelle tâche.
-- Pas de vidéo, de rendu décoratif ni de long rapport. Dire en quelques phrases ce qui a été vérifié et ce qui ne l'a pas été.
+- Pas de vidéo, d’image promotionnelle ni de long rapport. La beauté du jeu lui-même est exigée. Dire en quelques phrases ce qui a été vérifié et ce qui ne l'a pas été.
 - Ne pas demander de valider des étapes intermédiaires.
 - Aucune marque, aucun nom ni modèle copié d'un jeu existant.
 
 ## Revenus et propositions de visite
 
-Pour chaque nouveau jeu idle ou tycoon et chaque reprise de ces mécaniques, appliquer par défaut `tycoon-initiative`, `tycoon-evenements`, `tycoon-boutique`, `tycoon-retour`, `tycoon-publicites` et `tycoon-interface`. Adapter l’événement au décor réel du jeu, conserver un parcours gratuit complet et une seule offre latérale discrète. Retirer des écrans les sous-titres explicatifs, les conversions en euros approximatives et les soldes répétés. Respecter les choix explicites de la personne et vérifier visuellement les écrans avant livraison. Les services marchands restent inactifs sans configuration dédiée. Lire [le barème](commerce.md).
+Le jeu fabriqué contient déjà boutique, retours et publicités. Adapter l’événement au décor réel du jeu, conserver un parcours gratuit complet et une seule offre latérale discrète. Retirer des écrans les sous-titres explicatifs, les conversions en euros approximatives et les soldes répétés. Respecter les choix explicites de la personne et vérifier visuellement les écrans avant livraison. Les services marchands restent inactifs sans configuration dédiée. Lire [le barème](commerce.md).
 
 ## Première vue des parcs et entraînements
 
@@ -73,6 +73,6 @@ Flo souhaite retrouver la présence visuelle de Snowlift dans chaque thème, y c
 
 ## Orientation et prochaine attraction
 
-Du bas de l’écran vers le fond du parc, la carte monte vers le haut à droite comme dans Snowlift. Rejeter une montée verticale ou vers la gauche, y compris dans les entraînements, les mini-tests et les vues de reprise. Sur le paquet Park, utiliser `OpeningView` en projection orthographique à 46° et −11,5°. Mesurer à l’écran le sens de l’axe de profondeur au sol après ouverture, recentrage et dézoom. La cible est de 28 pixels à droite pour 100 de montée. Dans une capture PNG, cela signifie que x augmente et que y diminue. Le sens de circulation d’un véhicule ne définit pas la perspective.
+Du bas de l’écran vers le fond du parc, la carte monte vers le haut à droite comme dans Snowlift. Rejeter une montée verticale ou vers la gauche, y compris dans les entraînements, les mini-tests et les vues de reprise. Sur le paquet Park, utiliser `OpeningView` en projection orthographique à 46° et −11,5°. Mesurer à l’écran le sens de l’axe de profondeur au sol après ouverture, recentrage et dézoom. La cible est mesurée par la revue. Le sens de circulation d’un véhicule ne définit pas la perspective.
 
 Le premier repère indique le gain accessible. Le premier projet visible dans l’office est une attraction réelle. Vérifier [la première minute](../../tycoon-premiere-minute/SKILL.md) sur un profil vierge.
