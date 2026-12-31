@@ -1,0 +1,919 @@
+{
+  "ControleMagnolia": {
+    "jeu": "botanical-garden",
+    "versionUnity": "6000.2.13f1",
+    "graphique": "Direct3D11",
+    "installation": "accueil",
+    "graine": 137,
+    "hz": 30,
+    "seuilPieds": 0.20000000298023224,
+    "niveaux": [
+      {
+        "niveau": 1,
+        "trianglesProche": 2768,
+        "trianglesLoin": 1227,
+        "origine": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "echelle": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "borneMin": {
+          "x": -6.069999694824219,
+          "y": -0.0002999305725097656,
+          "z": -2.1196484565734863
+        },
+        "borneMax": {
+          "x": 6.035299301147461,
+          "y": 3.671999931335449,
+          "z": 3.070000171661377
+        },
+        "ecartFicheM": 0.005108388140797615,
+        "erreurPivotM": 0.0,
+        "lodProche": true,
+        "lodLoin": true,
+        "importValide": true,
+        "traceIdentique": true,
+        "rejeu": {
+          "signature": "509d662fdeee00e9c3843d3c190a7a60bb95e366e1f6c809b25c0a3d24c79e04",
+          "graine": 137,
+          "niveau": 1,
+          "visitesAttendues": 1,
+          "sortiesTerminees": 1,
+          "ventes": 1,
+          "ticks": 400,
+          "guichetsCouverts": 1,
+          "recettesBilletterie": 4,
+          "complet": true,
+          "guichets": [
+            1
+          ],
+          "ecarts": []
+        }
+      },
+      {
+        "niveau": 5,
+        "trianglesProche": 4760,
+        "trianglesLoin": 1689,
+        "origine": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "echelle": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "borneMin": {
+          "x": -6.296100616455078,
+          "y": -0.0002999305725097656,
+          "z": -2.1196486949920654
+        },
+        "borneMax": {
+          "x": 6.035299301147461,
+          "y": 5.133999824523926,
+          "z": 3.070000410079956
+        },
+        "ecartFicheM": 0.0061720251105725765,
+        "erreurPivotM": 0.0,
+        "lodProche": true,
+        "lodLoin": true,
+        "importValide": true,
+        "traceIdentique": true,
+        "rejeu": {
+          "signature": "b7cee811bde19d42890d688df76cccd0f3a6f576669b91127284ea6a4bc4726b",
+          "graine": 137,
+          "niveau": 5,
+          "visitesAttendues": 5,
+          "sortiesTerminees": 5,
+          "ventes": 5,
+          "ticks": 487,
+          "guichetsCouverts": 5,
+          "recettesBilletterie": 45,
+          "complet": true,
+          "guichets": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "ecarts": []
+        }
+      }
+    ],
+    "provenance": {
+      "entrees": {
+        "Assets/Jeu/Donnees/Site.json": "24d8c91a186688538e665e12efcda6ab8f418c09ed90b8970ec1cde4f117b679",
+        "Assets/Jeu/Donnees/Vue.json": "addbad7c4eaa9883188856c37c563d5d3a87814864b07f67ea363b840a0c7897",
+        "ProjectSettings/ProjectVersion.txt": "667ac7476031ef56bbd1dd46d8da2a6aa9260fa7b3756ead388d718940ceed26",
+        "Packages/com.flo.mobile-tycoon/Editor/ParkAuthoring.cs": "3b0118f1204f68677f22533d29f3ad9fdc95a46b319976f78386c466c8c0bfde",
+        "Packages/com.flo.mobile-tycoon/Core/ParkSession.cs": "83b7b572d213361f7d68f7dc8de95eb5ebeffac61e443e140c602637f13ce18a",
+        "Packages/com.flo.mobile-tycoon/Core/ParkSession.Visitors.cs": "dbe137b6c8d33e1378021d57b2f21e552898a64034de576afa107d739f01d41b",
+        "Packages/com.flo.mobile-tycoon/Park/ParkWorld.cs": "7784ed3de7cbd824253aa0168bd2db4394b2f491a358fc38f3cc5565aceafa63",
+        "Packages/com.flo.mobile-tycoon/Park/ParkCrowd.cs": "c37517af0994a8e28fc511af375cbe7c52ed9e41d616a84b4641e9fb4f9a8fb0",
+        "Packages/com.flo.mobile-tycoon/Park/Shaders/ParkCrowd.shader": "93186d8d62da73866683168afe7369c8e26577641386ab37e38615a742dbbc6e",
+        "Assets/Jeu/Modeles/accueil_1.fbx": "efd8f867c31c1d3818e4fc538109b36184a80633f94f445480b9183ded14dbc2",
+        "Assets/Jeu/Modeles/accueil_5.fbx": "795111eece472ade60ae169f0c2f59a0251c44453ee89d6c4e03ade88dd7e6ec"
+      },
+      "scripts": {
+        "ControleImport.cs": "26879606e1ea67162ad488070c2b5494eaa84359403cb23a2aee4072ab9abf1c",
+        "RejeuParc.cs": "8ada91c13a373923e584ec8cd6fec17780314a0f264f880dcee3c0f8e762c38e",
+        "ContactMaillage.cs": "dc318c63a4e6e7505ebe29ad0b921707e17963684cf6f829c8c089d6774dc900"
+      },
+      "avertissementsRotation": 9225,
+      "codeUnity": 1
+    },
+    "contacts": [
+      {
+        "niveau": "1",
+        "visiteur": "1",
+        "guichet": "1",
+        "phase": "sortie",
+        "tick": "216",
+        "x_m": "-1.9344",
+        "y_m": "0.6081",
+        "z_m": "-1.3566"
+      },
+      {
+        "niveau": "5",
+        "visiteur": "4",
+        "guichet": "4",
+        "phase": "arrivée",
+        "tick": "132",
+        "x_m": "-0.3532",
+        "y_m": "0.3012",
+        "z_m": "-1.3085"
+      },
+      {
+        "niveau": "5",
+        "visiteur": "4",
+        "guichet": "4",
+        "phase": "arrivée",
+        "tick": "133",
+        "x_m": "-0.4006",
+        "y_m": "0.2724",
+        "z_m": "-1.2800"
+      },
+      {
+        "niveau": "5",
+        "visiteur": "4",
+        "guichet": "4",
+        "phase": "arrivée",
+        "tick": "134",
+        "x_m": "-0.4343",
+        "y_m": "0.2160",
+        "z_m": "-1.2800"
+      },
+      {
+        "niveau": "5",
+        "visiteur": "4",
+        "guichet": "4",
+        "phase": "arrivée",
+        "tick": "135",
+        "x_m": "-0.3270",
+        "y_m": "0.2005",
+        "z_m": "-1.2800"
+      },
+      {
+        "niveau": "5",
+        "visiteur": "2",
+        "guichet": "2",
+        "phase": "sortie",
+        "tick": "188",
+        "x_m": "-3.6313",
+        "y_m": "0.6313",
+        "z_m": "-1.3676"
+      },
+      {
+        "niveau": "5",
+        "visiteur": "2",
+        "guichet": "2",
+        "phase": "sortie",
+        "tick": "189",
+        "x_m": "-3.4995",
+        "y_m": "0.6657",
+        "z_m": "-1.3524"
+      },
+      {
+        "niveau": "5",
+        "visiteur": "2",
+        "guichet": "2",
+        "phase": "sortie",
+        "tick": "190",
+        "x_m": "-3.3330",
+        "y_m": "0.7618",
+        "z_m": "-1.2922"
+      },
+      {
+        "niveau": "5",
+        "visiteur": "1",
+        "guichet": "1",
+        "phase": "sortie",
+        "tick": "195",
+        "x_m": "-5.1806",
+        "y_m": "0.6322",
+        "z_m": "-1.3672"
+      },
+      {
+        "niveau": "5",
+        "visiteur": "1",
+        "guichet": "1",
+        "phase": "sortie",
+        "tick": "196",
+        "x_m": "-5.0479",
+        "y_m": "0.6664",
+        "z_m": "-1.3525"
+      },
+      {
+        "niveau": "5",
+        "visiteur": "1",
+        "guichet": "1",
+        "phase": "sortie",
+        "tick": "197",
+        "x_m": "-4.8810",
+        "y_m": "0.7619",
+        "z_m": "-1.2913"
+      },
+      {
+        "niveau": "5",
+        "visiteur": "3",
+        "guichet": "3",
+        "phase": "sortie",
+        "tick": "216",
+        "x_m": "-1.9185",
+        "y_m": "0.6152",
+        "z_m": "-1.3449"
+      },
+      {
+        "niveau": "5",
+        "visiteur": "4",
+        "guichet": "4",
+        "phase": "sortie",
+        "tick": "257",
+        "x_m": "-0.5111",
+        "y_m": "0.6656",
+        "z_m": "-1.3658"
+      },
+      {
+        "niveau": "5",
+        "visiteur": "4",
+        "guichet": "4",
+        "phase": "sortie",
+        "tick": "258",
+        "x_m": "-0.4070",
+        "y_m": "0.6559",
+        "z_m": "-1.3571"
+      },
+      {
+        "niveau": "5",
+        "visiteur": "4",
+        "guichet": "4",
+        "phase": "sortie",
+        "tick": "259",
+        "x_m": "-0.2865",
+        "y_m": "0.6897",
+        "z_m": "-1.3085"
+      },
+      {
+        "niveau": "5",
+        "visiteur": "4",
+        "guichet": "4",
+        "phase": "sortie",
+        "tick": "274",
+        "x_m": "0.7399",
+        "y_m": "0.2193",
+        "z_m": "-1.2800"
+      },
+      {
+        "niveau": "5",
+        "visiteur": "4",
+        "guichet": "4",
+        "phase": "sortie",
+        "tick": "275",
+        "x_m": "0.6982",
+        "y_m": "0.2851",
+        "z_m": "-1.2800"
+      },
+      {
+        "niveau": "5",
+        "visiteur": "4",
+        "guichet": "4",
+        "phase": "sortie",
+        "tick": "276",
+        "x_m": "0.6580",
+        "y_m": "0.2417",
+        "z_m": "-1.2395"
+      },
+      {
+        "niveau": "5",
+        "visiteur": "4",
+        "guichet": "4",
+        "phase": "sortie",
+        "tick": "277",
+        "x_m": "0.6580",
+        "y_m": "0.2002",
+        "z_m": "-1.0272"
+      },
+      {
+        "niveau": "5",
+        "visiteur": "5",
+        "guichet": "5",
+        "phase": "sortie",
+        "tick": "302",
+        "x_m": "1.0203",
+        "y_m": "0.6354",
+        "z_m": "-1.3689"
+      },
+      {
+        "niveau": "5",
+        "visiteur": "5",
+        "guichet": "5",
+        "phase": "sortie",
+        "tick": "303",
+        "x_m": "1.1546",
+        "y_m": "0.6781",
+        "z_m": "-1.3429"
+      },
+      {
+        "niveau": "5",
+        "visiteur": "5",
+        "guichet": "5",
+        "phase": "sortie",
+        "tick": "304",
+        "x_m": "1.3110",
+        "y_m": "0.7636",
+        "z_m": "-1.2950"
+      }
+    ]
+  },
+  "ControleAllonge": {
+    "jeu": "botanical-garden",
+    "versionUnity": "6000.2.13f1",
+    "graphique": "Direct3D11",
+    "installation": "accueil",
+    "graine": 137,
+    "hz": 30,
+    "seuilPieds": 0.20000000298023224,
+    "niveaux": [
+      {
+        "niveau": 1,
+        "trianglesProche": 2768,
+        "trianglesLoin": 1227,
+        "origine": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "echelle": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "borneMin": {
+          "x": -6.069999694824219,
+          "y": -0.0002999305725097656,
+          "z": -2.1196484565734863
+        },
+        "borneMax": {
+          "x": 6.035299301147461,
+          "y": 3.671999931335449,
+          "z": 3.070000171661377
+        },
+        "ecartFicheM": 0.005108388140797615,
+        "erreurPivotM": 0.0,
+        "lodProche": true,
+        "lodLoin": true,
+        "importValide": true,
+        "traceIdentique": true,
+        "rejeu": {
+          "signature": "9b486d669c94924a1c3105c1a93fa11a855d51ea00b99b58c04f1661070a6490",
+          "graine": 137,
+          "niveau": 1,
+          "visitesAttendues": 1,
+          "sortiesTerminees": 1,
+          "ventes": 1,
+          "ticks": 401,
+          "guichetsCouverts": 1,
+          "recettesBilletterie": 4,
+          "complet": true,
+          "guichets": [
+            1
+          ],
+          "ecarts": []
+        }
+      },
+      {
+        "niveau": 2,
+        "trianglesProche": 3628,
+        "trianglesLoin": 1471,
+        "origine": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "echelle": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "borneMin": {
+          "x": -6.069999694824219,
+          "y": -0.0002999305725097656,
+          "z": -2.1196484565734863
+        },
+        "borneMax": {
+          "x": 6.035299301147461,
+          "y": 4.210000038146973,
+          "z": 3.070000171661377
+        },
+        "ecartFicheM": 0.004700660705566406,
+        "erreurPivotM": 0.0,
+        "lodProche": true,
+        "lodLoin": true,
+        "importValide": true,
+        "traceIdentique": true,
+        "rejeu": {
+          "signature": "1fb5e9aa1bea79de5bececc77bda38628ff9eccade49dd0b7f78ba3811ea06fe",
+          "graine": 137,
+          "niveau": 2,
+          "visitesAttendues": 2,
+          "sortiesTerminees": 2,
+          "ventes": 2,
+          "ticks": 425,
+          "guichetsCouverts": 2,
+          "recettesBilletterie": 10,
+          "complet": true,
+          "guichets": [
+            1,
+            2
+          ],
+          "ecarts": []
+        }
+      },
+      {
+        "niveau": 3,
+        "trianglesProche": 3992,
+        "trianglesLoin": 1541,
+        "origine": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "echelle": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "borneMin": {
+          "x": -6.069999694824219,
+          "y": -0.0002999305725097656,
+          "z": -2.1196484565734863
+        },
+        "borneMax": {
+          "x": 6.035299301147461,
+          "y": 4.517999649047852,
+          "z": 3.070000171661377
+        },
+        "ecartFicheM": 0.0051085748709738255,
+        "erreurPivotM": 0.0,
+        "lodProche": true,
+        "lodLoin": true,
+        "importValide": true,
+        "traceIdentique": true,
+        "rejeu": {
+          "signature": "2197c8c489479e52e03742fbd4841ef0e0ec06f90d9772a4240314bd3377052b",
+          "graine": 137,
+          "niveau": 3,
+          "visitesAttendues": 3,
+          "sortiesTerminees": 3,
+          "ventes": 3,
+          "ticks": 438,
+          "guichetsCouverts": 3,
+          "recettesBilletterie": 18,
+          "complet": true,
+          "guichets": [
+            1,
+            2,
+            3
+          ],
+          "ecarts": []
+        }
+      },
+      {
+        "niveau": 4,
+        "trianglesProche": 4356,
+        "trianglesLoin": 1611,
+        "origine": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "echelle": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "borneMin": {
+          "x": -6.069999694824219,
+          "y": -0.0002999305725097656,
+          "z": -2.1196484565734863
+        },
+        "borneMax": {
+          "x": 6.035299301147461,
+          "y": 4.825999736785889,
+          "z": 3.070000171661377
+        },
+        "ecartFicheM": 0.0061723338440060616,
+        "erreurPivotM": 0.0,
+        "lodProche": true,
+        "lodLoin": true,
+        "importValide": true,
+        "traceIdentique": true,
+        "rejeu": {
+          "signature": "ca4e21e06a948a3d0ea9cf529c30d9b0fc6961219c3eb7fd9a3592114965a3a4",
+          "graine": 137,
+          "niveau": 4,
+          "visitesAttendues": 4,
+          "sortiesTerminees": 4,
+          "ventes": 4,
+          "ticks": 469,
+          "guichetsCouverts": 4,
+          "recettesBilletterie": 32,
+          "complet": true,
+          "guichets": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "ecarts": []
+        }
+      },
+      {
+        "niveau": 5,
+        "trianglesProche": 4760,
+        "trianglesLoin": 1689,
+        "origine": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "echelle": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "borneMin": {
+          "x": -6.296100616455078,
+          "y": -0.0002999305725097656,
+          "z": -2.1196486949920654
+        },
+        "borneMax": {
+          "x": 6.035299301147461,
+          "y": 5.133999824523926,
+          "z": 3.070000410079956
+        },
+        "ecartFicheM": 0.0061720251105725765,
+        "erreurPivotM": 0.0,
+        "lodProche": true,
+        "lodLoin": true,
+        "importValide": true,
+        "traceIdentique": true,
+        "rejeu": {
+          "signature": "d03a0a617f65f0fd4ccb6aabde17409ad82f2d77cbf94eaead4f81324a4467af",
+          "graine": 137,
+          "niveau": 5,
+          "visitesAttendues": 5,
+          "sortiesTerminees": 5,
+          "ventes": 5,
+          "ticks": 487,
+          "guichetsCouverts": 5,
+          "recettesBilletterie": 45,
+          "complet": true,
+          "guichets": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "ecarts": []
+        }
+      }
+    ],
+    "provenance": {
+      "entrees": {
+        "Assets/Jeu/Donnees/Site.json": "369288abc9e1d230b080f9c665e5944066deade844bb6f60ea8301d0d17f4175",
+        "Assets/Jeu/Donnees/Vue.json": "addbad7c4eaa9883188856c37c563d5d3a87814864b07f67ea363b840a0c7897",
+        "ProjectSettings/ProjectVersion.txt": "667ac7476031ef56bbd1dd46d8da2a6aa9260fa7b3756ead388d718940ceed26",
+        "Packages/com.flo.mobile-tycoon/Editor/ParkAuthoring.cs": "3b0118f1204f68677f22533d29f3ad9fdc95a46b319976f78386c466c8c0bfde",
+        "Packages/com.flo.mobile-tycoon/Core/ParkSession.cs": "83b7b572d213361f7d68f7dc8de95eb5ebeffac61e443e140c602637f13ce18a",
+        "Packages/com.flo.mobile-tycoon/Core/ParkSession.Visitors.cs": "dbe137b6c8d33e1378021d57b2f21e552898a64034de576afa107d739f01d41b",
+        "Packages/com.flo.mobile-tycoon/Park/ParkWorld.cs": "7784ed3de7cbd824253aa0168bd2db4394b2f491a358fc38f3cc5565aceafa63",
+        "Packages/com.flo.mobile-tycoon/Park/ParkCrowd.cs": "c37517af0994a8e28fc511af375cbe7c52ed9e41d616a84b4641e9fb4f9a8fb0",
+        "Packages/com.flo.mobile-tycoon/Park/Shaders/ParkCrowd.shader": "93186d8d62da73866683168afe7369c8e26577641386ab37e38615a742dbbc6e",
+        "Assets/Jeu/Modeles/accueil_1.fbx": "efd8f867c31c1d3818e4fc538109b36184a80633f94f445480b9183ded14dbc2",
+        "Assets/Jeu/Modeles/accueil_2.fbx": "4220b9f24fde83e354fa9d546adc519e5c45267ecd7c012af70fcefe154f5cb8",
+        "Assets/Jeu/Modeles/accueil_3.fbx": "8d4e617b294de08039ce8f0c7d69e91c0e47ae16d20726c538059002dd21271c",
+        "Assets/Jeu/Modeles/accueil_4.fbx": "80364f1a6a7d454b60c4f81e24de6e15c2332dd2ac3347f2da9d92e762ca7449",
+        "Assets/Jeu/Modeles/accueil_5.fbx": "795111eece472ade60ae169f0c2f59a0251c44453ee89d6c4e03ade88dd7e6ec"
+      },
+      "scripts": {
+        "ControleImport.cs": "26879606e1ea67162ad488070c2b5494eaa84359403cb23a2aee4072ab9abf1c",
+        "RejeuParc.cs": "8ada91c13a373923e584ec8cd6fec17780314a0f264f880dcee3c0f8e762c38e",
+        "ContactMaillage.cs": "dc318c63a4e6e7505ebe29ad0b921707e17963684cf6f829c8c089d6774dc900"
+      },
+      "avertissementsRotation": 18450,
+      "codeUnity": 0
+    },
+    "contacts": []
+  },
+  "ControleFinal": {
+    "jeu": "botanical-garden",
+    "versionUnity": "6000.2.13f1",
+    "graphique": "Direct3D11",
+    "installation": "accueil",
+    "graine": 137,
+    "hz": 30,
+    "seuilPieds": 0.20000000298023224,
+    "niveaux": [
+      {
+        "niveau": 1,
+        "trianglesProche": 2768,
+        "trianglesLoin": 1227,
+        "origine": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "echelle": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "borneMin": {
+          "x": -6.069999694824219,
+          "y": -0.0002999305725097656,
+          "z": -2.1196484565734863
+        },
+        "borneMax": {
+          "x": 6.035299301147461,
+          "y": 3.671999931335449,
+          "z": 3.070000171661377
+        },
+        "ecartFicheM": 0.005108388140797615,
+        "erreurPivotM": 0.0,
+        "lodProche": true,
+        "lodLoin": true,
+        "importValide": true,
+        "traceIdentique": true,
+        "rejeu": {
+          "signature": "9b486d669c94924a1c3105c1a93fa11a855d51ea00b99b58c04f1661070a6490",
+          "graine": 137,
+          "niveau": 1,
+          "visitesAttendues": 1,
+          "sortiesTerminees": 1,
+          "ventes": 1,
+          "ticks": 401,
+          "guichetsCouverts": 1,
+          "recettesBilletterie": 4,
+          "complet": true,
+          "guichets": [
+            1
+          ],
+          "ecarts": []
+        }
+      },
+      {
+        "niveau": 2,
+        "trianglesProche": 3628,
+        "trianglesLoin": 1471,
+        "origine": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "echelle": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "borneMin": {
+          "x": -6.069999694824219,
+          "y": -0.0002999305725097656,
+          "z": -2.1196484565734863
+        },
+        "borneMax": {
+          "x": 6.035299301147461,
+          "y": 4.210000038146973,
+          "z": 3.070000171661377
+        },
+        "ecartFicheM": 0.004700660705566406,
+        "erreurPivotM": 0.0,
+        "lodProche": true,
+        "lodLoin": true,
+        "importValide": true,
+        "traceIdentique": true,
+        "rejeu": {
+          "signature": "1fb5e9aa1bea79de5bececc77bda38628ff9eccade49dd0b7f78ba3811ea06fe",
+          "graine": 137,
+          "niveau": 2,
+          "visitesAttendues": 2,
+          "sortiesTerminees": 2,
+          "ventes": 2,
+          "ticks": 425,
+          "guichetsCouverts": 2,
+          "recettesBilletterie": 10,
+          "complet": true,
+          "guichets": [
+            1,
+            2
+          ],
+          "ecarts": []
+        }
+      },
+      {
+        "niveau": 3,
+        "trianglesProche": 3992,
+        "trianglesLoin": 1541,
+        "origine": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "echelle": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "borneMin": {
+          "x": -6.069999694824219,
+          "y": -0.0002999305725097656,
+          "z": -2.1196484565734863
+        },
+        "borneMax": {
+          "x": 6.035299301147461,
+          "y": 4.517999649047852,
+          "z": 3.070000171661377
+        },
+        "ecartFicheM": 0.0051085748709738255,
+        "erreurPivotM": 0.0,
+        "lodProche": true,
+        "lodLoin": true,
+        "importValide": true,
+        "traceIdentique": true,
+        "rejeu": {
+          "signature": "2197c8c489479e52e03742fbd4841ef0e0ec06f90d9772a4240314bd3377052b",
+          "graine": 137,
+          "niveau": 3,
+          "visitesAttendues": 3,
+          "sortiesTerminees": 3,
+          "ventes": 3,
+          "ticks": 438,
+          "guichetsCouverts": 3,
+          "recettesBilletterie": 18,
+          "complet": true,
+          "guichets": [
+            1,
+            2,
+            3
+          ],
+          "ecarts": []
+        }
+      },
+      {
+        "niveau": 4,
+        "trianglesProche": 4356,
+        "trianglesLoin": 1611,
+        "origine": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "echelle": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "borneMin": {
+          "x": -6.069999694824219,
+          "y": -0.0002999305725097656,
+          "z": -2.1196484565734863
+        },
+        "borneMax": {
+          "x": 6.035299301147461,
+          "y": 4.825999736785889,
+          "z": 3.070000171661377
+        },
+        "ecartFicheM": 0.0061723338440060616,
+        "erreurPivotM": 0.0,
+        "lodProche": true,
+        "lodLoin": true,
+        "importValide": true,
+        "traceIdentique": true,
+        "rejeu": {
+          "signature": "ca4e21e06a948a3d0ea9cf529c30d9b0fc6961219c3eb7fd9a3592114965a3a4",
+          "graine": 137,
+          "niveau": 4,
+          "visitesAttendues": 4,
+          "sortiesTerminees": 4,
+          "ventes": 4,
+          "ticks": 469,
+          "guichetsCouverts": 4,
+          "recettesBilletterie": 32,
+          "complet": true,
+          "guichets": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "ecarts": []
+        }
+      },
+      {
+        "niveau": 5,
+        "trianglesProche": 4760,
+        "trianglesLoin": 1689,
+        "origine": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "echelle": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "borneMin": {
+          "x": -6.296100616455078,
+          "y": -0.0002999305725097656,
+          "z": -2.1196486949920654
+        },
+        "borneMax": {
+          "x": 6.035299301147461,
+          "y": 5.133999824523926,
+          "z": 3.070000410079956
+        },
+        "ecartFicheM": 0.0061720251105725765,
+        "erreurPivotM": 0.0,
+        "lodProche": true,
+        "lodLoin": true,
+        "importValide": true,
+        "traceIdentique": true,
+        "rejeu": {
+          "signature": "d03a0a617f65f0fd4ccb6aabde17409ad82f2d77cbf94eaead4f81324a4467af",
+          "graine": 137,
+          "niveau": 5,
+          "visitesAttendues": 5,
+          "sortiesTerminees": 5,
+          "ventes": 5,
+          "ticks": 487,
+          "guichetsCouverts": 5,
+          "recettesBilletterie": 45,
+          "complet": true,
+          "guichets": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "ecarts": []
+        }
+      }
+    ],
+    "provenance": {
+      "entrees": {
+        "Assets/Jeu/Donnees/Site.json": "3ce78e9fc2b6733d20f90b2c295a38e929753fc5a86e52c87e725f9bbe9328af",
+        "Assets/Jeu/Donnees/Vue.json": "1db7834599040cc6eeef24d69e6c5e287d18b329c3332d3fb91249fc0ab8cd4f",
+        "ProjectSettings/ProjectVersion.txt": "667ac7476031ef56bbd1dd46d8da2a6aa9260fa7b3756ead388d718940ceed26",
+        "Packages/com.flo.mobile-tycoon/Editor/ParkAuthoring.cs": "3b0118f1204f68677f22533d29f3ad9fdc95a46b319976f78386c466c8c0bfde",
+        "Packages/com.flo.mobile-tycoon/Core/ParkSession.cs": "83b7b572d213361f7d68f7dc8de95eb5ebeffac61e443e140c602637f13ce18a",
+        "Packages/com.flo.mobile-tycoon/Core/ParkSession.Visitors.cs": "dbe137b6c8d33e1378021d57b2f21e552898a64034de576afa107d739f01d41b",
+        "Packages/com.flo.mobile-tycoon/Park/ParkWorld.cs": "7784ed3de7cbd824253aa0168bd2db4394b2f491a358fc38f3cc5565aceafa63",
+        "Packages/com.flo.mobile-tycoon/Park/ParkCrowd.cs": "c37517af0994a8e28fc511af375cbe7c52ed9e41d616a84b4641e9fb4f9a8fb0",
+        "Packages/com.flo.mobile-tycoon/Park/Shaders/ParkCrowd.shader": "93186d8d62da73866683168afe7369c8e26577641386ab37e38615a742dbbc6e",
+        "Assets/Jeu/Modeles/accueil_1.fbx": "efd8f867c31c1d3818e4fc538109b36184a80633f94f445480b9183ded14dbc2",
+        "Assets/Jeu/Modeles/accueil_2.fbx": "4220b9f24fde83e354fa9d546adc519e5c45267ecd7c012af70fcefe154f5cb8",
+        "Assets/Jeu/Modeles/accueil_3.fbx": "8d4e617b294de08039ce8f0c7d69e91c0e47ae16d20726c538059002dd21271c",
+        "Assets/Jeu/Modeles/accueil_4.fbx": "80364f1a6a7d454b60c4f81e24de6e15c2332dd2ac3347f2da9d92e762ca7449",
+        "Assets/Jeu/Modeles/accueil_5.fbx": "795111eece472ade60ae169f0c2f59a0251c44453ee89d6c4e03ade88dd7e6ec"
+      },
+      "scripts": {
+        "ControleImport.cs": "26879606e1ea67162ad488070c2b5494eaa84359403cb23a2aee4072ab9abf1c",
+        "RejeuParc.cs": "8ada91c13a373923e584ec8cd6fec17780314a0f264f880dcee3c0f8e762c38e",
+        "ContactMaillage.cs": "dc318c63a4e6e7505ebe29ad0b921707e17963684cf6f829c8c089d6774dc900"
+      },
+      "avertissementsRotation": 0,
+      "codeUnity": 0
+    },
+    "contacts": []
+  }
+}

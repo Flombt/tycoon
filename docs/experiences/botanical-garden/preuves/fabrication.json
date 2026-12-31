@@ -1,0 +1,24 @@
+{
+  "secondes": {
+    "concept": 0.0,
+    "carte": 2.5,
+    "modeles": 23.2,
+    "sons": 0.7,
+    "economie": 6.9,
+    "epreuves": 12.1,
+    "compilation": 17.9,
+    "revue": 168.5,
+    "livraison": 31.7
+  },
+  "sha256": {
+    "Assets/Jeu/Donnees/Site.json": "3ce78e9fc2b6733d20f90b2c295a38e929753fc5a86e52c87e725f9bbe9328af",
+    "Assets/Jeu/Floraison.cs": "b5fccdd2ad380d66b8cbe2038edd0344a93b44224b8fd73dffdfe8318be9abd8",
+    "Packages/com.flo.mobile-tycoon/Core/ParkSession.cs": "83b7b572d213361f7d68f7dc8de95eb5ebeffac61e443e140c602637f13ce18a",
+    "Builds/Revue/Tycoon.exe": "13eaa59139b1875cc5f325f7b57225487d4b4c2a278e27f21fa90a774c354bc3",
+    "Builds/Revue/Tycoon_Data/Managed/MobileTycoon.Park.dll": "a3d11ebacb4581bb82c00aa73966695b0d1ca123c1021178ee842e2fcaba3d81",
+    "Builds/Windows/Tycoon_Data/Managed/MobileTycoon.Park.dll": "8b333a10f153ac65c5a1805199b7d2412af317d232dd96352a3fbbff8e530905",
+    "Builds/Windows/Tycoon.exe": "13eaa59139b1875cc5f325f7b57225487d4b4c2a278e27f21fa90a774c354bc3",
+    "Builds/Windows/Tycoon_Data/Managed/Assembly-CSharp.dll": "f123570adeacd158ad96e93af032ef800ba85c849838948f5231afbb882d53a6",
+    "Builds/Windows/Tycoon_Data/Managed/MobileTycoon.Core.dll": "d05e05d792b9d145480d4638d4a1d7096bd593b6c3cec6dcc4a5272b7c135219"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "verifie": [
+    "Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran",
+    "Point d’information visible et cliquable, fiche de l’entrée, retour au répertoire et solde intact",
+    "Zoom dans les deux sens · molette 1 et 120",
+    "accueil visiteur 98, début 21278, image 21321, fin 21364",
+    "atelier visiteur 14, début 20960, image 21321, fin 21651"
+  ],
+  "defauts": [],
+  "mesures": [
+    {
+      "nom": "Largeur après un cran 1",
+      "valeur": 27.155101776123047
+    },
+    {
+      "nom": "Largeur après un cran 120",
+      "valeur": 27.155101776123047
+    }
+  ],
+  "termine": true,
+  "masquee": false,
+  "premiereMinute": false,
+  "achat": {
+    "lieu": "",
+    "action": "",
+    "prix": 0,
+    "avant": 0,
+    "apres": 0,
+    "apresEffet": 0,
+    "niveauAvant": 0,
+    "niveauApres": 0,
+    "secondes": 0.0,
+    "verifie": false
+  }
+}

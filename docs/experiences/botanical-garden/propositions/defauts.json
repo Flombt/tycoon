@@ -1,0 +1,29 @@
+[
+  {
+    "vu": "Plan refusé ou espèce inconnue",
+    "origine": "Prototype de jardin",
+    "cause": "Hexadécimal sans dièse ou forme du décor utilisée comme espèce de massif",
+    "prevention": "Valider les couleurs du monde et les clés de VEGETAUX avant le plan",
+    "controle": "controle.py, concept témoin valide puis deux erreurs attendues",
+    "skill": "idle-game-factory",
+    "agent": "direction-artistique"
+  },
+  {
+    "vu": "Scène magenta malgré des ventes conformes",
+    "origine": "Lecteur de première minute",
+    "cause": "Matériau choisi à l’exécution absent du lecteur",
+    "prevention": "Sérialiser le matériau et signaler les images suspectes avant la revue humaine",
+    "controle": "controle.py, paire synthétique et captures de jeu avant/après",
+    "skill": "tycoon-interface",
+    "agent": "qa-integration-unity"
+  },
+  {
+    "vu": "Un arbuste bloque la sortie au dernier niveau",
+    "origine": "Contrôle sur copie Blender",
+    "cause": "Extension du massif au niveau 5 dans le volume du visiteur",
+    "prevention": "Balayer les passages des cinq niveaux avant le rendu",
+    "controle": "usine.qa3d, PASSAGE sur copie puis zéro trajet bloqué après déplacement",
+    "skill": "idle-game-factory",
+    "agent": "qa-collisions"
+  }
+]

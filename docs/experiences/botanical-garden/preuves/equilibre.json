@@ -1,0 +1,40 @@
+{
+ "tours": 1,
+ "defauts": [],
+ "duree_h": 2.48,
+ "premier_achat_s": 2,
+ "achats_3min": 13,
+ "zones_min": [
+  0,
+  8.6,
+  50.5
+ ],
+ "revenus": [
+  295.0909090909091,
+  3016
+ ],
+ "attente_max_s": 169,
+ "occupation": {
+  "_marche": 0.39,
+  "_file": 0.16,
+  "accueil": 0.09,
+  "roseraie": 0.32,
+  "glaces": 0.06,
+  "sanitaires": 0.13,
+  "atelier": 0.32,
+  "terrasse": 0.25,
+  "clairiere": 0.2,
+  "canopee": 0.53,
+  "graines": 0.12
+ },
+ "note": 4.72,
+ "profils": {
+  "actif": 149.0,
+  "rentable": 143.1,
+  "batisseur": 148.5,
+  "obstine": 149.0,
+  "distrait": 158,
+  "maladroit": 152.7,
+  "absent": 33.5
+ }
+}

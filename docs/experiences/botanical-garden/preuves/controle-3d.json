@@ -1,0 +1,1119 @@
+{
+  "carte": {
+    "detour_max": 1.41,
+    "chemins_caches": 0.155,
+    "densite": 0.27,
+    "largeur": 89.6,
+    "longueur": 115.1,
+    "rejoint_m": 94.9,
+    "note": 108.9,
+    "essais": 500
+  },
+  "defaut_initial": {
+    "code": "PASSAGE",
+    "object": "Structure.004 / sortie 1",
+    "problem": "Obstacle dans le gabarit du visiteur",
+    "position": [
+      -3.104737,
+      2.920348,
+      0.586372
+    ],
+    "measure": "Marge de -22.00 cm pour un rayon de 22.0 cm",
+    "severity": "BLOQUANT",
+    "correction": "Confirmer le gabarit et ajuster le trajet après accord.",
+    "status": "mesuré",
+    "frame": 1,
+    "frames": [
+      1
+    ],
+    "id": "P011",
+    "agent": "collisions",
+    "level": 5
+  },
+  "apres": [
+    {
+      "object": "Structure.004",
+      "margin_m": 0.0695,
+      "segment": 1,
+      "position": [
+        -4.0305,
+        -1.3015,
+        1.03
+      ]
+    }
+  ],
+  "batiments": {
+    "accueil": {
+      "empreinte": "ed7a7ff79e3e4176dde2ac6d3592ffece6b6ecd683d766582eb91579094aeff8",
+      "copie": "654884ed95b3d66bdd5e729634793ffb1757ecfe2f9558392e9bad2a2b3c1a1a",
+      "verdict": "VALIDÉ",
+      "images": 35,
+      "cas": 12800,
+      "recouvrements_voisins": 0,
+      "niveaux": {
+        "1": {
+          "triangles": 2806,
+          "export": {
+            "LOD0": 2768,
+            "LOD1": 1227
+          },
+          "closed": 110,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 3,
+          "segments": 7,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "2": {
+          "triangles": 3680,
+          "export": {
+            "LOD0": 3628,
+            "LOD1": 1471
+          },
+          "closed": 141,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 5,
+          "segments": 13,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "3": {
+          "triangles": 4046,
+          "export": {
+            "LOD0": 3992,
+            "LOD1": 1541
+          },
+          "closed": 155,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 7,
+          "segments": 19,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "4": {
+          "triangles": 4412,
+          "export": {
+            "LOD0": 4356,
+            "LOD1": 1611
+          },
+          "closed": 169,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 9,
+          "segments": 25,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "5": {
+          "triangles": 4818,
+          "export": {
+            "LOD0": 4760,
+            "LOD1": 1689
+          },
+          "closed": 185,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 11,
+          "segments": 31,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        }
+      },
+      "mineurs": 10,
+      "signaux": [
+        "APPUI",
+        "MARQUES"
+      ]
+    },
+    "atelier": {
+      "empreinte": "6dc30534502453de94804426ff9da6d9634363b73610ac449fed80d9550ab5d5",
+      "copie": "2b7b92f03fefcf84fcbcba6c8330cc2dd16a459e24e5728ed654f6df25c99e70",
+      "verdict": "VALIDÉ",
+      "images": 35,
+      "cas": 12800,
+      "recouvrements_voisins": 0,
+      "niveaux": {
+        "1": {
+          "triangles": 9166,
+          "export": {
+            "LOD0": 9076,
+            "LOD1": 2193
+          },
+          "closed": 333,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 20,
+          "segments": 80,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "2": {
+          "triangles": 12570,
+          "export": {
+            "LOD0": 12454,
+            "LOD1": 3467
+          },
+          "closed": 463,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 32,
+          "segments": 128,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "3": {
+          "triangles": 15678,
+          "export": {
+            "LOD0": 15540,
+            "LOD1": 4219
+          },
+          "closed": 585,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 40,
+          "segments": 160,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "4": {
+          "triangles": 19042,
+          "export": {
+            "LOD0": 18878,
+            "LOD1": 5035
+          },
+          "closed": 713,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 52,
+          "segments": 208,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "5": {
+          "triangles": 22150,
+          "export": {
+            "LOD0": 21964,
+            "LOD1": 5787
+          },
+          "closed": 835,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 60,
+          "segments": 240,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        }
+      },
+      "mineurs": 1,
+      "signaux": [
+        "FEUILLAGE_DOS"
+      ]
+    },
+    "canopee": {
+      "empreinte": "5173cb3dfb98ca73c53972e1f8818676bf1564760ef1b7e048369fd59f84aa53",
+      "copie": "8f90888b545f6e59b81ef0e282aac3076ab118aa3266145719ab887dca7ae0ab",
+      "verdict": "VALIDÉ",
+      "images": 35,
+      "cas": 12800,
+      "recouvrements_voisins": 0,
+      "niveaux": {
+        "1": {
+          "triangles": 15692,
+          "export": {
+            "LOD0": 15212,
+            "LOD1": 7317
+          },
+          "closed": 516,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 8,
+          "segments": 16,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "2": {
+          "triangles": 16242,
+          "export": {
+            "LOD0": 15757,
+            "LOD1": 7690
+          },
+          "closed": 543,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 10,
+          "segments": 20,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "3": {
+          "triangles": 16836,
+          "export": {
+            "LOD0": 16346,
+            "LOD1": 8115
+          },
+          "closed": 571,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 12,
+          "segments": 24,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "4": {
+          "triangles": 20614,
+          "export": {
+            "LOD0": 20091,
+            "LOD1": 9753
+          },
+          "closed": 614,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 14,
+          "segments": 28,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "5": {
+          "triangles": 22684,
+          "export": {
+            "LOD0": 22124,
+            "LOD1": 10977
+          },
+          "closed": 664,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 16,
+          "segments": 32,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        }
+      },
+      "mineurs": 2,
+      "signaux": [
+        "PROFIL_ARCEAU"
+      ]
+    },
+    "clairiere": {
+      "empreinte": "66359bfdb4aa2b44e993c9e7076d1411a9fc98bab86ba0879b595cd1ce42cf64",
+      "copie": "dfe65439a34cc2cbc679b17d089ea79f8c97fc87eb0f7d7229a06dcd8441b92c",
+      "verdict": "VALIDÉ",
+      "images": 35,
+      "cas": 12800,
+      "recouvrements_voisins": 0,
+      "niveaux": {
+        "1": {
+          "triangles": 4278,
+          "export": {
+            "LOD0": 4228,
+            "LOD1": 668
+          },
+          "closed": 179,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 8,
+          "segments": 32,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "2": {
+          "triangles": 5908,
+          "export": {
+            "LOD0": 5834,
+            "LOD1": 932
+          },
+          "closed": 246,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 12,
+          "segments": 48,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "3": {
+          "triangles": 7538,
+          "export": {
+            "LOD0": 7440,
+            "LOD1": 1631
+          },
+          "closed": 313,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 16,
+          "segments": 64,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "4": {
+          "triangles": 9168,
+          "export": {
+            "LOD0": 9046,
+            "LOD1": 1982
+          },
+          "closed": 380,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 20,
+          "segments": 80,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "5": {
+          "triangles": 10798,
+          "export": {
+            "LOD0": 10652,
+            "LOD1": 2445
+          },
+          "closed": 447,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 24,
+          "segments": 96,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        }
+      },
+      "mineurs": 1,
+      "signaux": [
+        "IDENTIFICATION_PALIER"
+      ]
+    },
+    "glaces": {
+      "empreinte": "3f9424a09e0ae238704bfc8d52dfb8532c4dca9850764b8e9769281127db1f8f",
+      "copie": "a70ef0dc91f3fa1357624b85af278f72555cc7dac03206eb312de30f1278c159",
+      "verdict": "VALIDÉ",
+      "images": 35,
+      "cas": 12800,
+      "recouvrements_voisins": 0,
+      "niveaux": {
+        "1": {
+          "triangles": 1588,
+          "export": {
+            "LOD0": 1576,
+            "LOD1": 431
+          },
+          "closed": 34,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 2,
+          "segments": 6,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "2": {
+          "triangles": 2712,
+          "export": {
+            "LOD0": 2666,
+            "LOD1": 703
+          },
+          "closed": 63,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 2,
+          "segments": 6,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "3": {
+          "triangles": 3508,
+          "export": {
+            "LOD0": 3462,
+            "LOD1": 863
+          },
+          "closed": 82,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 4,
+          "segments": 12,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "4": {
+          "triangles": 4836,
+          "export": {
+            "LOD0": 4790,
+            "LOD1": 1141
+          },
+          "closed": 114,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 6,
+          "segments": 17,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "5": {
+          "triangles": 5508,
+          "export": {
+            "LOD0": 5462,
+            "LOD1": 1231
+          },
+          "closed": 130,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 8,
+          "segments": 24,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        }
+      },
+      "mineurs": 2,
+      "signaux": [
+        "APPUI"
+      ]
+    },
+    "graines": {
+      "empreinte": "b9da9efacd6e85f319a1628e916ac4ec82a0c98dfad82fbac6a9c80c00151a2c",
+      "copie": "f5fac6a647b316fbaf9485083cca79e571228cdb9392e2647d5bd90660842dd9",
+      "verdict": "VALIDÉ",
+      "images": 35,
+      "cas": 12800,
+      "recouvrements_voisins": 0,
+      "niveaux": {
+        "1": {
+          "triangles": 1406,
+          "export": {
+            "LOD0": 1394,
+            "LOD1": 456
+          },
+          "closed": 35,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 2,
+          "segments": 6,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "2": {
+          "triangles": 2530,
+          "export": {
+            "LOD0": 2484,
+            "LOD1": 728
+          },
+          "closed": 64,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 2,
+          "segments": 6,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "3": {
+          "triangles": 3200,
+          "export": {
+            "LOD0": 3154,
+            "LOD1": 918
+          },
+          "closed": 83,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 4,
+          "segments": 12,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "4": {
+          "triangles": 4402,
+          "export": {
+            "LOD0": 4356,
+            "LOD1": 1226
+          },
+          "closed": 115,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 6,
+          "segments": 17,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "5": {
+          "triangles": 4948,
+          "export": {
+            "LOD0": 4902,
+            "LOD1": 1346
+          },
+          "closed": 131,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 8,
+          "segments": 24,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        }
+      },
+      "mineurs": 3,
+      "signaux": [
+        "APPUI_VISUEL_POT"
+      ]
+    },
+    "roseraie": {
+      "empreinte": "cce383288515653db0e17abd1daef507ded66e8429d5818b7fef8836ebae5b6e",
+      "copie": "3e34a24bd61a1c85a02a77f59efce0f5f0b0559a0f6c820934d7e4e20edd6ca3",
+      "verdict": "VALIDÉ",
+      "images": 40,
+      "cas": 12800,
+      "recouvrements_voisins": 0,
+      "niveaux": {
+        "1": {
+          "triangles": 13532,
+          "export": {
+            "LOD0": 12996,
+            "LOD1": 7322
+          },
+          "closed": 474,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 6,
+          "segments": 12,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "2": {
+          "triangles": 15928,
+          "export": {
+            "LOD0": 15368,
+            "LOD1": 8530
+          },
+          "closed": 548,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 8,
+          "segments": 16,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "3": {
+          "triangles": 19444,
+          "export": {
+            "LOD0": 18860,
+            "LOD1": 10354
+          },
+          "closed": 634,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 10,
+          "segments": 20,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "4": {
+          "triangles": 22700,
+          "export": {
+            "LOD0": 22116,
+            "LOD1": 12178
+          },
+          "closed": 766,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 12,
+          "segments": 24,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "5": {
+          "triangles": 27402,
+          "export": {
+            "LOD0": 26770,
+            "LOD1": 14392
+          },
+          "closed": 892,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 14,
+          "segments": 28,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        }
+      },
+      "mineurs": 5,
+      "signaux": [
+        "G_OVERLAP"
+      ]
+    },
+    "sanitaires": {
+      "empreinte": "0226d23c6fdbbc31200eb0e46b4bbfd2acfd752e6594325c72b9db38f000efa2",
+      "copie": "61bbd3caa1805070c176ded9a9a24150af71c6371275be46075fd7c3bb55afa0",
+      "verdict": "VALIDÉ",
+      "images": 35,
+      "cas": 12800,
+      "recouvrements_voisins": 0,
+      "niveaux": {
+        "1": {
+          "triangles": 1460,
+          "export": {
+            "LOD0": 1434,
+            "LOD1": 382
+          },
+          "closed": 38,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 4,
+          "segments": 16,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "2": {
+          "triangles": 2120,
+          "export": {
+            "LOD0": 2082,
+            "LOD1": 552
+          },
+          "closed": 56,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 8,
+          "segments": 31,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "3": {
+          "triangles": 2248,
+          "export": {
+            "LOD0": 2212,
+            "LOD1": 592
+          },
+          "closed": 61,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 12,
+          "segments": 45,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "4": {
+          "triangles": 2908,
+          "export": {
+            "LOD0": 2860,
+            "LOD1": 762
+          },
+          "closed": 79,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 16,
+          "segments": 57,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "5": {
+          "triangles": 3684,
+          "export": {
+            "LOD0": 3624,
+            "LOD1": 963
+          },
+          "closed": 99,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 20,
+          "segments": 69,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        }
+      },
+      "mineurs": 5,
+      "signaux": [
+        "SIGNALÉTIQUE"
+      ]
+    },
+    "terrasse": {
+      "empreinte": "ed8c168a02566c971c0f028ebc0fb8c5a4903b3286a68ea0185e41cf353902b1",
+      "copie": "b5da3df85a8e94daf7a8c5cb851fae5c5807dbb2b4835c27e48706f979dc3c66",
+      "verdict": "VALIDÉ",
+      "images": 35,
+      "cas": 12800,
+      "recouvrements_voisins": 0,
+      "niveaux": {
+        "1": {
+          "triangles": 3474,
+          "export": {
+            "LOD0": 3403,
+            "LOD1": 852
+          },
+          "closed": 104,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 8,
+          "segments": 32,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "2": {
+          "triangles": 3936,
+          "export": {
+            "LOD0": 3848,
+            "LOD1": 1010
+          },
+          "closed": 117,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 12,
+          "segments": 48,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "3": {
+          "triangles": 4594,
+          "export": {
+            "LOD0": 4483,
+            "LOD1": 1200
+          },
+          "closed": 136,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 18,
+          "segments": 72,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "4": {
+          "triangles": 5212,
+          "export": {
+            "LOD0": 5078,
+            "LOD1": 1832
+          },
+          "closed": 153,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 24,
+          "segments": 96,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        },
+        "5": {
+          "triangles": 6026,
+          "export": {
+            "LOD0": 5863,
+            "LOD1": 2070
+          },
+          "closed": 176,
+          "objects": 1,
+          "frames": [
+            1
+          ],
+          "animated": false,
+          "pairs_per_frame": 0,
+          "paths": 32,
+          "segments": 128,
+          "contacts": 0,
+          "allowed_joints": 0,
+          "blocked": 0,
+          "hidden": 0,
+          "unsupported": 0
+        }
+      },
+      "mineurs": 5,
+      "signaux": [
+        "MARQUES"
+      ]
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+ "modele": "vegetalise/canopee",
+ "taille": "grand",
+ "note": 20.18,
+ "raisons": [
+  "accordé au thème",
+  "terrain plat",
+  "32 places pour environ 156 visiteurs",
+  "33 × 35 m sur 64 × 36 m"
+ ],
+ "ensuite": [
+  {
+   "modele": "vegetalise/clairieres",
+   "taille": "grand",
+   "note": 19.18
+  },
+  {
+   "modele": "souterrain/cour-basse",
+   "taille": "moyen",
+   "note": 12.16
+  },
+  {
+   "modele": "futuriste/delta",
+   "taille": "moyen",
+   "note": 11.78
+  }
+ ],
+ "style": {
+  "graine": 25531,
+  "essence": "feuillu",
+  "matiere": "bois",
+  "couleurs": "cab",
+  "abri": "pergola"
+ }
+}
