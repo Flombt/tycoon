@@ -1,0 +1,607 @@
+{
+ "levels": {
+  "1": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol",
+     "max_top": 0.122,
+     "reason": "Surface foulée par les visiteurs, haute de 12 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Atelier",
+      "Sol"
+     ],
+     "box": [
+      [
+       -1.902,
+       2.698,
+       0.018
+      ],
+      [
+       1.902,
+       4.152,
+       0.022
+      ]
+     ],
+     "reason": "Atelier est posé sur Sol, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Kart sur chandelles",
+      "Sol"
+     ],
+     "box": [
+      [
+       -0.242,
+       -1.642,
+       0.018
+      ],
+      [
+       0.242,
+       -0.658,
+       0.022
+      ]
+     ],
+     "reason": "Kart sur chandelles est posé sur Sol, emboîtement de 0.0 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "Sol"
+   ],
+   "open_materials": {
+    "Sol": [
+     "VF beton2"
+    ]
+   }
+  },
+  "2": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.001",
+     "max_top": 0.122,
+     "reason": "Surface foulée par les visiteurs, haute de 12 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Atelier.001",
+      "Sol.001"
+     ],
+     "box": [
+      [
+       -3.552,
+       2.548,
+       0.018
+      ],
+      [
+       3.552,
+       4.152,
+       0.022
+      ]
+     ],
+     "reason": "Atelier.001 est posé sur Sol.001, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Kart sur chandelles.001",
+      "Sol.001"
+     ],
+     "box": [
+      [
+       -1.892,
+       -1.642,
+       0.018
+      ],
+      [
+       -1.408,
+       -0.658,
+       0.022
+      ]
+     ],
+     "reason": "Kart sur chandelles.001 est posé sur Sol.001, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Kart sur chandelles.002",
+      "Sol.001"
+     ],
+     "box": [
+      [
+       1.408,
+       -1.642,
+       0.018
+      ],
+      [
+       1.892,
+       -0.658,
+       0.022
+      ]
+     ],
+     "reason": "Kart sur chandelles.002 est posé sur Sol.001, emboîtement de 0.0 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "Sol.001"
+   ],
+   "open_materials": {
+    "Sol.001": [
+     "VF beton2"
+    ]
+   }
+  },
+  "3": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.002",
+     "max_top": 0.122,
+     "reason": "Surface foulée par les visiteurs, haute de 12 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Atelier.002",
+      "Fixations"
+     ],
+     "box": [
+      [
+       -1.5031,
+       2.0568,
+       3.2473
+      ],
+      [
+       1.5031,
+       2.1215,
+       3.292
+      ]
+     ],
+     "reason": "Assemblage fixe de Atelier et Fixations, épaisseur commune de 4.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Atelier.002",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       -3.552,
+       2.398,
+       0.018
+      ],
+      [
+       3.552,
+       4.152,
+       0.022
+      ]
+     ],
+     "reason": "Atelier.002 est posé sur Sol.002, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fixations",
+      "enseigne"
+     ],
+     "box": [
+      [
+       -1.5006,
+       2.0808,
+       3.308
+      ],
+      [
+       1.4997,
+       2.1532,
+       3.3527
+      ]
+     ],
+     "reason": "Assemblage fixe de Fixations et enseigne, épaisseur commune de 4.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Kart sur chandelles.003",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       -1.892,
+       -1.642,
+       0.018
+      ],
+      [
+       -1.408,
+       -0.658,
+       0.022
+      ]
+     ],
+     "reason": "Kart sur chandelles.003 est posé sur Sol.002, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Kart sur chandelles.004",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       1.408,
+       -1.642,
+       0.018
+      ],
+      [
+       1.892,
+       -0.658,
+       0.022
+      ]
+     ],
+     "reason": "Kart sur chandelles.004 est posé sur Sol.002, emboîtement de 0.0 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "Sol.002",
+    "enseigne"
+   ],
+   "open_materials": {
+    "Sol.002": [
+     "VF beton2"
+    ],
+    "enseigne": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "4": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.003",
+     "max_top": 0.122,
+     "reason": "Surface foulée par les visiteurs, haute de 12 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Atelier.003",
+      "Chronomètre"
+     ],
+     "box": [
+      [
+       -4.852,
+       2.398,
+       3.498
+      ],
+      [
+       -3.748,
+       2.502,
+       3.682
+      ]
+     ],
+     "reason": "Assemblage fixe de Atelier et Chronomètre, épaisseur commune de 10.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Atelier.003",
+      "Fixations.001"
+     ],
+     "box": [
+      [
+       -1.5031,
+       1.9068,
+       3.6473
+      ],
+      [
+       1.5031,
+       1.9715,
+       3.692
+      ]
+     ],
+     "reason": "Assemblage fixe de Atelier et Fixations, épaisseur commune de 4.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Atelier.003",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       -5.202,
+       2.248,
+       0.018
+      ],
+      [
+       5.202,
+       4.152,
+       0.022
+      ]
+     ],
+     "reason": "Atelier.003 est posé sur Sol.003, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fixations.001",
+      "enseigne.001"
+     ],
+     "box": [
+      [
+       -1.5006,
+       1.9308,
+       3.708
+      ],
+      [
+       1.4997,
+       2.0032,
+       3.7527
+      ]
+     ],
+     "reason": "Assemblage fixe de Fixations et enseigne, épaisseur commune de 4.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Kart sur chandelles.005",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       -3.542,
+       -1.642,
+       0.018
+      ],
+      [
+       -3.058,
+       -0.658,
+       0.022
+      ]
+     ],
+     "reason": "Kart sur chandelles.005 est posé sur Sol.003, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Kart sur chandelles.006",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       -0.242,
+       -1.642,
+       0.018
+      ],
+      [
+       0.242,
+       -0.658,
+       0.022
+      ]
+     ],
+     "reason": "Kart sur chandelles.006 est posé sur Sol.003, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Kart sur chandelles.007",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       3.058,
+       -1.642,
+       0.018
+      ],
+      [
+       3.542,
+       -0.658,
+       0.022
+      ]
+     ],
+     "reason": "Kart sur chandelles.007 est posé sur Sol.003, emboîtement de 0.0 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "Sol.003",
+    "enseigne.001"
+   ],
+   "open_materials": {
+    "Sol.003": [
+     "VF beton2"
+    ],
+    "enseigne.001": [
+     "VF lueur"
+    ]
+   }
+  },
+  "5": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.004",
+     "max_top": 0.122,
+     "reason": "Surface foulée par les visiteurs, haute de 12 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Atelier.004",
+      "Chronomètre.001"
+     ],
+     "box": [
+      [
+       -6.502,
+       2.248,
+       3.998
+      ],
+      [
+       -5.398,
+       2.352,
+       4.182
+      ]
+     ],
+     "reason": "Assemblage fixe de Atelier et Chronomètre, épaisseur commune de 10.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Atelier.004",
+      "Fixations.002"
+     ],
+     "box": [
+      [
+       -1.5031,
+       1.7568,
+       4.1473
+      ],
+      [
+       1.5031,
+       1.8215,
+       4.192
+      ]
+     ],
+     "reason": "Assemblage fixe de Atelier et Fixations, épaisseur commune de 4.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Atelier.004",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       -6.852,
+       2.098,
+       0.018
+      ],
+      [
+       6.852,
+       4.152,
+       0.022
+      ]
+     ],
+     "reason": "Atelier.004 est posé sur Sol.004, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fixations.002",
+      "enseigne.002"
+     ],
+     "box": [
+      [
+       -1.5006,
+       1.7808,
+       4.208
+      ],
+      [
+       1.4997,
+       1.8532,
+       4.2527
+      ]
+     ],
+     "reason": "Assemblage fixe de Fixations et enseigne, épaisseur commune de 4.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Kart sur chandelles.008",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       -5.192,
+       -1.642,
+       0.018
+      ],
+      [
+       -4.708,
+       -0.658,
+       0.022
+      ]
+     ],
+     "reason": "Kart sur chandelles.008 est posé sur Sol.004, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Kart sur chandelles.009",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       -1.892,
+       -1.642,
+       0.018
+      ],
+      [
+       -1.408,
+       -0.658,
+       0.022
+      ]
+     ],
+     "reason": "Kart sur chandelles.009 est posé sur Sol.004, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Kart sur chandelles.010",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       1.408,
+       -1.642,
+       0.018
+      ],
+      [
+       1.892,
+       -0.658,
+       0.022
+      ]
+     ],
+     "reason": "Kart sur chandelles.010 est posé sur Sol.004, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Kart sur chandelles.011",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       4.708,
+       -1.642,
+       0.018
+      ],
+      [
+       5.192,
+       -0.658,
+       0.022
+      ]
+     ],
+     "reason": "Kart sur chandelles.011 est posé sur Sol.004, emboîtement de 0.0 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "Sol.004",
+    "enseigne.002"
+   ],
+   "open_materials": {
+    "Sol.004": [
+     "VF beton2"
+    ],
+    "enseigne.002": [
+     "VF lueur"
+    ]
+   }
+  }
+ },
+ "regles": "3f0ca1e728fcb60f"
+}

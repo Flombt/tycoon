@@ -1,0 +1,412 @@
+{
+ "depart": 0,
+ "installations": {
+  "billetterie": {
+   "niveaux": [
+    0,
+    14,
+    90,
+    220,
+    600
+   ],
+   "vitesse": [
+    8,
+    30,
+    200,
+    600
+   ],
+   "tarif": [
+    20,
+    90,
+    300,
+    700
+   ]
+  },
+  "piste": {
+   "niveaux": [
+    0,
+    8,
+    230,
+    480,
+    850
+   ],
+   "vitesse": [
+    30,
+    40,
+    250,
+    550
+   ],
+   "tarif": [
+    19,
+    80,
+    260,
+    550
+   ]
+  },
+  "buvette": {
+   "niveaux": [
+    0,
+    14,
+    140,
+    400,
+    600
+   ],
+   "vitesse": [
+    14,
+    55,
+    190,
+    500
+   ],
+   "tarif": [
+    14,
+    100,
+    320,
+    650
+   ]
+  },
+  "pitstop": {
+   "niveaux": [
+    50,
+    60,
+    120,
+    360,
+    850
+   ],
+   "vitesse": [
+    15,
+    65,
+    320,
+    500
+   ],
+   "tarif": [
+    19,
+    110,
+    300,
+    750
+   ]
+  },
+  "snack": {
+   "niveaux": [
+    75,
+    95,
+    190,
+    490,
+    850
+   ],
+   "vitesse": [
+    15,
+    45,
+    290,
+    500
+   ],
+   "tarif": [
+    14,
+    110,
+    320,
+    650
+   ]
+  },
+  "sanitaires": {
+   "niveaux": [
+    19,
+    50,
+    120,
+    400,
+    800
+   ],
+   "vitesse": [
+    14,
+    60,
+    260,
+    600
+   ],
+   "tarif": [
+    14,
+    140,
+    260,
+    750
+   ]
+  },
+  "simulateurs": {
+   "niveaux": [
+    140,
+    500,
+    850,
+    1100,
+    1600
+   ],
+   "vitesse": [
+    290,
+    600,
+    850,
+    1100
+   ],
+   "tarif": [
+    350,
+    700,
+    850,
+    1100
+   ]
+  },
+  "anneau": {
+   "niveaux": [
+    240,
+    550,
+    850,
+    1100,
+    1300
+   ],
+   "vitesse": [
+    240,
+    500,
+    750,
+    1200
+   ],
+   "tarif": [
+    320,
+    750,
+    900,
+    1200
+   ]
+  },
+  "boutique": {
+   "niveaux": [
+    300,
+    550,
+    1000,
+    1200,
+    1500
+   ],
+   "vitesse": [
+    260,
+    550,
+    900,
+    1100
+   ],
+   "tarif": [
+    360,
+    750,
+    900,
+    1400
+   ]
+  },
+  "oliviers": {
+   "niveaux": [
+    170,
+    470,
+    900,
+    1100,
+    1500
+   ],
+   "vitesse": [
+    320,
+    500,
+    700,
+    1300
+   ],
+   "tarif": [
+    360,
+    900,
+    1100,
+    1300
+   ]
+  },
+  "huit": {
+   "niveaux": [
+    850,
+    1100,
+    1500,
+    1800,
+    2200
+   ],
+   "vitesse": [
+    850,
+    1300,
+    1600,
+    1900
+   ],
+   "tarif": [
+    1100,
+    1400,
+    1700,
+    2100
+   ]
+  },
+  "podium": {
+   "niveaux": [
+    1300,
+    1600,
+    1900,
+    2300,
+    2800
+   ],
+   "vitesse": [
+    650,
+    1300,
+    1700,
+    2100
+   ],
+   "tarif": [
+    1000,
+    1300,
+    1600,
+    1900
+   ]
+  },
+  "restaurant": {
+   "niveaux": [
+    950,
+    1200,
+    1700,
+    2100,
+    2500
+   ],
+   "vitesse": [
+    1000,
+    1200,
+    1500,
+    1900
+   ],
+   "tarif": [
+    1100,
+    1300,
+    1600,
+    1900
+   ]
+  }
+ },
+ "parking": [
+  0,
+  40,
+  110,
+  210,
+  360,
+  600,
+  1000,
+  1200,
+  1500,
+  1800
+ ],
+ "zones": [
+  0,
+  180,
+  750
+ ],
+ "ouvertures": [
+  0,
+  5,
+  9
+ ],
+ "objectifs": [
+  {
+   "label": "Construire · Défi du pit-stop",
+   "kind": "level",
+   "target": "pitstop",
+   "count": 1,
+   "reward": 10
+  },
+  {
+   "label": "Construire · Snack du Virage",
+   "kind": "level",
+   "target": "snack",
+   "count": 1,
+   "reward": 10
+  },
+  {
+   "label": "Piste des Lavandes · niveau 2",
+   "kind": "level",
+   "target": "piste",
+   "count": 2,
+   "reward": 14
+  },
+  {
+   "label": "Accueillir 100 passages",
+   "kind": "served",
+   "target": "",
+   "count": 100,
+   "reward": 30
+  },
+  {
+   "label": "Billetterie · niveau 2",
+   "kind": "level",
+   "target": "billetterie",
+   "count": 2,
+   "reward": 30
+  },
+  {
+   "label": "Agrandir le parking",
+   "kind": "parking",
+   "target": "",
+   "count": 2,
+   "reward": 30
+  },
+  {
+   "label": "Ouvrir · Le Séchoir",
+   "kind": "zone",
+   "target": "",
+   "count": 2,
+   "reward": 90
+  },
+  {
+   "label": "Accueillir 400 passages",
+   "kind": "served",
+   "target": "",
+   "count": 400,
+   "reward": 110
+  },
+  {
+   "label": "Ouvrir · Le Plateau",
+   "kind": "zone",
+   "target": "",
+   "count": 3,
+   "reward": 230
+  },
+  {
+   "label": "Construire · Le Grand Huit",
+   "kind": "level",
+   "target": "huit",
+   "count": 1,
+   "reward": 250
+  },
+  {
+   "label": "Accueillir 1500 passages",
+   "kind": "served",
+   "target": "",
+   "count": 1500,
+   "reward": 260
+  },
+  {
+   "label": "Tout ouvrir",
+   "kind": "open",
+   "target": "",
+   "count": 13,
+   "reward": 230
+  },
+  {
+   "label": "Le Grand Huit · niveau 5",
+   "kind": "level",
+   "target": "huit",
+   "count": 5,
+   "reward": 370
+  }
+ ],
+ "duree": 2.68,
+ "durees": {
+  "pitstop": 6.86,
+  "simulateurs": 6.84,
+  "anneau": 1.9,
+  "huit": 1.9,
+  "podium": 1.9,
+  "billetterie": 6.86,
+  "piste": 1.89
+ },
+ "attraits": {
+  "anneau": 2.2,
+  "huit": 1.93,
+  "podium": 2.2,
+  "piste": 2.2,
+  "pitstop": 2.2,
+  "simulateurs": 2.2
+ },
+ "pente": 1.0
+}

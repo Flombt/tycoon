@@ -1,0 +1,48 @@
+{
+ "schema": 1,
+ "mini": false,
+ "capture": "1-accueil.png",
+ "reference": {
+  "taille": [
+   390,
+   844
+  ],
+  "zones": [
+   {
+    "bande": "Haut",
+    "cases_peu_contrastees": []
+   },
+   {
+    "bande": "Centre",
+    "cases_peu_contrastees": []
+   },
+   {
+    "bande": "Bas",
+    "cases_peu_contrastees": []
+   }
+  ]
+ },
+ "jeu": {
+  "taille": [
+   486,
+   864
+  ],
+  "zones": [
+   {
+    "bande": "Haut",
+    "cases_peu_contrastees": []
+   },
+   {
+    "bande": "Centre",
+    "cases_peu_contrastees": []
+   },
+   {
+    "bande": "Bas",
+    "cases_peu_contrastees": [
+     "G11",
+     "G12"
+    ]
+   }
+  ]
+ }
+}

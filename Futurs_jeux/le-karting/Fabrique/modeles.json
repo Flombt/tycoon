@@ -1,0 +1,728 @@
+{
+ "palette": {
+  "cle": "78dcae98fe9f06ec",
+  "sorties": {
+   "Assets/Jeu/Textures/Palette.png": "58610676eb2595d5cf7f8127bffcd644b51f75cc40a44d7f4abadce8cd253160",
+   "Assets/Jeu/Textures/Palette_Emission.png": "e0112d2d99c071fa277ab79e2ac94a4bb6d0868a4e57f11c35493cc3ac21ef07"
+  }
+ },
+ "parking": {
+  "cle": "06c85b26b6f298b7",
+  "triangles": {
+   "1": {
+    "LOD0": 2791,
+    "LOD1": 1039
+   },
+   "2": {
+    "LOD0": 4824,
+    "LOD1": 1856
+   },
+   "3": {
+    "LOD0": 10772,
+    "LOD1": 3509,
+    "Eau": 16
+   },
+   "4": {
+    "LOD0": 12490,
+    "LOD1": 4040,
+    "Eau": 16
+   },
+   "5": {
+    "LOD0": 13991,
+    "LOD1": 4515,
+    "Eau": 60
+   },
+   "6": {
+    "LOD0": 20634,
+    "LOD1": 8293,
+    "Eau": 60
+   },
+   "7": {
+    "LOD0": 22675,
+    "LOD1": 9021,
+    "Eau": 60
+   },
+   "8": {
+    "LOD0": 26789,
+    "LOD1": 10881,
+    "Eau": 60
+   },
+   "9": {
+    "LOD0": 34532,
+    "LOD1": 14301,
+    "Eau": 60
+   },
+   "10": {
+    "LOD0": 40196,
+    "LOD1": 16760,
+    "Eau": 60
+   }
+  },
+  "sorties": {
+   "Fabrique/Blender/parking.blend": "e4d93547cdcd11eb41ac07808d7e1a0d9429e4e17bcc9b77d22515010ecb8898",
+   "Fabrique/fiches/parking.json": "c861db295ba6b272b7ddeb24eccfb6e9f550fba44ca6223cd73f5a62b5ef58b5",
+   "Assets/Jeu/Modeles/parking_1.fbx": "46494126ddef4a1f20cd07ce61963d3cbe4da60a379879346a3f9f929c5c4da0",
+   "Assets/Jeu/Modeles/parking_2.fbx": "10883d9fde8a193de1015af9d0cff716babd368bbb1f3b6dd2e40f09cf9be740",
+   "Assets/Jeu/Modeles/parking_3.fbx": "e4bfc6fe68e936385d3ba8e4c9f770f9932057a35363c170e82cc64a1ff2b32d",
+   "Assets/Jeu/Modeles/parking_4.fbx": "d69af8eae053485ce479b9730f4a767b9e198f87079e20501cf04a6785ddd7d7",
+   "Assets/Jeu/Modeles/parking_5.fbx": "acd4b72e15744b1976b075adbdc48fb8d8ee7a167609495f7c7d137c8ac6727a",
+   "Assets/Jeu/Modeles/parking_6.fbx": "8cff4ecbfba2b980d4f284aa786d4bcdafcb41fd404d815dfafaab0131af8d21",
+   "Assets/Jeu/Modeles/parking_7.fbx": "9b8c6d7ef903f715834731c3a99e451472e2e055d4142ec8982c9ddd5c63b1f2",
+   "Assets/Jeu/Modeles/parking_8.fbx": "dd50443fc2d6e4d3b1e0ceb771c6b554c6226d061811c18060a38968dab8b030",
+   "Assets/Jeu/Modeles/parking_9.fbx": "340040f82f37b02c39a8454658716de831e1d5f3458c5de020fc9a03f11825b5",
+   "Assets/Jeu/Modeles/parking_10.fbx": "928fc9c2d086c261836ac3834a3e700e0016eaa7c010738a28fb93a2aa550278"
+  }
+ },
+ "anneau": {
+  "cle": "7c45da2a6390aa8d",
+  "triangles": {
+   "1": {
+    "LOD0": 3472,
+    "LOD1": 2152
+   },
+   "2": {
+    "LOD0": 4974,
+    "LOD1": 2766,
+    "Eau": 92
+   },
+   "3": {
+    "LOD0": 5850,
+    "LOD1": 3422,
+    "Eau": 92
+   },
+   "4": {
+    "LOD0": 8286,
+    "LOD1": 4191,
+    "Eau": 92
+   },
+   "5": {
+    "LOD0": 8694,
+    "LOD1": 4471,
+    "Eau": 92
+   }
+  },
+  "sorties": {
+   "Fabrique/Blender/anneau.blend": "ded1cecd7ed88e3baa3c54f94735b13f15d6dabaec851157a9af52f11a81755a",
+   "Fabrique/fiches/anneau.json": "245401d607ea3826c3c213bd063826495f40157ce8ee2f18a22e0384eb1f6353",
+   "Assets/Jeu/Modeles/anneau_1.fbx": "c3029b94f4c83ae2c4bcf5e88cf5f8dfcc588d8afca3213d98664186496cdd87",
+   "Assets/Jeu/Modeles/anneau_2.fbx": "3e064cb38348ad510b3db83cc9b763d81f83bbb789542631133b679b9723da24",
+   "Assets/Jeu/Modeles/anneau_3.fbx": "f63e57d1f7decdb941cc4ce85c9cc00d807730b2a8979bcc888ef00dc32068a8",
+   "Assets/Jeu/Modeles/anneau_4.fbx": "40915690230709c217bcfe86a718e3ce18d117979c2fd37d3757684e9a900539",
+   "Assets/Jeu/Modeles/anneau_5.fbx": "380acc131e31fb14bc1dd47ed999d4109c23e7614a1eb7d8a8390bde27034529"
+  }
+ },
+ "snack": {
+  "cle": "89d86e42ed019311",
+  "triangles": {
+   "1": {
+    "LOD0": 910,
+    "LOD1": 254
+   },
+   "2": {
+    "LOD0": 1826,
+    "LOD1": 1061
+   },
+   "3": {
+    "LOD0": 3053,
+    "LOD1": 1690
+   },
+   "4": {
+    "LOD0": 4307,
+    "LOD1": 2217
+   },
+   "5": {
+    "LOD0": 5151,
+    "LOD1": 2729
+   }
+  },
+  "sorties": {
+   "Fabrique/Blender/snack.blend": "1cff5abce741b5a48bf735f4f05243238f12cec4b6cec8ece8e7b20d11223aee",
+   "Fabrique/fiches/snack.json": "27fe1b9e15d3c416fc2714e3f8b8aba7be2b9b01f91fcd79a678c63ccd5f1314",
+   "Assets/Jeu/Modeles/snack_1.fbx": "33410123f416ce281b73ef356ebbf3912e749c0bcab0d34e441b1f655aaf8cc5",
+   "Assets/Jeu/Modeles/snack_2.fbx": "c80dfbedc97120f786133134b5c1efa3a1428d1914813821b1ae32cb9eaa2223",
+   "Assets/Jeu/Modeles/snack_3.fbx": "5e8a95adc853dc56748b08db5e8e099f7af1d1c9236250f2d651565f07f2e92a",
+   "Assets/Jeu/Modeles/snack_4.fbx": "898b155662b510cde384145ec9b5a789568d0094c2d4fe7379f3a3b465103152",
+   "Assets/Jeu/Modeles/snack_5.fbx": "6ea2065dcc146268c7c29bb610a15634320bcb740c63e4dc84c42dbf5cd46812"
+  }
+ },
+ "boutique": {
+  "cle": "54678e99b4762c02",
+  "triangles": {
+   "1": {
+    "LOD0": 1202,
+    "LOD1": 460
+   },
+   "2": {
+    "LOD0": 1688,
+    "LOD1": 1138
+   },
+   "3": {
+    "LOD0": 3483,
+    "LOD1": 2112
+   },
+   "4": {
+    "LOD0": 4643,
+    "LOD1": 2446
+   },
+   "5": {
+    "LOD0": 5991,
+    "LOD1": 3084
+   }
+  },
+  "sorties": {
+   "Fabrique/Blender/boutique.blend": "ee8631ae7e2772b98dd3ffa81f76a033ad71aafdaca7d93d5879bdd7e1ccb7c6",
+   "Fabrique/fiches/boutique.json": "b8be2af271c1fa8c6f0992e455d9b30caca58d824a514a7646366bb3d560ea82",
+   "Assets/Jeu/Modeles/boutique_1.fbx": "3fad5d3174c932b5ee10422dd04656f177d4dbbbc4efe7f4e55819abeaf38bc3",
+   "Assets/Jeu/Modeles/boutique_2.fbx": "52a7041ff143f5893a11a56640300354759e582b9c95b792a112b81e9c944c83",
+   "Assets/Jeu/Modeles/boutique_3.fbx": "ee1c9bc6cc11338c6d3baf35ab33d98307b4c1c80f92eb00dc690c069ac5c65d",
+   "Assets/Jeu/Modeles/boutique_4.fbx": "c30e8919a05748a09732b281c152ddb5aecd7da0553cd8db368471ce00965074",
+   "Assets/Jeu/Modeles/boutique_5.fbx": "196417f919920e6a0831e3d9415ca39cda360e1c9a6e9da12bc6ccb77cfd13b5"
+  }
+ },
+ "personnages": {
+  "cle": "956098d683d421a9",
+  "triangles": {
+   "ville-1": 1584,
+   "ville-2": 1584,
+   "ville-3": 1584,
+   "ville-4": 1584,
+   "ville-5": 1584,
+   "ville-6": 1584,
+   "parc-1": 1432,
+   "parc-2": 1432,
+   "parc-3": 1432,
+   "parc-4": 1432,
+   "parc-5": 1432,
+   "parc-6": 1432,
+   "employe": 1640
+  },
+  "sorties": {
+   "Fabrique/Blender/personnages.blend": "58d469eb511524b78ede91b49cf646fefb3afaa8f4847f3f77e4807c6624b74b",
+   "Fabrique/fiches/personnages.json": "ee8229bb74b80f022062f85cf71f98376b29e2a40e9cee529629383b47d0aad0",
+   "Assets/Jeu/Modeles/ville-1.fbx": "f923d3ff285c570061c6f237301b7f46a3da30a296f205a2a82b9f83aa9ccef6",
+   "Assets/Jeu/Modeles/ville-2.fbx": "0b36cc649b7987da4ff76925931383d39320fbc86ad831c4f4cc0f30de386ea1",
+   "Assets/Jeu/Modeles/ville-3.fbx": "4f588b7048344dbfbee810dd7a92703585b8d3cd75a08c7b00d6d4b7856cdda0",
+   "Assets/Jeu/Modeles/ville-4.fbx": "f1a928d9952438eee28da7604956f0e03f05487e63a1ed478114993ad92d64cf",
+   "Assets/Jeu/Modeles/ville-5.fbx": "258265280a3c4fdc2b52056b084fea833903f9f38f3c4f12304a99452283a6fe",
+   "Assets/Jeu/Modeles/ville-6.fbx": "4efd2592824e93ba19a2693984676640c5d3713072275f4da3f9b4305ac2fbb6",
+   "Assets/Jeu/Modeles/parc-1.fbx": "cd22987e8aeb3fc6ad19fa59dd96df9e2445914e11b2ac6d4923ed240a0559b6",
+   "Assets/Jeu/Modeles/parc-2.fbx": "fcb4c4980fbd8e7965ff511947bbfd27877bf1e75aeddbc7c98c2690ecf5effd",
+   "Assets/Jeu/Modeles/parc-3.fbx": "510858b3a33a5406cb977827368e6eb358d9e417d1bdfd38084d35abf341275b",
+   "Assets/Jeu/Modeles/parc-4.fbx": "75c9f8d4a58dddb3c33af3633a2f27df2e3c5a6160dbdea3127743db348328f5",
+   "Assets/Jeu/Modeles/parc-5.fbx": "4dd2e738180fd824b4021c62d0e7a6ea89f47611c68fd195a7cc1ea3822a1201",
+   "Assets/Jeu/Modeles/parc-6.fbx": "56b3557601e41b6ffebef058ed9cc90f3ee868a31cf8adbe4aad5ae98e4299af",
+   "Assets/Jeu/Modeles/employe.fbx": "b932341b6c02c635e44abcdc96efedeb3d6ef55b9c0d025a488e1cc593f73aad"
+  }
+ },
+ "oliviers": {
+  "cle": "6d674328af1cff39",
+  "triangles": {
+   "1": {
+    "LOD0": 726,
+    "LOD1": 286
+   },
+   "2": {
+    "LOD0": 2488,
+    "LOD1": 790
+   },
+   "3": {
+    "LOD0": 3861,
+    "LOD1": 1504
+   },
+   "4": {
+    "LOD0": 4786,
+    "LOD1": 2016
+   },
+   "5": {
+    "LOD0": 5054,
+    "LOD1": 2241
+   }
+  },
+  "sorties": {
+   "Fabrique/Blender/oliviers.blend": "eb936bffeb618bd66555d4de3b5743b3a057f98ce6abc4f1e69410ac12c5d778",
+   "Fabrique/fiches/oliviers.json": "aec9726bef33665ef396ffd694b2d9cde1dc0a97151087d48d93d341d115ebac",
+   "Assets/Jeu/Modeles/oliviers_1.fbx": "8e5fc95871998e3f97913430017f90fe3c3caa0864e56fbb17be5f87e3753ba7",
+   "Assets/Jeu/Modeles/oliviers_2.fbx": "38d7fe1bd1358d05a8a1ab7db14a7dc0f1e93d87c6cf9c4d1c1bd115b1a95235",
+   "Assets/Jeu/Modeles/oliviers_3.fbx": "6e68d0bebabc9ac1381832f54f6eec7014d5d677402fd56465f45e6c662f7710",
+   "Assets/Jeu/Modeles/oliviers_4.fbx": "e778dacfa31d38126385f24a77955e0ead4ef1b00e66f0b67a65fdadc56d27a3",
+   "Assets/Jeu/Modeles/oliviers_5.fbx": "48a4399c848384226380f3f8cf1ea3fc768143aa46ceb4766a2cd3426305851b"
+  }
+ },
+ "buvette": {
+  "cle": "986fb557aa401951",
+  "triangles": {
+   "1": {
+    "LOD0": 910,
+    "LOD1": 254
+   },
+   "2": {
+    "LOD0": 1636,
+    "LOD1": 958
+   },
+   "3": {
+    "LOD0": 3102,
+    "LOD1": 1739
+   },
+   "4": {
+    "LOD0": 4166,
+    "LOD1": 2207
+   },
+   "5": {
+    "LOD0": 5010,
+    "LOD1": 2719
+   }
+  },
+  "sorties": {
+   "Fabrique/Blender/buvette.blend": "3aedd1b4279c6f8dbdd08960fa1408da0cce826878572c45696cc8269c6a2fd8",
+   "Fabrique/fiches/buvette.json": "041b75b24a6c5663a68670292537f8aaa6a33ee9a6a0393e6f389e4c21b804c8",
+   "Assets/Jeu/Modeles/buvette_1.fbx": "96a98a8278f8b6a35255ccc07eb811010453ca8dee7648a4db51ce9e16cea417",
+   "Assets/Jeu/Modeles/buvette_2.fbx": "79aabb7a483ce5b58627d4b100206ad472c5a6c384e3b579655aab0886f8b09a",
+   "Assets/Jeu/Modeles/buvette_3.fbx": "dad456b8ccd919cebd844e404dd7aea0b71a973a1c7bf4856e70cc4a2104a7f1",
+   "Assets/Jeu/Modeles/buvette_4.fbx": "e30c34a6c6837e1b1612f5658f41ad1ed185e6a17987d3521db1d6c817424f9c",
+   "Assets/Jeu/Modeles/buvette_5.fbx": "77e51ba982a2b20fb4f72f51329beeaeae2e703e95ae9769e447fd60737f5bef"
+  }
+ },
+ "podium": {
+  "cle": "6b14fc0b26f46f6b",
+  "triangles": {
+   "1": {
+    "LOD0": 1242,
+    "LOD1": 868
+   },
+   "2": {
+    "LOD0": 3000,
+    "LOD1": 1667
+   },
+   "3": {
+    "LOD0": 4781,
+    "LOD1": 2025
+   },
+   "4": {
+    "LOD0": 4895,
+    "LOD1": 2066
+   },
+   "5": {
+    "LOD0": 5639,
+    "LOD1": 2554
+   }
+  },
+  "sorties": {
+   "Fabrique/Blender/podium.blend": "259e93770b084d4f89fea51da9a169838510c6c95e1d020e8a2fc9551191eb95",
+   "Fabrique/fiches/podium.json": "5fef98aeb1b456b853c363b042426f1918a3750d16f970998d129bf9d1aec65b",
+   "Assets/Jeu/Modeles/podium_1.fbx": "479e40df688f1b9a924f3f4d204e59d39a5cc0916f24a07ade3fffa9c7b17b0a",
+   "Assets/Jeu/Modeles/podium_2.fbx": "995f9306da0fb2cf614058ece4f72978d2d2f1e42f2db01b56f745d90d8d055c",
+   "Assets/Jeu/Modeles/podium_3.fbx": "c8424f5d715980b0af63b9b0c99984c9d56ba7b1eac4472279999674629c8c0c",
+   "Assets/Jeu/Modeles/podium_4.fbx": "da485e644bd337c00105a31a4b1226216ef2d8a050f7215454bbdb8286198fcc",
+   "Assets/Jeu/Modeles/podium_5.fbx": "e29305c2f6d3961acd1e0ebc680b5069f5380da5375e35de4b79b31f25bc28bb"
+  }
+ },
+ "restaurant": {
+  "cle": "2557289a60d85602",
+  "triangles": {
+   "1": {
+    "LOD0": 2008,
+    "LOD1": 1156
+   },
+   "2": {
+    "LOD0": 2589,
+    "LOD1": 1661
+   },
+   "3": {
+    "LOD0": 4237,
+    "LOD1": 2149
+   },
+   "4": {
+    "LOD0": 7142,
+    "LOD1": 2929
+   },
+   "5": {
+    "LOD0": 7800,
+    "LOD1": 3257
+   }
+  },
+  "sorties": {
+   "Fabrique/Blender/restaurant.blend": "6b27caa345281ce7f18ad85be3f97c705a9651e90bfb151a86d538912aa0be70",
+   "Fabrique/fiches/restaurant.json": "ba53f12e312d6b8beb2916e2516eef2cb31bf3949b407efd3063452a3e2526e1",
+   "Assets/Jeu/Modeles/restaurant_1.fbx": "c881e32d137d83fee33e1a5bbf2dd753480eb79656fffdd0bebdee68b6781df1",
+   "Assets/Jeu/Modeles/restaurant_2.fbx": "0e3dad3d74fad1efc8daddb8664e88720eafd868fa68c7ed43be9b6f518eaf0c",
+   "Assets/Jeu/Modeles/restaurant_3.fbx": "3e2efc75c4b3acbe295c7a2148faa25bb66d2b85aead5e2294b904060b809733",
+   "Assets/Jeu/Modeles/restaurant_4.fbx": "94dabbe8f36c4f776b3161be8f8a4908defc5fb0242154dbd7e91ce8545b38dc",
+   "Assets/Jeu/Modeles/restaurant_5.fbx": "67464d5577a99367789a5a12f629837d9419f06fba9ba13dd627a0abd5618533"
+  }
+ },
+ "communs": {
+  "cle": "c8a409e404c066dc",
+  "triangles": {
+   "banc": {
+    "LOD0": 104,
+    "LOD1": 90
+   },
+   "bidon": {
+    "LOD0": 244,
+    "LOD1": 96
+   },
+   "borie": {
+    "LOD0": 1142,
+    "LOD1": 912
+   },
+   "cypres": {
+    "LOD0": 123,
+    "LOD1": 96
+   },
+   "drapeau-damier": {
+    "LOD0": 199,
+    "LOD1": 156
+   },
+   "feuillu": {
+    "LOD0": 273,
+    "LOD1": 74
+   },
+   "herbes": {
+    "LOD0": 78
+   },
+   "lampadaire": {
+    "LOD0": 120,
+    "LOD1": 14
+   },
+   "lavande": {
+    "LOD0": 292,
+    "LOD1": 127
+   },
+   "massif": {
+    "LOD0": 1020,
+    "LOD1": 68
+   },
+   "olivier": {
+    "LOD0": 349,
+    "LOD1": 163
+   },
+   "pile-pneus": {
+    "LOD0": 276,
+    "LOD1": 96
+   },
+   "poubelle": {
+    "LOD0": 68,
+    "LOD1": 20
+   },
+   "rang-lavande": {
+    "LOD0": 116,
+    "LOD1": 116
+   },
+   "rocher": {
+    "LOD0": 56,
+    "LOD1": 56
+   },
+   "voiture-1": {
+    "LOD0": 458,
+    "LOD1": 182,
+    "Mobile_portiere": 24
+   },
+   "voiture-2": {
+    "LOD0": 526,
+    "LOD1": 212,
+    "Mobile_portiere": 24
+   },
+   "voiture-3": {
+    "LOD0": 502,
+    "LOD1": 192,
+    "Mobile_portiere": 24
+   },
+   "voiture-4": {
+    "LOD0": 458,
+    "LOD1": 182,
+    "Mobile_portiere": 24
+   },
+   "voiture-5": {
+    "LOD0": 526,
+    "LOD1": 212,
+    "Mobile_portiere": 24
+   },
+   "voiture-6": {
+    "LOD0": 458,
+    "LOD1": 182,
+    "Mobile_portiere": 24
+   },
+   "navette": {
+    "LOD0": 800,
+    "LOD1": 568
+   },
+   "chantier": {
+    "LOD0": 510,
+    "LOD1": 308
+   },
+   "point-information": {
+    "LOD0": 464,
+    "LOD1": 209
+   },
+   "mecontent": {
+    "LOD0": 198,
+    "LOD1": 76
+   },
+   "bouee": {
+    "LOD0": 544,
+    "LOD1": 240
+   },
+   "bouee-2": {
+    "LOD0": 544,
+    "LOD1": 240
+   },
+   "kart": {
+    "LOD0": 592,
+    "LOD1": 200
+   },
+   "kart-violet": {
+    "LOD0": 592,
+    "LOD1": 200
+   },
+   "kart-jaune": {
+    "LOD0": 592,
+    "LOD1": 200
+   },
+   "escale": {
+    "LOD0": 2184,
+    "LOD1": 960
+   }
+  },
+  "sorties": {
+   "Fabrique/Blender/communs.blend": "c3469e356d7dc978513679198f7cac63617a04abd0ea5cd9e3d8280baf6c5b5f",
+   "Assets/Jeu/Modeles/banc.fbx": "bfac9ee98fc8052393b34158ca557940575be40ecf08de34292bf80bb704237f",
+   "Assets/Jeu/Modeles/bidon.fbx": "fa40ae8cdeb822c4a1e7ee8e794742a9ecd5ad45e15e10c41a8ef8f7aba06dd2",
+   "Assets/Jeu/Modeles/borie.fbx": "94299bb69eeb18b08824be4e23af30c8f13f658c840c51852c5b22ae1104cfa4",
+   "Assets/Jeu/Modeles/cypres.fbx": "26792fa72e7461d649872d5fcc492bd53b00324ad418c5f66955a620dceddebb",
+   "Assets/Jeu/Modeles/drapeau-damier.fbx": "4dd252606f559cb2d87ef010afbbea1297b899118760457e55b042d7d32d9c26",
+   "Assets/Jeu/Modeles/feuillu.fbx": "9d18950b81801170f5a3ed48f563e387923b24c12247e0ce53d28d3254343dac",
+   "Assets/Jeu/Modeles/herbes.fbx": "6ee60c17bc021187cfb14c68b5feea8ef879702cf77feef77dc065a9dfe1ea37",
+   "Assets/Jeu/Modeles/lampadaire.fbx": "1f2696127037fe425e93ec174b18a2039d114a40c2e6daa92c8daf0b0a0bb6f5",
+   "Assets/Jeu/Modeles/lavande.fbx": "07cd28854860a8bdd410943b66aa362b4e96d89f75cd8446f628a8bcf552b857",
+   "Assets/Jeu/Modeles/massif.fbx": "4ec2e47020cf4937b8016bbade123c92669ad4788e278eb0a9391cf6ff708808",
+   "Assets/Jeu/Modeles/olivier.fbx": "027f99dc95ce92b4b477d0324ac8a7404c1336cbba46c72ab35025ad96995943",
+   "Assets/Jeu/Modeles/pile-pneus.fbx": "9c21397a30ede10889513e53817e327844465a744c470a27bf2e748756c057ad",
+   "Assets/Jeu/Modeles/poubelle.fbx": "ada6b8ccf56103a94b85bd93f8d090719d9ddb1bb787b01b0520ceea9379142c",
+   "Assets/Jeu/Modeles/rang-lavande.fbx": "889b8eb4d1d9e9dfce9b3ebd64376a093164819bcb22068905c7ede74cc27086",
+   "Assets/Jeu/Modeles/rocher.fbx": "21246501cc2651eb7320816cb585c4a98530435e3a48f8e475343057ba14ece2",
+   "Assets/Jeu/Modeles/voiture-1.fbx": "5a851141144178493d06b0e820dc7c7c2bc7338fbb2fbbb5dd8919a617edfac6",
+   "Assets/Jeu/Modeles/voiture-2.fbx": "67b07caa615d5ba4e6faa728dd104c5346ce84d3f1c27bcfc47b88a508ef4075",
+   "Assets/Jeu/Modeles/voiture-3.fbx": "0dea0e3efa9c643ebb229117e259140a02e5c9e1052f1a3ecc00a1d0a5a3cf1e",
+   "Assets/Jeu/Modeles/voiture-4.fbx": "2dc77b068ba1059c37b50a482ca56977c270107d7d26f960896ce8a9b2bb684b",
+   "Assets/Jeu/Modeles/voiture-5.fbx": "f9ae1879743e8f01077e14a00fcc194323a493502cb1e6dfe960cef1e638d1c8",
+   "Assets/Jeu/Modeles/voiture-6.fbx": "380010051cf3990895c43d37ef6e1a6fac8c4df8274a8453492a1d56a54fcc8b",
+   "Assets/Jeu/Modeles/navette.fbx": "b44708c53553a0714078e0fe6a75179f15dfed63c5d297b4f32cf29f46c66141",
+   "Assets/Jeu/Modeles/chantier.fbx": "f792ccf01a4e62c643a0f244d8d92da44f203d56823668bfb3fdf76e767907fa",
+   "Assets/Jeu/Modeles/point-information.fbx": "0c5675e681d2eaff18496a0ab3b84bc04ff43ef443351d5504fbc60f22ec76cd",
+   "Assets/Jeu/Modeles/mecontent.fbx": "08d5504ecba4a27b35b06d3ef9f58ec456cafbd81ce44aa775431417e3a9f086",
+   "Assets/Jeu/Modeles/bouee.fbx": "fc56451bb0e66d3cc40d1f88151e93ddaa1258447b0699bed51f3edb1f23456b",
+   "Assets/Jeu/Modeles/bouee-2.fbx": "75a8a3d452a1368bc71e15696255904f5673adb21de677a775a12c9454b0cd11",
+   "Assets/Jeu/Modeles/kart.fbx": "01ba7892bbfedc4c781ad966901c9387d93d7b5c5dec9064d4cd7fff00c60676",
+   "Assets/Jeu/Modeles/kart-violet.fbx": "932995d052baff28d1b4fb44f9e9c30d809bd7b08337d0e232626c844a628f85",
+   "Assets/Jeu/Modeles/kart-jaune.fbx": "aaf21b562d6c0899041012571c3f32e5ce2b28b337a6564b8b7ff264a5c95939",
+   "Assets/Jeu/Modeles/escale.fbx": "345d1d02eeefed2c7e5ff7bcaeeb70501844648793a39b529321380d7e429364"
+  }
+ },
+ "sanitaires": {
+  "cle": "078ef3edf88c823a",
+  "triangles": {
+   "1": {
+    "LOD0": 820,
+    "LOD1": 427
+   },
+   "2": {
+    "LOD0": 1524,
+    "LOD1": 871
+   },
+   "3": {
+    "LOD0": 3104,
+    "LOD1": 1129,
+    "Eau": 72
+   },
+   "4": {
+    "LOD0": 3900,
+    "LOD1": 1315,
+    "Verre": 2,
+    "Eau": 72
+   },
+   "5": {
+    "LOD0": 4166,
+    "LOD1": 1581
+   }
+  },
+  "sorties": {
+   "Fabrique/Blender/sanitaires.blend": "94e13f3c84079ac51873aa5fc9b869e6d96fe135ad4601287b08adad81958c10",
+   "Fabrique/fiches/sanitaires.json": "7a317017bb6c50b1f40cf3304bf17eecc125dac7790e81de5f6d6d2181e323ff",
+   "Assets/Jeu/Modeles/sanitaires_1.fbx": "4d57a26fae507fc563bdef624b75297b62a446282a236dd045e30d6c54fd0c53",
+   "Assets/Jeu/Modeles/sanitaires_2.fbx": "453263a88245926229499afb67a3ee6f393090d4c87b23c08c5d072ce36511d1",
+   "Assets/Jeu/Modeles/sanitaires_3.fbx": "86f8dabedf915ce984de5d2b96e18da4b2e41ed3630cd447e8f19d077a3ed148",
+   "Assets/Jeu/Modeles/sanitaires_4.fbx": "a22243497d630e8d233bad08bf080a59297b7f674f6fb32ec82e2e4c431e2583",
+   "Assets/Jeu/Modeles/sanitaires_5.fbx": "123b086745d88025841935aa0413db3864cc1ef3ce90e3f9fbdf278cd25ece28"
+  }
+ },
+ "piste": {
+  "cle": "6993074b0c6ef42e",
+  "triangles": {
+   "1": {
+    "LOD0": 6502,
+    "LOD1": 4906
+   },
+   "2": {
+    "LOD0": 7110,
+    "LOD1": 4426
+   },
+   "3": {
+    "LOD0": 7968,
+    "LOD1": 4752
+   },
+   "4": {
+    "LOD0": 6972,
+    "LOD1": 4640
+   },
+   "5": {
+    "LOD0": 8354,
+    "LOD1": 4974
+   }
+  },
+  "sorties": {
+   "Fabrique/Blender/piste.blend": "06e193edda404125de332698e4c8bbbcfef74c36bfe06aa727ca1c1d4c3a0fdc",
+   "Fabrique/fiches/piste.json": "e3e2d645514f07d8d393982c96324d87215ec52d53c035d60458c3cd4c863f4b",
+   "Assets/Jeu/Modeles/piste_1.fbx": "902026c5cc21c0b6c280833a622f3b171e676c2d61a05ade86c318109968522b",
+   "Assets/Jeu/Modeles/piste_2.fbx": "b2a639207dbb75d31cca81a01b9d1fcfe29e0bd3b24cb472149fa02cf990775d",
+   "Assets/Jeu/Modeles/piste_3.fbx": "31a6a46c1144f139630c60f92a5e64bdacd8eb2db4904a082e6d8c7247c67179",
+   "Assets/Jeu/Modeles/piste_4.fbx": "c42c32abe61dedf4da021a96d39646bac7be41f1c470d7d54f02c1502d080dd7",
+   "Assets/Jeu/Modeles/piste_5.fbx": "fad6524cfbca1cbb92e371ab77b7ab7f9b09c25e60dc338f94238d8182f70181"
+  }
+ },
+ "simulateurs": {
+  "cle": "c10f6a3a26ca0313",
+  "triangles": {
+   "1": {
+    "LOD0": 1916,
+    "LOD1": 1002
+   },
+   "2": {
+    "LOD0": 3840,
+    "LOD1": 1796
+   },
+   "3": {
+    "LOD0": 4552,
+    "LOD1": 2120
+   },
+   "4": {
+    "LOD0": 6488,
+    "LOD1": 2894
+   },
+   "5": {
+    "LOD0": 7984,
+    "LOD1": 3656
+   }
+  },
+  "sorties": {
+   "Fabrique/Blender/simulateurs.blend": "a64386e0e09800422817ac525ad1a52cdae5afbfdcc7b83fc070dd0a3b6bc17f",
+   "Fabrique/fiches/simulateurs.json": "225969c5142a9996de30dddf142a8c91d2fa2186a1409a62827b40ed31143925",
+   "Assets/Jeu/Modeles/simulateurs_1.fbx": "d281e1d3c6aab3ba3f4575f3f0da2a35373eef5b0cbf9aa7e8b07db12eb0f1b5",
+   "Assets/Jeu/Modeles/simulateurs_2.fbx": "292f0e12f8f08294477f6ea583dbfea7a3a1c1f5eca7930723dad39a091ca7ea",
+   "Assets/Jeu/Modeles/simulateurs_3.fbx": "197282e590a1844f16a6ee5fa973113fd4f866d902d26b69d5a1107850686d0c",
+   "Assets/Jeu/Modeles/simulateurs_4.fbx": "5096cd0cc728cb7e23d2ca340cf23bb455ed99b2d294ed6315439faa77cb2bd8",
+   "Assets/Jeu/Modeles/simulateurs_5.fbx": "bb604a0d5d9322bff71f0f21ee3728b14b74fefa623e7fc62d50399da8fba3ef"
+  }
+ },
+ "billetterie": {
+  "cle": "71d708e87ea69907",
+  "triangles": {
+   "1": {
+    "LOD0": 901,
+    "LOD1": 515
+   },
+   "2": {
+    "LOD0": 1863,
+    "LOD1": 955
+   },
+   "3": {
+    "LOD0": 2932,
+    "LOD1": 1257
+   },
+   "4": {
+    "LOD0": 4261,
+    "LOD1": 1905
+   },
+   "5": {
+    "LOD0": 4457,
+    "LOD1": 1984
+   }
+  },
+  "sorties": {
+   "Fabrique/Blender/billetterie.blend": "d7f7fac5aa14f7bdbae0f77679624e2ba2a4e1835c833255d0d95d3fb87826bf",
+   "Fabrique/fiches/billetterie.json": "488e796ad36f80e76a904719c4387199bf9fa330210657cde797a07f69aa5692",
+   "Assets/Jeu/Modeles/billetterie_1.fbx": "1a87aae8a70bfa649793554c37d8ff354e36c36c3e25036cc19a19a94367142e",
+   "Assets/Jeu/Modeles/billetterie_2.fbx": "c9922ee5982310b4551b8ffe814ba87e6c85ee718080eda0f63d50164f5277f2",
+   "Assets/Jeu/Modeles/billetterie_3.fbx": "1a8d783186eae20262c6e32e498fd1995a8d5057f95ccf4610e4686cb334ab88",
+   "Assets/Jeu/Modeles/billetterie_4.fbx": "f0ed9d60e4c69f22686250e85075b48a2dc8f1350cd2ec90723ad590553ed9f9",
+   "Assets/Jeu/Modeles/billetterie_5.fbx": "4252c8fe21b66786c5abf0b9704a6ead12e855c21eb20d47b3c82917773891f4"
+  }
+ },
+ "huit": {
+  "cle": "d7335b58aa85e7f4",
+  "triangles": {
+   "1": {
+    "LOD0": 7250,
+    "LOD1": 5801
+   },
+   "2": {
+    "LOD0": 7506,
+    "LOD1": 6086
+   },
+   "3": {
+    "LOD0": 8430,
+    "LOD1": 6589
+   },
+   "4": {
+    "LOD0": 9350,
+    "LOD1": 7237
+   },
+   "5": {
+    "LOD0": 10572,
+    "LOD1": 8204
+   }
+  },
+  "sorties": {
+   "Fabrique/Blender/huit.blend": "fdb2f04aefdfe24564ced78d5e07fa631e6553a20e67e00d7ec28bf72798cb54",
+   "Fabrique/fiches/huit.json": "41d74e60be17355f881799cb43788a6e1fe3c80ee8246f61f56f05d6f3295456",
+   "Assets/Jeu/Modeles/huit_1.fbx": "68b6d64dfa2143af6facf1e130c784e4186c54feb419202bc3acae156eca3b65",
+   "Assets/Jeu/Modeles/huit_2.fbx": "40b6001a567b75e449386f7560f464074700d128dfaf0f717209df27bc366105",
+   "Assets/Jeu/Modeles/huit_3.fbx": "d3e171fe9d71b3973cb45c4f5695b860acfe38399c2555efa9e119d66727e22a",
+   "Assets/Jeu/Modeles/huit_4.fbx": "fd752612b9e2a98b6c7dbc6e147d13710cc1617d1c752afc0d401c53d3cba988",
+   "Assets/Jeu/Modeles/huit_5.fbx": "ad72469939f57b433ea45552f9285f033d1847fd4ff3f582834918c9d3b1a69d"
+  }
+ },
+ "pitstop": {
+  "cle": "2936ed99841055d8",
+  "triangles": {
+   "1": {
+    "LOD0": 1980,
+    "LOD1": 684
+   },
+   "2": {
+    "LOD0": 3478,
+    "LOD1": 1280
+   },
+   "3": {
+    "LOD0": 4047,
+    "LOD1": 1589
+   },
+   "4": {
+    "LOD0": 5045,
+    "LOD1": 1975
+   },
+   "5": {
+    "LOD0": 5387,
+    "LOD1": 2109
+   }
+  },
+  "sorties": {
+   "Fabrique/Blender/pitstop.blend": "ea16ad518ef6ab8c96f4e742a30f886350739429baeea4887d9e1db8a35c44b2",
+   "Fabrique/fiches/pitstop.json": "54d299b652d0cd64fa3fea8bcbf5f732f6d980fbd427fb1cec128458ac6ad6f7",
+   "Assets/Jeu/Modeles/pitstop_1.fbx": "b3dd1d7738e9424796d566653792c37cd9000533a3263171b68576a25555497b",
+   "Assets/Jeu/Modeles/pitstop_2.fbx": "9ba75f7776619792c007e7c030f867e84df68d29a48809561a51a113c75b32f8",
+   "Assets/Jeu/Modeles/pitstop_3.fbx": "cb685d663d077dd1d96edd6f0a253501ec84a6fb8b79b12922a42b766e1e105f",
+   "Assets/Jeu/Modeles/pitstop_4.fbx": "64c21ec461702ea47f22f8bbe3d0869b9de97ba289c72e19d302e43c0d8b9687",
+   "Assets/Jeu/Modeles/pitstop_5.fbx": "99ac19e7f57465b137513555f6f024428ef2b170fec2573ea348d7122c7860f3"
+  }
+ }
+}

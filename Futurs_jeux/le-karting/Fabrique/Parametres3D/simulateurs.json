@@ -1,0 +1,3030 @@
+{
+ "levels": {
+  "1": {
+   "exceptions": [
+    {
+     "kind": "seat",
+     "object": "Assise",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.004",
+     "max_top": 0.022,
+     "reason": "Surface foulée par les visiteurs, haute de 2 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.002",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.001",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.004",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.002",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.006",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.003",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       -3.662,
+       -3.422,
+       0.018
+      ],
+      [
+       -2.938,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.004 est posé sur Sol, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol",
+      "Écran"
+     ],
+     "box": [
+      [
+       -3.352,
+       -2.122,
+       0.138
+      ],
+      [
+       -3.248,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran est posé sur Sol, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.001",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       -1.462,
+       -3.422,
+       0.018
+      ],
+      [
+       -0.738,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.004 est posé sur Sol.001, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.001",
+      "Écran.001"
+     ],
+     "box": [
+      [
+       -1.152,
+       -2.122,
+       0.138
+      ],
+      [
+       -1.048,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.001 est posé sur Sol.001, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.002",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       0.738,
+       -3.422,
+       0.018
+      ],
+      [
+       1.462,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.004 est posé sur Sol.002, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.002",
+      "Écran.002"
+     ],
+     "box": [
+      [
+       1.048,
+       -2.122,
+       0.138
+      ],
+      [
+       1.152,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.002 est posé sur Sol.002, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.003",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       2.938,
+       -3.422,
+       0.018
+      ],
+      [
+       3.662,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.004 est posé sur Sol.003, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.003",
+      "Écran.003"
+     ],
+     "box": [
+      [
+       3.248,
+       -2.122,
+       0.138
+      ],
+      [
+       3.352,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.003 est posé sur Sol.003, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.004",
+      "Séchoir"
+     ],
+     "box": [
+      [
+       -4.752,
+       4.098,
+       0.018
+      ],
+      [
+       4.752,
+       4.602,
+       0.022
+      ]
+     ],
+     "reason": "Séchoir est posé sur Sol.004, emboîtement de 0.0 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "Sol.004"
+   ],
+   "open_materials": {
+    "Sol.004": [
+     "VF panneau2"
+    ]
+   }
+  },
+  "2": {
+   "exceptions": [
+    {
+     "kind": "seat",
+     "object": "Assise.008",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.005",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.011",
+     "max_top": 0.022,
+     "reason": "Surface foulée par les visiteurs, haute de 2 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.010",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.006",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.012",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.007",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.014",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.008",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.016",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.009",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.018",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.010",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Bouquets",
+      "Fixations"
+     ],
+     "box": [
+      [
+       -4.3251,
+       3.829,
+       3.548
+      ],
+      [
+       -2.1347,
+       3.87,
+       3.582
+      ]
+     ],
+     "reason": "Assemblage fixe de Bouquets et Fixations, épaisseur commune de 3.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fixations",
+      "Séchoir.001"
+     ],
+     "box": [
+      [
+       -4.3251,
+       3.7979,
+       3.598
+      ],
+      [
+       -2.1167,
+       3.8831,
+       3.632
+      ]
+     ],
+     "reason": "Assemblage fixe de Fixations et Séchoir, épaisseur commune de 3.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Lavandes en pot",
+      "Sol.011"
+     ],
+     "box": [
+      [
+       0.7575,
+       -0.7927,
+       0.018
+      ],
+      [
+       3.6427,
+       -0.1073,
+       0.022
+      ]
+     ],
+     "reason": "Lavandes en pot est posé sur Sol.011, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.005",
+      "Sol.011"
+     ],
+     "box": [
+      [
+       -3.662,
+       -3.422,
+       0.018
+      ],
+      [
+       -2.938,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.011 est posé sur Sol.005, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.005",
+      "Écran.004"
+     ],
+     "box": [
+      [
+       -3.352,
+       -2.122,
+       0.138
+      ],
+      [
+       -3.248,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.004 est posé sur Sol.005, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.006",
+      "Sol.011"
+     ],
+     "box": [
+      [
+       -1.462,
+       -3.422,
+       0.018
+      ],
+      [
+       -0.738,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.011 est posé sur Sol.006, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.006",
+      "Écran.005"
+     ],
+     "box": [
+      [
+       -1.152,
+       -2.122,
+       0.138
+      ],
+      [
+       -1.048,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.005 est posé sur Sol.006, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.007",
+      "Sol.011"
+     ],
+     "box": [
+      [
+       0.738,
+       -3.422,
+       0.018
+      ],
+      [
+       1.462,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.011 est posé sur Sol.007, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.007",
+      "Écran.006"
+     ],
+     "box": [
+      [
+       1.048,
+       -2.122,
+       0.138
+      ],
+      [
+       1.152,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.006 est posé sur Sol.007, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.008",
+      "Sol.011"
+     ],
+     "box": [
+      [
+       2.938,
+       -3.422,
+       0.018
+      ],
+      [
+       3.662,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.011 est posé sur Sol.008, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.008",
+      "Écran.007"
+     ],
+     "box": [
+      [
+       3.248,
+       -2.122,
+       0.138
+      ],
+      [
+       3.352,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.007 est posé sur Sol.008, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.009",
+      "Sol.011"
+     ],
+     "box": [
+      [
+       -3.662,
+       -1.072,
+       0.018
+      ],
+      [
+       -2.938,
+       0.272,
+       0.022
+      ]
+     ],
+     "reason": "Sol.011 est posé sur Sol.009, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.009",
+      "Écran.008"
+     ],
+     "box": [
+      [
+       -3.352,
+       0.228,
+       0.138
+      ],
+      [
+       -3.248,
+       0.2785,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.008 est posé sur Sol.009, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.010",
+      "Sol.011"
+     ],
+     "box": [
+      [
+       -1.462,
+       -1.072,
+       0.018
+      ],
+      [
+       -0.738,
+       0.272,
+       0.022
+      ]
+     ],
+     "reason": "Sol.011 est posé sur Sol.010, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.010",
+      "Écran.009"
+     ],
+     "box": [
+      [
+       -1.152,
+       0.228,
+       0.138
+      ],
+      [
+       -1.048,
+       0.2785,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.009 est posé sur Sol.010, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.011",
+      "Séchoir.001"
+     ],
+     "box": [
+      [
+       -4.752,
+       4.098,
+       0.018
+      ],
+      [
+       4.752,
+       4.602,
+       0.022
+      ]
+     ],
+     "reason": "Séchoir.001 est posé sur Sol.011, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.011",
+      "Treille"
+     ],
+     "box": [
+      [
+       -4.732,
+       0.864,
+       0.018
+      ],
+      [
+       4.732,
+       1.029,
+       0.022
+      ]
+     ],
+     "reason": "Treille est posé sur Sol.011, emboîtement de 0.0 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "Sol.011"
+   ],
+   "open_materials": {
+    "Sol.011": [
+     "VF panneau2"
+    ]
+   }
+  },
+  "3": {
+   "exceptions": [
+    {
+     "kind": "seat",
+     "object": "Assise.020",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.012",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.021",
+     "max_top": 0.022,
+     "reason": "Surface foulée par les visiteurs, haute de 2 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.022",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.013",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.024",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.014",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.026",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.015",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.028",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.016",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.030",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.017",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.032",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.018",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.034",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.019",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.036",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.020",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Bouquets.001",
+      "Fixations.001"
+     ],
+     "box": [
+      [
+       -5.4031,
+       3.83,
+       4.148
+      ],
+      [
+       -3.212,
+       3.87,
+       4.182
+      ]
+     ],
+     "reason": "Assemblage fixe de Bouquets et Fixations, épaisseur commune de 3.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fixations.001",
+      "Séchoir.002"
+     ],
+     "box": [
+      [
+       -5.4031,
+       3.8169,
+       4.198
+      ],
+      [
+       -3.1809,
+       3.8831,
+       4.232
+      ]
+     ],
+     "reason": "Assemblage fixe de Fixations et Séchoir, épaisseur commune de 3.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Lavandes en pot.001",
+      "Sol.021"
+     ],
+     "box": [
+      [
+       4.0575,
+       -0.7925,
+       0.018
+      ],
+      [
+       4.7425,
+       -0.1075,
+       0.022
+      ]
+     ],
+     "reason": "Lavandes en pot.001 est posé sur Sol.021, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.012",
+      "Sol.021"
+     ],
+     "box": [
+      [
+       -4.762,
+       -3.422,
+       0.018
+      ],
+      [
+       -4.038,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.021 est posé sur Sol.012, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.012",
+      "Écran.010"
+     ],
+     "box": [
+      [
+       -4.452,
+       -2.122,
+       0.138
+      ],
+      [
+       -4.348,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.010 est posé sur Sol.012, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.013",
+      "Sol.021"
+     ],
+     "box": [
+      [
+       -2.562,
+       -3.422,
+       0.018
+      ],
+      [
+       -1.838,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.021 est posé sur Sol.013, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.013",
+      "Écran.011"
+     ],
+     "box": [
+      [
+       -2.252,
+       -2.122,
+       0.138
+      ],
+      [
+       -2.148,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.011 est posé sur Sol.013, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.014",
+      "Sol.021"
+     ],
+     "box": [
+      [
+       -0.362,
+       -3.422,
+       0.018
+      ],
+      [
+       0.362,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.021 est posé sur Sol.014, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.014",
+      "Écran.012"
+     ],
+     "box": [
+      [
+       -0.052,
+       -2.122,
+       0.138
+      ],
+      [
+       0.052,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.012 est posé sur Sol.014, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.015",
+      "Sol.021"
+     ],
+     "box": [
+      [
+       1.838,
+       -3.422,
+       0.018
+      ],
+      [
+       2.562,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.021 est posé sur Sol.015, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.015",
+      "Écran.013"
+     ],
+     "box": [
+      [
+       2.148,
+       -2.122,
+       0.138
+      ],
+      [
+       2.252,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.013 est posé sur Sol.015, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.016",
+      "Sol.021"
+     ],
+     "box": [
+      [
+       4.038,
+       -3.422,
+       0.018
+      ],
+      [
+       4.762,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.021 est posé sur Sol.016, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.016",
+      "Écran.014"
+     ],
+     "box": [
+      [
+       4.348,
+       -2.122,
+       0.138
+      ],
+      [
+       4.452,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.014 est posé sur Sol.016, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.017",
+      "Sol.021"
+     ],
+     "box": [
+      [
+       -4.762,
+       -1.072,
+       0.018
+      ],
+      [
+       -4.038,
+       0.272,
+       0.022
+      ]
+     ],
+     "reason": "Sol.021 est posé sur Sol.017, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.017",
+      "Écran.015"
+     ],
+     "box": [
+      [
+       -4.452,
+       0.228,
+       0.138
+      ],
+      [
+       -4.348,
+       0.2785,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.015 est posé sur Sol.017, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.018",
+      "Sol.021"
+     ],
+     "box": [
+      [
+       -2.562,
+       -1.072,
+       0.018
+      ],
+      [
+       -1.838,
+       0.272,
+       0.022
+      ]
+     ],
+     "reason": "Sol.021 est posé sur Sol.018, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.018",
+      "Écran.016"
+     ],
+     "box": [
+      [
+       -2.252,
+       0.228,
+       0.138
+      ],
+      [
+       -2.148,
+       0.2785,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.016 est posé sur Sol.018, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.019",
+      "Sol.021"
+     ],
+     "box": [
+      [
+       -0.362,
+       -1.072,
+       0.018
+      ],
+      [
+       0.362,
+       0.272,
+       0.022
+      ]
+     ],
+     "reason": "Sol.021 est posé sur Sol.019, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.019",
+      "Écran.017"
+     ],
+     "box": [
+      [
+       -0.052,
+       0.228,
+       0.138
+      ],
+      [
+       0.052,
+       0.2785,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.017 est posé sur Sol.019, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.020",
+      "Sol.021"
+     ],
+     "box": [
+      [
+       1.838,
+       -1.072,
+       0.018
+      ],
+      [
+       2.562,
+       0.272,
+       0.022
+      ]
+     ],
+     "reason": "Sol.021 est posé sur Sol.020, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.020",
+      "Écran.018"
+     ],
+     "box": [
+      [
+       2.148,
+       0.228,
+       0.138
+      ],
+      [
+       2.252,
+       0.2785,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.018 est posé sur Sol.020, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.021",
+      "Séchoir.002"
+     ],
+     "box": [
+      [
+       -5.852,
+       4.098,
+       0.018
+      ],
+      [
+       5.852,
+       4.602,
+       0.022
+      ]
+     ],
+     "reason": "Séchoir.002 est posé sur Sol.021, emboîtement de 0.0 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "Sol.021"
+   ],
+   "open_materials": {
+    "Sol.021": [
+     "VF panneau2"
+    ]
+   }
+  },
+  "4": {
+   "exceptions": [
+    {
+     "kind": "seat",
+     "object": "Assise.038",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.022",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.034",
+     "max_top": 0.022,
+     "reason": "Surface foulée par les visiteurs, haute de 2 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.040",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.023",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.042",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.024",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.044",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.025",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.046",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.026",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.048",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.027",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.050",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.028",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.052",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.029",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.054",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.030",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.056",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.031",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.058",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.032",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.060",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.033",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Bouquets.002",
+      "Fixations.002"
+     ],
+     "box": [
+      [
+       -5.4031,
+       3.83,
+       4.848
+      ],
+      [
+       -3.212,
+       3.87,
+       4.882
+      ]
+     ],
+     "reason": "Assemblage fixe de Bouquets et Fixations, épaisseur commune de 3.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fixations.002",
+      "Séchoir.003"
+     ],
+     "box": [
+      [
+       -5.4031,
+       3.8169,
+       4.898
+      ],
+      [
+       -3.1809,
+       3.8831,
+       4.932
+      ]
+     ],
+     "reason": "Assemblage fixe de Fixations et Séchoir, épaisseur commune de 3.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Lavandes en pot.002",
+      "Sol.034"
+     ],
+     "box": [
+      [
+       1.8573,
+       -0.7925,
+       0.018
+      ],
+      [
+       4.7426,
+       2.2427,
+       0.022
+      ]
+     ],
+     "reason": "Lavandes en pot.002 est posé sur Sol.034, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Mur d’écrans",
+      "Séchoir.003"
+     ],
+     "box": [
+      [
+       -5.1085,
+       4.378,
+       0.968
+      ],
+      [
+       5.1085,
+       4.392,
+       3.732
+      ]
+     ],
+     "reason": "Assemblage fixe de Mur d’écrans et Séchoir, épaisseur commune de 1.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.022",
+      "Sol.034"
+     ],
+     "box": [
+      [
+       -4.762,
+       -3.422,
+       0.018
+      ],
+      [
+       -4.038,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.034 est posé sur Sol.022, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.022",
+      "Écran.019"
+     ],
+     "box": [
+      [
+       -4.452,
+       -2.122,
+       0.138
+      ],
+      [
+       -4.348,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.019 est posé sur Sol.022, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.023",
+      "Sol.034"
+     ],
+     "box": [
+      [
+       -2.562,
+       -3.422,
+       0.018
+      ],
+      [
+       -1.838,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.034 est posé sur Sol.023, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.023",
+      "Écran.020"
+     ],
+     "box": [
+      [
+       -2.252,
+       -2.122,
+       0.138
+      ],
+      [
+       -2.148,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.020 est posé sur Sol.023, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.024",
+      "Sol.034"
+     ],
+     "box": [
+      [
+       -0.362,
+       -3.422,
+       0.018
+      ],
+      [
+       0.362,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.034 est posé sur Sol.024, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.024",
+      "Écran.021"
+     ],
+     "box": [
+      [
+       -0.052,
+       -2.122,
+       0.138
+      ],
+      [
+       0.052,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.021 est posé sur Sol.024, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.025",
+      "Sol.034"
+     ],
+     "box": [
+      [
+       1.838,
+       -3.422,
+       0.018
+      ],
+      [
+       2.562,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.034 est posé sur Sol.025, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.025",
+      "Écran.022"
+     ],
+     "box": [
+      [
+       2.148,
+       -2.122,
+       0.138
+      ],
+      [
+       2.252,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.022 est posé sur Sol.025, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.026",
+      "Sol.034"
+     ],
+     "box": [
+      [
+       4.038,
+       -3.422,
+       0.018
+      ],
+      [
+       4.762,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.034 est posé sur Sol.026, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.026",
+      "Écran.023"
+     ],
+     "box": [
+      [
+       4.348,
+       -2.122,
+       0.138
+      ],
+      [
+       4.452,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.023 est posé sur Sol.026, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.027",
+      "Sol.034"
+     ],
+     "box": [
+      [
+       -4.762,
+       -1.072,
+       0.018
+      ],
+      [
+       -4.038,
+       0.272,
+       0.022
+      ]
+     ],
+     "reason": "Sol.034 est posé sur Sol.027, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.027",
+      "Écran.024"
+     ],
+     "box": [
+      [
+       -4.452,
+       0.228,
+       0.138
+      ],
+      [
+       -4.348,
+       0.2785,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.024 est posé sur Sol.027, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.028",
+      "Sol.034"
+     ],
+     "box": [
+      [
+       -2.562,
+       -1.072,
+       0.018
+      ],
+      [
+       -1.838,
+       0.272,
+       0.022
+      ]
+     ],
+     "reason": "Sol.034 est posé sur Sol.028, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.028",
+      "Écran.025"
+     ],
+     "box": [
+      [
+       -2.252,
+       0.228,
+       0.138
+      ],
+      [
+       -2.148,
+       0.2785,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.025 est posé sur Sol.028, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.029",
+      "Sol.034"
+     ],
+     "box": [
+      [
+       -0.362,
+       -1.072,
+       0.018
+      ],
+      [
+       0.362,
+       0.272,
+       0.022
+      ]
+     ],
+     "reason": "Sol.034 est posé sur Sol.029, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.029",
+      "Écran.026"
+     ],
+     "box": [
+      [
+       -0.052,
+       0.228,
+       0.138
+      ],
+      [
+       0.052,
+       0.2785,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.026 est posé sur Sol.029, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.030",
+      "Sol.034"
+     ],
+     "box": [
+      [
+       1.838,
+       -1.072,
+       0.018
+      ],
+      [
+       2.562,
+       0.272,
+       0.022
+      ]
+     ],
+     "reason": "Sol.034 est posé sur Sol.030, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.030",
+      "Écran.027"
+     ],
+     "box": [
+      [
+       2.148,
+       0.228,
+       0.138
+      ],
+      [
+       2.252,
+       0.2785,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.027 est posé sur Sol.030, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.031",
+      "Sol.034"
+     ],
+     "box": [
+      [
+       -4.762,
+       1.278,
+       0.018
+      ],
+      [
+       -4.038,
+       2.622,
+       0.022
+      ]
+     ],
+     "reason": "Sol.034 est posé sur Sol.031, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.031",
+      "Écran.028"
+     ],
+     "box": [
+      [
+       -4.452,
+       2.578,
+       0.138
+      ],
+      [
+       -4.348,
+       2.6285,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.028 est posé sur Sol.031, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.032",
+      "Sol.034"
+     ],
+     "box": [
+      [
+       -2.562,
+       1.278,
+       0.018
+      ],
+      [
+       -1.838,
+       2.622,
+       0.022
+      ]
+     ],
+     "reason": "Sol.034 est posé sur Sol.032, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.032",
+      "Écran.029"
+     ],
+     "box": [
+      [
+       -2.252,
+       2.578,
+       0.138
+      ],
+      [
+       -2.148,
+       2.6285,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.029 est posé sur Sol.032, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.033",
+      "Sol.034"
+     ],
+     "box": [
+      [
+       -0.362,
+       1.278,
+       0.018
+      ],
+      [
+       0.362,
+       2.622,
+       0.022
+      ]
+     ],
+     "reason": "Sol.034 est posé sur Sol.033, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.033",
+      "Écran.030"
+     ],
+     "box": [
+      [
+       -0.052,
+       2.578,
+       0.138
+      ],
+      [
+       0.052,
+       2.6285,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.030 est posé sur Sol.033, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.034",
+      "Séchoir.003"
+     ],
+     "box": [
+      [
+       -5.852,
+       4.098,
+       0.018
+      ],
+      [
+       5.852,
+       4.602,
+       0.022
+      ]
+     ],
+     "reason": "Séchoir.003 est posé sur Sol.034, emboîtement de 0.0 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "Sol.034"
+   ],
+   "open_materials": {
+    "Sol.034": [
+     "VF panneau2"
+    ]
+   }
+  },
+  "5": {
+   "exceptions": [
+    {
+     "kind": "seat",
+     "object": "Assise.062",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.035",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.051",
+     "max_top": 0.022,
+     "reason": "Surface foulée par les visiteurs, haute de 2 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.064",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.036",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.066",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.037",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.068",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.038",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.070",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.039",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.072",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.040",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.074",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.041",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.076",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.042",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.078",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.043",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.080",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.044",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.082",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.045",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.084",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.046",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.086",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.047",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.088",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.048",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.090",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.049",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.092",
+     "max_top": 1.1198,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.050",
+     "max_top": 0.202,
+     "reason": "Surface foulée par les visiteurs, haute de 20 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Bouquets.003",
+      "Fixations.003"
+     ],
+     "box": [
+      [
+       -6.4811,
+       3.83,
+       5.548
+      ],
+      [
+       -4.29,
+       3.87,
+       5.582
+      ]
+     ],
+     "reason": "Assemblage fixe de Bouquets et Fixations, épaisseur commune de 3.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Enseigne",
+      "Fixations.003"
+     ],
+     "box": [
+      [
+       -3.2326,
+       3.167,
+       5.878
+      ],
+      [
+       3.2326,
+       3.233,
+       5.9244
+      ]
+     ],
+     "reason": "Assemblage fixe de Enseigne et Fixations, épaisseur commune de 4.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fixations.003",
+      "Séchoir.004"
+     ],
+     "box": [
+      [
+       -6.4811,
+       3.167,
+       5.598
+      ],
+      [
+       3.2552,
+       3.8831,
+       5.867
+      ]
+     ],
+     "reason": "Assemblage fixe de Fixations et Séchoir, épaisseur commune de 26.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Lavandes en pot.003",
+      "Sol.051"
+     ],
+     "box": [
+      [
+       5.1573,
+       -0.7925,
+       0.018
+      ],
+      [
+       5.8427,
+       2.2427,
+       0.022
+      ]
+     ],
+     "reason": "Lavandes en pot.003 est posé sur Sol.051, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Mur d’écrans.001",
+      "Séchoir.004"
+     ],
+     "box": [
+      [
+       -6.0725,
+       4.378,
+       0.968
+      ],
+      [
+       6.0725,
+       4.392,
+       4.432
+      ]
+     ],
+     "reason": "Assemblage fixe de Mur d’écrans et Séchoir, épaisseur commune de 1.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.035",
+      "Sol.051"
+     ],
+     "box": [
+      [
+       -5.862,
+       -3.422,
+       0.018
+      ],
+      [
+       -5.138,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.051 est posé sur Sol.035, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.035",
+      "Écran.031"
+     ],
+     "box": [
+      [
+       -5.552,
+       -2.122,
+       0.138
+      ],
+      [
+       -5.448,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.031 est posé sur Sol.035, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.036",
+      "Sol.051"
+     ],
+     "box": [
+      [
+       -3.662,
+       -3.422,
+       0.018
+      ],
+      [
+       -2.938,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.051 est posé sur Sol.036, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.036",
+      "Écran.032"
+     ],
+     "box": [
+      [
+       -3.352,
+       -2.122,
+       0.138
+      ],
+      [
+       -3.248,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.032 est posé sur Sol.036, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.037",
+      "Sol.051"
+     ],
+     "box": [
+      [
+       -1.462,
+       -3.422,
+       0.018
+      ],
+      [
+       -0.738,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.051 est posé sur Sol.037, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.037",
+      "Écran.033"
+     ],
+     "box": [
+      [
+       -1.152,
+       -2.122,
+       0.138
+      ],
+      [
+       -1.048,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.033 est posé sur Sol.037, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.038",
+      "Sol.051"
+     ],
+     "box": [
+      [
+       0.738,
+       -3.422,
+       0.018
+      ],
+      [
+       1.462,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.051 est posé sur Sol.038, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.038",
+      "Écran.034"
+     ],
+     "box": [
+      [
+       1.048,
+       -2.122,
+       0.138
+      ],
+      [
+       1.152,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.034 est posé sur Sol.038, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.039",
+      "Sol.051"
+     ],
+     "box": [
+      [
+       2.938,
+       -3.422,
+       0.018
+      ],
+      [
+       3.662,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.051 est posé sur Sol.039, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.039",
+      "Écran.035"
+     ],
+     "box": [
+      [
+       3.248,
+       -2.122,
+       0.138
+      ],
+      [
+       3.352,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.035 est posé sur Sol.039, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.040",
+      "Sol.051"
+     ],
+     "box": [
+      [
+       5.138,
+       -3.422,
+       0.018
+      ],
+      [
+       5.862,
+       -2.078,
+       0.022
+      ]
+     ],
+     "reason": "Sol.051 est posé sur Sol.040, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.040",
+      "Écran.036"
+     ],
+     "box": [
+      [
+       5.448,
+       -2.122,
+       0.138
+      ],
+      [
+       5.552,
+       -2.0715,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.036 est posé sur Sol.040, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.041",
+      "Sol.051"
+     ],
+     "box": [
+      [
+       -5.862,
+       -1.072,
+       0.018
+      ],
+      [
+       -5.138,
+       0.272,
+       0.022
+      ]
+     ],
+     "reason": "Sol.051 est posé sur Sol.041, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.041",
+      "Écran.037"
+     ],
+     "box": [
+      [
+       -5.552,
+       0.228,
+       0.138
+      ],
+      [
+       -5.448,
+       0.2785,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.037 est posé sur Sol.041, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.042",
+      "Sol.051"
+     ],
+     "box": [
+      [
+       -3.662,
+       -1.072,
+       0.018
+      ],
+      [
+       -2.938,
+       0.272,
+       0.022
+      ]
+     ],
+     "reason": "Sol.051 est posé sur Sol.042, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.042",
+      "Écran.038"
+     ],
+     "box": [
+      [
+       -3.352,
+       0.228,
+       0.138
+      ],
+      [
+       -3.248,
+       0.2785,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.038 est posé sur Sol.042, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.043",
+      "Sol.051"
+     ],
+     "box": [
+      [
+       -1.462,
+       -1.072,
+       0.018
+      ],
+      [
+       -0.738,
+       0.272,
+       0.022
+      ]
+     ],
+     "reason": "Sol.051 est posé sur Sol.043, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.043",
+      "Écran.039"
+     ],
+     "box": [
+      [
+       -1.152,
+       0.228,
+       0.138
+      ],
+      [
+       -1.048,
+       0.2785,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.039 est posé sur Sol.043, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.044",
+      "Sol.051"
+     ],
+     "box": [
+      [
+       0.738,
+       -1.072,
+       0.018
+      ],
+      [
+       1.462,
+       0.272,
+       0.022
+      ]
+     ],
+     "reason": "Sol.051 est posé sur Sol.044, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.044",
+      "Écran.040"
+     ],
+     "box": [
+      [
+       1.048,
+       0.228,
+       0.138
+      ],
+      [
+       1.152,
+       0.2785,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.040 est posé sur Sol.044, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.045",
+      "Sol.051"
+     ],
+     "box": [
+      [
+       2.938,
+       -1.072,
+       0.018
+      ],
+      [
+       3.662,
+       0.272,
+       0.022
+      ]
+     ],
+     "reason": "Sol.051 est posé sur Sol.045, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.045",
+      "Écran.041"
+     ],
+     "box": [
+      [
+       3.248,
+       0.228,
+       0.138
+      ],
+      [
+       3.352,
+       0.2785,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.041 est posé sur Sol.045, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.046",
+      "Sol.051"
+     ],
+     "box": [
+      [
+       -5.862,
+       1.278,
+       0.018
+      ],
+      [
+       -5.138,
+       2.622,
+       0.022
+      ]
+     ],
+     "reason": "Sol.051 est posé sur Sol.046, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.046",
+      "Écran.042"
+     ],
+     "box": [
+      [
+       -5.552,
+       2.578,
+       0.138
+      ],
+      [
+       -5.448,
+       2.6285,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.042 est posé sur Sol.046, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.047",
+      "Sol.051"
+     ],
+     "box": [
+      [
+       -3.662,
+       1.278,
+       0.018
+      ],
+      [
+       -2.938,
+       2.622,
+       0.022
+      ]
+     ],
+     "reason": "Sol.051 est posé sur Sol.047, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.047",
+      "Écran.043"
+     ],
+     "box": [
+      [
+       -3.352,
+       2.578,
+       0.138
+      ],
+      [
+       -3.248,
+       2.6285,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.043 est posé sur Sol.047, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.048",
+      "Sol.051"
+     ],
+     "box": [
+      [
+       -1.462,
+       1.278,
+       0.018
+      ],
+      [
+       -0.738,
+       2.622,
+       0.022
+      ]
+     ],
+     "reason": "Sol.051 est posé sur Sol.048, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.048",
+      "Écran.044"
+     ],
+     "box": [
+      [
+       -1.152,
+       2.578,
+       0.138
+      ],
+      [
+       -1.048,
+       2.6285,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.044 est posé sur Sol.048, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.049",
+      "Sol.051"
+     ],
+     "box": [
+      [
+       0.738,
+       1.278,
+       0.018
+      ],
+      [
+       1.462,
+       2.622,
+       0.022
+      ]
+     ],
+     "reason": "Sol.051 est posé sur Sol.049, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.049",
+      "Écran.045"
+     ],
+     "box": [
+      [
+       1.048,
+       2.578,
+       0.138
+      ],
+      [
+       1.152,
+       2.6285,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.045 est posé sur Sol.049, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.050",
+      "Sol.051"
+     ],
+     "box": [
+      [
+       2.938,
+       1.278,
+       0.018
+      ],
+      [
+       3.662,
+       2.622,
+       0.022
+      ]
+     ],
+     "reason": "Sol.051 est posé sur Sol.050, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.050",
+      "Écran.046"
+     ],
+     "box": [
+      [
+       3.248,
+       2.578,
+       0.138
+      ],
+      [
+       3.352,
+       2.6285,
+       0.1977
+      ]
+     ],
+     "reason": "Écran.046 est posé sur Sol.050, emboîtement de 5.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.051",
+      "Séchoir.004"
+     ],
+     "box": [
+      [
+       -6.952,
+       4.098,
+       0.018
+      ],
+      [
+       6.952,
+       4.602,
+       0.022
+      ]
+     ],
+     "reason": "Séchoir.004 est posé sur Sol.051, emboîtement de 0.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Séchoir.004",
+      "enseigne"
+     ],
+     "box": [
+      [
+       -2.602,
+       3.036,
+       5.598
+      ],
+      [
+       2.602,
+       3.149,
+       5.867
+      ]
+     ],
+     "reason": "Assemblage fixe de Séchoir et enseigne, épaisseur commune de 10.9 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Sol.051",
+    "enseigne"
+   ],
+   "open_materials": {
+    "Sol.051": [
+     "VF panneau2"
+    ],
+    "enseigne": [
+     "VF lueur"
+    ]
+   }
+  }
+ },
+ "regles": "3f0ca1e728fcb60f"
+}

@@ -1,0 +1,785 @@
+{
+ "levels": {
+  "1": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol",
+     "max_top": 0.137,
+     "reason": "Surface foulée par les visiteurs, haute de 14 cm. Le contrôle des pieds reste actif."
+    }
+   ],
+   "nappes": [],
+   "open_materials": {}
+  },
+  "2": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.001",
+     "max_top": 0.137,
+     "reason": "Surface foulée par les visiteurs, haute de 14 cm. Le contrôle des pieds reste actif."
+    }
+   ],
+   "nappes": [],
+   "open_materials": {}
+  },
+  "3": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.002",
+     "max_top": 0.137,
+     "reason": "Surface foulée par les visiteurs, haute de 14 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portiques",
+      "pile_pneus.054"
+     ],
+     "box": [
+      [
+       6.266,
+       0.8231,
+       0.008
+      ],
+      [
+       6.75,
+       1.2894,
+       0.504
+      ]
+     ],
+     "reason": "Assemblage fixe de Portiques et pile_pneus, épaisseur commune de 46.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portiques",
+      "pile_pneus.074"
+     ],
+     "box": [
+      [
+       -6.698,
+       0.7962,
+       0.008
+      ],
+      [
+       -6.3903,
+       0.9094,
+       0.302
+      ]
+     ],
+     "reason": "Assemblage fixe de Portiques et pile_pneus, épaisseur commune de 10.9 cm, hors des trajets."
+    }
+   ],
+   "nappes": [],
+   "open_materials": {}
+  },
+  "4": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.003",
+     "max_top": 0.137,
+     "reason": "Surface foulée par les visiteurs, haute de 14 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Coeur.003",
+      "Enseigne géante"
+     ],
+     "box": [
+      [
+       -0.342,
+       0.108,
+       0.295
+      ],
+      [
+       0.342,
+       0.792,
+       0.372
+      ]
+     ],
+     "reason": "Assemblage fixe de Coeur et Enseigne géante, épaisseur commune de 7.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Coeur.003",
+      "Portiques.001"
+     ],
+     "box": [
+      [
+       -2.9861,
+       0.9029,
+       -0.002
+      ],
+      [
+       3.0346,
+       1.2176,
+       0.4361
+      ]
+     ],
+     "reason": "Assemblage fixe de Coeur et Portiques, épaisseur commune de 31.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Enseigne géante",
+      "Fixations"
+     ],
+     "box": [
+      [
+       -0.4041,
+       -0.2532,
+       3.4389
+      ],
+      [
+       0.801,
+       0.4529,
+       3.482
+      ]
+     ],
+     "reason": "Assemblage fixe de Enseigne géante et Fixations, épaisseur commune de 3.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fixations",
+      "kart_geant"
+     ],
+     "box": [
+      [
+       -0.5292,
+       -0.4291,
+       3.668
+      ],
+      [
+       1.0135,
+       0.4191,
+       3.7529
+      ]
+     ],
+     "reason": "Assemblage fixe de Fixations et kart_geant, épaisseur commune de 8.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portiques.001",
+      "pile_pneus.085"
+     ],
+     "box": [
+      [
+       6.6517,
+       1.4315,
+       0.008
+      ],
+      [
+       6.9542,
+       1.5451,
+       0.302
+      ]
+     ],
+     "reason": "Assemblage fixe de Portiques et pile_pneus, épaisseur commune de 11.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portiques.001",
+      "pile_pneus.086"
+     ],
+     "box": [
+      [
+       6.7042,
+       1.897,
+       0.008
+      ],
+      [
+       6.7884,
+       1.9155,
+       0.302
+      ]
+     ],
+     "reason": "Assemblage fixe de Portiques et pile_pneus, épaisseur commune de 1.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portiques.001",
+      "pile_pneus.104"
+     ],
+     "box": [
+      [
+       -7.0411,
+       1.0591,
+       0.008
+      ],
+      [
+       -6.6348,
+       1.2879,
+       0.492
+      ]
+     ],
+     "reason": "Assemblage fixe de Portiques et pile_pneus, épaisseur commune de 22.5 cm, hors des trajets."
+    }
+   ],
+   "nappes": [],
+   "open_materials": {}
+  },
+  "5": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.004",
+     "max_top": 0.137,
+     "reason": "Surface foulée par les visiteurs, haute de 14 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Coeur.004",
+      "Enseigne géante.001"
+     ],
+     "box": [
+      [
+       -0.342,
+       0.408,
+       0.295
+      ],
+      [
+       0.342,
+       1.092,
+       0.372
+      ]
+     ],
+     "reason": "Assemblage fixe de Coeur et Enseigne géante, épaisseur commune de 7.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Coeur.004",
+      "Portiques.002"
+     ],
+     "box": [
+      [
+       -3.2935,
+       1.2702,
+       -0.002
+      ],
+      [
+       3.2701,
+       1.5716,
+       0.4268
+      ]
+     ],
+     "reason": "Assemblage fixe de Coeur et Portiques, épaisseur commune de 29.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Enseigne géante.001",
+      "Fixations.001"
+     ],
+     "box": [
+      [
+       -0.4041,
+       0.0468,
+       4.4389
+      ],
+      [
+       0.801,
+       0.7529,
+       4.482
+      ]
+     ],
+     "reason": "Assemblage fixe de Enseigne géante et Fixations, épaisseur commune de 3.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fixations.001",
+      "kart_geant.001"
+     ],
+     "box": [
+      [
+       -0.5292,
+       -0.1291,
+       4.668
+      ],
+      [
+       1.0135,
+       0.7191,
+       4.7529
+      ]
+     ],
+     "reason": "Assemblage fixe de Fixations et kart_geant, épaisseur commune de 8.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Lumières",
+      "Sol.005"
+     ],
+     "box": [
+      [
+       -7.13,
+       2.9935,
+       0.198
+      ],
+      [
+       7.13,
+       6.3277,
+       0.222
+      ]
+     ],
+     "reason": "Assemblage fixe de Lumières et Sol, épaisseur commune de 2.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Lumières",
+      "pile_pneus.121"
+     ],
+     "box": [
+      [
+       6.906,
+       3.009,
+       0.198
+      ],
+      [
+       7.0676,
+       3.2175,
+       0.492
+      ]
+     ],
+     "reason": "Assemblage fixe de Lumières et pile_pneus, épaisseur commune de 15.8 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Lumières",
+      "pile_pneus.125"
+     ],
+     "box": [
+      [
+       4.9289,
+       6.1091,
+       0.198
+      ],
+      [
+       5.0475,
+       6.3104,
+       0.492
+      ]
+     ],
+     "reason": "Assemblage fixe de Lumières et pile_pneus, épaisseur commune de 11.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Lumières",
+      "pile_pneus.130"
+     ],
+     "box": [
+      [
+       -5.0523,
+       6.1037,
+       0.198
+      ],
+      [
+       -5.0295,
+       6.1116,
+       0.492
+      ]
+     ],
+     "reason": "Assemblage fixe de Lumières et pile_pneus, épaisseur commune de 0.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Lumières",
+      "pile_pneus.134"
+     ],
+     "box": [
+      [
+       -7.0431,
+       2.9935,
+       0.198
+      ],
+      [
+       -6.9534,
+       3.0234,
+       0.492
+      ]
+     ],
+     "reason": "Assemblage fixe de Lumières et pile_pneus, épaisseur commune de 2.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portiques.002",
+      "pile_pneus.119"
+     ],
+     "box": [
+      [
+       7.006,
+       1.6424,
+       0.005
+      ],
+      [
+       7.242,
+       1.7188,
+       0.302
+      ]
+     ],
+     "reason": "Assemblage fixe de Portiques et pile_pneus, épaisseur commune de 7.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portiques.002",
+      "pile_pneus.120"
+     ],
+     "box": [
+      [
+       6.9296,
+       2.0569,
+       0.005
+      ],
+      [
+       7.1755,
+       2.1264,
+       0.302
+      ]
+     ],
+     "reason": "Assemblage fixe de Portiques et pile_pneus, épaisseur commune de 6.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portiques.002",
+      "pile_pneus.135"
+     ],
+     "box": [
+      [
+       -7.2987,
+       1.7823,
+       0.005
+      ],
+      [
+       -6.845,
+       2.1368,
+       0.504
+      ]
+     ],
+     "reason": "Assemblage fixe de Portiques et pile_pneus, épaisseur commune de 35.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portiques.002",
+      "pile_pneus.143"
+     ],
+     "box": [
+      [
+       -7.2987,
+       1.9658,
+       0.008
+      ],
+      [
+       -7.208,
+       2.1889,
+       0.302
+      ]
+     ],
+     "reason": "Assemblage fixe de Portiques et pile_pneus, épaisseur commune de 8.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portiques.002",
+      "pile_pneus.148"
+     ],
+     "box": [
+      [
+       7.2408,
+       1.9515,
+       0.008
+      ],
+      [
+       7.3032,
+       2.0512,
+       0.302
+      ]
+     ],
+     "reason": "Assemblage fixe de Portiques et pile_pneus, épaisseur commune de 5.8 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.005",
+      "pile_pneus.121"
+     ],
+     "box": [
+      [
+       6.716,
+       2.9275,
+       0.008
+      ],
+      [
+       7.0707,
+       3.3928,
+       0.222
+      ]
+     ],
+     "reason": "Assemblage fixe de Sol et pile_pneus, épaisseur commune de 21.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.005",
+      "pile_pneus.125"
+     ],
+     "box": [
+      [
+       4.7389,
+       5.9455,
+       0.008
+      ],
+      [
+       5.0475,
+       6.4358,
+       0.222
+      ]
+     ],
+     "reason": "Assemblage fixe de Sol et pile_pneus, épaisseur commune de 21.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.005",
+      "pile_pneus.130"
+     ],
+     "box": [
+      [
+       -5.287,
+       5.9284,
+       0.008
+      ],
+      [
+       -4.8637,
+       6.1116,
+       0.222
+      ]
+     ],
+     "reason": "Assemblage fixe de Sol et pile_pneus, épaisseur commune de 17.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.005",
+      "pile_pneus.134"
+     ],
+     "box": [
+      [
+       -7.1807,
+       2.8181,
+       0.008
+      ],
+      [
+       -6.7613,
+       3.0234,
+       0.222
+      ]
+     ],
+     "reason": "Assemblage fixe de Sol et pile_pneus, épaisseur commune de 20.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "pile_pneus.117",
+      "pile_pneus.145"
+     ],
+     "box": [
+      [
+       7.208,
+       -0.3744,
+       0.008
+      ],
+      [
+       7.4122,
+       -0.0842,
+       0.489
+      ]
+     ],
+     "reason": "Assemblage fixe de pile_pneus et pile_pneus, épaisseur commune de 20.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "pile_pneus.118",
+      "pile_pneus.146"
+     ],
+     "box": [
+      [
+       7.208,
+       0.3722,
+       0.008
+      ],
+      [
+       7.497,
+       0.8178,
+       0.492
+      ]
+     ],
+     "reason": "Assemblage fixe de pile_pneus et pile_pneus, épaisseur commune de 28.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "pile_pneus.119",
+      "pile_pneus.147"
+     ],
+     "box": [
+      [
+       7.208,
+       1.1971,
+       0.008
+      ],
+      [
+       7.4629,
+       1.6439,
+       0.492
+      ]
+     ],
+     "reason": "Assemblage fixe de pile_pneus et pile_pneus, épaisseur commune de 25.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "pile_pneus.120",
+      "pile_pneus.148"
+     ],
+     "box": [
+      [
+       7.208,
+       2.1284,
+       0.008
+      ],
+      [
+       7.3204,
+       2.3563,
+       0.489
+      ]
+     ],
+     "reason": "Assemblage fixe de pile_pneus et pile_pneus, épaisseur commune de 10.8 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "pile_pneus.135",
+      "pile_pneus.143"
+     ],
+     "box": [
+      [
+       -7.4056,
+       1.8771,
+       0.008
+      ],
+      [
+       -7.2145,
+       2.1319,
+       0.489
+      ]
+     ],
+     "reason": "Assemblage fixe de pile_pneus et pile_pneus, épaisseur commune de 18.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "pile_pneus.136",
+      "pile_pneus.141"
+     ],
+     "box": [
+      [
+       -7.4813,
+       0.682,
+       0.008
+      ],
+      [
+       -7.219,
+       0.9278,
+       0.489
+      ]
+     ],
+     "reason": "Assemblage fixe de pile_pneus et pile_pneus, épaisseur commune de 24.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "pile_pneus.136",
+      "pile_pneus.142"
+     ],
+     "box": [
+      [
+       -7.4389,
+       1.1222,
+       0.008
+      ],
+      [
+       -7.2614,
+       1.2376,
+       0.489
+      ]
+     ],
+     "reason": "Assemblage fixe de pile_pneus et pile_pneus, épaisseur commune de 11.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "pile_pneus.137",
+      "pile_pneus.140"
+     ],
+     "box": [
+      [
+       -7.4653,
+       -0.219,
+       0.008
+      ],
+      [
+       -7.208,
+       0.1778,
+       0.492
+      ]
+     ],
+     "reason": "Assemblage fixe de pile_pneus et pile_pneus, épaisseur commune de 25.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "pile_pneus.138",
+      "pile_pneus.139"
+     ],
+     "box": [
+      [
+       -7.3228,
+       -1.0104,
+       0.008
+      ],
+      [
+       -7.208,
+       -0.6747,
+       0.489
+      ]
+     ],
+     "reason": "Assemblage fixe de pile_pneus et pile_pneus, épaisseur commune de 11.1 cm, hors des trajets."
+    }
+   ],
+   "nappes": [],
+   "open_materials": {}
+  }
+ },
+ "regles": "3f0ca1e728fcb60f"
+}

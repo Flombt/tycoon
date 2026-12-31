@@ -1,0 +1,557 @@
+{
+ "levels": {
+  "1": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol",
+     "max_top": 0.2317,
+     "reason": "Surface foulée par les visiteurs, haute de 23 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Appuis",
+      "Pont"
+     ],
+     "box": [
+      [
+       -5.3272,
+       -3.1518,
+       0.5197
+      ],
+      [
+       8.8388,
+       8.402,
+       2.312
+      ]
+     ],
+     "reason": "Assemblage fixe de Appuis et Pont, épaisseur commune de 178.8 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Lavandes",
+      "Portique de départ"
+     ],
+     "box": [
+      [
+       4.151,
+       -4.2082,
+       -0.002
+      ],
+      [
+       4.635,
+       -3.738,
+       0.4264
+      ]
+     ],
+     "reason": "Assemblage fixe de Lavandes et Portique de départ, épaisseur commune de 42.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Parapets",
+      "Pont"
+     ],
+     "box": [
+      [
+       -8.2291,
+       -3.601,
+       0.6439
+      ],
+      [
+       9.1374,
+       8.6983,
+       2.637
+      ]
+     ],
+     "reason": "Assemblage fixe de Parapets et Pont, épaisseur commune de 198.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pont",
+      "Sol"
+     ],
+     "box": [
+      [
+       -8.3513,
+       -4.6772,
+       -0.0162
+      ],
+      [
+       -6.3818,
+       4.6195,
+       0.1727
+      ]
+     ],
+     "reason": "Pont est posé sur Sol, emboîtement de 18.5 cm en hauteur."
+    }
+   ],
+   "nappes": [],
+   "open_materials": {}
+  },
+  "2": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.001",
+     "max_top": 0.2417,
+     "reason": "Surface foulée par les visiteurs, haute de 24 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Appuis.001",
+      "Pont.001"
+     ],
+     "box": [
+      [
+       -5.304,
+       -3.152,
+       0.4811
+      ],
+      [
+       8.6973,
+       8.402,
+       2.562
+      ]
+     ],
+     "reason": "Assemblage fixe de Appuis et Pont, épaisseur commune de 207.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Lavandes.001",
+      "Portique de départ.001"
+     ],
+     "box": [
+      [
+       4.7409,
+       -4.222,
+       -0.002
+      ],
+      [
+       5.2249,
+       -3.738,
+       0.4288
+      ]
+     ],
+     "reason": "Assemblage fixe de Lavandes et Portique de départ, épaisseur commune de 42.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Lavandes.001",
+      "Tunnel"
+     ],
+     "box": [
+      [
+       -5.402,
+       4.6246,
+       -0.002
+      ],
+      [
+       -4.9507,
+       4.932,
+       0.4163
+      ]
+     ],
+     "reason": "Assemblage fixe de Lavandes et Tunnel, épaisseur commune de 30.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Parapets.001",
+      "Pont.001"
+     ],
+     "box": [
+      [
+       -9.2316,
+       -3.6861,
+       0.6193
+      ],
+      [
+       9.6374,
+       8.6983,
+       2.887
+      ]
+     ],
+     "reason": "Assemblage fixe de Parapets et Pont, épaisseur commune de 226.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pont.001",
+      "Sol.001"
+     ],
+     "box": [
+      [
+       -8.5275,
+       -5.0128,
+       -0.2743
+      ],
+      [
+       -6.319,
+       4.4952,
+       0.3377
+      ]
+     ],
+     "reason": "Pont.001 est posé sur Sol.001, emboîtement de 60.8 cm en hauteur."
+    }
+   ],
+   "nappes": [],
+   "open_materials": {}
+  },
+  "3": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.002",
+     "max_top": 0.2511,
+     "reason": "Surface foulée par les visiteurs, haute de 25 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Appuis.002",
+      "Pont.002"
+     ],
+     "box": [
+      [
+       -8.9253,
+       -3.4341,
+       0.4214
+      ],
+      [
+       9.6225,
+       8.402,
+       2.812
+      ]
+     ],
+     "reason": "Assemblage fixe de Appuis et Pont, épaisseur commune de 238.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Lavandes.002",
+      "Portique de départ.002"
+     ],
+     "box": [
+      [
+       4.9545,
+       -4.2039,
+       -0.002
+      ],
+      [
+       5.4385,
+       -3.738,
+       0.397
+      ]
+     ],
+     "reason": "Assemblage fixe de Lavandes et Portique de départ, épaisseur commune de 39.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Lavandes.002",
+      "Tunnel.001"
+     ],
+     "box": [
+      [
+       -5.802,
+       4.6239,
+       -0.002
+      ],
+      [
+       -4.8398,
+       4.932,
+       0.4236
+      ]
+     ],
+     "reason": "Assemblage fixe de Lavandes et Tunnel, épaisseur commune de 30.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Parapets.002",
+      "Pont.002"
+     ],
+     "box": [
+      [
+       -9.629,
+       -3.6859,
+       0.655
+      ],
+      [
+       10.0465,
+       8.698,
+       3.137
+      ]
+     ],
+     "reason": "Assemblage fixe de Parapets et Pont, épaisseur commune de 247.8 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pont.002",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       -9.8126,
+       3.6635,
+       -0.3122
+      ],
+      [
+       -7.2812,
+       4.6187,
+       0.2659
+      ]
+     ],
+     "reason": "Pont.002 est posé sur Sol.002, emboîtement de 57.4 cm en hauteur."
+    }
+   ],
+   "nappes": [],
+   "open_materials": {}
+  },
+  "4": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.003",
+     "max_top": 0.2617,
+     "reason": "Surface foulée par les visiteurs, haute de 26 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Appuis.003",
+      "Pont.003"
+     ],
+     "box": [
+      [
+       -7.8594,
+       -3.3204,
+       0.4624
+      ],
+      [
+       9.2355,
+       7.3271,
+       2.9096
+      ]
+     ],
+     "reason": "Assemblage fixe de Appuis et Pont, épaisseur commune de 244.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Lavandes.003",
+      "Tunnel.002"
+     ],
+     "box": [
+      [
+       -6.152,
+       4.608,
+       -0.002
+      ],
+      [
+       -4.7026,
+       4.932,
+       0.4309
+      ]
+     ],
+     "reason": "Assemblage fixe de Lavandes et Tunnel, épaisseur commune de 32.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Parapets.003",
+      "Pont.003"
+     ],
+     "box": [
+      [
+       -9.983,
+       -3.6866,
+       0.625
+      ],
+      [
+       10.3873,
+       8.6977,
+       3.387
+      ]
+     ],
+     "reason": "Assemblage fixe de Parapets et Pont, épaisseur commune de 275.8 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pont.003",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       -10.1608,
+       -4.8557,
+       -0.2199
+      ],
+      [
+       -7.6446,
+       4.6146,
+       0.2922
+      ]
+     ],
+     "reason": "Pont.003 est posé sur Sol.003, emboîtement de 50.8 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "Tour des commissaires"
+   ],
+   "open_materials": {
+    "Tour des commissaires": [
+     "VF jaune"
+    ]
+   }
+  },
+  "5": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.004",
+     "max_top": 0.2705,
+     "reason": "Surface foulée par les visiteurs, haute de 27 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Appuis.004",
+      "Pont.004"
+     ],
+     "box": [
+      [
+       -8.1518,
+       -3.3152,
+       0.5044
+      ],
+      [
+       9.0746,
+       7.3283,
+       3.2583
+      ]
+     ],
+     "reason": "Assemblage fixe de Appuis et Pont, épaisseur commune de 275.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Lavandes.004",
+      "Tunnel.003"
+     ],
+     "box": [
+      [
+       -6.452,
+       4.6273,
+       -0.002
+      ],
+      [
+       -4.9774,
+       4.932,
+       0.4238
+      ]
+     ],
+     "reason": "Assemblage fixe de Lavandes et Tunnel, épaisseur commune de 30.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Parapets.004",
+      "Pont.004"
+     ],
+     "box": [
+      [
+       -10.5955,
+       -3.7809,
+       0.6414
+      ],
+      [
+       10.6869,
+       8.6987,
+       3.637
+      ]
+     ],
+     "reason": "Assemblage fixe de Parapets et Pont, épaisseur commune de 299.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pont.004",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       -9.8984,
+       -5.3347,
+       -0.0962
+      ],
+      [
+       -7.8789,
+       4.6144,
+       0.152
+      ]
+     ],
+     "reason": "Pont.004 est posé sur Sol.004, emboîtement de 24.4 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portique de départ.004",
+      "pile_pneus.052"
+     ],
+     "box": [
+      [
+       8.5202,
+       -7.7317,
+       0.008
+      ],
+      [
+       8.8956,
+       -7.3389,
+       0.504
+      ]
+     ],
+     "reason": "Assemblage fixe de Portique de départ et pile_pneus, épaisseur commune de 37.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Projecteurs",
+      "Sol.005"
+     ],
+     "box": [
+      [
+       -10.632,
+       -8.012,
+       0.198
+      ],
+      [
+       10.6518,
+       0.662,
+       0.222
+      ]
+     ],
+     "reason": "Assemblage fixe de Projecteurs et Sol, épaisseur commune de 2.0 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Tour des commissaires.001"
+   ],
+   "open_materials": {
+    "Tour des commissaires.001": [
+     "VF jaune"
+    ]
+   }
+  }
+ },
+ "regles": "3f0ca1e728fcb60f"
+}

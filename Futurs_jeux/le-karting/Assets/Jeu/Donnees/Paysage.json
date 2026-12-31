@@ -1,0 +1,1325 @@
+{
+ "schema": 1,
+ "nom": "Plateau des lavandes",
+ "graine": 2611,
+ "maille": 12,
+ "variation": 0.12,
+ "etendueSousBois": 44,
+ "palette": [
+  {
+   "role": "feuillage",
+   "tons": [
+    "#6E8F4E"
+   ]
+  },
+  {
+   "role": "feuillage2",
+   "tons": [
+    "#4C7048"
+   ]
+  },
+  {
+   "role": "feuillage3",
+   "tons": [
+    "#A3AE86"
+   ]
+  },
+  {
+   "role": "palme",
+   "tons": [
+    "#7FA64A"
+   ]
+  },
+  {
+   "role": "plumet",
+   "tons": [
+    "#C79ADB"
+   ]
+  },
+  {
+   "role": "tronc",
+   "tons": [
+    "#8E6C50"
+   ]
+  },
+  {
+   "role": "tronc_clair",
+   "tons": [
+    "#E9E0CC"
+   ]
+  },
+  {
+   "role": "marque",
+   "tons": [
+    "#5E4A3C"
+   ]
+  },
+  {
+   "role": "roche",
+   "tons": [
+    "#D9CBA8"
+   ]
+  },
+  {
+   "role": "cassure",
+   "tons": [
+    "#EFE4C6"
+   ]
+  },
+  {
+   "role": "mousse",
+   "tons": [
+    "#A7AE74"
+   ]
+  },
+  {
+   "role": "herbe",
+   "tons": [
+    "#DCC67A"
+   ]
+  },
+  {
+   "role": "couvre_sol",
+   "tons": [
+    "#8F6BC9"
+   ]
+  },
+  {
+   "role": "fleur",
+   "tons": [
+    "#F0C445"
+   ]
+  },
+  {
+   "role": "succulente",
+   "tons": [
+    "#8AA57A"
+   ]
+  },
+  {
+   "role": "bois_mort",
+   "tons": [
+    "#BBA084"
+   ]
+  }
+ ],
+ "sol": {
+  "prairie": "#B9C46F",
+  "lande": "#DDC98A",
+  "nappe": "#7FB9BE",
+  "nappe2": "#5A98A6",
+  "rive": "#E6DAB8",
+  "sousBois": 0.24,
+  "lisiere": 2.2
+ },
+ "degagements": {
+  "arbre": 2.3,
+  "rocher": 1.2,
+  "buisson": 0.7,
+  "sol": 0.35,
+  "route": 1.4
+ },
+ "recettes": [
+  {
+   "id": "pinede",
+   "rayonMin": 6,
+   "rayonMax": 11,
+   "coeur": [
+    {
+     "m": "pin-parasol-a",
+     "poids": 3.0
+    },
+    {
+     "m": "pin-parasol-b",
+     "poids": 1.6
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "pin-parasol-c",
+     "poids": 2.0
+    },
+    {
+     "m": "pin-parasol-b",
+     "poids": 0.8
+    }
+   ],
+   "tapis": [
+    {
+     "m": "buisson-a",
+     "poids": 1.4
+    },
+    {
+     "m": "graminee-b",
+     "poids": 1.6
+    },
+    {
+     "m": "souche-a",
+     "poids": 0.12
+    }
+   ],
+   "roches": [
+    {
+     "m": "bloc-a",
+     "poids": 1
+    },
+    {
+     "m": "bloc-b",
+     "poids": 1
+    },
+    {
+     "m": "dalle-b",
+     "poids": 1
+    }
+   ],
+   "rochesMin": 0,
+   "rochesMax": 2,
+   "semis": 0.09,
+   "espace": 0.9,
+   "allonge": 1.6
+  },
+  {
+   "id": "jeune-pin",
+   "rayonMin": 3,
+   "rayonMax": 6,
+   "coeur": [
+    {
+     "m": "pin-parasol-c",
+     "poids": 1.6
+    },
+    {
+     "m": "pin-parasol-c",
+     "poids": 1.0,
+     "taille": 1.25
+    },
+    {
+     "m": "pin-parasol-b",
+     "poids": 1.2
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "pin-parasol-c",
+     "poids": 1.0
+    },
+    {
+     "m": "buisson-b",
+     "poids": 0.6
+    }
+   ],
+   "tapis": [
+    {
+     "m": "buisson-a",
+     "poids": 0.8
+    },
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "tapis-b",
+     "poids": 1.0
+    }
+   ],
+   "roches": [
+    {
+     "m": "bloc-b",
+     "poids": 1
+    },
+    {
+     "m": "eboulis-a",
+     "poids": 1
+    }
+   ],
+   "rochesMin": 0,
+   "rochesMax": 1,
+   "semis": 0.12
+  },
+  {
+   "id": "olivaie",
+   "rayonMin": 5,
+   "rayonMax": 9,
+   "coeur": [
+    {
+     "m": "olivier-a",
+     "poids": 3.0
+    },
+    {
+     "m": "olivier-b",
+     "poids": 2.0
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "olivier-b",
+     "poids": 1.0
+    },
+    {
+     "m": "cypres-c",
+     "poids": 0.4
+    }
+   ],
+   "tapis": [
+    {
+     "m": "graminee-b",
+     "poids": 3.0
+    },
+    {
+     "m": "buisson-b",
+     "poids": 1.0
+    },
+    {
+     "m": "tapis-b",
+     "poids": 0.8
+    }
+   ],
+   "roches": [
+    {
+     "m": "bloc-b",
+     "poids": 1.0
+    },
+    {
+     "m": "eboulis-a",
+     "poids": 1.0
+    }
+   ],
+   "rochesMin": 0,
+   "rochesMax": 1,
+   "semis": 0.09,
+   "espace": 1.35,
+   "allonge": 1.4
+  },
+  {
+   "id": "cypres",
+   "rayonMin": 2.4,
+   "rayonMax": 4.6,
+   "coeur": [
+    {
+     "m": "cypres-a",
+     "poids": 3.0
+    },
+    {
+     "m": "cypres-b",
+     "poids": 2.0
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "cypres-c",
+     "poids": 2.0
+    },
+    {
+     "m": "cypres-a",
+     "poids": 0.7,
+     "taille": 0.75
+    }
+   ],
+   "tapis": [
+    {
+     "m": "buisson-a",
+     "poids": 1.0
+    },
+    {
+     "m": "graminee-b",
+     "poids": 1.0
+    },
+    {
+     "m": "tapis-a",
+     "poids": 1.4
+    }
+   ],
+   "roches": [
+    {
+     "m": "dent-b",
+     "poids": 1
+    },
+    {
+     "m": "bloc-b",
+     "poids": 1
+    }
+   ],
+   "rochesMin": 0,
+   "rochesMax": 1,
+   "semis": 0.08,
+   "espace": 1.35,
+   "allonge": 3.6,
+   "rare": true
+  },
+  {
+   "id": "cap",
+   "rayonMin": 4,
+   "rayonMax": 7,
+   "coeur": [
+    {
+     "m": "pin-parasol-b",
+     "poids": 2.0
+    },
+    {
+     "m": "cypres-b",
+     "poids": 1.0
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "buisson-a",
+     "poids": 1.0
+    }
+   ],
+   "tapis": [
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "tapis-b",
+     "poids": 1.0
+    }
+   ],
+   "roches": [
+    {
+     "m": "dent-a",
+     "poids": 3.0,
+     "taille": 1.35
+    },
+    {
+     "m": "dent-b",
+     "poids": 1.6,
+     "taille": 1.3
+    },
+    {
+     "m": "dalle-a",
+     "poids": 2.0,
+     "taille": 1.3
+    },
+    {
+     "m": "bloc-a",
+     "poids": 1.4,
+     "taille": 1.2
+    }
+   ],
+   "rochesMin": 3,
+   "rochesMax": 6,
+   "semis": 0.1,
+   "espace": 1.2,
+   "rare": true
+  },
+  {
+   "id": "grand-cap",
+   "rayonMin": 6,
+   "rayonMax": 9,
+   "coeur": [
+    {
+     "m": "pin-parasol-b",
+     "poids": 1.0,
+     "taille": 0.9
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "cypres-b",
+     "poids": 1.0
+    }
+   ],
+   "tapis": [
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "tapis-b",
+     "poids": 1.4
+    }
+   ],
+   "roches": [
+    {
+     "m": "dent-a",
+     "poids": 3.0,
+     "taille": 2.1
+    },
+    {
+     "m": "dent-b",
+     "poids": 2.0,
+     "taille": 2.0
+    },
+    {
+     "m": "dalle-a",
+     "poids": 2.0,
+     "taille": 1.8
+    },
+    {
+     "m": "bloc-a",
+     "poids": 2.0,
+     "taille": 1.6
+    }
+   ],
+   "rochesMin": 8,
+   "rochesMax": 11,
+   "semis": 0.08,
+   "espace": 1.5,
+   "allonge": 1.9,
+   "rare": true
+  },
+  {
+   "id": "affleurement",
+   "rayonMin": 3,
+   "rayonMax": 5.5,
+   "coeur": [],
+   "lisiere": [],
+   "tapis": [
+    {
+     "m": "graminee-a",
+     "poids": 2.0
+    },
+    {
+     "m": "tapis-b",
+     "poids": 2.0
+    },
+    {
+     "m": "graminee-b",
+     "poids": 1.0
+    }
+   ],
+   "roches": [
+    {
+     "m": "dalle-a",
+     "poids": 3.0,
+     "taille": 1.15
+    },
+    {
+     "m": "dalle-b",
+     "poids": 2.4,
+     "taille": 1.15
+    },
+    {
+     "m": "bloc-b",
+     "poids": 1.0
+    },
+    {
+     "m": "eboulis-a",
+     "poids": 1.4
+    }
+   ],
+   "rochesMin": 2,
+   "rochesMax": 4,
+   "semis": 0.13,
+   "allonge": 2.2,
+   "rare": true
+  },
+  {
+   "id": "garrigue",
+   "rayonMin": 3,
+   "rayonMax": 6,
+   "coeur": [
+    {
+     "m": "olivier-b",
+     "poids": 1.0,
+     "taille": 0.8
+    },
+    {
+     "m": "cypres-c",
+     "poids": 0.7,
+     "taille": 0.8
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "buisson-b",
+     "poids": 1.4
+    },
+    {
+     "m": "buisson-a",
+     "poids": 2.0
+    }
+   ],
+   "tapis": [
+    {
+     "m": "graminee-a",
+     "poids": 2.0
+    },
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "tapis-a",
+     "poids": 2.4
+    }
+   ],
+   "roches": [
+    {
+     "m": "dalle-b",
+     "poids": 1.0
+    },
+    {
+     "m": "eboulis-a",
+     "poids": 1.0
+    }
+   ],
+   "rochesMin": 0,
+   "rochesMax": 2,
+   "semis": 0.18,
+   "allonge": 1.7
+  },
+  {
+   "id": "coussins",
+   "rayonMin": 3,
+   "rayonMax": 7,
+   "coeur": [],
+   "lisiere": [],
+   "tapis": [
+    {
+     "m": "tapis-a",
+     "poids": 4.0
+    },
+    {
+     "m": "tapis-b",
+     "poids": 3.0
+    },
+    {
+     "m": "graminee-b",
+     "poids": 1.4
+    }
+   ],
+   "roches": [],
+   "rochesMin": 0,
+   "rochesMax": 0,
+   "semis": 0.24,
+   "allonge": 2.3
+  }
+ ],
+ "secteurs": [
+  {
+   "id": "entree",
+   "nom": "Lisière basse de l’entrée",
+   "x": 0,
+   "z": -52,
+   "portee": 27,
+   "couverture": 0.55,
+   "recettes": [
+    {
+     "m": "garrigue",
+     "poids": 2.4
+    },
+    {
+     "m": "affleurement",
+     "poids": 1.0
+    },
+    {
+     "m": "coussins",
+     "poids": 2.0
+    }
+   ],
+   "isole": 0.2,
+   "isoles": [
+    {
+     "m": "olivier-b",
+     "poids": 1.0
+    },
+    {
+     "m": "cypres-c",
+     "poids": 0.6
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1.0
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "tapis-b",
+     "poids": 1.6
+    },
+    {
+     "m": "buisson-b",
+     "poids": 0.8
+    }
+   ],
+   "prairie": 0.4,
+   "lande": 0.4,
+   "tailleMin": 0.75,
+   "tailleMax": 1.05
+  },
+  {
+   "id": "lavandes",
+   "nom": "Champs de lavande",
+   "x": -46,
+   "z": 20,
+   "portee": 36,
+   "couverture": 0.42,
+   "recettes": [
+    {
+     "m": "coussins",
+     "poids": 2.4
+    },
+    {
+     "m": "cypres",
+     "poids": 1.6
+    },
+    {
+     "m": "garrigue",
+     "poids": 0.8
+    }
+   ],
+   "isole": 0.14,
+   "isoles": [
+    {
+     "m": "cypres-a",
+     "poids": 1.6
+    },
+    {
+     "m": "olivier-b",
+     "poids": 1.0
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "tapis-b",
+     "poids": 1.6
+    },
+    {
+     "m": "buisson-b",
+     "poids": 0.8
+    }
+   ],
+   "prairie": 0.45,
+   "lande": 0.42,
+   "tailleMin": 0.9,
+   "tailleMax": 1.25,
+   "angle": 6
+  },
+  {
+   "id": "coeur",
+   "nom": "Clairières du parc",
+   "x": 4,
+   "z": 62,
+   "portee": 26,
+   "couverture": 0.8,
+   "recettes": [
+    {
+     "m": "jeune-pin",
+     "poids": 1.2
+    },
+    {
+     "m": "olivaie",
+     "poids": 1.2
+    },
+    {
+     "m": "coussins",
+     "poids": 1.6
+    },
+    {
+     "m": "garrigue",
+     "poids": 1.0
+    },
+    {
+     "m": "affleurement",
+     "poids": 0.7
+    }
+   ],
+   "isole": 0.26,
+   "isoles": [
+    {
+     "m": "olivier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "pin-parasol-c",
+     "poids": 1.0
+    },
+    {
+     "m": "cypres-c",
+     "poids": 0.8
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "tapis-b",
+     "poids": 1.6
+    },
+    {
+     "m": "buisson-b",
+     "poids": 0.8
+    }
+   ],
+   "prairie": 0.5,
+   "lande": 0.25,
+   "tailleMin": 0.9,
+   "tailleMax": 1.2
+  },
+  {
+   "id": "olivaie",
+   "nom": "Oliveraie et cyprès",
+   "x": 62,
+   "z": 30,
+   "portee": 38,
+   "couverture": 0.9,
+   "recettes": [
+    {
+     "m": "olivaie",
+     "poids": 3.6
+    },
+    {
+     "m": "cypres",
+     "poids": 1.8
+    },
+    {
+     "m": "coussins",
+     "poids": 0.8
+    }
+   ],
+   "isole": 0.24,
+   "isoles": [
+    {
+     "m": "olivier-a",
+     "poids": 2.0
+    },
+    {
+     "m": "cypres-a",
+     "poids": 1.4
+    },
+    {
+     "m": "cypres-b",
+     "poids": 0.8
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.4
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1.0
+    },
+    {
+     "m": "tapis-b",
+     "poids": 1.0
+    }
+   ],
+   "prairie": 0.5,
+   "lande": 0.28,
+   "tailleMin": 0.95,
+   "tailleMax": 1.3,
+   "angle": 8
+  },
+  {
+   "id": "pinede",
+   "nom": "Pinède du mistral",
+   "x": -58,
+   "z": 92,
+   "portee": 40,
+   "couverture": 1,
+   "recettes": [
+    {
+     "m": "pinede",
+     "poids": 4.0
+    },
+    {
+     "m": "jeune-pin",
+     "poids": 1.4
+    },
+    {
+     "m": "affleurement",
+     "poids": 0.7
+    }
+   ],
+   "isole": 0.2,
+   "isoles": [
+    {
+     "m": "pin-parasol-a",
+     "poids": 2.0
+    },
+    {
+     "m": "pin-parasol-c",
+     "poids": 1.4
+    },
+    {
+     "m": "bloc-a",
+     "poids": 0.5
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 1.6
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1.0
+    },
+    {
+     "m": "tapis-b",
+     "poids": 0.6
+    }
+   ],
+   "prairie": 0.3,
+   "lande": 0.24,
+   "tailleMin": 0.95,
+   "tailleMax": 1.4,
+   "angle": 20
+  },
+  {
+   "id": "plateau",
+   "nom": "Plateau aux rochers",
+   "x": 34,
+   "z": 140,
+   "portee": 34,
+   "couverture": 0.8,
+   "recettes": [
+    {
+     "m": "cap",
+     "poids": 2.4
+    },
+    {
+     "m": "affleurement",
+     "poids": 2.0
+    },
+    {
+     "m": "coussins",
+     "poids": 1.6
+    },
+    {
+     "m": "cypres",
+     "poids": 0.9
+    }
+   ],
+   "isole": 0.26,
+   "isoles": [
+    {
+     "m": "cypres-a",
+     "poids": 1.0
+    },
+    {
+     "m": "dent-b",
+     "poids": 1.2
+    },
+    {
+     "m": "bloc-a",
+     "poids": 1.0
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "eboulis-a",
+     "poids": 0.6
+    },
+    {
+     "m": "tapis-b",
+     "poids": 1.4
+    }
+   ],
+   "prairie": 0.3,
+   "lande": 0.42,
+   "tailleMin": 0.95,
+   "tailleMax": 1.35,
+   "angle": -14
+  },
+  {
+   "id": "arriere",
+   "nom": "Arrière-pays",
+   "x": -4,
+   "z": 212,
+   "portee": 72,
+   "couverture": 0.8,
+   "recettes": [
+    {
+     "m": "pinede",
+     "poids": 4.0
+    },
+    {
+     "m": "cypres",
+     "poids": 1.0
+    },
+    {
+     "m": "olivaie",
+     "poids": 1.2
+    },
+    {
+     "m": "affleurement",
+     "poids": 0.8
+    }
+   ],
+   "isole": 0.08,
+   "isoles": [
+    {
+     "m": "pin-parasol-a",
+     "poids": 2.0
+    },
+    {
+     "m": "cypres-a",
+     "poids": 1.0
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 1.0
+    }
+   ],
+   "prairie": 0.42,
+   "lande": 0.28,
+   "tailleMin": 1,
+   "tailleMax": 1.45
+  },
+  {
+   "id": "garrigue",
+   "nom": "Garrigue du sud",
+   "x": -8,
+   "z": -150,
+   "portee": 72,
+   "couverture": 0.62,
+   "recettes": [
+    {
+     "m": "garrigue",
+     "poids": 2.0
+    },
+    {
+     "m": "olivaie",
+     "poids": 1.6
+    },
+    {
+     "m": "pinede",
+     "poids": 1.2
+    },
+    {
+     "m": "coussins",
+     "poids": 1.4
+    }
+   ],
+   "isole": 0.14,
+   "isoles": [
+    {
+     "m": "olivier-b",
+     "poids": 1.0
+    },
+    {
+     "m": "pin-parasol-c",
+     "poids": 1.0
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 1.0
+    }
+   ],
+   "prairie": 0.4,
+   "lande": 0.36,
+   "tailleMin": 0.8,
+   "tailleMax": 1.15
+  }
+ ],
+ "nappes": [],
+ "reliefs": [
+  {
+   "x": -74,
+   "z": 100,
+   "largeur": 50,
+   "profondeur": 70,
+   "hauteur": 6,
+   "angle": 12
+  },
+  {
+   "x": 50,
+   "z": 160,
+   "largeur": 64,
+   "profondeur": 40,
+   "hauteur": 8,
+   "angle": -10
+  },
+  {
+   "x": -10,
+   "z": 196,
+   "largeur": 90,
+   "profondeur": 40,
+   "hauteur": 7,
+   "angle": 0
+  },
+  {
+   "x": 92,
+   "z": 30,
+   "largeur": 50,
+   "profondeur": 60,
+   "hauteur": 4,
+   "angle": 10
+  }
+ ],
+ "poses": [
+  {
+   "id": "champ-01",
+   "m": "lavande-champ",
+   "x": -33,
+   "z": 2,
+   "r": 6,
+   "s": 1
+  },
+  {
+   "id": "champ-02",
+   "m": "lavande-champ",
+   "x": -33,
+   "z": 18.6,
+   "r": 6,
+   "s": 1
+  },
+  {
+   "id": "champ-03",
+   "m": "lavande-champ",
+   "x": -33,
+   "z": 35.2,
+   "r": 6,
+   "s": 1
+  },
+  {
+   "id": "champ-04",
+   "m": "lavande-champ",
+   "x": -49.6,
+   "z": 3,
+   "r": 6,
+   "s": 1
+  },
+  {
+   "id": "champ-05",
+   "m": "lavande-champ",
+   "x": -49.6,
+   "z": 19.6,
+   "r": 6,
+   "s": 1
+  },
+  {
+   "id": "champ-06",
+   "m": "lavande-champ",
+   "x": -49.6,
+   "z": 36.2,
+   "r": 6,
+   "s": 1
+  },
+  {
+   "id": "champ-07",
+   "m": "lavande-champ",
+   "x": -66,
+   "z": 12,
+   "r": 6,
+   "s": 1
+  },
+  {
+   "id": "champ-08",
+   "m": "lavande-champ",
+   "x": -66,
+   "z": 29,
+   "r": 6,
+   "s": 1
+  },
+  {
+   "id": "champ-09",
+   "m": "lavande-champ",
+   "x": 46,
+   "z": 2,
+   "r": -8,
+   "s": 1
+  },
+  {
+   "id": "champ-10",
+   "m": "lavande-champ",
+   "x": 46,
+   "z": 18.6,
+   "r": -8,
+   "s": 1
+  },
+  {
+   "id": "champ-11",
+   "m": "lavande-champ",
+   "x": 62.5,
+   "z": 0,
+   "r": -8,
+   "s": 1
+  },
+  {
+   "id": "champ-12",
+   "m": "lavande-champ",
+   "x": 62.5,
+   "z": 17,
+   "r": -8,
+   "s": 1
+  },
+  {
+   "id": "champ-13",
+   "m": "lavande-champ",
+   "x": -26,
+   "z": 62,
+   "r": 14,
+   "s": 1
+  },
+  {
+   "id": "champ-14",
+   "m": "lavande-champ",
+   "x": -42,
+   "z": 58,
+   "r": 14,
+   "s": 1
+  },
+  {
+   "id": "champ-15",
+   "m": "lavande-champ",
+   "x": -27,
+   "z": 79,
+   "r": 14,
+   "s": 1
+  },
+  {
+   "id": "champ-16",
+   "m": "lavande-champ",
+   "x": 61,
+   "z": 66,
+   "r": -4,
+   "s": 1
+  },
+  {
+   "id": "champ-17",
+   "m": "lavande-champ",
+   "x": 62,
+   "z": 83,
+   "r": -4,
+   "s": 1
+  },
+  {
+   "id": "champ-18",
+   "m": "lavande-champ",
+   "x": 31,
+   "z": 116,
+   "r": -12,
+   "s": 1
+  },
+  {
+   "id": "champ-19",
+   "m": "lavande-champ",
+   "x": 47.6,
+   "z": 112,
+   "r": -12,
+   "s": 1
+  },
+  {
+   "id": "champ-20",
+   "m": "lavande-champ",
+   "x": 32,
+   "z": 133,
+   "r": -12,
+   "s": 1
+  },
+  {
+   "id": "champ-21",
+   "m": "lavande-champ",
+   "x": -46,
+   "z": 122,
+   "r": 10,
+   "s": 1
+  },
+  {
+   "id": "champ-22",
+   "m": "lavande-champ",
+   "x": -45,
+   "z": 139,
+   "r": 10,
+   "s": 1
+  },
+  {
+   "id": "champ-23",
+   "m": "lavande-champ",
+   "x": -38,
+   "z": -44,
+   "r": 4,
+   "s": 1
+  },
+  {
+   "id": "champ-24",
+   "m": "lavande-champ",
+   "x": -55,
+   "z": -42,
+   "r": 4,
+   "s": 1
+  },
+  {
+   "id": "champ-25",
+   "m": "lavande-champ",
+   "x": 44,
+   "z": -44,
+   "r": -6,
+   "s": 1
+  },
+  {
+   "id": "champ-26",
+   "m": "lavande-champ",
+   "x": 61,
+   "z": -41,
+   "r": -6,
+   "s": 1
+  },
+  {
+   "id": "champ-27",
+   "m": "lavande-champ",
+   "x": -12,
+   "z": 176,
+   "r": 3,
+   "s": 1
+  },
+  {
+   "id": "champ-28",
+   "m": "lavande-champ",
+   "x": 6,
+   "z": 178,
+   "r": 3,
+   "s": 1
+  },
+  {
+   "id": "champ-29",
+   "m": "lavande-champ",
+   "x": -20,
+   "z": -62,
+   "r": 2,
+   "s": 1
+  },
+  {
+   "id": "champ-30",
+   "m": "lavande-champ",
+   "x": 24,
+   "z": -62,
+   "r": 2,
+   "s": 1
+  },
+  {
+   "id": "le-cap",
+   "recette": "grand-cap",
+   "x": 44,
+   "z": 150,
+   "r": -10,
+   "rayon": 8.5,
+   "graine": 7
+  }
+ ],
+ "vues": [],
+ "locaux": [
+  {
+   "id": "lavande-champ",
+   "strate": "sol"
+  },
+  {
+   "id": "lavande-carre",
+   "strate": "sol"
+  }
+ ]
+}

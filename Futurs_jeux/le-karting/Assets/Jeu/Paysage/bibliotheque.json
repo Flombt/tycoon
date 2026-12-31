@@ -1,0 +1,247 @@
+{
+ "schema": 1,
+ "modeles": [
+  {
+   "id": "pin-parasol-a",
+   "famille": "pin parasol",
+   "strate": "arbre",
+   "hauteur": 5.771,
+   "rayon": 3.363,
+   "pied": 0.383,
+   "ancrage": -0.4,
+   "triangles": 598,
+   "triangles_loin": 210
+  },
+  {
+   "id": "pin-parasol-b",
+   "famille": "pin parasol",
+   "strate": "arbre",
+   "hauteur": 4.346,
+   "rayon": 5.025,
+   "pied": 0.413,
+   "ancrage": -0.4,
+   "triangles": 430,
+   "triangles_loin": 136
+  },
+  {
+   "id": "pin-parasol-c",
+   "famille": "pin parasol",
+   "strate": "arbre",
+   "hauteur": 3.179,
+   "rayon": 1.888,
+   "pied": 0.246,
+   "ancrage": -0.4,
+   "triangles": 256,
+   "triangles_loin": 78
+  },
+  {
+   "id": "cypres-a",
+   "famille": "cyprès",
+   "strate": "arbre",
+   "hauteur": 6.589,
+   "rayon": 0.805,
+   "pied": 0.425,
+   "ancrage": -0.4,
+   "triangles": 152,
+   "triangles_loin": 76
+  },
+  {
+   "id": "cypres-b",
+   "famille": "cyprès",
+   "strate": "arbre",
+   "hauteur": 5.239,
+   "rayon": 1.22,
+   "pied": 0.951,
+   "ancrage": -0.4,
+   "triangles": 304,
+   "triangles_loin": 152
+  },
+  {
+   "id": "cypres-c",
+   "famille": "cyprès",
+   "strate": "arbre",
+   "hauteur": 4.235,
+   "rayon": 1.046,
+   "pied": 0.591,
+   "ancrage": -0.4,
+   "triangles": 152,
+   "triangles_loin": 76
+  },
+  {
+   "id": "olivier-a",
+   "famille": "olivier",
+   "strate": "arbre",
+   "hauteur": 3.31,
+   "rayon": 1.751,
+   "pied": 0.462,
+   "ancrage": -0.4,
+   "triangles": 450,
+   "triangles_loin": 158
+  },
+  {
+   "id": "olivier-b",
+   "famille": "olivier",
+   "strate": "arbre",
+   "hauteur": 2.568,
+   "rayon": 2.134,
+   "pied": 0.516,
+   "ancrage": -0.4,
+   "triangles": 405,
+   "triangles_loin": 130
+  },
+  {
+   "id": "dalle-a",
+   "famille": "affleurement",
+   "strate": "rocher",
+   "hauteur": 1.268,
+   "rayon": 2.485,
+   "pied": 2.485,
+   "ancrage": -0.615,
+   "triangles": 77,
+   "triangles_loin": 58
+  },
+  {
+   "id": "dalle-b",
+   "famille": "affleurement",
+   "strate": "rocher",
+   "hauteur": 0.709,
+   "rayon": 2.596,
+   "pied": 2.596,
+   "ancrage": -0.597,
+   "triangles": 68,
+   "triangles_loin": 51
+  },
+  {
+   "id": "bloc-a",
+   "famille": "bloc",
+   "strate": "rocher",
+   "hauteur": 1.664,
+   "rayon": 1.83,
+   "pied": 1.769,
+   "ancrage": -0.41,
+   "triangles": 70,
+   "triangles_loin": 72
+  },
+  {
+   "id": "bloc-b",
+   "famille": "bloc",
+   "strate": "rocher",
+   "hauteur": 1.053,
+   "rayon": 1.675,
+   "pied": 1.675,
+   "ancrage": -0.366,
+   "triangles": 35,
+   "triangles_loin": 33
+  },
+  {
+   "id": "dent-a",
+   "famille": "dent",
+   "strate": "rocher",
+   "hauteur": 3.154,
+   "rayon": 1.608,
+   "pied": 1.54,
+   "ancrage": -0.896,
+   "triangles": 103,
+   "triangles_loin": 70
+  },
+  {
+   "id": "dent-b",
+   "famille": "dent",
+   "strate": "rocher",
+   "hauteur": 1.731,
+   "rayon": 1.689,
+   "pied": 1.689,
+   "ancrage": -0.518,
+   "triangles": 55,
+   "triangles_loin": 53
+  },
+  {
+   "id": "eboulis-a",
+   "famille": "éboulis",
+   "strate": "rocher",
+   "hauteur": 0.408,
+   "rayon": 1.272,
+   "pied": 1.272,
+   "ancrage": -0.165,
+   "triangles": 88,
+   "triangles_loin": 85
+  },
+  {
+   "id": "buisson-a",
+   "famille": "buisson",
+   "strate": "buisson",
+   "hauteur": 1.039,
+   "rayon": 1.102,
+   "pied": 1.0,
+   "ancrage": 0.006,
+   "triangles": 172,
+   "triangles_loin": 41
+  },
+  {
+   "id": "buisson-b",
+   "famille": "buisson",
+   "strate": "buisson",
+   "hauteur": 0.72,
+   "rayon": 1.572,
+   "pied": 1.572,
+   "ancrage": -0.026,
+   "triangles": 199,
+   "triangles_loin": 51
+  },
+  {
+   "id": "graminee-a",
+   "famille": "graminée",
+   "strate": "sol",
+   "hauteur": 0.771,
+   "rayon": 0.974,
+   "pied": 0.549,
+   "ancrage": 0.0,
+   "triangles": 72,
+   "triangles_loin": 9
+  },
+  {
+   "id": "graminee-b",
+   "famille": "graminée",
+   "strate": "sol",
+   "hauteur": 0.478,
+   "rayon": 0.967,
+   "pied": 0.967,
+   "ancrage": 0.0,
+   "triangles": 120,
+   "triangles_loin": 16
+  },
+  {
+   "id": "tapis-a",
+   "famille": "couvre-sol",
+   "strate": "sol",
+   "hauteur": 0.281,
+   "rayon": 1.641,
+   "pied": 1.641,
+   "ancrage": -0.048,
+   "triangles": 291,
+   "triangles_loin": 132
+  },
+  {
+   "id": "tapis-b",
+   "famille": "couvre-sol",
+   "strate": "sol",
+   "hauteur": 0.241,
+   "rayon": 1.482,
+   "pied": 1.482,
+   "ancrage": -0.045,
+   "triangles": 205,
+   "triangles_loin": 96
+  },
+  {
+   "id": "souche-a",
+   "famille": "bois mort",
+   "strate": "buisson",
+   "hauteur": 0.768,
+   "rayon": 2.26,
+   "pied": 2.26,
+   "ancrage": -0.4,
+   "triangles": 88,
+   "triangles_loin": 62
+  }
+ ]
+}

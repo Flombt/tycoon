@@ -1,0 +1,470 @@
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:15:28.070173+01:00", "cle": "3309d87a3cf6c41c"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:15:33.830455+01:00", "cle": "9fa4214139b889dd", "secondes": 5.8}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:15:40.158607+01:00", "cle": "30f1910e8a4f3b9e"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:15:40.169471+01:00", "cle": "1f0048cd4f32a9b1", "secondes": 0.0}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:15:40.175702+01:00", "cle": "230748cc602f7632"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:15:44.694288+01:00", "cle": "230748cc602f7632", "secondes": 4.5}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:29:28.434689+01:00", "cle": "d1db3c4bbdc86307"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:29:28.439469+01:00", "cle": "d1db3c4bbdc86307", "secondes": 0.0}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:29:28.485198+01:00", "cle": "672fec77a9a31d41"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:29:28.579703+01:00", "cle": "b58162888c75443a"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:29:32.914697+01:00", "cle": "672fec77a9a31d41", "secondes": 4.4}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:30:35.094395+01:00", "cle": "b58162888c75443a", "secondes": 66.6}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:31:15.838952+01:00", "cle": "1f63d2cbfb340310"}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:31:17.202318+01:00", "cle": "1f63d2cbfb340310", "secondes": 1.4}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:31:17.261638+01:00", "cle": "6c6cf8868b7a2690"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:31:34.361720+01:00", "cle": "6c6cf8868b7a2690", "secondes": 17.2, "titre": "Économie non validée après 1 essai(s)", "defauts": ["premier choix à 60 s · les deux options de 8 pièces ne sont pas disponibles", "premier choix à 180 s · les deux options de 8 pièces ne sont pas disponibles"]}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:32:43.504305+01:00", "cle": "83d5bb446a5dd67c"}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:33:38.805952+01:00", "cle": "83d5bb446a5dd67c", "secondes": 55.3}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:33:38.846593+01:00", "cle": "653b4b58c9567fb2"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:33:53.322054+01:00", "cle": "653b4b58c9567fb2", "secondes": 14.5, "titre": "Économie non validée après 1 essai(s)", "defauts": ["premier choix à 60 s · les deux options de 8 pièces ne sont pas disponibles", "premier choix à 180 s · les deux options de 8 pièces ne sont pas disponibles"]}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:34:01.878552+01:00", "cle": "9fad0dc194332c94"}
+{"etape": "economie", "statut": "faite", "date": "2026-12-31T00:34:15.761539+01:00", "cle": "9fad0dc194332c94", "secondes": 13.9}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:34:43.636669+01:00", "cle": "6383c040e2918914"}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:35:37.731162+01:00", "cle": "6383c040e2918914", "secondes": 54.1}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:38:27.104652+01:00", "cle": "235a92b73fc5a1f4"}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:38:59.911301+01:00", "cle": "235a92b73fc5a1f4", "secondes": 32.8}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:38:59.983553+01:00", "cle": "65003e8dd8117890"}
+{"etape": "economie", "statut": "faite", "date": "2026-12-31T00:39:34.241164+01:00", "cle": "65003e8dd8117890", "secondes": 34.3}
+{"etape": "epreuves", "statut": "en cours", "date": "2026-12-31T00:39:34.259809+01:00", "cle": "5fd4a5328b64cb60"}
+{"etape": "epreuves", "statut": "faite", "date": "2026-12-31T00:39:51.050789+01:00", "cle": "5fd4a5328b64cb60", "secondes": 16.8}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:40:54.715953+01:00", "cle": "5e285443051d7a9b"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:40:54.728200+01:00", "cle": "5e285443051d7a9b", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:40:54.836816+01:00", "cle": "2b0993dc35bf13b9"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:40:54.848885+01:00", "cle": "3d169985c3b9f555"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:40:58.565183+01:00", "cle": "561ef7866f6657eb"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:41:00.179698+01:00", "cle": "3d169985c3b9f555", "secondes": 5.3}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:41:00.225347+01:00", "cle": "2b0993dc35bf13b9", "secondes": 5.4}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:41:27.707494+01:00", "cle": "561ef7866f6657eb", "secondes": 32.9}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:41:27.780818+01:00", "cle": "7b6f73a3d1d8beba"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:41:48.965358+01:00", "cle": "7b6f73a3d1d8beba", "secondes": 21.2, "titre": "Économie non validée après 3 essai(s)", "defauts": ["batisseur : premier achat à 21 s", "obstine : premier achat à 21 s", "maladroit : premier achat à 24 s"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:41:57.146446+01:00", "cle": "783b6dc6e4dac274"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:41:57.157511+01:00", "cle": "783b6dc6e4dac274", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:41:57.227302+01:00", "cle": "2a66dddc312bef00"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:41:57.236222+01:00", "cle": "65896a596bf1e42d"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:42:00.710497+01:00", "cle": "1e32f52ca4da8a00"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:42:01.487163+01:00", "cle": "65896a596bf1e42d", "secondes": 4.3}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:42:01.536177+01:00", "cle": "2a66dddc312bef00", "secondes": 4.3}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:42:01.902564+01:00", "cle": "1e32f52ca4da8a00", "secondes": 4.7}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:42:01.947495+01:00", "cle": "4624f4bc689552fc"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:42:24.498802+01:00", "cle": "4624f4bc689552fc", "secondes": 22.6, "titre": "Économie non validée après 3 essai(s)", "defauts": ["maladroit : premier achat à 24 s"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:42:24.893369+01:00", "cle": "26b67bb114c0dae6"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:42:24.906022+01:00", "cle": "26b67bb114c0dae6", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:42:25.024769+01:00", "cle": "a58889da0a5ce9cf"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:42:25.035759+01:00", "cle": "d2bf2e53c6e29314"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:42:29.358398+01:00", "cle": "5ee81437d58faed9"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:42:30.160498+01:00", "cle": "d2bf2e53c6e29314", "secondes": 5.1}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:42:30.221669+01:00", "cle": "a58889da0a5ce9cf", "secondes": 5.2}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:42:30.635414+01:00", "cle": "5ee81437d58faed9", "secondes": 5.1}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:42:30.685990+01:00", "cle": "9b4948429de72ab6"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:42:47.087367+01:00", "cle": "9b4948429de72ab6", "secondes": 16.4, "titre": "Économie non validée après 1 essai(s)", "defauts": ["batisseur : premier achat à 21 s", "obstine : premier achat à 21 s", "maladroit : premier achat à 24 s"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:42:47.607687+01:00", "cle": "cdf246609aac2279"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:42:47.620112+01:00", "cle": "cdf246609aac2279", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:42:47.721381+01:00", "cle": "de8025cd5766e30b"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:42:47.735418+01:00", "cle": "584e6bfd13b4eae6"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:42:50.022301+01:00", "cle": "d33dd38873c6ccac"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:42:53.208332+01:00", "cle": "584e6bfd13b4eae6", "secondes": 5.5}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:42:53.249025+01:00", "cle": "de8025cd5766e30b", "secondes": 5.5}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:42:53.604123+01:00", "cle": "d33dd38873c6ccac", "secondes": 5.9}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:42:53.658648+01:00", "cle": "a3b70aa62a08ede5"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:43:15.890832+01:00", "cle": "a3b70aa62a08ede5", "secondes": 22.3, "titre": "Économie non validée après 2 essai(s)", "defauts": ["batisseur : premier achat à 21 s", "obstine : premier achat à 21 s", "maladroit : premier achat à 24 s"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:43:25.105796+01:00", "cle": "44565441465871e2"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:43:25.116918+01:00", "cle": "44565441465871e2", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:43:25.223309+01:00", "cle": "fec4d825f04f1a76"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:43:25.233380+01:00", "cle": "eca5f4b89431e343"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:43:28.707084+01:00", "cle": "6a67c92ae4f0bf9e"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:43:30.667178+01:00", "cle": "eca5f4b89431e343", "secondes": 5.4}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:43:30.724038+01:00", "cle": "fec4d825f04f1a76", "secondes": 5.5}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:43:38.582285+01:00", "cle": "6a67c92ae4f0bf9e", "secondes": 13.2}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:43:38.641541+01:00", "cle": "2ca4ba424df2f7a6"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:43:59.479718+01:00", "cle": "2ca4ba424df2f7a6", "secondes": 20.9, "titre": "Économie non validée après 2 essai(s)", "defauts": ["maladroit : premier achat à 24 s"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:44:00.136517+01:00", "cle": "75691a3e9e125ed0"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:44:00.150710+01:00", "cle": "75691a3e9e125ed0", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:44:00.271659+01:00", "cle": "1169aad810ca9308"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:44:00.285417+01:00", "cle": "76b82c11383e75b9"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:44:05.847049+01:00", "cle": "ffe4fac42bfea6ed"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:44:05.885645+01:00", "cle": "76b82c11383e75b9", "secondes": 5.6}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:44:06.039810+01:00", "cle": "1169aad810ca9308", "secondes": 5.8}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:44:06.418398+01:00", "cle": "ffe4fac42bfea6ed", "secondes": 4.8}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:44:06.479674+01:00", "cle": "b2fb4903b126c830"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:44:29.758852+01:00", "cle": "b2fb4903b126c830", "secondes": 23.3, "titre": "Économie non validée après 2 essai(s)", "defauts": ["maladroit : premier achat à 24 s"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:44:30.494213+01:00", "cle": "545c79269969411f"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:44:30.511037+01:00", "cle": "545c79269969411f", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:44:30.647024+01:00", "cle": "3ebe6ecfaf462eb0"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:44:30.661198+01:00", "cle": "06c1f385db33547f"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:44:36.534283+01:00", "cle": "41c4f0bf63e159dd"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:44:36.565644+01:00", "cle": "06c1f385db33547f", "secondes": 5.9}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:44:36.732138+01:00", "cle": "3ebe6ecfaf462eb0", "secondes": 6.1}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:44:37.172085+01:00", "cle": "41c4f0bf63e159dd", "secondes": 5.0}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:44:37.244914+01:00", "cle": "bab3a1cbeea222de"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:44:55.154752+01:00", "cle": "bab3a1cbeea222de", "secondes": 18.0, "titre": "Économie non validée après 1 essai(s)", "defauts": ["maladroit : premier achat à 24 s"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:45:10.332807+01:00", "cle": "a6f992ee5507b1ac"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:45:10.349372+01:00", "cle": "a6f992ee5507b1ac", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:45:10.476229+01:00", "cle": "d2bca531f712915f"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:45:10.491004+01:00", "cle": "8ae0622e08b6cb11"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:45:15.992822+01:00", "cle": "ab266686e76478e1"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:45:16.054328+01:00", "cle": "8ae0622e08b6cb11", "secondes": 5.6}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:45:16.170932+01:00", "cle": "d2bca531f712915f", "secondes": 5.7}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:45:24.523040+01:00", "cle": "ab266686e76478e1", "secondes": 13.2}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:45:24.591987+01:00", "cle": "b4af2c3cba9ad690"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:45:49.224900+01:00", "cle": "b4af2c3cba9ad690", "secondes": 24.7, "titre": "Économie non validée après 3 essai(s)", "defauts": ["batisseur : premier achat à 21 s", "obstine : premier achat à 21 s", "maladroit : premier achat à 24 s"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:45:50.009309+01:00", "cle": "353c17515c83dcb3"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:45:50.025089+01:00", "cle": "353c17515c83dcb3", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:45:50.150142+01:00", "cle": "968d47f37863d4bd"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:45:50.164219+01:00", "cle": "4869c7d387ba99c7"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:45:55.642892+01:00", "cle": "d2402ec3e31e83ff"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:45:55.703114+01:00", "cle": "4869c7d387ba99c7", "secondes": 5.5}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:45:55.809840+01:00", "cle": "968d47f37863d4bd", "secondes": 5.7}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:45:56.215308+01:00", "cle": "d2402ec3e31e83ff", "secondes": 4.8}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:45:56.276750+01:00", "cle": "f7e84bcd2e98b906"}
+{"etape": "economie", "statut": "faite", "date": "2026-12-31T00:46:14.188759+01:00", "cle": "f7e84bcd2e98b906", "secondes": 18.0}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:46:23.730450+01:00", "cle": "d094b2698da89baf"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:46:23.748498+01:00", "cle": "d094b2698da89baf", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:46:23.900810+01:00", "cle": "4149ed744bc49f7e"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:46:23.916160+01:00", "cle": "6b1e021c75058fad"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:46:29.631422+01:00", "cle": "38a2f4a107ed474a"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:46:29.671334+01:00", "cle": "6b1e021c75058fad", "secondes": 5.7}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:46:29.809696+01:00", "cle": "4149ed744bc49f7e", "secondes": 5.9}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:46:59.639580+01:00", "cle": "38a2f4a107ed474a", "secondes": 34.1}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:46:59.726331+01:00", "cle": "7ff8680d4f0addbb"}
+{"etape": "economie", "statut": "faite", "date": "2026-12-31T00:47:14.608086+01:00", "cle": "7ff8680d4f0addbb", "secondes": 14.9}
+{"etape": "epreuves", "statut": "en cours", "date": "2026-12-31T00:47:14.639466+01:00", "cle": "ac3624a380db7c78"}
+{"etape": "epreuves", "statut": "faite", "date": "2026-12-31T00:47:32.676216+01:00", "cle": "ac3624a380db7c78", "secondes": 18.0}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:47:52.419639+01:00", "cle": "014030b45cb58199"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:47:52.431794+01:00", "cle": "014030b45cb58199", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:47:52.536043+01:00", "cle": "568f73ce6fd549dc"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:47:52.547107+01:00", "cle": "0900e77c7bc7de1f"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:47:56.400226+01:00", "cle": "7872d9217bc3aa21"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:47:57.502208+01:00", "cle": "0900e77c7bc7de1f", "secondes": 5.0}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:47:57.565549+01:00", "cle": "568f73ce6fd549dc", "secondes": 5.1}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:48:08.430627+01:00", "cle": "7872d9217bc3aa21", "secondes": 15.4}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:48:08.531308+01:00", "cle": "e9507fa5bfd53f55"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:48:29.050692+01:00", "cle": "e9507fa5bfd53f55", "secondes": 20.6, "titre": "Économie non validée après 2 essai(s)", "defauts": ["maladroit : premier achat à 24 s", "podium : occupé à 10% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:48:29.898813+01:00", "cle": "c7fd982f400fb93a"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:48:29.914666+01:00", "cle": "c7fd982f400fb93a", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:48:30.038515+01:00", "cle": "24e5993341b9a76d"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:48:30.053796+01:00", "cle": "8041dbc26922c738"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:48:35.414502+01:00", "cle": "ba227a6065e377fe"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:48:35.480100+01:00", "cle": "8041dbc26922c738", "secondes": 5.4}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:48:35.622529+01:00", "cle": "24e5993341b9a76d", "secondes": 5.6}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:48:36.103788+01:00", "cle": "ba227a6065e377fe", "secondes": 5.9}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:48:36.178340+01:00", "cle": "1a735b1d80709b61"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:48:58.619577+01:00", "cle": "1a735b1d80709b61", "secondes": 22.5, "titre": "Économie non validée après 1 essai(s)", "defauts": ["maladroit : premier achat à 24 s", "podium : occupé à 13% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:48:59.553943+01:00", "cle": "1d694e7544c0efe5"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:48:59.572367+01:00", "cle": "1d694e7544c0efe5", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:48:59.728093+01:00", "cle": "216532a42e054bb9"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:48:59.744567+01:00", "cle": "44eba9b76a5b76e4"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:49:06.710464+01:00", "cle": "3e2a4f303fb9a3cf"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:49:06.788672+01:00", "cle": "44eba9b76a5b76e4", "secondes": 7.0}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:49:06.930933+01:00", "cle": "216532a42e054bb9", "secondes": 7.2}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:49:07.428027+01:00", "cle": "3e2a4f303fb9a3cf", "secondes": 6.6}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:49:07.502416+01:00", "cle": "020e1dbf2d6ebd64"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:49:31.093114+01:00", "cle": "020e1dbf2d6ebd64", "secondes": 23.7, "titre": "Économie non validée après 1 essai(s)", "defauts": ["maladroit : premier achat à 24 s", "podium : occupé à 13% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:49:32.007187+01:00", "cle": "7a5c293190c618d0"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:49:32.024971+01:00", "cle": "7a5c293190c618d0", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:49:32.171627+01:00", "cle": "d497311d9f282104"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:49:32.186986+01:00", "cle": "67250355dec53317"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:49:38.263316+01:00", "cle": "dc6d078a9f98ebce"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:49:38.327155+01:00", "cle": "67250355dec53317", "secondes": 6.1}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:49:38.448925+01:00", "cle": "d497311d9f282104", "secondes": 6.3}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:49:38.906516+01:00", "cle": "dc6d078a9f98ebce", "secondes": 5.8}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:49:38.979558+01:00", "cle": "a89e529e99b32235"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:49:58.728591+01:00", "cle": "a89e529e99b32235", "secondes": 19.8, "titre": "Économie non validée après 1 essai(s)", "defauts": ["podium : occupé à 11% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:49:59.562848+01:00", "cle": "7fe07b0978491a97"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:49:59.579678+01:00", "cle": "7fe07b0978491a97", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:49:59.714254+01:00", "cle": "2b3eedf9a093ecac"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:49:59.729698+01:00", "cle": "4f5d15447df137a3"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:50:05.962132+01:00", "cle": "2887935a7fc2a392"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:50:06.026531+01:00", "cle": "4f5d15447df137a3", "secondes": 6.3}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:50:06.145265+01:00", "cle": "2b3eedf9a093ecac", "secondes": 6.5}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:50:06.593466+01:00", "cle": "2887935a7fc2a392", "secondes": 6.5}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:50:06.665940+01:00", "cle": "fbdc83aaac22a5bb"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:50:30.248414+01:00", "cle": "fbdc83aaac22a5bb", "secondes": 23.6, "titre": "Économie non validée après 1 essai(s)", "defauts": ["batisseur : premier achat à 21 s", "obstine : premier achat à 21 s", "maladroit : premier achat à 24 s", "podium : occupé à 12% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:50:31.161263+01:00", "cle": "c785f6b7049f6a63"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:50:31.180477+01:00", "cle": "c785f6b7049f6a63", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:50:31.333462+01:00", "cle": "d65a76c84bdbf6ba"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:50:31.349475+01:00", "cle": "edc13c681bbaf654"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:50:37.990303+01:00", "cle": "f206f1c3974a2707"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:50:38.063084+01:00", "cle": "edc13c681bbaf654", "secondes": 6.7}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:50:38.202545+01:00", "cle": "d65a76c84bdbf6ba", "secondes": 6.9}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:50:38.726081+01:00", "cle": "f206f1c3974a2707", "secondes": 6.8}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:50:38.802785+01:00", "cle": "c27ba1a15923a6e5"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:51:01.948167+01:00", "cle": "c27ba1a15923a6e5", "secondes": 23.2, "titre": "Économie non validée après 1 essai(s)", "defauts": ["podium : occupé à 8% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:51:08.813037+01:00", "cle": "f1e655821b6db8c4"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:51:08.831199+01:00", "cle": "f1e655821b6db8c4", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:51:08.974515+01:00", "cle": "e80c04c75f84cfcd"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:51:08.990592+01:00", "cle": "6fef3e0d0218cb16"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:51:15.568735+01:00", "cle": "7e24cb514f9e5cd5"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:51:15.648115+01:00", "cle": "6fef3e0d0218cb16", "secondes": 6.6}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:51:15.784517+01:00", "cle": "e80c04c75f84cfcd", "secondes": 6.8}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:51:29.324465+01:00", "cle": "7e24cb514f9e5cd5", "secondes": 18.6}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:51:29.401788+01:00", "cle": "047aca8ada136a7c"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:51:53.268472+01:00", "cle": "047aca8ada136a7c", "secondes": 23.9, "titre": "Économie non validée après 2 essai(s)", "defauts": ["batisseur : premier achat à 21 s", "obstine : premier achat à 21 s", "maladroit : premier achat à 24 s", "podium : occupé à 12% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:51:54.267021+01:00", "cle": "f85fbbc01ee1a0ad"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:51:54.286231+01:00", "cle": "f85fbbc01ee1a0ad", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:51:54.449635+01:00", "cle": "f707f10ed6ae59b0"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:51:54.465866+01:00", "cle": "55183c6fc74c7e50"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:52:01.810859+01:00", "cle": "78c337732ee69f33"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:52:01.883460+01:00", "cle": "55183c6fc74c7e50", "secondes": 7.4}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:52:02.026179+01:00", "cle": "f707f10ed6ae59b0", "secondes": 7.6}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:52:02.571204+01:00", "cle": "78c337732ee69f33", "secondes": 7.2}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:52:02.652124+01:00", "cle": "f3cdb73f0389b816"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:52:23.622842+01:00", "cle": "f3cdb73f0389b816", "secondes": 21.0, "titre": "Économie non validée après 1 essai(s)", "defauts": ["maladroit : premier achat à 24 s", "podium : occupé à 12% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:52:24.588277+01:00", "cle": "aab8af280fd8b8eb"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:52:24.607858+01:00", "cle": "aab8af280fd8b8eb", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:52:24.769960+01:00", "cle": "874004a3b44cc561"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:52:24.790531+01:00", "cle": "7048595b285be0b4"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:52:31.990148+01:00", "cle": "a636cccf1ed26744"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:52:32.066124+01:00", "cle": "7048595b285be0b4", "secondes": 7.3}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:52:32.196140+01:00", "cle": "874004a3b44cc561", "secondes": 7.5}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:52:32.751146+01:00", "cle": "a636cccf1ed26744", "secondes": 6.8}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:52:32.838006+01:00", "cle": "d526193dbae044bf"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:52:50.520348+01:00", "cle": "d526193dbae044bf", "secondes": 17.8, "titre": "Économie non validée après 1 essai(s)", "defauts": ["podium : occupé à 14% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:52:51.530297+01:00", "cle": "3974cea6e4acc1eb"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:52:51.550436+01:00", "cle": "3974cea6e4acc1eb", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:52:51.705764+01:00", "cle": "c362da71047d827c"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:52:51.727412+01:00", "cle": "e25a8e03f94b25d0"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:52:58.502514+01:00", "cle": "944cfcc7fe4c6506"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:52:58.571887+01:00", "cle": "e25a8e03f94b25d0", "secondes": 6.8}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:52:58.690944+01:00", "cle": "c362da71047d827c", "secondes": 7.0}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:52:59.159709+01:00", "cle": "944cfcc7fe4c6506", "secondes": 6.0}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:52:59.232478+01:00", "cle": "c0fe4d59e275821b"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:53:17.119890+01:00", "cle": "c0fe4d59e275821b", "secondes": 18.0, "titre": "Économie non validée après 1 essai(s)", "defauts": ["batisseur : premier achat à 21 s", "obstine : premier achat à 21 s", "maladroit : premier achat à 24 s", "podium : occupé à 12% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:53:23.404727+01:00", "cle": "637a665a6e829468"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:53:23.423121+01:00", "cle": "637a665a6e829468", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:53:23.576661+01:00", "cle": "942b35d5465c051d"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:53:23.594044+01:00", "cle": "44efe767f6a20eb2"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:53:30.396402+01:00", "cle": "d1803edab25f9b6f"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:53:30.466387+01:00", "cle": "44efe767f6a20eb2", "secondes": 6.9}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:53:30.595062+01:00", "cle": "942b35d5465c051d", "secondes": 7.0}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:53:44.135843+01:00", "cle": "d1803edab25f9b6f", "secondes": 20.0}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:53:44.211634+01:00", "cle": "2fb937699ad2d422"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:54:03.900807+01:00", "cle": "2fb937699ad2d422", "secondes": 19.8, "titre": "Économie non validée après 1 essai(s)", "defauts": ["maladroit : premier achat à 24 s", "pitstop : occupé à 19% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:54:04.781927+01:00", "cle": "c25570ff161ff3b6"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:54:04.799606+01:00", "cle": "c25570ff161ff3b6", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:54:04.945040+01:00", "cle": "34d6dd003f88dfb3"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:54:04.959796+01:00", "cle": "d397e2885a0c3c09"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:54:11.646276+01:00", "cle": "bb96d38b3a0d2331"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:54:11.715155+01:00", "cle": "d397e2885a0c3c09", "secondes": 6.7}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:54:11.847182+01:00", "cle": "34d6dd003f88dfb3", "secondes": 6.9}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:54:12.333802+01:00", "cle": "bb96d38b3a0d2331", "secondes": 6.7}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:54:12.414105+01:00", "cle": "a7ec43a3cff4b4a8"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:54:49.089011+01:00", "cle": "a7ec43a3cff4b4a8", "secondes": 36.7, "titre": "Économie non validée après 4 essai(s)", "defauts": ["batisseur : premier achat à 21 s", "obstine : premier achat à 21 s", "maladroit : premier achat à 24 s"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:54:50.059414+01:00", "cle": "599e4a59749fa537"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:54:50.080810+01:00", "cle": "599e4a59749fa537", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:54:50.228421+01:00", "cle": "df17ca82e685de7f"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:54:50.246141+01:00", "cle": "23da27d595660ea3"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:54:56.733523+01:00", "cle": "27e3be76d6cdbf4b"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:54:56.802882+01:00", "cle": "23da27d595660ea3", "secondes": 6.5}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:54:56.939201+01:00", "cle": "df17ca82e685de7f", "secondes": 6.7}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:54:57.429835+01:00", "cle": "27e3be76d6cdbf4b", "secondes": 6.3}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:54:57.504238+01:00", "cle": "fbcca89f69773b8d"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:55:31.056987+01:00", "cle": "fbcca89f69773b8d", "secondes": 33.6, "titre": "Économie non validée après 4 essai(s)", "defauts": ["batisseur : premier achat à 21 s", "obstine : premier achat à 21 s", "maladroit : premier achat à 24 s"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:55:31.984951+01:00", "cle": "d4238e0087fca244"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:55:32.005118+01:00", "cle": "d4238e0087fca244", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:55:32.161531+01:00", "cle": "8536cdf57a3a78ba"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:55:32.178314+01:00", "cle": "620990fb2c49ca00"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:55:38.656633+01:00", "cle": "b0098c929d03396a"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:55:38.725853+01:00", "cle": "620990fb2c49ca00", "secondes": 6.5}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:55:38.861891+01:00", "cle": "8536cdf57a3a78ba", "secondes": 6.7}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:55:39.352845+01:00", "cle": "b0098c929d03396a", "secondes": 6.0}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:55:39.430314+01:00", "cle": "36586cbcd1393539"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:56:02.933003+01:00", "cle": "36586cbcd1393539", "secondes": 23.6, "titre": "Économie non validée après 2 essai(s)", "defauts": ["huit : occupé à 15% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:56:03.845256+01:00", "cle": "26f0c2ed00eba690"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:56:03.864929+01:00", "cle": "26f0c2ed00eba690", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:56:04.009328+01:00", "cle": "a634964f8aef83e5"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:56:04.025113+01:00", "cle": "bc2d9f84a225394e"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:56:10.363164+01:00", "cle": "1be7973965fb0a92"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:56:10.425764+01:00", "cle": "bc2d9f84a225394e", "secondes": 6.4}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:56:10.562735+01:00", "cle": "a634964f8aef83e5", "secondes": 6.6}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:56:11.037312+01:00", "cle": "1be7973965fb0a92", "secondes": 6.6}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:56:11.111694+01:00", "cle": "c842e7f9d59169c7"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:56:29.851424+01:00", "cle": "c842e7f9d59169c7", "secondes": 18.8, "titre": "Économie non validée après 1 essai(s)", "defauts": ["batisseur : premier achat à 21 s", "obstine : premier achat à 21 s", "maladroit : premier achat à 24 s", "pitstop : occupé à 16% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:56:37.760329+01:00", "cle": "7db0bb948a0b088a"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:56:37.776887+01:00", "cle": "7db0bb948a0b088a", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:56:37.919772+01:00", "cle": "5fb181620879fc7f"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:56:37.935155+01:00", "cle": "005110cd800d49bf"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:56:44.334066+01:00", "cle": "e7916b95c82b5adb"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:56:44.405896+01:00", "cle": "005110cd800d49bf", "secondes": 6.4}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:56:44.524953+01:00", "cle": "5fb181620879fc7f", "secondes": 6.6}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:56:45.000523+01:00", "cle": "e7916b95c82b5adb", "secondes": 6.1}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:56:45.072138+01:00", "cle": "ea75ce35c5557958"}
+{"etape": "economie", "statut": "faite", "date": "2026-12-31T00:57:04.494599+01:00", "cle": "ea75ce35c5557958", "secondes": 19.5}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:57:12.533818+01:00", "cle": "c92f77d0d4de16ae"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:57:29.936873+01:00", "cle": "c92f77d0d4de16ae", "secondes": 17.5, "titre": "Économie non validée après 1 essai(s)", "defauts": ["batisseur : premier achat à 21 s", "obstine : premier achat à 21 s", "maladroit : premier achat à 24 s", "podium : occupé à 14% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:57:30.793417+01:00", "cle": "e97caffca832e140"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:57:30.813082+01:00", "cle": "e97caffca832e140", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:57:30.954497+01:00", "cle": "0ed2f49fe70aea90"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:57:30.969596+01:00", "cle": "f90a6e20cbfe25ed"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:57:36.948351+01:00", "cle": "c2bed027297693ad"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:57:37.009223+01:00", "cle": "f90a6e20cbfe25ed", "secondes": 6.0}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:57:37.129547+01:00", "cle": "0ed2f49fe70aea90", "secondes": 6.2}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:57:37.587770+01:00", "cle": "c2bed027297693ad", "secondes": 6.0}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:57:37.653516+01:00", "cle": "b0912022c2d20c09"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T00:57:52.734424+01:00", "cle": "b0912022c2d20c09", "secondes": 15.1, "titre": "Économie non validée après 1 essai(s)", "defauts": ["pitstop : occupé à 20% seulement en fin de partie", "podium : occupé à 15% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T00:57:53.596324+01:00", "cle": "ab49e20712d49f5f"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T00:57:53.613266+01:00", "cle": "ab49e20712d49f5f", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T00:57:53.750432+01:00", "cle": "c9aee62c9f44d018"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T00:57:53.767487+01:00", "cle": "acae585a2c3fa05c"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T00:58:00.116064+01:00", "cle": "7177b732a657094c"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T00:58:00.183509+01:00", "cle": "acae585a2c3fa05c", "secondes": 6.4}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T00:58:00.304622+01:00", "cle": "c9aee62c9f44d018", "secondes": 6.6}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T00:58:00.773993+01:00", "cle": "7177b732a657094c", "secondes": 6.4}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T00:58:00.841419+01:00", "cle": "1d3c8cfaa713476c"}
+{"etape": "economie", "statut": "faite", "date": "2026-12-31T00:58:19.615271+01:00", "cle": "1d3c8cfaa713476c", "secondes": 18.8}
+{"etape": "epreuves", "statut": "en cours", "date": "2026-12-31T00:58:24.472042+01:00", "cle": "1776d004c5b7ed3a"}
+{"etape": "epreuves", "statut": "faite", "date": "2026-12-31T00:58:45.167565+01:00", "cle": "1776d004c5b7ed3a", "secondes": 20.7}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T01:10:39.919269+01:00", "cle": "0ec22afad405e70a"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T01:10:39.940488+01:00", "cle": "0ec22afad405e70a", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T01:10:40.114695+01:00", "cle": "be908410e8ad6650"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T01:10:40.133562+01:00", "cle": "b4735e449eb5e990"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T01:10:46.495373+01:00", "cle": "ea31f1fcb3ca7f7a"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T01:10:46.565660+01:00", "cle": "b4735e449eb5e990", "secondes": 6.4}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T01:10:46.703457+01:00", "cle": "be908410e8ad6650", "secondes": 6.7}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T01:11:26.388018+01:00", "cle": "ea31f1fcb3ca7f7a", "secondes": 45.7}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T01:11:26.487203+01:00", "cle": "d14ca672cacfced1"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T01:11:40.366513+01:00", "cle": "d14ca672cacfced1", "secondes": 13.9, "titre": "Économie non validée après 1 essai(s)", "defauts": ["podium : occupé à 15% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T01:11:47.891371+01:00", "cle": "59c0dd927a5545c7"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T01:11:47.901163+01:00", "cle": "59c0dd927a5545c7", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T01:11:48.028553+01:00", "cle": "e88a547646d0c3d0"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T01:11:48.053127+01:00", "cle": "7b9527c51246293f"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T01:11:52.523962+01:00", "cle": "f84f30e466ce0d2a"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T01:11:53.782643+01:00", "cle": "7b9527c51246293f", "secondes": 5.7}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T01:11:53.810165+01:00", "cle": "e88a547646d0c3d0", "secondes": 5.8}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T01:12:02.861977+01:00", "cle": "f84f30e466ce0d2a", "secondes": 14.4}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T01:12:02.903425+01:00", "cle": "dfd4d07976daa67f"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T01:12:15.721273+01:00", "cle": "dfd4d07976daa67f", "secondes": 12.9, "titre": "Économie non validée après 1 essai(s)", "defauts": ["simulateurs : occupé à 20% seulement en fin de partie", "podium : occupé à 13% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T01:12:16.221342+01:00", "cle": "ffccd66bfcaa845c"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T01:12:16.233828+01:00", "cle": "ffccd66bfcaa845c", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T01:12:16.370643+01:00", "cle": "51a54d431de22f88"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T01:12:16.398170+01:00", "cle": "249cb23f5037ebdb"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T01:12:19.767492+01:00", "cle": "3f1c72ef9b8cae69"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T01:12:21.626630+01:00", "cle": "249cb23f5037ebdb", "secondes": 5.2}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T01:12:21.649216+01:00", "cle": "51a54d431de22f88", "secondes": 5.3}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T01:12:21.971086+01:00", "cle": "3f1c72ef9b8cae69", "secondes": 5.2}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T01:12:22.025273+01:00", "cle": "d37397ba5fa1a651"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T01:12:33.681111+01:00", "cle": "d37397ba5fa1a651", "secondes": 11.7, "titre": "Économie non validée après 1 essai(s)", "defauts": ["simulateurs : occupé à 18% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T01:12:34.144585+01:00", "cle": "043d657503c3c3a7"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T01:12:34.154979+01:00", "cle": "043d657503c3c3a7", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T01:12:34.253762+01:00", "cle": "282eeed5494bb749"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T01:12:34.270824+01:00", "cle": "f9d3d14ef2793719"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T01:12:37.661720+01:00", "cle": "d4aad33591b19c5b"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T01:12:39.390124+01:00", "cle": "f9d3d14ef2793719", "secondes": 5.1}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T01:12:39.415192+01:00", "cle": "282eeed5494bb749", "secondes": 5.2}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T01:12:39.705449+01:00", "cle": "d4aad33591b19c5b", "secondes": 5.1}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T01:12:39.755597+01:00", "cle": "5b6f172e4b555c3c"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T01:12:52.227028+01:00", "cle": "5b6f172e4b555c3c", "secondes": 12.5, "titre": "Économie non validée après 1 essai(s)", "defauts": ["pitstop : occupé à 15% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T01:12:52.737113+01:00", "cle": "cde757d3564598a3"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T01:12:52.746951+01:00", "cle": "cde757d3564598a3", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T01:12:52.851345+01:00", "cle": "eded8c5758416a4f"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T01:12:52.864315+01:00", "cle": "9aabc4d1522c8210"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T01:12:55.402998+01:00", "cle": "8b172808543e633b"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T01:12:58.490194+01:00", "cle": "9aabc4d1522c8210", "secondes": 5.6}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T01:12:58.497596+01:00", "cle": "eded8c5758416a4f", "secondes": 5.7}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T01:12:58.777450+01:00", "cle": "8b172808543e633b", "secondes": 5.8}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T01:12:58.815617+01:00", "cle": "ec07bd27c0d42c9c"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T01:13:10.260493+01:00", "cle": "ec07bd27c0d42c9c", "secondes": 11.5, "titre": "Économie non validée après 1 essai(s)", "defauts": ["simulateurs : occupé à 19% seulement en fin de partie", "podium : occupé à 11% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T01:13:10.668645+01:00", "cle": "bd3f2ffebb5dbda2"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T01:13:10.676844+01:00", "cle": "bd3f2ffebb5dbda2", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T01:13:10.769913+01:00", "cle": "953412a25c68ccb8"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T01:13:10.779661+01:00", "cle": "fe163d1c22708c30"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T01:13:13.704330+01:00", "cle": "2ecd96af01330f11"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T01:13:16.229639+01:00", "cle": "fe163d1c22708c30", "secondes": 5.5}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T01:13:16.253312+01:00", "cle": "953412a25c68ccb8", "secondes": 5.5}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T01:13:16.538905+01:00", "cle": "2ecd96af01330f11", "secondes": 5.7}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T01:13:16.579515+01:00", "cle": "12e464c9db3d7cfe"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T01:13:27.731924+01:00", "cle": "12e464c9db3d7cfe", "secondes": 11.2, "titre": "Économie non validée après 1 essai(s)", "defauts": ["pitstop : occupé à 16% seulement en fin de partie", "podium : occupé à 13% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T01:13:28.164131+01:00", "cle": "dae00e1f1669b7d5"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T01:13:28.173156+01:00", "cle": "dae00e1f1669b7d5", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T01:13:28.257221+01:00", "cle": "a67439f5a5ca7c39"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T01:13:28.276276+01:00", "cle": "0043fdd20c26e325"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T01:13:31.618271+01:00", "cle": "7f043571901287e0"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T01:13:33.275045+01:00", "cle": "0043fdd20c26e325", "secondes": 5.0}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T01:13:33.301313+01:00", "cle": "a67439f5a5ca7c39", "secondes": 5.1}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T01:13:33.553244+01:00", "cle": "7f043571901287e0", "secondes": 5.1}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T01:13:33.592569+01:00", "cle": "0bb27e54986c8972"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T01:13:45.983328+01:00", "cle": "0bb27e54986c8972", "secondes": 12.4, "titre": "Économie non validée après 1 essai(s)", "defauts": ["simulateurs : occupé à 20% seulement en fin de partie", "podium : occupé à 13% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T01:13:46.471639+01:00", "cle": "767ce57fe2b71729"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T01:13:46.480014+01:00", "cle": "767ce57fe2b71729", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T01:13:46.580072+01:00", "cle": "c4ca50c56069b661"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T01:13:46.598992+01:00", "cle": "44ac8de5d09b10c1"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T01:13:50.091308+01:00", "cle": "a5ca89bff1edc50f"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T01:13:52.173672+01:00", "cle": "44ac8de5d09b10c1", "secondes": 5.6}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T01:13:52.187340+01:00", "cle": "c4ca50c56069b661", "secondes": 5.6}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T01:13:52.493171+01:00", "cle": "a5ca89bff1edc50f", "secondes": 5.3}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T01:13:52.532696+01:00", "cle": "9a53e8a245eef519"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T01:14:04.651825+01:00", "cle": "9a53e8a245eef519", "secondes": 12.2, "titre": "Économie non validée après 1 essai(s)", "defauts": ["simulateurs : occupé à 20% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T01:14:05.102185+01:00", "cle": "5de929b0b7262463"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T01:14:05.111056+01:00", "cle": "5de929b0b7262463", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T01:14:05.216870+01:00", "cle": "e482d8005d2b6ffb"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T01:14:05.234570+01:00", "cle": "b8607d4dbca047f6"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T01:14:08.121058+01:00", "cle": "e8cb3ede4f38dd14"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T01:14:11.015681+01:00", "cle": "b8607d4dbca047f6", "secondes": 5.8}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T01:14:11.024880+01:00", "cle": "e482d8005d2b6ffb", "secondes": 5.8}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T01:14:11.364874+01:00", "cle": "e8cb3ede4f38dd14", "secondes": 6.0}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T01:14:11.419024+01:00", "cle": "68ebcfa319a00aee"}
+{"etape": "economie", "statut": "à corriger", "date": "2026-12-31T01:14:23.962246+01:00", "cle": "68ebcfa319a00aee", "secondes": 12.6, "titre": "Économie non validée après 1 essai(s)", "defauts": ["batisseur : premier achat à 21 s", "obstine : premier achat à 21 s", "maladroit : premier achat à 24 s", "simulateurs : occupé à 21% seulement en fin de partie", "podium : occupé à 15% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T01:14:31.766069+01:00", "cle": "59c0dd927a5545c7"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T01:14:31.778014+01:00", "cle": "59c0dd927a5545c7", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T01:14:31.873359+01:00", "cle": "e88a547646d0c3d0"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T01:14:31.889397+01:00", "cle": "7b9527c51246293f"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T01:14:33.992934+01:00", "cle": "f84f30e466ce0d2a"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T01:14:37.057828+01:00", "cle": "7b9527c51246293f", "secondes": 5.2}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T01:14:37.074210+01:00", "cle": "e88a547646d0c3d0", "secondes": 5.2}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T01:14:37.362455+01:00", "cle": "f84f30e466ce0d2a", "secondes": 5.5}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T01:14:37.428172+01:00", "cle": "ded2a46981b6a73b"}
+{"etape": "economie", "statut": "faite", "date": "2026-12-31T01:14:48.379991+01:00", "cle": "ded2a46981b6a73b", "secondes": 11.0}
+{"etape": "epreuves", "statut": "en cours", "date": "2026-12-31T01:14:54.064546+01:00", "cle": "2c640aaac53d6c4d"}
+{"etape": "epreuves", "statut": "faite", "date": "2026-12-31T01:15:09.849481+01:00", "cle": "2c640aaac53d6c4d", "secondes": 15.8}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T01:15:48.937700+01:00", "cle": "d337fff176d11da8"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T01:15:48.947160+01:00", "cle": "d337fff176d11da8", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T01:15:49.020365+01:00", "cle": "9855091fe746658a"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T01:15:49.057274+01:00", "cle": "4f56ae13ef97f4ec"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T01:15:52.315541+01:00", "cle": "9705635c534f71ff"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T01:15:54.050725+01:00", "cle": "4f56ae13ef97f4ec", "secondes": 5.0}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T01:15:54.074905+01:00", "cle": "9855091fe746658a", "secondes": 5.1}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T01:16:04.391660+01:00", "cle": "9705635c534f71ff", "secondes": 15.2}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T01:16:04.461842+01:00", "cle": "1046a3156fad6b73"}
+{"etape": "economie", "statut": "faite", "date": "2026-12-31T01:16:15.512257+01:00", "cle": "1046a3156fad6b73", "secondes": 11.1}
+{"etape": "epreuves", "statut": "en cours", "date": "2026-12-31T01:16:15.529074+01:00", "cle": "9e29a022a09fbe82"}
+{"etape": "epreuves", "statut": "faite", "date": "2026-12-31T01:16:31.558927+01:00", "cle": "9e29a022a09fbe82", "secondes": 16.0}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T01:21:23.987118+01:00", "cle": "3cbf9084e41b4b19"}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T01:21:41.806610+01:00", "cle": "3cbf9084e41b4b19", "secondes": 17.9}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T01:26:17.161803+01:00", "cle": "d99d8928c3c9e400"}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T01:26:25.551692+01:00", "cle": "d99d8928c3c9e400", "secondes": 8.4}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T01:28:22.259107+01:00", "cle": "9d451b7aa6997d3b"}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T01:28:29.021949+01:00", "cle": "9d451b7aa6997d3b", "secondes": 6.8}
+{"etape": "compilation", "statut": "en cours", "date": "2026-12-31T01:36:15.599720+01:00", "cle": "878cf1da7741a6ed"}
+{"etape": "compilation", "statut": "faite", "date": "2026-12-31T01:37:23.596828+01:00", "cle": "12ef26dad1cc37cc", "secondes": 68.9}
+{"etape": "revue", "statut": "en cours", "date": "2026-12-31T01:37:32.369068+01:00", "cle": "664e5625a2d4ee79"}
+{"etape": "revue", "statut": "à corriger", "date": "2026-12-31T01:41:02.561747+01:00", "cle": "664e5625a2d4ee79", "secondes": 210.2, "titre": "Revue du jeu compilé", "defauts": ["486×864 · fiche Billetterie · « 10,1 → 10,6 » dépasse du bouton select-1", "390×844 · fiche Billetterie · « 10,1 → 10,6 » dépasse du bouton select-1", "360×640 · fiche Billetterie · « 10,1 → 10,6 » dépasse du bouton select-1", "390×844 · solde vide · « 10,1 → 10,6 » dépasse du bouton select-1"]}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T01:43:37.493673+01:00", "cle": "4fbcc3bad68a9443"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T01:43:37.506416+01:00", "cle": "4fbcc3bad68a9443", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T01:43:37.583399+01:00", "cle": "e4bcaef6fb7767b4"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T01:43:37.597952+01:00", "cle": "f2304f9cd865edc4"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T01:43:40.623620+01:00", "cle": "7fae5fba8b12bf04"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T01:43:41.201552+01:00", "cle": "f2304f9cd865edc4", "secondes": 3.6}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T01:43:41.239279+01:00", "cle": "e4bcaef6fb7767b4", "secondes": 3.7}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T01:43:41.513748+01:00", "cle": "7fae5fba8b12bf04", "secondes": 3.9}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T01:43:41.576094+01:00", "cle": "95433fae810c6faa"}
+{"etape": "economie", "statut": "faite", "date": "2026-12-31T01:43:52.015518+01:00", "cle": "95433fae810c6faa", "secondes": 10.5}
+{"etape": "epreuves", "statut": "en cours", "date": "2026-12-31T01:43:52.034113+01:00", "cle": "458b83cd325301cd"}
+{"etape": "epreuves", "statut": "faite", "date": "2026-12-31T01:44:04.559813+01:00", "cle": "458b83cd325301cd", "secondes": 12.5}
+{"etape": "concept", "statut": "en cours", "date": "2026-12-31T01:45:54.707004+01:00", "cle": "42ce824e7d9c1ad3"}
+{"etape": "concept", "statut": "faite", "date": "2026-12-31T01:45:54.722769+01:00", "cle": "42ce824e7d9c1ad3", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2026-12-31T01:45:54.837536+01:00", "cle": "fd50f89cf2b0f179"}
+{"etape": "carte", "statut": "en cours", "date": "2026-12-31T01:45:54.897508+01:00", "cle": "393d478cb2fa1354"}
+{"etape": "modeles", "statut": "en cours", "date": "2026-12-31T01:45:56.826764+01:00", "cle": "1be189c3b46a6af5"}
+{"etape": "carte", "statut": "faite", "date": "2026-12-31T01:45:59.704803+01:00", "cle": "393d478cb2fa1354", "secondes": 4.9}
+{"etape": "sons", "statut": "faite", "date": "2026-12-31T01:45:59.783970+01:00", "cle": "fd50f89cf2b0f179", "secondes": 5.0}
+{"etape": "modeles", "statut": "faite", "date": "2026-12-31T01:46:08.076352+01:00", "cle": "1be189c3b46a6af5", "secondes": 13.2}
+{"etape": "economie", "statut": "en cours", "date": "2026-12-31T01:46:08.151160+01:00", "cle": "c92fead5788acc64"}
+{"etape": "economie", "statut": "faite", "date": "2026-12-31T01:46:19.810790+01:00", "cle": "c92fead5788acc64", "secondes": 11.7}
+{"etape": "epreuves", "statut": "en cours", "date": "2026-12-31T01:46:19.830862+01:00", "cle": "2a91242baef33395"}
+{"etape": "epreuves", "statut": "faite", "date": "2026-12-31T01:46:34.821465+01:00", "cle": "2a91242baef33395", "secondes": 15.0}
+{"etape": "compilation", "statut": "en cours", "date": "2026-12-31T01:52:26.771698+01:00", "cle": "586b805ae9a68a1e"}
+{"etape": "compilation", "statut": "faite", "date": "2026-12-31T01:52:37.316430+01:00", "cle": "586b805ae9a68a1e", "secondes": 10.6}
+{"etape": "revue", "statut": "en cours", "date": "2026-12-31T01:52:37.328807+01:00", "cle": "28a281c6efbd96ed"}
+{"etape": "revue", "statut": "faite", "date": "2026-12-31T01:56:13.982714+01:00", "cle": "28a281c6efbd96ed", "secondes": 216.7}
+{"etape": "livraison", "statut": "en cours", "date": "2026-12-31T01:56:26.125743+01:00", "cle": "261d30ca82a41978"}
+{"etape": "livraison", "statut": "faite", "date": "2026-12-31T01:56:41.917113+01:00", "cle": "261d30ca82a41978", "secondes": 15.8}

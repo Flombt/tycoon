@@ -1,0 +1,218 @@
+# Le Karting
+
+Sur un plateau de Provence, un ancien séchoir à lavande ouvre sa cour aux karts. Piste d’asphalte aux vibreurs rouges et blancs, rangs violets, cyprès et murs de pierre blonde.
+
+- Jouer : double-clic sur `Jouer.cmd` (Windows, portrait 486 × 864).
+- Modifier : changer `Fabrique/concept.json`, puis lancer `python -m usine produire "D:/Tycoon-Lab/le-karting/Futurs_jeux/le-karting"` depuis `IDLE_GAME_FACTORY`. Seules les étapes concernées sont refaites.
+- Modèles éditables : `Fabrique/Blender/*.blend`. Un modèle propre à ce jeu s'écrit dans `Fabrique/modeles/*.py`.
+- `Site.json`, `Vue.json`, la scène et les maillages sont générés : ne pas les corriger à la main.
+- Sauvegardes : dossier de l'application, deux profils séparés (partie et essai).
+
+## Vérifié dans le jeu compilé
+
+- Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran
+- Vue haut droite · ouverture · 28 px à droite pour 100 px de montée
+- Simulation à la capture · 1 véhicule(s) en mouvement, 1 en activité
+- Ouverture · 9 visiteurs, 3 ensembles, 1 mécanisme(s)
+- Activité et service payants ouverts dès le départ
+- Premier pas · circulation et attraction actives ensemble
+- billetterie · 9 passages en 180 s · 36 pièces · première vente à 1,0 s
+- piste · 22 passages en 180 s · 132 pièces · première vente à 13,0 s
+- buvette · 7 passages en 180 s · 21 pièces · première vente à 74,0 s
+- Prochaine attraction · Défi du pit-stop
+- Point d’information visible et cliquable, fiche de l’entrée, retour au répertoire et solde intact
+- Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran
+- Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran
+- Véhicules · cinq témoins de séparation à l’écran
+- Ouverture de la boutique au pointeur et retour à la carte
+- Vidéo interrompue sans consommation de l’offre
+- Offre identique par le bouton et par le véhicule avec un car à quai
+- Gains normaux conservés sans pub
+- Le déplacement de la caméra n’ouvre et n’achète rien
+- Recentrage
+- Vue haut droite · après déplacement · 28 px à droite pour 100 px de montée
+- Vue haut droite · dézoom · 28 px à droite pour 100 px de montée
+- Vue haut droite · dézoom · 28 px à droite pour 100 px de montée
+- Zoom dans les deux sens · molette 1 et 120
+- Toucher un bâtiment ouvre sa fiche
+- Défiler sur un bouton d’achat n’achète rien
+- Un appui achète un seul niveau
+- Un devis déjà payé est refusé
+- Toucher en dehors ferme la fiche
+- Chacun marche sur un chemin dessiné, au départ
+- Le terrain s’agrandit avec chaque bâtiment ; avant l’achat, la forêt ne montre rien
+- Chacun marche sur un chemin dessiné, après une ouverture
+- molette réglages · 486×864 · aller et retour sans zoom ni achat
+- molette réglages · 486×864 texte agrandi · aller et retour sans zoom ni achat
+- molette réglages · 390×844 · aller et retour sans zoom ni achat
+- molette réglages · 390×844 texte agrandi · aller et retour sans zoom ni achat
+- molette réglages · 360×640 · aller et retour sans zoom ni achat
+- molette réglages · 360×640 texte agrandi · aller et retour sans zoom ni achat
+- 54 fiches lues sur 3 formats, texte normal et agrandi
+- Zone sûre avec encoche et barre du bas
+- Travaux · installation · attente à 99 % puis niveau 2 / 5
+- Travaux · parking · attente à 99 % puis niveau 3 / 10
+- Deux profils indépendants, partie reprise avec ses visiteurs
+- Tout au maximum depuis les réglages, sans toucher aux sauvegardes, puis retour à la partie
+- Échec du disque simulé, joyaux et identifiant de commande annulés ensemble
+- Réinitialisation annulée si la sauvegarde ne peut pas être écrite
+- Sauvegarde rétablie dès la libération du dossier
+- Sauvegarde écrite et relue
+- Sans argent, rien ne s’achète, et le bouton montre seulement le prix
+- Suivre un visiteur, puis reprendre la main en glissant
+- Renommer et réinitialiser demandent une confirmation, le retour fonctionne
+- Passagers en mouvement · Piste des Lavandes
+- Passagers en mouvement · Anneau de glisse
+- Passagers en mouvement · Le Grand Huit
+- Passagers en mouvement · Scène du podium
+- Tous les niveaux construits jusqu’au dernier dans le vrai lecteur
+- Chacun marche sur un chemin dessiné, parc complet
+- Attraction vedette · Le Grand Huit
+- Vue haut droite · panorama · 28 px à droite pour 100 px de montée
+- Passagers en mouvement · Piste des Lavandes
+- Passagers en mouvement · Anneau de glisse
+- Passagers en mouvement · Le Grand Huit
+- Passagers en mouvement · Scène du podium
+- Temps du lecteur hors écran, sans présentation à l’écran
+- cas géométriques de passage : 20.0
+- paysage_accueil_x : -3.4
+- paysage_accueil_z : -1.8
+- paysage_accueil_largeur : 43.0
+- paysage_accueil_elements : 6894.0
+- paysage_accueil_visibles : 5038.0
+- haut_billetterie : 0.6
+- haut_piste : 0.8
+- haut_buvette : 0.7
+- amorce_pas : 2970.0
+- premiere_vente_pas_billetterie : 31.0
+- premiere_vente_pas_piste : 391.0
+- premiere_vente_pas_buvette : 2219.0
+- lumiere_initiale : 1.0
+- lumiere_douce : 0.8
+- lumiere_forte : 1.2
+- portrait_390_844_x : -3.3
+- portrait_390_844_z : -2.1
+- portrait_390_844_largeur : 43.0
+- portrait_390_844_haut_billetterie : 0.6
+- portrait_390_844_haut_piste : 0.8
+- portrait_390_844_haut_buvette : 0.6
+- portrait_360_640_x : -3.4
+- portrait_360_640_z : -1.8
+- portrait_360_640_largeur : 43.0
+- portrait_360_640_haut_billetterie : 0.6
+- portrait_360_640_haut_piste : 0.8
+- portrait_360_640_haut_buvette : 0.7
+- visite_navette_niveau : 2.0
+- visite_navette_pas : 1800.0
+- visite_navette_positions : 262.0
+- visite_navette_recouvrements : 0.0
+- visite_navette_ecart_px : 178.4
+- visite_arrivee_images : 116.0
+- visite_depart_images : 198.0
+- visite_recouvrements : 6.0
+- visite_cadrages : 7.0
+- visite_ecart_px : 3.2
+- Largeur après un cran 1 : 36.0
+- Largeur après un cran 120 : 36.0
+- commandes_texte_486_normal : 15.0
+- molette réglages · 486×864 · avant : 0.0
+- molette réglages · 486×864 · aller : 72.0
+- molette réglages · 486×864 · retour : 0.0
+- molette réglages · 486×864 · dérive caméra m : 0.0
+- commandes_texte_486_agrandi : 18.0
+- molette réglages · 486×864 texte agrandi · avant : 0.0
+- molette réglages · 486×864 texte agrandi · aller : 72.0
+- molette réglages · 486×864 texte agrandi · retour : 0.0
+- molette réglages · 486×864 texte agrandi · dérive caméra m : 0.0
+- commandes_texte_390_normal : 15.0
+- molette réglages · 390×844 · avant : 0.0
+- molette réglages · 390×844 · aller : 72.0
+- molette réglages · 390×844 · retour : 0.0
+- molette réglages · 390×844 · dérive caméra m : 0.0
+- commandes_texte_390_agrandi : 18.0
+- molette réglages · 390×844 texte agrandi · avant : 0.0
+- molette réglages · 390×844 texte agrandi · aller : 72.0
+- molette réglages · 390×844 texte agrandi · retour : 0.0
+- molette réglages · 390×844 texte agrandi · dérive caméra m : 0.0
+- commandes_texte_360_normal : 15.0
+- molette réglages · 360×640 · avant : 0.0
+- molette réglages · 360×640 · aller : 72.0
+- molette réglages · 360×640 · retour : 0.0
+- molette réglages · 360×640 · dérive caméra m : 0.0
+- commandes_texte_360_agrandi : 18.0
+- molette réglages · 360×640 texte agrandi · avant : 0.0
+- molette réglages · 360×640 texte agrandi · aller : 72.0
+- molette réglages · 360×640 texte agrandi · retour : 0.0
+- molette réglages · 360×640 texte agrandi · dérive caméra m : 0.0
+- fiches contrôlées : 54.0
+- commandes_formats : 6.0
+- commandes_cibles : 450.0
+- commandes_points : 2250.0
+- commandes_defilement : 114.0
+- commandes_libelles : 1243.0
+- commandes_agrandis : 618.0
+- travaux_installation_niveau : 1.0
+- travaux_installation_limite : 5.0
+- travaux_installation_cycle : 1.0
+- travaux_installation_attente_pct : 99.0
+- travaux_installation_sortie_pct : 99.0
+- travaux_installation_pas : 934.0
+- travaux_installation_fin_pct : 40.0
+- travaux_parking_niveau : 2.0
+- travaux_parking_limite : 10.0
+- travaux_parking_navette : 1.0
+- travaux_parking_attente_pct : 99.0
+- travaux_parking_pas : 272.0
+- travaux_parking_fin_pct : 30.0
+- ouverture tout au maximum ms : 1575.0
+- 3-ouverture-piste · passagers : 4.0
+- 3-ouverture-anneau · passagers : 2.0
+- 3-ouverture-huit · passagers : 2.0
+- 3-ouverture-podium · passagers : 1.0
+- visiteurs du parc complet : 80.0
+- paysage_parc_x : 0.0
+- paysage_parc_z : 71.0
+- paysage_parc_largeur : 116.7
+- paysage_parc_elements : 6894.0
+- paysage_parc_visibles : 4701.0
+- quartier_1_batiments : 6.0
+- quartier_1_cadres : 6.0
+- quartier_1_masques : 0.0
+- quartier_1_largeur : 61.0
+- quartier_1_marge_px : 6.4
+- quartier_1_debord_px : 0.0
+- quartier_2_batiments : 4.0
+- quartier_2_cadres : 4.0
+- quartier_2_masques : 0.0
+- quartier_2_largeur : 40.0
+- quartier_2_marge_px : 9.7
+- quartier_2_debord_px : 0.0
+- quartier_3_batiments : 3.0
+- quartier_3_cadres : 3.0
+- quartier_3_masques : 0.0
+- quartier_3_largeur : 36.3
+- quartier_3_marge_px : 10.7
+- quartier_3_debord_px : 0.0
+- 6-cycle · passagers : 1.0
+- 6-cycle-anneau · passagers : 1.0
+- 6-cycle-huit · passagers : 4.0
+- 6-cycle-podium · passagers : 2.0
+- allées contrôlées sous le relief : 18.0
+- couples pièce fixe hors relief et allée : 76.0
+- couples rotation et allée : 18.0
+- images de croissance contrôlées : 433.0
+- image moyenne ms · vue proche : 0.3
+- image 95e centile ms · vue proche : 0.3
+- image moyenne ms · vue large : 0.2
+- image 95e centile ms · vue large : 0.3
+- mémoire Mo : 213.8
+- lots de foule : 10.0
+- sons joués : 55.0
+- rendu hors écran : 1.0
+
+Progression complète calculée : 2.64 h pour un joueur actif.
+
+## Non vérifié
+
+- Aucun essai sur téléphone, aucun APK (à demander explicitement).
+- L'intérêt du jeu dans la durée se juge en jouant.

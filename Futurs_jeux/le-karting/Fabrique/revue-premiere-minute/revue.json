@@ -1,0 +1,69 @@
+{
+    "verifie": [
+        "Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran",
+        "Vue haut droite · ouverture · 28 px à droite pour 100 px de montée",
+        "Simulation à la capture · 1 véhicule(s) en mouvement, 1 en activité",
+        "Ouverture · 9 visiteurs, 3 ensembles, 1 mécanisme(s)",
+        "Activité et service payants ouverts dès le départ",
+        "Premier pas · circulation et attraction actives ensemble",
+        "billetterie · 9 passages en 180 s · 36 pièces · première vente à 1,0 s",
+        "piste · 22 passages en 180 s · 132 pièces · première vente à 13,0 s",
+        "buvette · 7 passages en 180 s · 21 pièces · première vente à 74,0 s",
+        "Prochaine attraction · Défi du pit-stop",
+        "Point d’information visible et cliquable, fiche de l’entrée, retour au répertoire et solde intact",
+        "Repère d’agrandissement · Piste des Lavandes · fiche ouverte sans débit",
+        "Premier achat accessible, payé par le HUD et appliqué en partie normale",
+        "Passagers en mouvement · Piste des Lavandes"
+    ],
+    "defauts": [],
+    "mesures": [
+        {
+            "nom": "haut_billetterie",
+            "valeur": 0.560763955116272
+        },
+        {
+            "nom": "haut_piste",
+            "valeur": 0.8129711151123047
+        },
+        {
+            "nom": "haut_buvette",
+            "valeur": 0.6629049777984619
+        },
+        {
+            "nom": "amorce_pas",
+            "valeur": 2970.0
+        },
+        {
+            "nom": "premiere_vente_pas_billetterie",
+            "valeur": 31.0
+        },
+        {
+            "nom": "premiere_vente_pas_piste",
+            "valeur": 391.0
+        },
+        {
+            "nom": "premiere_vente_pas_buvette",
+            "valeur": 2219.0
+        },
+        {
+            "nom": "2-debut-piste · passagers",
+            "valeur": 4.0
+        }
+    ],
+    "termine": true,
+    "masquee": false,
+    "premiereMinute": true,
+    "integrale": false,
+    "achat": {
+        "lieu": "Piste des Lavandes",
+        "action": "Améliorer",
+        "prix": 8,
+        "avant": 10,
+        "apres": 2,
+        "apresEffet": 34,
+        "niveauAvant": 1,
+        "niveauApres": 2,
+        "secondes": 13.033333778381348,
+        "verifie": true
+    }
+}

@@ -1,0 +1,437 @@
+{
+ "levels": {
+  "1": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol",
+     "max_top": 0.137,
+     "reason": "Surface foulée par les visiteurs, haute de 14 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "pile_pneus",
+      "pile_pneus.020"
+     ],
+     "box": [
+      [
+       -7.8519,
+       -0.9831,
+       0.008
+      ],
+      [
+       -7.2718,
+       -0.4288,
+       0.501
+      ]
+     ],
+     "reason": "Assemblage fixe de pile_pneus et pile_pneus, épaisseur commune de 48.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "pile_pneus.001",
+      "pile_pneus.021"
+     ],
+     "box": [
+      [
+       -7.8995,
+       -2.028,
+       0.008
+      ],
+      [
+       -7.3194,
+       -1.4737,
+       0.501
+      ]
+     ],
+     "reason": "Assemblage fixe de pile_pneus et pile_pneus, épaisseur commune de 48.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "pile_pneus.002",
+      "pile_pneus.022"
+     ],
+     "box": [
+      [
+       -7.7095,
+       -3.1564,
+       0.008
+      ],
+      [
+       -7.1294,
+       -2.602,
+       0.504
+      ]
+     ],
+     "reason": "Assemblage fixe de pile_pneus et pile_pneus, épaisseur commune de 49.2 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "drapeau",
+    "drapeau.001"
+   ],
+   "open_materials": {
+    "drapeau": [
+     "VF ivoire",
+     "VF rouge"
+    ],
+    "drapeau.001": [
+     "VF ivoire",
+     "VF violet"
+    ]
+   }
+  },
+  "2": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.001",
+     "max_top": 0.137,
+     "reason": "Surface foulée par les visiteurs, haute de 14 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Lavandes.001",
+      "Portique de départ.001"
+     ],
+     "box": [
+      [
+       3.4847,
+       -1.7653,
+       0.1549
+      ],
+      [
+       3.6008,
+       -1.738,
+       0.2221
+      ]
+     ],
+     "reason": "Assemblage fixe de Lavandes et Portique de départ, épaisseur commune de 2.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "pile_pneus.050",
+      "pile_pneus.051"
+     ],
+     "box": [
+      [
+       -3.7882,
+       1.5689,
+       0.011
+      ],
+      [
+       -3.4809,
+       1.8328,
+       0.495
+      ]
+     ],
+     "reason": "Assemblage fixe de pile_pneus et pile_pneus, épaisseur commune de 26.0 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "drapeau.002",
+    "drapeau.003"
+   ],
+   "open_materials": {
+    "drapeau.002": [
+     "VF ivoire",
+     "VF rouge"
+    ],
+    "drapeau.003": [
+     "VF ivoire",
+     "VF violet"
+    ]
+   }
+  },
+  "3": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.002",
+     "max_top": 0.137,
+     "reason": "Surface foulée par les visiteurs, haute de 14 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Lavandes.002",
+      "Portique de départ.002"
+     ],
+     "box": [
+      [
+       4.1759,
+       -1.754,
+       0.1559
+      ],
+      [
+       4.2513,
+       -1.738,
+       0.2141
+      ]
+     ],
+     "reason": "Assemblage fixe de Lavandes et Portique de départ, épaisseur commune de 1.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "pile_pneus.064",
+      "pile_pneus.105"
+     ],
+     "box": [
+      [
+       -9.7042,
+       -0.5802,
+       0.008
+      ],
+      [
+       -9.1966,
+       -0.2253,
+       0.501
+      ]
+     ],
+     "reason": "Assemblage fixe de pile_pneus et pile_pneus, épaisseur commune de 35.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "pile_pneus.065",
+      "pile_pneus.106"
+     ],
+     "box": [
+      [
+       -9.8799,
+       -1.8426,
+       0.008
+      ],
+      [
+       -9.3324,
+       -1.3994,
+       0.504
+      ]
+     ],
+     "reason": "Assemblage fixe de pile_pneus et pile_pneus, épaisseur commune de 43.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "pile_pneus.066",
+      "pile_pneus.107"
+     ],
+     "box": [
+      [
+       -9.709,
+       -3.0333,
+       0.008
+      ],
+      [
+       -9.1369,
+       -2.5141,
+       0.504
+      ]
+     ],
+     "reason": "Assemblage fixe de pile_pneus et pile_pneus, épaisseur commune de 49.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "pile_pneus.090",
+      "pile_pneus.091"
+     ],
+     "box": [
+      [
+       -3.445,
+       2.471,
+       0.008
+      ],
+      [
+       -2.9791,
+       2.687,
+       0.492
+      ]
+     ],
+     "reason": "Assemblage fixe de pile_pneus et pile_pneus, épaisseur commune de 21.2 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Tour de chrono",
+    "drapeau.004",
+    "drapeau.005"
+   ],
+   "open_materials": {
+    "Tour de chrono": [
+     "VF jaune"
+    ],
+    "drapeau.004": [
+     "VF ivoire",
+     "VF rouge"
+    ],
+    "drapeau.005": [
+     "VF ivoire",
+     "VF violet"
+    ]
+   }
+  },
+  "4": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.003",
+     "max_top": 0.137,
+     "reason": "Surface foulée par les visiteurs, haute de 14 cm. Le contrôle des pieds reste actif."
+    }
+   ],
+   "nappes": [
+    "Tour de chrono.001",
+    "drapeau.006",
+    "drapeau.007"
+   ],
+   "open_materials": {
+    "Tour de chrono.001": [
+     "VF jaune"
+    ],
+    "drapeau.006": [
+     "VF ivoire",
+     "VF rouge"
+    ],
+    "drapeau.007": [
+     "VF ivoire",
+     "VF violet"
+    ]
+   }
+  },
+  "5": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.004",
+     "max_top": 0.137,
+     "reason": "Surface foulée par les visiteurs, haute de 14 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Projecteurs",
+      "Sol.005"
+     ],
+     "box": [
+      [
+       -10.0788,
+       6.3873,
+       0.198
+      ],
+      [
+       10.0788,
+       6.5957,
+       0.222
+      ]
+     ],
+     "reason": "Assemblage fixe de Projecteurs et Sol, épaisseur commune de 2.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "pile_pneus.158",
+      "pile_pneus.159"
+     ],
+     "box": [
+      [
+       1.6564,
+       2.2269,
+       0.008
+      ],
+      [
+       2.1328,
+       2.4795,
+       0.492
+      ]
+     ],
+     "reason": "Assemblage fixe de pile_pneus et pile_pneus, épaisseur commune de 24.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "pile_pneus.166",
+      "pile_pneus.168"
+     ],
+     "box": [
+      [
+       1.2795,
+       -2.0079,
+       0.008
+      ],
+      [
+       1.6019,
+       -1.5121,
+       0.492
+      ]
+     ],
+     "reason": "Assemblage fixe de pile_pneus et pile_pneus, épaisseur commune de 31.8 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "pile_pneus.167",
+      "pile_pneus.168"
+     ],
+     "box": [
+      [
+       1.0179,
+       -1.9391,
+       0.008
+      ],
+      [
+       1.1553,
+       -1.5778,
+       0.489
+      ]
+     ],
+     "reason": "Assemblage fixe de pile_pneus et pile_pneus, épaisseur commune de 13.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "pile_pneus.167",
+      "pile_pneus.169"
+     ],
+     "box": [
+      [
+       0.5713,
+       -1.9748,
+       0.008
+      ],
+      [
+       0.8214,
+       -1.5315,
+       0.492
+      ]
+     ],
+     "reason": "Assemblage fixe de pile_pneus et pile_pneus, épaisseur commune de 24.6 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Tour de chrono.002",
+    "drapeau.008",
+    "drapeau.009"
+   ],
+   "open_materials": {
+    "Tour de chrono.002": [
+     "VF jaune"
+    ],
+    "drapeau.008": [
+     "VF ivoire",
+     "VF rouge"
+    ],
+    "drapeau.009": [
+     "VF ivoire",
+     "VF violet"
+    ]
+   }
+  }
+ },
+ "regles": "3f0ca1e728fcb60f"
+}

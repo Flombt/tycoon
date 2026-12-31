@@ -1,0 +1,15 @@
+{
+ "modele": "terrasses/restanques",
+ "taille": "moyen",
+ "raisons": [
+  "demandé dans le concept"
+ ],
+ "ensuite": [],
+ "style": {
+  "graine": 23995,
+  "essence": "feuillu/sapin",
+  "matiere": "pierre",
+  "couleurs": "abc",
+  "abri": "voile"
+ }
+}

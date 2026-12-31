@@ -1,0 +1,627 @@
+{
+    "verifie": [
+        "Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran",
+        "Vue haut droite · ouverture · 28 px à droite pour 100 px de montée",
+        "Simulation à la capture · 1 véhicule(s) en mouvement, 1 en activité",
+        "Ouverture · 9 visiteurs, 3 ensembles, 1 mécanisme(s)",
+        "Activité et service payants ouverts dès le départ",
+        "Premier pas · circulation et attraction actives ensemble",
+        "billetterie · 9 passages en 180 s · 36 pièces · première vente à 1,0 s",
+        "piste · 22 passages en 180 s · 132 pièces · première vente à 13,0 s",
+        "buvette · 7 passages en 180 s · 21 pièces · première vente à 74,0 s",
+        "Prochaine attraction · Défi du pit-stop",
+        "Point d’information visible et cliquable, fiche de l’entrée, retour au répertoire et solde intact",
+        "Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran",
+        "Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran",
+        "Véhicules · cinq témoins de séparation à l’écran",
+        "Ouverture de la boutique au pointeur et retour à la carte",
+        "Vidéo interrompue sans consommation de l’offre",
+        "Offre identique par le bouton et par le véhicule avec un car à quai",
+        "Gains normaux conservés sans pub",
+        "Le déplacement de la caméra n’ouvre et n’achète rien",
+        "Recentrage",
+        "Vue haut droite · après déplacement · 28 px à droite pour 100 px de montée",
+        "Vue haut droite · dézoom · 28 px à droite pour 100 px de montée",
+        "Vue haut droite · dézoom · 28 px à droite pour 100 px de montée",
+        "Zoom dans les deux sens · molette 1 et 120",
+        "Toucher un bâtiment ouvre sa fiche",
+        "Défiler sur un bouton d’achat n’achète rien",
+        "Un appui achète un seul niveau",
+        "Un devis déjà payé est refusé",
+        "Toucher en dehors ferme la fiche",
+        "Chacun marche sur un chemin dessiné, au départ",
+        "Le terrain s’agrandit avec chaque bâtiment ; avant l’achat, la forêt ne montre rien",
+        "Chacun marche sur un chemin dessiné, après une ouverture",
+        "molette réglages · 486×864 · aller et retour sans zoom ni achat",
+        "molette réglages · 486×864 texte agrandi · aller et retour sans zoom ni achat",
+        "molette réglages · 390×844 · aller et retour sans zoom ni achat",
+        "molette réglages · 390×844 texte agrandi · aller et retour sans zoom ni achat",
+        "molette réglages · 360×640 · aller et retour sans zoom ni achat",
+        "molette réglages · 360×640 texte agrandi · aller et retour sans zoom ni achat",
+        "54 fiches lues sur 3 formats, texte normal et agrandi",
+        "Zone sûre avec encoche et barre du bas",
+        "Travaux · installation · attente à 99 % puis niveau 2 / 5",
+        "Travaux · parking · attente à 99 % puis niveau 3 / 10",
+        "Deux profils indépendants, partie reprise avec ses visiteurs",
+        "Tout au maximum depuis les réglages, sans toucher aux sauvegardes, puis retour à la partie",
+        "Échec du disque simulé, joyaux et identifiant de commande annulés ensemble",
+        "Réinitialisation annulée si la sauvegarde ne peut pas être écrite",
+        "Sauvegarde rétablie dès la libération du dossier",
+        "Sauvegarde écrite et relue",
+        "Sans argent, rien ne s’achète, et le bouton montre seulement le prix",
+        "Suivre un visiteur, puis reprendre la main en glissant",
+        "Renommer et réinitialiser demandent une confirmation, le retour fonctionne",
+        "Passagers en mouvement · Piste des Lavandes",
+        "Passagers en mouvement · Anneau de glisse",
+        "Passagers en mouvement · Le Grand Huit",
+        "Passagers en mouvement · Scène du podium",
+        "Tous les niveaux construits jusqu’au dernier dans le vrai lecteur",
+        "Chacun marche sur un chemin dessiné, parc complet",
+        "Attraction vedette · Le Grand Huit",
+        "Vue haut droite · panorama · 28 px à droite pour 100 px de montée",
+        "Passagers en mouvement · Piste des Lavandes",
+        "Passagers en mouvement · Anneau de glisse",
+        "Passagers en mouvement · Le Grand Huit",
+        "Passagers en mouvement · Scène du podium",
+        "Temps du lecteur hors écran, sans présentation à l’écran"
+    ],
+    "defauts": [],
+    "mesures": [
+        {
+            "nom": "cas géométriques de passage",
+            "valeur": 20.0
+        },
+        {
+            "nom": "paysage_accueil_x",
+            "valeur": -3.3761613368988039
+        },
+        {
+            "nom": "paysage_accueil_z",
+            "valeur": -1.7896754741668702
+        },
+        {
+            "nom": "paysage_accueil_largeur",
+            "valeur": 43.048179626464847
+        },
+        {
+            "nom": "paysage_accueil_elements",
+            "valeur": 6894.0
+        },
+        {
+            "nom": "paysage_accueil_visibles",
+            "valeur": 5038.0
+        },
+        {
+            "nom": "haut_billetterie",
+            "valeur": 0.560763955116272
+        },
+        {
+            "nom": "haut_piste",
+            "valeur": 0.8129711151123047
+        },
+        {
+            "nom": "haut_buvette",
+            "valeur": 0.6629049777984619
+        },
+        {
+            "nom": "amorce_pas",
+            "valeur": 2970.0
+        },
+        {
+            "nom": "premiere_vente_pas_billetterie",
+            "valeur": 31.0
+        },
+        {
+            "nom": "premiere_vente_pas_piste",
+            "valeur": 391.0
+        },
+        {
+            "nom": "premiere_vente_pas_buvette",
+            "valeur": 2219.0
+        },
+        {
+            "nom": "lumiere_initiale",
+            "valeur": 1.0399999618530274
+        },
+        {
+            "nom": "lumiere_douce",
+            "valeur": 0.8319999575614929
+        },
+        {
+            "nom": "lumiere_forte",
+            "valeur": 1.2480000257492066
+        },
+        {
+            "nom": "portrait_390_844_x",
+            "valeur": -3.3208506107330324
+        },
+        {
+            "nom": "portrait_390_844_z",
+            "valeur": -2.0615367889404299
+        },
+        {
+            "nom": "portrait_390_844_largeur",
+            "valeur": 43.048179626464847
+        },
+        {
+            "nom": "portrait_390_844_haut_billetterie",
+            "valeur": 0.5520588755607605
+        },
+        {
+            "nom": "portrait_390_844_haut_piste",
+            "valeur": 0.7592433094978333
+        },
+        {
+            "nom": "portrait_390_844_haut_buvette",
+            "valeur": 0.6359661221504211
+        },
+        {
+            "nom": "portrait_360_640_x",
+            "valeur": -3.3761613368988039
+        },
+        {
+            "nom": "portrait_360_640_z",
+            "valeur": -1.7896754741668702
+        },
+        {
+            "nom": "portrait_360_640_largeur",
+            "valeur": 43.048179626464847
+        },
+        {
+            "nom": "portrait_360_640_haut_billetterie",
+            "valeur": 0.560763955116272
+        },
+        {
+            "nom": "portrait_360_640_haut_piste",
+            "valeur": 0.8129711151123047
+        },
+        {
+            "nom": "portrait_360_640_haut_buvette",
+            "valeur": 0.6629049777984619
+        },
+        {
+            "nom": "visite_navette_niveau",
+            "valeur": 2.0
+        },
+        {
+            "nom": "visite_navette_pas",
+            "valeur": 1800.0
+        },
+        {
+            "nom": "visite_navette_positions",
+            "valeur": 262.0
+        },
+        {
+            "nom": "visite_navette_recouvrements",
+            "valeur": 0.0
+        },
+        {
+            "nom": "visite_navette_ecart_px",
+            "valeur": 178.35513305664063
+        },
+        {
+            "nom": "visite_arrivee_images",
+            "valeur": 116.0
+        },
+        {
+            "nom": "visite_depart_images",
+            "valeur": 198.0
+        },
+        {
+            "nom": "visite_recouvrements",
+            "valeur": 6.0
+        },
+        {
+            "nom": "visite_cadrages",
+            "valeur": 7.0
+        },
+        {
+            "nom": "visite_ecart_px",
+            "valeur": 3.2257652282714845
+        },
+        {
+            "nom": "Largeur après un cran 1",
+            "valeur": 35.95686340332031
+        },
+        {
+            "nom": "Largeur après un cran 120",
+            "valeur": 35.95686340332031
+        },
+        {
+            "nom": "commandes_texte_486_normal",
+            "valeur": 15.0
+        },
+        {
+            "nom": "molette réglages · 486×864 · avant",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 486×864 · aller",
+            "valeur": 72.0
+        },
+        {
+            "nom": "molette réglages · 486×864 · retour",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 486×864 · dérive caméra m",
+            "valeur": 0.0
+        },
+        {
+            "nom": "commandes_texte_486_agrandi",
+            "valeur": 18.0
+        },
+        {
+            "nom": "molette réglages · 486×864 texte agrandi · avant",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 486×864 texte agrandi · aller",
+            "valeur": 72.0
+        },
+        {
+            "nom": "molette réglages · 486×864 texte agrandi · retour",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 486×864 texte agrandi · dérive caméra m",
+            "valeur": 0.0
+        },
+        {
+            "nom": "commandes_texte_390_normal",
+            "valeur": 15.0
+        },
+        {
+            "nom": "molette réglages · 390×844 · avant",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 390×844 · aller",
+            "valeur": 72.0
+        },
+        {
+            "nom": "molette réglages · 390×844 · retour",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 390×844 · dérive caméra m",
+            "valeur": 0.0
+        },
+        {
+            "nom": "commandes_texte_390_agrandi",
+            "valeur": 18.0
+        },
+        {
+            "nom": "molette réglages · 390×844 texte agrandi · avant",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 390×844 texte agrandi · aller",
+            "valeur": 72.0
+        },
+        {
+            "nom": "molette réglages · 390×844 texte agrandi · retour",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 390×844 texte agrandi · dérive caméra m",
+            "valeur": 0.0
+        },
+        {
+            "nom": "commandes_texte_360_normal",
+            "valeur": 15.0
+        },
+        {
+            "nom": "molette réglages · 360×640 · avant",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 360×640 · aller",
+            "valeur": 72.0
+        },
+        {
+            "nom": "molette réglages · 360×640 · retour",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 360×640 · dérive caméra m",
+            "valeur": 0.0
+        },
+        {
+            "nom": "commandes_texte_360_agrandi",
+            "valeur": 18.0
+        },
+        {
+            "nom": "molette réglages · 360×640 texte agrandi · avant",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 360×640 texte agrandi · aller",
+            "valeur": 72.0
+        },
+        {
+            "nom": "molette réglages · 360×640 texte agrandi · retour",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 360×640 texte agrandi · dérive caméra m",
+            "valeur": 0.0
+        },
+        {
+            "nom": "fiches contrôlées",
+            "valeur": 54.0
+        },
+        {
+            "nom": "commandes_formats",
+            "valeur": 6.0
+        },
+        {
+            "nom": "commandes_cibles",
+            "valeur": 450.0
+        },
+        {
+            "nom": "commandes_points",
+            "valeur": 2250.0
+        },
+        {
+            "nom": "commandes_defilement",
+            "valeur": 114.0
+        },
+        {
+            "nom": "commandes_libelles",
+            "valeur": 1243.0
+        },
+        {
+            "nom": "commandes_agrandis",
+            "valeur": 618.0
+        },
+        {
+            "nom": "travaux_installation_niveau",
+            "valeur": 1.0
+        },
+        {
+            "nom": "travaux_installation_limite",
+            "valeur": 5.0
+        },
+        {
+            "nom": "travaux_installation_cycle",
+            "valeur": 1.0
+        },
+        {
+            "nom": "travaux_installation_attente_pct",
+            "valeur": 99.0
+        },
+        {
+            "nom": "travaux_installation_sortie_pct",
+            "valeur": 99.0
+        },
+        {
+            "nom": "travaux_installation_pas",
+            "valeur": 934.0
+        },
+        {
+            "nom": "travaux_installation_fin_pct",
+            "valeur": 40.0
+        },
+        {
+            "nom": "travaux_parking_niveau",
+            "valeur": 2.0
+        },
+        {
+            "nom": "travaux_parking_limite",
+            "valeur": 10.0
+        },
+        {
+            "nom": "travaux_parking_navette",
+            "valeur": 1.0
+        },
+        {
+            "nom": "travaux_parking_attente_pct",
+            "valeur": 99.0
+        },
+        {
+            "nom": "travaux_parking_pas",
+            "valeur": 272.0
+        },
+        {
+            "nom": "travaux_parking_fin_pct",
+            "valeur": 30.000001907348634
+        },
+        {
+            "nom": "ouverture tout au maximum ms",
+            "valeur": 1575.0
+        },
+        {
+            "nom": "3-ouverture-piste · passagers",
+            "valeur": 4.0
+        },
+        {
+            "nom": "3-ouverture-anneau · passagers",
+            "valeur": 2.0
+        },
+        {
+            "nom": "3-ouverture-huit · passagers",
+            "valeur": 2.0
+        },
+        {
+            "nom": "3-ouverture-podium · passagers",
+            "valeur": 1.0
+        },
+        {
+            "nom": "visiteurs du parc complet",
+            "valeur": 80.0
+        },
+        {
+            "nom": "paysage_parc_x",
+            "valeur": 0.0
+        },
+        {
+            "nom": "paysage_parc_z",
+            "valeur": 71.04999542236328
+        },
+        {
+            "nom": "paysage_parc_largeur",
+            "valeur": 116.74800109863281
+        },
+        {
+            "nom": "paysage_parc_elements",
+            "valeur": 6894.0
+        },
+        {
+            "nom": "paysage_parc_visibles",
+            "valeur": 4701.0
+        },
+        {
+            "nom": "quartier_1_batiments",
+            "valeur": 6.0
+        },
+        {
+            "nom": "quartier_1_cadres",
+            "valeur": 6.0
+        },
+        {
+            "nom": "quartier_1_masques",
+            "valeur": 0.0
+        },
+        {
+            "nom": "quartier_1_largeur",
+            "valeur": 61.03854751586914
+        },
+        {
+            "nom": "quartier_1_marge_px",
+            "valeur": 6.3697509765625
+        },
+        {
+            "nom": "quartier_1_debord_px",
+            "valeur": 0.0
+        },
+        {
+            "nom": "quartier_2_batiments",
+            "valeur": 4.0
+        },
+        {
+            "nom": "quartier_2_cadres",
+            "valeur": 4.0
+        },
+        {
+            "nom": "quartier_2_masques",
+            "valeur": 0.0
+        },
+        {
+            "nom": "quartier_2_largeur",
+            "valeur": 40.03334426879883
+        },
+        {
+            "nom": "quartier_2_marge_px",
+            "valeur": 9.71187973022461
+        },
+        {
+            "nom": "quartier_2_debord_px",
+            "valeur": 0.0
+        },
+        {
+            "nom": "quartier_3_batiments",
+            "valeur": 3.0
+        },
+        {
+            "nom": "quartier_3_cadres",
+            "valeur": 3.0
+        },
+        {
+            "nom": "quartier_3_masques",
+            "valeur": 0.0
+        },
+        {
+            "nom": "quartier_3_largeur",
+            "valeur": 36.32527160644531
+        },
+        {
+            "nom": "quartier_3_marge_px",
+            "valeur": 10.7032470703125
+        },
+        {
+            "nom": "quartier_3_debord_px",
+            "valeur": 0.0
+        },
+        {
+            "nom": "6-cycle · passagers",
+            "valeur": 1.0
+        },
+        {
+            "nom": "6-cycle-anneau · passagers",
+            "valeur": 1.0
+        },
+        {
+            "nom": "6-cycle-huit · passagers",
+            "valeur": 4.0
+        },
+        {
+            "nom": "6-cycle-podium · passagers",
+            "valeur": 2.0
+        },
+        {
+            "nom": "allées contrôlées sous le relief",
+            "valeur": 18.0
+        },
+        {
+            "nom": "couples pièce fixe hors relief et allée",
+            "valeur": 76.0
+        },
+        {
+            "nom": "couples rotation et allée",
+            "valeur": 18.0
+        },
+        {
+            "nom": "images de croissance contrôlées",
+            "valeur": 433.0
+        },
+        {
+            "nom": "image moyenne ms · vue proche",
+            "valeur": 0.27408868074417117
+        },
+        {
+            "nom": "image 95e centile ms · vue proche",
+            "valeur": 0.3323979675769806
+        },
+        {
+            "nom": "image moyenne ms · vue large",
+            "valeur": 0.23643070459365846
+        },
+        {
+            "nom": "image 95e centile ms · vue large",
+            "valeur": 0.2834042012691498
+        },
+        {
+            "nom": "mémoire Mo",
+            "valeur": 213.82421875
+        },
+        {
+            "nom": "lots de foule",
+            "valeur": 10.0
+        },
+        {
+            "nom": "sons joués",
+            "valeur": 55.0
+        },
+        {
+            "nom": "rendu hors écran",
+            "valeur": 1.0
+        }
+    ],
+    "termine": true,
+    "masquee": false,
+    "premiereMinute": false,
+    "integrale": true,
+    "achat": {
+        "lieu": "",
+        "action": "",
+        "prix": 0,
+        "avant": 0,
+        "apres": 0,
+        "apresEffet": 0,
+        "niveauAvant": 0,
+        "niveauApres": 0,
+        "secondes": 0.0,
+        "verifie": false
+    }
+}
