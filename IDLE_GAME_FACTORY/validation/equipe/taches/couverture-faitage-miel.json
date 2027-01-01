@@ -1,0 +1,7 @@
+{
+  "titre": "Placer le nom du Verger derrière l’abeille sur deux appuis",
+  "controle": "Comparer les profils des cinq niveaux et relire le titre à l’ouverture, au guichet et pendant la vente au quatrième parking. Conserver tous les postes et les trajets.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/exemples/modeles/abeilles.py"
+  ]
+}

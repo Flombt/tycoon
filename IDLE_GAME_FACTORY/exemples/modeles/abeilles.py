@@ -9,8 +9,8 @@ from math import cos, sin, tau, pi
 import communs
 from vf import PILE
 from gabarits import (
-    allees_manege, box, boule, cyl, emit, employe, enseigne_inclinee, gabarit, loft, mobile, part, place, poutre,
-    s, store_cabine, support_degage, texte, totem, tube,
+    allees_manege, box, boule, cyl, emit, employe, enseigne_guichet, gabarit, loft, mobile, part, place, poutre,
+    montant_enseigne, s, store_cabine, support_degage, texte, totem, tube,
 )
 
 
@@ -237,13 +237,22 @@ def pavillon(n):
                 if n >= 4:
                     box((x+.21,cy,sommet+.46), (.445,.056,.29), au, b=.02)
         if entree:
-            pente = math.atan2(min(.91, .24*profondeur)+.01, profondeur*.5-.19)
-            milieu = cy - profondeur*.5 + .55
-            niveau = h + .15 + .55*math.tan(pente)
-            enseigne_inclinee(s.titre.upper(), (0, milieu, niveau+.008), min(largeur+.72, 7.88),
-                              1.04+.04*n, math.degrees(pente), fond='nuit')
             for v in PILE[-1].v:
                 v.x += cx
+    if entree:
+        # Le nom se lit au-dessus de l'abeille, même quand les cadrans des
+        # clients occupent la façade. Les deux appuis suivent le pan arrière.
+        fond_toit = cy + profondeur*.5
+        milieu, niveau = fond_toit-.16, sommet+1.43
+        hauteur, angle = 1.04+.04*n, 32
+        pente = (min(.91, .24*profondeur)+.01) / (profondeur*.5-.19)
+        with part('Montants du panneau'):
+            for cote in (-1, 1):
+                x = cx + cote*(largeur*.5-.71)
+                pied = h+.15+(fond_toit-milieu)*pente
+                montant_enseigne((x, milieu, niveau), hauteur, angle, pied, -math.degrees(math.atan(pente)))
+        enseigne_guichet(s.titre.upper(), (cx, milieu, niveau), min(largeur+.72, 7.88),
+                         hauteur, angle, fond='nuit')
     for cote in (-1,1):
         with part('Jardinière'):
             bac(cote*(s.l/2-.54), -1.27, 'framboise' if not entree else 'jaune', .81)
