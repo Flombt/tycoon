@@ -305,6 +305,35 @@ class Vitrines(unittest.TestCase):
         regard.image(self.f, vues[0]).unlink()
         self.assertIn("public · captures absentes", str(regard.defauts(self.d)))
 
+    def test_questions_changees_sur_des_images_identiques(self):
+        ou = self.juger()
+        fichier = ou / "verdict.json"
+        detail = lire(fichier)
+        self.assertEqual(detail["serie"], regard._serie(detail["vues"]))
+        premiere, *suite = regard.POINTS
+        modifiee = (premiere[0], premiere[1] + " Une nouvelle question ?", *premiere[2:])
+        for avis in (detail, {k: v for k, v in detail.items() if k != "vues"}):
+            ecrire(fichier, avis)
+            with patch.object(regard, "POINTS", (modifiee, *suite)):
+                self.assertIn("Série", str(regard.defauts(self.d)))
+            self.assertEqual(regard.defauts(self.d), [])
+            ecrire(fichier, {k: v for k, v in avis.items() if k != "serie"})
+            self.assertIn("Série", str(regard.defauts(self.d)))
+        ecrire(self.f / "etat.json", dict(paquet_fige=True))
+        self.juger()
+        ancien = {k: v for k, v in lire(fichier).items() if k != "serie"}
+        ecrire(fichier, ancien)
+        self.assertIn("Série", str(regard.defauts(self.d)))
+        (ou / "a-remplir.json").unlink()
+        self.assertIn("Série", str(regard.defauts(self.d)))
+        for invalide in ({}, {"vues": ancien["vues"]}, ancien | {"captures": {}}, ancien | {"vues": {}}):
+            ecrire(ou / "a-remplir.json", invalide)
+            self.assertIn("Série", str(regard.defauts(self.d)))
+        ecrire(ou / "a-remplir.json", ancien)
+        self.assertEqual(regard.defauts(self.d), [])
+        ecrire(fichier, ancien | {"vues": {}})
+        self.assertIn("captures ont changé", str(regard.defauts(self.d)))
+
     def test_juges_references_et_phrases_propres_aux_deux_formats(self):
         ou = self.juger()
         avis = lire(ou / "verdict.json")
@@ -354,6 +383,7 @@ class Vitrines(unittest.TestCase):
         for point in regard.POINTS:
             self.assertIn(point[1], consigne)
         serie = regard._serie(avis.pop("vues"))
+        self.assertEqual(serie, avis.pop("serie"))
         self.assertIn(serie, consigne)
         self.assertEqual(serie, regard._serie(regard.vues(self.f)))
         for invalide in ({}, dict(serie=""), dict(serie=True), dict(serie=serie, vues={}),

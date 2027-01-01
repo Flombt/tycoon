@@ -310,6 +310,16 @@ class Audit(unittest.TestCase):
         self.assertEqual(avant, public.read_text(encoding="utf-8"))
         audit.generer(self.p)  # La version locale reste disponible.
 
+    def test_nom_canonique_exige_meme_sans_reference(self):
+        a = audit.base()
+        op = dict(nom="Cadrer les écrans", avant="partiel", apres="complet", preuve="Mesure")
+        a["couverture"]["camera"]["operations"] = [op, dict(op, nom="  CADRER  les  e\u0301crans ")]
+        ecrire(self.p.f / "audit.json", a)
+        for partage in (False, True):
+            with self.assertRaises(Refus):
+                audit.generer(self.p, partage=partage)
+        self.assertFalse((self.p.f / "AUDIT-grille.json").exists())
+
     def test_partage_html_et_grille_transportable(self):
         notes = self.p.f / "audit.json"
         self.p.concept.pop("titre", None)

@@ -260,6 +260,10 @@ def verifier_stores(i, n, niveau):
     noms = {f"store_{j}" for j in cabines}
     if not noms and not stores:
         return erreurs
+    # Avant l'assemblage, seul le concept porte le mode. Le lecteur ne ferme
+    # les stores que pour les services individuels.
+    if i.get("mode") == "groupe" or i.get("batch"):
+        erreurs.append(f"{i['id']} N{n} · cabine incompatible avec le mode groupe, utiliser le mode poste")
     if (len(stores) != len(cabines) or any(not isinstance(m.get("nom"), str) for m in stores)
             or {m["nom"] for m in stores} != noms):
         return erreurs + [f"{i['id']} N{n} · un store numéroté par place de cabine attendu"]
@@ -283,7 +287,7 @@ def verifier_stores(i, n, niveau):
                     or not .01 <= haut[axe] - bas[axe] <= .15 or not .04 <= haut[1] - bas[1] <= .3
                     or abs(haut[1] - pivot[1]) > .001 or bas[1] - poste[1] < 1.6
                     or any(abs(pivot[k] - (haut[k] + bas[k]) / 2) > .011 for k in (0, 2))
-                    or abs(pivot[axe] - poste[axe]) < .3 or i.get("batch")):
+                    or abs(pivot[axe] - poste[axe]) < .3):
                 raise ValueError
 
             def franchit(trajet):

@@ -227,10 +227,11 @@ def preparer(dossier):
         'summary{cursor:pointer;padding:16px 0;font-weight:bold}</style>'
         + "".join(blocs), encoding="utf-8")
     empreintes = _empreintes(f, vus, vitrines)
-    modele = dict(juge="regard-exterieur", a_construit=None, vues=empreintes, captures=dict.fromkeys(empreintes, ""),
+    serie = _serie(empreintes)
+    modele = dict(juge="regard-exterieur", a_construit=None, serie=serie, vues=empreintes, captures=dict.fromkeys(empreintes, ""),
                   points=[dict(id=cle, verdict="", constat="") for cle in CLES])
     ecrire(ou / "a-remplir.json", modele)
-    (ou / "consigne.txt").write_text(CONSIGNE.format(serie=_serie(empreintes)) + "\n".join(consignes) + "\n",
+    (ou / "consigne.txt").write_text(CONSIGNE.format(serie=serie) + "\n".join(consignes) + "\n",
                                     encoding="utf-8")
     return ou
 
@@ -250,7 +251,15 @@ def defauts(dossier):
         vus = captures(f, vitrines)
         erreurs = _verifier_vitrines(f, vitrines, copies=True)
         empreintes = _empreintes(f, vus, vitrines)
-        if v.get("juge") != "regard-exterieur" or ("serie" in v and v["serie"] != _serie(empreintes)):
+        # Une ancienne archive pouvait décrire chaque vue sans l'empreinte des questions.
+        # Les nouveaux formulaires détaillés et la consigne courte engagent la même série.
+        archive = False
+        if "serie" not in v and "vues" in v and lire(f / "etat.json", {}).get("paquet_fige") is True:
+            ancien = lire(f / "regard/a-remplir.json", {})
+            archive = (isinstance(ancien, dict) and "serie" not in ancien and ancien.get("vues") == empreintes
+                       and ancien.get("juge") == "regard-exterieur" and isinstance(ancien.get("captures"), dict)
+                       and set(ancien["captures"]) == set(empreintes))
+        if v.get("juge") != "regard-exterieur" or (not archive and v.get("serie") != _serie(empreintes)):
             erreurs.append("Série ou lecteur différent du dossier remis au juge.")
         for ref in sorted({r for _, _, _, r, _ in POINTS if r}):
             copie = f / "regard" / f"attendu-{ref}.png"
@@ -258,6 +267,8 @@ def defauts(dossier):
                 erreurs.append(f"{ref} · référence remise au juge absente ou modifiée.")
     except Refus as exc:
         return exc.defauts
+    except (ValueError, TypeError, AttributeError):
+        return ["État ou formulaire du regard extérieur illisible. Refaire contrôler les captures."]
     except OSError as exc:
         return [f"Captures illisibles · {exc}"]
     if v.get("a_construit") is not False:

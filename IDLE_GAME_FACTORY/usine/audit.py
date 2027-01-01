@@ -55,7 +55,7 @@ def verifier(audit):
                     or any(op.get(c) not in NIVEAUX for c in ("avant", "apres"))):
                 erreurs.append(f"{k} · nom, preuve et niveaux de l’opération attendus")
                 continue
-            nom = op["nom"].strip().casefold()
+            nom = _canonique(op["nom"])
             if nom in vus:
                 erreurs.append(f"{k} · opération en double · {nom}")
             vus.add(nom)

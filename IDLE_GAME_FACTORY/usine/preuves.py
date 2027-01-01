@@ -296,9 +296,16 @@ def vues_cabines(site, mesures=None, fige=False):
         return [], []
     vues, essais, erreurs = [], {}, []
     for f in site.get("facilities", []):
-        if f.get("batch"):
-            continue
         niveaux = f.get("levels") or []
+        if f.get("batch"):
+            # La revue des manèges n'exerce aucun store, même si une cabine
+            # n'apparaît qu'à un niveau intermédiaire.
+            for n, niveau in enumerate(niveaux if isinstance(niveaux, list) else (), 1):
+                places = niveau.get("places") if isinstance(niveau, dict) else None
+                if isinstance(places, list) and any(isinstance(p, dict) and p.get("mode") == "cabine" for p in places):
+                    erreurs.append(f"{f.get('id')} N{n} · cabine incompatible avec le mode groupe, utiliser le mode poste")
+                    break
+            continue
         prive = f.get("role") in ("toilet", "change")
         for n in sorted({1, len(niveaux)}) if niveaux else ():
             places = niveaux[n - 1].get("places") or []

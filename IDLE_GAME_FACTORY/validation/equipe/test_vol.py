@@ -8,6 +8,37 @@ from usine import assemblage, modeles, unity
 
 
 class Cabines(unittest.TestCase):
+    def test_refuser_le_groupe_avant_et_apres_assemblage(self):
+        from usine import preuves
+        installation = dict(id="vestiaires", role="change", decor3d="cabines", mode="poste",
+                            paliers=[dict(places=1, duree=8)])
+        place = dict(mode="cabine", access=[0, 0, -2, 0, 0, .5], ride=[0, 0, .5], leave=[0, 0, .5, 0, 0, -2])
+        store = dict(nom="store_0", sorte="store", pivot=[0, 2, 0],
+                     volume=[[-.47, 1.88, -.03], [.47, 2, .03]])
+        niveau = dict(mobiles=[store], places=[place])
+        self.assertEqual(unity.verifier_stores(installation, 1, niveau), [])
+        for changement in (dict(mode="groupe"), dict(batch=True), dict(mode="groupe", decor3d="sur-mesure")):
+            with self.subTest(changement=changement):
+                erreurs = unity.verifier_stores(installation | changement, 1, niveau)
+                self.assertIn("groupe", str(erreurs))
+
+        poste = dict(id="vestiaires", role="change", batch=False, levels=[niveau])
+        mesures = {f"6-cabines-vestiaires-1 · stores {etat}": 1 for etat in ("ouverts", "fermés")}
+        self.assertEqual(preuves.vues_cabines(dict(facilities=[poste]), mesures),
+                         (["5-service-vestiaires", "6-cabines-vestiaires-1"], []))
+        collectif = dict(places=[dict(mode="manege")])
+        mixte = dict(id="mixte", role="activity", batch=True, levels=[collectif, niveau, collectif])
+        for installation_assemblee, n in ((poste | dict(batch=True), 1), (mixte, 2)):
+            site = dict(facilities=[installation_assemblee])
+            with self.subTest(id=installation_assemblee["id"]):
+                erreurs = preuves.vues_cabines(site)[1]
+                self.assertIn("groupe", str(erreurs))
+                self.assertIn(f"{installation_assemblee['id']} N{n}", str(erreurs))
+                self.assertEqual(preuves.vues_cabines(site, {}, fige=True), ([], []))
+        roue = dict(id="roue", role="activity", mode="groupe", batch=True, levels=[collectif])
+        self.assertEqual(unity.verifier_stores(roue, 1, collectif), [])
+        self.assertEqual(preuves.vues_cabines(dict(facilities=[roue]), {}), ([], []))
+
     def test_verifier_les_ouvertures_et_le_poste_associe(self):
         i = dict(id="vestiaires", decor3d="cabines")
         def place(x):

@@ -54,7 +54,7 @@ Exécuter le plus petit cas qui échouait puis son témoin valide. Pour un rendu
 
 Garder le kit réutilisable sans chemins privés, sauvegardes ni ressources propres au jeu. Respecter les autorisations de publication de la tâche en cours.
 
-La même commande produit aussi `Fabrique/AUDIT-partage.html`, une version autonome avec recherche et impression, et `Fabrique/AUDIT-grille.json`, une référence sans constats ni journal. Le HTML reprend les constats et les chemins vérifiés. La grille ne retient que les domaines, niveaux, limites, questions et preuves. Relire ces textes avant de les transmettre. Les fichiers `AUDIT.md`, `AUDIT.html`, `audit.json` et le journal complet restent locaux. Un échec de préparation laisse les anciens brouillons en place, il faut obtenir une réussite avant de les republier.
+La commande `python -B -m usine audit "<jeu>" --partage` produit aussi `Fabrique/AUDIT-partage.html`, une version autonome avec recherche et impression, et `Fabrique/AUDIT-grille.json`, une référence sans constats ni journal. Le HTML reprend les constats et les chemins vérifiés. La grille ne retient que les domaines, niveaux, limites, questions et preuves. Relire ces textes avant de les transmettre. Les fichiers `AUDIT.md`, `AUDIT.html`, `audit.json` et le journal complet restent locaux. Un échec de préparation laisse les anciens brouillons en place, il faut obtenir une réussite avant de les republier.
 
 ## Comparer deux bilans de production
 

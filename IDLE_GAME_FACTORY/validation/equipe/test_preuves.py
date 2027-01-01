@@ -605,6 +605,7 @@ class DossierFictif:
             (f / f"paysage/{vue}.png").write_bytes(aplat(n))
         regard.preparer(self.d)
         ecrire(f / "regard/verdict.json", dict(juge="regard-exterieur", a_construit=False, vues=regard.vues(f),
+                                                  serie=lire(f / "regard/a-remplir.json")["serie"],
                                                   captures={v: f"Vue {v} : arbres, chemins et bâtiments finis." for v in regard.vues(f)}, points=[
             dict(id=cle, verdict="conforme", constat="Vue examinée à taille réelle.") for cle in regard.CLES]))
         ecrire(f / "demarche.json", fiche_complete(p.concept))
@@ -791,7 +792,9 @@ class Preuves(DossierFictif, unittest.TestCase):
                     self.sceller()
                     self.assertEqual(preuves.verifier(self.d), [])
                     # Une vue remplacée périme aussi le verdict du regard extérieur.
-                    erreurs = [e for e in erreurs if "depuis ce verdict" not in e]
+                    if "depuis ce verdict" in str(erreurs):
+                        self.assertIn("Série ou lecteur", str(erreurs))
+                    erreurs = [e for e in erreurs if "depuis ce verdict" not in e and "Série ou lecteur" not in e]
                     self.assertEqual(len(erreurs), 1, erreurs)
                     for motif in ("dupliquée", source, cible):
                         self.assertIn(motif, erreurs[0])
@@ -879,6 +882,7 @@ class Preuves(DossierFictif, unittest.TestCase):
         fichier = self.d / "Fabrique/regard/verdict.json"
         verdict = lire(fichier)
         verdict["vues"] = regard.vues(self.d / "Fabrique")
+        verdict["serie"] = regard._serie(verdict["vues"])
         verdict["captures"][plein] = "Groupe fictif en charge sur la roue."
         ecrire(fichier, verdict)
         cible = revue / (court + ".png")
