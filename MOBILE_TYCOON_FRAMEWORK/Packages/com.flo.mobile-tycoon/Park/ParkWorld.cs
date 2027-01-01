@@ -240,7 +240,7 @@ namespace MobileTycoon.Park
             ground = Ground();
             if (scenery != null) ground.Wander = scenery.land.Wander;
             gateIndex = Array.FindIndex(spec.facilities, f => f.role == "entrance");
-            Skyline = new ParkPanorama(spec, Flat, scenery != null, sheet.decor);
+            Skyline = new ParkPanorama(spec, Flat, scenery != null, sheet.decor, sheet.stages);
             crowd.Audience(Landmark, Skyline.Stand);
             Decorate();
             var entrance = spec.facilities[gateIndex];

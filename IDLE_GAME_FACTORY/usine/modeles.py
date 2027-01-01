@@ -11,6 +11,7 @@ from pathlib import Path
 
 from atelier import themes
 from . import parkings
+from . import commun as parametres
 from .commun import CACHE, USINE, Refus, dire, ecrire, empreinte, lire
 from .qa3d.dossier import digest, signature
 
@@ -118,7 +119,8 @@ def _cles(concept, dossier):
     cle = lambda *v: signature([source, *v])[:16]
     decor, titre = concept["ambiance"], concept.get("enseigne", concept["titre"])
     utiles = lambda i: {k: v for k, v in i.items() if k not in ("prix", "attrait", "accroche")}
-    r = {i["id"]: cle(utiles(i), themes.teinte(concept, i), decor, titre, gabarits.get(i.get("decor3d"), ""))
+    # La projection des enseignes se fait dans batir, avant export de chaque installation.
+    r = {i["id"]: cle(utiles(i), themes.teinte(concept, i), decor, titre, parametres.CAMERA, gabarits.get(i.get("decor3d"), ""))
          for i in concept["installations"]}
     r["communs"] = cle(decor_propre, decor, concept.get("evenement"), concept["theme"], sorted({(i.get("mode"), i.get("decor3d"), i.get("monture")) for i in concept["installations"]}, key=str))
     P = parkings.pour(concept)

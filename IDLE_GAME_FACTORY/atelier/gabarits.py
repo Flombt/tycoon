@@ -563,6 +563,69 @@ def support_degage(x, rayon, visees, limites, jeu=.02):
     return min(libres, key=lambda v: (abs(v - x), abs(v)))
 
 
+ENSEIGNE_CAISSE = 'Enseigne de guichet'
+
+
+def cadrans_masquants(sommets, places, camera):
+    """Coordonnées Blender (X, profondeur, hauteur), avant mise en rang des bâtiments."""
+    # ParkHud actualise le cadran au-dessus du client (1,66 m). À la limite
+    # de visibilité de 58 m, retenir tout le diamètre de 20 unités du panneau
+    # de 360, même si le lecteur réduit déjà le cadran. Marge pour son ombre.
+    pente, cap = map(R, camera)
+    c, s = math.cos(cap), math.sin(cap)
+    haut, fond = math.cos(pente), math.sin(pente)
+    def projeter(x, y, z):
+        return x*c - y*s, (y*c + x*s)*fond + z*haut
+    xs, ys = zip(*(projeter(*v) for v in sommets))
+    gauche, droite, bas, sommet = min(xs), max(xs), min(ys), max(ys)
+    rayon = 10*58/360
+    marge = 58/360
+    postes = []
+    for j, p in enumerate(places, 1):
+        if p['mode'] != 'guichet':
+            continue
+        x, y, z = p['ride'][0]
+        u, v = projeter(x, y, z+1.66)
+        if (gauche - rayon - marge <= u <= droite + rayon + marge
+                and sommet >= v - marge and bas <= v + 2*rayon + marge):
+            postes.append(j)
+    return postes
+
+
+def montant_enseigne(ancrage, hauteur, pente, pied, pente_toit, bois='bois', renfort='or_'):
+    """Un montant vertical et son renfort avant, taillés sur les deux pans.
+
+    Ancrage au dos du panneau, à mi-hauteur, à l'abscisse du montant.
+    Pied = cote de toiture au même aplomb. Pentes signées en degrés vers +Y.
+    """
+    x, y, z = ancrage
+    if not 0 <= pente < 90 or not -90 < pente_toit < 90:
+        raise ValueError("Pente incompatible avec un montant vertical")
+    t, toit = math.tan(R(pente)), math.tan(R(pente_toit))
+    a = .075
+    bras = .38 * hauteur * math.cos(R(pente))
+    # Les coupes du renfort reposent sur le dos et sur la face du montant.
+    # Leur position découle du même profil que les extrémités du montant.
+    bas = z - bras*t - 1.65*(bras-a)
+    haut = bas + .09*(1.65+t)
+    if bras-.09 <= a or bas <= pied+a*abs(toit) or haut >= z-a*t:
+        raise ValueError("Place insuffisante pour ancrer le renfort de l'enseigne")
+    def prisme(profil, largeur, couleur):
+        sommets = [(x+dx, y+dy, h) for dx in (-largeur/2, largeur/2) for dy, h in profil]
+        faces = [(3, 2, 1, 0), (4, 5, 6, 7)] + [(j, (j+1)%4, 4+(j+1)%4, 4+j) for j in range(4)]
+        emit(sommets, faces, couleur)
+    prisme([(-a, pied-a*toit), (a, pied+a*toit), (a, z+a*t), (-a, z-a*t)], .16, bois)
+    prisme([(-a, bas), (-a, haut), (.09-bras, z+(.09-bras)*t), (-bras, z-bras*t)], .10, renfort)
+
+
+def enseigne_guichet(titre, centre, largeur, hauteur, pente, **couleurs):
+    """Créer le panneau seul dans le repère du bâtiment. Ses appuis restent dans une autre pièce."""
+    if MOD[0]:
+        raise ValueError("Déclarer le panneau dans le bâtiment, hors des modules instanciés")
+    with part(ENSEIGNE_CAISSE):
+        enseigne_inclinee(titre, centre, largeur, hauteur, pente, **couleurs)
+
+
 def enseigne_inclinee(titre, centre, largeur, hauteur, pente, fond='teal', cadre='or_', encre='ivoire'):
     """Panneau parallèle au pan de toiture. Centre de la face arrière, pente en degrés depuis le sol."""
     if not titre.strip() or largeur < .6 or hauteur < .35 or not 0 <= pente <= 90:

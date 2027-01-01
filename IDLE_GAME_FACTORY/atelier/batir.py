@@ -16,6 +16,7 @@ ARG = sys.argv[sys.argv.index('--') + 1:]; OPT = dict(a.split('=', 1) for a in A
 sys.path.append(ICI + '/..')
 from usine import parkings as BIB
 from usine.carte import OFFICE, TAILLES
+from usine.commun import CAMERA
 CONCEPT = BIB.verser(json.load(open(FAB + '/concept.json', encoding='utf-8-sig')), FAB); SORTIE = JEU + '/Assets/Jeu/Modeles'; BLEND = FAB + '/Blender'; FICHES = FAB + '/fiches'
 if 'modele' in OPT: CONCEPT['parking'] = dict(CONCEPT['parking'], modele=OPT['modele'], taille=OPT.get('taille', 'moyen')); CONCEPT['parking'].pop('choix', None)
 sc = bpy.context.scene; s = G.s; TEINTES = themes.couleurs(CONCEPT['ambiance']); s.C = TEINTES; s.C['ambiance_'] = CONCEPT['ambiance']; s.titre = CONCEPT.get('enseigne', CONCEPT['titre'].upper())[:24]
@@ -161,6 +162,11 @@ def caler(L, B, assis, leve=False):
 def controler(i, n, q, col, R_, inconnues):
     d = []; l, p = i['emprise']; k = q['places']; P = G.PLACES; B, qui = surface(col); voies = q.get('voies', 1)
     if len(P) != k: d.append(f'{len(P)} places modelées pour {k} prévues')
+    for o in col.objects:
+        if o.type == 'MESH' and o.name.split('.')[0] == G.ENSEIGNE_CAISSE:
+            masques = G.cadrans_masquants((o.matrix_world @ v.co for v in o.data.vertices), P, CAMERA)
+            if masques:
+                d.append(f'enseigne dans la zone des cadrans de caisse aux postes {masques}')
     if i['mode'] == 'circuit' and len({x['lane'] for x in P}) != voies: d.append(f"{len({x['lane'] for x in P})} voies pour {voies} prévues")
     if inconnues: d.append('couleurs absentes de la palette : ' + ', '.join(inconnues))
     veg = (*themes.PLANTES, 'drapeau'); bati = [o for o in col.objects if o.type == 'MESH' and o.name.split('.')[0] not in veg]
@@ -286,6 +292,8 @@ def batiment(i):
                                 volume=[U(coords.min(0)), U(coords.max(0))]))
         fiche['niveaux'][n] = dict(triangles=tri, boite=boite, volume=volume, employes=emp, publics=pub, mobiles=mobiles,
                                    places=[dict(lane=x['lane'], mode=x['mode'], pose=x['pose'], prop=x['prop'], cap=round(x['cap']) % 360, access=plat(x['access']), ride=plat(x['ride']), leave=plat(x['leave'])) for x in G.PLACES])
+        if any(o.type == 'MESH' and o.name.split('.')[0] == G.ENSEIGNE_CAISSE for o in col.objects):
+            fiche['niveaux'][n]['enseigneGuichet'] = True
         formes[str(n)] = pieces + signature(R_.values()) + hashlib.sha256(repr(G.MOBILES).encode()).hexdigest()[:16]
         # une forme identique garde son fichier : la revue 3D déjà faite reste valable
         if 'sans-export' not in ARG and (formes[str(n)] != ancienne.get(str(n)) or not os.path.exists(f'{SORTIE}/{nom}.fbx')): exporter(nom, list(R_.values()))

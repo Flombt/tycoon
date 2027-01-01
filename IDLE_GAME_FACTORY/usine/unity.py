@@ -334,6 +334,8 @@ def vue(concept, carte, dossier):
             etapes.append(dict(id=i["id"], level=int(n), boite=[v for p in q["volume"] for v in p], employes=q["employes"], publics=q.get("publics", []),
                                mobiles=[dict(nom=m["nom"], sorte=m["sorte"], vitesse=m["vitesse"],
                                              volume=[v for p in m.get("volume", ()) for v in p]) for m in q["mobiles"]]))
+            if q.get("enseigneGuichet") is True:
+                etapes[-1]["counterSign"] = True
             pivots += [dict(modele=f"{i['id']}_{n}", nom=m["nom"], x=m["pivot"][0], y=m["pivot"][1], z=m["pivot"][2]) for m in q["mobiles"]]
         vues.append(dict(id=i["id"], icon=i.get("icone") or ICONES.get(i.get("decor3d")) or ROLES[i["role"]]))
     for n, q in lire(fiches / "parking.json")["niveaux"].items():

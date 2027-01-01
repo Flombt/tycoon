@@ -217,6 +217,37 @@ for col in bpy.data.collections:
                     self.assertGreaterEqual(min(min(m) for m in marches), -.06,
                                             f"{nom} · marche ajoutée sous l'eau {marches}")
 
+    def test_angle_de_vue_invalide_les_projections_des_batiments_seuls(self):
+        from unittest.mock import patch
+        from usine import commun
+        concept, _ = next(recettes_motifs())
+        with tempfile.TemporaryDirectory() as dossier:
+            avant = modeles.attendus(concept, Path(dossier))
+            with patch.object(commun, "CAMERA", (34, commun.CAMERA[1])):
+                apres = modeles.attendus(concept, Path(dossier))
+            self.assertEqual({nom for nom in avant if avant[nom] != apres[nom]},
+                             {i["id"] for i in concept["installations"]})
+
+    def test_enseigne_reservee_aux_niveaux_munis_du_panneau(self):
+        concept = json.loads((ICI.parents[1] / "exemples/ferme.json").read_bytes())
+        entree = next(i for i in concept["installations"] if i["role"] == "entrance")
+        concept["installations"] = [entree]
+        with tempfile.TemporaryDirectory() as dossier:
+            racine = Path(dossier)
+            fiches = racine / "Fabrique/fiches"
+            fiches.mkdir(parents=True)
+            (racine / "Fabrique/Site.json").write_text("{}", encoding="utf-8")
+            (fiches / "personnages.json").write_text('{"articulations":[],"poses":[]}', encoding="utf-8")
+            volume = dict(volume=[[0, 0, 0], [1, 1, 1]], employes=[], mobiles=[])
+            (fiches / "parking.json").write_text(json.dumps({"niveaux": {1: volume}}), encoding="utf-8")
+            niveaux = {1: volume, 2: dict(volume, enseigneGuichet=True),
+                       3: dict(volume, enseigneGuichet=False), 4: dict(volume, enseigneGuichet="non")}
+            (fiches / (entree["id"] + ".json")).write_text(json.dumps({"niveaux": niveaux}), encoding="utf-8")
+            unity.vue(concept, {"decor": []}, racine)
+            etapes = json.loads((racine / "Assets/Jeu/Donnees/Vue.json").read_bytes())["stages"]
+            self.assertEqual([(e["id"], e["level"], e["counterSign"]) for e in etapes if "counterSign" in e],
+                             [(entree["id"], 2, True)])
+
     def test_enseigne_et_montants_hors_des_lignes_de_visee(self):
         try:
             blender = modeles.blender()
@@ -227,6 +258,48 @@ for col in bpy.data.collections:
 from mathutils import Vector, Matrix
 sys.path[:0] = sys.argv[sys.argv.index('--')+1:]
 import vf, gabarits
+from usine.commun import CAMERA
+vf.MOD[0] = 1
+try: gabarits.enseigne_guichet('PARC', (0, 0, 3), 2.7, 1, 45)
+except ValueError: pass
+else: raise AssertionError("Une enseigne perdue dans un module a été acceptée")
+finally: vf.MOD[0] = 0
+coins = [(x, 3, z) for x in (-1, 1) for z in (3.8, 4)]
+poste = [dict(mode='guichet', ride=[(0, 0, 0)])]
+assert gabarits.cadrans_masquants(coins, poste, (46, -11.5)) == []
+assert gabarits.cadrans_masquants(coins, poste, (34, -11.5)) == [1]
+for dimensions in [(1, 32, 4.95, 0), (.3, 70, 2, 0), (1, 90, 2, 0)]:
+    try: gabarits.montant_enseigne((0, 0, 5), *dimensions)
+    except ValueError: pass
+    else: raise AssertionError("Un renfort sans place a été accepté")
+for n in range(1, 6):
+    postes = [dict(mode='guichet', ride=[((j-(n-1)/2)*1.22, -1.302, 0)]) for j in range(n)]
+    d, h = 3.06+n*.136, 2.14+n*.264
+    pente = math.atan2(min(.91,.24*d)+.01, d*.5-.19)
+    bas = (0, .57-d*.5+.55, h+.158+.55*math.tan(pente))
+    haut = (0, .57+d*.5-.16, h+min(.91, d*.24)+.275+1.43)
+    for angle in (0, 32, 48):
+        for cote in (-1, 1):
+            x, y, z = cote*((3.82+n*.771)*.5-.71), haut[1], haut[2]
+            vf.PILE[-1] = buf = vf.Buf()
+            pied = h+.15+.16*math.tan(pente)
+            gabarits.montant_enseigne((x, y, z), 1.04+.04*n, angle, pied, -math.degrees(pente))
+            assert len(buf.v) == 16
+            for j, v in enumerate(buf.v):
+                if j in (0, 1, 4, 5):
+                    assert abs(v.z - (pied - (v.y-y)*math.tan(pente))) < 1e-5
+                elif j in (8, 9, 12, 13):
+                    assert abs(v.y - (y-.075)) < 1e-5 and abs(v.x-x) < .08
+                    assert pied+.075*math.tan(pente) < v.z < z-.075*math.tan(math.radians(angle))
+                else:
+                    assert abs(v.z - (z + (v.y-y)*math.tan(math.radians(angle)))) < 1e-5
+                    assert math.hypot(v.y-y, v.z-z) < (1.04+.04*n)/2-.025
+    for origine, angle, attendus in [(bas, math.degrees(pente), list(range(1, n+1))), (haut, 32, [])]:
+        vf.PILE[-1] = buf = vf.Buf()
+        gabarits.enseigne_inclinee('MIEL EN VOL', origine, min(4.54+n*.771, 7.88), 1.04+.04*n, angle)
+        assert gabarits.cadrans_masquants(buf.v, postes, CAMERA) == attendus
+        assert not gabarits.cadrans_masquants(buf.v, [dict(mode='cabine')], CAMERA)
+        assert not gabarits.cadrans_masquants(buf.v, [dict(mode='guichet', ride=[(15, -1.302, 0)])], CAMERA)
 libre = gabarits.support_degage
 for n in range(1, 6):
     visees = [((j+.5-n)*.866+c*.151, .142) for j in range(2*n) for c in (-1, 1)]
@@ -264,7 +337,7 @@ for dimensions in [(' ', 3, 1, 0), ('ABC', .3, 1, 0), ('D', 1, .2, 0), ('A', 1, 
 print("ENSEIGNES_OK")
 """
         r = subprocess.run([blender, "-b", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1",
-                            "--python-expr", script, "--", str(atelier), str(atelier / "noyau")],
+                            "--python-expr", script, "--", str(atelier), str(atelier / "noyau"), str(atelier.parent)],
                            capture_output=True, encoding="utf-8", errors="replace", timeout=120)
         self.assertEqual(r.returncode, 0, (r.stdout + r.stderr)[-1500:])
         self.assertIn("ENSEIGNES_OK", r.stdout)

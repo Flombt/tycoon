@@ -37,7 +37,7 @@ namespace MobileTycoon.Park
 
         internal bool GateFitted { get; private set; }
 
-        internal ParkPanorama(ParkSpec s, Func<ParkShapes,string,Transform,GameObject> builder, bool composedLandscape, DecorSpec[] decor)
+        internal ParkPanorama(ParkSpec s, Func<ParkShapes,string,Transform,GameObject> builder, bool composedLandscape, DecorSpec[] decor, StageSpec[] stages)
         {
             spec=s; make=builder;
             gate=Array.FindIndex(s.facilities,f=>f.role=="entrance");
@@ -92,7 +92,9 @@ namespace MobileTycoon.Park
             landmark=Finish("Relief · "+style,ride,1);
             group.SetParent(landmark.transform,false);
             group=null;
-            GateFitted = Gate(s.facilities[gate], decor);
+            bool signedEntrance = stages != null && Array.Exists(stages,
+                stage => stage.level == 1 && stage.id == s.facilities[gate].id && stage.counterSign);
+            GateFitted = Gate(s.facilities[gate], decor, signedEntrance);
             if (GateFitted) Finish("Portique et enseigne",gate,0);
             if (service>=0)
             {
@@ -369,7 +371,7 @@ namespace MobileTycoon.Park
             return false;
         }
 
-        bool Gate(FacilitySpec f, DecorSpec[] decor)
+        bool Gate(FacilitySpec f, DecorSpec[] decor, bool signedEntrance)
         {
             if (!GateLine(spec, f, decor, out float z, out float left, out float lw, out float right, out float rw))
                 return false;
@@ -382,6 +384,16 @@ namespace MobileTycoon.Park
                 Post(u,0,z,size,.72f,Steel);
                 Post(u,.72f,z,Mathf.Min(.97f,size),.18f,Chalk);
                 Post(u,top-.58f,z,.98f,.54f,Gold);
+                // A named booth already spans the entrance. Keep its two
+                // checked side posts, but no second roof or flag over its text.
+                if (signedEntrance)
+                {
+                    Post(u,top-.04f,z,.84f,.14f,Steel);
+                    Ball(u,top+.51f,z,.43f,Milk);
+                    Post(u,top+.88f,z,.44f,.14f,Gold);
+                    Ball(u,top+1.1f,z,.11f,trim);
+                    continue;
+                }
                 Rod(V(u,top-1.6f,z),V(u-side*1.6f,top,z),.25f,Steel);
                 if (style!=Style.Space) Flag(u,top,z,2.4f,side==1?trim:Gold);
                 else
@@ -391,6 +403,7 @@ namespace MobileTycoon.Park
                     Ball(u,top+2.25f,z,.2f,Red);
                 }
             }
+            if (signedEntrance) return true;
             if(style==Style.Race || style==Style.Space)
             {
                 Box(x,top-.14f,z,2*span+.3f,.21f,1.54f,Night);
