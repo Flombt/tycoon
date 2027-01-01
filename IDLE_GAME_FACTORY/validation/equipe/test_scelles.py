@@ -539,6 +539,64 @@ class Scelles(unittest.TestCase):
         self.assertTrue(economie.stagnation(b["tentatives"]))
         self.assertEqual(a["decision"], "refusé")
 
+    def test_comparaison_occupation_du_meme_essai_sans_modifier_les_prix_ni_le_refus(self):
+        lieu = dict(id="lieu", role="rest", mode="poste", paliers=[dict(places=12)])
+        noms = economie.CHRONOMETRES + economie.SURETE
+        rare = {n: self._occupation(.01, 12, 1, 26) for n in noms}
+        essais = [dict(rare, actif=self._occupation(0, 12, 0, 1)),
+                  dict(rare, actif=self._occupation(.02, 12, 2, 44), maladroit=self._occupation(.05, 12, 5, 131)),
+                  {n: self._occupation(0, 12, 0, 0) for n in noms}]
+        b = self._calibrer(essais, installation=lieu)
+        prix = (self.d / "Fabrique/prix.json").read_bytes()
+        avant = self._calibrer([{n: dict(usage=r["usage"]) for n, r in e.items()} for e in essais],
+                               installation=lieu)
+        self.assertEqual(prix, (self.d / "Fabrique/prix.json").read_bytes())
+        for cle in ("tour_retenu", "tours", "defauts", "occupation", "profils"):
+            self.assertEqual(b[cle], avant[cle])
+        for tour, ref in zip(b["tentatives"], avant["tentatives"], strict=True):
+            for cle in ("changements", "decision", "defauts"):
+                self.assertEqual(tour[cle], ref[cle])
+            self.assertNotIn("comparaison_profils", ref["diagnostics"][0])
+        a, t, u = [e["diagnostics"][0] for e in b["tentatives"]]
+        for diag, servis, arrondis in ((a, 6, 0), (t, 7, 1), (u, 0, 0)):
+            c = diag["comparaison_profils"]
+            self.assertEqual((c["profils"], c["avec_service"]), (7, servis))
+            self.assertEqual(c["brut"], dict(sous_minimum=7, dans_cible=0, au_dessus=0))
+            self.assertEqual(c["arrondi"]["dans_cible"], arrondis)
+        self.assertEqual(t["comparaison_profils"]["effets_arrondi"],
+                         {"maladroit": dict(brut_pct=4.548611, arrondi_pct=5)})
+        self.assertIn("d’autres profils", a["piste"])
+        self.assertIn("avant arrondi", t["piste"])
+        self.assertIn("Vérifier l’accès", u["piste"])
+        self.assertIn("1/7", b["tentatives"][1]["explication"])
+
+    def test_comparaison_ecarte_archives_et_sondages_incomplets_sans_remplacer_actif(self):
+        lieu = dict(id="lieu", role="rest", mode="poste", paliers=[dict(places=12)])
+        fiable = self._occupation(.05, 12, 5, 144)
+        faux = self._occupation(.05, 12, 5, 1)
+        faible = self._occupation(0, 12, 0, 1)
+        essais = [dict(actif=faible, rentable=fiable, obstine=faux),
+                  dict(actif=faible, obstine=faux),
+                  dict(actif=dict(faux, usage={"lieu": 0}, etatFinal={}), rentable=fiable, absent=fiable)]
+        b = self._calibrer(essais, installation=lieu)
+        a, t, u = [e["diagnostics"][0] for e in b["tentatives"]]
+        c = a["comparaison_profils"]
+        self.assertEqual((c["profils"], c["avec_service"], c["brut"]["dans_cible"]), (2, 1, 1))
+        self.assertNotIn("comparaison_profils", t)
+        self.assertNotIn("comparaison_profils", u)
+        self.assertNotIn("charge", u)
+
+    def test_comparaison_groupe_et_saturation_aux_deux_bornes(self):
+        lieu = dict(id="lieu", role="activity", mode="groupe", paliers=[dict(places=10)])
+        essai = dict(actif=self._occupation(.97, 10, 4, 2328), rentable=self._occupation(.95, 10, 3, 2284),
+                     distrait=self._occupation(.15, 10, 2, 370), obstine=self._occupation(.95, 10, 3, 2280))
+        b = self._calibrer([essai, {}], installation=lieu)
+        c = b["tentatives"][0]["diagnostics"][0]["comparaison_profils"]
+        self.assertEqual(c["brut"], dict(sous_minimum=0, dans_cible=2, au_dessus=2))
+        self.assertEqual(c["arrondi"], dict(sous_minimum=1, dans_cible=2, au_dessus=1))
+        self.assertEqual(set(c["effets_arrondi"]), {"distrait", "rentable"})
+        self.assertEqual(b["defauts"], [])
+
     def test_charge_groupe_arrondi_decisif_et_saturation(self):
         lieu = dict(id="lieu", role="activity", mode="groupe", paliers=[dict(places=10)])
         essais = [dict(actif=self._occupation(u, 10, 9, s)) for u, s in ((.15, 370), (.97, 2320), (.16, 384))]

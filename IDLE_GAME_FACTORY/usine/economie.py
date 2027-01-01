@@ -258,6 +258,35 @@ def _charge_occupation(sondage, diagnostic):
                 cible=round(cible, 6), ecart=round(moyenne - cible, 6))
 
 
+def _comparer_occupation(installation, profils):
+    """Profils du même essai, après contrôle des sondages. Seul l'actif décide."""
+    k = installation["id"]
+    bas, haut = _bornes_occupation(installation)
+
+    def position(taux):
+        return "sous_minimum" if taux < bas else "au_dessus" if taux > haut else "dans_cible"
+
+    bruts = dict(sous_minimum=0, dans_cible=0, au_dessus=0)
+    arrondis = bruts.copy()
+    effets = {}
+    servis = 0
+    for b in profils:
+        sondage = b["sondageOccupation"]
+        ligne = sondage["installations"][k]
+        if ligne["services"]:
+            servis += 1
+        # Ne pas recréer le taux du banc à partir de la somme des présences.
+        # Les arrondis proches de la demi-unité peuvent différer.
+        brut = ligne["somme_actifs"] / (ligne["places"] * sondage["releves"])
+        arrondi = b["usage"][k]
+        avant, apres = position(brut), position(arrondi)
+        bruts[avant] += 1
+        arrondis[apres] += 1
+        if avant != apres:
+            effets[b["profil"]] = dict(brut_pct=round(100 * brut, 6), arrondi_pct=round(100 * arrondi, 6))
+    return dict(profils=len(profils), avec_service=servis, brut=bruts, arrondi=arrondis, effets_arrondi=effets)
+
+
 def _expliquer_charge(diagnostic):
     c = diagnostic["charge"]
     services = c["services"]
@@ -275,6 +304,12 @@ def _expliquer_charge(diagnostic):
         texte += " Aucun relevé ne montre de place occupée malgré les services terminés."
     if not services and c["somme_actifs"]:
         texte += " Une présence a été observée sans fin de service pendant la mesure."
+    comparaison = diagnostic.get("comparaison_profils")
+    if comparaison:
+        n = comparaison["profils"]
+        texte += (f" Profils comparables avec au moins un service terminé · {comparaison['avec_service']}/{n}."
+                  f" Dans la cible avant arrondi · {comparaison['brut']['dans_cible']}/{n}."
+                  f" Après arrondi · {comparaison['arrondi']['dans_cible']}/{n}. Seul le taux arrondi du profil actif décide.")
     return texte
 
 
@@ -513,8 +548,13 @@ def _piste(diagnostic):
         return f"Comparer au début de l’attente le prix de {cible}, le solde et les recettes."
     if regle == "occupation":
         cible = diagnostic["installation"]
+        comparaison = diagnostic.get("comparaison_profils")
         if diagnostic.get("charge", {}).get("services") == 0:
+            if comparaison and comparaison["avec_service"]:
+                return f"Pour « {cible} », le service se termine chez d’autres profils. Comparer leurs accès et leur attente avec ceux du profil actif."
             return f"Vérifier l’accès à {cible}, les arrivées et les services encore en cours."
+        if comparaison and comparaison["brut"]["sous_minimum"] == comparaison["profils"]:
+            return f"Pour « {cible} », tous les profils comparables restent sous le minimum avant arrondi. Examiner la fréquentation, la durée et les places offertes."
         return f"Comparer durée, capacité et fréquentation de {cible} au dernier niveau."
     if regle in ("premier_achat_s", "zone2_min", "achats_3min"):
         return "Rejouer les premières ventes et vérifier les prix et les conditions de déblocage."
@@ -699,9 +739,12 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
             if "sondageOccupation" in b and not _sondage_coherent(concept, b):
                 del b["sondageOccupation"]
         if "sondageOccupation" in actif:
+            comparables = [b for b in bilans if "sondageOccupation" in b]
             for diag in diagnostics:
                 if diag["regle"] == "occupation":
                     diag["charge"] = _charge_occupation(actif["sondageOccupation"], diag)
+                    if len(comparables) > 1:
+                        diag["comparaison_profils"] = _comparer_occupation(PAR_ID[diag["installation"]], comparables)
         tentatives.append(dict(tour=tour, **parametres,
                                duree_actif_min=round(actif["fin"], 2), defauts=d,
                                changements=_changements(precedent, courant), diagnostics=diagnostics,
