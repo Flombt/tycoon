@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 from .. import conception, parkings
-from ..commun import lire, Refus
+from ..commun import CAMERA, lire, Refus
 
 
 def digest(path):
@@ -21,7 +21,7 @@ def signature(obj):
     return hashlib.sha256(json.dumps(obj, sort_keys=True, ensure_ascii=False, allow_nan=False).encode()).hexdigest()
 
 
-def vue_initiale(carte, concept, yaw, niveaux=None, pitch=46):
+def vue_initiale(carte, concept, yaw, niveaux=None, pitch=CAMERA[0]):
     from ..carte import cadrage_depart
     return cadrage_depart(concept, carte, niveaux=niveaux, camera=(pitch, yaw))[2] * 864 / 486
 
@@ -134,7 +134,7 @@ def parametrer(jeu, nom):
     obj = fiche(nom)
     source = f/"Blender"/(nom+".blend")
     opt = lire(f/"Parametres3D"/(nom+".json"), {})
-    camera = opt.get("camera", [46, -11.5])
+    camera = opt.get("camera", list(CAMERA))
     voisins = {k:fiche(k) for k in batiments if k!=nom}
     ouverts = {k:(obj if k==nom else voisins[k])["niveaux"][str(i["ouvert"])]
                for k,i in batiments.items() if i.get("ouvert")}

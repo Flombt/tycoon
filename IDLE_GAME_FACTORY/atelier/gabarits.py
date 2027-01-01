@@ -566,6 +566,33 @@ def support_degage(x, rayon, visees, limites, jeu=.02):
 ENSEIGNE_CAISSE = 'Enseigne de guichet'
 
 
+def point_a_lire(nom, point):
+    """Sur la face visible d'un détail fixe, dans le repère du bâtiment ou du module."""
+    if not nom.strip() or len(point) != 3 or not all(math.isfinite(v) for v in point):
+        raise ValueError("Indiquer le nom du détail et un point fini sur sa face")
+    anc('lecture', point, detail=nom)
+
+
+def verifier_lecture(surface, objets, reperes, camera):
+    """Suivre le rayon de chaque détail vers la caméra sur le maillage final."""
+    a, h = map(R, camera)
+    direction = V((-math.sin(h)*math.cos(a), -math.cos(h)*math.cos(a), math.sin(a)))
+    defauts = []
+    for r in reperes:
+        if r.get('t') != 'lecture':
+            continue
+        point, detail = V(r['p']), r['detail']
+        # Refuser une cible déplacée dans le vide, même en l'absence de masque.
+        if surface.find_nearest(point, .002)[0] is None:
+            defauts.append(f"{detail} · repère à plus de 2 mm d'une surface")
+            continue
+        # Ne pas toucher la face sur laquelle se trouve la cible.
+        lieu, _, index, distance = surface.ray_cast(point + direction*.003, direction)
+        if lieu is not None:
+            defauts.append(f"{detail} · masqué par {objets[index]} à {distance+.003:.3f} m")
+    return defauts
+
+
 def cadrans_masquants(sommets, places, camera):
     """Coordonnées Blender (X, profondeur, hauteur), avant mise en rang des bâtiments."""
     # ParkHud actualise le cadran au-dessus du client (1,66 m). À la limite

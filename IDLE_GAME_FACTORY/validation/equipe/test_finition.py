@@ -217,7 +217,52 @@ for col in bpy.data.collections:
                     self.assertGreaterEqual(min(min(m) for m in marches), -.06,
                                             f"{nom} · marche ajoutée sous l'eau {marches}")
 
-    def test_angle_de_vue_invalide_les_projections_des_batiments_seuls(self):
+    def test_vitrages_des_offices_et_masques_dans_les_modules(self):
+        try:
+            blender = modeles.blender()
+        except Exception as e:
+            self.skipTest(f"Blender absent : {e}")
+        atelier = ICI.parents[1] / "atelier"
+        script = """import sys
+sys.path[:0] = sys.argv[sys.argv.index('--')+1:]
+import vf, gabarits as G, themes, communs, offices
+from mathutils.bvhtree import BVHTree
+from usine.commun import CAMERA
+vf.MOD[0] = 1
+for forme in sorted(offices.STYLES):
+    vf.PILE[-1] = buf = vf.Buf()
+    vf.CACHE.clear()
+    vf.ANCS[:] = [[]]
+    ambiance = {'palette':'ferme', 'office':{'style':forme}}
+    G.s.C = dict(themes.couleurs(ambiance), ambiance_=ambiance)
+    communs.point_information()
+    arbre = BVHTree.FromPolygons(buf.v, buf.f)
+    noms = buf.m
+    ancres = [r for r in vf.ANCS[0] if r.get('t')=='lecture']
+    assert len(ancres)==2, forme
+    assert not G.verifier_lecture(arbre, noms, ancres, CAMERA), forme
+    # Placer un volet devant les deux points, sans toucher ni le vitrage ni les cibles.
+    q = ancres[0]['p']
+    vf.box((q.x+.35, q.y-.25, q.z+.27), (1.1, .08, .3), 'volet')
+    masque = BVHTree.FromPolygons(buf.v, buf.f)
+    erreurs = G.verifier_lecture(masque, buf.m, ancres, CAMERA)
+    assert len(erreurs) == 2 and all('volet' in e for e in erreurs), (forme, erreurs)
+    perdu = dict(ancres[0], p=(40, 35, 38))
+    assert 'surface' in G.verifier_lecture(arbre, noms, [perdu], CAMERA)[0]
+    assert G.verifier_lecture(arbre, noms, [dict(t='employe')], CAMERA) == []
+for texte, pos in [(' ', (0, 0, 0)), ('centre', (1, 0)), ('vide', (0, 0, float('nan')))]:
+    try: G.point_a_lire(texte, pos)
+    except ValueError: continue
+    raise AssertionError((texte, pos))
+print('CARREAUX_OK')
+"""
+        r = subprocess.run([blender, "-b", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1",
+                            "--python-expr", script, "--", str(atelier), str(atelier / "noyau"), str(atelier.parent)],
+                           capture_output=True, encoding="utf-8", errors="replace", timeout=120)
+        self.assertEqual(r.returncode, 0, (r.stdout + r.stderr)[-1500:])
+        self.assertIn("CARREAUX_OK", r.stdout)
+
+    def test_angle_de_vue_invalide_les_projections_des_batiments_et_de_l_office(self):
         from unittest.mock import patch
         from usine import commun
         concept, _ = next(recettes_motifs())
@@ -226,7 +271,7 @@ for col in bpy.data.collections:
             with patch.object(commun, "CAMERA", (34, commun.CAMERA[1])):
                 apres = modeles.attendus(concept, Path(dossier))
             self.assertEqual({nom for nom in avant if avant[nom] != apres[nom]},
-                             {i["id"] for i in concept["installations"]})
+                             {i["id"] for i in concept["installations"]} | {"communs"})
 
     def test_enseigne_reservee_aux_niveaux_munis_du_panneau(self):
         concept = json.loads((ICI.parents[1] / "exemples/ferme.json").read_bytes())

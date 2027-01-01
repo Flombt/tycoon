@@ -94,12 +94,22 @@ def entree(x, y, z, m, cadre, w=.92, h=1.86):
 
 def vitrine(x, y, z, w, h, cadre, appui, store=None, store2='ivoire'):
     """grande fenêtre à quatre carreaux, tablette en bois, brochures derrière la vitre, store rayé"""
+    for cote, nom in ((-1, 'gauche'), (1, 'droit')):
+        point_a_lire('carreau '+nom, (x+cote*.25*w, y-.13, z-.08*h))
     box((x, y - .02, z), (w + .22, .20, h + .22), cadre, b=.03); box((x, y - .10, z), (w, .06, h), 'lueur', b=0)
     for i, (dx, t, m) in enumerate(((-.36, .34, 'corail'), (-.12, .26, 'bleu'), (.14, .38, 'jaune'), (.36, .28, 'vert'))): box((x + dx * w, y - .135, z - h / 2 + t * h / 2 + .03), (w * .15, .02, t * h), m, b=0, detail=0)
     box((x, y - .16, z), (.07, .06, h), cadre, b=0); box((x, y - .16, z + h * .14), (w, .06, .06), cadre, b=0); box((x, y - .27, z - h / 2 - .14), (w + .42, .46, .10), appui, b=.02)
     if store:
         k = max(4, round((w + .3) / .22)); W = w + .34
-        for i in range(k): box((x - W / 2 + (i + .5) * W / k, y - .36, z + h / 2 + .13), (W / k, .66, .06), store if i % 2 == 0 else store2, rot=(24, 0, 0), b=0); box((x - W / 2 + (i + .5) * W / k, y - .665, z + h / 2 - .07), (W / k, .03, .15), store if i % 2 == 0 else store2, b=0, detail=0)
+        # Le bord du store rejoint le pan incliné sans couper l'axe des vitrages.
+        longueur = .36
+        dy = longueur*math.cos(math.radians(24))
+        dz = longueur*math.sin(math.radians(24))
+        for i in range(k):
+            u = x - W/2 + (i+.5)*W/k
+            teinte = store if i%2 == 0 else store2
+            box((u, y-.08-dy/2, z+h/2+.13), (W/k, longueur, .06), teinte, rot=(24, 0, 0), b=0)
+            box((u, y-.08-dy, z+h/2+.06-dz/2), (W/k, .03, .15), teinte, b=0, detail=0)
 
 
 def fenetre_cote(sx, y, z, cadre, volet=None, w=.92, h=.86):
@@ -171,9 +181,14 @@ def batiment():
         elif st == 'pavillon': mur_lames(x0, x1, y0, y1, z0, z1, 'creme', 'ivoire', b, .36)
         else: mur_enduit(x0, x1, y0, y1, z0, z1, 'panneau3' if st == 'mas' else 'ocre3', 'calcaire2' if st == 'mas' else 'ocre2', 'calcaire' if st == 'mas' else 'ocre')
     bati = dict(mas='ivoire', adobe='bois', paillote='clair', chalet='ivoire', grange='ivoire', pavillon='ivoire')[st]; volet = dict(mas=b, chalet=a, grange='ivoire', paillote=b, adobe=b, pavillon=a)[st]
-    entree(-.80, f, z0, volet if st != 'grange' else 'sombre', bati); vitrine(.84, f, z0 + 1.12, 1.24, .92, bati, 'clair', a, 'ivoire')
+    entree(-.80, f, z0, volet if st != 'grange' else 'sombre', bati)
+    # La baie en saillie rejoint l'avant de la galerie. Sa caisse s'appuie
+    # sur le plancher et le store protège les carreaux sous la rive.
+    baie = f - .70
+    bloc(.14, 1.54, baie+.08, f, z0, z0+1.70, planche, b=.025)
+    vitrine(.84, baie, z0+1.12, 1.24, .92, bati, 'clair', a, 'ivoire')
     for cote in (x0, x1): fenetre_cote(cote, .52, z0 + 1.16, bati, volet)
-    fleurs(.84, f - .44, z0 + .52, 1.40, C.get('fleur', 'rose') if C.get('fleur') in vf.COUL else 'rose', 'bois', 4); lanterne(-1.56, f, z0 + 1.52)
+    fleurs(.84, baie - .33, z0 + .67, 1.40, C.get('fleur', 'rose') if C.get('fleur') in vf.COUL else 'rose', 'bois', 4); lanterne(-1.56, f, z0 + 1.52)
     # poteaux de la galerie
     pilier = dict(mas='calcaire', adobe='sombre', paillote='clair', chalet='sombre', grange='ivoire', pavillon=b)[st]
     for x in (-2.0, 2.0): box((x, -1.60, (z0 + z1) / 2 - .10), (.20, .20, z1 - z0 - .20), pilier, b=.03); box((x, -1.60, z0 + .08), (.30, .30, .16), 'calcaire2' if st == 'mas' else pilier, b=.02); poutre((x, -1.60, z1 - .62), (x * .82, -1.60, z1 - .24), .09, .09, pilier)
@@ -202,7 +217,7 @@ def batiment():
                 k = round(2 * w / .26)
                 for i in range(k): box((-w + (i + .5) * 2 * w / k, -d + .04, Z + zz - .06), (2 * w / k * .62, .06, .20 + .06 * (i % 3)), m, b=0, detail=0)
             tube([(0, .06, Z + 1.88), (0, .06, Z + 2.36)], [.20, .05], 'ocre', 8)
-        bandeau(mot, -2.20, z1 - .02, fr, nuit, a, 'bois'); [poutre((x, -1.9, z1 + .1), (x, -2.14, z1 + .1), .08, .10, 'bois') for x in (-1.0, 1.0)]; insigne((0, -1.42, z1 + 1.0), .54, 50)
+        bandeau(mot, -2.20, z1 + .14, fr, nuit, a, 'bois'); [poutre((x, -1.9, z1 + .1), (x, -2.14, z1 + .1), .08, .10, 'bois') for x in (-1.0, 1.0)]; insigne((0, -1.42, z1 + 1.0), .54, 50)
     else:
         h, deb = dict(chalet=1.46, mas=1.22, grange=1.66, pavillon=1.42)[st], dict(chalet=.52, mas=.40, grange=.34, pavillon=.40)[st]; toit = dict(chalet=C['toit'], mas=C['toit'] if C['toit'] in ('ocre4', 'ocre', 'corail2') else 'ocre4', grange='anthracite', pavillon=C['toit'])[st]
         ya = -1.62
@@ -229,7 +244,7 @@ def batiment():
             for x in (-2.1, 2.1): tube([(x, ya - .2, z1 + .1), (x, ya - .2, z1 + .92)], .03, 'or_', 6); extr([(0, 0), (.52, -.16), (0, -.32)], .03, c, at=(x, ya - .2, z1 + .90))
     # autour : dépliants, plan, plantes et deux objets propres au parc
     presentoir(1.86, -1.98); fleurs(-2.02, -2.0, .22, .54, 'citron', 'calcaire2' if st in ('mas', 'adobe') else 'bois', 9)
-    for k, nom in enumerate(objets_du_parc()): module(OBJETS[nom])(at=(.74, -2.16, 0) if k == 0 else (2.42, .2, 0), s=.52 if k == 0 else .6)
+    for k, nom in enumerate(objets_du_parc()): module(OBJETS[nom])(at=(-2.42, .2, 0) if k == 0 else (2.42, .2, 0), s=.52 if k == 0 else .6)
 
 
 def _capsule(mot):

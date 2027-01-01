@@ -209,6 +209,7 @@ def controler(i, n, q, col, R_, inconnues):
     # La silhouette comporte la nacelle et le toit du manège. Le sol de marche
     # calculé plus haut continue d'ignorer ces volumes mobiles.
     Bt, qui = surface(col, eau=True, mobiles=True)
+    d.extend(G.verifier_lecture(Bt, qui, vf.ANCS[0], CAMERA))
     eau = {o.name for o in col.objects if o.type == 'MESH' and any(m.name[3:6] == 'eau' for m in o.data.materials)}
     H = np.zeros((int(p * 2), int(l * 2), 2))
     for y in range(H.shape[0]):
@@ -380,7 +381,7 @@ def vue(chemin, cx, large, prof, haut, cy=0, trous=(), rapport=0):
     for a, b, c, d in trous: F = [q for w, e, s_, n in F for q in ([(w, e, s_, n)] if a >= e or b <= w or c >= n or d <= s_ else [(w, a, s_, n), (b, e, s_, n), (max(w, a), min(e, b), s_, c), (max(w, a), min(e, b), d, n)])]
     g = bpy.data.meshes.new('sol'); g.from_pydata([p for w, e, s_, n in F for p in ((w, s_, -.02), (e, s_, -.02), (e, n, -.02), (w, n, -.02))], [], [tuple(range(4 * k, 4 * k + 4)) for k in range(len(F))]); m = bpy.data.materials.new('sol'); m.use_nodes = True; next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED').inputs['Base Color'].default_value = (*lin(s.C['monde']['sol']), 1); g.materials.append(m); so = bpy.data.objects.new('sol', g); sc.collection.objects.link(so)
     l = bpy.data.lights.new('s', 'SUN'); l.energy = 2.6; l.angle = .05; o = bpy.data.objects.new('s', l); sc.collection.objects.link(o); o.rotation_euler = (math.radians(41), 0, math.radians(55)); w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; n = next(x for x in w.node_tree.nodes if x.type == 'BACKGROUND'); n.inputs[0].default_value = (.55, .60, .70, 1)
-    A, h = math.radians(46), math.radians(-11.5); c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; c.ortho_scale = large * 1.02; c.clip_end = 700; o2 = bpy.data.objects.new('c', c); sc.collection.objects.link(o2); o2.rotation_euler = (math.pi / 2 - A, 0, -h); W_ = int(OPT.get('px', 1500)); H_ = int(W_ / rapport) if rapport else int(W_ * (prof * .72 + haut * .7 + 1.5) / large + large * .15 * W_ / large)
+    A, h = map(math.radians, CAMERA); c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; c.ortho_scale = large * 1.02; c.clip_end = 700; o2 = bpy.data.objects.new('c', c); sc.collection.objects.link(o2); o2.rotation_euler = (math.pi / 2 - A, 0, -h); W_ = int(OPT.get('px', 1500)); H_ = int(W_ / rapport) if rapport else int(W_ * (prof * .72 + haut * .7 + 1.5) / large + large * .15 * W_ / large)
     o2.location = V((cx, cy, haut * .35)) - V((math.sin(h) * math.cos(A), math.cos(h) * math.cos(A), -math.sin(A))) * 300; sc.camera = o2; r = sc.render; r.engine = 'CYCLES'; sc.cycles.samples = 20; sc.cycles.use_denoising = True; r.resolution_x, r.resolution_y = W_, min(H_, 1100); sc.view_settings.view_transform = 'Standard'; r.image_settings.file_format = 'PNG'; r.filepath = chemin
     for m in bpy.data.materials:
         if m.name.startswith('VF eau'):
@@ -415,6 +416,9 @@ def communs_():
             if tri[k].get("LOD0", 0) > 16000:
                 raise ValueError(f"Alléger le véhicule {tri[k]}")
         if inc: absents.append(f'{k} : couleurs {inc}')
+        if any(a.get('t') == 'lecture' for a in vf.ANCS[0]):
+            defauts = G.verifier_lecture(*surface(col, eau=True, mobiles=True), vf.ANCS[0], CAMERA)
+            absents.extend(f"{k} · {d}" for d in defauts)
         if k == 'point-information':      # jamais améliorable : il doit être fini dès l'ouverture, et tenir dans l'emprise réservée
             P = np.array([o.matrix_world @ v.co for o in col.objects if o.type == 'MESH' for v in o.data.vertices]); bas, haut = P.min(0), P.max(0); mats = {m.name for o in col.objects if o.type == 'MESH' for m in o.data.materials if m}
             if np.any(np.maximum(-bas[:2], haut[:2]) > np.array(OFFICE[:2]) / 2 + .75) or haut[2] > OFFICE[2] + .6: absents.append(f"l'office sort de son emprise : {bas.round(2)} à {haut.round(2)}")

@@ -412,6 +412,18 @@ class Vitrines(unittest.TestCase):
                 self.assertIn("absente", str(regard.defauts(self.d)))
                 p.write_bytes(contenu)
 
+    def test_camera_commune_et_personnalisation_du_modele(self):
+        courant = qa3d.parametrer(self.d, "sirop")
+        with patch.object(qa3d, "CAMERA", (34, 8)):
+            autre = qa3d.parametrer(self.d, "sirop")
+            self.assertEqual(autre["camera"], [34, 8])
+            self.assertNotEqual(courant["stamp"], autre["stamp"])
+            with self.assertRaisesRegex(Refus, "echelle"):
+                regard.preparer(self.d)
+            ecrire(self.f / "Parametres3D/sirop.json", dict(camera=courant["camera"]))
+            retabli = qa3d.parametrer(self.d, "sirop")
+            self.assertEqual(retabli["stamp"], courant["stamp"])
+
     def test_ancienne_version_n_est_pas_un_secours(self):
         self.juger()
         ecrire(self.f / "Blender/sirop.blend", {"revision": 2})

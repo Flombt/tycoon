@@ -122,7 +122,7 @@ def _cles(concept, dossier):
     # La projection des enseignes se fait dans batir, avant export de chaque installation.
     r = {i["id"]: cle(utiles(i), themes.teinte(concept, i), decor, titre, parametres.CAMERA, gabarits.get(i.get("decor3d"), ""))
          for i in concept["installations"]}
-    r["communs"] = cle(decor_propre, decor, concept.get("evenement"), concept["theme"], sorted({(i.get("mode"), i.get("decor3d"), i.get("monture")) for i in concept["installations"]}, key=str))
+    r["communs"] = cle(decor_propre, decor, parametres.CAMERA, concept.get("evenement"), concept["theme"], sorted({(i.get("mode"), i.get("decor3d"), i.get("monture")) for i in concept["installations"]}, key=str))
     P = parkings.pour(concept)
     # l'ancien grand parking ne dépend que des couleurs ; un parking de la bibliothèque dépend aussi de son plan et de son style
     r["parking"] = (cle(decor, P.ref, P.taille, P.style, empreinte(*prives, USINE / "usine/parkings"))
