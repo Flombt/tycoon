@@ -7,7 +7,7 @@ class PacingChecks
     {
         var game=StationSimulation.NewProfile(false); game.DeparturesEnabled=false;
         int launched=0,arrived=0; bool restored=false;
-        long[] starts=new long[8],parked=new long[8]; int[] seconds={5,15,17,18,18,18,18,12};
+        long[] starts=new long[8],parked=new long[8]; int[] seconds={5,27,29,31,31,31,30,12};
         while(arrived<8 && game.Tick<300*Balance.Hz)
         {
             game.Step(StationSimulation.StepSeconds);
@@ -29,7 +29,7 @@ class PacingChecks
         Check(arrived==8 && launched==8,"eight real cars");
         for(int i=1;i<8;i++) Check(starts[i]-parked[i-1]==seconds[i-1]*Balance.Hz,"parking-to-car "+(i+1)+" gap "+seconds[i-1]+"s");
         Check(restored,"opening deadline survives restore");
-        Check(parked[7]>120*Balance.Hz,"eight parked after two minutes; tick="+parked[7]);
+        Check(parked[7]>=225*Balance.Hz && parked[7]<=255*Balance.Hz,"eight parked near four minutes; tick="+parked[7]);
         Check(!StationSimulation.NewProfile(true).Export().gradualCareer,"trial unchanged");
         Console.WriteLine("SPAWN_TICKS "+string.Join(",",starts)); Console.WriteLine("PARK_TICKS "+string.Join(",",parked));
     }

@@ -510,8 +510,8 @@ namespace MobileTycoon.Park
             // Preserve the first two arrivals, then give a level-one career time to breathe.
             if (!Unlimited && state.season == 0 && state.parkingLevel == 1 && state.nextCar >= 2 && state.nextCar < 8)
             {
-                float floor = state.nextCar < 5 ? 16f : 20f;
-                normal = MathF.Max(normal, floor * (1f + .2f * roll));
+                float floor = state.nextCar < 5 ? 27f : 30f;
+                normal = MathF.Max(normal, floor * (1f + .12f * roll));
             }
             return normal;
         }
