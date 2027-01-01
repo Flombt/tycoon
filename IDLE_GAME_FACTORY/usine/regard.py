@@ -7,8 +7,11 @@ pas construit le jeu remplit le verdict. La livraison refuse un verdict absent, 
 from html import escape
 from pathlib import Path
 import shutil
+import struct
 
-from .commun import IDLE, Refus, USINE, ecrire, empreinte, lire
+from . import comparaison, conception
+from .commun import Refus, USINE, ecrire, empreinte, lire
+from .qa3d import dossier as qa3d
 
 REFERENCES = USINE / ".agents/skills/idle-game-factory/references/captures/qualite"
 COINS = ("centre", "nord-ouest", "nord-est", "sud-ouest", "sud-est")
@@ -28,7 +31,9 @@ POINTS = (
      [f"8-parking-{n:02}" for n in range(1, 11)], "parking", ()),
     ("modeles", "Chaque bâtiment, attraction, véhicule et personnage a-t-il une silhouette reconnaissable, une toiture et une façade "
                 "travaillées, des matières distinctes et un aspect fini dès le niveau 1 ? L’enseigne d’entrée se lit-elle ? "
-                "Rien ne s’enfonce ni ne flotte au bord des bassins, des pistes et des marches ?",
+                "Rien ne s’enfonce ni ne flotte au bord des bassins, des pistes et des marches ? "
+                "Si plusieurs comptoirs partagent un quartier, que vend chacun dès le niveau 1 et au dernier niveau ? "
+                "Note le produit reconnu à taille réelle avant de consulter les gros plans ou de lire les noms.",
      ["1-accueil", "2-fiche", "4-parc-complet", "6-pres", "7-vedette"], "office", ()),
     ("office", "L’office est-il un vrai bâtiment (murs, porte, fenêtres, toit en volume, enseigne, accessoires) accordé au thème ?",
      ["1-office"], "office", ()),
@@ -38,21 +43,73 @@ POINTS = (
      [f"8-ticket-{t}-{b}" for t in ("normal", "grand") for b in ("inactif", "actif")], None, ()),
 )
 CLES = [p[0] for p in POINTS]
-CONSIGNE = """Tu juges un jeu que tu n'as pas construit. Lis d'abord {profil}.
-Ouvre chaque image citée par {ou}/regard.html, à côté du niveau attendu.
-Rends le contenu complet de {ou}/a-remplir.json, rempli : une phrase par image, un verdict et un constat par point.
-Dans le doute, réponds « defaut ». Ne modifie aucun fichier du jeu.
+CONSIGNE = """Tu juges un jeu que tu n'as pas construit. Lecture seule, uniquement les captures ci-dessous.
+Les chemins partent du dossier regard communiqué par le pilote. Commence par ../revue/1-ouverture.png seul.
+Indique ce qui attire le regard et le premier geste naturel. Observe ensuite les images à leur taille réelle.
+Pour les vitrines, identifie chaque produit sur les petites silhouettes avant d'ouvrir le quartier et les gros plans.
+Compare aussi aux trois références attendu-*.png. Ne leur attribue pas de commentaire dans le JSON.
+
+Renvoie un seul objet JSON avec les champs suivants, sans modifier de fichier.
+"juge" vaut "regard-exterieur". "a_construit" vaut false si tu es indépendant.
+"serie" vaut "{serie}".
+"captures" associe chaque clé située avant la flèche à une phrase précise, une fois par clé.
+"points" est une liste de sept objets avec les champs "id", "verdict" ("conforme" ou "defaut") et "constat".
+Donne les faits observables par point. En cas de doute, réponds "defaut".
 """
 
 
 def image(fabrique, vue):
-    """« paysage/… » vient du scénario commun, le reste de la revue"""
+    """Les scénarios et les vues 3D ont leur propre dossier, les autres images viennent de la revue."""
     return Path(fabrique) / ("" if "/" in vue else "revue") / f"{vue}.png"
 
 
-def captures(fabrique):
+def _vitrines(f):
+    """Sources du parc courant et noms neutres pour le juge, petites silhouettes avant les gros plans."""
+    try:
+        if lire(f / "etat.json", {}).get("paquet_fige"):
+            return {}
+        site = lire(f / "Site.json")
+        if not isinstance(site.get("facilities"), list):
+            raise ValueError("Liste des installations absente ou invalide dans Site.json.")
+        quartiers, ids = {}, set()
+        for lieu in site["facilities"]:
+            if lieu.get("role") not in ("food", "drink", "shop") or lieu.get("batch") is True:
+                continue
+            nom, z = lieu["id"], lieu["zone"]
+            if (not conception.identifiant(nom) or nom in ids or type(lieu.get("batch", False)) is not bool
+                    or not isinstance(site.get("zones"), list) or type(z) is not int or not 0 <= z < len(site["zones"])):
+                raise ValueError("Identifiant, mode ou quartier de comptoir invalide dans Site.json.")
+            quartiers.setdefault(z, []).append(lieu)
+            ids.add(nom)
+        silhouettes, ensemble, details = {}, {}, {}
+        for z, lieux in quartiers.items():
+            if len(lieux) < 2:
+                continue
+            vue = f"4-quartier-{z + 1}"
+            ensemble[vue] = vue
+            for i, lieu in enumerate(lieux, 1):
+                nom = lieu["id"]
+                cfg = qa3d.parametrer(f.parent, nom)
+                n = len(lieu["levels"]) if isinstance(lieu.get("levels"), list) else 0
+                if not n or set(cfg["levels"]) != {str(k + 1) for k in range(n)}:
+                    raise ValueError(f"{nom} · niveaux différents entre Site.json et les modèles.")
+                images = (qa3d.chemin(f.parent, cfg) / "images").relative_to(f).as_posix()
+                code = f"vitrine-{z + 1}-{i}"
+                for k in dict.fromkeys((1, n)):
+                    silhouettes[f"{images}/n{k}-echelle"] = f"{code}-n{k}"
+                details[f"5-service-{nom}"] = f"{code}-comptoir"
+        return silhouettes | ensemble | details
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError, OverflowError) as exc:
+        raise Refus("Comptoirs à vérifier", [f"Vérifier Site.json et les modèles du parc · {exc}"]) from exc
+
+
+def captures(fabrique, vitrines=None):
     """vues à examiner pour chaque point, dans l'ordre de la grille"""
-    return {cle: list(requis) + [v for v in plus if image(fabrique, v).is_file()] for cle, _, requis, _, plus in POINTS}
+    if vitrines is None:
+        vitrines = _vitrines(Path(fabrique))
+    vus = {cle: list(requis) + [v for v in plus if image(fabrique, v).is_file()] for cle, _, requis, _, plus in POINTS}
+    vus["modeles"] = [*vitrines, *vus["modeles"]]
+    return vus
 
 
 def signature(fabrique):
@@ -60,34 +117,96 @@ def signature(fabrique):
     return empreinte(Path(fabrique) / "regard/verdict.json")
 
 
+def _empreintes(f, vus, vitrines):
+    # Un autre dossier 3D invalide le verdict même quand le rendu paraît identique.
+    return {vitrines.get(v, v): qa3d.signature([v, empreinte(p)]) if v in vitrines else empreinte(p)
+            for liste in vus.values() for v in liste if (p := image(f, v)).is_file()}
+
+
 def vues(fabrique):
-    return {v: empreinte(image(fabrique, v)) for L in captures(fabrique).values() for v in L if image(fabrique, v).is_file()}
+    vitrines = _vitrines(Path(fabrique))
+    return _empreintes(fabrique, captures(fabrique, vitrines), vitrines)
+
+
+def _serie(empreintes):
+    """Un lecteur limité aux captures peut renvoyer une seule référence pour tout le dossier."""
+    references = {r: empreinte(REFERENCES / f"{r}.png") for _, _, _, r, _ in POINTS if r}
+    return qa3d.signature([empreintes, POINTS, references])
+
+
+def _verifier_vitrines(f, vitrines, copies=False):
+    erreurs, connus = [], {}
+    for v, code in vitrines.items():
+        p = image(f, v)
+        pixels = comparaison.empreinte_vue_portrait(f, p.relative_to(f).as_posix())
+        if not pixels:
+            erreurs.append(f"{v} · capture portrait absente ou invalide.")
+            continue
+        if v.startswith("Qualite3D/"):
+            # La vue « échelle » du contrôle 3D est rendue au format natif, sans recadrage.
+            with p.open("rb") as flux:
+                if flux.read(24)[16:] != struct.pack(">II", 486, 864):
+                    erreurs.append(f"{v} · vue à l’échelle attendue en 486 × 864.")
+        if pixels in connus:
+            erreurs.append(f"{v} · même image que {connus[pixels]}.")
+        else:
+            connus[pixels] = v
+        if copies:
+            copie = f / "regard" / f"{code}.png"
+            if not copie.is_file() or qa3d.digest(copie) != qa3d.digest(p):
+                erreurs.append(f"{code} · vue remise au juge absente ou modifiée.")
+    return erreurs
 
 
 def preparer(dossier):
     """écrire la page à montrer au juge et le verdict vierge à remplir"""
     f = Path(dossier) / "Fabrique"
-    vus, manque = captures(f), []
-    manque = [v for L in vus.values() for v in L if not image(f, v).is_file()]
+    vitrines = _vitrines(f)
+    vus = captures(f, vitrines)
+    manque = [v for L in vus.values() for v in L if v not in vitrines and not image(f, v).is_file()]
+    manque.extend(_verifier_vitrines(f, vitrines))
     if manque:
         raise Refus("Captures à produire avant le regard extérieur", manque)
     ou = f / "regard"
     ou.mkdir(parents=True, exist_ok=True)
-    blocs = []
+    for v, code in vitrines.items():
+        shutil.copyfile(image(f, v), ou / f"{code}.png")
+
+    def chemin(v):
+        return f"{vitrines[v]}.png" if v in vitrines else "../" + image(f, v).relative_to(f).as_posix()
+
+    def figure(v):
+        titre = vitrines.get(v, v)
+        src = chemin(v)
+        return f'<figure><img src="{escape(src)}" alt="{escape(titre)}"><figcaption>{escape(titre)}</figcaption></figure>'
+
+    blocs, consignes = [], []
     for cle, question, _, reference, _ in POINTS:
-        images = "".join(f'<figure><img src="../{"" if "/" in v else "revue/"}{v}.png"><figcaption>{v}</figcaption></figure>' for v in vus[cle])
+        consignes.append(f"\n{cle} · {question}\n" +
+                         "\n".join(f"{vitrines.get(v, v)} → {chemin(v)}" for v in vus[cle]))
+        images = "".join(figure(v) for v in vus[cle] if v not in vitrines)
         if reference:      # copiée ici : le jeu peut vivre sur un autre disque que la fabrique
+            consignes.append(f"attendu-{reference}.png")
             shutil.copyfile(REFERENCES / (reference + ".png"), ou / f"attendu-{reference}.png")
             images += f'<figure class="r"><img src="attendu-{reference}.png"><figcaption>niveau attendu</figcaption></figure>'
-        blocs.append(f"<section><h2>{cle}</h2><p>{escape(question)}</p><div>{images}</div></section>")
+        avant = ""
+        if cle == "modeles" and vitrines:
+            petites = "".join(figure(v) for v in vitrines if v.startswith("Qualite3D/"))
+            parc = "".join(figure(v) for v in vitrines if not v.startswith("Qualite3D/"))
+            avant = (f"<h3>Silhouettes à 100 %</h3><div>{petites}</div>"
+                     f"<details><summary>Après identification, comparer le quartier et les comptoirs</summary><div>{parc}</div></details>")
+        blocs.append(f"<section><h2>{cle}</h2><p>{escape(question)}</p>{avant}<div>{images}</div></section>")
     (ou / "regard.html").write_text(
         '<!doctype html><meta charset="utf-8"><title>Regard extérieur</title><style>body{font:16px system-ui;margin:24px;background:#f5f2ec}'
-        'div{display:flex;flex-wrap:wrap;gap:12px}figure{margin:0}img{height:520px;border-radius:8px}.r img{outline:4px solid #2a8a5f}</style>'
+        'div{display:flex;flex-wrap:wrap;gap:12px}figure{margin:0}img{display:block}.r img{outline:4px solid #2a8a5f}'
+        'summary{cursor:pointer;padding:16px 0;font-weight:bold}</style>'
         + "".join(blocs), encoding="utf-8")
-    modele = dict(juge="regard-exterieur", a_construit=None, vues=vues(f), captures={v: "" for v in vues(f)},
+    empreintes = _empreintes(f, vus, vitrines)
+    modele = dict(juge="regard-exterieur", a_construit=None, vues=empreintes, captures=dict.fromkeys(empreintes, ""),
                   points=[dict(id=cle, verdict="", constat="") for cle in CLES])
     ecrire(ou / "a-remplir.json", modele)
-    (ou / "consigne.txt").write_text(CONSIGNE.format(profil=IDLE / ".claude/agents/regard-exterieur.md", ou=ou), encoding="utf-8")
+    (ou / "consigne.txt").write_text(CONSIGNE.format(serie=_serie(empreintes)) + "\n".join(consignes) + "\n",
+                                    encoding="utf-8")
     return ou
 
 
@@ -101,13 +220,28 @@ def defauts(dossier):
     if not isinstance(v, dict) or not v:
         return ["Aucun regard extérieur. Lancer « python -B -m usine regard <jeu> », confier Fabrique/regard à l’agent regard-exterieur, "
                 "puis enregistrer sa réponse dans Fabrique/regard/verdict.json."]
-    erreurs = []
+    try:
+        vitrines = _vitrines(f)
+        vus = captures(f, vitrines)
+        erreurs = _verifier_vitrines(f, vitrines, copies=True)
+        empreintes = _empreintes(f, vus, vitrines)
+        if "serie" in v:
+            if v.get("serie") != _serie(empreintes) or v.get("juge") != "regard-exterieur":
+                erreurs.append("Série ou lecteur différent du dossier remis au juge.")
+            for ref in sorted({r for _, _, _, r, _ in POINTS if r}):
+                copie = f / "regard" / f"attendu-{ref}.png"
+                if not copie.is_file() or qa3d.digest(copie) != qa3d.digest(REFERENCES / f"{ref}.png"):
+                    erreurs.append(f"{ref} · référence remise au juge absente ou modifiée.")
+    except Refus as exc:
+        return exc.defauts
+    except OSError as exc:
+        return [f"Captures illisibles · {exc}"]
     if v.get("a_construit") is not False:
         erreurs.append("Le juge doit déclarer qu’il n’a pas construit le jeu (a_construit : false).")
-    if v.get("vues") != vues(f):
+    if ("vues" in v or "serie" not in v) and v.get("vues") != empreintes:
         erreurs.append("Les captures ont changé depuis ce verdict : refaire regarder les vues actuelles.")
     dits = v.get("captures") if isinstance(v.get("captures"), dict) else {}
-    muettes = [n for n in vues(f) if not isinstance(dits.get(n), str) or len(dits[n].strip()) < 12]
+    muettes = [n for n in empreintes if not isinstance(dits.get(n), str) or len(dits[n].strip()) < 12]
     if muettes:
         erreurs.append(f"{len(muettes)} capture(s) sans phrase du juge · " + ", ".join(muettes[:8]))
     phrases = [t.strip().casefold() for t in dits.values() if isinstance(t, str) and t.strip()]

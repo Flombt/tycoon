@@ -4,6 +4,7 @@ Contrat commun (contrôlé par batir.py) : façade vers -Y, origine au centre de
 aux mêmes endroits à tous les niveaux. Chaque place déclare comment on y vient, ce qu'on y fait et comment on repart.
 Un modèle propre à un jeu s'écrit pareil, dans fabrique/modeles/*.py, avec @gabarit('nom')."""
 from kit import *
+import themes
 
 GABARITS, PLACES, MOBILES = {}, [], []
 
@@ -116,10 +117,68 @@ def fanion(x, y, z, m=None):
     for dy, sg in ((-.012, -1), (.012, 1)): emit([(x, y + dy, z + 1.08), (x + .62, y + dy, z + .88), (x, y + dy, z + .68)], [(0, 1, 2)], m or s.C['b'], sens=(0, sg, 0), detail=0)
 
 
+def _gaufre(p, t):
+    """Un seul biscuit fermé. Neuf creux, sans barres superposées ni faces coplanaires."""
+    grille = (-1, -.80, -.42, -.19, .19, .42, .80, 1)
+    points, faces, matieres = [], [], []
+
+    def face(indices, couleur):
+        faces.append(indices)
+        matieres.append(couleur)
+
+    for y in (-.14, .14):
+        for z in grille:
+            for x in grille:
+                # Arrondir les coins en conservant la largeur des sillons.
+                r = .91 if abs(x) == abs(z) == 1 else 1
+                points.append((r * x, y, 1 + r * z))
+    for i in range(7):
+        for j in range(7):
+            a = 8 * i + j
+            carre = (a, a + 1, a + 9, a + 8)
+            face(tuple(k + 64 for k in reversed(carre)), 'ocre')
+            if i % 2 == 0 or j % 2 == 0:
+                face(carre, 'jaune')
+                continue
+            fond = len(points)
+            for k, (dx, dz) in zip(carre, ((1, 1), (-1, 1), (-1, -1), (1, -1))):
+                x, _, z = points[k]
+                points.append((x + dx * .028, -.036, z + dz * .028))
+            for k in range(4):
+                suivant = (k + 1) % 4
+                face((carre[k], carre[suivant], fond + suivant, fond + k), 'ocre4')
+            face(tuple(range(fond, fond + 4)), 'sombre')
+    for j in range(7):
+        for a, b in ((j, j + 1), (7 + 8*j, 15 + 8*j), (57 + j, 56 + j), (8*j + 8, 8*j)):
+            face((a, a + 64, b + 64, b), 'orange')
+    emit([(t*x, t*y, t*z) for x, y, z in points], faces, matieres, at=p, rot=(-32, 0, 0), detail=0)
+
+
+def _jus(p, t):
+    """Gobelet évasé à paille coudée et fruit au bord, vu en plongée."""
+    x, y, z = p
+
+    def point(a, b, c):
+        return x + a*t, y + b*t, z + c*t
+
+    cyl(p, .38*t, 1.16*t, 'orange', 14, r2=.56*t)
+    cyl(point(0, 0, 1.14), .62*t, .15*t, 'ivoire', 14)
+    cyl(point(0, 0, 1.28), .49*t, .04*t, 'jaune', 14)
+    tube([point(.11, .04, 1.29), point(.23, .24, 1.77), point(.62, .29, 1.90)], .108*t, 'framboise', 8)
+    boule(point(-.38, -.20, 1.4), .285*t, 'rouge', 10, 6, (1, 1, .95))
+    boule(point(-.26, -.20, 1.68), .18*t, 'feuille2', 8, 5, (1.15, .55, .4), rot=(0, -22, 18))
+
+
 def totem(sorte, p, t=1.0):
     """grande enseigne en volume, lisible de loin"""
     x, y, z = p; C = s.C
-    if sorte == 'cornet':
+    if sorte == 'gaufre':
+        with part('Gaufre en relief'):
+            _gaufre(p, t)
+    elif sorte == 'jus':
+        with part('Jus et paille'):
+            _jus(p, t)
+    elif sorte == 'cornet':
         cyl((x, y, z), .05 * t, 1.0 * t, 'ocre', 10, r2=.42 * t)
         for dx, dy, dz, m in ((-.22, 0, 1.15, 'rose'), (.22, 0, 1.15, 'menthe'), (0, 0, 1.5, 'creme')):
             boule((x + dx * t, y + dy * t, z + dz * t), .33 * t, m, 10, 7)
@@ -503,14 +562,26 @@ def kiosque(n):
             box((q, y - .40, H / 2), (.17, .17, H), C['bs'], b=.02, detail=0); box((q, y - .40, .30), (.28, .28, .40), 'calcaire2', b=.03); poutre((q, y - .40, H - .72), (q - sg * .42, y - .40, H - .30), .08, .08, C['bs'], 0)
         box((0, y - .40, H - .16), (w + .1, .16, .26), FACADES.rive(), b=.02); box((0, y + D - .22, 1.9), (w - .5, .02, 1.3), 'chaud', b=0); FACADES.etageres(-w / 2 + .22, w / 2 - .22, y + D - .22, 1.30, 3 if n > 2 else 2, produits + ('ivoire',))
         FACADES.lanternes([(sg * (w / 2 - .02), y - .46, 1.80) for sg in (-1, 1)])
-    hp = min((.95, .95, 1.05, 1.15, 1.25)[n - 1], haut - H - .4); titre = s.i['titre'].upper()[:20]; motif = 'motif' in s.i; t = s.i.get('totem', 'sac' if magasin else 'cornet' if s.i['role'] == 'food' else 'tasse')
+    hp = min((.95, .95, 1.05, 1.15, 1.25)[n - 1], haut - H - .4); titre = s.i['titre'].upper()[:20]; motif = 'motif' in s.i; t = themes.totem(s.i)
+    produit = not motif and t in ('gaufre', 'jus')
+    if produit:
+        # Garder le relief au-dessus du faîtage, y compris sur les kiosques bas.
+        hp = min(hp, max(.52, haut - H - 1.93))
     with part('Toiture'):
         if n == 1: hf, zf, wf = hp, H + .04, w + .34; FACADES.fronton(0, y - .62, zf, wf, hf, D + .85, C['toit'], titre)
         else:
             FACADES.toit_long(-w / 2, w / 2, y - .34, y + D, H, hp); wf = min(w * .74, max(2.1, .19 * len(titre) + .8)); hf, zf = min(hp - .1, .40 * wf), H + .22
             FACADES.fronton(0, y - .82, zf, wf, hf, D / 2 + .75, C['a'] if n > 2 else C['toit'], titre, lum=n > 3)
-        if n > 3 and not motif: FACADES.clocheton(-w * .27, y - .17 + D / 2, H + hp + .02, max(.42, min(.62, (haut - H - hp) / 2.1)))
-        if n > 2: cheminee_ = FACADES.O.cheminee(w * .33, y + D * .72, H + hp * .9, 'calcaire4')
+        if produit and n == 5:
+            # Deux lanternons de part et d'autre du signe. Le dernier niveau
+            # reste distinct même sans place pour une tourelle au sol.
+            rayon = min(.98, (haut - H - hp - .04) / 1.62)
+            for cote in (-1, 1):
+                FACADES.clocheton(cote * w * .34, y - .17 + D / 2, H + hp + .02,
+                                  rayon, m=C['a'], epi=False)
+        else:
+            if n > 3 and not motif: FACADES.clocheton(-w * .27, y - .17 + D / 2, H + hp + .02, max(.42, min(.62, (haut - H - hp) / 2.1)))
+            if n > 2: FACADES.O.cheminee(w * .33, y + D * .72, H + hp * .9, 'calcaire4')
     with part('Auvent'):
         toile(-w / 2 - .12, w / 2 + .12, y - 1.30, y - .44, H - .56, H - .24, C['a'], pas=.42)
     if n == 5 and l / 2 - w / 2 > .55:
@@ -519,6 +590,16 @@ def kiosque(n):
         r = (.52, .60, .67, .75, .83)[n - 1]; pied = min(zf + hf + .10, haut - 2 * r); axe = y - .55 if n > 1 else y - .35
         with part('Support de l’insigne'): bloc(-.20, .20, axe - .10, axe + .12, zf + hf * .5, pied + .04, C['bs'], b=.02); [poutre((sg * .5 * r, axe + .08, zf + hf * .45), (sg * .3 * r, axe + .04, pied + .22), .07, .07, C['bs'], 0) for sg in (-1, 1)]
         medaillon(n, axe, pied)
+    elif produit:
+        axe = y - (.35 if n == 1 else .55)
+        pied = zf + hf + .35
+        taille = min(.76 + .045*n, (haut - pied) / 2)
+        if taille < .50:
+            raise ValueError(f"{s.i['id']} N{n} · hauteur insuffisante pour lire le produit au-dessus du toit")
+        with part('Support du produit'):
+            cyl((0, axe, zf + hf - .12), .24, .45, C['bs'], 12)
+            cyl((0, axe, pied - .08), .42*taille, .10, FACADES.rive(), 14)
+        totem(t, (0, axe, pied), taille)
     else:
         with part('Totem'):
             if n < 4: ech = (.50, .55, .60)[n - 1]; z = zf + hf + .10; q = (0, y - .45, z); cyl((0, y - .45, z - .10), .24, .14, FACADES.rive(), 12)

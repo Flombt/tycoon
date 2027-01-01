@@ -112,6 +112,70 @@ for col in bpy.data.collections:
                     if o["ecart"] is not None:
                         self.assertGreater(o["ecart"], 0, o["niveau"] + " · le médaillon masque le nom")
 
+    def test_produits_sur_kiosque_bas(self):
+        try:
+            blender = modeles.blender()
+        except Exception as e:
+            self.skipTest(f"Blender absent : {e}")
+
+        def lancer(*args):
+            r = subprocess.run([blender, "-b", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1",
+                                *args], capture_output=True, encoding="utf-8", errors="replace", timeout=180)
+            self.assertEqual(r.returncode, 0, (r.stdout + r.stderr)[-1500:])
+            return r.stdout.splitlines()
+
+        lecture = """import bpy, bmesh, json
+from mathutils.bvhtree import BVHTree
+
+def arbre(obj):
+    return BVHTree.FromPolygons([obj.matrix_world @ v.co for v in obj.data.vertices],
+                                [p.vertices[:] for p in obj.data.polygons])
+
+for col in bpy.data.collections:
+    for obj in col.objects:
+        if not obj.name.startswith(("Gaufre en relief", "Jus et paille")):
+            continue
+        toiture, = [o for o in col.objects if o.name.startswith("Toiture")]
+        mesh = bmesh.new()
+        mesh.from_mesh(obj.data)
+        creux = sum(obj.data.materials[f.material_index].name == "VF sombre" for f in mesh.faces)
+        print("PRODUIT " + json.dumps(dict(niveau=col.name, nom=obj.name, creux=creux,
+            ferme=all(e.is_manifold and e.is_contiguous for e in mesh.edges),
+            surface=min(f.calc_area() for f in mesh.faces),
+            pied=min((obj.matrix_world @ v.co).z for v in obj.data.vertices),
+            contacts=len(arbre(obj).overlap(arbre(toiture))),
+            matieres=[m.name for m in obj.data.materials])))
+        mesh.free()
+"""
+        concept = json.loads((ICI.parents[1] / "exemples/fete-foraine.json").read_bytes())
+        produits = {"gaufres": "gaufre", "barbe": "jus"}
+        for lieu in concept["installations"]:
+            if lieu["id"] in produits:
+                lieu.update(totem=produits[lieu["id"]], hauteur=4.15)
+        with tempfile.TemporaryDirectory() as dossier:
+            fab = Path(dossier) / "Fabrique"
+            fab.mkdir()
+            (fab / "concept.json").write_text(json.dumps(conception.exiger(concept)), encoding="utf-8")
+            lignes = lancer("--python", str(ICI.parents[1] / "atelier/batir.py"), "--", dossier, *produits)
+            controles = [json.loads(l[9:]) for l in lignes if l.startswith("RESULTAT ")]
+            self.assertCountEqual([b["id"] for b in controles], produits)
+            for b in controles:
+                self.assertEqual(b["defauts"], [])
+                cle = b["id"]
+                lignes = lancer(str(fab / "Blender" / f"{cle}.blend"), "--python-expr", lecture)
+                objets = [json.loads(l[8:]) for l in lignes if l.startswith("PRODUIT ")]
+                self.assertCountEqual([o["niveau"] for o in objets], [f"{cle} N{n}" for n in range(1, 6)])
+                for o in objets:
+                    self.assertTrue(o["ferme"], o)
+                    self.assertGreater(o["surface"], 0)
+                    self.assertEqual(o["contacts"], 0, o)
+                    self.assertGreater(o["pied"], 3.2)
+                    if produits[cle] == "gaufre":
+                        self.assertEqual(o["creux"], 9)
+                    else:
+                        self.assertIn("VF framboise", o["matieres"])
+                        self.assertIn("VF orange", o["matieres"])
+
     def lancer(self, script, preuve):
         try:
             blender = modeles.blender()

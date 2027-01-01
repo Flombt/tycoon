@@ -180,6 +180,61 @@ class ContratConcept(unittest.TestCase):
         i.update(paliers=i["paliers"][:4], niveaux=4)
         self.refus(c, "motif")
 
+    def test_vitrines_du_meme_quartier_et_des_quartiers_voisins(self):
+        c = copy.deepcopy(EXEMPLES[1])
+        a, b = [i for i in c["installations"] if i["id"] in ("gaufres", "barbe")]
+        a.update(teinte=0, totem="verre")
+        b.update(teinte=0, totem="verre")
+        self.refus(c, "gaufres et barbe")
+        b.update(zone=a["zone"], decor3d="boutique")
+        self.refus(c, "même enseigne")
+        a["totem"], b["totem"] = "gaufre", "jus"
+        self.assertEqual(conception.controler(c), [])
+        for role, symbole in (("food", "cornet"), ("drink", "tasse"), ("shop", "sac")):
+            with self.subTest(role=role):
+                a.update(role=role)
+                a.pop("totem", None)
+                b.update(role=role, totem=symbole)
+                self.assertEqual(themes.totem(a), symbole)
+                self.refus(c, "même enseigne")
+
+    def test_vitrines_apres_retouches_de_palette(self):
+        c = copy.deepcopy(EXEMPLES[1])
+        a, b = [i for i in c["installations"] if i["id"] in ("gaufres", "barbe")]
+        a.update(teinte=0)
+        b.update(role="food", teinte=1)
+        self.assertEqual(conception.controler(c), [])
+        c["ambiance"]["couleurs"] = dict(a="bleu", b="bleu", c="bleu")
+        self.refus(c, "même enseigne")
+        del c["ambiance"]["couleurs"]
+        c["ambiance"]["palette_retouches"] = dict(framboise="#5e4d32", violet="5E4D32", citron="5e4d32")
+        self.refus(c, "même enseigne")
+        b["totem"] = "burger"
+        self.assertEqual(conception.controler(c), [])
+
+    def test_totem_inconnu_reserve_aux_modeles_originaux(self):
+        c = copy.deepcopy(EXEMPLES[1])
+        a, b = [i for i in c["installations"] if i["id"] in ("gaufres", "barbe")]
+        a.update(teinte=0, totem="tarte")
+        b.update(teinte=0, totem="fraise", decor3d="boutique")
+        self.assertEqual([x.split()[0] for x in conception.controler(c) if "totem inconnu" in x], ["gaufres", "barbe"])
+        a["decor3d"], b["decor3d"] = "four-du-parc", "juicerie"
+        self.assertEqual(conception.controler(c), [])
+        b["decor3d"] = "boutique"
+        for symbole in themes.TOTEMS:
+            with self.subTest(symbole=symbole):
+                b["totem"] = symbole
+                self.assertEqual(conception.controler(c), [])
+
+    def test_produit_sur_toit_trop_bas_ou_juste_assez_haut(self):
+        c = copy.deepcopy(EXEMPLES[1])
+        a = next(i for i in c["installations"] if i["id"] == "gaufres")
+        for produit in ("gaufre", "jus"):
+            a.update(totem=produit, hauteur=4.14)
+            self.assertIn("au-dessus du toit", str(conception.controler(c)))
+            a["hauteur"] = 4.15
+            self.assertEqual(conception.controler(c), [])
+
     def test_motif_couleurs_et_vitrines_voisines(self):
         c = copy.deepcopy(EXEMPLES[1])
         a, b = [i for i in c["installations"] if i["id"] in ("gaufres", "barbe")]

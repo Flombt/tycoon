@@ -17,10 +17,12 @@ Un jeu a déjà été livré avec un office en toile, des spectateurs en cubes, 
 | ![Forêts denses, rochers groupés, clairière](captures/qualite/paysage.png) | ![Chalet avec toit, vitrines et enseigne](captures/qualite/office.png) | ![Rangées continues le long de l’entrée](captures/qualite/parking.png) |
 
 1. Le pilote lance `python -B -m usine regard <jeu>` : la page `Fabrique/regard/regard.html` range les captures par question, à côté du niveau attendu.
-2. Un agent qui n’a pas construit le jeu, `regard-exterieur`, écrit une phrase par capture et répond aux sept points par `conforme` ou `defaut`, avec un constat précis.
+2. Un agent qui n’a pas construit le jeu, `regard-exterieur`, écrit une phrase par capture et répond aux sept points par `conforme` ou `defaut`, avec un constat précis. S’il ne peut recevoir que les images, lui transmettre le contenu de `consigne.txt` et le dossier de référence des chemins. Sa réponse identifie alors la série entière par une empreinte unique. Le formulaire `a-remplir.json` reste disponible avec une empreinte par vue.
 3. Le pilote enregistre la réponse telle quelle dans `Fabrique/regard/verdict.json`. Un point en défaut, une capture absente ou changée depuis, ou un juge qui a construit le jeu bloque la livraison.
 
-Il manque quelque chose à l’œil : corriger la source, refaire les captures et refaire juger. Ne jamais adoucir le constat ni la règle.
+Si deux comptoirs de vente à service individuel partagent un quartier, le pilote prépare d’abord leurs vues 3D à l’échelle au premier et au dernier niveau. La commande les présente sous des noms neutres, avant le quartier et les gros plans. Le lecteur consigne le produit reconnu dès la petite vue. La relecture refuse une vue manquante, dupliquée, redimensionnée ou échangée. Les paquets figés antérieurs conservent leurs captures historiques.
+
+Si un élément manque à l’œil, corriger la source, refaire les captures et refaire juger. Ne jamais adoucir le constat ni la règle.
 
 ## Ce que montre le jeu de ski
 

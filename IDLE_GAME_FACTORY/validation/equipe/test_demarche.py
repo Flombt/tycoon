@@ -14,7 +14,7 @@ from usine import chaine, conception, demarche, economie, essai, lots, paysage, 
 from usine.commun import Refus, USINE, ecrire, lire
 from usine.parkings import selection
 from usine.qa3d import dossier as qa3d
-from validation.equipe.test_preuves import DossierFictif, fiche_complete
+from validation.equipe.test_preuves import DossierFictif, aplat, fiche_complete
 
 
 class Fiche(DossierFictif, unittest.TestCase):
@@ -203,6 +203,162 @@ class Paysage(DossierFictif, unittest.TestCase):
         with patch.object(paysage, "sources", return_value="autre"):
             self.assertFalse(self.production.faite("paysage"))
             self.assertIn("paysage · empreinte périmée", preuves.verifier(self.d))
+
+
+class Vitrines(unittest.TestCase):
+    """Les modèles sont fictifs, le choix du dossier et les empreintes des fichiers sont réels."""
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.d = Path(temp.name).resolve()
+        self.f = self.d / "Fabrique"
+        lieux = [dict(id="galette", zone=1, role="food", batch=False, levels=[{}] * 5),
+                 dict(id="sirop", zone=1, role="drink", batch=False, levels=[{}] * 3),
+                 dict(id="cadeaux", zone=0, role="shop", batch=False, levels=[{}]),
+                 dict(id="banquet", zone=0, role="food", batch=True, levels=[{}])]
+        self.site = dict(zones=[{}, {}], facilities=lieux)
+        ecrire(self.f / "Site.json", self.site)
+        ecrire(self.f / "concept.json", dict(installations=[
+            dict(id=l["id"], titre=l["id"], paliers=l["levels"]) for l in lieux]))
+        terrains = {}
+        for i, lieu in enumerate(lieux):
+            nom = lieu["id"]
+            terrains[nom] = dict(x=i * 10, z=0, width=6, depth=6, door=0)
+            niveaux = {str(n): dict(volume=[[0, 0, 0], [1, 1, 1]], places=[])
+                       for n in range(1, len(lieu["levels"]) + 1)}
+            ecrire(self.f / "fiches" / f"{nom}.json", dict(id=nom, niveaux=niveaux))
+            ecrire(self.f / "Blender" / f"{nom}.blend", {})
+            for n in niveaux:
+                ecrire(self.d / "Assets/Jeu/Modeles" / f"{nom}_{n}.fbx", {})
+        ecrire(self.f / "carte.json", dict(terrains=terrains, aretes=[], noeuds=[dict(x=0, z=0)], parking=dict(x=0, z=0)))
+        for v in {v for point in regard.POINTS for v in point[2]}:
+            p = regard.image(self.f, v)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(b"temoin")
+        self.vues = [regard.image(self.f, nom) for nom in ("4-quartier-2", "5-service-galette", "5-service-sirop")]
+        for nom, dernier in (("galette", 5), ("sirop", 3)):
+            ou = qa3d.chemin(self.d, qa3d.parametrer(self.d, nom))
+            self.vues.extend(ou / f"images/n{n}-echelle.png" for n in (1, dernier))
+        for i, p in enumerate(self.vues):
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(aplat(i))
+
+    def juger(self):
+        ou = regard.preparer(self.d)
+        avis = lire(ou / "a-remplir.json")
+        avis["a_construit"] = False
+        avis["captures"] = {v: f"Observation propre à {v}." for v in avis["vues"]}
+        for point in avis["points"]:
+            point.update(verdict="conforme", constat="Vérification fictive.")
+        ecrire(ou / "verdict.json", avis)
+        self.assertEqual(regard.defauts(self.d), [])
+        return ou
+
+    def test_silhouettes_avant_gros_plans_sans_souffler_le_produit(self):
+        with patch.object(qa3d, "parametrer", wraps=qa3d.parametrer) as preparer:
+            ou = self.juger()
+            self.assertEqual(preparer.call_count, 4)   # 2 modèles, une fois à la préparation et une fois à la relecture
+        page = (ou / "regard.html").read_text(encoding="utf-8")
+        for nom in ("galette", "sirop", "cadeaux", "banquet"):
+            self.assertNotIn(nom, page + (ou / "a-remplir.json").read_text(encoding="utf-8"))
+        self.assertNotIn("height:520px", page)
+        self.assertLess(page.index("vitrine-2-2-n3"), page.index("<details>"))
+        self.assertLess(page.index("<details>"), page.index("4-quartier-2"))
+        self.assertLess(page.index("4-quartier-2"), page.index("vitrine-2-1-comptoir"))
+        self.assertEqual((ou / "vitrine-2-1-n5.png").read_bytes(), self.vues[4].read_bytes())
+        (ou / "vitrine-2-1-n5.png").write_bytes(aplat(8))
+        self.assertIn("remise au juge", str(regard.defauts(self.d)))
+
+    def test_lecture_sur_images_seules_et_reference_de_serie(self):
+        ou = self.juger()
+        consigne = (ou / "consigne.txt").read_text(encoding="utf-8")
+        for secret in ("galette", "sirop", "cadeaux", "banquet", "a-remplir.json", str(self.f)):
+            self.assertNotIn(secret, consigne)
+        self.assertLess(consigne.index("vitrine-2-2-n3"), consigne.index("4-quartier-2"))
+        avis = lire(ou / "verdict.json")
+        for cle in avis["captures"]:
+            self.assertIn(f"{cle} → ", consigne)
+        for point in regard.POINTS:
+            self.assertIn(point[1], consigne)
+        serie = regard._serie(avis.pop("vues"))
+        self.assertIn(serie, consigne)
+        self.assertEqual(serie, regard._serie(regard.vues(self.f)))
+        for invalide in ({}, dict(serie=""), dict(serie=True), dict(serie=serie, vues={}),
+                         dict(serie=serie, juge="auteur"), dict(serie=serie, a_construit=True)):
+            ecrire(ou / "verdict.json", avis | invalide)
+            self.assertTrue(regard.defauts(self.d), invalide)
+        ecrire(ou / "verdict.json", avis | dict(serie=serie))
+        self.assertEqual(regard.defauts(self.d), [])
+        ref = ou / "attendu-paysage.png"
+        ref.write_bytes(aplat(12))
+        self.assertIn("référence", str(regard.defauts(self.d)))
+        self.vues[2].write_bytes(aplat(13))
+        regard.preparer(self.d)
+        self.assertIn("Série", str(regard.defauts(self.d)))
+
+    def test_sept_absences_meme_apres_recalcul_des_empreintes(self):
+        ou = self.juger()
+        avis = lire(ou / "verdict.json")
+        for p in self.vues:
+            with self.subTest(vue=p.name):
+                contenu = p.read_bytes()
+                p.unlink()
+                with self.assertRaisesRegex(Refus, "absente"):
+                    regard.preparer(self.d)
+                ecrire(ou / "verdict.json", avis | dict(vues=regard.vues(self.f)))
+                self.assertIn("absente", str(regard.defauts(self.d)))
+                p.write_bytes(contenu)
+
+    def test_ancienne_version_n_est_pas_un_secours(self):
+        self.juger()
+        ecrire(self.f / "Blender/sirop.blend", {"revision": 2})
+        with self.assertRaisesRegex(Refus, "echelle"):
+            regard.preparer(self.d)
+        ou = qa3d.chemin(self.d, qa3d.parametrer(self.d, "sirop")) / "images"
+        ou.mkdir(parents=True)
+        for p in self.vues[-2:]:
+            (ou / p.name).write_bytes(p.read_bytes())
+        self.assertIn("captures ont changé", str(regard.defauts(self.d)))
+
+    def test_formats_et_substitution_apres_remise(self):
+        ou = self.juger()
+        self.vues[1].write_bytes(aplat(17))
+        avis = lire(ou / "verdict.json")
+        ecrire(ou / "verdict.json", avis | dict(vues=regard.vues(self.f)))
+        self.assertIn("remise au juge", str(regard.defauts(self.d)))
+        self.vues[-1].write_bytes(aplat(18, 243, 432))
+        with self.assertRaisesRegex(Refus, "486 × 864"):
+            regard.preparer(self.d)
+
+    def test_boutique_seule_puis_deux_ventes_et_un_seul_niveau(self):
+        lieux = self.site["facilities"]
+        lieux[1]["zone"] = 0
+        lieux[1]["batch"] = True
+        ecrire(self.f / "Site.json", self.site)
+        with patch.object(qa3d, "parametrer", side_effect=AssertionError):
+            self.juger()
+        lieux[1]["batch"] = False
+        ecrire(self.f / "Site.json", self.site)
+        photos = regard.captures(self.f)["modeles"]
+        self.assertIn("4-quartier-1", photos)
+        self.assertNotIn("5-service-galette", photos)
+        self.assertIn("5-service-cadeaux", photos)
+        self.assertEqual(len([v for v in photos if v.startswith("Qualite3D/cadeaux/")]), 1)
+
+    def test_identifiant_zone_niveaux_et_photo_dupliquee(self):
+        lieux = self.site["facilities"]
+        for modif in (dict(id="../autre"), dict(id="galette"), dict(zone=True), dict(zone=2),
+                      dict(batch="false"), dict(levels=[{}])):
+            with self.subTest(modif=modif):
+                ecrire(self.f / "Site.json", self.site | dict(facilities=[lieux[0], lieux[1] | modif]))
+                with self.assertRaises(Refus):
+                    regard.preparer(self.d)
+        ecrire(self.f / "Site.json", self.site)
+        self.juger()
+        self.vues[1].write_bytes(self.vues[2].read_bytes())
+        self.assertIn("même image", str(regard.defauts(self.d)))
+        ecrire(self.f / "etat.json", dict(paquet_fige=True))
+        self.assertEqual(regard.captures(self.f)["modeles"], regard.POINTS[3][2])
 
 
 class Regles(unittest.TestCase):

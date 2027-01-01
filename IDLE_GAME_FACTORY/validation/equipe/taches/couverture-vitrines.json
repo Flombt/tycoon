@@ -1,0 +1,10 @@
+{
+  "titre": "Préparer une revue indépendante des commerces voisins à taille réelle",
+  "controle": "Sur une copie du Verger, sept vues supplémentaires anonymisées pour deux commerces. Le premier lecteur identifie les deux produits avant les gros plans et refuse deux autres points de la revue. Les 60 tests de démarche, concept et équipe passent, y compris les vues manquantes ou échangées, le cas figé et le retour lié à une série sans transmettre les sources.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/niveau-attendu.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/regard.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_demarche.py"
+  ]
+}

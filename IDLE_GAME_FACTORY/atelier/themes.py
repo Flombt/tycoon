@@ -50,6 +50,12 @@ def nuances(ambiance, propres):
 # seule liste des plantes : l'atelier, la finition et la revue 3D la lisent ici
 PLANTES = ('palmier', 'cactus', 'feuillu', 'sapin', 'buisson', 'herbes', 'fougere')
 FAMILLES = dict(boutique='kiosque')      # gabarits qui donnent la même silhouette
+TOTEMS = ('cornet', 'burger', 'tasse', 'verre', 'sac', 'bouee', 'vague', 'etoile', 'gaufre', 'jus')
+
+
+def totem(i):
+    """Enseigne d'un kiosque ou d'une boutique, commune au concept et à la modélisation."""
+    return i.get('totem', 'sac' if i['role'] == 'shop' else 'cornet' if i['role'] == 'food' else 'tasse')
 
 
 def teinte(concept, i):

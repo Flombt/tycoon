@@ -6,6 +6,10 @@ En [mode Qualité](production-rapide.md), prévoir 45 à 58 minutes de modélisa
 
 ## Dessiner une enseigne
 
+Pour les gabarits de comptoir, choisir un [objet existant](concept.md) quand il représente le produit. Par exemple, `"totem": "gaufre"` donne une plaque dorée à neuf creux et `"totem": "jus"` un gobelet avec fruit, bord clair et paille coudée. Réserver au moins 4,15 m de hauteur dans le concept. Le support et le toit s’adaptent à chaque niveau. Deux lanternons distinguent le dernier étage des petits pavillons. Le test `test_produits_sur_kiosque_bas` rouvre dix modèles à la hauteur minimale, vérifie les faces et cherche un contact avec la toiture.
+
+Le concept compare les couleurs après retouches et l’objet qui sera vraiment construit, y compris quand il est choisi par défaut. Deux stands de rôles différents peuvent donc se confondre. Les recettes personnalisées gardent leurs propres formes. La [lecture à taille réelle](niveau-attendu.md#le-regard-qui-bloque-la-livraison) complète ce contrôle.
+
 Sur une installation `kiosque` ou `boutique` de rôle `food`, `drink` ou `shop`, en mode `guichet` à cinq niveaux, retirer la clé `totem` et ajouter, par exemple, cet objet à la recette.
 
 ```json
