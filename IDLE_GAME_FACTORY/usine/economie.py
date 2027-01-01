@@ -1197,7 +1197,7 @@ _INDICATEURS = {
     "sejour_median_s": "Séjour des visiteurs (s)",
     "visiteurs_max": "Pic de fréquentation",
     "sans_arrivee_s": "Plus long silence (s)",
-    "plein_part": "Fraction du temps à capacité",
+    "plein_part": "Part du temps où le parking est plein",
     "pas_apres_30_min_s": "Évacuation après fermeture (s)",
 }
 
@@ -1257,9 +1257,12 @@ def comparer_flux(avant, apres, *, archives=False):
             valeurs = [gauche[k][cle] for k in cles]
             recentes = [droite[k][cle] for k in cles]
             variations = [y - x for x, y in zip(valeurs, recentes)]
-            mesures[cle] = dict(avant=round(mean(valeurs), 2), apres=round(mean(recentes), 2),
-                                ecart=round(mean(variations), 2), minimum=round(min(variations), 2),
-                                maximum=round(max(variations), 2))
+            # Flux.cs donne les fractions au millième. La moyenne de cinq
+            # graines peut valoir 0,0002, soit 0,02 % de la durée observée.
+            dec = 4 if cle == "plein_part" else 2
+            mesures[cle] = dict(avant=round(mean(valeurs), dec), apres=round(mean(recentes), dec),
+                                ecart=round(mean(variations), dec), minimum=round(min(variations), dec),
+                                maximum=round(max(variations), dec))
         groupes.append(dict(cas=gauche[cles[0]]["cas"], graines=[k[1] for k in cles], mesures=mesures))
     return dict(avant=a, apres=b, paires=len(gauche), duree_s=_FLUX["duree_s"], groupes=groupes)
 
@@ -1279,4 +1282,10 @@ def afficher_flux(resultat):
         dire(f"\n{g['cas']} · {len(g['graines'])} paire(s)")
         for cle, nom in _INDICATEURS.items():
             r = g["mesures"][cle]
-            dire(f"  {nom:<34} {r['avant']:>8.2f} → {r['apres']:>8.2f}   {r['ecart']:+8.2f}".replace(".", ","))
+            if cle == "plein_part":
+                points = r["ecart"] * 100
+                unite = "points" if abs(points) >= 2 else "point"
+                dire(f"  {nom:<34} {r['avant'] * 100:>6.2f} % → {r['apres'] * 100:>6.2f} %   "
+                     f"{points:+8.2f} {unite} de pourcentage".replace(".", ","))
+            else:
+                dire(f"  {nom:<34} {r['avant']:>8.2f} → {r['apres']:>8.2f}   {r['ecart']:+8.2f}".replace(".", ","))

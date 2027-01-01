@@ -1,0 +1,10 @@
+{
+  "titre": "Garder les faibles occupations du parking visibles dans les comparaisons",
+  "controle": "Onze essais de circulation dans les deux modes Python. Sur 300 paires, 1 200 moyennes et 1 800 écarts recoupés en décimal. Les 1 080 moyennes hors occupation restent identiques. Les 38 faibles occupations auparavant affichées à zéro sont conservées.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/essais.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/economie.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_preuves.py"
+  ]
+}

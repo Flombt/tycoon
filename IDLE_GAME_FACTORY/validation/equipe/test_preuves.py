@@ -361,6 +361,31 @@ CIBLE = CIRCULATION | dict(mode="cible", cas=7, seuils=SEUILS | dict(graines=SEU
 
 
 class Circulation(unittest.TestCase):
+    def test_fraction_de_parking_pleine_sous_un_pourcent(self):
+        ancien = [0.044, 0.043, 0.028, 0.028, 0.046]
+        recent = [0, 0, 0, 0, 0.024]
+        with tempfile.TemporaryDirectory() as dossier:
+            a, b = [Path(dossier) / v for v in ("avant", "apres")]
+            for f, parts in ((a, ancien), (b, recent)):
+                ecrire(f / "Site.json", PARKING | {"id": "test-flux"})
+                lignes = [dict(x) for x in CIRCULATION["releves"]]
+                for x in lignes:
+                    i = SEUILS["graines"].index(x["graine"])
+                    if x["niveau"] == 3:
+                        x["plein_part"] = parts[i]
+                    if x["niveau"] == 1:
+                        x["plein_part"] = .001 if f == b and i == 0 else 0
+                ecrire(f / "circulation-complete.json", CIRCULATION | dict(moteur="4" * 16, releves=lignes))
+            r = economie.comparer_flux(a, b, archives=True)
+            self.assertEqual(r["groupes"][0]["mesures"]["plein_part"]["apres"], .0002)
+            self.assertEqual(r["groupes"][2]["mesures"]["plein_part"],
+                             dict(avant=.0378, apres=.0048, ecart=-.033, minimum=-.044, maximum=-.022))
+            with patch.object(economie, "dire") as sortie:
+                economie.afficher_flux(r)
+            texte = " ".join(" ".join(appel.args[0].split()) for appel in sortie.call_args_list)
+            self.assertIn("3,78 % → 0,48 % -3,30 points de pourcentage", texte)
+            self.assertIn("0,00 % → 0,02 % +0,02 point de pourcentage", texte)
+
     def test_comparer_les_graines_dans_le_desordre_et_conserver_les_sources(self):
         with tempfile.TemporaryDirectory() as dossier:
             a, b = [Path(dossier) / v / "Fabrique" for v in ("avant", "apres")]
