@@ -350,11 +350,29 @@ namespace MobileTycoon.Park
             return false;
         }
 
+        // Keep both supports on one line. If a wider office pinches the exit,
+        // try moving the whole arch towards the park, within the entrance plot.
+        internal static bool GateLine(ParkSpec plan, FacilitySpec entrance, DecorSpec[] decor,
+                                      out float z, out float left, out float lw, out float right, out float rw)
+        {
+            const float original = 1.32f, roofHalfDepth = 1.21f;
+            z = entrance.z + original;
+            left = lw = right = rw = 0;
+            for (int step = 0; step <= 24; step++)
+            {
+                float offset = original + step * .02f;
+                if (step > 0 && offset + roofHalfDepth > entrance.depth * .5f) break;
+                z = entrance.z + offset;
+                if (GatePost(plan, entrance, decor, z, -1, out left, out lw) &&
+                    GatePost(plan, entrance, decor, z, 1, out right, out rw)) return true;
+            }
+            return false;
+        }
+
         bool Gate(FacilitySpec f, DecorSpec[] decor)
         {
-            float z=f.z+1.32f;
-            if (!GatePost(spec, f, decor, z, -1, out float left, out float lw) ||
-                !GatePost(spec, f, decor, z, 1, out float right, out float rw)) return false;
+            if (!GateLine(spec, f, decor, out float z, out float left, out float lw, out float right, out float rw))
+                return false;
             float x=(left+right)*.5f, span=(right-left)*.5f+.28f;
             float top=style==Style.Rock?4.65f:3.98f;
             foreach(int side in new[]{-1,1})

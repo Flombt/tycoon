@@ -312,10 +312,26 @@ namespace MobileTycoon.Park
             if (!ParkPanorama.GatePost(example, entrance, office, 1.32f, -1, out u, out size) ||
                 Mathf.Abs(u + 4.89f) > .001f || size != 1.14f)
                 fault("Témoin de passage · déplacement inutile de l’appui opposé");
+            if (!ParkPanorama.GateLine(example, entrance, office, out var z, out _, out _, out _, out _) ||
+                Mathf.Abs(z - 1.32f) > .001f)
+                fault("Témoin de passage · portique déplacé sans nécessité");
+            office[0].x = 8.7f;
+            office[0].rayon = 2.75f;
+            if (ParkPanorama.GatePost(example, entrance, office, 1.32f, 1, out _, out _) ||
+                !ParkPanorama.GateLine(example, entrance, office, out z, out _, out _, out u, out size) ||
+                z <= 1.32f || z + 1.21f > entrance.depth / 2 || u - size / 2 < 5.4f ||
+                new Vector2(8.7f - u - size / 2, z - size / 2).magnitude < 2.75f)
+                fault("Témoin de passage · appui en conflit avec le grand office");
+            entrance.depth = 5.2f;
+            if (ParkPanorama.GateLine(example, entrance, office, out _, out _, out _, out _, out _))
+                fault("Témoin de passage · décalage hors emprise d’une entrée courte");
+            entrance.depth = 6;
             office[0].x = 7f;
             if (ParkPanorama.GatePost(example, entrance, office, 1.32f, 1, out u, out size))
                 fault("Témoin de passage · appui accepté sans espace entre sortie et office");
-            count += 3;
+            if (ParkPanorama.GateLine(example, entrance, office, out _, out _, out _, out _, out _))
+                fault("Témoin de passage · portique conservé malgré l’absence de place");
+            count += 7;
             return count;
         }
     }

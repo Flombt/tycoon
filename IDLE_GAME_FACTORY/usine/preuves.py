@@ -422,7 +422,7 @@ def vues_interface(site, mesures, fige=False):
 def verifier_captures(racine, site, mesures, fige=False):
     """Contrôler les mêmes vues avant les empreintes de l'étape et à la relecture du dossier."""
     groupes, erreurs = vues_groupes(site, mesures, fige)
-    passages = {"cas géométriques de passage": 20, "allées contrôlées sous le relief": 1,
+    passages = {"cas géométriques de passage": 20 if fige else 24, "allées contrôlées sous le relief": 1,
                 "couples pièce fixe hors relief et allée": 0, "couples rotation et allée": 0}
     # Le compteur des allées existe aussi dans les anciens lecteurs.
     if not fige or any(k in mesures for k in passages if k != "allées contrôlées sous le relief"):

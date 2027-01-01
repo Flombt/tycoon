@@ -17,7 +17,7 @@ from usine.commun import Refus, ecrire, lire
 CHARGE = {"image moyenne ms · vue proche": 0.3, "image 95e centile ms · vue proche": 0.4,
           "image moyenne ms · vue large": 0.3, "image 95e centile ms · vue large": 0.4,
           "mémoire Mo": 213.8, "lots de foule": 7, "sons joués": 54}
-PASSAGES = {"cas géométriques de passage": 20, "allées contrôlées sous le relief": 1,
+PASSAGES = {"cas géométriques de passage": 24, "allées contrôlées sous le relief": 1,
             "couples pièce fixe hors relief et allée": 2, "couples rotation et allée": 0}
 SORTIES = dict(visiteurs=75, sorties_limite_s=.5, sorties_interruptions=0)
 
@@ -110,6 +110,11 @@ class Passages(unittest.TestCase):
         with patch.object(preuves.comparaison, "empreinte_vue_portrait", side_effect=lambda d, p: p):
             neuf = PASSAGES | {"premiere_voiture_s": 1.8}
             self.assertEqual(preuves.verifier_captures(".", {}, neuf), [])
+            cle = "cas géométriques de passage"
+            for n in (20, 23):
+                self.assertEqual(preuves.verifier_captures(".", {}, neuf | {cle: n}, True), [])
+                self.assertIn(cle, str(preuves.verifier_captures(".", {}, neuf | {cle: n})))
+            self.assertIn(cle, str(preuves.verifier_captures(".", {}, neuf | {cle: 19}, True)))
             for voiture in ({}, {"premiere_voiture_s": 6}):
                 self.assertIn("Première voiture", str(preuves.verifier_captures(".", {}, PASSAGES | voiture)))
             for cle in PASSAGES:
