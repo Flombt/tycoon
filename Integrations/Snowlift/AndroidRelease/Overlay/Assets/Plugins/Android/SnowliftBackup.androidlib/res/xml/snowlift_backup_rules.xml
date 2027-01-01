@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- API 23–30: explicit allowlist in getExternalFilesDir (Unity persistentDataPath). -->
+<full-backup-content>
+    <include domain="external" path="Stations-Joyaux/normale.sav" />
+    <include domain="external" path="Stations-Joyaux/normale.sav.reprise" />
+    <include domain="external" path="Stations-Joyaux/normale.sav.bak" />
+</full-backup-content>

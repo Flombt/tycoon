@@ -65,6 +65,15 @@ SOURCES = {
                      ".github/workflows/controle-kit.yml",
     "pilote": "u/qa3d/__init__.py u/qa3d/__main__.py u/qa3d/analyser.py u/qa3d/dossier.py u/qa3d/declarer.py p/Core/ParkSession.cs f/defauts.json u/__init__.py u/__main__.py u/commun.py u/chaine.py u/skills.py u/equipe.py u/lots.py u/garde_git.py u/audit.py u/scelles.py u/repository.py u/repository_policy.py Futurs_jeux/*/Fabrique/audit.json",
 }
+# Android release overlay: each source follows the specialist who owns its responsibility.
+PREFIXES["r"] = "Integrations/Snowlift/AndroidRelease"
+SOURCES["direction-artistique"] += " r/GenererIdentite.py"
+SOURCES["commerce-retour"] += " r/Overlay/Assets/Snowlift/Commerce/**"
+SOURCES["sauvegardes"] += " r/Overlay/Assets/Snowlift/Persistence/** r/Overlay/Assets/Plugins/Android/**"
+SOURCES["interface-son"] += " r/Overlay/Assets/Snowlift/UI/** r/Overlay/Assets/Snowlift/Presentation/**"
+SOURCES["simulation-economie"] += " r/Overlay/Assets/Snowlift/Simulation/**"
+SOURCES["integration-unity"] += " r/appliquer.py r/Overlay/Assets/Snowlift/Editor/** r/Overlay/Assets/Snowlift/Snowlift.asmdef r/Overlay/Assets/Snowlift/StationEntrance.cs"
+SOURCES["qualite-tests"] += " r/Verifier-AAB.py r/Verifier-Sources.py r/Controles/** r/Overlay/Assets/Snowlift/Tests/**"
 ROLES = (set(SOURCES) - {"pilote"}) | LECTEURS
 PROFILS_CIBLES = {"revue-commit", "revue-push", "suivi-publication", "qa-eau-visuelle", "qa-navigation"}
 

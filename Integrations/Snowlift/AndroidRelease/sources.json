@@ -1,0 +1,268 @@
+{
+  "base": "SnowliftValley-1.3.0",
+  "files": [
+    {
+      "path": "Assets/Plugins.meta",
+      "sha256": "cfa91ff9849647213051150d0c26616a6b405c88e6109712e5d184059441dd36"
+    },
+    {
+      "path": "Assets/Plugins/Android.meta",
+      "sha256": "55c40a69fb52d172ddca92e854ffc22e58ce1d5c0f26a2b290b556a136d5ca7a"
+    },
+    {
+      "path": "Assets/Plugins/Android/SnowliftBackup.androidlib.meta",
+      "sha256": "a5b0e1f0fe36085408b7c593f40d85c0421d7bbfbc792d596344cb004436941a"
+    },
+    {
+      "path": "Assets/Plugins/Android/SnowliftBackup.androidlib/AndroidManifest.xml",
+      "sha256": "e68be2bbb8faff60584d52820e085c3cfa403ddc5d1f50b71db0a42c01035190"
+    },
+    {
+      "path": "Assets/Plugins/Android/SnowliftBackup.androidlib/README.md",
+      "sha256": "b0184d0fec06d401f4898ffdb18c4697d2f4d78dcfb5e9f0bec5a73f41311a9f"
+    },
+    {
+      "path": "Assets/Plugins/Android/SnowliftBackup.androidlib/project.properties",
+      "sha256": "26060812bf75edca50ec47f00e37dd42f87d529152cf7fbfac9ccc92e42aece3"
+    },
+    {
+      "path": "Assets/Plugins/Android/SnowliftBackup.androidlib/res/xml/snowlift_backup_rules.xml",
+      "sha256": "5881e67f013e14eb9f1ee4c9b1118747ead4f77c790955bd7352bb447e36bafe"
+    },
+    {
+      "path": "Assets/Plugins/Android/SnowliftBackup.androidlib/res/xml/snowlift_data_extraction_rules.xml",
+      "sha256": "26b6439e3bd91d3b0e5661d2db5ecb6d4218cadf8232dd1a82f263ecdffc286c"
+    },
+    {
+      "path": "Assets/Snowlift/Branding.meta",
+      "sha256": "c7ec58ec7f12dd595dc9bc8f9799e95f30cfe824353b4d3b8814230725aae16a"
+    },
+    {
+      "path": "Assets/Snowlift/Branding/IconBackground.png",
+      "sha256": "91159ca27547b0e2b3b35a70e866031cedc9240a3a9ccb473756eee6f492a006"
+    },
+    {
+      "path": "Assets/Snowlift/Branding/IconBackground.png.meta",
+      "sha256": "c03565df9bdee748448a9f876d79c98c3700fea835ad5e4324c31b4fd589f17b"
+    },
+    {
+      "path": "Assets/Snowlift/Branding/IconForeground.png",
+      "sha256": "88623381e4c74779d74f8c5589b2278f686069b610b728759b708cdc38ac0e77"
+    },
+    {
+      "path": "Assets/Snowlift/Branding/IconForeground.png.meta",
+      "sha256": "d9b5b23644f477d4a6fb060f0c4063c8bc88e2b395ca354450cc13e2c27fda75"
+    },
+    {
+      "path": "Assets/Snowlift/Branding/IconLegacy.png",
+      "sha256": "02b9e602b14f363683fe11ab634db01453cf7f4c72f60f10d099e44f1f8e2d9e"
+    },
+    {
+      "path": "Assets/Snowlift/Branding/IconLegacy.png.meta",
+      "sha256": "a6e300788734325c45ff565a219e7d268e3d286368f33419764f381d871e305f"
+    },
+    {
+      "path": "Assets/Snowlift/Branding/SplashLogo.png",
+      "sha256": "b8d9bdca6c9a8af26e1eb792d2264206bc1cb80cae61c45b13a05f3b9d9051eb"
+    },
+    {
+      "path": "Assets/Snowlift/Branding/SplashLogo.png.meta",
+      "sha256": "eb7c331bfa954b23299b6e2d634eede09b511704102a18e006da4d6af59bb22e"
+    },
+    {
+      "path": "Assets/Snowlift/Commerce/TradePages.cs",
+      "sha256": "e5628c24dae23bede0c4aaaec03063e0471b15d88d52039b5a358bd5168a5917",
+      "original_sha256": "42671c571abc8d3bf6ce870c727fec4a201ce8482edeb9241c7f819bb719b37a"
+    },
+    {
+      "path": "Assets/Snowlift/Editor/AndroidRelease.cs",
+      "sha256": "2fdf923f67ebfa77d98c7844002a8d789b9ed1677c2cb38f7c8491c26c6c00c9"
+    },
+    {
+      "path": "Assets/Snowlift/Editor/AndroidRelease.cs.meta",
+      "sha256": "fbfab2a4218d2ce5a350afd120e73157a31d3fdc44457249b8472354ebb71060"
+    },
+    {
+      "path": "Assets/Snowlift/Editor/SnowliftBranding.cs",
+      "sha256": "0dce9df60a8b35edf092cf8aae4f2f5ae6845f0ae04827a493d579ee500eb9a3"
+    },
+    {
+      "path": "Assets/Snowlift/Editor/SnowliftBranding.cs.meta",
+      "sha256": "69ca4d6248398d0947535eb76c9559642ce8fbf3b12a7dac49576d47682be826"
+    },
+    {
+      "path": "Assets/Snowlift/Persistence/StationReminders.cs",
+      "sha256": "771a6d18bd5b36aa6b76a0b3eb328a9da63c583e47ae38bfadecbf664fe8544e"
+    },
+    {
+      "path": "Assets/Snowlift/Persistence/StationReminders.cs.meta",
+      "sha256": "8116d0301233028c91d42384e137e3b34bbb7f3386acc5b1f37a48844e4e29f6"
+    },
+    {
+      "path": "Assets/Snowlift/Persistence/StationStorage.cs",
+      "sha256": "ea0d24b2e532e88e5b4d6160592beeb1018d7282da566539206ce08e1fe612e1",
+      "original_sha256": "4af8e6abba4c67921be9454e42bcd16dd68f28fbf81d9c04bbbcb7b8cc2a59f1"
+    },
+    {
+      "path": "Assets/Snowlift/Persistence/ValleyArchive.cs",
+      "sha256": "27b8a4324eb5db61d0bf3d395fdfd72feb72285c45c3a0fce40cb3c299db8b02",
+      "original_sha256": "0f767094fe09ba37f934c15717cb2451ae82f12652d42c30f900077082046ff1"
+    },
+    {
+      "path": "Assets/Snowlift/Presentation/MobilePresentation.cs",
+      "sha256": "7ab12488575e7e0d7d2470168cfbed90a420fb796bfa55c0731e71f07422259f"
+    },
+    {
+      "path": "Assets/Snowlift/Presentation/MobilePresentation.cs.meta",
+      "sha256": "f976fefc7495ed16392be6a822798c05a976deb2eca1332026222567298dc50f"
+    },
+    {
+      "path": "Assets/Snowlift/Presentation/StationActors.cs",
+      "sha256": "10e9244c19cc9d92d6488a64fd1651b402aea3fe19e42b91b69ce66d876805a9",
+      "original_sha256": "5aabd7c0edb003553d32ef81caa12d213d5bc22afe4b0ef7bf54a01cf9389665"
+    },
+    {
+      "path": "Assets/Snowlift/Simulation/Transactions.cs",
+      "sha256": "3650ec17ab1e8beda04fbf5d2196abc57f3b35401d03984bbcfb1d9932af9fe4",
+      "original_sha256": "9668999f79cc9a15ec7fb05ce15860606fa3853d494e0cd2c8a391b1af07850f"
+    },
+    {
+      "path": "Assets/Snowlift/Snowlift.asmdef",
+      "sha256": "870898ae6a202949b6c8001b667575517e3422d7a1b23ce1b11e6ad543219d2c",
+      "original_sha256": "041d3c0eba42abbb3387407eec3adc84a752ff68c319bb559b0a166c523bc450"
+    },
+    {
+      "path": "Assets/Snowlift/StationEntrance.cs",
+      "sha256": "5e071aa5526ef724ae0ac170216e4b0de8794f13b663a371d7e453b06572029f",
+      "original_sha256": "dec07f95e684b2d3a457daebbaa0258b6637855d03cebc066d9c6c29c5666748"
+    },
+    {
+      "path": "Assets/Snowlift/Tests/EditMode/ArchiveBasicsTests.cs",
+      "sha256": "680b541474b7e8f5e019143c0b540bfe82a0155cb25aae4d6c8d290aa61d713a",
+      "original_sha256": "5d6b93399a3d50731514479b90b8a40e08d0e7e5d303765998df7323da00632c"
+    },
+    {
+      "path": "Assets/Snowlift/Tests/EditMode/MobilePresentationTests.cs",
+      "sha256": "feac3ad37ad21a3295289da847fe3f62ed53b62730523df7cccda8ccfe7b7b0e"
+    },
+    {
+      "path": "Assets/Snowlift/Tests/EditMode/MobilePresentationTests.cs.meta",
+      "sha256": "b19e8b0cbe3ada32ef54296e78ee5b2e237847030ab722856bc35ec0411d1b72"
+    },
+    {
+      "path": "Assets/Snowlift/Tests/PlayMode/StationStoragePlay.cs",
+      "sha256": "8a381a92b57e23295e5f634721e2ae12afd97080b3b8a70e34a9808c0e1ca7e5",
+      "original_sha256": "8873361c43e1aac1a33f4f1ceb3ff305eb439cdc9aabc9378207631598ddae92"
+    },
+    {
+      "path": "Assets/Snowlift/UI/HudControl.cs",
+      "sha256": "107616bcd11294fe6542487bbcba9ccd180c90514dfd8f6ba6bad277106c235a",
+      "original_sha256": "87a39347fb8b21876c5832955a5d66cbb2218dedfbe5835b787f38012c1eaa10"
+    },
+    {
+      "path": "Assets/Snowlift/UI/Resources/SnowliftPublicLinks.json",
+      "sha256": "4eb542a55e4d9a4bbd7f267a43f4b8c98fd9501b7877345ee5c5304b1e451480"
+    },
+    {
+      "path": "Assets/Snowlift/UI/Resources/SnowliftPublicLinks.json.meta",
+      "sha256": "5cdd61378f026335d2f00534ebc96aaa5cba37be6ad6a110b6fcccac8bbace6b"
+    },
+    {
+      "path": "Assets/Snowlift/UI/Resources/ValleyHud.uss",
+      "sha256": "a2c08cb678e1ffee35a0c6f94747cd78442b76d5128987dac166fa05debf348c",
+      "original_sha256": "80219584ad61aed873fbdd6ccb24c77f1f7b7fe6a9bf86cefa0c59e3832e8f2f"
+    },
+    {
+      "path": "Assets/Snowlift/UI/ValleyHud.Mobile.cs",
+      "sha256": "00bbdea54abb53dda65cd5c656f7bb012ddaa6680f9596d596e08eb5a74c0bf4"
+    },
+    {
+      "path": "Assets/Snowlift/UI/ValleyHud.Mobile.cs.meta",
+      "sha256": "6db16911b779200ae51952208b4c938c085d7ebed8792f9a6ad654813c1a0224"
+    },
+    {
+      "path": "Assets/Snowlift/UI/ValleyHud.Settings.cs",
+      "sha256": "41b6e28e5714e0f00371a33c66588683bd406a8c7578dc22cdb5af070bd1a1fb",
+      "original_sha256": "52f3c05acab17ef02f97026625221f0ca5a7f6dda5800c77186bea21d7405313"
+    },
+    {
+      "path": "Assets/Snowlift/UI/ValleyHud.Sheets.cs",
+      "sha256": "f6e847e6e2ad832b25003bcd76e0968dcd3b8e5a41db7424e181eb334a17733b",
+      "original_sha256": "1d97d4f2cf897499d5226e200aa3c066e630005e0fc71a75db9b93091cf85abd"
+    },
+    {
+      "path": "Assets/Snowlift/UI/ValleyHud.cs",
+      "sha256": "d82bf9d79aa5bfea07f0ec24f15b5a6ae8bbaa331d5162c818029075bfb6c965",
+      "original_sha256": "3e5c358090994f823ac07b0288e7f87a111c50da9731d2f1302e9ed95ec85e29"
+    },
+    {
+      "path": "Assets/TycoonNotifications.meta",
+      "sha256": "75738b9d6459e9204ac89ad9282508c6f41a442af27aef515769303ae6081045"
+    },
+    {
+      "path": "Assets/TycoonNotifications/MobileTycoon.Notifications.asmdef",
+      "sha256": "774f88b5dd60be6403b369c16019bec4b611de0d38f576c6e962b187b6aa2432",
+      "shared": "MobileTycoon.Notifications.asmdef"
+    },
+    {
+      "path": "Assets/TycoonNotifications/MobileTycoon.Notifications.asmdef.meta",
+      "sha256": "b1b77a6a74637cb201702d3b1924b47eac83616407f9d024d423ebad1ef200ff",
+      "shared": "MobileTycoon.Notifications.asmdef.meta"
+    },
+    {
+      "path": "Assets/TycoonNotifications/TycoonNotifications.cs",
+      "sha256": "f9aca9484534e95cc77c735e0dab156bcc60caaba5de74f5c2ac80bfaa824d08",
+      "shared": "TycoonNotifications.cs"
+    },
+    {
+      "path": "Assets/TycoonNotifications/TycoonNotifications.cs.meta",
+      "sha256": "470c0a14c6ba16f210708c5052019ead8a46bdc759189202e378b8faf29f0253",
+      "shared": "TycoonNotifications.cs.meta"
+    },
+    {
+      "path": "Assets/TycoonNotifications/TycoonReminders.androidlib.meta",
+      "sha256": "57188eccb06691f2470b6ad2e258b0755f1f41de2dc03bfe8195c621d2cc2ddf",
+      "shared": "TycoonReminders.androidlib.meta"
+    },
+    {
+      "path": "Assets/TycoonNotifications/TycoonReminders.androidlib/AndroidManifest.xml",
+      "sha256": "a0d8468d02f9ff56e3728dfa9e3939725d4a5222477df9e73326227c6dabaddd",
+      "shared": "TycoonReminders.androidlib/AndroidManifest.xml"
+    },
+    {
+      "path": "Assets/TycoonNotifications/TycoonReminders.androidlib/project.properties",
+      "sha256": "26060812bf75edca50ec47f00e37dd42f87d529152cf7fbfac9ccc92e42aece3",
+      "shared": "TycoonReminders.androidlib/project.properties"
+    },
+    {
+      "path": "Assets/TycoonNotifications/TycoonReminders.androidlib/res/drawable/tycoon_reminder.xml",
+      "sha256": "415809fa456b34a43d985fd4ea7f7be3a599f483534b1b446713affe018382e9",
+      "shared": "TycoonReminders.androidlib/res/drawable/tycoon_reminder.xml"
+    },
+    {
+      "path": "Assets/TycoonNotifications/TycoonReminders.androidlib/src/main/java/com/flo/tycoon/notifications/ReminderPolicy.java",
+      "sha256": "d03f01fcd1d61187fc9593a48d66d4caf83134f3fad02d50064aa9905002eb0c",
+      "shared": "TycoonReminders.androidlib/src/main/java/com/flo/tycoon/notifications/ReminderPolicy.java"
+    },
+    {
+      "path": "Assets/TycoonNotifications/TycoonReminders.androidlib/src/main/java/com/flo/tycoon/notifications/ReminderReceiver.java",
+      "sha256": "e4ec73f631b913b4b43d6975c3bad11e7ae8cfd9ab7a4f7f7e0a0e2fb2e7f68c",
+      "shared": "TycoonReminders.androidlib/src/main/java/com/flo/tycoon/notifications/ReminderReceiver.java"
+    },
+    {
+      "path": "Assets/TycoonNotifications/TycoonReminders.androidlib/src/main/java/com/flo/tycoon/notifications/TycoonReminder.java",
+      "sha256": "ac921f9d981686404da70c0bcddcb6c8baa6dd5ead5330914d27fc91ea971536",
+      "shared": "TycoonReminders.androidlib/src/main/java/com/flo/tycoon/notifications/TycoonReminder.java"
+    },
+    {
+      "path": "Packages/manifest.json",
+      "sha256": "2645cdd1f5b8d01eacd09a76d7f04dc45d7bb721ae029df6ea38b1e4845d9a23",
+      "original_sha256": "086402e6428fddd76f7e9131d0a47d33de8bb51006a9082bf47ecd7bc451f7be"
+    },
+    {
+      "path": "ProjectSettings/ProjectSettings.asset",
+      "sha256": "0c629dbd189d83fbfb9570d72a6c7ddf2e44f5f4001bb856daa1287b312c90c0",
+      "original_sha256": "0b45d14f69a1722992fdf80bb9e6d0c17b0870e44167adf4bd418522957d434c"
+    }
+  ]
+}

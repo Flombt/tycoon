@@ -1,0 +1,6 @@
+{
+  "name": "Snowlift",
+  "rootNamespace": "Snowlift",
+  "references": ["Unity.InputSystem", "MobileTycoon.Notifications"],
+  "includePlatforms": []
+}

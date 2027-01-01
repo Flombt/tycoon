@@ -1,0 +1,18 @@
+{
+  "titre": "Snowlift 1.3.0 : identite originale et dossier fiche Play FR",
+  "controle": "Controle dimensions PNG, icone RGBA 512 et alpha opaque, lecture des visuels, politique modele a completer; 24 scenarios Android a faire, parcours testeurs et fiches sans donnees personnelles; captures et fiche publique non validees.",
+  "livrables": [
+    "Integrations/Snowlift/AndroidRelease/CHECKLIST-FICHE-PLAY.md",
+    "Integrations/Snowlift/AndroidRelease/Fiche-Play/Banniere-1024x500.png",
+    "Integrations/Snowlift/AndroidRelease/Fiche-Play/Fiche-FR.md",
+    "Integrations/Snowlift/AndroidRelease/Fiche-Play/Icone-512.png",
+    "Integrations/Snowlift/AndroidRelease/Fiche-Play/Politique-confidentialite-MODELE.md",
+    "Integrations/Snowlift/AndroidRelease/GenererIdentite.py",
+    "Integrations/Snowlift/AndroidRelease/PLAN-RECETTE-ANDROID.md",
+    "Integrations/Snowlift/AndroidRelease/Modele-resultats-recette.csv",
+    "Integrations/Snowlift/AndroidRelease/PARCOURS-TESTEURS-PLAY.md",
+    "Integrations/Snowlift/AndroidRelease/Modele-retour-testeurs.csv",
+    "Integrations/Snowlift/AndroidRelease/FICHE-RESTES-PUBLICATION.md",
+    "Integrations/Snowlift/AndroidRelease/Fiche-Play/Icone-512-Play-RGBA.png"
+  ]
+}
