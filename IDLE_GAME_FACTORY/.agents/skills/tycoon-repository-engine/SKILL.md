@@ -12,6 +12,13 @@ courant, par familles de ressources : skills (miroirs regroupés), fiches,
 références, agents, kits, exemples, atelier, mécaniques, framework et contrôles.
 Il n'indexe pas les sauvegardes, caches ou dossiers de jeux privés.
 
+## Lecture ciblée et hygiène du dépôt
+
+- Commencer par le lot de la phase, ses chemins requis, les README des kits et les guides correspondants. Ne pas parcourir récursivement tout le dépôt ni charger tous les fichiers d'une unité simplement pour cocher le catalogue. Approfondir les fichiers dont le contenu peut modifier une décision réelle.
+- Les tests internes de `validation/equipe/test_*.py` constituent une unité logique. Les modules d'infrastructure de l'usine sont regroupés par usage, mais chaque fichier reste catalogué et signé. Lire les tests précis si l'on modifie leur domaine, si un contrôle échoue ou si une régression l'exige. Les tests automatiques et chemins requis restent inchangés.
+- Pour un retour d'expérience, lire d'abord son README, sa synthèse ou sa grille ; ouvrir les constats et preuves détaillés pour le problème rencontré. Ne pas consulter les exports PDF/HTML historiques pour fabriquer un jeu : les sources Markdown, JSON, CSV et images font foi.
+- Ne pas réintroduire de sorties générées en double, de caches, de distributions ou de copies de rapports sans utilité nouvelle. Avant tout retrait, vérifier les liens, l'usage dynamique, les ressources Unity et la disponibilité d'une source de référence. Au moindre doute, conserver le fichier. Les éditions destinées à l'utilisateur restent accessibles par un lien vers la révision qui les a publiées.
+
 ## Parcours
 
 Depuis IDLE_GAME_FACTORY, lancer `python -B -m usine ressources <jeu> --gabarit concept` (ou la phase à traiter). Le lot Fabrique/REPOSITORY-lot-<phase>.json contient uniquement les décisions à compléter, les chemins requis et les unités restantes. Il ne valide rien. Déplacer un lot déjà présent avant d'en générer un autre. Compléter le lot puis lancer `python -B -m usine ressources <jeu> --lot <fichier.json>`. Toute modification substantielle du concept ou de la demande exige une relecture des décisions manuelles ; la mise en forme JSON seule ne les périme pas.

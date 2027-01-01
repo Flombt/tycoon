@@ -395,7 +395,10 @@ def preparer(p, ressources=None):
     ecrire(p.f / FICHE, plan)
     bilan_ = chiffres(ressources, decisions, etats)
     ecrire(p.f / BILAN, bilan_)
-    lignes = ["# Repository Engine V2", "", "Les preuves écrites attestent une décision documentée, pas la lecture effective.",
+    lignes = ["# Repository Engine V3", "", "Lire les points d'entrée et les chemins requis de la phase, puis les détails utiles au jeu.",
+              "Les tests internes de la fabrique et les anciens rapports détaillés ne sont à ouvrir que pour un risque ou une modification pertinente ; toutes leurs sources restent accessibles.",
+              "Grouper les choix techniques sans relâcher les preuves, les contrôles ni les chemins imposés.", "",
+              "Les preuves écrites attestent une décision documentée, pas la lecture effective.",
               "Les héritages indiquent une étape existante vérifiée, pas une nouvelle revue de son contenu.", "",
               "| Phase | Ressource | Mode | Unités à examiner | État |", "| --- | --- | --- | ---: | --- |"]
     for phase in PHASES:

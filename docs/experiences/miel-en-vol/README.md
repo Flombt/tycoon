@@ -1,6 +1,6 @@
 # Ce que le verger a changé dans l’usine
 
-> **Mise à jour du 1ᵉʳ janvier 2027** · Le [bilan de la deuxième passe](PROGRES.md) porte la couverture de 41 à **52 opérations sur 58**. Consulter le [rapport illustré](RAPPORT.pdf), le [rapport interactif à ouvrir localement](RAPPORT.html), les [58 nouveaux constats](SUIVI.md#index-constats) et les [révisions associées](JOURNAL-SUITE.md#revisions). La [grille de référence](grille.json) est réutilisable dès le projet suivant.
+> **Mise à jour du 1ᵉʳ janvier 2027** · Le [bilan de la deuxième passe](PROGRES.md) porte la couverture de 41 à **52 opérations sur 58**. Consulter le [rapport illustré](https://github.com/Flombt/tycoon/blob/6e59c885309e1c9bc385b173f1bd693f7c44c6a9/docs/experiences/miel-en-vol/RAPPORT.pdf), le [rapport interactif archivé](https://github.com/Flombt/tycoon/blob/6e59c885309e1c9bc385b173f1bd693f7c44c6a9/docs/experiences/miel-en-vol/RAPPORT.html), les [58 nouveaux constats](SUIVI.md#index-constats) et les [révisions associées](JOURNAL-SUITE.md#revisions). La [grille de référence](grille.json) est réutilisable dès le projet suivant.
 
 ## Première production · état conservé
 

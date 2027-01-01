@@ -16,3 +16,8 @@ __pycache__/
 /MOBILE_TYCOON_FRAMEWORK/*.csproj
 /MOBILE_TYCOON_FRAMEWORK/*.sln
 /.claude/settings.local.json
+
+# Editions redondantes du bilan du Miel : les sources et l'historique Git font foi.
+/docs/experiences/miel-en-vol/RAPPORT.pdf
+/docs/experiences/miel-en-vol/RAPPORT.html
+/docs/experiences/miel-en-vol/SUIVI.html

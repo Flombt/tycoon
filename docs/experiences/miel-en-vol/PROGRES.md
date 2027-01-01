@@ -6,9 +6,9 @@ Le progrès le plus utile pour un prochain jeu se voit au guichet. La revue mesu
 
 | Pour… | Ouvrir… |
 | --- | --- |
-| Lire la synthèse illustrée | [Rapport PDF de 12 pages](RAPPORT.pdf) |
-| Filtrer les 58 opérations, examiner les sept comparaisons, changer de parc et rechercher un constat | [Rapport interactif](RAPPORT.html) avec le dossier `preuves` adjacent, à ouvrir depuis le dépôt local |
-| Retrouver la cause, l’impact, le dépannage, la prévention, les projets bénéficiaires et les sources | [58 constats de la deuxième passe](SUIVI.md#index-constats) ou [édition HTML autonome](SUIVI.html) |
+| Lire la synthèse illustrée | [Rapport PDF archivé de 12 pages](https://github.com/Flombt/tycoon/blob/6e59c885309e1c9bc385b173f1bd693f7c44c6a9/docs/experiences/miel-en-vol/RAPPORT.pdf) |
+| Filtrer les 58 opérations, examiner les sept comparaisons, changer de parc et rechercher un constat | [Rapport interactif](https://github.com/Flombt/tycoon/blob/6e59c885309e1c9bc385b173f1bd693f7c44c6a9/docs/experiences/miel-en-vol/RAPPORT.html) (édition archivée ; télécharger la révision liée avec son dossier `preuves` pour l'utiliser localement) |
+| Retrouver la cause, l’impact, le dépannage, la prévention, les projets bénéficiaires et les sources | [58 constats de la deuxième passe](SUIVI.md#index-constats) ou [édition HTML autonome archivée](https://github.com/Flombt/tycoon/blob/6e59c885309e1c9bc385b173f1bd693f7c44c6a9/docs/experiences/miel-en-vol/SUIVI.html) |
 | Refaire les calculs de couverture ou lancer un nouvel audit | [Trois relevés sur dix domaines](PROGRESSION.md) et [grille de référence](grille.json) |
 | Examiner les essais de circulation | [600 lignes de résultats agrégés](FLUX.csv) et [protocole de lecture](#circulation) |
 | Retrouver les arbitrages, les erreurs et les révisions | [Journal de la deuxième passe](JOURNAL-SUITE.md) |
@@ -47,7 +47,7 @@ Les trois nombres comptent les opérations complètes à l’origine, à la fin 
 
 ## Que sont devenues les seize opérations partielles ?
 
-Les numéros de gauche suivent la grille, ceux des liens suivent le registre des constats. Le [rapport interactif](RAPPORT.html) permet d’ouvrir les preuves de chacune des 58 opérations, y compris les 41 déjà complètes. Lorsqu’une preuve est reprise du premier bilan, le texte le précise.
+Les numéros de gauche suivent la grille, ceux des liens suivent le registre des constats. Le [rapport interactif](https://github.com/Flombt/tycoon/blob/6e59c885309e1c9bc385b173f1bd693f7c44c6a9/docs/experiences/miel-en-vol/RAPPORT.html) permet d’ouvrir les preuves de chacune des 58 opérations, y compris les 41 déjà complètes. Lorsqu’une preuve est reprise du premier bilan, le texte le précise.
 
 | N° | Opération de la première grille | État actuel | Preuve et limite |
 | ---: | --- | --- | --- |

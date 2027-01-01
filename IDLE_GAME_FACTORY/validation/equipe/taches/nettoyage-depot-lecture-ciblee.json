@@ -1,0 +1,14 @@
+{
+  "titre": "Nettoyer les exports redondants et réduire le bruit du catalogue de production",
+  "controle": "Analyse de l’arbre distant 2e8a8f0 vérifiée sur une copie intégrale : 1 502 fichiers et 35 groupes de doublons exacts. Retrait de trois exports de consultation (4 493 040 octets), sources et preuves conservées, liens vers la révision 6e59c885. Regroupement de 88 à 38 unités pour deux familles, avec les mêmes 103 chemins et sans désactiver les tests. 37 tests Repository Engine réussis, contrôle de 1 987 liens locaux, 465 renvois et relecture indépendante favorable. Les nombres d’unités ne mesurent pas la durée ni une hausse de couverture.",
+  "livrables": [
+    ".gitignore",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-repository-engine/SKILL.md",
+    "IDLE_GAME_FACTORY/usine/repository.py",
+    "IDLE_GAME_FACTORY/usine/repository_policy.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_repository_engine.py",
+    "README.md",
+    "docs/experiences/miel-en-vol/PROGRES.md",
+    "docs/experiences/miel-en-vol/README.md"
+  ]
+}

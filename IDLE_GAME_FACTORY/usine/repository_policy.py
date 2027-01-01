@@ -124,6 +124,17 @@ def themes(p):
     return resultat
 
 
+# Les modules d'infrastructure ne sont pas des décisions de gameplay distinctes.
+# Conserver tous les chemins et leurs empreintes ; les nouveaux modules non classés
+# restent des unités autonomes, afin qu'aucune ressource inconnue ne disparaisse.
+GROUPES_OUTILS_INTERNES = {
+    "infrastructure-cli": {"__init__", "__main__", "commun"},
+    "maintenance-publication": {"coherence", "equipe", "garde_git", "lots", "references"},
+    "repository-engine": {"repository", "repository_learning", "repository_policy"},
+    "preuves-et-scelles": {"preuves", "scelles"},
+}
+
+
 def _unite(nom, chemin):
     p = PurePosixPath(chemin)
     if nom == "catalogue-agents":
@@ -135,6 +146,10 @@ def _unite(nom, chemin):
         return p.parts[1] if p.parts[0] == "BUGS-ET-CORRECTIONS" and len(p.parts) > 2 else "index-et-registre"
     if nom in ("atelier-modeles", "outils-usine"):
         reste = p.parts[2:]
+        if nom == "outils-usine" and len(reste) == 1:
+            for groupe, modules in GROUPES_OUTILS_INTERNES.items():
+                if p.stem in modules:
+                    return groupe
         return reste[0] if len(reste) > 1 else p.stem
     if nom == "exemples":
         return p.stem if len(p.parts) == 3 else p.parts[2] + "/" + p.stem
@@ -146,6 +161,10 @@ def _unite(nom, chemin):
         # Garder les collections de modèles assez fines, sans traiter chaque
         # export ou texture comme une décision de conception indépendante.
         return "/".join(p.parts[1:3]) if p.parts[1] == "FBX" and len(p.parts) > 3 else p.parts[1]
+    if nom == "validation-equipe" and len(p.parts) == 4 and p.suffix == ".py" and p.stem.startswith("test_"):
+        # La suite de régression de la fabrique est un sujet de maintenance,
+        # pas une obligation de lire un fichier par test pour chaque jeu.
+        return "tests-internes-fabrique"
     if nom.startswith("validation-"):
         reste = p.parts[3:]
         return reste[0] if len(reste) > 1 else p.stem

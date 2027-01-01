@@ -148,6 +148,26 @@ class CatalogueReel(unittest.TestCase):
             self.assertEqual(list(groupes), ["nouveau-metier"])
             self.assertEqual(len(groupes["nouveau-metier"]), 2)
 
+    def test_lecture_ciblee_ne_retire_aucun_test_ni_module(self):
+        resultat = moteur.catalogue()
+        validation = resultat["validation-equipe"]
+        tests = {f for f in validation["fichiers"] if Path(f).name.startswith("test_")}
+        unites = moteur.politique.unites("validation-equipe", validation["fichiers"])
+        self.assertGreater(len(tests), 30)
+        self.assertEqual(set(unites["tests-internes-fabrique"]), tests)
+        self.assertEqual({f for groupe in unites.values() for f in groupe}, set(validation["fichiers"]))
+        self.assertIn("README", unites)
+        self.assertIn("controle_exemples", unites)
+        self.assertEqual(validation["mode"], "obligatoire")
+        outils = resultat["outils-usine"]["fichiers"]
+        unites = moteur.politique.unites("outils-usine", outils)
+        self.assertEqual({f for groupe in unites.values() for f in groupe}, set(outils))
+        self.assertIn("carte", unites)
+        self.assertIn("modeles", unites)
+        self.assertEqual(len(unites["repository-engine"]), 3)
+        nouveau = "IDLE_GAME_FACTORY/usine/nouveau_metier.py"
+        self.assertEqual(moteur.politique.unites("outils-usine", [nouveau]), {"nouveau_metier": [nouveau]})
+
     def test_familles_du_depot_et_alias(self):
         resultat = moteur.catalogue()
         self.assertIn("skill-tycoon-repository-engine", resultat)
