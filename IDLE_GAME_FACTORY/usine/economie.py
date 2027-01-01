@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from .assemblage import assembler, cout_choix, duree
+from .assemblage import NAVETTE, assembler, cout_choix, duree
 from .commun import CACHE, COPIE, SOCLE, USINE, Refus, dire, ecrire, empreinte, lire
 from .unity import PAQUET, paquet_jeu
 
@@ -131,6 +131,7 @@ def _panorama_equivalent(moteur):
 def _construire(moteur, lieu, cle, *, economie_seule=False, panorama=False):
     args = ["dotnet", "build", str(USINE / "banc/banc.csproj"), "-c", "Release", "-v", "q", "--nologo",
             f"-p:Core={moteur}{os.sep}", f"-p:Sorties={lieu}{os.sep}",
+            f"-p:PaquetFige={str(moteur != MOTEUR).lower()}",
             f"-p:EconomieSeule={str(economie_seule).lower()}", f"-p:OuverturePanorama={str(panorama).lower()}"]
     r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode:
@@ -740,18 +741,176 @@ def circuler(dossier, *, complet=False):
         return {}
     moteur = empreinte(paquet_jeu(Path(dossier).parent, False) / "Core")
     precedent = lire(dossier / "circulation.json", {})
-    approfondir = complet or bool(precedent.get("moteur") and precedent["moteur"] != moteur)
+    if not isinstance(precedent, dict):
+        raise Refus("Rapport de circulation illisible", ["Revoir circulation.json avant de choisir la portée des essais."])
+    # Un essai complet en échec ne doit pas se transformer en essai court
+    # au deuxième passage simplement parce que la nouvelle clé a été écrite.
+    approfondir = (complet or bool(precedent.get("moteur") and precedent["moteur"] != moteur)
+                   or precedent.get("a_reprendre") == "complet"
+                   or precedent.get("mode") == "complet" and bool(precedent.get("defauts")))
     r = banc("circuler", dossier / "Site.json", *(["complet"] if approfondir else []))
-    r["moteur"] = moteur
-    ecrire(dossier / ("circulation-complete.json" if complet else "circulation.json"), r)
+    sortie = dossier / ("circulation-complete.json" if complet else "circulation.json")
+    try:
+        bilan = bilan_circulation(r, lire(dossier / "Site.json"), complet=approfondir)
+    except Refus as erreur:
+        diagnostic = dict(r) if isinstance(r, dict) else {}
+        diagnostic.update(moteur=moteur, defauts=erreur.defauts, a_reprendre="complet" if approfondir else "cible")
+        ecrire(sortie, diagnostic)
+        raise
+    ecrire(sortie, dict(r, moteur=moteur))
+    return bilan
+
+
+# Contrat lu indépendamment du rapport. Un fichier raccourci ou une limite
+# assouplie dans le JSON ne peut pas valider le banc de trente minutes.
+_FLUX = dict(duree_s=1800, sans_arrivee_s=45, premiere_voiture_s=5, sejour_max_s=900, plein_sans_depart_s=75,
+             plein_part=.5, sejour_median_s=600, cycle_depart_s=300, retours_max=2, promenades_max=3,
+             graines=[2463534242, 7919, 104729, 1299709, 15485863])
+# Flux.CycleCourt contrôle la première admission et les suivantes à la décision
+# de départ. Flux.Tout accorde une seconde d'écart aux fins d'arrêt observées.
+_ADMISSION_NAVETTE_S = 180
+_CYCLE_VISITEURS_S = 720
+_MARGE_QUAI_S = 15
+_COMPTAGES = ("places arrivees arrivees_navette arrets_navette arrets_vides passages_sans_arret descentes montees "
+              "departs visiteurs visiteurs_max sejours promenades_max retours_max visiteurs_fermeture voitures_fermeture "
+              "passagers_navette_fermeture deposes_voitures_fermeture visiteurs_restants voitures_restantes").split()
+_MESURES_FLUX = ("intervalle_navette_min_s sans_arrivee_s sans_arrivee_a sans_voiture_s plein_part plein_sans_depart_s sejour_median_s sejour_max_s "
+                 "cycle_voiture_s pas_apres_30_min_s").split()
+
+
+def _anomalie_cycle(cycle, premiere, niveaux):
+    """Relire les témoins de début et fin de progression fournis par Flux.CycleCourt."""
+    if (not isinstance(cycle, dict) or cycle.get("defauts") != [] or not isinstance(cycle.get("niveaux"), list)
+            or type(cycle.get("premiere_voiture_s")) not in (int, float) or cycle["premiere_voiture_s"] != premiere):
+        return "Cycle des visiteurs absent, en échec ou incompatible avec la première voiture"
+    attendus = {n for n in (2, len(niveaux)) if 1 < n <= len(niveaux)}
+    for cas in cycle["niveaux"]:
+        if not isinstance(cas, dict) or type(cas.get("niveau")) is not int or cas["niveau"] not in attendus:
+            return "Cycle des visiteurs · niveau inconnu ou répété"
+        n = cas["niveau"]
+        attendus.remove(n)
+        for cle in ("admissions_navette", "passages_retour", "attente_max_quai_s"):
+            if type(cas.get(cle)) is not int or not 0 <= cas[cle] <= 2**31 - 1:
+                return f"Cycle des visiteurs N{n} · mesure absente ou invalide · {cle}"
+        palier = niveaux[n - 1]
+        places, periode = NAVETTE[n - 1] if palier is None else (palier["shuttleSeats"], palier.get("shuttleSeconds", 0))
+        if type(periode) not in (int, float) or not 0 <= periode < math.inf or places and not periode:
+            return f"Cycle des visiteurs N{n} · période de navette invalide"
+        admissions = cas["admissions_navette"]
+        if (bool(admissions) != bool(places) or admissions * _ADMISSION_NAVETTE_S > _CYCLE_VISITEURS_S
+                or not places and (cas["passages_retour"] or cas["attente_max_quai_s"])):
+            return f"Cycle des visiteurs N{n} · admissions ou retours de navette incohérents"
+        if cas["attente_max_quai_s"] > min(_CYCLE_VISITEURS_S, 2 * periode + _MARGE_QUAI_S):
+            return f"Cycle des visiteurs N{n} · attente au quai au-delà de deux rotations et de la marge"
+    if attendus:
+        return f"Cycle des visiteurs · niveaux manquants {sorted(attendus)}"
+
+
+def _anomalie_flux(x, niveau, plafond):
+    """Un relevé par graine et niveau, y compris les déposes encore en route à la fermeture."""
+    for k in _COMPTAGES:
+        if type(x.get(k)) is not int or not 0 <= x[k] <= 2**31 - 1:
+            return f"comptage absent ou invalide · {k}"
+    for k in _MESURES_FLUX:
+        if type(x.get(k)) not in (int, float) or not 0 <= x[k] <= _FLUX["duree_s"]:
+            return f"mesure absente ou invalide · {k}"
+    for k in ("sans_arrivee_s", "plein_part", "plein_sans_depart_s", "sejour_median_s",
+              "sejour_max_s", "retours_max", "promenades_max"):
+        if x[k] > _FLUX[k]:
+            return f"limite dépassée · {k}"
+    # La durée d'un silence est arrondie au dixième. Le dernier pas de la visite
+    # apparaît dans la médiane des séjours terminés mais pas dans la présence maximale.
+    if (x["sans_arrivee_a"] + x["sans_arrivee_s"] > _FLUX["duree_s"] + .05
+            or x["sejour_median_s"] > x["sejour_max_s"] + .100001):
+        return "chronologie de la visite incohérente"
+    if x["niveau"] == 1 and x["cycle_voiture_s"] > _FLUX["cycle_depart_s"]:
+        return "premier stationnement trop long"
+    if not 0 < x["departs"] <= x["arrivees"] <= 2 * x["departs"] or not x["places"]:
+        return "arrivées ou départs de voitures incohérents"
+    if not (0 < x["sejours"] <= x["visiteurs"] and 0 < x["visiteurs_max"] <= x["visiteurs"]):
+        return "comptage de visiteurs incohérent"
+    admissions, intervalle = x["arrivees_navette"], x["intervalle_navette_min_s"]
+    if (admissions <= 1 and intervalle != 0 or admissions > 1 and intervalle < _ADMISSION_NAVETTE_S - 1
+            or (admissions - 1) * intervalle > _FLUX["duree_s"] or bool(admissions) != bool(x["descentes"])):
+        return "intervalle des admissions de navette incohérent"
+    if niveau is not None:
+        if x["places"] != niveau["stalls"] or plafond < 240 and x["visiteurs_max"] >= plafond:
+            return "places ou affluence incompatibles avec le site"
+        # Le dernier arrêt peut être encore en cours à la fin des trente minutes.
+        # Seuls les arrêts terminés contribuent aux montées et aux descentes.
+        places = niveau["shuttleSeats"]
+        if (bool(places) != bool(x["arrets_navette"])
+                or x["descentes"] > places * x["arrivees_navette"] or x["montees"] > places * x["arrets_navette"]
+                or abs(x["passagers_navette_fermeture"] - (x["descentes"] - x["montees"])) > places):
+            return "service de navette incompatible avec le site"
+    if (x["arrets_vides"] or x["arrivees_navette"] > min(x["descentes"], x["arrets_navette"])
+            or x["arrets_navette"] > x["descentes"] + x["montees"]
+            or not x["montees"] <= x["descentes"] <= x["visiteurs"] or x["montees"] > x["sejours"]
+            or not x["arrets_navette"] and (x["montees"] or x["descentes"] or x["passagers_navette_fermeture"])):
+        return "arrêts et passagers de navette incohérents"
+    if (x["visiteurs_fermeture"] != x["visiteurs"] - x["sejours"]
+            or not x["passagers_navette_fermeture"] <= x["visiteurs_fermeture"] <= x["visiteurs_max"]
+            or not x["arrivees"] - x["departs"] <= x["voitures_fermeture"] <= x["arrivees"]
+            or x["deposes_voitures_fermeture"] and not x["voitures_fermeture"]
+            or x["pas_apres_30_min_s"] > _FLUX["sejour_max_s"] or x["visiteurs_restants"] or x["voitures_restantes"]):
+        return "fermeture incomplète ou incohérente"
+
+
+def bilan_circulation(r, site=None, *, complet=None):
+    """Relire les essais avant de reprendre les chiffres dans l'état ou les preuves de livraison."""
+    def refuser(message):
+        raise Refus("Rapport de circulation invalide", [message])
+
+    if not isinstance(r, dict) or not isinstance(r.get("defauts"), list):
+        refuser("Rapport absent ou illisible")
     if r["defauts"]:
-        raise Refus("Circulation à corriger", r["defauts"])
-    return bilan_circulation(r)
+        raise Refus("Circulation à corriger", [str(d) for d in r["defauts"]])
+    if "a_reprendre" in r or r.get("mode") not in ("complet", "cible"):
+        refuser("Mode de circulation absent ou inconnu")
+    long = r["mode"] == "complet"
+    if complet is not None and long != complet:
+        refuser("Mode de circulation différent de celui demandé")
+    graines = _FLUX["graines"] if long else _FLUX["graines"][:2]
+    if r.get("seuils") != (_FLUX | {"graines": graines}):
+        refuser("Seuils, durée ou graines différents du protocole")
+    premiere = r.get("premiere_voiture_s")
+    if type(premiere) not in (int, float) or not 0 < premiere <= _FLUX["premiere_voiture_s"]:
+        refuser("Première voiture absente ou hors délai")
+    niveaux, plafond = [None] * len(NAVETTE), None
+    if site is not None:
+        parking = site.get("parking") if isinstance(site, dict) else None
+        niveaux = parking.get("levels") if isinstance(parking, dict) else None
+        if not isinstance(niveaux, list) or not niveaux or any(
+                not isinstance(p, dict) or type(p.get("stalls")) is not int or p["stalls"] < 1
+                or type(p.get("shuttleSeats")) is not int or p["shuttleSeats"] < 0 for p in niveaux):
+            refuser("Capacités du parking ou de la navette absentes")
+        plafond = site.get("maxVisitors")
+        if type(plafond) is not int or plafond < 20:
+            refuser("Plafond de visiteurs absent ou invalide")
 
-
-def bilan_circulation(r):
-    """chiffres repris dans l'état et dans les preuves de livraison"""
-    R = r["releves"]
-    return dict(premiere_voiture_s=r["premiere_voiture_s"], sans_arrivee_max_s=max(x["sans_arrivee_s"] for x in R),
-                arrets_vides=sum(x["arrets_vides"] for x in R), sejour_max_s=max(x["sejour_max_s"] for x in R),
-                parking_plein_max=max(x["plein_part"] for x in R))
+    anomalie = _anomalie_cycle(r.get("cycle_visiteurs"), premiere, niveaux)
+    if anomalie:
+        refuser(anomalie)
+    cas = {n: f"parking N{n}" for n in (1, 2, 3, 5, 10) if n <= len(niveaux)}
+    cas[len(niveaux) + 1] = "parc complet"
+    attendus = {(n, g) for n in cas for g in (graines if long else graines[:1])}
+    if not long:
+        attendus.add((len(niveaux) + 1, graines[1]))
+    releves = r.get("releves")
+    if (type(r.get("cas")) is not int or r["cas"] != len(attendus)
+            or not isinstance(releves, list) or len(releves) != len(attendus)):
+        refuser(f"{len(attendus)} relevés attendus, un par cas et par graine")
+    for x in releves:
+        if not isinstance(x, dict) or type(x.get("niveau")) is not int or type(x.get("graine")) is not int:
+            refuser("Niveau ou graine absent")
+        n, g = x["niveau"], x["graine"]
+        if (n, g) not in attendus or x.get("cas") != cas[n]:
+            refuser(f"Cas inconnu ou répété · niveau {n}, graine {g}")
+        attendus.remove((n, g))
+        anomalie = _anomalie_flux(x, niveaux[min(n, len(niveaux)) - 1], plafond)
+        if anomalie:
+            refuser(f"{cas[n]}, graine {g} · {anomalie}")
+    return dict(premiere_voiture_s=premiere, sans_arrivee_max_s=max(x["sans_arrivee_s"] for x in releves),
+                arrets_vides=sum(x["arrets_vides"] for x in releves), sejour_max_s=max(x["sejour_max_s"] for x in releves),
+                parking_plein_max=max(x["plein_part"] for x in releves), cas_circulation=len(releves),
+                fermeture_max_s=max(x["pas_apres_30_min_s"] for x in releves))

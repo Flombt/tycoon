@@ -202,16 +202,180 @@ class Interface(unittest.TestCase):
                 self.assertIn(repere + ".png", str(erreurs))
 
 
-CIRCULATION = dict(defauts=[], premiere_voiture_s=1.8, releves=[
-    dict(sans_arrivee_s=31, arrets_vides=0, sejour_max_s=240, plein_part=.4)])
+PARKING = dict(maxVisitors=150, parking=dict(levels=[
+    dict(stalls=4 * n, shuttleSeats=0 if n == 1 else 4, shuttleSeconds=periode)
+    for n, (_, periode) in enumerate(economie.NAVETTE, 1)]))
+SEUILS = dict(duree_s=1800, sans_arrivee_s=45, premiere_voiture_s=5, sejour_max_s=900, plein_sans_depart_s=75,
+              plein_part=.5, sejour_median_s=600, cycle_depart_s=300, retours_max=2, promenades_max=3,
+              graines=[2463534242, 7919, 104729, 1299709, 15485863])
 
 
-def aplat(teinte):
+def tour(n, graine):
+    bus = int(n > 1)
+    return dict(cas=f"parking N{n}" if n <= 10 else "parc complet", niveau=n, graine=graine, places=4 * min(n, 10),
+                arrivees=60, departs=58, visiteurs=120, sejours=114, visiteurs_max=12, promenades_max=1, retours_max=1,
+                arrivees_navette=8 * bus, intervalle_navette_min_s=220 * bus, arrets_navette=22 * bus, arrets_vides=0, passages_sans_arret=4 * bus,
+                descentes=30 * bus, montees=28 * bus, sans_arrivee_s=31, sans_arrivee_a=90, sans_voiture_s=40,
+                plein_part=.4, plein_sans_depart_s=54, sejour_median_s=152, sejour_max_s=240, cycle_voiture_s=262,
+                pas_apres_30_min_s=187, visiteurs_fermeture=6, voitures_fermeture=2, passagers_navette_fermeture=2 * bus,
+                deposes_voitures_fermeture=1, visiteurs_restants=0, voitures_restantes=0)
+
+
+CYCLE = dict(defauts=[], premiere_voiture_s=1.8, niveaux=[
+    dict(niveau=2, admissions_navette=3, passages_retour=0, attente_max_quai_s=35),
+    dict(niveau=10, admissions_navette=3, passages_retour=4, attente_max_quai_s=42)])
+CIRCULATION = dict(defauts=[], mode="complet", cas=30, seuils=SEUILS, premiere_voiture_s=1.8, cycle_visiteurs=CYCLE,
+                   releves=[tour(n, g) for g in SEUILS["graines"] for n in (1, 2, 3, 5, 10, 11)])
+CIBLE = CIRCULATION | dict(mode="cible", cas=7, seuils=SEUILS | dict(graines=SEUILS["graines"][:2]),
+                           releves=CIRCULATION["releves"][:6] + [tour(11, SEUILS["graines"][1])])
+
+
+class Circulation(unittest.TestCase):
+    def test_bornes_navette_du_banc(self):
+        flux = (economie.USINE / "banc/Flux.cs").read_text(encoding="utf-8-sig")
+        delai = economie._ADMISSION_NAVETTE_S
+        self.assertRegex(flux, rf"intervalle_navette_min_s\s*<\s*{delai - 1}\b")
+        self.assertRegex(flux, rf"j\.Tick\s*<\s*{delai}\s*\*\s*ParkSession\.Hz")
+        self.assertRegex(flux, rf"j\.Tick\s*-\s*previous\s*<\s*{delai}\s*\*\s*ParkSession\.Hz")
+        self.assertRegex(flux, rf"t\s*<\s*{economie._CYCLE_VISITEURS_S}\s*\*\s*ParkSession\.Hz")
+        self.assertRegex(flux, rf"maxWait\s*>\s*2\s*\*[^;\n]+shuttleSeconds\s*\+\s*{economie._MARGE_QUAI_S}\b")
+
+    def test_cycle_visiteurs_au_deuxieme_et_dernier_niveau(self):
+        for r in (CIBLE, CIRCULATION):
+            debut, fin = CYCLE["niveaux"]
+            for invalide in (None, {}, CYCLE | dict(defauts=["reprise perdue"]), CYCLE | dict(premiere_voiture_s=2),
+                             *(CYCLE | dict(niveaux=cas) for cas in (None, [debut], [fin], [debut, debut],
+                                                                     [debut, fin, fin], [debut, fin | dict(niveau=9)]))):
+                with self.subTest(mode=r["mode"], cycle=invalide), self.assertRaisesRegex(Refus, "Cycle des visiteurs"):
+                    economie.bilan_circulation(r | dict(cycle_visiteurs=invalide), PARKING)
+            for courant, autre in ((debut, fin), (fin, debut)):
+                def bilan(modifie):
+                    return economie.bilan_circulation(r | dict(cycle_visiteurs=CYCLE | dict(niveaux=[modifie, autre])), PARKING)
+
+                palier = PARKING["parking"]["levels"][courant["niveau"] - 1]
+                limite = 2 * palier["shuttleSeconds"] + economie._MARGE_QUAI_S
+                maximum = economie._CYCLE_VISITEURS_S // economie._ADMISSION_NAVETTE_S
+                self.assertEqual(bilan(courant | dict(attente_max_quai_s=limite, admissions_navette=maximum))["cas_circulation"], r["cas"])
+                for cle in courant:
+                    for mauvais in ({k: v for k, v in courant.items() if k != cle}, courant | {cle: True}):
+                        with self.subTest(cle=cle, entree=mauvais), self.assertRaises(Refus):
+                            bilan(mauvais)
+                for symptome in (dict(attente_max_quai_s=limite + 1), dict(attente_max_quai_s=float("nan")),
+                                  dict(admissions_navette=0), dict(admissions_navette=maximum + 1), dict(passages_retour=-1)):
+                    with self.subTest(mode=r["mode"], niveau=courant["niveau"], symptome=symptome), self.assertRaises(Refus):
+                        bilan(courant | symptome)
+
+    def test_attente_selon_horaire_du_site_et_intervalles_mesures(self):
+        niveaux = PARKING["parking"]["levels"]
+        for periode in (None, True, 0, float("inf"), 5):
+            site = PARKING | dict(parking=dict(levels=[*niveaux[:-1], niveaux[-1] | dict(shuttleSeconds=periode)]))
+            with self.subTest(periode=periode), self.assertRaisesRegex(Refus, "N10"):
+                economie.bilan_circulation(CIBLE, site)
+        for r in (CIBLE, CIRCULATION):
+            sans, bus, *suite = r["releves"]
+
+            def bilan(intervalle, **changements):
+                ligne = bus | dict(intervalle_navette_min_s=intervalle, **changements)
+                return economie.bilan_circulation(r | dict(releves=[sans, ligne, *suite]), PARKING)
+
+            borne = economie._ADMISSION_NAVETTE_S - 1
+            self.assertEqual(bilan(borne)["cas_circulation"], r["cas"])
+            une = dict(arrivees_navette=1, arrets_navette=3, descentes=4, montees=2)
+            self.assertEqual(bilan(0, **une)["cas_circulation"], r["cas"])
+            for intervalle in (borne - .01, 0, float("nan"), 300):
+                with self.subTest(intervalle=intervalle), self.assertRaises(Refus):
+                    bilan(intervalle)
+            with self.assertRaises(Refus):
+                bilan(borne, **une)
+
+    def test_portee_ciblee_et_complete(self):
+        bilan = economie.bilan_circulation(CIBLE, PARKING, complet=False)
+        self.assertEqual(bilan["cas_circulation"], 7)
+        for rapport, long in ((CIBLE, True), (CIRCULATION, False), (CIBLE | dict(cas=30), False),
+                              (CIBLE | dict(mode="complet"), True), (CIRCULATION | dict(mode="cible"), False),
+                              (CIBLE | dict(mode="autre"), False), (CIBLE | dict(seuils=SEUILS), False),
+                              (CIBLE | dict(releves=CIRCULATION["releves"][:7]), False)):
+            with self.subTest(mode=rapport["mode"], complet=long), self.assertRaises(Refus):
+                economie.bilan_circulation(rapport, PARKING, complet=long)
+
+    def test_tous_les_cas_une_seule_fois(self):
+        releves = CIRCULATION["releves"]
+        resultat = economie.bilan_circulation(CIRCULATION, PARKING)
+        self.assertEqual((resultat["cas_circulation"], resultat["fermeture_max_s"]), (30, 187))
+        self.assertEqual(resultat, economie.bilan_circulation(CIRCULATION | dict(releves=releves[::-1])))
+        for r in (None, {}, CIRCULATION | dict(defauts=["arrêt vide"]), CIRCULATION | dict(seuils=None),
+                  CIRCULATION | dict(seuils=SEUILS | dict(sans_arrivee_s=90)),
+                  CIRCULATION | dict(seuils=SEUILS | dict(graines=SEUILS["graines"][1:])),
+                  *(CIRCULATION | dict(releves=l) for l in (None, [], releves[:1], releves[:-1], releves + releves[:1],
+                                                            [releves[-1]] + releves[1:], [None] + releves[1:])),
+                  *(CIRCULATION | dict(premiere_voiture_s=t) for t in (True, 0, float("nan"), 5.01))):
+            with self.subTest(rapport=str(r)[:80]), self.assertRaises(Refus):
+                economie.bilan_circulation(r, PARKING)
+
+    def test_chaque_mesure_lue_et_limites(self):
+        tete, *suite = CIRCULATION["releves"]
+        def bilan(x):
+            return economie.bilan_circulation(CIRCULATION | dict(releves=[x, *suite]), PARKING)
+
+        for cle in tete:
+            with self.subTest(absent=cle), self.assertRaises(Refus):
+                bilan({k: v for k, v in tete.items() if k != cle})
+            with self.subTest(booleen=cle), self.assertRaises(Refus):
+                bilan(tete | {cle: True})
+        limites = dict(sans_arrivee_s=45, plein_part=.5, plein_sans_depart_s=75, sejour_max_s=900, sejour_median_s=600,
+                       cycle_voiture_s=300, retours_max=2, promenades_max=3, pas_apres_30_min_s=900)
+        self.assertEqual(bilan(tete | limites)["fermeture_max_s"], 900)
+        for cle, valeur in limites.items():
+            with self.subTest(depasse=cle), self.assertRaises(Refus):
+                bilan(tete | limites | {cle: valeur + 1})
+        for cle, valeur in dict(niveau=2, cas="parc complet", graine=17, places=2, arrets_vides=1, departs=29,
+                                visiteurs_max=151, visiteurs_fermeture=5, passagers_navette_fermeture=1,
+                                sejour_median_s=float("inf"), sans_arrivee_s=float("nan"), arrivees=60.5,
+                                pas_apres_30_min_s=-1, visiteurs_restants=1, voitures_restantes=1).items():
+            with self.subTest(champ=cle), self.assertRaises(Refus):
+                bilan(tete | {cle: valeur})
+
+    def test_site_et_paquet_fige(self):
+        for site in ({}, PARKING | dict(maxVisitors=12), PARKING | dict(parking=dict(levels=[])),
+                     PARKING | dict(parking=dict(levels=[dict(stalls=4, shuttleSeats=1)] + PARKING["parking"]["levels"][1:]))):
+            with self.subTest(site=site), self.assertRaises(Refus):
+                economie.bilan_circulation(CIRCULATION, site)
+        with tempfile.TemporaryDirectory() as lieu, patch.object(economie, "banc") as lancer:
+            f = Path(lieu)
+            ecrire(f / "Site.json", PARKING)
+            lancer.return_value = CIBLE.copy()
+            self.assertEqual(economie.circuler(f), economie.bilan_circulation(lire(f / "circulation.json"), PARKING))
+            lancer.assert_called_once_with("circuler", f / "Site.json")
+            lancer.reset_mock()
+            (f / "circulation.json").unlink()
+            ecrire(f / "etat.json", dict(paquet_fige=True))
+            self.assertEqual(economie.circuler(f), {})
+            lancer.assert_not_called()
+            self.assertFalse((f / "circulation.json").exists())
+
+    def test_navette_en_cours_et_dernieres_deposes(self):
+        voiture, bus, *suite = CIRCULATION["releves"]
+
+        def bilan(**modification):
+            return economie.bilan_circulation(CIRCULATION | dict(releves=[voiture, bus | modification, *suite]), PARKING)
+
+        self.assertEqual(bilan(passagers_navette_fermeture=6)["cas_circulation"], 30)
+        for changement in (dict(montees=31), dict(descentes=81), dict(montees=23), dict(arrets_navette=0),
+                           dict(visiteurs_max=20, visiteurs=150, sejours=114), dict(sans_arrivee_a=1790),
+                           dict(sejour_median_s=241), dict(departs=60, voitures_fermeture=0)):
+            with self.subTest(changement=changement), self.assertRaises(Refus):
+                bilan(**changement)
+        with self.assertRaises(Refus):
+            economie.bilan_circulation(CIRCULATION | dict(releves=[voiture | dict(visiteurs_max=20), bus, *suite]),
+                                       PARKING | dict(maxVisitors=20))
+
+
+def aplat(teinte, w=486, h=864):
     """PNG portrait uni, sans dépendance d'image"""
     bloc = lambda nom, d: struct.pack(">I", len(d)) + nom + d + struct.pack(">I", zlib.crc32(nom + d))
-    ligne = b"\0" + bytes((teinte * 7 % 256, teinte * 31 % 256, 90)) * 486
-    return (b"\x89PNG\r\n\x1a\n" + bloc(b"IHDR", struct.pack(">IIBBBBB", 486, 864, 8, 2, 0, 0, 0))
-            + bloc(b"IDAT", zlib.compress(ligne * 864)) + bloc(b"IEND", b""))
+    ligne = b"\0" + bytes((teinte * 7 % 256, teinte * 31 % 256, 90)) * w
+    return (b"\x89PNG\r\n\x1a\n" + bloc(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+            + bloc(b"IDAT", zlib.compress(ligne * h)) + bloc(b"IEND", b""))
 
 
 def fiche_complete(concept):
@@ -236,6 +400,30 @@ def fiche_complete(concept):
 
 
 class DossierFictif:
+    # Le parking active le contrôle d'interface et d'éclairage. Les références et
+    # les mesures sont les mêmes pour chaque copie, les fichiers restent indépendants.
+    direction = {}
+
+    def installer_direction(self):
+        revue = self.production.f / "revue"
+        if not self.direction:
+            vues = {}
+            for i, (vue, image) in enumerate((("accueil", "1-accueil.png"), ("parc", "4-panorama.png"))):
+                nom = f"maquette-{vue}.png"
+                (revue / nom).write_bytes(aplat(5 + i, 390, 844))
+                vues[vue] = dict(pixels_capture=preuves.comparaison.empreinte_vue_portrait(revue, image),
+                                 pixels_maquette=preuves.comparaison.empreinte_vue_portrait(revue, nom))
+            ecrire(revue / "projection.json", dict(vues=vues))
+            (revue / "1-lumiere-douce.png").write_bytes(aplat(0, 390, 844))
+            (revue / "1-lumiere-forte.png").write_bytes(aplat(33, 390, 844))
+            chaine.direction.mesurer(self.production, self.mesures)
+            for nom in ("maquette-accueil.png", "maquette-parc.png", "1-lumiere-douce.png", "1-lumiere-forte.png",
+                        "projection.json", "direction.html", "direction.json"):
+                self.direction[nom] = (revue / nom).read_bytes()
+        else:
+            for nom, donnees in self.direction.items():
+                (revue / nom).write_bytes(donnees)
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -251,7 +439,7 @@ class DossierFictif:
             else:
                 p.write_text(json.dumps(valeur) if valeur else "témoin", encoding="utf-8")
 
-        concept = dict(titre="A", theme="A", ambiance=dict(monde=dict(dalle=True)), installations=[dict(id="roue", paliers=[{}])])
+        concept = dict(titre="A", theme="A", ambiance=dict(monde=dict(dalle=True)), zones=[], installations=[dict(id="roue", paliers=[{}])])
         simuler("Fabrique/concept.json", concept)
         self.production = p = chaine.Production(self.d)
         self.etat = p.etat
@@ -262,7 +450,14 @@ class DossierFictif:
                                     ("epreuves", "mesures", SORTIES | economie.bilan_circulation(CIRCULATION)),
                                     ("revue", "verifie", ["Fluidité"])):
             etapes[nom]["mesures"] = valeur if nom == "epreuves" else {champ: valeur}
-        self.mesures = dict(temps=1, amorce_pas=0, premiere_vente_pas_roue=90, premiere_voiture_s=1.8) | CHARGE | PASSAGES
+        self.mesures = dict(temps=1, amorce_pas=0, premiere_vente_pas_roue=90, premiere_voiture_s=1.8,
+                            commandes_formats=6, commandes_cibles=24, commandes_points=120, commandes_defilement=3,
+                            commandes_libelles=57, commandes_agrandis=26, lumiere_initiale=2, lumiere_douce=1.6,
+                            lumiere_forte=2.4, travaux_parking_niveau=2, travaux_parking_limite=10, travaux_parking_navette=1,
+                            travaux_parking_attente_pct=99, travaux_parking_fin_pct=30, travaux_parking_pas=24) | CHARGE | PASSAGES
+        for largeur in (486, 390, 360):
+            self.mesures[f"commandes_texte_{largeur}_normal"] = 16
+            self.mesures[f"commandes_texte_{largeur}_agrandi"] = 18
         etapes["revue"]["mesures"]["mesures"] = self.mesures
         self.liste = [dict(nom=nom, valeur=v) for nom, v in self.mesures.items()]
         ventes = {"roue": dict(tarif=2, premiereVente_s=3)}
@@ -272,7 +467,8 @@ class DossierFictif:
         simuler("Fabrique/circulation.json", CIRCULATION)
         simuler("Fabrique/revue/revue.json", dict(termine=True, integrale=True, defauts=[], verifie=["Fluidité"],
                                                   mesures=self.liste))
-        simuler("Fabrique/Site.json", dict(facilities=[dict(id="roue", openLevel=1, fare=2)]))
+        site = PARKING | dict(facilities=[dict(id="roue", openLevel=1, fare=2)])
+        simuler("Fabrique/Site.json", site)
         for nom in ("Fabrique/carte", "Fabrique/prix", "Fabrique/fiches/personnages"):
             simuler(nom + ".json", {"présent": True})
         cles = modeles.attendus(p.concept, p.d)
@@ -304,8 +500,10 @@ class DossierFictif:
             simuler(f"Fabrique/revue/{vue}.png", source)
         # Aplats distincts : seule la présence des nouvelles vues est vérifiée ici, jamais leur beauté.
         connues = {f"8-parking-{n:02}" for n in range(1, 11)} | {"1-accueil", "2-fiche", "4-parc-complet", "7-vedette"}
-        for n, vue in enumerate(sorted({v for L in regard.POINTS for v in L[2]} - connues), 1):
+        interface, _ = preuves.vues_interface(site, self.mesures)
+        for n, vue in enumerate(sorted(({v for L in regard.POINTS for v in L[2]} | set(interface)) - connues), 1):
             (self.d / f"Fabrique/revue/{vue}.png").write_bytes(aplat(n))
+        self.installer_direction()
         f = self.d / "Fabrique"
         ecrire(f / "paysage/paysage.json", dict(termine=True, defauts=[], controles=["départ", "avant", "après"], mesures=[]))
         for n, vue in enumerate(paysage.VUES, 100):
@@ -381,6 +579,11 @@ class Regard(DossierFictif, unittest.TestCase):
 
     def test_circulation_refusee(self):
         ecrire(self.d / "Fabrique/circulation.json", CIRCULATION | {"defauts": ["bus vide"]})
+        self.assertIn("circulation", str(preuves.verifier(self.d)))
+
+    def test_circulation_tronquee_meme_apres_scellement(self):
+        ecrire(self.d / "Fabrique/circulation.json", CIRCULATION | {"releves": CIRCULATION["releves"][:-1]})
+        self.sceller()
         self.assertIn("circulation", str(preuves.verifier(self.d)))
 
 

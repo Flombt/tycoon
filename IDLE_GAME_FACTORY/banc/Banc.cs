@@ -14,13 +14,32 @@ static class Banc
     static string Ecrire(object o) => JsonSerializer.Serialize(o, new JsonSerializerOptions { IncludeFields = true });
     static ParkState Copie(ParkState s) => JsonSerializer.Deserialize<ParkState>(JsonSerializer.Serialize(s, Json), Json);
 
+#if !ECONOMIE_SEULE
+    // Retirer l'option sur une copie de la carte sans demander ses nouveaux
+    // champs aux anciens moteurs avec lesquels le banc doit encore compiler.
+    internal static ParkSpec SansPromenade(ParkSpec site)
+    {
+        var plan = JsonSerializer.SerializeToNode(site, Json).AsObject();
+        plan.Remove("strollEvery");
+        plan.Remove("strollExtraSeconds");
+        foreach (var n in plan["nodes"].AsArray()) n.AsObject().Remove("rejoinPlusOne");
+        return plan.Deserialize<ParkSpec>(Json);
+    }
+#endif
+
     static int Main(string[] a)
     {
         Console.OutputEncoding = Console.OutputEncoding.CodePage == 65001 ? Console.OutputEncoding : new System.Text.UTF8Encoding(false);
 #if ECONOMIE_SEULE
-        if (a[0] == "eprouver")
+        if (a[0] == "eprouver" || a[0] == "circuler" || a[0] == "cycle-visiteurs")
         {
             Console.Error.WriteLine("Paquet figé en mode économie seule. Les épreuves nécessitent le moteur associé au banc.");
+            return 2;
+        }
+#elif PAQUET_FIGE
+        if (a[0] == "circuler" || a[0] == "cycle-visiteurs")
+        {
+            Console.Error.WriteLine("Paquet figé. Le cycle actuel des familles exige le moteur du socle.");
             return 2;
         }
 #endif
@@ -35,9 +54,11 @@ static class Banc
             "charge" => Occuper(site, true),
 #if !ECONOMIE_SEULE
             "eprouver" => Epreuves.Tout(site, Copie),
-#endif
+#if !PAQUET_FIGE
             "circuler" => Flux.Tout(site, Copie, a.Length > 2 && a[2] == "complet"),
             "cycle-visiteurs" => Flux.CycleCourt(site, Copie),
+#endif
+#endif
             _ => throw new ArgumentException(a[0])
         };
         Console.Out.Write(Ecrire(sortie));

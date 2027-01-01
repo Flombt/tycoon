@@ -112,19 +112,30 @@ class Acceleration(unittest.TestCase):
             self.assertFalse((f/"equilibre.json").exists())
 
     def test_circulation_approfondie_ne_remplace_pas_preuve(self):
+        from validation.equipe.test_preuves import CIBLE, CIRCULATION, PARKING
         with tempfile.TemporaryDirectory() as tmp:
             f=Path(tmp)
-            rapport={"defauts":[],"premiere_voiture_s":1,"releves":[
-                dict(sans_arrivee_s=1,arrets_vides=0,sejour_max_s=2,plein_part=.1)]}
-            with patch.object(economie,"banc",return_value=rapport) as banc:
+            ecrire(f / "Site.json", PARKING)
+            refus = CIRCULATION | dict(defauts=["arrêt de navette vide"])
+            incomplet = CIRCULATION | dict(releves=CIRCULATION["releves"][:-1])
+            rapports = (CIBLE, CIRCULATION, refus, incomplet, CIRCULATION)
+            with patch.object(economie,"banc",side_effect=copy.deepcopy(rapports)) as banc:
                 economie.circuler(f)
                 self.assertTrue((f/"circulation.json").is_file())
+                avant = (f/"circulation.json").read_bytes()
                 economie.circuler(f,complet=True)
                 self.assertTrue((f/"circulation-complete.json").is_file())
+                self.assertEqual((f/"circulation.json").read_bytes(), avant)
                 banc.assert_called_with("circuler",f/"Site.json","complet")
                 # Une nouvelle empreinte moteur au sein d'une production
                 # élargit automatiquement les cas, avec preuve canonique.
                 with patch.object(economie,"empreinte",return_value="changement"):
+                    with self.assertRaisesRegex(Refus, "navette vide"):
+                        economie.circuler(f)
+                    banc.assert_called_with("circuler",f/"Site.json","complet")
+                    with self.assertRaisesRegex(Refus, "30 relevés"):
+                        economie.circuler(f)
+                    banc.assert_called_with("circuler",f/"Site.json","complet")
                     economie.circuler(f)
                     banc.assert_called_with("circuler",f/"Site.json","complet")
 

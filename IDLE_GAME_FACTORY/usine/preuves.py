@@ -113,6 +113,121 @@ def _compteur(valeur, minimum=0):
     return comparaison.nombre(valeur) and valeur >= minimum and valeur % 1 == 0
 
 
+def _reseau(noeuds, aretes, mesures):
+    """Recompter les composantes par parcours, indépendamment de l'union faite dans le moteur."""
+    if {k for k in mesures if k.startswith("chemin_")} != {f"chemin_{i}" for i in range(len(aretes))}:
+        return ["Relevé des allées incomplet ou étranger à cette carte"]
+    routes = []
+    for i, e in enumerate(aretes):
+        if not isinstance(e, dict) or any(type(e.get(k)) is not int or not 0 <= e[k] < len(noeuds)
+                                          for k in ("a", "b")) or e["a"] == e["b"]:
+            return [f"Allée {i} sans deux extrémités valides"]
+        valeur = mesures[f"chemin_{i}"]
+        if not _compteur(valeur) or valeur > 31:
+            return [f"Trace de circulation illisible sur l’allée {i}"]
+        bits = int(valeur)
+        ouvert, engage, fini = bits & 1, (bits >> 1) & 3, bits >> 3
+        if (engage and not ouvert) or fini & ~engage:
+            return [f"Allée {i} fermée ou terminée sans départ dans ce sens"]
+        routes.append((1, ouvert, engage, fini))
+    for rang, etat in enumerate(("plan", "ouverts", "engages", "termines")):
+        voisins = [[] for _ in noeuds]
+        chemins = deux_sens = 0
+        for e, route in zip(aretes, routes):
+            if route[rang]:
+                chemins += 1
+                deux_sens += route[rang] == 3
+                voisins[e["a"]].append(e["b"])
+                voisins[e["b"]].append(e["a"])
+        restants = set(range(len(noeuds)))
+        composantes = 0
+        while restants:
+            composantes += 1
+            pile = [restants.pop()]
+            while pile:
+                for j in voisins[pile.pop()]:
+                    if j in restants:
+                        restants.remove(j)
+                        pile.append(j)
+        boucles = chemins - len(noeuds) + composantes
+        cycles = "boucles_terminees" if etat == "termines" else "boucles_" + etat
+        if chemins != mesures["chemins_" + etat] or boucles != mesures[cycles]:
+            return [f"Allées ou boucles incompatibles avec les traces du réseau · {etat}"]
+        if rang >= 2 and deux_sens != mesures["chemins_deux_sens" if rang == 2 else "chemins_termines_deux_sens"]:
+            return [f"Nombre d’allées parcourues dans les deux sens incohérent · {etat}"]
+    return []
+
+
+def verifier_promenades(site, mesures, fige=False, concept=None):
+    """Les boucles de l'union des trajets et les détours individuels ont deux unités distinctes."""
+    if not isinstance(site, dict) or not isinstance(mesures, dict):
+        return ["Site ou mesures de circulation absents"]
+    frequence = site.get("strollEvery", 0)
+    budget = site.get("strollExtraSeconds", 0)
+    if concept is not None:
+        p = concept.get("promenade", {})
+        if not isinstance(p, dict) or (frequence, budget) != (p.get("frequence", 0), p.get("supplement_s", 0)):
+            return ["Promenade du site différente du concept"]
+    if (type(frequence) is not int or type(budget) is not int
+            or not ((frequence, budget) == (0, 0) or 2 <= frequence <= 100 and 10 <= budget <= 120)):
+        return ["Cadence ou durée de promenade invalide"]
+    if "nodes" in site and not isinstance(site["nodes"], list):
+        return ["Nœuds de circulation illisibles"]
+    if not frequence and any(isinstance(n, dict) and n.get("rejoinPlusOne") for n in site.get("nodes", ())):
+        return ["Repère de retour présent sans option de promenade"]
+    if not frequence and not any(k.startswith(("promenades_", "chemins_termines", "boucles_terminees", "chemin_")) for k in mesures):
+        if fige or not site.get("edges"):
+            return []  # Avant la mesure des traversées, ou témoin hors réseau.
+    compteurs = ("chemins_plan", "chemins_ouverts", "chemins_engages", "chemins_termines",
+                 "boucles_plan", "boucles_ouverts", "boucles_engages", "boucles_terminees",
+                 "chemins_deux_sens", "chemins_termines_deux_sens", "promenades_terminees", "promenades_haltes")
+    if any(not _compteur(mesures.get(k)) for k in compteurs):
+        return ["Mesures de circulation incomplètes ou non entières"]
+    detours, haltes = mesures["promenades_terminees"], mesures["promenades_haltes"]
+    noeuds, aretes = site.get("nodes"), site.get("edges")
+    if not isinstance(noeuds, list) or not isinstance(aretes, list) or any(not isinstance(n, dict) for n in noeuds):
+        return ["Graphe de circulation illisible"]
+    erreurs = _reseau(noeuds, aretes, mesures)
+    if erreurs or not mesures["chemins_termines"]:
+        return erreurs or ["Aucune allée parcourue jusqu’au bout"]
+    retours = []
+    for i, n in enumerate(noeuds):
+        cible = n.get("rejoinPlusOne", 0)
+        if type(cible) is not int or not 0 <= cible <= len(noeuds):
+            return ["Repère de retour de promenade invalide"]
+        if cible:
+            j = cible - 1
+            if (not n.get("pause") or not noeuds[j].get("pause") or noeuds[j].get("rejoinPlusOne")
+                    or not any(isinstance(e, dict) and (e.get("a"), e.get("b")) in ((i, j), (j, i)) for e in aretes)):
+                return ["Halte ou carrefour de retour inaccessible"]
+            retours.append(i)
+    parcours = {f"promenades_halte_{i}_retour_{noeuds[i]['rejoinPlusOne'] - 1}" for i in retours}
+    observes = {k: v for k, v in mesures.items() if k.startswith("promenades_halte_")}
+    en_cours = mesures.get("promenades_en_cours")
+    reprises = mesures.get("promenades_reprises")
+    if not _compteur(reprises) or reprises != (3 if frequence else 0):
+        return ["Relecture de l’aller, de la halte et du retour de promenade incomplète"]
+    if (not _compteur(en_cours) or not observes.keys() <= parcours or len(observes) != haltes
+            or any(not _compteur(v, 1) for v in observes.values()) or sum(observes.values()) != detours):
+        return ["Haltes, carrefours ou totaux des détours incohérents"]
+    for i in retours:
+        j = noeuds[i]["rejoinPlusOne"] - 1
+        if f"promenades_halte_{i}_retour_{j}" in observes and not any(
+                (e["a"], e["b"]) == (i, j) and int(mesures[f"chemin_{k}"]) & 8 or
+                (e["a"], e["b"]) == (j, i) and int(mesures[f"chemin_{k}"]) & 16
+                for k, e in enumerate(aretes)):
+            return ["Retour de promenade sans traversée terminée dans ce sens"]
+    duree = mesures.get("promenades_supplement_s")
+    if not comparaison.nombre(duree) or duree < 0 or duree > budget:
+        return ["Supplément de promenade absent ou supérieur au budget"]
+    if frequence:
+        if not 0 < haltes <= min(detours, len(retours)) or not duree:
+            return [f"Aucune promenade complète ou haltes incohérentes. Vérifier la desserte et le budget de {budget} s."]
+    elif detours or haltes or duree or retours or en_cours:
+        return ["Détours ou haltes imprévus sans option de promenade"]
+    return []
+
+
 def verifier_sorties(site, mesures, fige=False):
     """Reprendre les paliers de Cycles et les mesures de Sorties, avant et après scellement."""
     if not isinstance(mesures, dict):
@@ -436,6 +551,7 @@ def verifier(dossier):
                 if "charge_partielle" in r:
                     erreurs.append(f"{chemin} · relevé de charge partiel")
                 erreurs.extend(verifier_sorties(site, r.get("mesures"), fige))
+                erreurs.extend(verifier_promenades(site, r.get("mesures"), fige, p.concept))
             if etape == "revue":
                 if not revue_complete(r):
                     erreurs.append(f"{chemin} · revue inachevée, partielle ou sans mesures")
@@ -458,7 +574,11 @@ def verifier(dossier):
                 tours = rapport("Fabrique/circulation.json")
                 if tours.get("defauts") != []:
                     erreurs.append("Fabrique/circulation.json · trente minutes de circulation à reprendre")
-                releve = dict(releve or {}, **economie.bilan_circulation(tours)) if tours.get("releves") else None
+                try:
+                    releve = dict(releve or {}, **economie.bilan_circulation(tours, site))
+                except Refus as exc:
+                    erreurs.extend([f"Fabrique/circulation.json · {exc}", *exc.defauts])
+                    releve = None
             if not releve or releve != attendu:
                 erreurs.append(f"{chemin} · {champ} absent ou différent de l’état enregistré")
 

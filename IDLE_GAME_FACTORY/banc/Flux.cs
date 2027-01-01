@@ -5,15 +5,14 @@ using System.Threading.Tasks;
 using MobileTycoon.Park;
 
 // La circulation telle que la personne la regarde : une demi-heure, à chaque âge du parking, avec plusieurs graines.
-// Ce contrôle ne lit que l'état public du moteur. Il se compile donc aussi avec le paquet d'un jeu déjà livré,
-// ce qui permet de vérifier qu'il refuse bien une ancienne circulation.
+// La sonde de fermeture reste dans Epreuves pour que le banc reconnaisse les anciens paquets sans cette sonde.
 static class Flux
 {
     public const int Duree = 30 * 60, SansArrivee = 45, PremiereVoiture = 5;
     // Un séjour se termine : même au bout du plus grand parc, un quart d'heure suffit à tout le monde.
     const int SejourMax = 15 * 60, PleinSansDepart = 75;
     // Un petit parking doit se renouveler vite ; plus tard, la moitié des visites tient en dix minutes.
-    const int CycleDepart = 5 * 60, SejourMedian = 10 * 60;
+    const int CycleDepart = 5 * 60, SejourMedian = 10 * 60, Retours = 2, Promenades = 3;
     const double PartPlein = .5;
     static readonly int[] Niveaux = { 1, 2, 3, 5, 10 };
     static readonly uint[] Graines = { 2463534242, 7919, 104729, 1299709, 15485863 };
@@ -22,7 +21,9 @@ static class Flux
     {
         public string cas;
         public int niveau, places, arrivees, arrivees_navette, arrets_navette, arrets_vides, passages_sans_arret, descentes, montees,
-            departs, visiteurs, visiteurs_max, sejours, promenades_max, retours_max;
+            departs, visiteurs, visiteurs_max, sejours, promenades_max, retours_max,
+            visiteurs_fermeture, voitures_fermeture, passagers_navette_fermeture, deposes_voitures_fermeture,
+            visiteurs_restants, voitures_restantes;
         public uint graine;
         public double intervalle_navette_min_s, sans_arrivee_s, sans_arrivee_a, sans_voiture_s, plein_part, plein_sans_depart_s, sejour_median_s, sejour_max_s, cycle_voiture_s,
             pas_apres_30_min_s;
@@ -49,25 +50,27 @@ static class Flux
         foreach (var x in r)
         {
             void Non(bool faute, string quoi) { if (faute) defauts.Add($"{x.cas}, graine {x.graine} · {quoi}"); }
-            Non(x.sans_arrivee_s > SansArrivee, $"{x.sans_arrivee_s:0} s sans arrivée de véhicule vers {x.sans_arrivee_a / 60:0.0} min");
-            Non(x.arrivees_navette > 1 && x.intervalle_navette_min_s < 179, $"admissions navette espacées de {x.intervalle_navette_min_s:0} s seulement");
+            Non(x.sans_arrivee_s > SansArrivee, $"{x.sans_arrivee_s:0.0} s sans arrivée de véhicule vers {x.sans_arrivee_a / 60:0.0} min");
+            Non(x.arrivees_navette > 1 && x.intervalle_navette_min_s < 179, $"admissions navette espacées de {x.intervalle_navette_min_s:0.0} s seulement");
             Non(x.arrets_vides > 0, $"{x.arrets_vides} arrêts de navette sans descente ni montée sur {x.arrets_navette}");
             Non(x.places > 0 && x.arrets_navette == 0 && Sieges(s, x.niveau) > 0, "la navette annoncée ne s'arrête jamais");
             Non(x.sejour_max_s > SejourMax, $"un visiteur reste {x.sejour_max_s / 60:0.0} min sans repartir");
             Non(x.sejour_median_s > SejourMedian, $"une visite sur deux dépasse {x.sejour_median_s / 60:0.0} min");
             Non(x.niveau == 1 && x.cycle_voiture_s > CycleDepart, $"une voiture occupe sa place {x.cycle_voiture_s / 60:0.0} min au premier parking");
             Non(s.maxVisitors < 240 && x.visiteurs_max >= s.maxVisitors, $"plafond de {s.maxVisitors} visiteurs atteint : voitures et navette ne trouvent plus de place");
-            Non(x.pas_apres_30_min_s < 0, "des visiteurs ne quittent plus le parc après sa fermeture");
+            Non(x.pas_apres_30_min_s < 0 || x.visiteurs_restants > 0 || x.voitures_restantes > 0,
+                $"fermeture incomplète ou déposes incohérentes · {x.visiteurs_restants} visiteurs et {x.voitures_restantes} voitures encore sur place");
             Non(x.plein_part > PartPlein, $"parking plein {x.plein_part:P0} du temps");
-            Non(x.plein_sans_depart_s > PleinSansDepart, $"parking plein {x.plein_sans_depart_s:0} s sans qu'une voiture reparte");
+            Non(x.plein_sans_depart_s > PleinSansDepart, $"parking plein {x.plein_sans_depart_s:0.0} s sans qu'une voiture reparte");
             Non(x.departs * 2 < x.arrivees, $"{x.departs} voitures reparties pour {x.arrivees} arrivées");
-            Non(x.retours_max > 2, $"un visiteur refait {x.retours_max} fois la même activité");
-            Non(x.promenades_max > 3, $"un visiteur se promène {x.promenades_max} fois de suite sans rien faire");
+            Non(x.retours_max > Retours, $"un visiteur refait {x.retours_max} fois la même activité");
+            Non(x.promenades_max > Promenades, $"un visiteur se promène {x.promenades_max} fois de suite sans rien faire");
         }
         return new
         {
             defauts, mode = complet ? "complet" : "cible", cas = plan.Count, seuils = new { duree_s = Duree, sans_arrivee_s = SansArrivee, premiere_voiture_s = PremiereVoiture, sejour_max_s = SejourMax,
-                plein_sans_depart_s = PleinSansDepart, plein_part = PartPlein, sejour_median_s = SejourMedian, cycle_depart_s = CycleDepart, graines = plan.Select(p => p.graine).Distinct().ToArray() },
+                plein_sans_depart_s = PleinSansDepart, plein_part = PartPlein, sejour_median_s = SejourMedian, cycle_depart_s = CycleDepart,
+                retours_max = Retours, promenades_max = Promenades, graines = plan.Select(p => p.graine).Distinct().ToArray() },
             premiere_voiture_s = premiere, cycle_visiteurs = court, releves = r
         };
     }
@@ -314,12 +317,16 @@ static class Flux
         x.sejour_median_s = Mediane(sejours);
         x.cycle_voiture_s = Mediane(cycles);
 
-        // Plus personne n'entre : chacun doit finir sa visite et retrouver sa voiture ou la navette.
+        // Mesurer aussi la dernière navette et les déposes encore en route sur une copie de la même partie.
         var dernier = new ParkSession(s, copie(j.State));
-        dernier.State.nextCarAt = long.MaxValue;
-        int restants = dernier.State.nextVisitor + dernier.State.cars.Sum(c => c.toDrop), t0 = 0;
-        for (; t0 < SejourMax * ParkSession.Hz && dernier.Visitors.Any(v => v.id <= restants && v.car >= 0); t0++) dernier.Step();
-        x.pas_apres_30_min_s = t0 < SejourMax * ParkSession.Hz ? Math.Round(t0 / (double)ParkSession.Hz, 1) : -1;
+        x.visiteurs_fermeture = dernier.Visitors.Count;
+        x.voitures_fermeture = dernier.State.cars.Count;
+        x.passagers_navette_fermeture = dernier.Visitors.Count(v => v.car == -1);
+        x.deposes_voitures_fermeture = dernier.State.cars.Sum(c => c.toDrop);
+        int pas = Epreuves.Fermer(dernier, SejourMax * ParkSession.Hz);
+        x.pas_apres_30_min_s = pas < 0 ? -1 : Math.Round(pas / (double)ParkSession.Hz, 1);
+        x.visiteurs_restants = dernier.Visitors.Count;
+        x.voitures_restantes = dernier.State.cars.Count;
         return x;
     }
 

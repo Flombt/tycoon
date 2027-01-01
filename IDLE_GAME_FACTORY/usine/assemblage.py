@@ -160,10 +160,14 @@ def assembler(c, carte, fiches=None, prix=None):
     but = prix.get("objectifs") or objectifs(c)
     a = {**c.get("arrivees", {}), **prix.get("arrivees", {})}
     event = choix(c)
+    marche = c.get("promenade")
+    promenade = (dict(strollEvery=marche["frequence"], strollExtraSeconds=marche["supplement_s"])
+                 if marche else {})
     return dict(eventName=event["titre"], eventIcon=event["icone"], eventReason=event["raison"], schema=2, id=c["id"], title=c["titre"], theme=c["theme"], currency=c.get("monnaie", "pièces"), startingCoins=prix.get("depart", 100),
                 offlineLimitSeconds=7200, offlineRate=0.2, walkSpeed=1.48, maxVisitors=a.get("visiteurs", affluence(c)),
                 arrival=dict(gapMin=a.get("intervalle", INTERVALLE)[0], gapMax=a.get("intervalle", INTERVALLE)[1], busShare=min(0.15, a.get("navette", 0.15)),
                              appealGain=a.get("attrait", 0.11), groupMin=1, groupMax=4),
                 parking=dict(label=p.get("titre", "Parking"), x=pk["x"], z=pk["z"], roadZ=pk["route"], roadWidth=6.6, roadHalf=pk["demi"], carSpeed=7, lotSpeed=3.6,
                              coachNode=pk["excursion"], node=pk["noeud"], shuttleNode=pk["navette"], shuttleX=pk["arret"], **route, levels=paliers),
-                zones=zones, facilities=inst, nodes=carte["noeuds"], edges=carte["aretes"], goals=but, season=dict(incomePercent=50, pricePercent=7))
+                zones=zones, facilities=inst, nodes=carte["noeuds"], edges=carte["aretes"], goals=but,
+                season=dict(incomePercent=50, pricePercent=7), **promenade)

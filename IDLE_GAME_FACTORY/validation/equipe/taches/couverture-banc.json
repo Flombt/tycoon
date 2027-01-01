@@ -1,0 +1,16 @@
+{
+  "titre": "Compiler les deux modes du banc sur le moteur actuel et préserver les moteurs archivés",
+  "controle": "Rejouer les quatre commandes sur cinq parcs et quatre moteurs figés. 80 résultats inchangés et 20 diagnostics de charge cohérents. Compilation réelle, refus des épreuves en mode réduit et simulation d’un parc témoin dans les contrôles du dépôt.",
+  "livrables": [
+    ".github/workflows/controle-kit.yml",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/essais.md",
+    "IDLE_GAME_FACTORY/banc/Banc.cs",
+    "IDLE_GAME_FACTORY/banc/Epreuves.cs",
+    "IDLE_GAME_FACTORY/banc/ParkSession.ControleParking.cs",
+    "IDLE_GAME_FACTORY/banc/banc.csproj",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/validation/equipe/test_banc_compile.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_scelles.py",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSession.Traffic.cs"
+  ]
+}

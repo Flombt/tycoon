@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from usine import chaine, conception, demarche, economie, essai, paysage, preuves, regard, unity
+from usine import chaine, conception, demarche, economie, essai, lots, paysage, preuves, regard, unity
 from usine.commun import Refus, USINE, ecrire, lire
 from usine.parkings import selection
 from usine.qa3d import dossier as qa3d
@@ -91,7 +91,8 @@ class Fiche(DossierFictif, unittest.TestCase):
             self.assertIn("mode_d_emploi", demarche.lire(d / "Fabrique/demarche.json"))
 
     def test_ordre_et_cases_preparees(self):
-        with tempfile.TemporaryDirectory() as t:
+        # Le registre de la production active peut contenir des lots ouverts.
+        with tempfile.TemporaryDirectory() as t, patch.object(lots, "CACHE", Path(t) / "registre"):
             d = chaine.nouveau("essai", "Un parc", t)
             self.assertEqual(set(lire(d / demarche.FICHE)), set(demarche.POINTS) | {"mode_d_emploi"})
             ecrire(d / "Fabrique/concept.json", dict(titre="A", installations=[dict(id="roue")]))

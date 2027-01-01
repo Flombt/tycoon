@@ -73,7 +73,12 @@ namespace MobileTycoon.Park
                 case Phase.Pause:
                     // `along` is the distance stepped aside from the crossing, there and back.
                     v.along = MathF.Min(.9f, MathF.Min(v.along + step, (v.until - Tick) * step));
-                    if (Tick >= v.until) Decide(v);
+                    if (Tick >= v.until)
+                    {
+                        if (!v.leaving || v.goal != Stroll) Decide(v);
+                        else if (Site.nodes[v.from].rejoinPlusOne > 0) Walk(v, Site.nodes[v.from].rejoinPlusOne - 1);
+                        else Leave(v); // The optional stop was removed from the site after the save.
+                    }
                     break;
                 case Phase.Kerb: Kerb(v); break;
                 case Phase.Lot: return Cross(v);
@@ -119,6 +124,11 @@ namespace MobileTycoon.Park
             }
             if (v.goal == Stroll)
             {
+                if (v.leaving && Site.nodes[v.from].rejoinPlusOne == 0)
+                {
+                    Leave(v);
+                    return true;
+                }
                 v.phase = Phase.Pause;
                 v.along = 0;
                 v.until = Tick + Ticks(3 + 4 * Random());
@@ -341,6 +351,7 @@ namespace MobileTycoon.Park
                 return;
             }
             if (v.wants > 0 && !Untried(v)) v.wants = 0;
+            if (v.wants <= 0 && Site.strollEvery > 0 && TryStroll(v)) return;
             int best = Choose(v);
             if (v.relief > .95f || v.hunger > 1.05f) v.mood = MathF.Max(0, v.mood - .06f);
             if (best >= 0) { Go(v, best); return; }
@@ -434,11 +445,64 @@ namespace MobileTycoon.Park
             Leave(v);
         }
 
+        int ExitNode(Visitor v) => v.car == Excursion ? Site.parking.coachNode :
+                                  v.car >= 0 ? Site.parking.node : Site.parking.shuttleNode;
+
+        // Bookings and planned rides come first. The walk can replace an
+        // optional extra stop, never a service that is already reserved.
+        // The saved pair (leaving, Stroll) distinguishes this walk from Wander.
+        bool TryStroll(Visitor v)
+        {
+            if (v.phase != Phase.Leave || v.goal < 0 || v.goal == gate || v.fare <= 0 ||
+                v.car == Excursion || ArrivalsClosed || v.id % Site.strollEvery != 0 || strolls.Count == 0)
+                return false;
+            // Only independent shuttle riders can extend their visit without
+            // holding a parking space or making the rest of their group wait.
+            if (v.car >= 0) return false;
+            int exit = ExitNode(v), zone = Site.facilities[v.goal].zone;
+            var direct = network.Path(v.from, exit, v.epoch);
+            if (direct == null) return false;
+            // The outward walk, pause and crossing must all finish before
+            // the guest's original deadline. The final leg goes straight home.
+            long available = v.born + Ticks(VisitBudget(v.id)) - Tick;
+            float beforeHome = step * (available - 7 * Hz - 2);
+            if (beforeHome <= 0) return false;
+            // Reserve the entire 3–7 s pause and one rounding tick per walk.
+            float limit = direct.Length + step * ((Site.strollExtraSeconds - 7) * Hz - 3);
+            float best = float.PositiveInfinity;
+            int destination = -1;
+            bool Uses(int from, int to, int edge)
+            {
+                foreach (int i in network.Edges(from, to, v.epoch)) if (i == edge) return true;
+                return false;
+            }
+            foreach (var s in strolls)
+            {
+                if (s.zone != zone || v.from == s.stop) continue;
+                var outward = network.Path(v.from, s.stop, v.epoch);
+                var crossing = network.Path(s.stop, s.rejoin, v.epoch);
+                var home = network.Path(s.rejoin, exit, v.epoch);
+                if (outward == null || crossing == null || home == null) continue;
+                float length = outward.Length + crossing.Length + home.Length;
+                if (outward.Length + crossing.Length > beforeHome || length > limit || length >= best) continue;
+                // Crossing the same edge twice would turn the walk into a U-turn.
+                if (Uses(v.from, s.stop, s.edge) || !Uses(s.stop, s.rejoin, s.edge) ||
+                    Uses(s.rejoin, exit, s.edge)) continue;
+                best = length;
+                destination = s.stop;
+            }
+            if (destination < 0) return false;
+            v.leaving = true;
+            v.goal = Stroll;
+            Walk(v, destination);
+            return true;
+        }
+
         void Leave(Visitor v)
         {
             v.leaving = true;
             v.goal = Depart;
-            Walk(v, v.car == Excursion ? Site.parking.coachNode : v.car >= 0 ? Site.parking.node : Site.parking.shuttleNode);
+            Walk(v, ExitNode(v));
         }
 
         void Walk(Visitor v, int node)

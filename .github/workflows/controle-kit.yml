@@ -22,16 +22,18 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: python3 -I -S -B IDLE_GAME_FACTORY/usine/garde_git.py revision HEAD --depuis "$BASE"
-      - name: Vérifier les réservations et les contrôles Git
+      - name: Préparer .NET 10 pour le banc et les mécaniques
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: '10.0.x'
+      - name: Vérifier les réservations, les contrôles Git et les moteurs du banc
+        env:
+          USINE_BANC_CI: ${{ github.repository == 'Flombt/tycoon' }}
         run: python3 -I -S -B -m unittest discover -s IDLE_GAME_FACTORY/validation/equipe
       - name: Vérifier les références des jeux
         run: python3 -I -S -B IDLE_GAME_FACTORY/validation/snowlift/test_references.py
       - name: Vérifier les règles des rappels Android
         run: python3 -I -S -B -m unittest discover -s IDLE_GAME_FACTORY/validation/notifications -v
-      - name: Préparer .NET 10 pour les mécaniques
-        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
-        with:
-          dotnet-version: '10.0.x'
       - name: Rejouer les six épreuves des mécaniques jouables
         run: dotnet run --project IDLE_GAME_FACTORY/validation/mecaniques/Scenarios.csproj -- --minute
       - name: Vérifier les maquettes et la planche de première partie

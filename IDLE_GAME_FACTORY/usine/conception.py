@@ -283,6 +283,14 @@ def controler(c):
             dire(f"{cle} · texte non vide attendu")
     if "duree_h" in c and (not _nombre(c["duree_h"]) or c["duree_h"] <= 0):
         dire("duree_h · nombre positif attendu")
+    if "promenade" in c:
+        p = c["promenade"]
+        if not isinstance(p, dict) or set(p) != {"frequence", "supplement_s"}:
+            dire("promenade · préciser frequence et supplement_s")
+        else:
+            for cle, bas, haut in (("frequence", 2, 100), ("supplement_s", 10, 120)):
+                if type(p[cle]) is not int or not bas <= p[cle] <= haut:
+                    dire(f"promenade.{cle} · entier de {bas} à {haut}")
     for cle in ("parking", "ambiance", "sons", "arrivees"):
         if cle in c and not isinstance(c[cle], dict):
             dire(f"{cle} · objet attendu")

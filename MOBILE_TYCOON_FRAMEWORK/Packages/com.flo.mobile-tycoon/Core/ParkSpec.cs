@@ -14,6 +14,7 @@ namespace MobileTycoon.Park
         public long startingCoins = 60;
         public int offlineLimitSeconds = 7200;
         public float offlineRate = .2f, walkSpeed = 1.48f;
+        public int strollEvery, strollExtraSeconds;   // optional, both zero for earlier sites
         public int maxVisitors = 110;
         public ArrivalSpec arrival = new ArrivalSpec();
         public ParkingSpec parking = new ParkingSpec();
@@ -53,6 +54,20 @@ namespace MobileTycoon.Park
             }
             foreach (var e in edges)
                 Need((uint)e.a < nodes.Length && (uint)e.b < nodes.Length && e.a != e.b && (uint)e.zone < zones.Length, "chemin");
+            Need(strollEvery == 0 && strollExtraSeconds == 0 || strollEvery >= 2 && strollEvery <= 100 &&
+                strollExtraSeconds >= 10 && strollExtraSeconds <= 120, "cadence des promenades");
+            int stops = 0;
+            for (int i = 0; i < nodes.Length; i++)
+            {
+                Need(nodes[i] != null, "nœud de promenade");
+                if (nodes[i].rejoinPlusOne == 0) continue;
+                int target = nodes[i].rejoinPlusOne - 1;
+                Need((uint)target < nodes.Length && nodes[i].pause && nodes[target] != null && nodes[target].pause &&
+                    nodes[target].rejoinPlusOne == 0 && Array.Exists(edges, e =>
+                        e.a == i && e.b == target || e.a == target && e.b == i), "carrefour de retour de promenade");
+                stops++;
+            }
+            Need((stops == 0) == (strollEvery == 0), "haltes de promenade");
             var ids = new HashSet<string>();
             int gates = 0;
             foreach (var f in facilities)
@@ -139,7 +154,7 @@ namespace MobileTycoon.Park
         public float x0, x1, z0, z1;
     }
 
-    [Serializable] public sealed class NodeSpec { public float x, z; public bool pause; }
+    [Serializable] public sealed class NodeSpec { public float x, z; public bool pause; public int rejoinPlusOne; }
     [Serializable] public sealed class EdgeSpec { public int a, b, zone; public float width = 3; }
 
     [Serializable]

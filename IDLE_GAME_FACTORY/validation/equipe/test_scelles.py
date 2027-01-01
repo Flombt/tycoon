@@ -248,12 +248,13 @@ class Scelles(unittest.TestCase):
                     self.assertIs(mesure["epreuves_disponibles"], False)
             self.assertEqual(len(cibles), 2)
             self.assertNotEqual(cibles[0], cibles[1])
-            with self.assertRaisesRegex(Refus, "figé") as erreur:
-                economie.banc("eprouver", site)
-            self.assertIn("copie", str(erreur.exception))
-            self.assertIn("paquet_fige", str(erreur.exception))
-            for diagnostic in diagnostics.splitlines():
-                self.assertEqual(erreur.exception.defauts.count(diagnostic), 1)
+            for controle in ("eprouver", "circuler", "cycle-visiteurs"):
+                with self.assertRaisesRegex(Refus, "figé") as erreur:
+                    economie.banc(controle, site)
+                self.assertIn("copie", str(erreur.exception))
+                self.assertIn("paquet_fige", str(erreur.exception))
+                for diagnostic in diagnostics.splitlines():
+                    self.assertEqual(erreur.exception.defauts.count(diagnostic), 1)
         self.assertEqual(appels, [(str(cibles[1] / "bin/banc.exe"), c) for c in commandes])
         self.assertFalse((cibles[0] / "empreinte.txt").exists())
         self.assertEqual(site.with_name("etat.json").read_bytes(), avant)

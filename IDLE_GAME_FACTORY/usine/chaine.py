@@ -184,11 +184,15 @@ class Production:
         return {k: b[k] for k in ("duree_h", "premier_achat_s", "zones_min", "attente_max_s", "profils")}
 
     def _epreuves(self):
-        from .preuves import verifier_sorties
+        from .preuves import verifier_promenades, verifier_sorties
         mesures = economie.eprouver(self.f)
-        erreurs = verifier_sorties(lire(self.f / "Site.json"), mesures, self.etat.get("paquet_fige"))
+        site = lire(self.f / "Site.json")
+        erreurs = verifier_sorties(site, mesures, self.etat.get("paquet_fige"))
         if erreurs:
             raise Refus("Sorties de groupe à reprendre", erreurs)
+        erreurs = verifier_promenades(site, mesures, self.etat.get("paquet_fige"), self.concept)
+        if erreurs:
+            raise Refus("Circulation à reprendre", erreurs)
         return mesures
 
     def _compilation(self):

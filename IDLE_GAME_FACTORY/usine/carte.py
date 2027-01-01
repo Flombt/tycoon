@@ -194,6 +194,11 @@ def _dessiner(concept, graine, largeur):
         # Le carrefour de fond ferme la boucle. Un parvis entre les rues signale le passage au quartier suivant.
         rue(z, [AXE], bas, promenades)
         croix = plan.noeud(AXE, z_rue, pause=True)
+        if "promenade" in concept:
+            # Réutiliser les nœuds déjà tracés. Les indices d’une sauvegarde
+            # restent stables. Zéro signifie aucune halte dans un site antérieur.
+            for x in promenades:
+                plan.noeuds[plan.noeud(x, z_rue)]["rejoinPlusOne"] = croix + 1
         plan.relier(precedent, croix, z, AVENUE)
         gauche = min([AXE, *promenades]) - RUE
         droite = max([AXE, *promenades]) + RUE
