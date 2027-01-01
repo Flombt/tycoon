@@ -70,6 +70,41 @@ class Charge(unittest.TestCase):
 
 
 class Equipes(unittest.TestCase):
+    def test_cadrans_mesures_meme_si_les_employes_restent_visibles(self):
+        prefixe = "masques du guichet · "
+        with tempfile.TemporaryDirectory() as dossier:
+            fiche = Path(dossier) / "Fabrique/fiches/accueil.json"
+            ecrire(fiche, dict(niveaux={"1": dict(employes=[{"pose": "travail"}] * 2)}))
+            niveau = dict(places=[dict(mode="guichet")] * 2)
+            site = dict(facilities=[dict(id="accueil", levels=[niveau], role="entrance")])
+            equipe = {"équipe accueil · " + cle: 2 for cle in
+                      ("en place", "mode réduit", "travail animé", "gestes distincts")}
+            donnees = {"cadrans": 2, "repères": 8, "poste 1": 15, "poste 2": 1, "postes signalés": 2}
+
+            def essai(releves):
+                mesures = equipe | {prefixe + k: v for k, v in releves.items()}
+                return preuves.verifier_equipes(dossier, site, mesures)[1]
+
+            self.assertFalse(essai(donnees))
+            self.assertEqual(preuves.lire_masques({prefixe + k: v for k, v in donnees.items()}),
+                             ["1 (tête, torse, main gauche, main droite)", "2 (tête)"])
+            self.assertEqual(preuves.lire_masques({prefixe + "poste 1": 0.0, prefixe + "poste 2": 6.0}),
+                             ["2 (torse, main gauche)"])
+            self.assertFalse(essai(donnees | {"poste 1": 0, "poste 2": 0, "postes signalés": 0}))
+            self.assertTrue(essai({}))
+            for cle in donnees:
+                self.assertTrue(essai({k: v for k, v in donnees.items() if k != cle}))
+                for valeur in (True, float("nan"), -1, 1.5):
+                    self.assertTrue(essai(donnees | {cle: valeur}))
+            for cle, valeur in (("cadrans", 0), ("cadrans", 3), ("repères", 7), ("poste 1", 16),
+                                ("postes signalés", 1), ("poste 3", 0)):
+                self.assertTrue(essai(donnees | {cle: valeur}))
+            niveau["places"] = [dict(mode="assis")]
+            self.assertFalse(essai({}))
+            self.assertTrue(essai(donnees))
+            niveau["places"] = [None]
+            self.assertTrue(essai({}))
+
     def test_postes_modes_et_gestes_depuis_les_fiches(self):
         def poste(pose):
             return {"pose": pose, "at": [0, 0, 0]}

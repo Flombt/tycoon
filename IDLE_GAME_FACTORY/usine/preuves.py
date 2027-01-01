@@ -507,11 +507,39 @@ def _passages_parking(mesures, fige):
     return erreurs
 
 
+def lire_masques(mesures):
+    """À afficher au pilote après vérification, sans orienter la lecture indépendante."""
+    zones = ("tête", "torse", "main gauche", "main droite")
+    prefixe = "masques du guichet · poste "
+    return [f"{k[len(prefixe):]} ({', '.join(z for i, z in enumerate(zones) if int(valeur) & (1 << i))})"
+            for k, valeur in mesures.items() if k.startswith(prefixe) and valeur]
+
+
+def _masques_guichet(mesures, postes, agents):
+    """Un masque sert à orienter le regard. Un échantillon incomplet ne prouve rien."""
+    prefixe = "masques du guichet · "
+    lus = {k[len(prefixe):]: v for k, v in mesures.items() if k.startswith(prefixe)}
+    if not postes:
+        return ["Masques sans guichet à examiner"] if lus else []
+    dials = lus.pop("cadrans", None)
+    points = lus.pop("repères", None)
+    signales = lus.pop("postes signalés", None)
+    if not _compteur(dials, 1) or dials > postes:
+        return ["Guichet · attendre un paiement avec cadran visible"]
+    if not _compteur(points) or points != 4 * agents or set(lus) != {f"poste {i + 1}" for i in range(agents)}:
+        return ["Guichet · relever la tête, le torse et les deux mains de chaque employé"]
+    if (any(not _compteur(v) or v > 15 for v in lus.values())
+            or not _compteur(signales) or signales != sum(v != 0 for v in lus.values())):
+        return ["Guichet · masques des employés incohérents"]
+    return []
+
+
 def verifier_equipes(racine, site, mesures, fige=False):
     """Les employés proviennent des niveaux Blender, pas des places réservées aux clients."""
     if fige:
         return [], []
     erreurs, attendues, vues = [], {}, []
+    postes = agents = 0
     for lieu in site.get("facilities", []):
         niveaux = lieu.get("levels")
         if not niveaux:
@@ -532,6 +560,13 @@ def verifier_equipes(racine, site, mesures, fige=False):
             continue
         if not lieu.get("batch"):
             vues.append("5-guichet" if lieu.get("role") == "entrance" else "5-service-" + nom)
+            if lieu.get("role") == "entrance":
+                places = niveaux[-1].get("places", []) if isinstance(niveaux[-1], dict) else None
+                if not isinstance(places, list) or not all(isinstance(p, dict) for p in places):
+                    erreurs.append(f"{nom} · postes du guichet illisibles")
+                    continue
+                postes = sum(p.get("mode") == "guichet" for p in places)
+                agents = len(equipe)
         travail = sum(e["pose"] == "travail" for e in equipe)
         cle = "équipe " + nom + " · "
         attendues[cle + "en place"] = len(equipe)
@@ -543,6 +578,7 @@ def verifier_equipes(racine, site, mesures, fige=False):
             erreurs.append(f"{cle} · effectif ou geste rendu incohérent")
     if any(cle.startswith("équipe ") and cle not in attendues for cle in mesures):
         erreurs.append("Équipe étrangère aux fiches du parc")
+    erreurs.extend(_masques_guichet(mesures, postes, agents))
     return vues, erreurs
 
 

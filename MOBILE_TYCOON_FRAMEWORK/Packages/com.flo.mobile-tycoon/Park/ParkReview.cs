@@ -2246,6 +2246,53 @@ namespace MobileTycoon.Park
             yield return null; yield return null; yield return null;
         }
 
+        // A dial belongs to the customer in front. Mark superimposed staff
+        // for inspection without moving the dial or judging the whole pose.
+        void ReviewCounterMasks()
+        {
+            var sim = game.Session;
+            int gate = sim.Gate;
+            var f = sim.Site.facilities[gate];
+            int level = sim.State.facilities[gate].level;
+            var team = game.World.ReviewTeam(f.id, level);
+            if (team.Length == 0 || f.levels[level - 1].places?.Any(p => p.mode == "guichet") != true) return;
+            const string key = "masques du guichet · ";
+            var dials = Hud.ReviewCounterDials(gate).ToArray();
+            Value(key + "cadrans", dials.Length);
+            if (dials.Length == 0) { Fault(key + "aucun paiement visible"); return; }
+            foreach (var dial in dials)
+            {
+                // Include actual panel scale. A transparent corner or a shadow is not the disc.
+                if (!dial.CoversMark(dial.LocalToWorld(new Vector2(10, 9.5f))) ||
+                    dial.CoversMark(dial.LocalToWorld(new Vector2(10, 19))) ||
+                    dial.CoversMark(dial.LocalToWorld(Vector2.one))) Fault(key + "projection du cadran");
+            }
+            int flagged = 0, sampled = 0;
+            var points = new Vector3[4];
+            for (int j = 0; j < team.Length; j++)
+            {
+                string mark = key + "poste " + (j + 1);
+                if (!game.World.Crowd.ReviewStaffMarks(gate, j, points)) { Fault(mark + " · pose absente"); continue; }
+                int mask = 0;
+                for (int k = 0; k < points.Length; k++)
+                {
+                    var p = game.lens.WorldToScreenPoint(points[k]);
+                    if (!(p.z > 0 && p.x >= 0 && p.y >= 0 && p.x < Screen.width && p.y < Screen.height))
+                    {
+                        Fault(mark + " · repère hors champ");
+                        continue;
+                    }
+                    var point = RuntimePanelUtils.ScreenToPanel(dials[0].panel, new Vector2(p.x, Screen.height - p.y));
+                    if (dials.Any(d => d.CoversMark(point))) mask |= 1 << k;
+                    sampled++;
+                }
+                Value(mark, mask);
+                if (mask != 0) flagged++;
+            }
+            Value(key + "repères", sampled);
+            Value(key + "postes signalés", flagged);
+        }
+
         IEnumerator Shot(string name)
         {
             Texture2D t;
@@ -2271,6 +2318,7 @@ namespace MobileTycoon.Park
                 try
                 {
                     game.lens.Render();
+                    if (name == "5-guichet") ReviewCounterMasks();
                     blend.SetTexture("_Hud",ui);
                     GL.sRGBWrite=QualitySettings.activeColorSpace==ColorSpace.Linear;
                     Graphics.Blit(world,result,blend);
@@ -2294,6 +2342,7 @@ namespace MobileTycoon.Park
             else
             {
                 yield return new WaitForEndOfFrame();
+                if (name == "5-guichet") ReviewCounterMasks();
                 t = ScreenCapture.CaptureScreenshotAsTexture();
             }
             // A picture almost all of one colour means the camera is lost.

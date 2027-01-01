@@ -217,7 +217,7 @@ class Production:
         return paysage.jouer(self.d, self.concept)
 
     def _revue(self):
-        from .preuves import confronter_ouverture, revue_complete, verifier_captures
+        from .preuves import confronter_ouverture, lire_masques, revue_complete, verifier_captures
         r = unity.reviser(self.d)
         if not revue_complete(r):
             raise Refus("Revue partielle ou sans mesures", ["Recompiler le lecteur de revue et rejouer le parcours complet."])
@@ -231,6 +231,8 @@ class Production:
         erreurs = verifier_captures(self.d, site, brutes, fige)
         if erreurs:
             raise Refus("Vues de revue à reprendre", erreurs)
+        if not fige and (masques := lire_masques(brutes)):
+            dire("  5-guichet · employés à examiner derrière les cadrans · " + ", ".join(masques))
         from . import previsualisation
         previsualisation.mesurer(self, fige=fige)
         direction.mesurer(self, brutes, fige=fige)

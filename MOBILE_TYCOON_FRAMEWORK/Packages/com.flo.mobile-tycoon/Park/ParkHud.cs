@@ -8,6 +8,13 @@ namespace MobileTycoon.Park
     public sealed class ServiceDial : VisualElement
     {
         public const float Diameter = 20;
+        static readonly Vector2 Center = new Vector2(10,9.5f);
+        const float OpaqueRadius = 9.1f;
+#if UNITY_EDITOR || PARK_REVIEW
+        internal int Counter;
+        internal bool CoversMark(Vector2 panelPoint) =>
+            (this.WorldToLocal(panelPoint) - Center).sqrMagnitude <= OpaqueRadius * OpaqueRadius;
+#endif
         public int Fraction { get; private set; }=-1;
         internal int Facility = -1;
         internal float SilhouetteTop;
@@ -32,14 +39,14 @@ namespace MobileTycoon.Park
         void Render(MeshGenerationContext ctx)
         {
             var p=ctx.painter2D;
-            var center=new Vector2(10,9.5f);
+            var center=Center;
             void Disc(Vector2 point,float size,Color32 color)
             {
                 p.BeginPath(); p.Arc(point,size,0,360); p.ClosePath();
                 p.fillColor=color; p.Fill();
             }
             Disc(new Vector2(10,10.45f),9.35f,new Color32(19,45,65,112));
-            Disc(center,9.1f,new Color32(255,251,232,255));
+            Disc(center,OpaqueRadius,new Color32(255,251,232,255));
             Disc(center,8.05f,new Color32(16,54,71,255));
             if(Fraction>0)
             {
@@ -310,6 +317,14 @@ namespace MobileTycoon.Park
         }
 
 #if UNITY_EDITOR || PARK_REVIEW
+        internal IEnumerable<ServiceDial> ReviewCounterDials(int facility)
+        {
+            foreach (var dial in timers)
+                if (dial.Counter == facility && dial.panel != null && dial.visible &&
+                    dial.resolvedStyle.display != DisplayStyle.None && dial.resolvedStyle.opacity > 0 &&
+                    dial.worldBound.width > 0 && dial.worldBound.height > 0) yield return dial;
+        }
+
         // Read the real, laid-out element after a panel update, including UI scaling.
         internal bool TryCycleDial(int facility, out Rect bounds, out float fraction, out float silhouetteTop, out bool obstructed)
         {
@@ -392,6 +407,9 @@ namespace MobileTycoon.Park
                     var dial = shown == timers.Count ? CreateTimer() : timers[shown];
                     shown++;
                     dial.Facility = cycle ? v.goal : -1;
+#if UNITY_EDITOR || PARK_REVIEW
+                    dial.Counter = cycle ? -1 : v.goal;
+#endif
                     dial.SilhouetteTop = origin.y + point.y;
                     dial.Footprint = footprint;
                     dial.style.scale = new Scale(new Vector3(scale, scale, 1));

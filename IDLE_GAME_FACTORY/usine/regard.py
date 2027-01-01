@@ -41,7 +41,8 @@ POINTS = (
     ("public", "Compare la vedette et les groupes embarqués, puis les figurants s’il y en a. Les corps, tenues et gestes "
                "sont-ils crédibles et variés, sans personne raide, superposée ou détachée de son support ? "
                "Une position commune imposée par le siège ou le manège est admise. Observe aussi le personnel "
-               "aux guichets et sur les gros plans des comptoirs. "
+               "aux guichets et sur les gros plans des comptoirs. Au guichet, quels visages et quelles mains restent "
+               "visibles derrière les cadrans des clients servis ? Précise les postes concernés. "
                "Si le parc a des cabines, peut-on identifier leur usage et l’occupant est-il masqué pendant le service ?",
      [], None, ("1-tribune", "6-tribune", "7-vedette")),
     ("boutons", "Aucun texte de bouton ne touche-t-il une icône, un bord ou une décoration, bonus actif et inactif, texte normal et agrandi ?",
@@ -128,6 +129,8 @@ def captures(fabrique, vitrines=None):
         if any(fac.get("role") == "entrance" for fac in site.get("facilities", [])):
             if "5-guichet" not in vus["modeles"]:
                 vus["modeles"].append("5-guichet")
+            if "5-guichet" not in vus["public"]:
+                vus["public"].append("5-guichet")
         for fac in site.get("facilities", []):
             if fac.get("batch") or fac.get("role") not in ("food", "drink", "shop"):
                 continue

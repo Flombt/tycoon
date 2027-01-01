@@ -406,6 +406,37 @@ namespace MobileTycoon.Park
             return frame >= 0 && frame <= Frames;
         }
 
+        // Sample the two rows used by the staff shader, before half precision.
+        // These four landmarks from habitants.py do not cover the whole mesh.
+        internal bool ReviewStaffMarks(int facility, int index, Vector3[] points)
+        {
+            if (!ReviewStaff(facility, index, out _, out float frame, out _) || points.Length != 4) return false;
+            int instance = staff[facility][index].instance;
+            var state = states[employee][instance];
+            if (state.z != 1 || state.w != 0) return false;
+            int clip = Mathf.FloorToInt(state.y / (Frames + 1));
+            int extra = clip - sheet.poses.Length;
+            var pose = extra < 0 ? sheet.poses[clip] : Array.Find(sheet.poses, p => p.nom == "travail");
+            string gesture = extra < 0 ? null : Gestures[extra].name;
+            int row = Mathf.FloorToInt(frame);
+            var a = new Matrix4x4[sheet.articulations.Length];
+            var b = new Matrix4x4[a.Length];
+            SampleJoints(sheet, pose, row, a, gesture);
+            SampleJoints(sheet, pose, Math.Min(row + 1, Frames), b, gesture);
+            var transform = places[employee][instance];
+            bool Mark(int n, string joint, float height)
+            {
+                int j = Array.FindIndex(sheet.articulations, jointSpec => jointSpec.nom == joint);
+                if (j < 0) return false;
+                var at = Vector3.up * height;
+                points[n] = transform.MultiplyPoint3x4(Vector3.Lerp(
+                    a[j].MultiplyPoint3x4(at), b[j].MultiplyPoint3x4(at), frame - row));
+                return true;
+            }
+            return Mark(0, "Neck", .17f) && Mark(1, "Chest", .2f) &&
+                Mark(2, "HandL", -.035f) && Mark(3, "HandR", -.035f);
+        }
+
         internal bool ReviewPosition(int id, out Vector3 position)
         {
             position = default;

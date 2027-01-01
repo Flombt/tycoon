@@ -286,7 +286,8 @@ class Vitrines(unittest.TestCase):
         vue.write_bytes(aplat(94))
         ou = self.juger()
         consigne = (ou / "consigne.txt").read_text(encoding="utf-8")
-        for texte in ("Quel nom", "5-guichet", "personnel"):
+        self.assertIn("5-guichet", regard.captures(self.f)["public"])
+        for texte in ("Quel nom", "5-guichet", "personnel", "visages", "mains", "cadrans des clients servis"):
             self.assertIn(texte, consigne)
         vue.write_bytes(aplat(95))
         self.assertIn("captures ont changé", str(regard.defauts(self.d)))
