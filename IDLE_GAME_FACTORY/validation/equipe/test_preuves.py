@@ -326,6 +326,62 @@ CIBLE = CIRCULATION | dict(mode="cible", cas=7, seuils=SEUILS | dict(graines=SEU
 
 
 class Circulation(unittest.TestCase):
+    def test_comparer_les_graines_dans_le_desordre_et_conserver_les_sources(self):
+        with tempfile.TemporaryDirectory() as dossier:
+            a, b = [Path(dossier) / v / "Fabrique" for v in ("avant", "apres")]
+            for f in (a, b):
+                ecrire(f / "Site.json", PARKING | {"id": "test-flux"})
+                marque = dict(site=economie.empreinte(f / "Site.json"), banc="3" * 16, moteur="8" * 16)
+                lignes = [dict(x) for x in CIRCULATION["releves"]]
+                if f == b:
+                    for n, x in enumerate(lignes):
+                        x["cycle_voiture_s"] += n - 5
+                    lignes.reverse()
+                ecrire(f / "circulation-complete.json", CIRCULATION | dict(releves=lignes, moteur=marque["moteur"], entrees=marque))
+            avant = {f: f.read_bytes() for d in (a, b) for f in d.iterdir()}
+            r = economie.comparer_flux(a.parent, b / "circulation-complete.json")
+            self.assertEqual(len(r["groupes"]), 6)
+            self.assertEqual(r["paires"], 30)
+            self.assertEqual(r["groupes"][-1]["cas"], "parc complet")
+            self.assertEqual(r["groupes"][0]["mesures"]["cycle_voiture_s"],
+                             dict(avant=262, apres=269, ecart=7, minimum=-5, maximum=19))
+            self.assertEqual(avant, {f: f.read_bytes() for d in (a, b) for f in d.iterdir()})
+            ecrire(b / "Site.json", PARKING | dict(id="test-flux", entree=3))
+            with self.assertRaises(Refus):
+                economie.comparer_flux(a, b, archives=True)
+
+    def test_comparaison_historique_ne_valide_pas_la_livraison(self):
+        with tempfile.TemporaryDirectory() as dossier:
+            a, b = [Path(dossier) / v for v in ("avant", "apres")]
+            ancien = {k: v for k, v in CIRCULATION.items() if k != "cycle_visiteurs"}
+            ancien.update(moteur="4" * 16, releves=[
+                {k: v for k, v in x.items() if k != "intervalle_navette_min_s"} for x in CIRCULATION["releves"]])
+            for f in (a, b):
+                ecrire(f / "Site.json", PARKING | dict(id="test-flux"))
+            ecrire(a / "circulation-complete.json", ancien)
+            cible = b / "circulation-complete.json"
+            ecrire(cible, CIRCULATION | dict(moteur="3" * 16))
+            with self.assertRaises(Refus):
+                economie.comparer_flux(a, b)
+            r = economie.comparer_flux(a, b, archives=True)
+            self.assertTrue(r["avant"]["ancien_protocole"])
+            self.assertFalse(r["apres"]["ancien_protocole"])
+            with self.assertRaises(Refus):
+                economie.bilan_circulation(ancien, PARKING)
+            for x in (dict(CIBLE, moteur="2" * 16), ancien | dict(a_reprendre="complet"),
+                      ancien | dict(cycle_visiteurs=CYCLE), ancien | dict(defauts=["refus"]),
+                      ancien | dict(releves=ancien["releves"][:-1]),
+                      ancien | dict(releves=[ancien["releves"][0]] * 30),
+                      ancien | dict(releves=[ancien["releves"][0] | dict(visiteurs_restants=1),
+                                              *ancien["releves"][1:]])):
+                ecrire(cible, x)
+                with self.assertRaises(Refus):
+                    economie.comparer_flux(a, b, archives=True)
+            ecrire(cible, ancien)
+            ecrire(b / "Site.json", PARKING | dict(id="autre"))
+            with self.assertRaises(Refus):
+                economie.comparer_flux(a, b, archives=True)
+
     def test_bornes_navette_du_banc(self):
         flux = (economie.USINE / "banc/Flux.cs").read_text(encoding="utf-8-sig")
         delai = economie._ADMISSION_NAVETTE_S

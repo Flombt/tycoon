@@ -1022,12 +1022,14 @@ def _anomalie_cycle(cycle, premiere, niveaux):
         return f"Cycle des visiteurs · niveaux manquants {sorted(attendus)}"
 
 
-def _anomalie_flux(x, niveau, plafond):
+def _anomalie_flux(x, niveau, plafond, *, historique=False):
     """Un relevé par graine et niveau, y compris les déposes encore en route à la fermeture."""
     for k in _COMPTAGES:
         if type(x.get(k)) is not int or not 0 <= x[k] <= 2**31 - 1:
             return f"comptage absent ou invalide · {k}"
     for k in _MESURES_FLUX:
+        if historique and k == "intervalle_navette_min_s":
+            continue
         if type(x.get(k)) not in (int, float) or not 0 <= x[k] <= _FLUX["duree_s"]:
             return f"mesure absente ou invalide · {k}"
     for k in ("sans_arrivee_s", "plein_part", "plein_sans_depart_s", "sejour_median_s",
@@ -1045,10 +1047,14 @@ def _anomalie_flux(x, niveau, plafond):
         return "arrivées ou départs de voitures incohérents"
     if not (0 < x["sejours"] <= x["visiteurs"] and 0 < x["visiteurs_max"] <= x["visiteurs"]):
         return "comptage de visiteurs incohérent"
-    admissions, intervalle = x["arrivees_navette"], x["intervalle_navette_min_s"]
-    if (admissions <= 1 and intervalle != 0 or admissions > 1 and intervalle < _ADMISSION_NAVETTE_S - 1
-            or (admissions - 1) * intervalle > _FLUX["duree_s"] or bool(admissions) != bool(x["descentes"])):
-        return "intervalle des admissions de navette incohérent"
+    admissions = x["arrivees_navette"]
+    if bool(admissions) != bool(x["descentes"]):
+        return "admissions de navette incohérentes"
+    if not historique:
+        intervalle = x["intervalle_navette_min_s"]
+        if (admissions <= 1 and intervalle != 0 or admissions > 1 and intervalle < _ADMISSION_NAVETTE_S - 1
+                or (admissions - 1) * intervalle > _FLUX["duree_s"]):
+            return "intervalle des admissions de navette incohérent"
     if niveau is not None:
         if x["places"] != niveau["stalls"] or plafond < 240 and x["visiteurs_max"] >= plafond:
             return "places ou affluence incompatibles avec le site"
@@ -1074,6 +1080,10 @@ def _anomalie_flux(x, niveau, plafond):
 
 def bilan_circulation(r, site=None, *, complet=None):
     """Relire les essais avant de reprendre les chiffres dans l'état ou les preuves de livraison."""
+    return _relire_circulation(r, site, complet=complet, historique=False)
+
+
+def _relire_circulation(r, site, *, complet, historique):
     def refuser(message):
         raise Refus("Rapport de circulation invalide", [message])
 
@@ -1104,9 +1114,10 @@ def bilan_circulation(r, site=None, *, complet=None):
         if type(plafond) is not int or plafond < 20:
             refuser("Plafond de visiteurs absent ou invalide")
 
-    anomalie = _anomalie_cycle(r.get("cycle_visiteurs"), premiere, niveaux)
-    if anomalie:
-        refuser(anomalie)
+    if not historique:
+        anomalie = _anomalie_cycle(r.get("cycle_visiteurs"), premiere, niveaux)
+        if anomalie:
+            refuser(anomalie)
     cas = {n: f"parking N{n}" for n in (1, 2, 3, 5, 10) if n <= len(niveaux)}
     cas[len(niveaux) + 1] = "parc complet"
     attendus = {(n, g) for n in cas for g in (graines if long else graines[:1])}
@@ -1123,10 +1134,106 @@ def bilan_circulation(r, site=None, *, complet=None):
         if (n, g) not in attendus or x.get("cas") != cas[n]:
             refuser(f"Cas inconnu ou répété · niveau {n}, graine {g}")
         attendus.remove((n, g))
-        anomalie = _anomalie_flux(x, niveaux[min(n, len(niveaux)) - 1], plafond)
+        anomalie = _anomalie_flux(x, niveaux[min(n, len(niveaux)) - 1], plafond, historique=historique)
         if anomalie:
             refuser(f"{cas[n]}, graine {g} · {anomalie}")
     return dict(premiere_voiture_s=premiere, sans_arrivee_max_s=max(x["sans_arrivee_s"] for x in releves),
                 arrets_vides=sum(x["arrets_vides"] for x in releves), sejour_max_s=max(x["sejour_max_s"] for x in releves),
                 parking_plein_max=max(x["plein_part"] for x in releves), cas_circulation=len(releves),
                 fermeture_max_s=max(x["pas_apres_30_min_s"] for x in releves))
+
+
+# Les mesures sont comparées scénario par scénario. Les deux séries restent
+# intactes, et ce diagnostic ne peut pas valider une étape de production.
+_INDICATEURS = {
+    "visiteurs": "Visiteurs",
+    "arrivees": "Arrivées de voitures",
+    "arrivees_navette": "Arrêts avec descente",
+    "descentes": "Passagers déposés",
+    "cycle_voiture_s": "Voiture avant départ (s)",
+    "sejour_median_s": "Séjour des visiteurs (s)",
+    "visiteurs_max": "Pic de fréquentation",
+    "sans_arrivee_s": "Plus long silence (s)",
+    "plein_part": "Fraction du temps à capacité",
+    "pas_apres_30_min_s": "Évacuation après fermeture (s)",
+}
+
+
+def _lire_essai(chemin, archives):
+    from .conception import identifiant
+    fichier = Path(chemin)
+    if fichier.is_dir():
+        f = fichier / "Fabrique" if (fichier / "Fabrique").is_dir() else fichier
+        fichier = f / "circulation-complete.json"
+    plan = fichier.with_name("Site.json")
+    try:
+        # Lire la même version du site pour le contrôle et pour les chiffres.
+        donnees = plan.read_bytes()
+        site = json.loads(donnees.decode("utf-8-sig"))
+        rapport = lire(fichier)
+        cle_site = empreinte(plan)
+        if plan.read_bytes() != donnees:
+            raise Refus("Comparaison interrompue", ["Le site a changé pendant la lecture."])
+    except (OSError, ValueError) as exc:
+        raise Refus("Comparaison impossible", ["Joindre le rapport lisible et son Site.json dans le même dossier."]) from exc
+    if not isinstance(site, dict) or not identifiant(site.get("id")) or not isinstance(rapport, dict):
+        raise Refus("Comparaison impossible", ["Site sans identifiant ou rapport invalide."])
+    moteur = rapport.get("moteur")
+    if not isinstance(moteur, str) or not re.fullmatch("[0-9a-f]{16}", moteur):
+        raise Refus("Comparaison impossible", ["Version du moteur absente."])
+    lie = "entrees" in rapport
+    if lie:
+        marque = rapport["entrees"]
+        if (not isinstance(marque, dict) or marque.get("moteur") != moteur
+                or not isinstance(marque.get("banc"), str) or not re.fullmatch("[0-9a-f]{16}", marque["banc"])
+                or marque.get("site") != cle_site):
+            raise Refus("Comparaison impossible", ["Le site ou la version du moteur ne correspond pas au relevé."])
+    elif not archives:
+        raise Refus("Ancien relevé non lié au site", ["Utiliser --archives uniquement pour une comparaison historique."])
+    lignes = rapport.get("releves")
+    ancien = (not lie and "cycle_visiteurs" not in rapport and isinstance(lignes, list)
+              and all(isinstance(x, dict) and "intervalle_navette_min_s" not in x for x in lignes))
+    _relire_circulation(rapport, site, complet=None, historique=ancien)
+    meta = dict(jeu=site["id"], moteur=moteur, mode=rapport["mode"], site_lie=lie, ancien_protocole=ancien)
+    return meta, {(x["niveau"], x["graine"]): x for x in lignes}
+
+
+def comparer_flux(avant, apres, *, archives=False):
+    """Comparer deux mesures du même parc en lecture seule, sans modifier la simulation."""
+    from statistics import mean
+    a, gauche = _lire_essai(avant, archives)
+    b, droite = _lire_essai(apres, archives)
+    if (a["jeu"] != b["jeu"] or a["mode"] != b["mode"] or gauche.keys() != droite.keys()
+            or any(gauche[i]["cas"] != droite[i]["cas"] for i in gauche)):
+        raise Refus("Essais non comparables", ["Choisir le même jeu, les mêmes cas et les mêmes graines."])
+    groupes = []
+    for n in sorted({i for i, _ in gauche}):
+        cles = sorted(k for k in gauche if k[0] == n)
+        mesures = {}
+        for cle in _INDICATEURS:
+            valeurs = [gauche[k][cle] for k in cles]
+            recentes = [droite[k][cle] for k in cles]
+            variations = [y - x for x, y in zip(valeurs, recentes)]
+            mesures[cle] = dict(avant=round(mean(valeurs), 2), apres=round(mean(recentes), 2),
+                                ecart=round(mean(variations), 2), minimum=round(min(variations), 2),
+                                maximum=round(max(variations), 2))
+        groupes.append(dict(cas=gauche[cles[0]]["cas"], graines=[k[1] for k in cles], mesures=mesures))
+    return dict(avant=a, apres=b, paires=len(gauche), duree_s=_FLUX["duree_s"], groupes=groupes)
+
+
+def afficher_flux(resultat):
+    a, b = resultat["avant"], resultat["apres"]
+    dire(f"{a['jeu']} · {resultat['paires']} paires de 30 minutes · {a['moteur']} → {b['moteur']}")
+    if not (a["site_lie"] and b["site_lie"]):
+        dire("Archives sans empreinte de site. Comparaison descriptive hors validation.")
+    if a["ancien_protocole"] or b["ancien_protocole"]:
+        dire("Ancien protocole sans suivi du cycle des visiteurs ni de l’intervalle entre admissions.")
+    dire("Moyennes par scénario. Les durées de séjour et de voiture sont les moyennes des médianes de chaque essai.")
+    dire("Le cycle voiture va de sa première présence au début du départ et inclut le stationnement.")
+    dire("Un arrêt avec descente compte une fois, quel que soit le nombre de passagers déposés.")
+    dire("Les écarts ne permettent pas d’isoler la cause des variations.")
+    for g in resultat["groupes"]:
+        dire(f"\n{g['cas']} · {len(g['graines'])} paire(s)")
+        for cle, nom in _INDICATEURS.items():
+            r = g["mesures"][cle]
+            dire(f"  {nom:<34} {r['avant']:>8.2f} → {r['apres']:>8.2f}   {r['ecart']:+8.2f}".replace(".", ","))

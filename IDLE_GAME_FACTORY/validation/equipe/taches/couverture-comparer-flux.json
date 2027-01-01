@@ -1,0 +1,11 @@
+{
+  "titre": "Comparer les essais de circulation par niveau et graine sans rejouer le parc",
+  "controle": "57 tests ciblés en mode isolé. Comparaison des dix paires de séries à trente essais sur cinq parcs. Les 1 200 moyennes du nouveau lecteur concordent avec le calcul indépendant. Le protocole d’archives ne donne jamais une admission. Aucun changement de trajet ou de temps.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/essais.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/__main__.py",
+    "IDLE_GAME_FACTORY/usine/economie.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_preuves.py"
+  ]
+}

@@ -2,6 +2,7 @@
 python -m usine previsualiser <jeu>                 plan et vues cibles avant Blender
 python -m usine attraction <jeu> <id> <famille>      créer un tracé original dans le concept
 python -m usine comparer <jeu> [--jouer]             rapprocher les cibles et le jeu Windows
+python -m usine comparer-flux <avant> <apres>       comparer deux séries de circulation sans rejouer le parc
 python -m usine poste                               ce PC a-t-il tous les outils ? à lancer en premier
 python -m usine nouveau <id> "<demande>" [--ou DOSSIER_PARENT]
 python -m usine exemple <nom>                      installer un exemple dans un dossier neuf
@@ -106,6 +107,11 @@ def main():
     choix.add_argument("--copie", type=Path, help="préparer un dossier de diagnostic neuf, sans compilation")
     choix.add_argument("--trace", type=Path, help="analyser un CSV fourni pour cette révision du jeu")
     q = s.add_parser("circulation-complete", help="approfondir la circulation sur toutes les graines"); q.add_argument("jeu")
+    q = s.add_parser("comparer-flux", help="comparer deux relevés de circulation du même parc en lecture seule")
+    q.add_argument("avant", type=Path, help="premier rapport JSON avec son Site.json ou dossier du jeu")
+    q.add_argument("apres", type=Path, help="second rapport JSON avec son Site.json ou dossier du jeu")
+    q.add_argument("--archives", action="store_true", help="admettre pour comparaison les anciennes mesures sans empreinte de site")
+    q.add_argument("--json", action="store_true", help="retourner les moyennes et les écarts par scénario au format JSON")
     q = s.add_parser("essayer"); q.add_argument("jeu", nargs="?"); q.add_argument("--volume", type=float); q.add_argument("--suivre", action="store_true")
     premiere_minute.ajouter_arguments(s.add_parser("premiere-minute", help="jouer et contrôler le premier choix de gestion"))
     q = s.add_parser("modeles"); q.add_argument("jeu"); q.add_argument("noms", nargs="+"); q.add_argument("--vue")
@@ -195,6 +201,14 @@ def main():
                     dire("  · " + remarque)
                 dire("Mesures · " + str(dossier / "Fabrique/telephone" / ("mesures-" + mesures["trace"] + ".json")))
             dire("Contrôle hors ligne. Appareil, signature et distribution non vérifiés.")
+        elif o.quoi == "comparer-flux":
+            from . import economie
+            resultat = economie.comparer_flux(o.avant, o.apres, archives=o.archives)
+            if o.json:
+                import json
+                dire(json.dumps(resultat, ensure_ascii=False))
+            else:
+                economie.afficher_flux(resultat)
         elif o.quoi == "circulation-complete":
             from . import economie
             p = chaine.Production(chaine.trouver(o.jeu))
