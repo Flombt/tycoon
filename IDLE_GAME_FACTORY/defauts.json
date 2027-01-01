@@ -2716,6 +2716,17 @@
       "agent": "commerce-retour",
       "source": "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSession.Commerce.cs",
       "repere": "Coach"
+    },
+    {
+      "vu": "Après récompense, refus ou expiration, l’hélicoptère quittait l’hélistation en marche arrière.",
+      "origine": "Snowlift Valley, 1 janvier 2027, observation de Flo",
+      "cause": "La trajectoire retour réutilisait le cap d’arrivée alors que l’axe réel du nez du modèle Blender exporté est -Z.",
+      "prevention": "Caler le cap sur le vecteur de déplacement et l’axe avant du modèle. Monter et pivoter sans translation avant le départ ; en cas d’inversion interrompue, suspendre la translation jusqu’au cap sûr. Préserver la trajectoire dégagée et le mode réduit.",
+      "controle": "FlightDeckPlay : produit scalaire horizontal > 0,94, montée avant translation, 3 issues de l’offre, inversion en vol, mode réduit. Vérification du modèle et contrôle numérique de la trajectoire à 60, 20 et 6,7 i/s ; vérifier également sur le lecteur Unity.",
+      "skill": "tycoon-evenements",
+      "agent": "evenements",
+      "source": "Integrations/Snowlift/Heliport/FlightDeck.cs",
+      "repere": "FlightYaw"
     }
   ]
 }

@@ -30,6 +30,22 @@ def main():
             parser.error(f"Source différente : {path}")
         if not overlay.is_file() or digest(overlay) != hashes["after"]:
             parser.error(f"Correction incomplète : {path}")
+    flight = Path("Assets/Snowlift/Commerce/FlightDeck.cs")
+    corrected_flight = HERE.parent / "Heliport/FlightDeck.cs"
+    old_flight = "ae6dbdca69fc8f5736e6bd71004127ae57bde1430927ecb56b2b74ceed05a3e5"
+    new_flight = "3c76e45a29bc139c9793ff615eef513036797931a95cda9879899fff7d2fb875"
+    if digest(corrected_flight) != new_flight:
+        parser.error("Correctif hélicoptère divergent.")
+    if not (source / flight).is_file() or digest(source / flight) not in (
+        (new_flight,) if args.verify_installed else (old_flight, new_flight)
+    ):
+        parser.error("FlightDeck.cs différent de la version connue.")
+    flight_tests = HERE.parent / "FlightDeckTests"
+    test_rel = Path("Assets/Snowlift/Tests/PlayMode")
+    if args.verify_installed:
+        for name in ("FlightDeckPlay.cs", "FlightDeckPlay.cs.meta"):
+            if not (source / test_rel / name).is_file() or digest(source / test_rel / name) != digest(flight_tests / name):
+                parser.error(f"Témoin hélicoptère absent ou différent : {name}")
     if args.verify_only or args.verify_installed:
         print("Sources exactes vérifiées ; aucun fichier modifié.")
         return
@@ -47,6 +63,10 @@ def main():
         shutil.copy2(HERE / "Overlay" / args.platform / path, destination / path)
         if digest(destination / path) != revisions[path]["after"]:
             raise RuntimeError(f"Vérification après copie échouée : {path}")
+    shutil.copy2(corrected_flight, destination / flight)
+    (destination / test_rel).mkdir(parents=True, exist_ok=True)
+    for name in ("FlightDeckPlay.cs", "FlightDeckPlay.cs.meta"):
+        shutil.copy2(flight_tests / name, destination / test_rel / name)
     print(f"Interface30 appliquée : {destination}")
 
 if __name__ == "__main__":

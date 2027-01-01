@@ -944,6 +944,19 @@ int n = 0;
         }
 
 #if UNITY_EDITOR || PARK_REVIEW
+        // Actual mesh root pose, not a reconstruction of the expected path.
+        internal bool ReviewVisitPose(out Vector3 at, out Vector3 nose)
+        {
+            if (eventVehicle && eventVehicle.activeInHierarchy)
+            {
+                at = eventVehicle.transform.position;
+                nose = eventVehicle.transform.forward;
+                return true;
+            }
+            at = nose = Vector3.zero;
+            return false;
+        }
+
         // Inspect the actual, possibly bent, road and the visible level of detail.
         internal Bounds? ReviewCar(int id)
         {
@@ -1027,3 +1040,4 @@ int n = 0;
         public Vector3 Head(int i) => new Vector3(spec.facilities[i].x, Mathf.Min(spec.facilities[i].height + .6f, 7), spec.facilities[i].z);
     }
 }
+

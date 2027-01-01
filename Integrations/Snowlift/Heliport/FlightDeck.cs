@@ -59,20 +59,47 @@ namespace Tycoon.Commerce
 
         readonly float yaw;
 
-        // Flight always clears the trees vertically before translating. Keep rotor phase continuous.
+        // The Blender asset has its tail on +Z, so its physical nose is -Z.
+        const float ClearBeforeDrift = .40f;
+        const float DriftX = 34, DriftZ = 22;
+        float facing;
+
+        static float Drift(float q)
+        {
+            float d = Mathf.Clamp01((q - ClearBeforeDrift) / (1 - ClearBeforeDrift));
+            return d * d * (2 - d);
+        }
+
+        float FlightYaw(float q, bool incoming)
+        {
+            float routeYaw = Mathf.Atan2(DriftX, DriftZ) * Mathf.Rad2Deg;
+            // Inbound follows -route, outbound follows +route. Rotate only above the pad.
+            float travelYaw = incoming ? routeYaw : routeYaw + 180;
+            float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01(q / ClearBeforeDrift));
+            return yaw + Mathf.DeltaAngle(yaw, travelYaw) * t;
+        }
+
+        // Clear the trees vertically, turn in place, then translate nose-first.
+        // On an interrupted approach, hold horizontal position until the new cap is safe.
         public void Draw(float seconds, bool incoming, bool reduced)
         {
             float dt = Mathf.Clamp(seconds, 0, .15f);
-            phase = reduced ? (incoming ? 1 : 0) :
+            float next = reduced ? (incoming ? 1 : 0) :
                 Mathf.MoveTowards(phase, incoming ? 1 : 0, dt / (incoming ? 6.4f : 5.2f));
+            float targetYaw = FlightYaw(1 - next, incoming);
+            facing = reduced || phase <= 0 ? targetYaw : Mathf.MoveTowardsAngle(facing, targetYaw, dt * 180);
+            if (!reduced && phase > 0 &&
+                Mathf.Abs(Drift(1 - next) - Drift(1 - phase)) > .000001f &&
+                Mathf.Abs(Mathf.DeltaAngle(facing, targetYaw)) > 12)
+                next = phase;
+            phase = next;
             if (body.gameObject.activeSelf != (phase > 0)) body.gameObject.SetActive(phase > 0);
             if (phase <= 0) { speed = 0; return; }
             float q = 1 - phase;
             float lift = q * q * (3 - 2 * q);
-            float drift = Mathf.Max(0, (q - .40f) / .60f);
-            drift = drift * drift * (2 - drift);
-            body.localPosition = new Vector3(34 * drift, .20f + 16 * lift, 22 * drift);
-            body.localRotation = Quaternion.Euler(-9 * drift, yaw + 11 * drift, 4 * drift);
+            float drift = Drift(q);
+            body.localPosition = new Vector3(DriftX * drift, .20f + 16 * lift, DriftZ * drift);
+            body.localRotation = Quaternion.Euler(-9 * drift, facing, 4 * drift);
             speed = reduced ? 0 : Mathf.MoveTowards(speed, phase < 1 ? 570 : 36, dt * 290);
             angle = Mathf.Repeat(angle + dt * speed, 360);
             main.localRotation = Quaternion.Euler(0, angle, 0);

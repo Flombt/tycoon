@@ -18,6 +18,8 @@ python appliquer.py "RACINE_PROJET_1.2.0" "NOUVELLE_COPIE_1.3.0" --unity "CHEMIN
 
 Le script compare les fichiers au manifeste [sources.json](sources.json), applique [Station.patch](Station.patch) à la copie, vérifie les résultats puis ajoute [le module de commerce](../../MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/Commerce) et [l'hélistation](Heliport/FlightDeck.cs). Avec l'option Unity, il reconstruit le terrain et dégage l'emplacement. Sans cette option, exécuter `Snowlift.EntranceSceneBuilder.AssembleScene` avant de jouer. Les fichiers de travail et les modèles générés sont reconstruits localement. Un projet divergent doit être rapproché manuellement avant application.
 
+Le départ de l’hélicoptère suit l’axe avant réel (−Z) : montée, demi-tour en vol stationnaire puis translation avant. Les [tests de trajectoire](FlightDeckTests/FlightDeckPlay.cs) couvrent les trois issues de l’offre et les inversions en vol.
+
 Le [fichier Blender éditable](Heliport/Alouette.blend) reste hors des ressources Unity. Le [script Blender](../../IDLE_GAME_FACTORY/atelier/heliport.py) produit le fichier éditable, le maillage compact et trois vues de vérification. Pour le rejouer, choisir un dossier neuf.
 
 ```powershell

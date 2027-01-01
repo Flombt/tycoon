@@ -768,8 +768,28 @@ namespace MobileTycoon.Park
             // The coach can still be parked when the following delivery reaches the gate.
             // Simulate this short overlap with the actual coach, keeping its passengers on board.
             limit = Time.realtimeSinceStartup + 14;
-            while (game.World.EventBounds.HasValue && Time.realtimeSinceStartup < limit) yield return null;
+            bool sampled = game.World.ReviewVisitPose(out var previousAt, out var previousNose);
+            int advances = 0;
+            bool reversed = false;
+            while (game.World.EventBounds.HasValue && Time.realtimeSinceStartup < limit)
+            {
+                yield return null;
+                if (!game.World.ReviewVisitPose(out var at, out var nose)) break;
+                Vector3 step = at - previousAt;
+                if (sampled && step.sqrMagnitude > .000001f)
+                {
+                    advances++;
+                    Vector3 tangent = (previousNose + nose).normalized;
+                    if (Vector3.Dot(step.normalized, tangent) < -.1f) reversed = true;
+                }
+                sampled = true;
+                previousAt = at;
+                previousNose = nose;
+            }
             if (game.World.EventBounds.HasValue) Fault("Le véhicule ne repart pas après le refus.");
+            if (advances < 2 || reversed) Fault("Départ de la visite : mouvement opposé au nez du véhicule.");
+            else Checked("Départ de la visite : demi-tour et progression vers l’avant.");
+            Value("visite_depart_pas", advances);
             float speed = game.Speed;
             game.Speed = 0;
             wallet = state.wallet;
@@ -2430,3 +2450,4 @@ namespace MobileTycoon.Park
     }
 }
 #endif
+
