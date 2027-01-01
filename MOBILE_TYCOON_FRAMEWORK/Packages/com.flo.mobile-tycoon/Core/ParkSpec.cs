@@ -89,7 +89,7 @@ namespace MobileTycoon.Park
         public float appealGain = .11f;
         // Cars come at irregular intervals inside this range: short while the car park is empty, long when it is nearly full.
         public float gapMin = 8, gapMax = 32;
-        public float busShare = .35f;          // of the visitors the park may hold, kept for the shuttle so that it never comes for nobody
+        public float busShare = .15f;          // of the visitors the park may hold, kept for the shuttle so that it never comes for nobody
         public int groupMin = 1, groupMax = 4;
     }
 

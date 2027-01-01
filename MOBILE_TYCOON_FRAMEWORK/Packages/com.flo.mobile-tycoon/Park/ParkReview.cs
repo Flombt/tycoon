@@ -245,7 +245,7 @@ namespace MobileTycoon.Park
             long start = simulation.Tick;
             var firstSale = new long[sales.Length];
             Value("amorce_pas", start);
-            if (simulation.Visitors.Count > 0 || simulation.State.cars.Any(c => c.phase == CarPhase.Parked))
+            if (start != 0 || simulation.Visitors.Count != 0 || simulation.State.cars.Count != 0)
                 Fault("Une partie neuve commence avec des visiteurs ou des voitures garées");
             else Checked("Premier pas · parc prêt, sans visiteur ni voiture garée");
             simulation.Changed += e =>

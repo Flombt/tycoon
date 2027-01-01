@@ -24,7 +24,7 @@ static class Flux
         public int niveau, places, arrivees, arrivees_navette, arrets_navette, arrets_vides, passages_sans_arret, descentes, montees,
             departs, visiteurs, visiteurs_max, sejours, promenades_max, retours_max;
         public uint graine;
-        public double sans_arrivee_s, sans_arrivee_a, sans_voiture_s, plein_part, plein_sans_depart_s, sejour_median_s, sejour_max_s, cycle_voiture_s,
+        public double intervalle_navette_min_s, sans_arrivee_s, sans_arrivee_a, sans_voiture_s, plein_part, plein_sans_depart_s, sejour_median_s, sejour_max_s, cycle_voiture_s,
             pas_apres_30_min_s;
     }
 
@@ -43,11 +43,14 @@ static class Flux
         if (!complet) plan.Add(("parc complet", fin + 1, Graines[1]));
         var r = new Releve[plan.Count];
         Parallel.For(0, plan.Count, k => r[k] = Mesurer(s, copie, plan[k].cas, plan[k].niveau, plan[k].graine));
-        Ouverture(s, defauts, out double premiere);
+        var court = CycleCourt(s, copie);
+        defauts.AddRange(court.defauts);
+        double premiere = court.premiere_voiture_s;
         foreach (var x in r)
         {
             void Non(bool faute, string quoi) { if (faute) defauts.Add($"{x.cas}, graine {x.graine} · {quoi}"); }
             Non(x.sans_arrivee_s > SansArrivee, $"{x.sans_arrivee_s:0} s sans arrivée de véhicule vers {x.sans_arrivee_a / 60:0.0} min");
+            Non(x.arrivees_navette > 1 && x.intervalle_navette_min_s < 179, $"admissions navette espacées de {x.intervalle_navette_min_s:0} s seulement");
             Non(x.arrets_vides > 0, $"{x.arrets_vides} arrêts de navette sans descente ni montée sur {x.arrets_navette}");
             Non(x.places > 0 && x.arrets_navette == 0 && Sieges(s, x.niveau) > 0, "la navette annoncée ne s'arrête jamais");
             Non(x.sejour_max_s > SejourMax, $"un visiteur reste {x.sejour_max_s / 60:0.0} min sans repartir");
@@ -65,7 +68,7 @@ static class Flux
         {
             defauts, mode = complet ? "complet" : "cible", cas = plan.Count, seuils = new { duree_s = Duree, sans_arrivee_s = SansArrivee, premiere_voiture_s = PremiereVoiture, sejour_max_s = SejourMax,
                 plein_sans_depart_s = PleinSansDepart, plein_part = PartPlein, sejour_median_s = SejourMedian, cycle_depart_s = CycleDepart, graines = plan.Select(p => p.graine).Distinct().ToArray() },
-            premiere_voiture_s = premiere, releves = r
+            premiere_voiture_s = premiere, cycle_visiteurs = court, releves = r
         };
     }
 
@@ -75,21 +78,128 @@ static class Flux
     static void Ouverture(ParkSpec s, List<string> defauts, out double premiere)
     {
         var j = s.Ouvrir();
-        if (j.Visitors.Count > 0) defauts.Add($"ouverture · {j.Visitors.Count} visiteurs déjà dans le parc");
-        int garees = j.State.cars.Count(c => c.phase == CarPhase.Parked);
-        if (garees > 0) defauts.Add($"ouverture · {garees} voitures déjà garées");
+        if (j.Tick != 0 || j.Visitors.Count != 0 || j.State.cars.Count != 0)
+            defauts.Add("ouverture : la nouvelle partie doit commencer au tick zéro, sans visiteur ni voiture");
         premiere = -1;
-        long debut = j.Tick;
-        for (int k = 0; k <= 60 * ParkSession.Hz && premiere < 0; k++)
+        int first = -1, stall = -1, group = 0;
+        bool parked = false, departed = false, reused = false;
+        var dropped = new HashSet<int>();
+        var returned = new HashSet<int>();
+        var returning = new HashSet<int>();
+        for (int k = 0; k < 480 * ParkSession.Hz && !reused; k++)
         {
-            if (j.State.cars.Any(c => EnVue(j, c))) premiere = Math.Round((j.Tick - debut) / (double)ParkSession.Hz, 2);
-            else j.Step();
+            j.Step();
+            if (first < 0 && j.State.cars.Count > 0)
+            {
+                var c = j.State.cars[0]; first = c.id; stall = c.stall; group = c.group;
+                if (c.phase != CarPhase.Arriving) defauts.Add("première voiture sans trajet d'arrivée");
+            }
+            var car = j.State.cars.FirstOrDefault(c => c.id == first);
+            if (car != null)
+            {
+                if (premiere < 0 && EnVue(j, car)) premiere = Math.Round(j.Tick / (double)ParkSession.Hz, 2);
+                parked |= car.phase == CarPhase.Parked;
+                var guests = j.Visitors.Where(v => v.car == first).ToArray();
+                foreach (var v in guests)
+                {
+                    if (dropped.Add(v.id) && (car.phase != CarPhase.Parked || v.phase != Phase.Lot))
+                        defauts.Add("passager apparu hors de sa voiture stationnée");
+                    if (v.phase == Phase.Lot && v.leaving) returning.Add(v.id);
+                }
+                foreach (int id in returning) if (!guests.Any(v => v.id == id)) returned.Add(id);
+                if (guests.Length != car.away || car.toDrop + car.away + returned.Count != group)
+                { defauts.Add("les passagers de la première voiture ne sont pas conservés"); break; }
+                if (car.phase == CarPhase.Leaving)
+                {
+                    if (!departed && (!parked || dropped.Count != group || returned.Count != group || car.away != 0 || car.toDrop != 0))
+                        defauts.Add("première voiture partie sans tous ses passagers");
+                    departed = true;
+                }
+            }
+            reused = departed && j.State.cars.Any(c => c.id != first && c.stall == stall && c.phase != CarPhase.Leaving);
         }
-        if (garees > 0 || premiere < 0 || premiere > PremiereVoiture)
-            defauts.Add(premiere < 0 ? "ouverture · aucune voiture pendant la première minute" : $"ouverture · première voiture attendue en 5 s, vue à {premiere:0.0} s");
-        // Elle se gare, ses passagers entrent, et elle finit par repartir avec eux.
-        for (int k = 0; k < 480 * ParkSession.Hz && !j.State.cars.Any(c => c.phase == CarPhase.Leaving); k++) j.Step();
-        if (!j.State.cars.Any(c => c.phase == CarPhase.Leaving)) defauts.Add("ouverture · aucune voiture ne repart pendant les huit premières minutes");
+        if (premiere < 0 || premiere > PremiereVoiture) defauts.Add($"première voiture attendue en 5 s, vue à {premiere:0.0} s");
+        if (!departed || !reused) defauts.Add("première voiture ou sa place non renouvelée pendant les huit premières minutes");
+    }
+
+    // Short, independently runnable admission/return checks, also run in the full circulation gate.
+    public sealed class CycleResult
+    {
+        public List<string> defauts;
+        public double premiere_voiture_s;
+        public List<object> niveaux;
+    }
+
+    public static CycleResult CycleCourt(ParkSpec s, Func<ParkState, ParkState> copie)
+    {
+        var defauts = new List<string>();
+        Ouverture(s, defauts, out double premiere);
+        var niveaux = new List<object>();
+        var queue = s.Ouvrir();
+        Visitor quitter = null;
+        for (int k = 0; k < 120 * ParkSession.Hz && quitter == null; k++)
+        {
+            queue.Step();
+            quitter = queue.Visitors.FirstOrDefault(v => v.car >= 0 && v.phase == Phase.Queue);
+        }
+        if (quitter == null) defauts.Add("cas de sortie de file non éprouvé");
+        else
+        {
+            int id = quitter.id, facility = quitter.goal;
+            queue.State.cars.First(c => c.id == quitter.car).home = true;
+            var before = queue.Where(quitter).At;
+            queue.Step();
+            if (!quitter.leaving || (queue.Where(quitter).At - before).Length > .13f)
+                defauts.Add("sortie de file non continue à l'échéance");
+            Banc.Reservations(queue, (fault, message) => { if (fault) defauts.Add(message); });
+            queue = new ParkSession(s, copie(queue.State));
+            var reload = queue.Visitors.FirstOrDefault(v => v.id == id);
+            if (reload == null || !reload.leaving || reload.goal != facility)
+                defauts.Add("sortie de file perdue après reprise");
+            Banc.Reservations(queue, (fault, message) => { if (fault) defauts.Add(message); });
+        }
+        foreach (int niveau in new[] { 2, s.parking.levels.Length }.Distinct().Where(n => n <= s.parking.levels.Length && n > 1))
+        {
+            var state = copie(new ParkSession(s).State);
+            Banc.Vieillir(s, state, niveau);
+            var j = new ParkSession(s, state);
+            long turn = j.State.busTurn, previous = -1;
+            int arrivals = 0, returnStops = 0, maxWait = 0;
+            var misses = new HashSet<string>();
+            var quai = new Dictionary<int, long>();
+            for (int t = 0; t < 720 * ParkSession.Hz; t++)
+            {
+                if (t == 260 * ParkSession.Hz) j = new ParkSession(s, copie(j.State));
+                j.Step();
+                if (j.State.busTurn != turn)
+                {
+                    turn = j.State.busTurn;
+                    if (j.State.busLoad > 0)
+                    {
+                        if (j.Tick < 180 * ParkSession.Hz || previous >= 0 && j.Tick - previous < 180 * ParkSession.Hz)
+                            misses.Add("arrivées de nouveaux passagers navette trop rapprochées");
+                        previous = j.Tick; arrivals++;
+                    }
+                    else if (!j.State.busSkips) returnStops++;
+                }
+                if (t % ParkSession.Hz != 0) continue;
+                var counts = j.Visitors.Where(v => v.car >= 0).GroupBy(v => v.car).ToDictionary(g => g.Key, g => g.Count());
+                foreach (var c in j.State.cars)
+                    if (counts.GetValueOrDefault(c.id) != c.away || c.toDrop + c.away > c.group || c.phase == CarPhase.Leaving && c.away + c.toDrop != 0)
+                        misses.Add("groupe voiture incohérent");
+                if (counts.Keys.Any(id => !j.State.cars.Any(c => c.id == id))) misses.Add("visiteur sans sa voiture");
+                foreach (var v in j.Visitors.Where(v => v.phase == Phase.Shuttle))
+                {
+                    if (!quai.ContainsKey(v.id)) quai[v.id] = j.Tick;
+                    maxWait = Math.Max(maxWait, (int)((j.Tick - quai[v.id]) / ParkSession.Hz));
+                }
+            }
+            if (s.parking.levels[niveau - 1].shuttleSeats > 0 && arrivals == 0) misses.Add("aucune arrivée navette en douze minutes");
+            if (maxWait > 2 * s.parking.levels[niveau - 1].shuttleSeconds + 15) misses.Add("passager de retour bloqué au quai");
+            defauts.AddRange(misses.Select(m => $"N{niveau} : {m}"));
+            niveaux.Add(new { niveau, admissions_navette = arrivals, passages_retour = returnStops, attente_max_quai_s = maxWait });
+        }
+        return new CycleResult { defauts = defauts, premiere_voiture_s = premiere, niveaux = niveaux };
     }
 
     // Le parking est large d'une vingtaine de mètres : à cette distance, la voiture est dans le premier écran.
@@ -114,6 +224,7 @@ static class Flux
         var passages = new Dictionary<(int, int), int>();
         bool arret = false, enVue = false, servi = false;
         int descentes = 0, montees = 0;
+        long derniereNavette = -1;
 
         void Silence() { double t = (j.Tick - derniere) / (double)ParkSession.Hz; if (t > x.sans_arrivee_s) { x.sans_arrivee_s = Math.Round(t, 1); x.sans_arrivee_a = (derniere - debut) / (double)ParkSession.Hz; } derniere = j.Tick; }
 
@@ -144,7 +255,15 @@ static class Flux
                 x.arrets_navette++;
                 x.descentes += descentes; x.montees += montees;
                 if (descentes + montees == 0) x.arrets_vides++;
-                if (descentes > 0) x.arrivees_navette++;
+                if (descentes > 0)
+                {
+                    if (derniereNavette >= 0)
+                    {
+                        double intervalle = (j.Tick - derniereNavette) / (double)ParkSession.Hz;
+                        x.intervalle_navette_min_s = x.arrivees_navette == 1 ? intervalle : Math.Min(x.intervalle_navette_min_s, intervalle);
+                    }
+                    derniereNavette = j.Tick; x.arrivees_navette++;
+                }
                 if (descentes + montees > 0) Silence();          // elle dépose ou elle reprend : dans les deux cas, on la voit arriver pour quelqu'un
             }
             if (!visible && enVue) { if (!servi) x.passages_sans_arret++; enVue = servi = false; }
@@ -206,3 +325,4 @@ static class Flux
 
     static double Mediane(List<double> l) { if (l.Count == 0) return 0; l.Sort(); return Math.Round(l[l.Count / 2], 1); }
 }
+

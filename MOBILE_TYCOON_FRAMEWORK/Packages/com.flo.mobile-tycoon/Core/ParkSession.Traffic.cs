@@ -173,7 +173,10 @@ namespace MobileTycoon.Park
         // Rotation n is on the road from its ride in to its ride out. Whether it comes, and with whom, is decided just before.
         static readonly int RideTicks = Ticks(Ride);
         long Turn(long tick) => Math.Max(0, (tick - state.shuttleAt + RideTicks) / Ticks(Lot.shuttleSeconds));
-        int BusPlaces => Lot.shuttleSeats <= 0 ? 0 : Math.Max(Lot.shuttleSeats, (int)(Site.maxVisitors * Site.arrival.busShare));
+        // The shuttle is a complement to cars, not a second main entrance.
+        public const int BusArrivalDelay = 180, BusArrivalInterval = 180;
+        int BusPlaces => Lot.shuttleSeats <= 0 ? 0 : Math.Min(Math.Max(0, Site.maxVisitors - Site.arrival.groupMax),
+            Math.Max(Lot.shuttleSeats + (Lot.shuttleSeats + 1) / 2 + 1, (int)(Site.maxVisitors * Math.Min(.15f, Site.arrival.busShare))));
         int People(int kind) { int n = 0; foreach (var v in state.visitors) if (kind < 0 ? v.car == kind : v.car >= 0) n++; return n; }
 
         void Dispatch(long turn)
@@ -181,7 +184,10 @@ namespace MobileTycoon.Park
             state.busTurn = turn;
             int seats = Lot.shuttleSeats, room = Math.Min(seats, BusPlaces - People(-1)), leaving = 0;
             foreach (var v in state.visitors) if (v.phase == Phase.Shuttle) leaving++;
-            state.busLoad = room <= 0 ? 0 : Math.Min(room, (int)MathF.Ceiling(seats * (.5f + .5f * Random())));
+            // The return service keeps its original clock; only new admissions are rare.
+            bool admit = !ArrivalsClosed && !state.opening && Tick >= state.nextBusArrival;
+            state.busLoad = !admit || room <= 0 ? 0 : Math.Min(room, (int)MathF.Ceiling(seats * (.5f + .5f * Random())));
+            if (state.busLoad > 0) state.nextBusArrival = Tick + Ticks(BusArrivalInterval + 25 * Random());
             state.busSkips = state.busLoad == 0 && leaving == 0;
         }
 
@@ -440,7 +446,7 @@ namespace MobileTycoon.Park
             for (int i = 0; i < state.cars.Count; i++)
             {
                 var c = state.cars[i];
-                if (c.phase == CarPhase.Arriving && Tick >= c.until) { c.phase = CarPhase.Parked; c.until = Tick; c.nextDrop = Tick + Ticks(.5f); }     // the door opens first
+                if (c.phase == CarPhase.Arriving && Tick >= c.until) { c.phase = CarPhase.Parked; c.until = Tick; c.nextDrop = Tick + Ticks(.5f); c.homeAt = Tick + Ticks(VisitBudget(c.id)); }     // the door opens first
                 else if (c.phase == CarPhase.Parked && c.toDrop > 0)
                 {
                     if (hold || yield || due || !beat || Tick < c.nextDrop || !Safe(StallOf(c).walking, false)) continue;      // their places were kept when the car came in
@@ -538,7 +544,7 @@ namespace MobileTycoon.Park
             {
                 if (c.phase != CarPhase.Parked || c.toDrop > 0) continue;
                 if (c.home || Ready(c)) going++;
-                else if (oldest == null || c.id < oldest.id) oldest = c;
+                else if (Tick >= c.since + Ticks(60) && (oldest == null || c.id < oldest.id)) oldest = c;
             }
             if (oldest != null && going < Math.Max(2, Lot.stalls / 6) + (Held() >= Lot.stalls ? 1 : 0)) oldest.home = true;
         }
@@ -549,6 +555,15 @@ namespace MobileTycoon.Park
         static float Stay(ParkingLevel level) => StayTicks(level) / (float)Hz;
         static float Row(int rank) => rank / 2 * .66f;
         static float File(int rank) => .3f + rank % 2 * .62f;
+
+        // Open before a returning passenger reaches the actual door, not after disappearing.
+        public bool PassengerAtDoor(Car c)
+        {
+            if (c.phase != CarPhase.Parked) return false;
+            foreach (var v in state.visitors)
+                if (v.car == c.id && v.phase == Phase.Lot && v.leaving && StallOf(c).home.Line.Length - v.along <= 1.1f) return true;
+            return false;
+        }
 
         bool Ready(Car c) => c.phase == CarPhase.Parked && c.toDrop == 0 && c.away == 0 && Tick > c.until + Ticks(1.2f);
 

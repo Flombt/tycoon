@@ -33,7 +33,7 @@ namespace MobileTycoon.Park
         float accumulator, sinceSave, aimed = -1;
         int target = -1;
         ParkWorld.Target targetKind;
-        bool started;
+        bool started, emptyFirstFrame;
 
         public ParkSession Session { get; private set; }
         public ParkWorld World { get; private set; }
@@ -173,6 +173,7 @@ namespace MobileTycoon.Park
                 store.Load<ParkSession>(_ => null);
             }
             Session = next ?? ParkPanorama.Open(spec);
+            emptyFirstFrame = Session.State.opening && Session.State.cars.Count == 0 && Session.Visitors.Count == 0;
             // Two players never meet the same first cars. A scripted run (-park-save) keeps the seed the bench knows.
             if (next == null && Array.IndexOf(Environment.GetCommandLineArgs(), "-park-save") < 0) Session.State.seed ^= (uint)DateTime.UtcNow.Ticks | 1u;
             if (Session.State.seed == 0) Session.State.seed = 1;
@@ -321,6 +322,7 @@ namespace MobileTycoon.Park
             kept.Changed -= Heard;
             Session.Changed += Heard;
             accumulator = 0;
+            emptyFirstFrame = Session.State.opening && Session.State.cars.Count == 0 && Session.Visitors.Count == 0;
             target = followPlace = followed = -1;
             return true;
         }
@@ -507,7 +509,9 @@ namespace MobileTycoon.Park
             Accompany(delta);
             view.Update(delta, reduced);
             Depth();
-            accumulator = Mathf.Min(accumulator + delta * Speed, .27f * Mathf.Max(1, Speed));
+            // Render the ready, empty park before advancing any simulation ticks.
+            if (emptyFirstFrame) { accumulator = 0; emptyFirstFrame = false; }
+            else accumulator = Mathf.Min(accumulator + delta * Speed, .27f * Mathf.Max(1, Speed));
             while (accumulator >= ParkSession.StepSeconds)
             {
                 Session.Step();

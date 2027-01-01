@@ -99,7 +99,7 @@ namespace MobileTycoon.Park
 
         static ParkState NewState(ParkSpec site)
         {
-            var s = new ParkState { site = site.id, coins = site.startingCoins, opening = true };
+            var s = new ParkState { site = site.id, coins = site.startingCoins, opening = true, busSkips = true, nextBusArrival = Ticks(BusArrivalDelay) };
             s.facilities = Array.ConvertAll(site.facilities, f => new FacilityState { id = f.id, level = f.openLevel });
             return s;
         }
@@ -301,7 +301,8 @@ namespace MobileTycoon.Park
             state.nextCarAt = Tick;
             state.openedAt = state.nextCar;      // each season opens with its own first families
             state.busTurn = state.busLoad = 0;
-            state.busSkips = false;
+            state.busSkips = true;
+            state.nextBusArrival = Tick + Ticks(BusArrivalDelay);
             state.opening = true;
             Array.Clear(state.income, 0, Buckets);
             Restore();
@@ -380,6 +381,8 @@ namespace MobileTycoon.Park
             {
                 Need(c != null && stalls[state.parkingLevel - 1].ContainsKey(c.stall) && !away.ContainsKey(c.id), "voiture");
                 away[c.id] = 0;
+                // Additive fields: older saves retain their actual guests, but not an endless stay.
+                if (c.phase == CarPhase.Parked && c.homeAt == 0) c.homeAt = c.since + Ticks(VisitBudget(c.id));
             }
             foreach (var v in state.visitors)
             {
@@ -421,6 +424,8 @@ namespace MobileTycoon.Park
                 (state.wallet.queue == 0 || HasEvent), "réservation du car");
             // Saved before visits had an end: theirs starts counting now.
             foreach (var v in state.visitors) if (v.born == 0) v.born = Tick;
+            if (state.nextBusArrival == 0) state.nextBusArrival = Tick + Ticks(BusArrivalDelay);
+            if (state.opening && state.cars.Count == 0 && state.visitors.Count == 0) state.busSkips = true;
             if (Lot.shuttleSeats > 0 && state.busTurn < Turn(Tick)) Dispatch(Turn(Tick));
             // The car waits for the people who really left it, whatever the file says.
             foreach (var c in state.cars) c.away = away[c.id];

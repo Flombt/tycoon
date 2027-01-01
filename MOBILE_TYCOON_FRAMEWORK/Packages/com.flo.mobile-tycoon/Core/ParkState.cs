@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace MobileTycoon.Park
 {
-    public enum Phase { Walk, Queue, Access, Seated, Ride, Leave, Pause, Shuttle, Kerb, Lot }
+    public enum Phase { Walk, Queue, Access, Seated, Ride, Leave, Pause, Shuttle, Kerb, Lot, QueueExit }
     public enum CarPhase { Arriving, Parked, Leaving }
     public enum Upgrade { Level, Speed, Fare, Zone, Parking }
     public enum ParkEventKind { Sale, Purchased, Opened, Goal, Season, Started }
@@ -20,6 +20,7 @@ namespace MobileTycoon.Park
         public long tick, coins, earned, lastUtc, ticket;
         public int nextVisitor, nextCar, openedAt, served, lost, full, season, zones = 1, goal, parkingLevel = 1;
         public long parkingAt, shuttleAt, nextCarAt, boostThrough;
+        public long nextBusArrival;      // absolute admission cooldown, not the return timetable
         public long busTurn;             // the rotation decided last, and who is aboard: nobody to drop nor to take, no stop
         public int busLoad;
         public bool busSkips, opening;   // opening: the very first car is already near the car park
@@ -65,7 +66,7 @@ namespace MobileTycoon.Park
         public int id, stall, look, group, toDrop, away, wants;
         public bool home;                // the lot is full: this group finishes what it is doing, then goes back to its car
         public CarPhase phase;
-        public long since, until, nextDrop;
+        public long since, until, nextDrop, homeAt;
     }
 
     public readonly struct ParkEvent

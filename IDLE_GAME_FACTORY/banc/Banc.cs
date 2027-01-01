@@ -37,6 +37,7 @@ static class Banc
             "eprouver" => Epreuves.Tout(site, Copie),
 #endif
             "circuler" => Flux.Tout(site, Copie, a.Length > 2 && a[2] == "complet"),
+            "cycle-visiteurs" => Flux.CycleCourt(site, Copie),
             _ => throw new ArgumentException(a[0])
         };
         Console.Out.Write(Ecrire(sortie));
@@ -551,3 +552,4 @@ static class Banc
         }
     }
 }
+

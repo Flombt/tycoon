@@ -10,7 +10,7 @@ VITESSE = {"entrance": "Caissiers", "activity": "Animateurs", "change": "Entreti
 TARIF = {"entrance": "Tarif", "activity": "Qualité", "change": "Casiers", "food": "Recettes", "drink": "Recettes", "toilet": "Confort",
          "rest": "Confort", "shop": "Collection"}
 SONS = {"entrance": "caisse", "activity": "activite", "change": "tissu", "food": "repas", "drink": "boisson", "toilet": "eau", "rest": "calme", "shop": "caisse"}
-NAVETTE = ((0, 0), (4, 44), (5, 43), (6, 42), (8, 41), (9, 40), (10, 40), (12, 39), (14, 38), (16, 38))     # (sièges, secondes) par niveau du parking : à elle seule, elle évite tout silence de 45 s
+NAVETTE = ((0, 0), (4, 44), (5, 43), (6, 42), (8, 41), (9, 40), (10, 40), (12, 39), (14, 38), (16, 38))     # (sièges, secondes) par niveau du parking : horaires de retour, admissions espacées dans le moteur
 INTERVALLE = (8, 34)      # secondes entre deux voitures : parking vide, parking presque plein
 CRANS = 4      # améliorations de personnel et de qualité par installation
 
@@ -162,7 +162,7 @@ def assembler(c, carte, fiches=None, prix=None):
     event = choix(c)
     return dict(eventName=event["titre"], eventIcon=event["icone"], eventReason=event["raison"], schema=2, id=c["id"], title=c["titre"], theme=c["theme"], currency=c.get("monnaie", "pièces"), startingCoins=prix.get("depart", 100),
                 offlineLimitSeconds=7200, offlineRate=0.2, walkSpeed=1.48, maxVisitors=a.get("visiteurs", affluence(c)),
-                arrival=dict(gapMin=a.get("intervalle", INTERVALLE)[0], gapMax=a.get("intervalle", INTERVALLE)[1], busShare=a.get("navette", 0.35),
+                arrival=dict(gapMin=a.get("intervalle", INTERVALLE)[0], gapMax=a.get("intervalle", INTERVALLE)[1], busShare=min(0.15, a.get("navette", 0.15)),
                              appealGain=a.get("attrait", 0.11), groupMin=1, groupMax=4),
                 parking=dict(label=p.get("titre", "Parking"), x=pk["x"], z=pk["z"], roadZ=pk["route"], roadWidth=6.6, roadHalf=pk["demi"], carSpeed=7, lotSpeed=3.6,
                              coachNode=pk["excursion"], node=pk["noeud"], shuttleNode=pk["navette"], shuttleX=pk["arret"], **route, levels=paliers),

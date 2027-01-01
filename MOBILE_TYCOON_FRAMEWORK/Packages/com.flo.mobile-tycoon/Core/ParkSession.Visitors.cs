@@ -15,6 +15,7 @@ namespace MobileTycoon.Park
                     if (v.along >= Walking(v).Length) return Arrive(v);
                     break;
                 case Phase.Queue:
+                    if (Done(v)) { QuitQueue(v); break; }
                     var line = lines[v.goal];
                     int rank = line.IndexOf(v);
                     float target = rank * Pitch;
@@ -27,6 +28,15 @@ namespace MobileTycoon.Park
                         v.along = next;
                     }
                     if (rank == 0 && v.along <= .001f) Start(v);
+                    break;
+                case Phase.QueueExit:
+                    v.along += step;
+                    v.walked += step;
+                    if (v.along >= queues[v.goal].Length)
+                    {
+                        v.from = Site.facilities[v.goal].door;
+                        Leave(v);
+                    }
                     break;
                 case Phase.Access:
                     v.along += step;
@@ -82,6 +92,14 @@ namespace MobileTycoon.Park
         bool Arrive(Visitor v)
         {
             v.from = v.to;
+            // Finish the current path: never teleport a guest back to the last node.
+            if (!v.leaving && Done(v))
+            {
+                if (v.goal >= 0) reserved[v.goal]--;
+                ReleaseNext(v);
+                Leave(v);
+                return true;
+            }
             if (v.goal >= 0)
             {
                 v.phase = Phase.Queue;
@@ -253,26 +271,30 @@ namespace MobileTycoon.Park
         {
             if (v.car == Excursion) return false;
             var car = v.car >= 0 ? CarOf(v) : null;
-            return car != null && car.home || (Tick - v.born) * StepSeconds > Visit;
+            return car != null ? car.home || car.homeAt > 0 && Tick >= car.homeAt :
+                Tick - v.born >= Ticks(VisitBudget(v.id));
         }
 
-        float Visit => Math.Clamp(Lot.stalls * 13f, 75, 300);
+        float Visit => Math.Clamp(Lot.stalls * 13f, 105, 300);
 
-        // On the way out one guest in three stops at the shop and another sits down for a while. One stop, once,
-        // and none at all when the car park needs the place.
-        int LastStop(Visitor v)
+        // Stable group durations: identical on reload, distinct between families.
+        float VisitBudget(int id) => Visit * (.85f + (id * 37L % 36) * .01f);
+
+        void ReleaseNext(Visitor v)
         {
-            if (v.car >= 0 && CarOf(v) is Car car && car.home || v.id % 3 == 0) return -1;
-            string role = v.id % 3 == 1 ? "shop" : "rest";
-            int best = -1;
-            float near = float.MaxValue;
-            for (int i = 0; i < state.facilities.Length; i++)
-            {
-                if (Site.facilities[i].role != role || state.facilities[i].level == 0 || (v.done & 1L << i) != 0 || reserved[i] >= QueuePlaces(i)) continue;
-                var path = network.Path(v.from, Site.facilities[i].door, v.epoch);
-                if (path != null && path.Length < near) { near = path.Length; best = i; }
-            }
-            return best;
+            if (v.next < 0) return;
+            reserved[v.next]--;
+            v.next = -1;
+        }
+
+        void QuitQueue(Visitor v)
+        {
+            lines[v.goal].Remove(v);
+            reserved[v.goal]--;
+            ReleaseNext(v);
+            v.phase = Phase.QueueExit;
+            v.since = Tick;
+            v.leaving = true;
         }
 
         // Every guest wants what the park really offers, each activity once.
@@ -299,6 +321,9 @@ namespace MobileTycoon.Park
             v.thirst = MathF.Min(1.2f, v.thirst + elapsed / 190);
             v.relief = MathF.Min(1.2f, v.relief + elapsed / 230);
             v.epoch = state.zones;
+            // A deadline ends admissions, not a ride already under way. Even an
+            // unpaid guest or a promised next activity must be able to go home.
+            if (Done(v)) { ReleaseNext(v); Leave(v); return; }
             if (!v.paid)
             {
                 if (Admitted(v)) { Go(v, gate); return; }
@@ -313,12 +338,6 @@ namespace MobileTycoon.Park
                 v.goal = v.next;      // already counted in the line since the counter
                 v.next = -1;
                 Walk(v, Site.facilities[v.goal].door);
-                return;
-            }
-            if (Done(v))
-            {
-                int last = LastStop(v);
-                if (last >= 0) Go(v, last); else Leave(v);
                 return;
             }
             if (v.wants > 0 && !Untried(v)) v.wants = 0;
@@ -362,17 +381,23 @@ namespace MobileTycoon.Park
                         if (seen || v.wants <= 0) continue;
                         want = 2.4f;
                         break;
-                    case "food": want = v.hunger < .45f ? -1 : v.hunger * 2.2f; break;
+                    case "food": want = v.hunger < .35f ? -1 : v.hunger * 2.4f; break;
                     case "drink": want = v.thirst < .45f ? -1 : v.thirst * 1.9f; break;
                     case "toilet": want = v.relief < .55f ? -1 : v.relief * 2.3f; break;
-                    case "rest": if (seen) continue; want = v.wants <= 1 ? .9f : .4f; break;
+                    case "rest": if (seen) continue; want = v.wants <= 1 ? 1.3f : .6f; break;
+                    case "shop":
+                        if (seen) continue;
+                        // Some visitors plan a souvenir after their first stop, not after their deadline.
+                        want = v.paid && (v.done & ~(1L << gate)) != 0 && v.id % 3 == 1 ? 2.4f : v.wants <= 0 ? 1.1f : .3f;
+                        break;
                     default: if (seen) continue; want = v.wants <= 0 ? 1.1f : .3f; break;
                 }
                 if (want < 0) continue;
                 var path = network.Path(v.from, spec.door, v.epoch);
                 if (path == null) continue;
                 float wait = 60f * reserved[i] / MathF.Max(1, PerMinute(i));
-                float score = want - path.Length / reach - wait / 70 + Random() * .55f;
+                float score = want - path.Length / (spec.role == "activity" ? reach : reach * 1.4f) - wait / 70 + Random() * .55f;
+                if (spec.role != "activity" && seen) score -= .45f;
                 if (spec.role != "activity") { if (score > top) { top = score; best = i; } continue; }
                 int people = Expected(i);
                 if (people < crowd || people == crowd && score > tie) { crowd = people; tie = score; fun = i; }
@@ -457,6 +482,15 @@ namespace MobileTycoon.Park
                 }
                 case Phase.Queue:
                     return new Stance(queues[v.goal].At(v.along), queues[v.goal].Heading(v.along) * -1, "debout", v.along < v.Before - .001f);
+                case Phase.QueueExit:
+                {
+                    var q = queues[v.goal];
+                    P3 h = q.Heading(v.along);
+                    float a = MathF.Min(q.Length, v.along + .8f), b = MathF.Max(0, v.along - .8f);
+                    P3 chord = (q.At(a) - q.At(b)) * (1 / MathF.Max(.1f, a - b));
+                    float edge = Math.Clamp(MathF.Min((Tick - v.since) * step, q.Length - v.along) * .35f, 0, .48f);
+                    return new Stance(q.At(v.along) + new P3(chord.z, 0, -chord.x) * edge, h, "marche", true);
+                }
                 case Phase.Access:
                 {
                     var l = Set(v.goal, v.level).Access[v.slot];

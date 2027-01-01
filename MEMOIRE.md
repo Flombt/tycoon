@@ -14,6 +14,12 @@ Au premier message d’une nouvelle conversation, lire cette page une fois. Elle
 - **Envie de continuer.** Ouvrir sur un lieu prêt et vide, puis faire entrer la première voiture en moins de cinq secondes ([ouverture](IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md#ouverture-dune-partie-neuve)). Aucune activité simulée avant la première image. Rendre visible un premier gain accessible et son effet, puis la prochaine attraction avec son coût ou le quartier à débloquer. Tester ce que comprend une personne qui découvre la carte sans consigne. [Première minute](IDLE_GAME_FACTORY/.agents/skills/tycoon-premiere-minute/SKILL.md)
 - **Reprise.** Identifier le jeu visé et vérifier son état local. Pour un jeu de la fabrique, lancer `python -m usine etat` depuis `IDLE_GAME_FACTORY` et consulter le journal du jeu. Repartir du dernier résultat vérifié. Préserver les modifications locales et les sauvegardes. Une partie, un dossier de travail ou une conversation privée ne se reconstitue pas depuis ce dépôt.
 
+## Cycle de vie des visiteurs et des voitures
+
+- Le premier écran d'une partie neuve est dessiné au tick zéro, sans visiteur, voiture ni public ajouté d'avance. La première voiture apparaît en cinq secondes au plus. Une sauvegarde reprend ses visiteurs sans préchauffage.
+- Chaque famille a son propre véhicule et une durée de visite finie, variable et persistée. À l'échéance elle termine seulement ce qu'elle fait ; les files et promesses abandonnées sont libérées en marchant. Retour à la portière, départ après le dernier passager, puis réutilisation de la place. La vue ne crée pas de population indépendante.
+- Navette : nouveaux groupes au plus une fois toutes les trois minutes, retours maintenus sur l'horaire normal, aucun arrêt inutile. Le car spécial volontaire de 50 visiteurs reste distinct. [Contrat et contrôle](IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md#cycle-complet-des-visiteurs-et-véhicules). Le banc obligatoire `circuler` vérifie également `cycle-visiteurs` et ses reprises ; regarder les animations dans le lecteur avant de valider un nouveau jeu.
+
 ## Accueil, découverte et temps de service
 
 - Choisir ensemble l’arrivée et son accès, ouvrir des quartiers latéraux avec des repères lointains et afficher les cadrans circulaires de Snowlift au guichet et sur les manèges : [Accueil](IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md), [Exploration](IDLE_GAME_FACTORY/.agents/skills/tycoon-exploration/SKILL.md), [Cycles](IDLE_GAME_FACTORY/.agents/skills/tycoon-cycles/SKILL.md).
@@ -68,3 +74,4 @@ Quand une préférence durable est précisée, corriger la règle à sa source e
 Un bug utile aux autres jeux se corrige à la source, avec un contrôle et une ligne au registre : [tycoon-capitalisation](IDLE_GAME_FACTORY/.agents/skills/tycoon-capitalisation/SKILL.md). Une règle que la chaîne ne contrôle pas finit oubliée : préférer un refus à une consigne.
 
 Le [bilan de Port d’Azur](IDLE_GAME_FACTORY/validation/maritime/PORT-AZUR.md) documente la première minute, le débarquement avec file active, les places de service et les preuves d’une scène Unity native. Suivre la [vérification de la livraison Windows](IDLE_GAME_FACTORY/validation/unity/README.md#valider-une-scène-unity-native-et-son-lecteur) si un ZIP fait partie de la remise.
+

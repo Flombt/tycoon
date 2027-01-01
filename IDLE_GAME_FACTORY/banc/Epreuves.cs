@@ -306,7 +306,7 @@ static class Epreuves
         for (int k = 0; k < 900 * ParkSession.Hz; k++)
         {
             // grosse affluence pendant le deuxième tiers : le guichet doit refuser proprement
-            if (k > 300 * ParkSession.Hz && k < 600 * ParkSession.Hz && k % 12 == 0 && foules.Visitors.Count < 200) foules.State.visitors.Add(new Visitor { id = ++foules.State.nextVisitor, from = s.parking.shuttleNode, to = s.facilities[foules.Gate].door, epoch = foules.State.zones, goal = ParkSession.Stroll, phase = Phase.Pause, wants = 3, since = foules.Tick, until = foules.Tick + 1 });
+            if (k > 300 * ParkSession.Hz && k < 600 * ParkSession.Hz && k % 12 == 0 && foules.Visitors.Count < 200) foules.State.visitors.Add(new Visitor { id = ++foules.State.nextVisitor, from = s.parking.shuttleNode, to = s.facilities[foules.Gate].door, epoch = foules.State.zones, goal = ParkSession.Stroll, phase = Phase.Pause, wants = 3, born = foules.Tick, since = foules.Tick, until = foules.Tick + 1 });
             foules.Step();
             foreach (var v in foules.Visitors)
             {
@@ -560,6 +560,10 @@ static class Epreuves
             etat.parkingLevel = niveau;
             etat.tick = Math.Max(etat.tick, periode);
             etat.shuttleAt = etat.tick + 1 - periode;
+            // Deliberately test a rotation whose admission cooldown has elapsed.
+            // The real cadence and empty opening are checked independently by Flux.
+            etat.opening = false;
+            etat.nextBusArrival = 1;
             for (int n = 0; n <= places; n++)
                 etat.visitors.Add(new Visitor { id = ++etat.nextVisitor, phase = Phase.Shuttle, goal = ParkSession.Depart,
                     leaving = true, paid = true, car = -1, from = quai, to = quai, epoch = 1, along = n * .62f });

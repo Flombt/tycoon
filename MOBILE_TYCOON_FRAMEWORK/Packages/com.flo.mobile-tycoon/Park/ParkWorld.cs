@@ -815,7 +815,7 @@ int n = 0;
                 var pose = game.Where(car, time);
                 PlaceVehicle(v.go.transform, pose.At.V(), Facing(pose.Nose));
                 // The door is open while people get out, and again when somebody is back.
-                bool open = car.phase == CarPhase.Parked && (car.toDrop > 0 || time - car.until * ParkSession.StepSeconds < .9f);
+                bool open = car.phase == CarPhase.Parked && (car.toDrop > 0 || game.PassengerAtDoor(car) || time - car.until * ParkSession.StepSeconds < .9f);
                 v.open = Mathf.MoveTowards(v.open, open ? 1 : 0, delta * 3.2f);
                 if (v.door) v.door.localRotation = Quaternion.Euler(0, -62 * v.open, 0);
             }

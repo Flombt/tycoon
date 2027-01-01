@@ -103,7 +103,9 @@ namespace MobileTycoon.Park
             {
                 var stand = pair.Value;
                 if (!stand.open) { stand.settled = false; continue; }
-                int visitors = captured.Visitors.Count, ride = stand.spec.ride;
+                int visitors = 0, ride = stand.spec.ride;
+                foreach (var guest in captured.Visitors)
+                    if (guest.paid && !guest.leaving) visitors++;
                 int seats = Mathf.FloorToInt(stand.fans.Length * FullStand);
                 int want = Mathf.Min(seats, Mathf.RoundToInt(visitors * FansPerVisitor));
                 if (!stand.settled)
@@ -113,7 +115,7 @@ namespace MobileTycoon.Park
                     stand.count = want;
                     for (int i = 0; i < stand.fans.Length; i++) { var f = stand.fans[Spread(i, stand.fans.Length)]; f.wanted = f.inside = i < want; f.walk = f.wanted ? f.length : 0; f.clip = f.old = Find("tribune"); f.blend = 1; f.rise = 0; }
                 }
-                else if (time >= stand.next && Mathf.Abs(want - stand.count) > (stand.count == 0 ? 0 : 1))
+                else if (time >= stand.next && Mathf.Abs(want - stand.count) > (stand.count == 0 || want == 0 ? 0 : 1))
                 {
                     stand.next = time + .7f + .9f * Fraction(time * 3.7f);
                     int i = stand.count < want ? stand.count++ : --stand.count;
