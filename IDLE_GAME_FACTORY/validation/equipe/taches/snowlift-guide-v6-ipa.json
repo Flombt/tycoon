@@ -1,0 +1,8 @@
+{
+  "titre": "Publier Ski Tycoon Guide V6 en IPA à la racine",
+  "controle": "Export Unity 6000.2.13f1 puis compilation Release avec Xcode 16.4 pour iPhone ARM64. Les 18 empreintes des sources correspondent au Guide V6 (9c7254bfd22ce6b02591cdcfad573c7e996213ec). Archive iPhoneOS 1.3.0 build 6 non signée, jeu Unity embarqué et intégrité vérifiés. SHA-256 35d0b0ecf81bdd35979086fb4b2558f26901502df9067f705c21c82c8989bd65. Essai sur iPhone à effectuer.",
+  "livrables": [
+    "Ski-Tycoon.ipa",
+    ".gitattributes"
+  ]
+}
