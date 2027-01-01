@@ -1,0 +1,646 @@
+{
+  "version": 1,
+  "files": {
+    "Assets/Snowlift/Data/Balance.cs": {
+      "before": "2452a881dc6835c316173e4fe83cfa9811df86884647b49b61134df46ff47dc2",
+      "after": "ec5c4ea5653562bb6c8fe7fc3987cd82112f1c87b7859aca760d37329c24e104",
+      "edits": [
+        {
+          "at": 15,
+          "before": [
+            "        public const long OpeningFunds = 20;\n"
+          ],
+          "after": [
+            "        public const long OpeningFunds = 20; // Historic scenarios and season renewal.\n",
+            "        public const long CareerOpeningFunds = 100;\n"
+          ]
+        }
+      ]
+    },
+    "Assets/Snowlift/Persistence/StationStorage.cs": {
+      "before": "4af8e6abba4c67921be9454e42bcd16dd68f28fbf81d9c04bbbcb7b8cc2a59f1",
+      "after": "8a9ce8f9edc185cd4a9722c736570f878e4adc123212dec1f1e2b7daced61832",
+      "edits": [
+        {
+          "at": 143,
+          "before": [
+            "            sessions[0]=new StationSimulation(unlimited:true);\n",
+            "            sessions[1]=new StationSimulation(unlimited:false);\n"
+          ],
+          "after": [
+            "            sessions[0]=StationSimulation.NewProfile(true);\n",
+            "            sessions[1]=StationSimulation.NewProfile(false);\n",
+            "#if !UNITY_EDITOR\n",
+            "            profile=1; // Even if locating the local archive fails, start in career mode.\n",
+            "#endif\n"
+          ]
+        },
+        {
+          "at": 152,
+          "before": [
+            "                if(!StorageDisabled)LoadArchive(location);\n"
+          ],
+          "after": [
+            "                if(!StorageDisabled)\n",
+            "                {\n",
+            "                    profile=1; // Safe default if the archive cannot be opened.\n",
+            "                    LoadArchive(location);\n",
+            "                }\n"
+          ]
+        },
+        {
+          "at": 381,
+          "before": [
+            "            var fresh = new StationSimulation(unlimited:simulation.Unlimited);\n"
+          ],
+          "after": [
+            "            var fresh = StationSimulation.NewProfile(simulation.Unlimited);\n"
+          ]
+        }
+      ]
+    },
+    "Assets/Snowlift/Persistence/ValleyArchive.cs": {
+      "before": "0f767094fe09ba37f934c15717cb2451ae82f12652d42c30f900077082046ff1",
+      "after": "66d9b6fe3d7e3a74b827585e1c7ef5971fcbf4aa47a7691170536384715dbdee",
+      "edits": [
+        {
+          "at": 48,
+          "before": [
+            "                SelectedTrial=Score(slots[0])>=Score(slots[1]);\n",
+            "                revision=Math.Max(0,Math.Max(Score(slots[0]),Score(slots[1])));\n"
+          ],
+          "after": [
+            "                long trial=Score(slots[0]), normal=Score(slots[1]);\n",
+            "                // A brand new player starts the normal career. Existing revision ordering is unchanged.\n",
+            "                SelectedTrial=trial>normal || (trial==normal && trial!=-1);\n",
+            "                revision=Math.Max(0,Math.Max(trial,normal));\n"
+          ]
+        },
+        {
+          "at": 119,
+          "before": [
+            "                return s.last?.Copy()??ValleyRecord.Capture(new StationSimulation(unlimited:trial),new ValleyPreferences(),0);\n"
+          ],
+          "after": [
+            "                return s.last?.Copy()??ValleyRecord.Capture(StationSimulation.NewProfile(trial),new ValleyPreferences(),0);\n"
+          ]
+        }
+      ]
+    },
+    "Assets/Snowlift/Simulation/Actors.cs": {
+      "before": "d69657f56f145d1c3f2a7c3e88a919dcef6c6935d5e016b5d37b48a310d39e14",
+      "after": "555514bfe8bf12a236eff7c1bcc248226782167e79a8948ecb19460b0257d84a",
+      "edits": [
+        {
+          "at": 26,
+          "before": [],
+          "after": [
+            "            // Absent ou faux dans les sauvegardes historiques : trajet déjà commencé conservé.\n",
+            "            [SerializeField] internal bool rightExitLane;\n"
+          ]
+        }
+      ]
+    },
+    "Assets/Snowlift/Simulation/Parking.cs": {
+      "before": "1b4081f8456ad3f6651072f9942f6117d94bed5fd2f37d312e7cdeddcf7fd2c7",
+      "after": "88846e6255c691cff46dcc2a8cc046d80e4d0b627c69cddfca112b91b2001b95",
+      "edits": [
+        {
+          "at": 205,
+          "before": [
+            "                    var way=new System.Collections.Generic.List<Vector3>(BayDepart(c.slot,true).Points);\n",
+            "                    way.Add(Point(c.slot<16 ? 25.8f : 23.5f,-55,.08f));\n",
+            "                    way.Add(Point(c.slot<16 ? 28.5f : 26f,-71,.08f));\n",
+            "                    return new RoadPath(way,0);\n"
+          ],
+          "after": [
+            "                    var path = BayDepart(c.slot,true,c.rightExitLane);\n",
+            "                    return ExtendDeparture(path,DepartureCenterEnd(c.slot,true),c.rightExitLane,\n",
+            "                        Point(c.slot<16 ? 25.8f : 23.5f,-55,.08f),\n",
+            "                        Point(c.slot<16 ? 28.5f : 26f,-71,.08f));\n"
+          ]
+        },
+        {
+          "at": 215,
+          "before": [
+            "            DriveState.Leaving => BayDepart(c.slot,c.valleyTrip),\n"
+          ],
+          "after": [
+            "            DriveState.Leaving => BayDepart(c.slot,c.valleyTrip,c.rightExitLane),\n"
+          ]
+        },
+        {
+          "at": 224,
+          "before": [],
+          "after": [
+            "            car.rightExitLane=state==DriveState.Leaving;\n"
+          ]
+        }
+      ]
+    },
+    "Assets/Snowlift/Simulation/StationSave.cs": {
+      "before": "583df1a7e0b4645afa09a3ac4f8574cb1427477cc1e63ff1945a75c3dd4716c2",
+      "after": "3aef4db4381eb346b2b5e94a0ddc0cfde9476f4412fd552a36d8ec6e9f6a13bf",
+      "edits": [
+        {
+          "at": 9,
+          "before": [
+            "        public const int CurrentVersion = 17;\n"
+          ],
+          "after": [
+            "        public const int CurrentVersion = 18;\n"
+          ]
+        }
+      ]
+    },
+    "Assets/Snowlift/StationEntrance.cs": {
+      "before": "dec07f95e684b2d3a457daebbaa0258b6637855d03cebc066d9c6c29c5666748",
+      "after": "4d1e2485add85c1760a695ff8820f3f08520c39390cd66b36add8a3d42445ee4",
+      "edits": [
+        {
+          "at": 49,
+          "before": [],
+          "after": [
+            "        bool openingCaptured, rightLaneCaptured;\n"
+          ]
+        },
+        {
+          "at": 280,
+          "before": [],
+          "after": [
+            "            if (captureDirectory != null && audit)\n",
+            "            {\n",
+            "                // Opt-in receipts only, never on a normal player save.\n",
+            "                if (!openingCaptured && simulation.Tick == 0)\n",
+            "                {\n",
+            "                    openingCaptured = true;\n",
+            "                    TraceRun($\"Opening cars={simulation.Cars.Count} visitors={simulation.Visitors.Count} parked={simulation.Parked}\");\n",
+            "                    ScreenCapture.CaptureScreenshot(Path.Combine(captureDirectory,\"ouverture-tick-zero.png\"));\n",
+            "                }\n",
+            "                var car = simulation.PassingCar;\n",
+            "                if (!rightLaneCaptured && car != null && car.State == StationSimulation.DriveState.Leaving &&\n",
+            "                    car.Slot < 16 && car.Position.x >= 8f && car.Position.x <= 11f &&\n",
+            "                    Math.Abs(car.Position.z - StationLayout.Aisle(0) + StationLayout.ExitLaneOffset) < .1f)\n",
+            "                {\n",
+            "                    rightLaneCaptured = true;\n",
+            "                    TraceRun(FormattableString.Invariant($\"Right lane x={car.Position.x:F3} z={car.Position.z:F3}\"));\n",
+            "                    ScreenCapture.CaptureScreenshot(Path.Combine(captureDirectory,\"sortie-voie-droite.png\"));\n",
+            "                }\n",
+            "            }\n"
+          ]
+        }
+      ]
+    },
+    "Assets/Snowlift/StationLayout.cs": {
+      "before": "db7d40816a0b89bc08f00e1cf421782daf9d8c7c12647324371cc92dbf050d89",
+      "after": "befb98d21da4a695c5750f1c74cd39c4adc9b7d02f83b86a7f73b02a79f274a1",
+      "edits": [
+        {
+          "at": 41,
+          "before": [
+            "            Math.Abs(walker.x - CrossingX) < .6f && Math.Abs(walker.z - Aisle(area)) < 2.3f;\n"
+          ],
+          "after": [
+            "            Math.Abs(walker.x - CrossingX) < .6f && Math.Abs(walker.z - car.z) < 2.3f;\n"
+          ]
+        },
+        {
+          "at": 47,
+          "before": [
+            "            float z = Aisle(area);\n"
+          ],
+          "after": [
+            "            // L'enveloppe à protéger est celle du véhicule sur sa voie, non l'axe dessiné.\n",
+            "            float z = car.z;\n"
+          ]
+        },
+        {
+          "at": 140,
+          "before": [
+            "        public static RoadPath BayDepart(int slot, bool lowerOpen = false)\n"
+          ],
+          "after": [
+            "        // Les voitures se placent à droite de leur sens de marche, et non de la caméra.\n",
+            "        internal const float ExitLaneOffset = .98f;\n",
+            "        static Vector3 RightNormal(Vector3 direction) => new Vector3(direction.z,0,-direction.x).normalized;\n",
+            "\n",
+            "        public static RoadPath BayDepart(int slot, bool lowerOpen = false) => BayDepart(slot, lowerOpen, true);\n",
+            "\n",
+            "        // Le trajet historique reste disponible pour les voitures déjà en mouvement dans une sauvegarde.\n",
+            "        internal static RoadPath BayDepart(int slot, bool lowerOpen, bool rightLane)\n"
+          ]
+        },
+        {
+          "at": 146,
+          "before": [
+            "            for (int i = 1; i < road.Length; i++) points.Add(road[i] + Vector3.up * .08f);\n",
+            "            var path=new RoadPath(points,.72f);\n",
+            "            if(!lowerOpen || slot>=16)return path;\n"
+          ],
+          "after": [
+            "            if (rightLane)\n",
+            "            {\n",
+            "                // Sortie de marche arrière inchangée; se ranger ensuite progressivement.\n",
+            "                points.Add(points[0] + Vector3.right * .7f);\n",
+            "                points.Add(points[0] + Vector3.right * 3.25f + Vector3.back * ExitLaneOffset);\n",
+            "            }\n",
+            "            for (int i = 1; i < road.Length; i++)\n",
+            "            {\n",
+            "                Vector3 p = road[i] + Vector3.up * .08f;\n",
+            "                if (rightLane)\n",
+            "                {\n",
+            "                    var a = RightNormal(road[i] - road[i-1]);\n",
+            "                    var b = i+1 < road.Length ? RightNormal(road[i+1] - road[i]) : a;\n",
+            "                    // Intersection des deux segments parallèles : pas de déplacement\n",
+            "                    // brutal, ni de boucle à l'intérieur des virages serrés.\n",
+            "                    p += (a + b) * (ExitLaneOffset / (1 + Vector3.Dot(a,b)));\n",
+            "                }\n",
+            "                points.Add(p);\n",
+            "            }\n",
+            "            var path = new RoadPath(points,.72f);\n",
+            "            if (!lowerOpen || slot>=16) return path;\n"
+          ]
+        },
+        {
+          "at": 150,
+          "before": [
+            "            var last=road[road.Length-1];\n",
+            "            var tail=Point(31.5f,-108)-last;\n",
+            "            var longer=new List<Vector3>(path.Points)\n"
+          ],
+          "after": [
+            "            var last = road[road.Length-1] + Vector3.up*.08f;\n",
+            "            var tail = Point(31.5f,-108,.08f)-last;\n",
+            "            return ExtendDeparture(path,last,rightLane,last+tail*((Aisle(1)-18-last.z)/tail.z));\n",
+            "        }\n",
+            "\n",
+            "        internal static RoadPath ExtendDeparture(RoadPath path, Vector3 last, bool rightLane, params Vector3[] tail)\n",
+            "        {\n",
+            "            var points = new List<Vector3>(path.Points);\n",
+            "            foreach (var p in tail)\n"
+          ]
+        },
+        {
+          "at": 154,
+          "before": [
+            "                last+tail*((Aisle(1)-18-last.z)/tail.z)+Vector3.up*.08f\n",
+            "            };\n",
+            "            return new RoadPath(longer,0);\n"
+          ],
+          "after": [
+            "                points.Add(p + (rightLane ? RightNormal(p-last)*ExitLaneOffset : Vector3.zero));\n",
+            "                last = p;\n",
+            "            }\n",
+            "            return new RoadPath(points,0);\n",
+            "        }\n",
+            "\n",
+            "        internal static Vector3 DepartureCenterEnd(int slot, bool lowerOpen)\n",
+            "        {\n",
+            "            var road = Outbound(slot/16);\n",
+            "            var last = road[road.Length-1]+Vector3.up*.08f;\n",
+            "            if (!lowerOpen || slot>=16) return last;\n",
+            "            var tail = Point(31.5f,-108,.08f)-last;\n",
+            "            return last + tail*((Aisle(1)-18-last.z)/tail.z);\n"
+          ]
+        }
+      ]
+    },
+    "Assets/Snowlift/StationSimulation.cs": {
+      "before": "92615a7484ad23f1b208d1551743d747c6bacd4581403a35cc4556763515f43f",
+      "after": "109ff6f642e8bfe7315c89da9318b69f89a8b165a513078be1d93cff467dc953",
+      "edits": [
+        {
+          "at": 116,
+          "before": [],
+          "after": [
+            "        // A real new career has no pre-simulated visits; the first arrival occurs on a game tick.\n",
+            "        // Trial, editor scenarios and season renewal keep their original initialization contract.\n",
+            "        public static StationSimulation NewProfile(bool trial)\n",
+            "        {\n",
+            "            var game = new StationSimulation(seedStation: trial, unlimited: trial);\n",
+            "            if (!trial) game.s.coinsCents = Balance.CareerOpeningFunds * 100;\n",
+            "            return game;\n",
+            "        }\n",
+            "\n"
+          ]
+        }
+      ]
+    },
+    "Assets/Snowlift/Tests/EditMode/ArchiveBasicsTests.cs": {
+      "before": "5d6b93399a3d50731514479b90b8a40e08d0e7e5d303765998df7323da00632c",
+      "after": "ea6ae1b753232e22609dccbdde0f370e348a032fd601afc0bdea383131831cba",
+      "edits": [
+        {
+          "at": 22,
+          "before": [],
+          "after": [
+            "        [Test] public void FirstCareerStartsAt100EurosWithEmptyParkingAndRealArrival()\n",
+            "        {\n",
+            "            using(var files=new ValleyArchive(root))\n",
+            "            {\n",
+            "                Assert.False(files.SelectedTrial);\n",
+            "                Assert.False(files.HasCopy(false));\n",
+            "                Assert.False(files.HasCopy(true));\n",
+            "                var active=files.Open(files.SelectedTrial,123);\n",
+            "                var game=active.Game;\n",
+            "                Assert.False(game.Unlimited);\n",
+            "                Assert.AreEqual(0,game.Tick);\n",
+            "                Assert.AreEqual(10000L,game.CoinsCents);\n",
+            "                Assert.Zero(game.Parked);\n",
+            "                Assert.Zero(game.Occupied);\n",
+            "                Assert.IsEmpty(game.Visitors);\n",
+            "                Assert.IsNull(game.PassingCar);\n",
+            "                Assert.Zero(game.EarnedCents);\n",
+            "                Assert.Zero(active.Credit);\n",
+            "                for(int i=0;i<5*Balance.Hz && game.PassingCar==null;i++)game.Step(StepSeconds);\n",
+            "                Assert.NotNull(game.PassingCar,\"First real car within five seconds\");\n",
+            "                Assert.Greater(game.Tick,0L);\n",
+            "                Assert.AreEqual(0,game.Parked);\n",
+            "                Assert.AreEqual(10000L,game.CoinsCents);\n",
+            "                files.Save(game,active.Options,123);\n",
+            "                var trial=files.Open(true,123);\n",
+            "                Assert.True(trial.Game.Unlimited);\n",
+            "                Assert.AreEqual(0L,trial.Game.CoinsCents);\n",
+            "                Assert.Greater(trial.Game.Parked,0);\n",
+            "            }\n",
+            "            using(var files=new ValleyArchive(root))\n",
+            "            {\n",
+            "                Assert.True(files.SelectedTrial,\"The previously selected profile must be preserved\");\n",
+            "                var game=files.Open(false,123).Game;\n",
+            "                Assert.AreEqual(10000L,game.CoinsCents);\n",
+            "                Assert.NotNull(game.PassingCar);\n",
+            "                Assert.Greater(game.Tick,0L);\n",
+            "            }\n",
+            "        }\n",
+            "\n"
+          ]
+        },
+        {
+          "at": 32,
+          "before": [
+            "                    Assert.True(files.SelectedTrial);\n"
+          ],
+          "after": [
+            "                    Assert.AreEqual(target!=targets[0],files.SelectedTrial);\n"
+          ]
+        }
+      ]
+    },
+    "Assets/Snowlift/Tests/EditMode/ArchiveRecoveryProfiles.cs": {
+      "before": "aa8d70fda8b9b6c9aff2d629ef724b3c4b944b419d9a0fc2fd55a0e77a0f4101",
+      "after": "218fe563bed029292130d8f3ba5a3b9cad50f6c37e9730370ab91ad882195071",
+      "edits": [
+        {
+          "at": 29,
+          "before": [
+            "                Assert.True(files.SelectedTrial);\n"
+          ],
+          "after": [
+            "                Assert.False(files.SelectedTrial);\n"
+          ]
+        },
+        {
+          "at": 40,
+          "before": [
+            "                Assert.AreEqual(0, normal.Game.CoinsCents);\n"
+          ],
+          "after": [
+            "                Assert.AreEqual(8000, normal.Game.CoinsCents);\n"
+          ]
+        },
+        {
+          "at": 117,
+          "before": [
+            "            Assert.AreEqual(0, restored.Game.CoinsCents);\n"
+          ],
+          "after": [
+            "            Assert.AreEqual(8000, restored.Game.CoinsCents);\n"
+          ]
+        },
+        {
+          "at": 119,
+          "before": [
+            "            Console.WriteLine(\"E17 essai 48 places, niveau 400, saison 2, dépenses 0. Normal saison 1, solde 0, dépense 20.\");\n"
+          ],
+          "after": [
+            "            Console.WriteLine(\"E17 essai 48 places, niveau 400, saison 2, dépenses 0. Normal saison 1, solde 80, dépense 20.\");\n"
+          ]
+        }
+      ]
+    },
+    "Assets/Snowlift/Tests/EditMode/SimLayoutTests.cs": {
+      "before": "223f3d141a58841ac127a01bdc1d5a7f78343c40dbe2de23fc3a076ab1dc4d6a",
+      "after": "49fb50f4aeb55d3c1eae38c5913d79a67de039dc14ac9658e9dd324e134c3e95",
+      "edits": [
+        {
+          "at": 8,
+          "before": [],
+          "after": [
+            "        [Test]\n",
+            "        public void SortieCoteDroitSurLesDeuxParkingsEtProlongementContinu()\n",
+            "        {\n",
+            "            for (int slot = 0; slot < 32; slot++)\n",
+            "            {\n",
+            "                float z = StationLayout.Aisle(slot/16);\n",
+            "                var path = StationLayout.BayDepart(slot);\n",
+            "                var arriving = StationLayout.BayArrival(slot);\n",
+            "                Assert.Greater(arriving.Position(0).x,-17.3f);\n",
+            "                bool alongAisle = false, alongExit = false;\n",
+            "                for (float d=0; d<path.Length; d+=.04f)\n",
+            "                {\n",
+            "                    var at=path.Position(d);\n",
+            "                    if (Mathf.Abs(at.x-11.4f)<.03f)\n",
+            "                    {\n",
+            "                        Assert.AreEqual(z-.98f,at.z,.09f,\"Voie dans l'allée, place \"+slot);\n",
+            "                        alongAisle=true;\n",
+            "                    }\n",
+            "                    if (Mathf.Abs(at.z-(z-5.5f))<.03f)\n",
+            "                    {\n",
+            "                        Assert.AreEqual(16.05f-.98f,at.x,.09f,\"Voie vers le bas, place \"+slot);\n",
+            "                        alongExit=true;\n",
+            "                    }\n",
+            "                }\n",
+            "                Assert.IsTrue(alongAisle && alongExit);\n",
+            "                var extended = StationLayout.BayDepart(slot,true);\n",
+            "                for(float d=0;d<path.Length;d+=.3f)\n",
+            "                    Assert.Less((path.Position(d)-extended.Position(d)).magnitude,.001f,\n",
+            "                        \"Le prolongement ne déplace pas une voiture déjà engagée.\");\n",
+            "            }\n",
+            "        }\n",
+            "\n",
+            "        [Test]\n",
+            "        public void RepriseDesDepartAncienEtNouveauSansChangerDePosition()\n",
+            "        {\n",
+            "            var game = new StationSimulation(seedStation:false,unlimited:true)\n",
+            "                { ArrivalsEnabled=false, DeparturesEnabled=true };\n",
+            "            int id=game.DispatchGroup(true);\n",
+            "            Assert.Greater(id,0);\n",
+            "            var car=game.FindCar(id);\n",
+            "            for(int t=0;t<720*Balance.Hz &&\n",
+            "                (car.State!=StationSimulation.DriveState.Leaving || car.RouteDistance<6);t++)\n",
+            "                game.Step(StationSimulation.StepSeconds);\n",
+            "            Assert.AreEqual(StationSimulation.DriveState.Leaving,car.State);\n",
+            "            Assert.IsTrue(car.rightExitLane);\n",
+            "            var save=game.Export();\n",
+            "            var current=StationSimulation.Restore(save).FindCar(id);\n",
+            "            Assert.AreEqual(car.Position,current.Position);\n",
+            "            var former=save.cars.Find(c=>c.id==id);\n",
+            "            former.rightExitLane=false;\n",
+            "            var oldPath=StationLayout.BayDepart(former.slot,former.valleyTrip,false);\n",
+            "            former.position=former.previousPosition=oldPath.Position(former.routeDistance);\n",
+            "            former.forward=oldPath.Direction(former.routeDistance);\n",
+            "            var restored=StationSimulation.Restore(save);\n",
+            "            var old=restored.FindCar(id);\n",
+            "            Assert.AreEqual(former.position,old.Position);\n",
+            "            Assert.IsFalse(old.rightExitLane);\n",
+            "            restored.Step(StationSimulation.StepSeconds);\n",
+            "            Assert.Less((oldPath.Position(old.RouteDistance)-old.Position).magnitude,.001f);\n",
+            "        }\n",
+            "\n"
+          ]
+        }
+      ]
+    },
+    "Assets/Snowlift/Tests/PlayMode/Endurance23Play.cs": {
+      "before": "0d14b7cb177acfb288cb243165710cf217a04e1e54b4fb72ae97d0835942ec91",
+      "after": "93b1d20c24aafa96ce7ade667e86d79ac75242736edec77f37b4b6f9ba6b7842",
+      "edits": [
+        {
+          "at": 142,
+          "before": [],
+          "after": [
+            "            host.SwitchProfile(); // This stress scenario exercises trial first.\n"
+          ]
+        }
+      ]
+    },
+    "Assets/Snowlift/Tests/PlayMode/Enseigne23Play.cs": {
+      "before": "194737c23a8627f6aaf7595b943648698c972697ed78db703a9a73e8a868f207",
+      "after": "bfb55d8ded0e388e00fef51944e3ea743c512da550cd464ab4cc80b9ede65d73",
+      "edits": [
+        {
+          "at": 28,
+          "before": [],
+          "after": [
+            "                host.SwitchProfile(); // The first half of this scenario is the free trial.\n"
+          ]
+        },
+        {
+          "at": 41,
+          "before": [
+            "                var sim=host.Simulation;\n"
+          ],
+          "after": [
+            "                // Keep the low-wallet fixture explicit: two name changes then a refused purchase.\n",
+            "                var data=host.Simulation.Export();\n",
+            "                data.coinsCents=2000;\n",
+            "                var sim=StationSimulation.Restore(data);\n",
+            "                host.SetTestStation(sim);hud.Refresh();\n"
+          ]
+        }
+      ]
+    },
+    "Assets/Snowlift/Tests/PlayMode/EntrancePlay.cs": {
+      "before": "130fb09315096d08ce23ee99b6c5961b700647e9da03ffd026e51cff48ac5e03",
+      "after": "b27ae282b5c91018f6bd9a16cb200b513e035b2bd8fdc32ee982b294e92388f3",
+      "edits": [
+        {
+          "at": 78,
+          "before": [
+            "            Assert.AreEqual(20,control.Simulation.Coins);\n"
+          ],
+          "after": [
+            "            Assert.AreEqual(100,control.Simulation.Coins);\n",
+            "            Assert.Zero(control.Simulation.Occupied);\n"
+          ]
+        }
+      ]
+    },
+    "Assets/Snowlift/Tests/PlayMode/SeasonStoragePlay.cs": {
+      "before": "a527bcd1090f0037138d192f67b25850f7e48c759e477c1fcafa315319bdade5",
+      "after": "33aba7ce12ac68e63d744efcc1917cc734e39eef6dcf928eff961f03f0928ddf",
+      "edits": [
+        {
+          "at": 32,
+          "before": [
+            "            host.SwitchProfile();\n"
+          ],
+          "after": [
+            "            Assert.False(host.Simulation.Unlimited);\n"
+          ]
+        }
+      ]
+    },
+    "Assets/Snowlift/Tests/PlayMode/StationStoragePlay.cs": {
+      "before": "8873361c43e1aac1a33f4f1ceb3ff305eb439cdc9aabc9378207631598ddae92",
+      "after": "c433e6dfad9ee1365150c858cb5e9a47878be2e984ee7ba707724a80561e055c",
+      "edits": [
+        {
+          "at": 29,
+          "before": [],
+          "after": [
+            "            Assert.IsFalse(host.Simulation.Unlimited);\n",
+            "            Assert.AreEqual(10000L,host.Simulation.CoinsCents);\n",
+            "            Assert.Zero(host.Simulation.Occupied);\n",
+            "            Assert.IsEmpty(host.Simulation.Visitors);\n",
+            "            host.SwitchProfile();\n"
+          ]
+        },
+        {
+          "at": 64,
+          "before": [
+            "            Assert.AreEqual(Balance.OpeningFunds*100, host.Simulation.CoinsCents);\n"
+          ],
+          "after": [
+            "            Assert.AreEqual(Balance.CareerOpeningFunds*100, host.Simulation.CoinsCents);\n",
+            "            Assert.Zero(host.Simulation.Occupied);\n",
+            "            Assert.IsEmpty(host.Simulation.Visitors);\n"
+          ]
+        },
+        {
+          "at": 132,
+          "before": [
+            "            Assert.AreEqual(Balance.OpeningFunds * 100, host.Simulation.CoinsCents);\n"
+          ],
+          "after": [
+            "            Assert.AreEqual(Balance.CareerOpeningFunds * 100, host.Simulation.CoinsCents);\n"
+          ]
+        },
+        {
+          "at": 235,
+          "before": [
+            "            Assert.AreEqual(2000,normal.CoinsCents);\n"
+          ],
+          "after": [
+            "            Assert.AreEqual(10000L,normal.CoinsCents);\n"
+          ]
+        }
+      ]
+    },
+    "Assets/Snowlift/Tests/PlayMode/TrialPlay.cs": {
+      "before": "a4075ab258be4d889566e4ae8c2f5834cc6747cb74353c4ce5b4bb73e84f8358",
+      "after": "bf8f43e896de812a009f9ce7a22d175e2f408514f3a2aef1cac420354b7c8159",
+      "edits": [
+        {
+          "at": 140,
+          "before": [
+            "            Assert.AreEqual(20,game.Simulation.Coins);\n"
+          ],
+          "after": [
+            "            Assert.AreEqual(100,game.Simulation.Coins);\n",
+            "            Assert.Zero(game.Simulation.Occupied);\n"
+          ]
+        },
+        {
+          "at": 143,
+          "before": [],
+          "after": [
+            "            // Resume the historical low-wallet validation with its explicit seeded fixture.\n",
+            "            game.SetTestStation(new StationSimulation(420, true, false));\n",
+            "            hud.Refresh();\n"
+          ]
+        }
+      ]
+    }
+  }
+}

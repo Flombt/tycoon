@@ -74,6 +74,8 @@ SOURCES["interface-son"] += " r/Overlay/Assets/Snowlift/UI/** r/Overlay/Assets/S
 SOURCES["simulation-economie"] += " r/Overlay/Assets/Snowlift/Simulation/**"
 SOURCES["integration-unity"] += " r/appliquer.py r/Overlay/Assets/Snowlift/Editor/** r/Overlay/Assets/Snowlift/Snowlift.asmdef r/Overlay/Assets/Snowlift/StationEntrance.cs"
 SOURCES["qualite-tests"] += " r/Verifier-AAB.py r/Verifier-Sources.py r/Controles/** r/Overlay/Assets/Snowlift/Tests/**"
+SOURCES["integration-unity"] += " Integrations/Snowlift/Circulation/appliquer.py"
+SOURCES["qualite-tests"] += " Integrations/Snowlift/Circulation/Verifier-Sources.py Integrations/Snowlift/Circulation/CirculationChecks.cs"
 ROLES = (set(SOURCES) - {"pilote"}) | LECTEURS
 PROFILS_CIBLES = {"revue-commit", "revue-push", "suivi-publication", "qa-eau-visuelle", "qa-navigation"}
 

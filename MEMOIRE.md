@@ -18,6 +18,8 @@ Au premier message d’une nouvelle conversation, lire cette page une fois. Elle
 
 ## Cycle de vie des visiteurs et des voitures
 
+- Les voitures roulent sur la voie droite de leur propre sens sur les routes terrestres à circulation à droite, avec raccords de manœuvre et priorités piétonnes cohérentes. Tester la géométrie, la reprise et la caméra réelle. [Témoin Snowlift](Integrations/Snowlift/Circulation/README.md).
+
 - Le premier écran d'une partie neuve est dessiné au tick zéro, sans visiteur, voiture ni public ajouté d'avance. La première voiture apparaît en cinq secondes au plus. Une sauvegarde reprend ses visiteurs sans préchauffage.
 - Chaque famille a son propre véhicule et une durée de visite finie, variable et persistée. À l'échéance elle termine seulement ce qu'elle fait ; les files et promesses abandonnées sont libérées en marchant. Retour à la portière, départ après le dernier passager, puis réutilisation de la place. La vue ne crée pas de population indépendante.
 - Navette : nouveaux groupes au plus une fois toutes les trois minutes, retours maintenus sur l'horaire normal, aucun arrêt inutile. Le car spécial volontaire de 50 visiteurs reste distinct. [Contrat et contrôle](IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md#cycle-complet-des-visiteurs-et-véhicules). Le banc obligatoire `circuler` vérifie également `cycle-visiteurs` et ses reprises ; regarder les animations dans le lecteur avant de valider un nouveau jeu.

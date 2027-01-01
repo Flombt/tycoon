@@ -1,0 +1,15 @@
+{
+  "titre": "Snowlift — nouvelle carrière à 100 €, parking vide et voie droite",
+  "controle": "18 deltas reproduits; 10 checks Mono; E10 zéro conflit; lecteur Windows tick 0, capture du départ et sauvegarde/reprise réelle; revue indépendante. Pas de nouveau build Unity complet ni Android.",
+  "livrables": [
+    "Integrations/Snowlift/Circulation/README.md",
+    "Integrations/Snowlift/Circulation/correction.json",
+    "Integrations/Snowlift/Circulation/appliquer.py",
+    "Integrations/Snowlift/Circulation/Verifier-Sources.py",
+    "Integrations/Snowlift/Circulation/CirculationChecks.cs",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/equipe.py",
+    "MEMOIRE.md"
+  ]
+}
