@@ -395,6 +395,18 @@ class Scelles(unittest.TestCase):
         prix = dict(installations={i["id"]: json.loads(json.dumps(offre)) for i in concept["installations"]},
                     parking=[0, 150], zones=[0, 200])
         prix["installations"]["roue"]["tarif"][0] = 12
+        # Avec 100 pièces, le plancher du premier choix protège toutes ces petites offres.
+        courant = json.loads(json.dumps(prix))
+        economie.premier_choix(concept, courant)
+        self.assertEqual(courant["depart"], 100)
+        self.assertEqual(courant["installations"]["caisse"]["vitesse"][0], 106)
+        self.assertEqual(courant["installations"]["roue"]["niveaux"][1], 106)
+        self.assertEqual(courant["installations"]["roue"]["vitesse"][0], 112)
+        proteges = json.loads(json.dumps(courant))
+        self.assertEqual(economie._prix_amorce(concept, courant, .9), {})
+        self.assertEqual(courant, proteges)
+        # Rejouer aussi le cas historique où les offres concurrentes peuvent baisser.
+        concept["capital_initial"] = 0
         economie.premier_choix(concept, prix)
         avant = json.loads(json.dumps(prix))
         self.assertEqual(economie._prix_amorce(concept, prix, 1), {})

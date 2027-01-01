@@ -127,6 +127,22 @@ class Projets(unittest.TestCase):
         scene.write_text("scene")
         self.reglages = d / telephone.PARAMETRES
 
+    def test_illustrations_fournies_et_refus_des_images_privees(self):
+        m, d = self.module, self.d
+        inventaire = set(m._inventaire(d))
+        self.assertEqual(len(m.OFFRES), 2)
+        self.assertTrue(m.OFFRES.issubset(inventaire))
+        for nom in sorted(m.OFFRES):
+            image = d / nom
+            contenu = image.read_bytes()
+            image.write_bytes(b"remplacement")
+            with self.assertRaises(Refus):
+                m.examiner(d)
+            image.write_bytes(contenu)
+        (image.parent / "personnel.png").write_bytes(contenu)
+        with self.assertRaises(Refus):
+            m.examiner(d)
+
     def test_isoler_la_copie_et_refuser_decrasement(self):
         m, d = self.module, self.d
         self.assertTrue((d / "Assets/TycoonPlay/PlayCommerce.cs").is_file())

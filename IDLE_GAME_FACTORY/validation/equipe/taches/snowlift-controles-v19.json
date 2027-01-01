@@ -1,0 +1,9 @@
+{
+  "titre": "Rétablir les contrôles du prix de départ et des illustrations sur téléphone",
+  "controle": "39 tests des barèmes et 11 du diagnostic. Vérifier séparément les capitaux de 0 et 100, les deux images du paquet et le refus des autres fichiers.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/usine/telephone.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_scelles.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_telephone.py"
+  ]
+}

@@ -8,7 +8,7 @@ import re
 import shutil
 import tempfile
 
-from .commun import Refus, ecrire, lire
+from .commun import SOCLE, Refus, ecrire, lire
 from .unity import PAQUET
 
 
@@ -139,6 +139,10 @@ ENTREES = {
     PAQUET: ".asmdef .cs .java .json .meta .properties .shader .uss .xml",
     Path("ProjectSettings"): ".asset .json .txt",
 }
+# Deux illustrations embarquées par le paquet commun. Un autre PNG ou une
+# image remplacée dans la copie ne fait pas partie des entrées du diagnostic.
+OFFRES = {PAQUET / "Park/Commerce/Resources/TycoonCommerce/Offers" / nom
+          for nom in ("bus.png", "flight.png")}
 PARAMETRES = Path("ProjectSettings/ProjectSettings.asset")
 SITE = Path("Assets/Jeu/Donnees/Site.json")
 MARQUE = Path("Assets/Resources/ParkDiagnostic.txt")
@@ -161,9 +165,16 @@ def _inventaire(d):
                 _simple(Path(dossier) / nom)
             for nom in noms:
                 fichier = Path(dossier) / nom
-                _exiger(fichier.suffix.lower() in types.split() and fichier.is_file(),
+                chemin = fichier.relative_to(d)
+                autorise = fichier.suffix.lower() in types.split()
+                if chemin in OFFRES:
+                    reference = SOCLE / chemin
+                    autorise = (reference.is_file() and fichier.is_file()
+                                and fichier.stat().st_size == reference.stat().st_size
+                                and fichier.read_bytes() == reference.read_bytes())
+                _exiger(autorise and fichier.is_file(),
                         "Fichier hors du modèle généré. Examiner le projet avant toute copie.")
-                yield fichier.relative_to(d)
+                yield chemin
     for autre in ("Assets/Jeu.meta", "Assets/UI Toolkit.meta", "Packages/manifest.json", "Packages/packages-lock.json"):
         _simple(d / autre)
         if (d / autre).is_file():
