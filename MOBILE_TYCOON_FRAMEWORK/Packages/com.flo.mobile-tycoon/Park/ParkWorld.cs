@@ -887,6 +887,22 @@ int n = 0;
         }
 
 #if UNITY_EDITOR || PARK_REVIEW
+        // Inspect the actual, possibly bent, road and the visible level of detail.
+        internal Bounds? ReviewCar(int id)
+        {
+            if (!cars.TryGetValue(id, out var car) || !car.seen || !car.go || !car.go.activeInHierarchy)
+                return null;
+            Bounds? box = null;
+            foreach (var mesh in car.go.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (!mesh.enabled) continue;
+                var b = box ?? mesh.bounds;
+                b.Encapsulate(mesh.bounds);
+                box = b;
+            }
+            return box;
+        }
+
         // Exercise the scheduled bus on the actual road, independently from
         // the charter. The live parking level and timetable never change.
         ParkSession previewBus;

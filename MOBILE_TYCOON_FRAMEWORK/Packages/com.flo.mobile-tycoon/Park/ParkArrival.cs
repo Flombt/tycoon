@@ -68,12 +68,25 @@ namespace MobileTycoon.Park
             }
         }
 
-        void Island(float x, float z, float y, float w, float d, bool tall)
+        void Island(float x, float z, float y, float w, float d, bool tall, bool parking = false)
         {
             Block(x,y,z,w,.16f,d,navy,.28f);
             Block(x,y+.16f,z,w-.08f,.18f,d-.08f,milk,.28f);
             Block(x,y+.34f,z,w-.32f,.035f,d-.32f,space ? navy : Tint(0x5e493a),.22f);
             float b = y+.375f;
+            if (parking)
+            {
+                // Incline the sign over the kerb, below the shuttle walk in projection.
+                Block(x,b,z,1.32f,.44f,.44f,navy,.06f);
+                ParkingPlate(new Vector3(x,b+.255f,z-.44f));
+                for (int dir=-1;dir<=1;dir+=2)
+                {
+                    float u=x+dir*1.14f;
+                    Crown(u,b,z,.28f,.47f,leaves);
+                    Crown(u,b+.35f,z,.18f,.24f,dir<0 ? gold : milk);
+                }
+                return;
+            }
             if (space)
             {
                 for (int k=-1;k<=1;k++)
@@ -145,7 +158,11 @@ namespace MobileTycoon.Park
         {
             Block(x,floor,z,.73f,.23f,.69f,navy,.10f);
             Block(x,floor+.23f,z,.16f,1.9f,.16f,navy);
-            var origin = new Vector3(x,floor+2.28f,z);
+            ParkingPlate(new Vector3(x,floor+2.28f,z));
+        }
+
+        void ParkingPlate(Vector3 origin)
+        {
             var up = new Vector3(0,.64f,.77f);
             var front = new Vector3(0,.77f,-.64f);
             void Plate(float dx,float dy,float w,float h,float layer,Color color)
@@ -261,7 +278,10 @@ namespace MobileTycoon.Park
                 Block(x,0,z,3.87f,.044f,4.9f,space ? Tint(0x849fb5) : Tint(0xe4c89e),.42f);
                 Bench(x,z+.55f);
                 Island(x,z-1.18f,.044f,2.68f,1.41f,false);
-                Beacon(x+sign*1.42f,z+1.57f);
+                // Use the other end of the bench if the lantern would cover the office.
+                float post = x + sign * 1.42f;
+                if (Mathf.Abs(post - info.center.x) <= info.extents.x + .35f) post = x - sign * 1.42f;
+                Beacon(post,z+1.57f);
                 // Keep the crossing, the vehicle bay and the event lane clear.
                 if (row > curb + .55f) Beacon(walk+sign*2.35f,row);
             }
@@ -269,12 +289,16 @@ namespace MobileTycoon.Park
             {
                 Sidewalk(walk,curb,row);
                 Island(walk-4.55f,row,.042f,3.12f,1.38f,false);
-                Island(walk-8.13f,row,.042f,3.12f,1.38f,true);
+                // The west planter faces the driveway. Keep its P during construction
+                // and every extension when the model supplies the forecourt.
+                Island(walk-8.13f,row,.042f,3.12f,1.38f,true,p.levels[0].modelForecourt);
             }
             // Inlaid wayfinding chevrons, flush with the road.
             foreach (int dir in new[]{-1,1})
             {
-                float x = walk + dir*6.2f, y = .003f, lane = p.roadZ + dir*1.45f;
+                // Incoming traffic moves east on the south lane. Returning cars
+                // and buses head west on the park side (ParkSession.Traffic).
+                float x = walk + dir*6.2f, y = .003f, lane = p.roadZ - dir*1.55f;
                 Block(x,y,lane,1.44f,.012f,.18f,milk);
                 for (int j=0;j<2;j++)
                 {
@@ -508,7 +532,10 @@ namespace MobileTycoon.Park
             bool arm=l.clearings!=null && l.clearings.Length>0;
             if (flat && arm && space) Dock(p,l,south,out mid);
             if (flat && cutout && shore) Pier(p,l,south);
-            if (flat && !cutout && !arm && !l.modelForecourt)
+            // These lots end at the actual lanes, well before their planting reserve.
+            // The permanent sidewalk already carries their sign and flowers.
+            if (l.modelForecourt) return mesh;
+            if (flat && !cutout && !arm)
                 Forecourt(p,l,south,site.nodes[p.node].x);
 
             // Entire landscaped edge leaves before construction of the next lot.
@@ -522,7 +549,6 @@ namespace MobileTycoon.Park
             Island(mid+3.63f,apron,.064f,3.04f,1.62f,false);
             Beacon(mid-5.98f,apron);
             Marker(mid+5.98f,apron,.064f);
-            if (l.modelForecourt) return mesh;
             foreach (var stall in l.places)
             {
                 var path=stall.arrive;

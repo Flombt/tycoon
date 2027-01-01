@@ -439,6 +439,13 @@ def verifier_captures(racine, site, mesures, fige=False):
         voiture = mesures.get("premiere_voiture_s")
         if not comparaison.nombre(voiture) or not 0 < voiture <= 5:
             erreurs.append("Première voiture absente dans les cinq secondes du lecteur")
+        # La création du véhicule ne prouve pas sa présence dans le champ.
+        vue, passagers, marge, taille = (mesures.get(k) for k in (
+            "premiere_voiture_vue_s", "premiers_visiteurs_s", "premiere_voiture_marge_pct",
+            "premiere_voiture_taille_px"))
+        if (not all(comparaison.nombre(v) for v in (voiture, vue, passagers, marge, taille))
+                or not voiture <= vue < passagers <= 30 or not 10 <= marge < 50 or taille < 8):
+            erreurs.append("Première voiture non cadrée sur la route avant ses passagers")
     vues.extend(f"8-parking-{n:02}" for n in range(1, len(parking.NIVEAUX) + 1))
     images = {}
     for vue in vues + groupes:

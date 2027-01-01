@@ -75,6 +75,55 @@ class Parkings(unittest.TestCase):
                     for p in niveaux[0]["places"]:
                         self.assertEqual(places[p["id"]], p)
 
+    def test_repere_permanent_du_parvis_integre(self):
+        """Le P reste face au portail après les travaux, hors chaussée et hors file de la navette."""
+        lecteur = USINE.parent / "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkArrival.cs"
+        code = re.sub(r"//[^\n]*|\s+", "", lecteur.read_text(encoding="utf-8-sig"))
+        permanent, ouverture = code.split("internalParkShapesParking(ParkSpecsite)")
+        # Le décor d'ouverture disparaît dès les travaux. L'ancien jeu garde son îlot complet.
+        garde = "if(l.modelForecourt)returnmesh;"
+        self.assertIn(garde, ouverture)
+        self.assertNotIn("Block(", ouverture.split(garde)[0])
+        self.assertIn("Marker(", ouverture.split(garde)[1])
+
+        def cotes(motif):
+            trouve = re.search(motif.replace("#", r"([\d.]+)f"), permanent)
+            self.assertIsNotNone(trouve, motif)
+            return map(float, trouve.groups())
+
+        recul, = cotes(r"row=site.nodes\[p.node\].z-#;")
+        ecart, sol, largeur, profondeur = cotes(r"Island\(walk-#,row,#,#,#,true,p.levels\[0\].modelForecourt\)")
+        terre, = cotes(r"floatb=y\+#;if\(parking\)")
+        hauteur, avance = cotes(r"ParkingPlate\(newVector3\(x,b\+#,z-#\)\)")
+        dy, dz = cotes(r"varup=newVector3\(0,#,#\)")
+        w, h = cotes(r"Plate\(0,0,#,#,0,milk\)")
+        self.assertAlmostEqual(trace.PIETONS - ecart, trace.AXE, delta=.25)
+        self.assertLess(w, largeur)
+        self.assertGreater(ecart - largeur / 2, 2.35 + .35)  # feu du passage
+        z = carte.TROTTOIR_Z - recul
+        self.assertGreater(z - max(profondeur / 2, avance + dz*h/2), carte.ROUTE_Z + carte.DEMI_ROUTE)
+        # Projecter le haut de la plaque sur le trottoir avec la caméra d'ouverture.
+        pente = math.cos(math.radians(11.5)) / math.tan(math.radians(46))
+        fond = z - avance + dz*h/2 + pente*(sol + terre + hauteur + dy*h/2)
+        self.assertGreater(carte.TROTTOIR_Z - fond, .64)
+
+    def test_fleches_sur_la_voie_parcourue(self):
+        """Les flèches pointent vers +x sur la voie d'arrivée et vers -x sur celle du retour."""
+        paquet = USINE.parent / "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon"
+
+        def compact(f):
+            return re.sub(r"//[^\n]*|\s+", "", (paquet / f).read_text(encoding="utf-8-sig"))
+
+        route, panneaux = compact("Core/ParkSession.Traffic.cs"), compact("Park/ParkArrival.cs")
+        sens = {"+": 1, "-": -1}
+        ecart = float(re.search(r"floatLane=([\d.]+)f", route).group(1))
+        signe, recul = re.search(r"lane=p\.roadZ([+-])dir\*([\d.]+)f", panneaux).groups()
+        self.assertIn("b=a+Vector3.right*(.54f*dir)", panneaux)
+        for direction, motif in ((1, r"into\.Insert\(0,newP3\(-p.roadHalf,0,p.roadZ([+-])Lane\)"),
+                                  (-1, r"out_\.Add\(newP3\(-p.roadHalf,0,p.roadZ([+-])Lane\)")):
+            voie = sens[re.search(motif, route).group(1)] * ecart
+            self.assertAlmostEqual(sens[signe] * direction * float(recul), voie)
+
     def test_sondes_sur_les_pneus_des_trois_carrosseries(self):
         """Les sondes du banc Unity visent les contacts des pneus dessinés par l'atelier."""
         source = (USINE / "validation/parkings/EssaiParkings.cs").read_text(encoding="utf-8-sig")

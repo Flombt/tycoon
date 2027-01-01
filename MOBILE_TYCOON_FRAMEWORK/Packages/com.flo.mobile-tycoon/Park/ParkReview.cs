@@ -1934,8 +1934,7 @@ namespace MobileTycoon.Park
             }
             Checked("Attraction vedette · " + g.Site.facilities[star].label);
             for (int i = 0; i < 120 * ParkSession.Hz && g.Visitors.Count(v => v.goal == star && v.phase == Phase.Ride) < 4; i++) { g.Step(); game.World.Crowd.Capture(g); if (i % 300 == 0) yield return null; }
-            at = g.Site.facilities[star];
-            game.View.Aim(new Vector3(at.x, at.height * .25f, at.z), Mathf.Max(at.width, at.depth) * 1.15f, true);
+            FrameRide(g.Site.facilities[star]);
             yield return new WaitForSecondsRealtime(1);
             yield return Shot("7-vedette");
         }

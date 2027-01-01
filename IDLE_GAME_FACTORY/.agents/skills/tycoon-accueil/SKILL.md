@@ -42,6 +42,8 @@ Toucher l’office sur la carte, retrouver chacune des installations une fois, l
 
 ## Ouverture d’une partie neuve
 
+Lire dans l’ordre `1-ouverture`, `1-premiere-voiture`, `1-premiers-visiteurs`. La première date de simulation et l’instant où la carrosserie est cadrée sont deux mesures différentes. La revue exige une voiture sur la chaussée avant la descente, avec une marge de 10 % du cadre et un petit côté projeté d’au moins 8 px. Vérifier le sens des flèches et l’accès à l’office. Sur un parking dont le modèle fournit le parvis, le P doit rester visible en face du portail à tous les niveaux sans ajouter un îlot provisoire dans l’herbe.
+
 Le parc est prêt et vide : bâtiments ouverts, aucun visiteur, aucune voiture garée, aucune recette. La première voiture entre par la route en moins de cinq secondes, se gare, puis dépose ses passagers. Les suivantes arrivent à intervalles irréguliers, plus longs quand le parking se remplit, réglables par `arrivees.intervalle` du concept. Une sauvegarde reprend exactement où elle s’est arrêtée.
 
 Ne jamais simuler une activité avant la première image pour la rendre vivante : ni préparation cachée, ni visiteur posé d’avance, ni voiture déjà garée. L’envie d’entrer vient des bâtiments, du paysage et de l’arrivée elle-même.

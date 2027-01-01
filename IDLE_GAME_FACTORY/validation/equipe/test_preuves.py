@@ -19,6 +19,8 @@ CHARGE = {"image moyenne ms · vue proche": 0.3, "image 95e centile ms · vue pr
           "mémoire Mo": 213.8, "lots de foule": 7, "sons joués": 54}
 PASSAGES = {"cas géométriques de passage": 24, "allées contrôlées sous le relief": 1,
             "couples pièce fixe hors relief et allée": 2, "couples rotation et allée": 0}
+ARRIVEE = dict(premiere_voiture_s=1.8, premiere_voiture_vue_s=3.0, premiers_visiteurs_s=12.0,
+               premiere_voiture_marge_pct=10, premiere_voiture_taille_px=8)
 SORTIES = dict(visiteurs=75, sorties_limite_s=.5, sorties_interruptions=0)
 
 
@@ -108,7 +110,7 @@ class Passages(unittest.TestCase):
 
     def test_geometrie_ancienne_complete_et_tronquee(self):
         with patch.object(preuves.comparaison, "empreinte_vue_portrait", side_effect=lambda d, p: p):
-            neuf = PASSAGES | {"premiere_voiture_s": 1.8}
+            neuf = PASSAGES | ARRIVEE
             self.assertEqual(preuves.verifier_captures(".", {}, neuf), [])
             cle = "cas géométriques de passage"
             for n in (20, 23):
@@ -127,6 +129,22 @@ class Passages(unittest.TestCase):
             ancien = {"allées contrôlées sous le relief": 2}
             self.assertEqual(preuves.verifier_captures(".", {}, ancien, True), [])
             self.assertTrue(preuves.verifier_captures(".", {}, ancien))
+
+    def test_arrivee_visible_sur_la_route_avant_les_passagers(self):
+        with patch.object(preuves.comparaison, "empreinte_vue_portrait", side_effect=lambda d, p: p):
+            def lire_vue(champs):
+                return preuves.verifier_captures(".", {}, PASSAGES | champs)
+            self.assertEqual(lire_vue(ARRIVEE | dict(premiere_voiture_vue_s=1.8, premiers_visiteurs_s=30)), [])
+            for cle in ARRIVEE:
+                incomplet = ARRIVEE.copy()
+                del incomplet[cle]
+                self.assertTrue(lire_vue(incomplet), cle)
+                for valeur in (True, float("nan"), float("inf")):
+                    self.assertTrue(lire_vue(ARRIVEE | {cle: valeur}), cle)
+            for changement in (dict(premiere_voiture_vue_s=1.7), dict(premiere_voiture_vue_s=12),
+                               dict(premiers_visiteurs_s=30.1), dict(premiere_voiture_marge_pct=9.9),
+                               dict(premiere_voiture_marge_pct=50), dict(premiere_voiture_taille_px=7.9)):
+                self.assertIn("cadrée", str(lire_vue(ARRIVEE | changement)))
 
 
 class Interface(unittest.TestCase):
@@ -455,7 +473,7 @@ class DossierFictif:
                                     ("epreuves", "mesures", SORTIES | economie.bilan_circulation(CIRCULATION)),
                                     ("revue", "verifie", ["Fluidité"])):
             etapes[nom]["mesures"] = valeur if nom == "epreuves" else {champ: valeur}
-        self.mesures = dict(temps=1, amorce_pas=0, premiere_vente_pas_roue=90, premiere_voiture_s=1.8,
+        self.mesures = ARRIVEE | dict(temps=1, amorce_pas=0, premiere_vente_pas_roue=90,
                             commandes_formats=6, commandes_cibles=24, commandes_points=120, commandes_defilement=3,
                             commandes_libelles=57, commandes_agrandis=26, lumiere_initiale=2, lumiere_douce=1.6,
                             lumiere_forte=2.4, travaux_parking_niveau=2, travaux_parking_limite=10, travaux_parking_navette=1,
@@ -701,7 +719,7 @@ class Preuves(DossierFictif, unittest.TestCase):
                  + zlib.crc32(bloc).to_bytes(4, "big") + image[-12:])
         self.assertNotEqual(copie, image)
         (revue / "2-fiche.png").write_bytes(copie)
-        erreurs = preuves.verifier_captures(self.d, {"facilities": []}, PASSAGES | {"premiere_voiture_s": 1.8})
+        erreurs = preuves.verifier_captures(self.d, {"facilities": []}, PASSAGES | ARRIVEE)
         self.assertEqual(len(erreurs), 1, erreurs)
         for motif in ("dupliquée", "1-accueil.png", "2-fiche.png"):
             self.assertIn(motif, erreurs[0])
@@ -773,7 +791,8 @@ class Preuves(DossierFictif, unittest.TestCase):
                                   ("partielle", dict(integrale=False)),
                                   ("partielle", dict(integrale=1)),
                                   ("partielle", dict(mesures=[dict(nom="temps", valeur=True)])),
-                                  ("mesures différentes", dict(mesures=[dict(nom="temps", valeur=999)] + self.liste[1:]))):
+                                  ("mesures différentes", dict(mesures=[dict(m, valeur=999) if m["nom"] == "temps" else m
+                                                                        for m in self.liste]))):
             with self.subTest(motif=motif):
                 ecrire(chemin, rapport | changement)
                 self.assertIn(motif, str(preuves.verifier(self.d)))

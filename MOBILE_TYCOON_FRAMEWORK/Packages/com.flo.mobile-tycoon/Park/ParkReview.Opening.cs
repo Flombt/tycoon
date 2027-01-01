@@ -13,6 +13,26 @@ namespace MobileTycoon.Park
     {
         const float FirstCarSeconds = 5, FirstGuestsSeconds = 30, SettledSeconds = 100;
 
+        // A car may still be off screen one second after spawning.
+        // Check the rendered body on the road, before it turns into a stall.
+        bool FirstCarInView(ParkSession park, Car car)
+        {
+            float time = park.Tick / (float)ParkSession.Hz;
+            var road = park.Site.parking;
+            if (car.phase != CarPhase.Arriving || park.Visitors.Count > 0 ||
+                Mathf.Abs(park.Where(car, time).At.z - road.roadZ) > road.roadWidth * .5f ||
+                !(game.World.ReviewCar(car.id) is Bounds body)) return false;
+            var box = OnScreen(body);
+            float margin = 100 * Mathf.Min(box.xMin / Screen.width, 1 - box.xMax / Screen.width,
+                                          box.yMin / Screen.height, 1 - box.yMax / Screen.height);
+            float size = Mathf.Min(box.width, box.height);
+            if (margin < 10 || size < 8) return false;
+            Value("premiere_voiture_vue_s", time);
+            Value("premiere_voiture_marge_pct", margin);
+            Value("premiere_voiture_taille_px", size);
+            return true;
+        }
+
         IEnumerator Opening()
         {
             var park = game.Session;
@@ -47,14 +67,34 @@ namespace MobileTycoon.Park
                 float Now() => park.Tick / (float)ParkSession.Hz;
                 if (!Until(() => park.State.cars.Count > 0, FirstCarSeconds)) Fault($"Ouverture · aucune voiture en {FirstCarSeconds:0} s");
                 Value("premiere_voiture_s", Now());
-                for (int i = 0; i < ParkSession.Hz; i++) { park.Step(); game.World.Crowd.Capture(park); }
-                yield return new WaitForSecondsRealtime(.2f);
-                yield return Shot("1-premiere-voiture");
+                var first = park.State.cars.FirstOrDefault();
+                bool visible = false;
+                while (first != null && first.phase == CarPhase.Arriving && park.Visitors.Count == 0 &&
+                       park.Tick < FirstGuestsSeconds * ParkSession.Hz)
+                {
+                    yield return null;
+                    if (FirstCarInView(park, first)) { visible = true; break; }
+                    for (int i = 0; i < ParkSession.Hz / 6 && first.phase == CarPhase.Arriving; i++)
+                    {
+                        park.Step();
+                        game.World.Crowd.Capture(park);
+                    }
+                }
+                if (!visible) Fault("Ouverture · première voiture jamais cadrée sur la route avant le stationnement");
+                else yield return Shot("1-premiere-voiture");
                 if (!Until(() => park.Visitors.Count > 0, FirstGuestsSeconds)) Fault($"Ouverture · aucun passager descendu en {FirstGuestsSeconds:0} s");
                 Value("premiers_visiteurs_s", Now());
                 for (int i = 0; i < 2 * ParkSession.Hz; i++) { park.Step(); game.World.Crowd.Capture(park); }
                 yield return new WaitForSecondsRealtime(.2f);
-                yield return Shot("1-premiers-visiteurs");
+                var original = game.ReviewOpening();
+                try
+                {
+                    if (first != null && game.World.ReviewCar(first.id) is Bounds parked)
+                        game.View.Aim(parked.center, 14, true);
+                    yield return Settle();
+                    yield return Shot("1-premiers-visiteurs");
+                }
+                finally { game.ReviewOpening(original); }
                 Checked("Ouverture · parc prêt et vide, première voiture puis premiers passagers");
                 if (report.premiereMinute) yield break;
                 // The other views judge the park at work, not its first seconds.
