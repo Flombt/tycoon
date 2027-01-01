@@ -9,7 +9,8 @@ from math import cos, sin, tau, pi
 import communs
 from vf import PILE
 from gabarits import (
-    allees_manege, box, boule, cyl, emit, employe, gabarit, loft, mobile, part, place, poutre, s, store_cabine, texte, totem, tube,
+    allees_manege, box, boule, cyl, emit, employe, enseigne_inclinee, gabarit, loft, mobile, part, place, poutre,
+    s, store_cabine, support_degage, texte, totem, tube,
 )
 
 
@@ -236,6 +237,11 @@ def pavillon(n):
                 if n >= 4:
                     box((x+.21,cy,sommet+.46), (.445,.056,.29), au, b=.02)
         if entree:
+            pente = math.atan2(min(.91, .24*profondeur)+.01, profondeur*.5-.19)
+            milieu = cy - profondeur*.5 + .55
+            niveau = h + .15 + .55*math.tan(pente)
+            enseigne_inclinee(s.titre.upper(), (0, milieu, niveau+.008), min(largeur+.72, 7.88),
+                              1.04+.04*n, math.degrees(pente), fond='nuit')
             for v in PILE[-1].v:
                 v.x += cx
     for cote in (-1,1):
@@ -505,10 +511,11 @@ def ronde(n):
     employe(-4.84,-3.93)
 
 
-def ombrelle(x, y, h, r, teinte, petales=False):
-    cyl((x,y+.77,0), .116, h+.16, 'feuille2' if petales else 'sombre', 10)
-    poutre((x,y+.77,h-.62),(x,y,h+.12),.132,.132,'bois')
-    cyl((x,y+.77,0),.24,.39,'teal',10,.205)
+def ombrelle(x, y, h, r, teinte, petales=False, visees=()):
+    axe = support_degage(x, .116, visees, (x-.52, x+.52))
+    cyl((axe,y+.77,0), .116, h+.16, 'feuille2' if petales else 'sombre', 10)
+    poutre((axe,y+.77,h-.62),(x,y,h+.12),.132,.132,'bois')
+    cyl((axe,y+.77,0),.24,.39,'teal',10,.205)
     if petales:
         for j in range(10):
             a = tau*j/10
@@ -530,16 +537,19 @@ def belvedere(n):
         h = 2.45 + .47*n
         # Un comptoir de pots ou des longues-vues, placés derrière la station.
         largeur = 2.46 + 1.38*n
+        postes = rang(s.k, .866)
+        ecart, rayon = .151, .142
+        visees = [] if champ else [(x+c*ecart, rayon) for x in postes for c in (-1, 1)]
         for sign in (-1,1):
             x = sign*(2.14+.069*n)
             teinte = ('rose' if sign == -1 else 'framboise') if champ else ('teal' if sign == -1 else 'or_')
-            ombrelle(x, 1.04, h+(sign+1)*.172, 1.39+.20*n, teinte, champ)
+            ombrelle(x, 1.04, h+(sign+1)*.172, 1.39+.20*n, teinte, champ, visees)
         box((0,.909,.499),(largeur,.143,.193),m)
         # Le fond du pot (diamètre 37,2 cm) repose entièrement sur la tablette.
         box((0,.906,.813),(largeur+.054,.48 if champ else .218,.14),'clair')
         for x in rang(n+2, (largeur-.18)/(n+1)):
             box((x,.917,.391),(.097,.109,.782),'bois',b=.017)
-        for j,x in enumerate(rang(s.k,.866)):
+        for j,x in enumerate(postes):
             if champ:
                 cyl((x,.903,.883),.186,.232,'ocre',10,.231)
                 cyl((x,.903,1.115),.254,.064,'panneau',10)
@@ -548,9 +558,9 @@ def belvedere(n):
             else:
                 cyl((x,.919,.883), .081,.291,'teal',8)
                 for side in (-1,1):
-                    xx = x+side*.151
+                    xx = x+side*ecart
                     tube([(xx,.665,1.124),(xx,1.13,1.307),(xx,1.273,1.361)],
-                         [.088,.118,.142], ['nuit']*10+['or_']*10+['nuit','or_'],10)
+                         [.088,.118,rayon], ['nuit']*10+['or_']*10+['nuit','or_'],10)
             place((x,.264,0), [(x-.15,-1.34,0)], [(x+.15,-1.35,0)], pose='travail',cap=0)
         if n >= 3:
             for side in (-1,1):

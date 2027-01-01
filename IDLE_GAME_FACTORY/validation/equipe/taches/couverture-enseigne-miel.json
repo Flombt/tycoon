@@ -1,0 +1,7 @@
+{
+  "titre": "Nommer le pavillon du Verger et dégager les longues-vues",
+  "controle": "Relire les vues de l’accueil et de la terrasse des cinq niveaux. Vérifier lisibilité du panneau, position des montants et identité des postes des clients. Rejouer la visite du parc complet.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/exemples/modeles/abeilles.py"
+  ]
+}
