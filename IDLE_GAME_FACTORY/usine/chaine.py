@@ -15,7 +15,7 @@ from pathlib import Path
 
 from atelier.traces import GABARIT
 
-from . import carte, conception, demarche, direction, economie, modeles, parkings, paysage, references, regard, scelles, unity
+from . import carte, conception, demarche, direction, economie, modeles, parkings, paysage, references, regard, repository, scelles, unity
 from .premiere_image import REFERENCE as REFERENCE_ACCUEIL
 from .commun import JEUX, USINE, Refus, dire, ecrire, empreinte, lire
 
@@ -91,7 +91,7 @@ class Production:
             "revue": lambda: [empreinte(ICI / "preuves.py", ICI / "comparaison.py",
                                          ICI / "maquettes.py", ICI / "previsualisation.py",
                                          ICI / "direction.py", ICI / "premiere_image.py", REFERENCE_ACCUEIL),
-                              direction.signature(self.f)],
+                              direction.signature(self.f)] + ([] if fige else [repository.signature_commerce()]),
             "livraison": lambda: [] if fige else [empreinte(ICI / "regard.py"), regard.signature(self.f)],
         }[etape]()
         import hashlib
@@ -243,6 +243,7 @@ class Production:
             if economie.reprise_circulation(self.f):
                 raise Refus("Circulation à reprendre", ["Rejouer les trente cas avant livraison."])
             demarche.exiger(self, *ETAPES)
+            repository.exiger(self, "livraison")
             regard.exiger(self.d)      # un défaut visible bloque, quels que soient les autres résultats
         unity.compiler(self.d, garder=True)
         (self.d / "Jouer.cmd").write_text('@echo off\r\nstart "" "%~dp0Builds\\Windows\\Tycoon.exe" -screen-fullscreen 0 -screen-width 486 -screen-height 864\r\n', encoding="ascii", newline="")
@@ -301,9 +302,14 @@ class Production:
             # Un autre lot a pu se terminer depuis la création de cet objet.
             self._charger()
             ordre = list(ETAPES)[:list(ETAPES).index(jusque) + 1]
+            ressources = None if self.etat.get("paquet_fige") else repository.catalogue()
             demarche.exiger(self, "concept")
+            repository.exiger(self, "concept", ressources)
             self.executer("concept")
             demarche.exiger(self, *(e for e in ("carte", "modeles") if e in ordre))
+            for phase in ("carte", "modeles", "sons"):
+                if phase in ordre:
+                    repository.exiger(self, phase, ressources)
             # Carte, modèles et sons n'écrivent jamais les mêmes fichiers : ils avancent ensemble.
             ensemble = [e for e in ("carte", "modeles", "sons") if e in ordre and not self.faite(e)]
             erreurs = []
@@ -319,7 +325,9 @@ class Production:
                     from .qa3d.dossier import exiger_validation
                     exiger_validation(self.d, self.concept)
                 if e not in ("concept", "carte", "modeles", "sons"):
+                    # Même un résultat en cache doit relire la couverture.
                     demarche.exiger(self, e)
+                    repository.exiger(self, e, None if e == "livraison" else ressources)
                     self.executer(e)
 
 
@@ -417,6 +425,7 @@ def nouveau(identifiant, demande, ou=None):
     ecrire(f / "demande.json", dict(demande=demande, date=datetime.now().strftime("%d/%m/%Y %H:%M")))
     ecrire(f / "audit.json", audit.base())
     demarche.completer(f)
+    repository.preparer(Production(d))
     return d
 
 
@@ -440,6 +449,11 @@ def connus():
 def resume(p, livrer=False):
     """l'état tient en quelques lignes : c'est tout ce qu'une nouvelle conversation doit lire"""
     L = [f"{p.concept.get('titre') or p.d.name} · {p.d}"]
+    couverture = repository.bilan(p)
+    manquants = [n for n, statut in couverture.items() if statut not in ("appliqué", "écarté", "hérité")]
+    if couverture:
+        L.append(f"  Repository Engine · {len(couverture) - len(manquants)}/{len(couverture)} ressources traitées"
+                 f" · {len(manquants)} à traiter · usine ressources <jeu>")
     if not p.concept:
         L += [f"  ! preuve « {nom} » avant {e} · {d[0]}" for e, nom, d in demarche.manques(p, ("concept",))]
         L.append("  concept à écrire dans Fabrique/concept.json (demande dans Fabrique/demande.json)")
@@ -462,7 +476,10 @@ def resume(p, livrer=False):
         erreurs = lots.blocages(p.d) + preuves.verifier(p.d)
         if erreurs:
             raise Refus("Dossier de livraison à vérifier", erreurs)
-    L.append("  terminé : " + str(p.d / "Jouer.cmd") if suite is None else f"  suite : python -m usine produire \"{p.d}\"")
+    if suite is None and manquants:
+        L.append("  livraison à reprendre · preuves Repository Engine manquantes ou périmées")
+    else:
+        L.append("  terminé : " + str(p.d / "Jouer.cmd") if suite is None else f"  suite : python -m usine produire \"{p.d}\"")
     return "\n".join(L)
 
 

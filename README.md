@@ -1,5 +1,7 @@
 # Tycoon · une phrase, un jeu
 
+**Repository Engine obligatoire.** Pour chaque nouveau jeu, le plan de ressources est créé par `usine nouveau`. Consulter `Fabrique/REPOSITORY.md`, traiter les ressources par phase avec `usine ressources <jeu>` et suivre le [skill commun](IDLE_GAME_FACTORY/.agents/skills/tycoon-repository-engine/SKILL.md). La chaîne refuse les ressources non traitées, preuves périmées et exclusions non justifiées, y compris lors d'une reprise.
+
 Tu écris une phrase à Claude Code ou à Codex, par exemple « un tycoon sur une fête foraine ». Il fabrique le jeu en entier : bâtiments en 3D, personnages, prix, interface, sons, puis une version Windows à lancer d'un double-clic.
 
 | La référence : la station de ski | Le deuxième jeu : Via Ferrata | Fabriqué par ce dépôt |

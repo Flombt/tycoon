@@ -1,5 +1,7 @@
 # Mémoire des jeux idle et tycoon
 
+**Repository Engine obligatoire.** Pour chaque nouveau jeu, le plan de ressources est créé par `usine nouveau`. Consulter `Fabrique/REPOSITORY.md`, traiter les ressources par phase avec `usine ressources <jeu>` et suivre le [skill commun](IDLE_GAME_FACTORY/.agents/skills/tycoon-repository-engine/SKILL.md). La chaîne refuse les ressources non traitées, preuves périmées et exclusions non justifiées, y compris lors d'une reprise.
+
 Au premier message d’une nouvelle conversation, lire cette page une fois. Elle regroupe les décisions réutilisables du projet. Les [décisions détaillées](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/decisions.md) et les fiches liées précisent chaque règle. Une instruction explicite plus récente de la personne prévaut dans son périmètre.
 
 ## Partir de la demande du jour

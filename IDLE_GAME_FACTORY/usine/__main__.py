@@ -25,7 +25,7 @@ from pathlib import Path
 from atelier import traces
 
 from . import chaine, equipe, modeles, premier_jeu, premiere_minute, skills
-from .commun import Refus, dire, ecrire
+from .commun import Refus, dire, ecrire, lire
 
 
 def outils_premier_jeu(o):
@@ -95,6 +95,15 @@ def main():
     q.add_argument("--id", help="nouvel identifiant en cas de variante")
     q = s.add_parser("produire"); q.add_argument("jeu", nargs="?"); q.add_argument("--jusque", default="livraison", choices=list(chaine.ETAPES))
     q = s.add_parser("etat"); q.add_argument("jeu", nargs="?")
+    q = s.add_parser("ressources", help="plan de couverture Repository Engine et preuves par jeu")
+    q.add_argument("jeu")
+    choix = q.add_mutually_exclusive_group()
+    choix.add_argument("--traiter", metavar="ID")
+    choix.add_argument("--lot", type=Path, help="liste JSON de décisions spécifiques au jeu")
+    q.add_argument("--decision", choices=("applique", "hors-perimetre"))
+    q.add_argument("--note")
+    q.add_argument("--preuve")
+    q.add_argument("--retenir", action="append", help="chemin du dépôt retenu dans un catalogue (répéter)")
     q = s.add_parser("regard", help="préparer la revue visuelle d’un agent qui n’a pas construit le jeu, ou lire son verdict")
     q.add_argument("jeu", nargs="?"); q.add_argument("--verdict", action="store_true", help="contrôler le verdict enregistré")
     q = s.add_parser("audit", help="actualiser les rapports locaux HTML et Markdown des dix domaines de production")
@@ -146,13 +155,35 @@ def main():
                  f'Plan et maquettes · python -m usine previsualiser "{d}"\n'
                  f'Preuves à remplir au fil des étapes · {d / "Fabrique/demarche.json"}\n'
                  'Puis préparer les modèles et leur revue 3D avant la compilation.')
-            dire("  Étape 2 du skill : ouvrir les images, lire les cinq skills de conception. Les autres fiches attendent leur étape.")
+            dire("  Étape 2 du skill : ouvrir les images, lire les cinq skills de conception.")
+            dire(f"  Repository Engine · {d / 'Fabrique/REPOSITORY.md'} · traiter les ressources avant chaque phase.")
         elif o.quoi == "produire":
             p = chaine.Production(chaine.trouver(o.jeu))
             p.produire(o.jusque)
             dire(chaine.resume(p, livrer=o.jusque == "livraison"))
         elif o.quoi == "etat":
             dire(chaine.resume(chaine.Production(chaine.trouver(o.jeu))))
+        elif o.quoi == "ressources":
+            from . import repository
+            p = chaine.Production(chaine.trouver(o.jeu))
+            with chaine.Verrou(p.f):
+                p._charger()
+                if o.traiter:
+                    etats = repository.traiter(p, o.traiter, o.decision, o.note, o.preuve, retenus=o.retenir)
+                elif o.lot:
+                    try:
+                        lot = lire(o.lot)
+                    except (OSError, ValueError) as exc:
+                        raise Refus("Lot de ressources illisible", [str(exc)]) from exc
+                    etats = repository.traiter_lot(p, lot)
+                else:
+                    if o.decision or o.note or o.preuve or o.retenir:
+                        a.error("--decision, --note et --preuve nécessitent --traiter")
+                    etats = repository.preparer(p)
+                for nom, statut in etats.items():
+                    if statut not in ("appliqué", "écarté", "hérité"):
+                        dire(f"  {nom} · {statut}")
+                dire(f"Bilan des ressources · {p.f / repository.RAPPORT}")
         elif o.quoi == "regard":
             from . import regard
             dossier = chaine.trouver(o.jeu)

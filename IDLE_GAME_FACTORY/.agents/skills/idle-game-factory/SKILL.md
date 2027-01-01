@@ -5,6 +5,8 @@ description: Produire un jeu mobile tycoon ou idle complet à partir d'une simpl
 
 # IDLE GAME FACTORY
 
+**Repository Engine actif par défaut.** `usine nouveau` crée le plan. Consulter `Fabrique/REPOSITORY.md` et les sources de `repository-engine.json` avant chaque phase ; suivre [le moteur de couverture](../tycoon-repository-engine/SKILL.md). `usine ressources <jeu> --lot <fichier.json>` enregistre en une fois les décisions distinctes et leurs preuves. Un héritage est contrôlé automatiquement ; une ressource obligatoire ne peut pas être écartée. La production bloque aussi en reprise si une preuve est périmée.
+
 Une phrase suffit. Le but est un jeu Windows jouable et beau. Ne rien faire valider en route : la chaîne contrôle et refuse.
 
 **Priorité par défaut : mode Qualité.** Suivre le [parcours de production et sa direction artistique](references/production-rapide.md) dès la demande. Estimation de 120 à 150 min (2 h à 2 h 30), dont 69 à 90 min pour la modélisation et le paysage à complexité comparable au Karting. Commencer par le budget de 120 min ; investir jusqu'à 150 min là où le résultat visuel le justifie. Le mode Rapide (90 min) et le mode Premium (180 min ou plus) sont réservés aux demandes explicites. Ne pas allonger les contrôles par défaut : 12 min indicatives, preuves critiques, regard extérieur et vérifications ciblées sont identiques dans les trois modes. Les budgets ne sont ni des chronomètres à remplir ni des délais autorisant une livraison incomplète. Faire confiance au socle validé tant que ses entrées restent identiques.

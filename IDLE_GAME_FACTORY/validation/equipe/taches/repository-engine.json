@@ -1,0 +1,20 @@
+{
+  "titre": "Repository Engine obligatoire pour les nouvelles productions",
+  "controle": "51 tests des modules repository_engine, demarche, demarrage et reprise réussis ; puis 29 tests repository_engine et audit réussis, avec le témoin ajouté de découverte d'un nouveau skill. Missions equipe capitalisation et publication réussies (34 spécialités et 307 sources attribuées). Catalogue construit : 72 familles, 888 entrées de fichier. Tests Python sans lancement de Unity ni livraison de jeu.",
+  "livrables": [
+    "AGENTS.md",
+    "CLAUDE.md",
+    "MEMOIRE.md",
+    "README.md",
+    ".claude/skills/tycoon-repository-engine/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-repository-engine/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/__main__.py",
+    "IDLE_GAME_FACTORY/usine/chaine.py",
+    "IDLE_GAME_FACTORY/usine/equipe.py",
+    "IDLE_GAME_FACTORY/usine/premier_jeu.py",
+    "IDLE_GAME_FACTORY/usine/repository.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_repository_engine.py"
+  ]
+}
