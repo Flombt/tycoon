@@ -4,6 +4,8 @@ La référence est la station de ski (Snowlift Valley), faite à la main, lot ap
 
 Ouvrir les images avant d'écrire le concept et noter dans `Fabrique/demarche.json` ce que le jeu en reprend. Les comparer aux captures avant de livrer.
 
+Le [mode Qualité](production-rapide.md) vise au-delà d'une scène techniquement correcte : thème reconnaissable sans texte, bâtiments dont les façades et les usages diffèrent, évolution des cinq niveaux lisible, quartiers aux silhouettes propres, transitions soignées et paysage vivant sans répétition criante. Travailler ces points au moment de créer, sur les vues de départ, de progression et du parc maximal. La revue indépendante conserve ses sept points et ses preuves ; le temps artistique supplémentaire ne crée pas une nouvelle campagne de tests.
+
 Commencer par les [captures de Snowlift 1.3.0 et du parc](snowlift.md). Les réglages du nouveau jeu suivent le parc. Les vues de la station gardent leur thème et leurs fonctions propres.
 
 ## Le regard qui bloque la livraison

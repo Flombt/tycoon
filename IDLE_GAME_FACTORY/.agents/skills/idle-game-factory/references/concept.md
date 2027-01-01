@@ -9,7 +9,7 @@ Exemple complet et validé : [parc-aquatique.json](../../../../exemples/parc-aqu
 - Chaque zone apporte une chose jamais vue : autre façon de jouer, autre service ou attraction vedette. La dernière contient la plus spectaculaire.
 - Première zone de 5 ou 6 bâtiments. Ouvrir le guichet, une activité et un service distinct. Les deux derniers reçoivent des clients, rapportent et peuvent être améliorés. L’office gratuit qui ouvre le répertoire s’ajoute tout seul : le régler dans `ambiance.office`, jamais dans `installations`.
 - Chaque palier se voit : une pièce, un étage, une piste, une toiture de plus. Le nom du palier dit laquelle.
-- Repère de taille : 3 zones et 12 à 14 bâtiments donnent environ 3 h. Une demande plus ambitieuse peut monter à 7 zones et 40 bâtiments.
+- Repère de taille : 3 zones et 12 à 14 bâtiments comparables au Karting relèvent du [mode Qualité par défaut](production-rapide.md), estimation de 120 à 150 minutes de fabrication, distincte de `duree_h` (durée jouée). Réserver les 10 à 12 premières minutes à une direction artistique propre au lieu et les 12 à 16 suivantes à la carte et aux cycles. Une demande plus ambitieuse peut monter à 7 zones et 40 bâtiments ; estimer ses besoins propres plutôt que promettre le même temps.
 
 ## Racine
 

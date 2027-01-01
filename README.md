@@ -38,7 +38,7 @@ Pour garder la même base à plusieurs, partager le lien d’un commit précis e
 
 ## Démarrer
 
-La [production rapide](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/production-rapide.md) est le mode par défaut. Cible : 1 h 30 pour un jeu comparable au Karting, avec une priorité forte aux modèles, aux décors et au paysage. Les contrôles critiques restent obligatoires ; les simulations répétées et les preuves encore valides ne doivent pas absorber la création.
+Le [mode Qualité](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/production-rapide.md) est le mode par défaut : estimation de **2 h à 2 h 30 (120 à 150 minutes)** pour un jeu comparable au Karting. 69 à 90 minutes sont consacrées aux modèles 3D et au paysage ; les contrôles restent ciblés (12 minutes indicatives). Demander explicitement le mode Rapide (90 min) pour un prototype ou le mode Premium (180 min ou plus) pour une création plus ambitieuse. Ces budgets guident la production : ils ne permettent jamais de livrer des preuves manquantes ni de masquer un défaut.
 
 Sur un PC **Windows 10 ou 11**, ouvre un nouveau chat dans [Codex](https://developers.openai.com/codex/) ou [Claude Code](https://claude.com/claude-code) avec accès aux fichiers et au terminal.
 
@@ -90,12 +90,15 @@ Codex https://github.com/Flombt/tycoon/blob/main/AGENTS.md
 Claude Code https://github.com/Flombt/tycoon/blob/main/CLAUDE.md
 
 Depuis IDLE_GAME_FACTORY, lance python -B -m usine demarrer avec ma demande d’origine.
-Applique le parcours de production rapide du dépôt (90 minutes visées, priorité à la
-création graphique, validation sélective). Produis le plan et les vues cibles avec usine
-previsualiser. Compose le paysage et les quartiers à ce stade. Consulte le catalogue de
-mécaniques. Avant les modèles définitifs, joue une première minute avec le cycle propre
-au thème. Vérifie la capacité réelle, le premier gain, le premier achat et son effet
-visible. Calibre le premier investissement sur le débit observé dans ce scénario.
+Sauf mode ou durée explicitement demandés, applique le mode Qualité (120 à 150 minutes,
+soit 2 h à 2 h 30). En mode Qualité, consacre 69 à 90 minutes aux modèles 3D et au
+paysage. Dans tous les modes, garde 12
+minutes indicatives pour les contrôles ciblés. Le temps supplémentaire sert à créer,
+pas à répéter des simulations valides. Produis le plan et les vues cibles avec usine
+previsualiser. Compose les quartiers, le relief et le paysage dès ce stade. Consulte le
+catalogue de mécaniques. Avant les modèles définitifs, joue une première minute avec le
+cycle propre au thème. Vérifie la capacité réelle, le premier gain, le premier achat et
+son effet visible. Calibre le premier investissement sur le débit observé dans ce scénario.
 
 Dès la première image, donne envie de rester. Ouvre sur un lieu reconnaissable, prêt et vide :
 bâtiments soignés, vrai paysage de forêts, de clairières et de repères lointains, office en dur,
@@ -107,14 +110,17 @@ Vérifie que le parc monte vers le haut à droite à l’ouverture, après recen
 dézoom, y compris dans un mini-test. Ouvre des quartiers latéraux avec des repères
 lointains et laisse la carte libre au lancement.
 
-Réserve environ la moitié du temps aux modèles et au paysage. Travaille par couches :
-implantation, silhouettes, détails métier, matériaux, végétation, accessoires et vie du parc.
-Crée une attraction vedette et une première installation propres à mon thème. Rends
-leurs cinq niveaux distincts et garde les sources 3D éditables. Utilise les mêmes
-repères pour le modèle, les sièges et les trajets. Donne une silhouette aux visiteurs et
-montre-les en train d’utiliser l’installation. Garde les cadrans circulaires de
-Snowlift. Fais partir un groupe à plein ou 2 secondes après la dernière montée pour un
-manège collectif.
+Travaille par couches : implantation, silhouettes, architecture, détails métier, matériaux,
+végétation, accessoires et vie du parc. Donne une identité visuelle à chaque quartier.
+Crée une attraction vedette et une première installation propres à mon thème ; développe
+leurs cinq niveaux avec des différences de volume, de capacité et d'action visibles.
+Soigne aussi l'office, le parking, les services secondaires et les transitions paysagères.
+Compare les vues de départ, de progression et du parc maximal à la caméra de jeu ;
+corrige les zones encore génériques, vides ou répétitives avant la revue finale.
+Garde les sources 3D éditables. Utilise les mêmes repères pour le modèle, les sièges et
+les trajets. Donne une silhouette aux visiteurs et montre-les en train d’utiliser
+l’installation. Garde les cadrans circulaires de Snowlift. Fais partir un groupe à plein
+ou 2 secondes après la dernière montée pour un manège collectif.
 
 Consulte https://github.com/Flombt/tycoon/blob/main/Integrations/README.md et active les
 briques utiles au brief. MPFB2 prépare un personnage articulé, ND aide à construire une

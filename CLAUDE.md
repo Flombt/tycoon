@@ -1,6 +1,6 @@
 # Tycoon
 
-Pour chaque nouveau jeu, appliquer par défaut le [parcours rapide de production](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/production-rapide.md) : 90 minutes visées, création 3D et paysage prioritaires, preuves valides réutilisées et tests ciblés. Ne pas répéter les simulations sans changement d’entrées ni abandonner un contrôle critique en échec.
+Pour chaque nouveau jeu, appliquer par défaut le [mode Qualité](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/production-rapide.md) : estimation de 120 à 150 minutes (2 h à 2 h 30), dont 69 à 90 minutes pour les modèles 3D et le paysage. Construire par couches, donner une identité propre à chaque quartier et finir la scène à la caméra de jeu. Le mode Rapide (90 minutes) et le mode Premium (180 minutes ou plus) ne s'activent que sur demande explicite. Les 12 minutes indicatives de contrôles ciblés, la réutilisation des preuves et les validations critiques restent les mêmes dans chaque mode ; ne pas relancer une simulation par habitude ni contourner un contrôle en échec.
 
 Ce dépôt sert à fabriquer un jeu mobile de gestion complet à partir d'une phrase, au niveau de la station de ski qui sert de référence. La personne veut un jeu jouable dès la première livraison, sans valider les étapes ni redemander les mêmes corrections.
 

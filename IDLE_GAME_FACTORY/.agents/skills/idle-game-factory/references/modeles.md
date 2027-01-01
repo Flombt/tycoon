@@ -1,6 +1,8 @@
 # Modèles 3D
 
-`python -m usine modeles <jeu> <id> --vue <dossier>` construit un bâtiment et produit une seule planche avec ses cinq niveaux et des visiteurs en place. La regarder après chaque correction, jusqu’au niveau attendu.
+`python -m usine modeles <jeu> <id> --vue <dossier>` construit un bâtiment et produit une seule planche avec ses cinq niveaux et des visiteurs en place. La regarder après chaque lot de corrections, jusqu’au niveau attendu.
+
+En [mode Qualité](production-rapide.md), prévoir 45 à 58 minutes de modélisation sur un parc de taille comparable au Karting. Construire en six couches (volumes, structure, fonction, matières, finitions, progression et vie), en commençant par l'office, l'attraction du départ et la vedette. Adapter aussi les modèles réutilisés ; traiter les formes et accessoires liés au métier, pas uniquement leur teinte. Une planche de travail sert à créer ; les preuves formelles intactes restent réutilisables.
 
 ## Dessiner une enseigne
 
