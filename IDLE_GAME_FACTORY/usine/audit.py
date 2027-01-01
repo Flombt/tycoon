@@ -1,6 +1,7 @@
 """Bilan de production fondé sur les tentatives enregistrées et les constatations vérifiées."""
 from collections import Counter
 from html import escape, unescape
+from pathlib import Path
 import json
 import re
 import unicodedata
@@ -613,12 +614,134 @@ def _html(p, audit, bilan):
 """
 
 
-def generer(p, *, partage=False):
+_A_REVOIR = "À vérifier dans cette production."
+
+
+def _canonique(texte):
+    """Ignorer les différences de casse, d'espacement et de composition Unicode."""
+    return " ".join(unicodedata.normalize("NFKC", texte).casefold().split())
+
+
+def _inventaire(audit):
+    verifier(audit)
+    operations = {}
+    for k in DOMAINES:
+        for i, op in enumerate(audit["couverture"].get(k, {}).get("operations", []), 1):
+            cle = k, _canonique(op["nom"])
+            if cle in operations:
+                raise Refus("Comparaison ambiguë", [f"{k} · opération {i} répétée après normalisation"])
+            operations[cle] = op
+    if not operations:
+        raise Refus("Comparaison sans opération", ["Renseigner les opérations de la grille de référence."])
+    return operations
+
+
+def reprendre(reference):
+    """Reprendre les questions et les niveaux antérieurs, jamais les conclusions du projet."""
+    suivant = base()
+    for (k, _), op in _inventaire(reference).items():
+        domaine = suivant["couverture"][k]
+        domaine["avant"] = reference["couverture"][k]["apres"]
+        domaine["operations"].append(dict(nom=op["nom"], avant=op["apres"], apres=NIVEAUX[0], preuve=_A_REVOIR))
+    return suivant
+
+
+def progression(reference, audit):
+    """Comparer un périmètre fixe. Seuls les libellés de la grille commune et les comptes sortent."""
+    ancien, actuel = _inventaire(reference), _inventaire(audit)
+    erreurs = []
+    for k in DOMAINES:
+        perdu = sum(cle[0] == k for cle in ancien.keys() - actuel.keys())
+        nouveau = sum(cle[0] == k for cle in actuel.keys() - ancien.keys())
+        if perdu or nouveau:
+            erreurs.append(f"{k} · {perdu} opération(s) manquante(s) et {nouveau} ajoutée(s). "
+                           "Vérifier le domaine et le nom, ou établir une nouvelle grille.")
+    compte = {k: Counter() for k in DOMAINES}
+    etapes = [Counter() for _ in range(3)]
+    transitions = Counter()
+    for numero, (cle, op) in enumerate(actuel.items(), 1):
+        if cle not in ancien:
+            continue
+        k = cle[0]
+        avant = ancien[cle]
+        a, b, c = avant["avant"], avant["apres"], op["apres"]
+        if op["avant"] != b:
+            erreurs.append(f"{k} · opération {numero} · le départ diffère du dernier état de référence")
+        preuve = _canonique(op["preuve"])
+        if c != NIVEAUX[0] and (preuve == _canonique(_A_REVOIR)
+                                 or (b != c and preuve == _canonique(avant["preuve"]))):
+            erreurs.append(f"{k} · opération {numero} · fournir une preuve actualisée")
+        for table, etat in zip(etapes, (a, b, c)):
+            table[etat] += 1
+        transitions[b, c] += 1
+        detail = compte[k]
+        detail["perimetre"] += 1
+        for debut, etat in zip(("origine", "reference", "actuel"), (a, b, c)):
+            detail[debut] += etat == "complet"
+        if c == NIVEAUX[0]:
+            detail["a_revoir"] += 1
+        elif b == NIVEAUX[0]:
+            detail["evaluees"] += 1
+        elif NIVEAUX.index(c) > NIVEAUX.index(b):
+            detail["progres"] += 1
+        elif b != c:
+            detail["reculs"] += 1
+        else:
+            detail["stables"] += 1
+    if erreurs:
+        raise Refus("Grilles non comparables", erreurs)
+
+    def ligne(cases):
+        return "| " + " | ".join(map(str, cases)) + " |"
+
+    lignes = ["# Évolution de la couverture", "",
+              f"Les trois relevés portent sur les mêmes {len(ancien)} opérations. "
+              "La couverture stricte compte les opérations complètes, sans pondération. "
+              "Elle ne mesure ni le temps gagné ni la qualité du jeu.", "",
+              "| Relevé | Complètes | Partielles | Absentes | Non évaluées | Couverture stricte |",
+              "| --- | ---: | ---: | ---: | ---: | ---: |"]
+    for nom, table in zip(("Origine", "Référence", "Actuel"), etapes):
+        taux = f"{100 * table['complet'] / len(ancien):.1f} %".replace(".", ",")
+        lignes.append(ligne([nom, *(table[e] for e in reversed(NIVEAUX)), taux]))
+    lignes += ["", "## Par domaine", "",
+               "Les trois colonnes de relevés comptent les opérations complètes. Les cinq dernières "
+               "décrivent le passage de la référence à la grille actuelle. Un point à revoir reste "
+               "non évalué. Une première évaluation ne compte ni comme gain ni comme recul.", "",
+               "| Domaine | Périmètre | Origine | Référence | Actuel | Progrès | Stables | Reculs | Premières évaluations | À revoir |",
+               "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    colonnes = "perimetre origine reference actuel progres stables reculs evaluees a_revoir".split()
+    domaines = [(DOMAINES[k], v) for k, v in compte.items()]
+    for nom, info in domaines + [("**Total**", sum(compte.values(), Counter()))]:
+        lignes.append(ligne([nom, *(info[k] for k in colonnes)]))
+    lignes += ["", "## Transitions", "", "Chaque ligne correspond au niveau de référence et chaque colonne au niveau actuel.", "",
+               "| Référence | Complet | Partiel | Absent | Non évalué |",
+               "| --- | ---: | ---: | ---: | ---: |"]
+    for b in reversed(NIVEAUX):
+        lignes.append(ligne([b.capitalize(), *(transitions[b, c] for c in reversed(NIVEAUX))]))
+    return "\n".join(lignes) + "\n"
+
+
+def generer(p, *, partage=False, reference=None):
     source = p.f / "audit.json"
-    if not source.exists():
-        ecrire(source, base())
+    auto = p.f / "audit-reference.json"
+    if reference is None and auto.exists():
+        reference = auto
+    precedent = None
+    if reference is not None:
+        try:
+            chemin = Path(reference)
+            if chemin.suffix.lower() != ".json" or (source.exists() and chemin.samefile(source)):
+                raise ValueError
+            precedent = lire(chemin)
+            verifier(precedent)
+        except (ValueError, OSError, Refus) as exc:
+            raise Refus("Référence d’audit invalide", ["Choisir un fichier JSON d’audit distinct, lisible et valide."]) from exc
     try:
-        audit = lire(source)
+        audit = lire(source, base())
+        initialiser = not source.exists()
+        if precedent is not None and audit == base():
+            audit = reprendre(precedent)
+            initialiser = True
         bilan = _bilan(p, audit)
         texte = _markdown(p, audit, bilan)
         page = _html(p, audit, bilan)
@@ -627,12 +750,16 @@ def generer(p, *, partage=False):
     sortie = p.f / "AUDIT.md"
     fichiers = [(sortie, texte), (sortie.with_suffix(".html"), page),
                 (p.f / "AUDIT-chiffres.md", chiffres(audit))]
+    if precedent is not None:
+        fichiers.append((p.f / "AUDIT-progression.md", progression(precedent, audit)))
     if partage:
         from .garde_git import trace_personnelle
         extrait = _markdown(p, audit, bilan, partage=True)
         if trace_personnelle(extrait.encode("utf-8")):
             raise Refus("Chemin personnel dans les notes", ["Retirer les chemins du poste avant de préparer le partage."])
         fichiers.append((p.f / "AUDIT-partage.md", extrait))
+    if initialiser:
+        ecrire(source, audit)
     for fichier, contenu in fichiers:
         temp = fichier.with_suffix(fichier.suffix + ".tmp")
         temp.write_text(contenu, encoding="utf-8", newline="\n")

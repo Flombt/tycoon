@@ -98,6 +98,7 @@ def main():
     q.add_argument("jeu", nargs="?"); q.add_argument("--verdict", action="store_true", help="contrôler le verdict enregistré")
     q = s.add_parser("audit", help="actualiser les rapports locaux HTML et Markdown des dix domaines de production")
     q.add_argument("jeu")
+    q.add_argument("--reference", type=Path, help="audit JSON précédent pour comparer les mêmes opérations. Par défaut, Fabrique/audit-reference.json si présent")
     q.add_argument("--partage", action="store_true", help="préparer aussi une copie Markdown sans le journal, à relire avant publication")
     q = s.add_parser("telephone", help="contrôler le projet ou une trace locale sans lancer Unity ou un appareil")
     q.add_argument("jeu")
@@ -161,10 +162,12 @@ def main():
             p = chaine.Production(chaine.trouver(o.jeu))
             with chaine.Verrou(p.f):
                 p._charger()
-                bilan = audit.generer(p, partage=o.partage)
+                bilan = audit.generer(p, partage=o.partage, reference=o.reference)
                 dire(f"Bilan de production · {bilan.with_suffix('.html')}")
                 dire(f"Version Markdown · {bilan}")
                 dire(f"Chiffres sans texte libre · {p.f / 'AUDIT-chiffres.md'}")
+                if o.reference is not None or (p.f / "audit-reference.json").exists():
+                    dire(f"Évolution sur le même périmètre · {p.f / 'AUDIT-progression.md'}")
                 if o.partage:
                     dire(f"Brouillon sans journal · {p.f / 'AUDIT-partage.md'}")
                     dire("Relire les textes et les sources avant toute copie dans docs/experiences/<jeu>/.")

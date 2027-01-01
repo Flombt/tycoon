@@ -53,3 +53,11 @@ Pour chaque défaut, renseigner dans le registre `vu`, `origine`, `cause`, `prev
 Exécuter le plus petit cas qui échouait puis son témoin valide. Pour un rendu, examiner la capture à la caméra du jeu. Faire relire les preuves par `qa-capitalisation` avant livraison. Depuis `IDLE_GAME_FACTORY`, vérifier `python -B -m usine equipe --mission capitalisation`, puis le contrôle ciblé concerné. Le test du registre vérifie les références. Il ne prouve pas le comportement dans le jeu.
 
 Garder le kit réutilisable sans chemins privés, sauvegardes ni ressources propres au jeu. Respecter les autorisations de publication de la tâche en cours.
+
+## Comparer deux bilans de production
+
+Conserver la grille précédente dans un fichier distinct. Avec `python -B -m usine audit "<jeu>" --reference "<ancien-audit.json>"`, la fabrique lit ce bilan sans le modifier. Pour les relectures régulières, placer la référence dans `Fabrique/audit-reference.json`. La commande ordinaire la détecte automatiquement.
+
+Si les notes sont absentes ou correspondent exactement à la trame vierge, le premier passage reprend uniquement les noms d’opérations et les niveaux de départ. Chaque opération reste non évaluée jusqu’à la revue. Les notes déjà saisies restent intactes. Revoir les états et les preuves dans `Fabrique/audit.json`. Une évolution demande une nouvelle preuve, à vérifier sur le fond.
+
+`Fabrique/AUDIT-progression.md` donne les trois relevés, les progrès et reculs par domaine et la matrice des transitions sans texte libre. Les opérations sont rapprochées par domaine et par nom, indépendamment de l’ordre, des espaces ou de la casse. Une opération ajoutée, manquante, en double, renommée ou déplacée empêche la comparaison, tout comme une rupture entre les niveaux de référence et de départ. Si le périmètre a réellement changé, établir une nouvelle grille et conserver la précédente séparément.
