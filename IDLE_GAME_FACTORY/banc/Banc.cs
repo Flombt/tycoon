@@ -154,7 +154,7 @@ static class Banc
         double[] poids = Enumerable.Range(0, n).Select(k => Math.Pow((k + 1.0) / n, courbe)).ToArray();
         const double Debut = 7;
         double ampleur = Math.Max(1, (heures * 3600 - Debut * n) / poids.Sum());
-        s.startingCoins = Math.Max(60, s.facilities.Where(f => f.openLevel > 0).Sum(f => (long)f.fare) * 9);
+        // Le capital initial est un contrat du concept, jamais une variable de tarification.
         var jeu = new ParkSession(s);
         var journal = new List<object>();
         long ouverture = jeu.Tick, dernier = ouverture;

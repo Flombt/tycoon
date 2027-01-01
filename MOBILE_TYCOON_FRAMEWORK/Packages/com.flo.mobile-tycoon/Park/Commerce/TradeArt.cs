@@ -7,17 +7,44 @@ namespace Tycoon.Commerce
     sealed class TradeArt : VisualElement
     {
         public string Kind { get; private set; }
-        public void Set(string symbol) { if (Kind == symbol) return; Kind = symbol; MarkDirtyRepaint(); }
-        public TradeArt(string symbol, float size)
+        readonly bool illustrated;
+        Image illustration;
+        public void Set(string symbol)
+        {
+            if (Kind == symbol) return;
+            Kind = symbol;
+            UpdateIllustration();
+            MarkDirtyRepaint();
+        }
+        public TradeArt(string symbol, float size, bool illustrated=false)
         {
             Kind = symbol;
+            this.illustrated=illustrated;
             style.width = style.height = size;
             style.flexShrink = 0;
             pickingMode = PickingMode.Ignore;
             generateVisualContent += Draw;
+            UpdateIllustration();
+        }
+        void UpdateIllustration()
+        {
+            illustration?.RemoveFromHierarchy();
+            illustration=null;
+            if (!illustrated || string.IsNullOrEmpty(Kind)) return;
+            string path="TycoonCommerce/Offers/"+Kind;
+            // Optional local artwork: the original vector remains usable in older builds and new themes.
+            var texture=Resources.Load<Texture2D>(path);
+            var sprite=texture==null ? Resources.Load<Sprite>(path) : null;
+            if (texture==null && sprite==null) return;
+            illustration=new Image { pickingMode=PickingMode.Ignore, scaleMode=ScaleMode.ScaleToFit };
+            if (sprite!=null) illustration.sprite=sprite; else illustration.image=texture;
+            illustration.style.width=Length.Percent(100);
+            illustration.style.height=Length.Percent(100);
+            Add(illustration);
         }
         void Draw(MeshGenerationContext ctx)
         {
+            if (illustration!=null) return;
             var p = ctx.painter2D;
             float k = contentRect.width / 48;
             Color C(uint c) => new Color32((byte)(c>>16),(byte)(c>>8),(byte)c,255);

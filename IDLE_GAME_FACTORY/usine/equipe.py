@@ -78,6 +78,8 @@ SOURCES["integration-unity"] += " Integrations/Snowlift/Circulation/appliquer.py
 SOURCES["qualite-tests"] += " Integrations/Snowlift/Circulation/Verifier-Sources.py Integrations/Snowlift/Circulation/CirculationChecks.cs"
 SOURCES["integration-unity"] += " Integrations/Snowlift/HorsLigne/appliquer.py"
 SOURCES["qualite-tests"] += " Integrations/Snowlift/HorsLigne/Verifier-Sources.py Integrations/Snowlift/HorsLigne/RewardChecks.cs Integrations/Snowlift/HorsLigne/PacingChecks.cs"
+SOURCES["integration-unity"] += " Integrations/Snowlift/OffresPremium/appliquer.py"
+SOURCES["interface-son"] += " Integrations/Snowlift/OffresPremium/Overlay/**"
 ROLES = (set(SOURCES) - {"pilote"}) | LECTEURS
 PROFILS_CIBLES = {"revue-commit", "revue-push", "suivi-publication", "qa-eau-visuelle", "qa-navigation"}
 

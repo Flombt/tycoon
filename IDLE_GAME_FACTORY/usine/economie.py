@@ -415,7 +415,7 @@ def premier_choix(concept, prix):
         return
     double = choix.get("guichet") == "places"
     cout = cout_choix(concept)
-    prix["depart"] = 0
+    prix["depart"] = concept.get("capital_initial", 100)
     # La vente qui atteint le prix peut le dépasser : aucune autre offre ne doit devenir payable au même instant.
     ecart = max([1] + [i.get("prix") or 0 for i in concept["installations"] if i["zone"] == 0 and i.get("ouvert")])
 

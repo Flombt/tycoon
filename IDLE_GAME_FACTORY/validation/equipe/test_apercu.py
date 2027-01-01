@@ -44,7 +44,7 @@ class Apercu(unittest.TestCase):
                 self.assertEqual(site["id"], concept["id"])
                 self.assertEqual(site["nodes"], plan["noeuds"])
                 self.assertEqual(site["edges"], plan["aretes"])
-                self.assertEqual(site["startingCoins"], 0)
+                self.assertEqual(site["startingCoins"], 100)
                 self.assertEqual(site["goals"], [])
                 entree = next(i for i in site["facilities"] if i["role"] == "entrance")
                 activite = next(i for i in site["facilities"] if i["role"] == "activity" and i["openLevel"])
@@ -52,7 +52,7 @@ class Apercu(unittest.TestCase):
                 self.assertEqual(activite["queue"], plan["terrains"][activite["id"]]["queue"])
                 self.assertGreater(entree["speedCosts"][0], 0)
                 self.assertEqual(entree["speedCosts"][0], activite["levels"][activite["openLevel"]]["cost"])
-                self.assertEqual(entree["speedCosts"][0], 2 * entree["fare"])
+                self.assertEqual(entree["speedCosts"][0], 100 + 2 * entree["fare"])
 
     def test_elevation_et_tarif_derives_du_concept(self):
         concept, _ = self.installer()
@@ -67,7 +67,7 @@ class Apercu(unittest.TestCase):
         self.assertEqual(apres["movement"], "elevation")
         self.assertNotEqual(avant["movement"], apres["movement"])
         guichet = next(i for i in apres["site"]["facilities"] if i["role"] == "entrance")
-        self.assertEqual(guichet["speedCosts"][0], 2 * entree["prix"])
+        self.assertEqual(guichet["speedCosts"][0], 100 + 2 * entree["prix"])
 
     def test_plan_absent_ou_perime(self):
         with self.assertRaisesRegex(ValueError, "dossier"):
@@ -103,7 +103,7 @@ class Apercu(unittest.TestCase):
         p = lecteur.apercu_parc(self.jeu)
         self.assertEqual(p["activity"], autre["id"])
         lieux = {i["id"]: i for i in p["site"]["facilities"]}
-        prix = 3 * lieux["accueil"]["fare"]
+        prix = 100 + 3 * lieux["accueil"]["fare"]
         self.assertEqual(lieux["accueil"]["speedCosts"][0], prix)
         self.assertEqual(lieux["jeux"]["levels"][1]["cost"], prix)
         self.assertEqual(lieux["carrousel"]["levels"][1]["cost"], 0)
@@ -122,8 +122,8 @@ class Apercu(unittest.TestCase):
         lieux = {i["id"]: i for i in p["site"]["facilities"]}
         self.assertEqual(lieux["accueil"]["speedCosts"][0], 0)
         self.assertEqual(lieux["accueil"]["levels"][1]["cost"], 0)
-        self.assertEqual(lieux["accueil"]["levels"][2]["cost"], 15)
-        self.assertEqual(lieux["carrousel"]["levels"][1]["cost"], 15)
+        self.assertEqual(lieux["accueil"]["levels"][2]["cost"], 115)
+        self.assertEqual(lieux["carrousel"]["levels"][1]["cost"], 115)
 
     def preuve(self, double=False):
         """Mesures synthétiques pour le contrat de lecture, sans exécuter Unity."""
@@ -136,12 +136,12 @@ class Apercu(unittest.TestCase):
         for nom, image in zip(lecteur.CAPTURES, ("espace/accueil.png", "espace/panorama.png", "snowlift-130/accueil.png")):
             (self.jeu / nom).write_bytes((vues / image).read_bytes())
         base = dict(tick=1800, completed=2, waiting=2, firstCompletionTick=820, purchaseTick=0,
-                    waitingTicks=2200, coins=26, purchased=False, gross=26, debit=0, firstGainTick=20,
+                    waitingTicks=2200, coins=126, purchased=False, gross=26, debit=0, firstGainTick=20,
                     cycleStartTick=100, cycleEndTick=820, gateServiceTicks=150, gateSales=4,
-                    gateSlots=1, beforePurchase=8, afterPurchase=8, upgradeTick=0, firstUpgradeSaleTick=0,
+                    gateSlots=1, beforePurchase=108, afterPurchase=108, upgradeTick=0, firstUpgradeSaleTick=0,
                     gateRevenue=16, activityRevenue=10, otherRevenue=0,
                     slots=6, peakRiders=2, gateRate=8.5)
-        achat = dict(base, purchased=True, purchaseTick=200, debit=8, afterPurchase=0, coins=18)
+        achat = dict(base, purchased=True, purchaseTick=200, debit=108, afterPurchase=0, coins=18)
         r = dict(schema=1, mechanic="parc", source=p["source"], activity=p["activity"], gateUpgrade=p["gateUpgrade"], provisional=True,
                  passed=True, errors=[], captures=list(lecteur.CAPTURES), ticksPerSecond=30,
                  warmTicks=0, decisionTick=200, movementTick=460, baseline=base,

@@ -141,9 +141,16 @@ def commerce():
     for symbol in ("gem", "gift", *ICONES):
         if f'case "{symbol}":' not in icons:
             d.append("Pictogramme sans dessin · " + symbol)
-    for name in ("absence-simple", "absence-double", "absence-triple", "payer-triple", "annuler-video", "passer-escale", "valider-change", "valider-achat"):
+    for name in ("absence-simple", "absence-double", "absence-triple", "payer-triple", "annuler-video", "voir-escale", "valider-change", "valider-achat"):
         if f'"{name}"' not in pages:
             d.append("Action absente · " + name)
+    offre = pages.split("public void OpenOffer()", 1)[-1].split("void Watch(", 1)[0]
+    if "passer-escale" in offre or offre.count('Command(content,"voir-escale"') != 1 or "market-offer-gain" not in offre:
+        d.append("Récompense : un seul bouton vidéo avec le gain, sans Passer")
+    if "chip.style.right=7" not in panel or "chip.style.left=StyleKeyword.Auto" not in panel or "market-offer-card" not in styles:
+        d.append("Récompense : raccourci à droite et carte compacte obligatoire")
+    if "TycoonCommerce/Offers/" not in icons or "ScaleMode.ScaleToFit" not in icons:
+        d.append("Récompense : illustrations locales thématiques manquantes")
     d.extend(_evenements((USINE / "exemples").glob("*.json")))
     tests = SOCLE / "Tools/Commerce/serveur"
     result = subprocess.run([sys.executable, "-B", "-m", "unittest", "-q", "test_service"], cwd=tests,

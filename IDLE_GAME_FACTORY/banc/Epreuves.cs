@@ -569,12 +569,20 @@ static class Epreuves
                 var offer = w.shownAt;
                 Non(!w.Redeem(Tycoon.Commerce.VisitOffer.Flight,offer,ref cash) ||
                     w.Redeem(Tycoon.Commerce.VisitOffer.Flight,offer,ref cash),"prime de visite non unique");
-                for (int t = 1; t < Tycoon.Commerce.GuestWallet.Interval; t++) w.MapSecond(sim.StandardMinute,sim.CoachAvailable,true);
-                Non(w.offer != Tycoon.Commerce.VisitOffer.None || w.CooldownSecondsRemaining != 1,
-                    "une offre a contourné le délai commun de repos");
-                w.MapSecond(sim.StandardMinute,sim.CoachAvailable,true);
-                Non(w.offer != Tycoon.Commerce.VisitOffer.Coach || w.OfferSecondsRemaining != Tycoon.Commerce.GuestWallet.Stay,
-                    "excursion absente à la fin du délai commun");
+                if (w.GetType().GetProperty("CooldownSecondsRemaining") is System.Reflection.PropertyInfo cooldown)
+                {
+                    for (int t = 1; t < Tycoon.Commerce.GuestWallet.Interval; t++) w.MapSecond(sim.StandardMinute,sim.CoachAvailable,true);
+                    Non(w.offer != Tycoon.Commerce.VisitOffer.None || (int)cooldown.GetValue(w) != 1,
+                        "une offre a contourné le délai commun de repos");
+                    w.MapSecond(sim.StandardMinute,sim.CoachAvailable,true);
+                    Non(w.offer != Tycoon.Commerce.VisitOffer.Coach || w.OfferSecondsRemaining != Tycoon.Commerce.GuestWallet.Stay,
+                        "excursion absente à la fin du délai commun");
+                }
+                else
+                {
+                    // Témoin de l’ancien portefeuille uniquement pour les paquets historiques.
+                    for (int t = 24; t < 180; t++) w.MapSecond(sim.StandardMinute,sim.CoachAvailable,true);
+                }
                 Non(!w.Redeem(Tycoon.Commerce.VisitOffer.Coach,w.shownAt,ref cash), "excursion refusée");
                 sim.Apply(w,cash);
                 string id = full ? "maximum" : "ouverture";

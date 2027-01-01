@@ -3,7 +3,7 @@ import math
 
 from . import parking, parkings
 from atelier.escales import choix
-from .conception import MODES
+from .conception import MODES, capital_initial
 
 VITESSE = {"entrance": "Caissiers", "activity": "Animateurs", "change": "Entretien", "food": "Cuisine", "drink": "Service", "toilet": "Entretien",
            "rest": "Entretien", "shop": "Vendeurs"}
@@ -96,11 +96,11 @@ def tarif_unitaire(prix, coefficient=1):
 
 
 def cout_choix(concept):
-    """Nombre de billets au prix du guichet au niveau déjà ouvert (ParkSession.Fare)."""
+    """Capital de départ plus les billets à gagner avant ce choix volontaire."""
     entree = next(i for i in concept["installations"] if i["role"] == "entrance")
     base = tarif_unitaire(entree["prix"])
     billet = round(base * (10 + 3 * (entree["ouvert"] - 1)) / 10)
-    return concept.get("premier_choix", {}).get("billets", 2) * billet
+    return capital_initial(concept) + concept.get("premier_choix", {}).get("billets", 2) * billet
 
 
 def affluence(c):
@@ -163,7 +163,7 @@ def assembler(c, carte, fiches=None, prix=None):
     marche = c.get("promenade")
     promenade = (dict(strollEvery=marche["frequence"], strollExtraSeconds=marche["supplement_s"])
                  if marche else {})
-    return dict(eventName=event["titre"], eventIcon=event["icone"], eventReason=event["raison"], schema=2, id=c["id"], title=c["titre"], theme=c["theme"], currency=c.get("monnaie", "pièces"), startingCoins=prix.get("depart", 100),
+    return dict(eventName=event["titre"], eventIcon=event["icone"], eventReason=event["raison"], schema=2, id=c["id"], title=c["titre"], theme=c["theme"], currency=c.get("monnaie", "pièces"), startingCoins=capital_initial(c),
                 offlineLimitSeconds=7200, offlineRate=0.2, walkSpeed=1.48, maxVisitors=a.get("visiteurs", affluence(c)),
                 arrival=dict(gapMin=a.get("intervalle", INTERVALLE)[0], gapMax=a.get("intervalle", INTERVALLE)[1], busShare=min(0.15, a.get("navette", 0.15)),
                              appealGain=a.get("attrait", 0.11), groupMin=1, groupMax=4),

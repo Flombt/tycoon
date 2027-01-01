@@ -29,7 +29,6 @@
         </ui:VisualElement>
         <ui:VisualElement name="options">
           <ui:Toggle name="reduced" label="Mouvements réduits" />
-          <ui:Button name="save" text="Enregistrer" class="choice" />
           <ui:Label name="storage" class="quiet" />
           <ui:Label class="quiet" text="Glisser pour déplacer. Pincer ou utiliser la molette pour zoomer." />
         </ui:VisualElement>

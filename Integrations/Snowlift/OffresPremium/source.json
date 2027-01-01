@@ -1,0 +1,12 @@
+{
+  "Windows": {
+    "Assets/Snowlift/Commerce/TradeArt.cs": "c41e02b58ddba0711130e36c6295ae503223ad7f4de88c9ac9b78336f1bcca9f",
+    "Assets/Snowlift/Commerce/TradePages.cs": "3d8b7d600165d6980440976f3fdc32471f9324c12131a4727049b1ce547762a4",
+    "Assets/Snowlift/Commerce/TradePanel.cs": "5193fca24930cb2b1638b1f0be7fcd1d59b1912a81a92ae48351dd1f738ccfc7"
+  },
+  "Android": {
+    "Assets/Snowlift/Commerce/TradeArt.cs": "c41e02b58ddba0711130e36c6295ae503223ad7f4de88c9ac9b78336f1bcca9f",
+    "Assets/Snowlift/Commerce/TradePages.cs": "6501ce9b77eeae69e994edb9b22a97e3629c1d44d4e86596ae4f32017a3d78e6",
+    "Assets/Snowlift/Commerce/TradePanel.cs": "5193fca24930cb2b1638b1f0be7fcd1d59b1912a81a92ae48351dd1f738ccfc7"
+  }
+}

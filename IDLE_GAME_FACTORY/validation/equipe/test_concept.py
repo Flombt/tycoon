@@ -29,6 +29,19 @@ class ContratConcept(unittest.TestCase):
                 self.assertIs(conception.exiger(c), c)
                 self.assertEqual(original, c)
 
+    def test_capital_initial_independant_des_prix(self):
+        from usine.assemblage import assembler, cout_choix
+        from usine.carte import generer
+        c = conception.ouverture(copy.deepcopy(EXEMPLES[1]))
+        plan = generer(c, essais=40)
+        self.assertEqual(assembler(c, plan, prix={"depart": 999})["startingCoins"], 100)
+        c["capital_initial"] = 230
+        self.assertEqual(assembler(c, plan)["startingCoins"], 230)
+        self.assertGreater(cout_choix(c), 230)
+        for valeur in (-1, True, 1.5, "100"):
+            c["capital_initial"] = valeur
+            self.refus(c, "capital_initial")
+
     def test_tarif_gratuit_et_plancher_des_prix_positifs(self):
         from usine.assemblage import CRANS, assembler, tarif_unitaire
         from usine.carte import generer

@@ -33,12 +33,12 @@ SKILLS = {
     "mobile-tycoon": ("compilation", "obligatoire"),
     "tycoon-bugs": ("concept", "obligatoire"),
     "tycoon-essais": ("epreuves", "obligatoire"),
-    "tycoon-interface": ("revue", "obligatoire"),
+    "tycoon-interface": ("concept", "obligatoire"),
     "tycoon-capitalisation": ("livraison", "obligatoire"),
     "tycoon-publication": ("livraison", "conditionnel"),
-    "tycoon-boutique": ("revue", "herite"),
-    "tycoon-retour": ("revue", "herite"),
-    "tycoon-publicites": ("revue", "herite"),
+    "tycoon-boutique": ("concept", "obligatoire"),
+    "tycoon-retour": ("concept", "obligatoire"),
+    "tycoon-publicites": ("concept", "obligatoire"),
     "intent-engine": ("concept", "conditionnel"),
     "tycoon-outils-externes": ("modeles", "conditionnel"),
     "simulation-unity": ("compilation", "conditionnel"),
@@ -57,7 +57,7 @@ GUIDES = {
     "modeles": ("modeles", "obligatoire"),
     "deplacements": ("modeles", "obligatoire"),
     "squelette": ("compilation", "obligatoire"),
-    "commerce": ("economie", "obligatoire"),
+    "commerce": ("concept", "obligatoire"),
     "essais": ("epreuves", "obligatoire"),
     "snowlift": ("revue", "obligatoire"),
     "telephone": ("livraison", "conditionnel"),
@@ -192,10 +192,11 @@ def contextualiser(p, ressources):
 
 
 def signature_commerce(racine=IDLE):
-    """Les guides hérités font partie de la clé de la revue, pas de la compilation."""
+    """Les règles de commerce et interface signent aussi la revue, pas la compilation."""
     racine = Path(racine)
     motifs = [f"{base}/{nom}/**/*.md" for base in (RACINE_SKILLS, ".claude/skills")
-              for nom in ("tycoon-boutique", "tycoon-retour", "tycoon-publicites")]
+              for nom in ("tycoon-boutique", "tycoon-retour", "tycoon-publicites", "tycoon-evenements", "tycoon-interface")]
+    motifs.append(f"{REFS}/commerce.md")
     return tuple((f, _sha(racine / f)) for f in _fichiers(racine, motifs))
 
 

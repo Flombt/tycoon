@@ -736,7 +736,7 @@ namespace MobileTycoon.Park
             var state=game.Session.State;
             var saved=state.wallet.Copy();
             var wallet=state.wallet;
-            wallet.flightAt=wallet.clock+1;
+            wallet.nextOfferAt=wallet.flightAt=wallet.clock+1;
             wallet.MapSecond(game.Session.StandardMinute,true,true);
             float limit=Time.realtimeSinceStartup+13;
             while (!game.World.Stopped && Time.realtimeSinceStartup < limit) yield return null;
@@ -749,14 +749,21 @@ namespace MobileTycoon.Park
             game.View.Aim(center,12,true);
             yield return new WaitForSecondsRealtime(.35f);
             yield return Shot("1-vehicule");
+            var chip = Hud.Screen_.Q<Button>("escale");
+            if (chip == null || chip.worldBound.center.x < Hud.Screen_.worldBound.center.x || chip.worldBound.width > 90) Fault("Offre latérale non compacte à droite.");
+            if (chip != null && chip.Q<Image>() == null) Fault("Illustration thématique locale absente du raccourci.");
             yield return Tap("escale");
             if (market.ScreenId != "escale") Fault("Impossible de toucher l’événement.");
+            if (Hud.Screen_.Q("passer-escale") != null || Hud.Screen_.Q<Label>(className:"market-offer-gain") == null) Fault("Récompense : un seul bouton avec gain attendu.");
+            if (Hud.Screen_.Q("market-card")?.Q<Image>() == null) Fault("Illustration de la récompense absente.");
+            yield return Shot("1-offre-vol");
             yield return Tap("voir-escale");
             yield return Tap("annuler-video");
             if (market.ScreenId != "escale" || state.wallet.offer==Tycoon.Commerce.VisitOffer.None)
                 Fault("Annuler une vidéo consomme la prime.");
             else Checked("Vidéo interrompue sans consommation de l’offre");
-            yield return Tap("passer-escale");
+            yield return Tap("fermer-commerce");
+            if (market.IsOpen || state.wallet.offer!=Tycoon.Commerce.VisitOffer.None) Fault("La croix ne refuse pas l’offre.");
             game.Recenter();
             // The coach can still be parked when the following delivery reaches the gate.
             // Simulate this short overlap with the actual coach, keeping its passengers on board.
@@ -774,7 +781,7 @@ namespace MobileTycoon.Park
                 state.coachArrival = game.Session.Tick;
                 yield return null;
                 if (!market.BayFree) Fault("La voie du car bloque la visite après le stationnement.");
-                wallet.flightAt = wallet.clock + 1;
+                wallet.nextOfferAt = wallet.flightAt = wallet.clock + 1;
                 wallet.MapSecond(game.Session.StandardMinute, game.Session.CoachAvailable, market.BayFree);
                 limit = Time.realtimeSinceStartup + 14;
                 while (!game.World.Stopped && Time.realtimeSinceStartup < limit)
@@ -800,7 +807,12 @@ namespace MobileTycoon.Park
                     else
                     {
                         Checked("Offre identique par le bouton et par le véhicule avec un car à quai");
-                        yield return Tap("passer-escale");
+                        var shade = Hud.Screen_.Q("market-shade");
+                        var modal = Hud.Screen_.Q("market-card");
+                        var root = Hud.Screen_.panel.visualTree.worldBound;
+                        var point = new Vector2(modal.worldBound.center.x, (shade.worldBound.yMin + modal.worldBound.yMin) * .5f);
+                        yield return Click(new Vector2(point.x / root.width * Screen.width, Screen.height - point.y / root.height * Screen.height));
+                        if (market.IsOpen || state.wallet.offer!=Tycoon.Commerce.VisitOffer.None || Hud.IsOpen) Fault("Toucher hors carte : offre non refusée ou clic transmis.");
                         limit = Time.realtimeSinceStartup + 14;
                         while (game.World.EventBounds.HasValue && Time.realtimeSinceStartup < limit)
                         {
@@ -820,8 +832,25 @@ namespace MobileTycoon.Park
             finally
             {
                 state.coachArrival = oldArrival;
-                wallet.queue = queue;
+                state.wallet.queue = queue;
                 game.Speed = speed;
+            }
+            wallet=state.wallet;
+            // Une deuxième famille d'offre doit avoir une illustration propre, non un pictogramme de repli.
+            if (game.Session.CoachAvailable)
+            {
+                wallet.nextOfferAt = wallet.coachAt = wallet.clock + 1;
+                wallet.flightAt = wallet.clock + Tycoon.Commerce.GuestWallet.Interval;
+                wallet.MapSecond(game.Session.StandardMinute,true,true);
+                yield return null;
+                if (state.wallet.offer != Tycoon.Commerce.VisitOffer.Coach) Fault("Offre car absente en recette.");
+                else
+                {
+                    yield return Tap("escale");
+                    if (market.ScreenId != "escale" || Hud.Screen_.Q("market-card")?.Q<Image>() == null) Fault("Illustration locale du car absente.");
+                    yield return Shot("1-offre-car");
+                    yield return Tap("fermer-commerce");
+                }
             }
             wallet=state.wallet;
             wallet.RememberReturn(120,3600);

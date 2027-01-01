@@ -56,7 +56,6 @@ namespace MobileTycoon
             Find<Button>("settings").clicked += () => { game.CloseSheet(); Open(options, "Réglages"); };
             Find<Button>("facilities").clicked += () => { game.CloseSheet(); Open(catalogue, "Bâtiments"); };
             Find<Button>("close").clicked += game.CloseSheet;
-            Find<Button>("save").clicked += () => game.Save(true);
             reduced.RegisterValueChangedCallback(e => game.SetReducedMotion(e.newValue));
             list = new Button[site.facilities.Length];
             for (int i = 0; i < list.Length; i++)

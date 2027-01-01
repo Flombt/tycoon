@@ -11,7 +11,7 @@ namespace MobileTycoon.Park
         public int schema = 2;
         public string id, title, theme, currency;
         public string eventName, eventIcon, eventReason;
-        public long startingCoins = 60;
+        public long startingCoins = 100;
         public int offlineLimitSeconds = 7200;
         public float offlineRate = .2f, walkSpeed = 1.48f;
         public int strollEvery, strollExtraSeconds;   // optional, both zero for earlier sites

@@ -135,7 +135,7 @@ def apercu_parc(jeu):
         raise ValueError("Le prochain palier de l’activité choisie doit ajouter des places.")
     guichet = choix.get("guichet", "vitesse")
     prix = assemblage.cout_choix(concept)
-    site.update(startingCoins=0, goals=[])
+    site.update(goals=[])
     activite["levels"][niveau]["cost"] = prix
     if guichet == "places":
         entree["levels"][entree["openLevel"]]["cost"] = prix
@@ -255,7 +255,7 @@ def instantane_valide(donnees):
             and donnees.get("source") == signature({k: v for k, v in donnees.items() if k != "source"}))
 
 
-def verifier_achats(r, entree, activite, double, prix, seuls):
+def verifier_achats(r, entree, activite, double, prix, seuls, capital=0):
     """Relier le débit à la fin effective des travaux et aux ventes de chaque établissement."""
     champs = ("gateSlots", "beforePurchase", "afterPurchase", "upgradeTick", "firstUpgradeSaleTick",
               "gateRevenue", "activityRevenue", "otherRevenue")
@@ -271,7 +271,7 @@ def verifier_achats(r, entree, activite, double, prix, seuls):
         guichets = entree["levels"][entree["openLevel"] - 1 + int(agrandie)]["slots"]
         if b["gateSlots"] != guichets:
             defauts.append(f"{nom} · nombre de guichets étranger au niveau acheté.")
-        if (b["beforePurchase"] != base["beforePurchase"] or not prix <= b["beforePurchase"] <= b["gross"]
+        if (b["beforePurchase"] != base["beforePurchase"] or not prix <= b["beforePurchase"] <= capital + b["gross"]
                 or b["beforePurchase"] - b["afterPurchase"] != b["debit"]):
             defauts.append(f"{nom} · solde avant ou après achat incohérent.")
         if (b["gateRevenue"] + b["activityRevenue"] + b["otherRevenue"] != b["gross"]
@@ -328,7 +328,7 @@ def verifier_mesures_parc(r, donnees):
     temps_guichet = round(caisse["seconds"] * HZ)
     seuls = sum(i["openLevel"] > 0 for i in site["facilities"]) == 2
     deux_tarifs = niveau == entree["openLevel"] == 1 and seuls
-    if (site["startingCoins"] != 0 or prix <= 0 or prix != apres["cost"] or apres["slots"] <= avant["slots"]):
+    if (type(site["startingCoins"]) is not int or not 0 <= site["startingCoins"] < prix or prix != apres["cost"] or apres["slots"] <= avant["slots"]):
         return ["Les deux achats doivent avoir le même prix positif et le palier doit ajouter des places."]
     defauts = []
     champs = ("gross", "debit", "firstGainTick", "cycleStartTick", "cycleEndTick",
@@ -338,7 +338,7 @@ def verifier_mesures_parc(r, donnees):
         if not compteurs(b, champs) or not comparaison.nombre(b.get("gateRate")) or not b["gateRate"]:
             return [f"{nom} · mesures du parc absentes ou invalides."]
         minimum = b["completed"] * activite["fare"] + b["gateSales"] * entree["fare"]
-        if (b["debit"] != (0 if nom == "baseline" else prix) or b["gross"] != b["coins"] + b["debit"]
+        if (b["debit"] != (0 if nom == "baseline" else prix) or b["gross"] != b["coins"] + b["debit"] - site["startingCoins"]
                 or b["gross"] < minimum or (deux_tarifs and nom != "capacity" and not (double and nom == "cadence")
                                           and b["gross"] != minimum)):
             defauts.append(f"{nom} · débit ou solde incohérent avec le prix et les ventes.")
@@ -364,7 +364,7 @@ def verifier_mesures_parc(r, donnees):
     elif guichet["gateServiceTicks"] >= base["gateServiceTicks"] or guichet["gateRate"] < base["gateRate"]:
         defauts.append("La durée du service doit diminuer uniquement après l’achat au guichet.")
     if "gateUpgrade" in donnees:
-        defauts.extend(verifier_achats(r, entree, activite, double, prix, seuls))
+        defauts.extend(verifier_achats(r, entree, activite, double, prix, seuls, site["startingCoins"]))
     return defauts
 
 

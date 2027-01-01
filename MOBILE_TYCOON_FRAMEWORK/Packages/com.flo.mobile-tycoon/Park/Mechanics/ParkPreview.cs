@@ -48,7 +48,7 @@ namespace MobileTycoon.Mechanics
             if (string.IsNullOrEmpty(path)) throw new ArgumentException("Indiquer -park-preview et le fichier du parc.");
             preview = JsonUtility.FromJson<ParkInput>(File.ReadAllText(path));
             if (preview == null || preview.schema != 1 || !preview.provisional || preview.site == null ||
-                preview.site.startingCoins != 0 || string.IsNullOrEmpty(preview.source))
+                preview.site.startingCoins < 0 || string.IsNullOrEmpty(preview.source))
                 throw new FormatException("Instantané de parc provisoire invalide.");
             ResetPark();
             ride = Array.FindIndex(park.Site.facilities, f => f.id == preview.activity && f.role == "activity" && f.openLevel > 0);
@@ -509,7 +509,7 @@ namespace MobileTycoon.Mechanics
             result.slots = park.Slots(ride);
             result.gateSlots = park.Slots(park.Gate);
             result.gateRate = park.Now(park.Gate).PerMinute;
-            if (result.coins + result.debit != result.gross ||
+            if (result.coins + result.debit != preview.site.startingCoins + result.gross ||
                 result.gateRevenue + result.activityRevenue + result.otherRevenue != result.gross)
                 throw new InvalidOperationException("Le solde diffère des ventes moins le seul achat.");
             ShowPark();

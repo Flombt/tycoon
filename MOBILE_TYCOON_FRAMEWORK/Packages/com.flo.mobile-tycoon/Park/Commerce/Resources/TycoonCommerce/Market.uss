@@ -39,7 +39,8 @@
 .market-gem.gift .market-plus { background-color: #008456; }
 .valley .market-chip {
     position: absolute;
-    left: 7px;
+    right: 7px;
+    left: auto;
     top: 31%;
     height: 53px;
     min-width: 50px;
@@ -80,6 +81,21 @@
 .market-card .market-head .market-title { color: #ffffff; font-size: 21px; -unity-font-style: bold; flex-grow: 1; margin-left: 7px; }
 .market-card .market-close { width: 46px; height: 46px; background-color: #fff; border-radius: 22px; padding: 0; }
 .market-card .market-paper { background-color: #f3f8ff; padding: 10px; border-radius: 17px; flex-shrink: 1; }
+.market-card.market-offer-card {
+    width: 76%; max-width: 292px; background-color: #fffcf5;
+    border-color: #eee9dc; border-bottom-color: #b2c6cd; border-bottom-width: 3px;
+    border-radius: 21px; padding: 0 8px 8px 8px;
+}
+.market-card.market-offer-card .market-head { height: 46px; padding-left: 10px; padding-right: 0; }
+.market-card.market-offer-card .market-head .market-title { color: #233d54; font-size: 19px; margin-left: 0; white-space: normal; }
+.market-card.market-offer-card .market-close { width: 44px; height: 44px; min-height: 44px; border-width: 0; background-color: rgba(0,0,0,0); }
+.market-card.market-offer-card .market-paper { background-color: #fffcf5; padding: 0 3px 3px 3px; }
+.market-card .market-offer-hero { height: 124px; align-items: center; justify-content: center; background-color: #e2f1f7; border-radius: 13px; }
+.market-card .market-offer-cta { min-height: 52px; padding: 4px 8px; align-items: center; background-color: #1e6f7d; border-bottom-color: #124958; border-radius: 12px; }
+.market-card .market-offer-copy { flex-grow: 1; flex-shrink: 1; min-width: 0; align-items: stretch; justify-content: center; }
+.market-card .market-offer-cta .market-offer-gain { color: white; font-size: 19px; white-space: normal; margin: 0; }
+.market-card .market-offer-cta .market-offer-condition { color: #d9eaff; font-size: 11px; margin: 0; }
+.market-card .market-offer-cta:disabled .market-offer-gain, .market-card .market-offer-cta:disabled .market-offer-condition { color: #596779; }
 .market-card .market-scroll { flex-shrink: 1; min-height: 46px; }
 .market-card .market-scroll .unity-scroll-view__content-container { align-items: stretch; }
 .market-copy {
@@ -103,6 +119,7 @@
 .market-card .market-action .market-copy { margin-left: 4px; }
 .market-card .market-pay { background-color: #7441bc; border-color: #48227c; }
 .market-card .market-video { background-color: #1164bd; border-color: #0c407c; }
+.market-card .market-video.market-offer-cta { background-color: #1e6f7d; border-bottom-color: #124958; }
 .market-card .market-ok { background-color: #008456; border-color: #00503d; }
 .market-card .market-ok .market-copy, .market-card .market-pay .market-copy, .market-card .market-video .market-copy { color: #fff; }
 .market-card .market-button:disabled .market-copy { color: #586679; }

@@ -83,6 +83,8 @@ static class Flux
         var j = s.Ouvrir();
         if (j.Tick != 0 || j.Visitors.Count != 0 || j.State.cars.Count != 0)
             defauts.Add("ouverture : la nouvelle partie doit commencer au tick zéro, sans visiteur ni voiture");
+        if (j.Coins != s.startingCoins || j.State.earned != 0)
+            defauts.Add($"ouverture : solde initial {j.Coins}, attendu {s.startingCoins}, aucune recette préalable");
         premiere = -1;
         int first = -1, stall = -1, group = 0;
         bool parked = false, departed = false, reused = false;

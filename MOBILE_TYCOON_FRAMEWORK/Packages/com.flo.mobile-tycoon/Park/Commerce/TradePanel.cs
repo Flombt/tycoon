@@ -17,7 +17,7 @@ namespace Tycoon.Commerce
         readonly IStoreServices store;
         readonly VisualElement screen, overlay, card;
         readonly Button shortcut, chip;
-        readonly Label gemCount, chipText, chipTitle, chipTime, chipMode;
+        readonly Label gemCount, chipText, chipTime;
         readonly VisualElement chipFill;
         VisitOffer chipKind;
         readonly TradeArt chipIcon;
@@ -83,37 +83,32 @@ namespace Tycoon.Commerce
             top.Insert(top.IndexOf(coin),shortcut);
             chip = Command(screen,"escale","market-chip",OpenOffer);
             // Inline styling keeps the updated offers compatible with the bundled stylesheet.
-            chip.style.width=108;
-            chip.style.height=91;
-            chip.style.minHeight=91;
-            chip.style.paddingTop=3; chip.style.paddingBottom=3;
-            chip.style.paddingLeft=5; chip.style.paddingRight=5;
+            chip.style.width=74;
+            chip.style.height=74;
+            chip.style.minHeight=74;
+            chip.style.left=StyleKeyword.Auto;
+            chip.style.right=7;
+            chip.style.paddingTop=2; chip.style.paddingBottom=2;
+            chip.style.paddingLeft=3; chip.style.paddingRight=3;
             chip.style.flexDirection=FlexDirection.Column;
             chip.style.alignItems=Align.Stretch;
             chip.style.justifyContent=Justify.Center;
             var crest=Box(chip,"market-offer-crest");
-            crest.style.flexDirection=FlexDirection.Row;
             crest.style.alignItems=Align.Center;
-            crest.style.justifyContent=Justify.SpaceBetween;
-            crest.style.height=43;
-            chipIcon = new TradeArt(theme.Icon,46);
+            crest.style.justifyContent=Justify.Center;
+            crest.style.height=36;
+            chipIcon = new TradeArt(theme.Icon,36,true);
             crest.Add(chipIcon);
-            var meta=Box(crest,"market-offer-meta");
-            meta.style.flexGrow=1;
-            meta.style.alignItems=Align.Stretch;
-            chipTitle=OfferLabel(meta,11);
-            chipTime=OfferLabel(meta,13);
-            chipText=OfferLabel(chip,15);
-            chipText.style.height=20;
-            chipMode=OfferLabel(chip,10);
-            chipMode.style.height=14;
+            chipText=OfferLabel(chip,13);
+            chipText.style.height=15;
+            chipTime=OfferLabel(chip,10);
+            chipTime.style.height=12;
             var rail=Box(chip,"market-offer-rail");
-            rail.style.height=3;
-            rail.style.marginTop=1;
+            rail.style.height=2;
             rail.style.backgroundColor=(Color)new Color32(185,204,217,255);
             rail.style.overflow=Overflow.Hidden;
             chipFill=Box(rail,"market-offer-fill");
-            chipFill.style.height=3;
+            chipFill.style.height=2;
             chipFill.style.backgroundColor=(Color)new Color32(10,109,153,255);
             Show(chip,false);
             overlay = Box(screen,"market-shade");
@@ -187,8 +182,9 @@ namespace Tycoon.Commerce
             chip.style.borderTopColor=chip.style.borderRightColor=chip.style.borderLeftColor=Color.white;
             chip.style.borderBottomColor=flight ? (Color)new Color32(32,112,166,255) : (Color)new Color32(186,119,34,255);
             chipFill.style.backgroundColor=flight ? (Color)new Color32(10,109,153,255) : (Color)new Color32(179,111,21,255);
-            chipTitle.text=flight ? (theme.Icon=="flight" ? "Hélico" : "Prime") : "Car";
         }
+        // The Park economy uses whole coins; do not round or abbreviate the claimed sum on the offer sheet.
+        static string OfferValue(long amount) => amount.ToString("N0",System.Globalization.CultureInfo.GetCultureInfo("fr-FR"));
         static void Show(VisualElement v,bool visible)
         {
             var wanted = visible ? DisplayStyle.Flex : DisplayStyle.None;
@@ -268,10 +264,12 @@ namespace Tycoon.Commerce
             screen.AddToClassList("market-open");
             RestoreActions();
             card.Clear();
+            bool offer=id=="escale";
+            card.EnableInClassList("market-offer-card",offer);
             gift=null;
             giftTimer=null;
             var header = Box(card,"market-head");
-            header.Add(new TradeArt(id=="change" ? "gem" : art,34));
+            if (!offer) header.Add(new TradeArt(id=="change" ? "gem" : art,34));
             if (id=="boutique" || id=="absence" || id=="change" || id=="triple")
             {
                 var count=Box(header,"market-balance");
@@ -281,7 +279,7 @@ namespace Tycoon.Commerce
             }
             Text(header,title,"market-title");
             var close = Command(header,"fermer-commerce","market-close",Back);
-            close.Add(new TradeArt("close",22));
+            close.Add(new TradeArt("close",offer ? 15 : 22));
             close.tooltip="Fermer";
             var paper=Box(card,"market-paper");
             var scroll=new ScrollView(ScrollViewMode.Vertical)
@@ -383,19 +381,20 @@ namespace Tycoon.Commerce
             if (display)
             {
                 StyleOffer(flight);
-                string reward=flight ? "+"+money(state.offerCash) : "+"+GuestWallet.CoachSize+" visiteurs";
+                string reward=flight ? "+"+OfferValue(state.offerCash) : "+"+GuestWallet.CoachSize+" pers.";
+                // The exact long sum remains in the modal and tooltip; use the game's short display on this fixed-size chip.
+                if(flight && reward.Length>12) reward="+"+money(state.offerCash);
                 if(chipText.text!=reward)
                 {
                     chipText.text=reward;
-                    chipText.style.fontSize=!flight ? 11 : reward.Length>17 ? 9 : reward.Length>10 ? 11 : 15;
+                    chipText.style.fontSize=reward.Length>10 ? 9 : reward.Length>7 ? 11 : 13;
                 }
                 int left=state.OfferSecondsRemaining;
-                string remains=left/60+":"+(left%60).ToString("00");
+                string mode=Desktop ? "Démo" : "Pub";
+                string remains=mode+" · "+left/60+":"+(left%60).ToString("00");
                 if(chipTime.text!=remains) chipTime.text=remains;
                 chipFill.style.width=Length.Percent(100f*Mathf.Clamp01((float)left/GuestWallet.Stay));
-                string mode=Desktop ? "Vidéo démo" : "Publicité";
-                if(chipMode.text!=mode) chipMode.text=mode;
-                chip.tooltip=(flight ? theme.Name : theme.Coach)+" · "+reward+" · "+mode;
+                chip.tooltip=(flight ? theme.Name+" · +"+OfferValue(state.offerCash)+" pièces" : theme.Coach+" · +"+GuestWallet.CoachSize+" visiteurs")+" · "+VideoLabel;
             }
             if (preview>0)
             {

@@ -5,7 +5,7 @@ description: Ajouter ou vérifier les publicités récompensées d’un jeu idle
 
 # Publicités récompensées
 
-Lire [le contrat du fournisseur](../../../../MOBILE_TYCOON_FRAMEWORK/Tools/Commerce/README.md) et choisir [l'événement du lieu](../tycoon-evenements/SKILL.md). Une vidéo récompensée part d'une décision du joueur. Afficher le gain exact et un moyen simple de passer. Ne jamais bloquer la progression gratuite. Ne pas ajouter de bannière permanente ni d'interstitiel forcé.
+Lire [le contrat du fournisseur](../../../../MOBILE_TYCOON_FRAMEWORK/Tools/Commerce/README.md) et choisir [l'événement du lieu](../tycoon-evenements/SKILL.md). Une vidéo récompensée part d'une décision du joueur. Afficher le gain exact directement dans l’unique action vidéo de l’offre thématique. Refuser en fermant la croix discrète ou en touchant hors de la fiche ; ne pas ajouter un second bouton Passer. Ne jamais bloquer la progression gratuite. Ne pas ajouter de bannière permanente ni d'interstitiel forcé.
 
 1. Traiter séparément le doublement au retour, la prime thématique et l'arrivée de 50 visiteurs. Une seule proposition latérale discrète. Compter le temps de carte réellement visible. Masquer le raccourci pendant une fiche, un suivi ou une indisponibilité. Respecter le choix de masquer les offres.
 2. Avant un appel réseau, appliquer le parcours de confidentialité correspondant au public et au magasin. Pour AdMob, mettre à jour le consentement, présenter le formulaire requis, vérifier CanRequestAds et maintenir l'accès aux préférences. Gérer chargement, erreur et réessai sans monopoliser l'écran.

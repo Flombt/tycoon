@@ -13,7 +13,7 @@ namespace MobileTycoon
         public string theme;
         public string artDirection;
         public string environment;
-        public long startingCents = 2500;
+        public long startingCents = 10000;
         public int offlineLimitSeconds = 7200;
         public FacilitySpec[] facilities;
         public Milestone[] milestones;

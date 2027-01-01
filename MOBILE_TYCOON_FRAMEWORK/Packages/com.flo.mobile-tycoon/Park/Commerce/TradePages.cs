@@ -193,35 +193,27 @@ namespace Tycoon.Commerce
                 if (now.offer!=kind || now.shownAt!=stamp || Commit((GuestWallet next,ref long cash)=>next.Dismiss(kind,stamp))) Close();
             }
             Page("escale",label,flight ? theme.Icon : "bus",Skip);
-            var reward=Box(content,"market-offer-reward");
-            reward.style.flexDirection=FlexDirection.Row;
-            reward.style.alignItems=Align.Center;
-            reward.style.justifyContent=Justify.Center;
-            reward.style.backgroundColor=flight ? (Color)new Color32(220,244,255,255) : (Color)new Color32(255,239,197,255);
-            reward.style.borderTopLeftRadius=reward.style.borderTopRightRadius=14;
-            reward.style.borderBottomLeftRadius=reward.style.borderBottomRightRadius=14;
-            reward.style.paddingTop=5; reward.style.paddingBottom=5;
-            reward.style.marginBottom=8;
-            reward.Add(new TradeArt(flight ? theme.Icon : "bus",82));
-            var copy=Box(reward,"market-offer-copy");
-            copy.style.flexShrink=1;
-            var amount=Text(copy,flight ? "+"+money(w.offerCash) : "+"+GuestWallet.CoachSize+" visiteurs","market-number");
-            amount.style.fontSize=amount.text.Length>14 ? 17 : 22;
-            amount.style.whiteSpace=WhiteSpace.Normal;
-            var condition=Text(copy,Desktop ? "Vidéo démo" : "Vidéo publicitaire");
-            condition.style.fontSize=12;
-            condition.style.color=(Color)new Color32(18,52,87,255);
+            var hero=Box(content,"market-offer-hero");
+            hero.Add(new TradeArt(flight ? theme.Icon : "bus",128,true));
+            string gain=flight ? "+"+OfferValue(w.offerCash)+" pièces" : "+"+GuestWallet.CoachSize+" visiteurs";
             if (!VideoReady && store!=null) ready=OpenOffer;
-            Wide("voir-escale",VideoLabel,"market-video",()=>Watch(flight?"event_cash":"event_coach",()=>
+            var cta=Command(content,"voir-escale","market-wide",()=>Watch(flight?"event_cash":"event_coach",()=>
             {
                 if (Commit((GuestWallet next,ref long cash)=>next.Redeem(kind,stamp,ref cash)))
                 {
-                    Result(flight ? "+"+money(w.offerCash)+" pièces" : "Car réservé · 50 visiteurs");
+                    Result(flight ? gain : "Car réservé · "+GuestWallet.CoachSize+" visiteurs");
                     if (!flight) OnCoach?.Invoke();
                 }
                 else OpenOffer();
-            },OpenOffer),"play").SetEnabled(VideoReady);
-            Wide("passer-escale","Passer","market-muted",Skip);
+            },OpenOffer));
+            cta.AddToClassList("market-video");
+            cta.AddToClassList("market-offer-cta");
+            cta.Add(new TradeArt("play",22));
+            var copy=Box(cta,"market-offer-copy");
+            var amount=Text(copy,gain,"market-offer-gain");
+            if (gain.Length>20) amount.style.fontSize=13;
+            Text(copy,VideoLabel,"market-offer-condition");
+            cta.SetEnabled(VideoReady);
         }
 
         void Watch(string placement,Action accept,Action retry)

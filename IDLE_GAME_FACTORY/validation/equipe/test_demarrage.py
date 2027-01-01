@@ -23,7 +23,7 @@ class Demarrage(unittest.TestCase):
     def test_le_banc_verifie_les_offres_reelles(self):
         self.concept["premier_choix"] = dict(capacite="manege", guichet="places")
         temoin = {k: dict(places=1) for k in ("manege", "ticket")}
-        offres = [dict(cible=k, type="Level", prix=10, debit=10,
+        offres = [dict(cible=k, type="Level", prix=110, debit=110,
                        installations={k:dict(places=2)}) for k in temoin]
         m = dict(duree_s=60, choix=offres, sansAchat=dict(installations=temoin))
         m["suite"] = deepcopy(dict(m, duree_s=180))
@@ -44,9 +44,9 @@ class Demarrage(unittest.TestCase):
         premier_choix(self.concept, self.prix)
         t = self.prix["installations"]
         # 5 × 1,3 arrondi au pair vaut 6 pièces par billet au niveau 2.
-        self.assertEqual(t["ticket"]["niveaux"], [0, 5, 12, 145])
-        self.assertEqual(t["manege"]["niveaux"][2], 12)
-        self.assertGreater(t["ticket"]["vitesse"][0], 12)
+        self.assertEqual(t["ticket"]["niveaux"], [0, 5, 112, 145])
+        self.assertEqual(t["manege"]["niveaux"][2], 112)
+        self.assertGreater(t["ticket"]["vitesse"][0], 112)
 
     def test_choix_exclusif_y_compris_si_deux_niveaux_acquis(self):
         for billets in (None, 1, 3, 10):
@@ -57,17 +57,17 @@ class Demarrage(unittest.TestCase):
                 p = deepcopy(self.prix)
                 c = dict(self.concept, premier_choix=choix)
                 premier_choix(c, p)
-                cout = (billets or 2) * 5
+                cout = 100 + (billets or 2) * 5
                 t = p["installations"]
-                self.assertEqual(p["depart"], 0)
+                self.assertEqual(p["depart"], 100)
                 self.assertEqual(t["ticket"]["vitesse"][0], cout)
-                self.assertEqual(t["manege"]["niveaux"], [0, 5, cout, 145])
+                self.assertEqual(t["manege"]["niveaux"], [0, 5, cout, max(145, cout + 5)])
                 self.assertGreater(t["ticket"]["niveaux"][1], cout)
                 self.assertGreater(t["manege"]["tarif"][0], cout)
                 self.assertGreater(t["kiosque"]["niveaux"][0], cout)
                 # Une dernière vente peut dépasser le prix : la place suivante coûte au moins une vente de plus.
                 vente = max(i.get("prix") or 0 for i in c["installations"] if i["zone"] == 0 and i.get("ouvert"))
-                self.assertEqual(p["parking"], [0, cout + max(1, vente), cout + max(1, vente) + 1, 65])
+                self.assertEqual(p["parking"], [0, cout + max(1, vente), cout + max(1, vente) + 1, max(65, cout + max(1, vente) + 2)])
                 self.assertGreater(p["zones"][1], cout)
                 self.assertEqual(t["sommet"], self.prix["installations"]["sommet"])
                 precedent = deepcopy(p)

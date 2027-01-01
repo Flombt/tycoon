@@ -151,6 +151,9 @@ class CatalogueReel(unittest.TestCase):
     def test_familles_du_depot_et_alias(self):
         resultat = moteur.catalogue()
         self.assertIn("skill-tycoon-repository-engine", resultat)
+        for nom in ("skill-tycoon-accueil", "skill-tycoon-retour", "skill-tycoon-publicites",
+                    "skill-tycoon-interface", "skill-tycoon-evenements", "skill-tycoon-boutique", "guide-commerce"):
+            self.assertEqual((resultat[nom]["phase"], resultat[nom]["mode"]), ("concept", "obligatoire"), nom)
         self.assertIn("guide-niveau-attendu", resultat)
         self.assertIn("kit-paysage", resultat)
         self.assertIn("catalogue-agents", resultat)

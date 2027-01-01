@@ -251,6 +251,11 @@ def _service(i, requis):
             and (i.get("role") != "change" or i.get("id") in requis))
 
 
+def capital_initial(concept):
+    """Montant de la carrière neuve, indépendant de la tarification du banc."""
+    return concept.get("capital_initial", 100)
+
+
 def ouverture(concept):
     """Compléter le départ avant le plan, les objectifs et les prix. Garder les indices publiés."""
     lieux = concept.get("installations") if isinstance(concept, dict) else None
@@ -313,6 +318,8 @@ def controler(c):
     for cle in ("theme", "univers", "enseigne", "monnaie"):
         if cle in c and not _texte(c[cle]):
             dire(f"{cle} · texte non vide attendu")
+    if "capital_initial" in c and (type(c["capital_initial"]) is not int or not 0 <= c["capital_initial"] <= 1000000000):
+        dire("capital_initial · entier positif ou nul, 100 par défaut")
     if "duree_h" in c and (not _nombre(c["duree_h"]) or c["duree_h"] <= 0):
         dire("duree_h · nombre positif attendu")
     if "promenade" in c:
