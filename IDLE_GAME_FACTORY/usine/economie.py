@@ -209,6 +209,75 @@ def _bornes_occupation(installation, marge=1.0):
     return bas * (0.7 if installation["mode"] == "groupe" else 1) * marge, haut
 
 
+def _sondage_coherent(concept, profil):
+    """Un relevé facultatif ne décrit le dernier niveau que si tout le parc est ouvert."""
+    s = profil.get("sondageOccupation")
+    fin, usage = profil.get("etatFinal"), profil.get("usage")
+    lieux = {i["id"] for i in concept["installations"]}
+    if (not isinstance(s, dict) or not isinstance(fin, dict) or not isinstance(usage, dict)
+            or type(profil.get("fin")) not in (int, float) or not 0 <= profil["fin"] < math.inf
+            or fin.get("tousAchats") is not True or profil.get("erreurs")
+            or type(fin.get("ouverts")) is not int or fin["ouverts"] != len(lieux)
+            or not lieux or len(lieux) != len(concept["installations"])
+            or set(usage) - {"_marche", "_file"} != lieux):
+        return False
+    for cle, attendu in (("prechauffage_s", 600), ("duree_s", 480), ("releves", 240)):
+        if type(s.get(cle)) is not int or s[cle] != attendu:
+            return False
+    mesures = s.get("installations")
+    if not isinstance(mesures, dict) or set(mesures) != lieux:
+        return False
+    for i in concept["installations"]:
+        m, u = mesures[i["id"]], usage[i["id"]]
+        paliers = i.get("paliers")
+        if (not isinstance(m, dict) or not isinstance(paliers, list) or not paliers
+                or not isinstance(paliers[-1], dict) or type(paliers[-1].get("places")) is not int
+                or type(m.get("places")) is not int or m["places"] <= 0 or m["places"] != paliers[-1]["places"]
+                or type(m.get("services")) is not int or m["services"] < 0
+                or type(m.get("somme_actifs")) is not int
+                or type(u) not in (int, float) or not 0 <= u <= 1 or round(u, 2) != u):
+            return False
+        capacite = m["places"] * s["releves"]
+        # Le banc arrondit une somme de fractions. À mi-chemin, les deux
+        # centièmes voisins sont possibles selon les erreurs d'addition.
+        if (not 0 <= m["somme_actifs"] <= capacite
+                or abs(100 * m["somme_actifs"] - round(100 * u) * capacite) * 2 > capacite):
+            return False
+    return all(type(s.get(cle)) is int and 0 <= s[cle] <= 2_147_483_647
+               and s[cle] == sum(m[cle] for m in mesures.values())
+               for cle in ("services", "somme_actifs"))
+
+
+def _charge_occupation(sondage, diagnostic):
+    """Comparer des places occupées en moyenne, sans déduire une durée des services terminés."""
+    m = sondage["installations"][diagnostic["installation"]]
+    moyenne = m["somme_actifs"] / sondage["releves"]
+    cible = m["places"] * diagnostic["seuil"] / 100
+    return dict(places=m["places"], services=m["services"], somme_actifs=m["somme_actifs"],
+                releves=sondage["releves"], duree_s=sondage["duree_s"], moyenne=round(moyenne, 6),
+                cible=round(cible, 6), ecart=round(moyenne - cible, 6))
+
+
+def _expliquer_charge(diagnostic):
+    c = diagnostic["charge"]
+    services = c["services"]
+    bilan = ("aucun service terminé" if not services else
+             "1 service terminé" if services == 1 else f"{services} services terminés")
+    borne = "minimum" if diagnostic["ecart"] < 0 else "maximum"
+    texte = (f"{diagnostic['installation']} · {bilan} en {c['duree_s'] // 60} min. "
+             f"Sur {c['releves']} relevés, la charge moyenne est de {c['moyenne']:g} sur {c['places']} places "
+             f"pour un {borne} de {c['cible']:g} (écart {c['ecart']:+g}).")
+    if c["ecart"] * diagnostic["ecart"] <= 0:
+        texte += " Le refus vient de l’arrondi de l’occupation au centième."
+    elif not diagnostic["mesure"] and c["somme_actifs"]:
+        texte += " L’occupation positive est arrondie à 0 %."
+    elif not c["somme_actifs"] and services:
+        texte += " Aucun relevé ne montre de place occupée malgré les services terminés."
+    if not services and c["somme_actifs"]:
+        texte += " Une présence a été observée sans fin de service pendant la mesure."
+    return texte
+
+
 def juger(concept, bilans, *, controles=None):
     """Les défauts et leur diagnostic chiffré proviennent des mêmes comparaisons."""
     R, d = REGLES, []
@@ -444,6 +513,8 @@ def _piste(diagnostic):
         return f"Comparer au début de l’attente le prix de {cible}, le solde et les recettes."
     if regle == "occupation":
         cible = diagnostic["installation"]
+        if diagnostic.get("charge", {}).get("services") == 0:
+            return f"Vérifier l’accès à {cible}, les arrivées et les services encore en cours."
         return f"Comparer durée, capacité et fréquentation de {cible} au dernier niveau."
     if regle in ("premier_achat_s", "zone2_min", "achats_3min"):
         return "Rejouer les premières ventes et vérifier les prix et les conditions de déblocage."
@@ -499,6 +570,8 @@ def _expliquer(tentatives, retenu, arret, minute, erreurs_minute):
                 if suite and suite["mesure"] is not None:
                     phrase += f" · essai suivant {suite['mesure']:g} {unite}"
             lignes.append(phrase + ".")
+            if "charge" in diag:
+                lignes.append(_expliquer_charge(diag))
             if not diag.get("suivant", {}).get("conforme"):
                 diag["piste"] = _piste(diag)
                 lignes.append(diag["piste"])
@@ -620,6 +693,15 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
             parametres.update(amorce=amorce)
         courant = {**parametres, **coefficients()}
         actif = next(b for b in bilans if b["profil"] == "actif")
+        # L'usage arrondi reste seul décisionnaire. Une archive sans compteurs
+        # ou un relevé incohérent conserve le diagnostic historique.
+        for b in bilans:
+            if "sondageOccupation" in b and not _sondage_coherent(concept, b):
+                del b["sondageOccupation"]
+        if "sondageOccupation" in actif:
+            for diag in diagnostics:
+                if diag["regle"] == "occupation":
+                    diag["charge"] = _charge_occupation(actif["sondageOccupation"], diag)
         tentatives.append(dict(tour=tour, **parametres,
                                duree_actif_min=round(actif["fin"], 2), defauts=d,
                                changements=_changements(precedent, courant), diagnostics=diagnostics,

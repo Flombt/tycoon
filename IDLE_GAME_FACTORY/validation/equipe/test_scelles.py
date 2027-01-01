@@ -508,6 +508,82 @@ class Scelles(unittest.TestCase):
         self.assertEqual((d["installation"], d["seuil"], d["ecart"]), ("roue", 15.4, -1.4))
         self.assertEqual(d["suivant"]["mesure"], 16)
         self.assertIn("durees.roue", t2["changements"])
+        self.assertNotIn("charge", d)  # ancien rapport sans compteurs
+
+    @staticmethod
+    def _occupation(usage, places, services, somme):
+        ligne = dict(places=places, services=services, somme_actifs=somme)
+        sondage = dict(prechauffage_s=600, duree_s=480, releves=240, services=services,
+                       somme_actifs=somme, installations={"lieu": ligne})
+        return dict(usage={"lieu": usage}, sondageOccupation=sondage, etatFinal=dict(tousAchats=True, ouverts=1))
+
+    def test_charge_rare_arrondie_a_zero_et_services_a_cheval_sur_la_mesure(self):
+        lieu = dict(id="lieu", role="rest", mode="poste", paliers=[dict(places=12)])
+        essais = [dict(actif=self._occupation(0, 12, services, somme)) for services, somme in ((1, 11), (0, 1), (0, 0))]
+        b = self._calibrer(essais, installation=lieu)
+        a, t, u = b["tentatives"]
+        d, = a["diagnostics"]
+        self.assertEqual((d["mesure"], d["seuil"], d["ecart"]), (0, 5, -5))
+        self.assertEqual(d["charge"], dict(places=12, services=1, somme_actifs=11, releves=240, duree_s=480,
+                                           moyenne=.045833, cible=.6, ecart=-.554167))
+        self.assertIn("1 service terminé", a["explication"])
+        self.assertIn("arrondie à 0 %", a["explication"])
+        self.assertEqual(t["diagnostics"][0]["charge"]["moyenne"], .004167)
+        self.assertEqual(u["diagnostics"][0]["charge"]["moyenne"], 0)
+        for essai in (t, u):
+            self.assertIn("aucun service terminé", essai["explication"])
+            self.assertIn("accès", essai["diagnostics"][0]["piste"])
+        self.assertEqual(b["tour_retenu"], 1)
+        self.assertEqual(b["mesures_par_profil"]["actif"]["sondageOccupation"]["services"], 1)
+        self.assertEqual(d["suivant"], {"mesure": 0, "conforme": False})
+        self.assertTrue(economie.stagnation(b["tentatives"]))
+        self.assertEqual(a["decision"], "refusé")
+
+    def test_charge_groupe_arrondi_decisif_et_saturation(self):
+        lieu = dict(id="lieu", role="activity", mode="groupe", paliers=[dict(places=10)])
+        essais = [dict(actif=self._occupation(u, 10, 9, s)) for u, s in ((.15, 370), (.97, 2320), (.16, 384))]
+        b = self._calibrer(essais, installation=lieu)
+        a, t, u = b["tentatives"]
+        d, = a["diagnostics"]
+        self.assertEqual((d["seuil"], d["charge"]["cible"], d["charge"]["ecart"]), (15.4, 1.54, .001667))
+        self.assertIn("refus vient de l’arrondi", a["explication"])
+        d, = t["diagnostics"]
+        self.assertEqual((d["seuil"], d["charge"]["cible"], d["charge"]["ecart"]), (95, 9.5, .166667))
+        self.assertIn("maximum", t["explication"])
+        self.assertEqual(u["diagnostics"], [])
+        self.assertEqual(u["decision"], "accepté")
+        # Le service peut finir avant le premier instant échantillonné.
+        essais = [dict(actif=self._occupation(0, 10, 1, 0)), {}]
+        b = self._calibrer(essais, installation=dict(lieu, mode="libre"))
+        a, _ = b["tentatives"]
+        self.assertEqual(a["diagnostics"][0]["charge"]["cible"], 2.2)
+        self.assertIn("Aucun relevé", a["explication"])
+
+    def test_sondage_altere_ecarte_sans_changer_le_refus(self):
+        lieu = dict(id="lieu", role="rest", mode="poste", paliers=[dict(places=5)])
+        concept = dict(installations=[lieu])
+        for usage, somme, attendu in ((0, 6, True), (.01, 6, True), (0, 7, False), (.01, 5, False)):
+            profil = dict(self._occupation(usage, 5, 1, somme), fin=160)
+            self.assertIs(economie._sondage_coherent(concept, profil), attendu)
+        for cible, cle, valeur in (
+                ("profil", "fin", -1), ("profil", "etatFinal", {}), ("profil", "sondageOccupation", []),
+                ("profil", "usage", {"lieu": False}), ("profil", "usage", {"autre": 0}),
+                ("sondage", "prechauffage_s", 120), ("sondage", "duree_s", 180), ("sondage", "releves", 239),
+                ("sondage", "installations", {}), ("sondage", "services", True), ("sondage", "somme_actifs", 2),
+                ("ligne", "places", 6), ("ligne", "services", -1), ("ligne", "services", 2),
+                ("ligne", "services", True), ("ligne", "somme_actifs", 1.0), ("ligne", "somme_actifs", -1),
+                ("ligne", "somme_actifs", 1201), ("ligne", "somme_actifs", 3)):
+            with self.subTest(cible=cible, cle=cle, valeur=valeur):
+                profil = dict(self._occupation(0, 5, 1, 1), fin=160)
+                sondage = profil["sondageOccupation"]
+                objets = dict(profil=profil, sondage=sondage, ligne=sondage["installations"]["lieu"])
+                objets[cible][cle] = valeur
+                self.assertFalse(economie._sondage_coherent(concept, profil))
+        altere = self._occupation(0, 5, 1, 7)
+        b = self._calibrer([dict(actif=altere)] * 3, installation=lieu)
+        self.assertTrue(b["defauts"])
+        self.assertNotIn("sondageOccupation", b["mesures_par_profil"]["actif"])
+        self.assertNotIn("charge", b["tentatives"][0]["diagnostics"][0])
 
     def test_echec_apres_choix_et_impossibilite_de_regler(self):
         b = self._calibrer([{}], minute=dict(choix=[], defauts=["aucune vente"]))

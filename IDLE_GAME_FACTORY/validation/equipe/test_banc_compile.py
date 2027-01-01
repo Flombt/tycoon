@@ -122,9 +122,33 @@ class BancCompile(unittest.TestCase):
             self.assertGreater(sum(x[cle] for x in circulation["releves"]), 0)
         # Le sondage de prix doit partager les pas et les choix du profil actif.
         court = simuler("achats")
-        actif, = [b for b in simuler("jouer", "0.05") if b["profil"] == "actif"]
+        profils = simuler("jouer", "0.05")
+        actif, = [b for b in profils if b["profil"] == "actif"]
         self.assertIs(type(court), int)
         self.assertEqual(court, actif["achats3"])
+        # La charge est relevée pendant le même passage que l'occupation arrondie.
+        # Même un profil interrompu peut encore avoir des bâtiments fermés.
+        self.assertEqual(len(profils), 7)
+        for b in profils:
+            with self.subTest(profil=b["profil"]):
+                s = b["sondageOccupation"]
+                self.assertEqual((s["prechauffage_s"], s["duree_s"], s["releves"]), (600, 480, 240))
+                lignes = s["installations"]
+                self.assertEqual(set(lignes), {f["id"] for f in site["facilities"]})
+                for cle in ("services", "somme_actifs"):
+                    self.assertGreater(s[cle], 0)
+                    self.assertEqual(s[cle], sum(m[cle] for m in lignes.values()))
+                for f in site["facilities"]:
+                    k = f["id"]
+                    m = lignes[k]
+                    self.assertTrue(all(type(v) is int and v >= 0 for v in m.values()))
+                    if k not in b["usage"]:
+                        self.assertEqual(m, dict(places=0, services=0, somme_actifs=0))
+                        continue
+                    self.assertIn(m["places"], [niveau["slots"] for niveau in f["levels"]])
+                    capacite = m["places"] * s["releves"]
+                    self.assertLessEqual(m["somme_actifs"], capacite)
+                    self.assertAlmostEqual(m["somme_actifs"] / capacite, b["usage"][k], delta=.0050000001)
 
     def test_economie_seule(self):
         self.verifier_repli(economie.MOTEUR)

@@ -214,6 +214,7 @@ static class Banc
         public int achats, achats3, perdus, complet, visiteursMax, chevauchements, marche;
         public double[] zones;
         public Dictionary<string, double> usage = new Dictionary<string, double>();
+        public object sondageOccupation;
         public List<string> erreurs = new List<string>();
         public double secheresseA;
         public List<double[]> courbe = new List<double[]>();
@@ -339,6 +340,37 @@ static class Banc
         var u = new Dictionary<string, double> { ["_marche"] = Math.Round(marche / releves, 2), ["_file"] = Math.Round(file / releves, 2) };
         for (int i = 0; i < n; i++) if (j.State.facilities[i].level > 0) u[j.Site.facilities[i].id] = Math.Round(occupe[i] / releves, 2);
         return u;
+    }
+
+    // Même fenêtre que l'usage arrondi, sans avancer le moteur une seconde fois.
+    // Une présence peut chevaucher une borne et un service finir entre deux relevés.
+    static void MesurerOccupation(ParkSession j, Bilan b)
+    {
+        const int stabilisation = 600, duree = 480;
+        for (int k = 0; k < stabilisation * ParkSession.Hz; k++) j.Step();
+        int avant = j.State.served, releves = 0, somme = 0;
+        var debut = j.State.facilities.Select(f => f.served).ToArray();
+        var places = Enumerable.Range(0, debut.Length).Select(i => j.Slots(i)).ToArray();
+        var actifs = new int[debut.Length];
+        void Observer()
+        {
+            releves++;
+            // Total indépendant des compteurs par installation, comme dans Reservations.
+            somme += j.Visitors.Count(v => v.phase == Phase.Access || v.phase == Phase.Seated || v.phase == Phase.Ride);
+            for (int i = 0; i < actifs.Length; i++)
+            {
+                actifs[i] += j.Active(i);
+                if (places[i] != j.Slots(i)) places[i] = 0; // capacité variable, moyenne non comparable
+            }
+        }
+        b.usage = Occupation(j, duree, Observer);
+        b.sondageOccupation = new
+        {
+            prechauffage_s = stabilisation, duree_s = duree, releves,
+            services = j.State.served - avant, somme_actifs = somme,
+            installations = Enumerable.Range(0, debut.Length).ToDictionary(i => j.Site.facilities[i].id,
+                i => new { places = places[i], services = j.State.facilities[i].served - debut[i], somme_actifs = actifs[i] })
+        };
     }
 
     static IEnumerable<ParkOffer> Offres(ParkSession j)
@@ -551,8 +583,7 @@ static class Banc
             perdus = j.State.lost, complet = j.State.full, objectifs = j.State.goal, tousAchats = b.fin >= 0 };
         if (court) return b;
         // l'usage réel de chaque bâtiment, parc complet : le temps d'abord que les visiteurs atteignent la dernière zone
-        for (int k = 0; k < 600 * ParkSession.Hz; k++) j.Step();
-        b.usage = Occupation(j, 480);
+        MesurerOccupation(j, b);
         b.revenuFin = Math.Round(j.IncomePerMinute);
         b.secheresse = secMax; b.secheresse10 = secMax10; b.perdus = j.State.lost; b.complet = j.State.full;
         b.note = Math.Round(1 + j.State.rating * 4, 2); // même échelle que la fiche et le journal Unity
