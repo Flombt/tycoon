@@ -10,7 +10,7 @@ import communs
 from vf import PILE
 from gabarits import (
     allees_manege, box, boule, cyl, emit, employe, enseigne_guichet, gabarit, loft, mobile, part, place, poutre,
-    montant_enseigne, s, store_cabine, support_degage, texte, totem, tube,
+    montant_enseigne, point_a_lire, s, store_cabine, support_degage, texte, totem, tube,
 )
 
 
@@ -204,6 +204,8 @@ def pavillon(n):
         for j, x in enumerate(rang(k,pas)):
             box((x-.246, front-.067, 1.048), (.36,.29,.26), 'nuit', b=.025)
             box((x-.246, front-.219, 1.077), (.235,.018,.105), 'menthe', b=0)
+            for dx in (-.08, 0, .08):
+                point_a_lire(f'caisse {j+1} ({dx:+.2f})', (x+cx-.246+dx, front-.228, 1.077))
             # La vitrine reste devant le store, sur la partie plane de la tablette.
             etal = front - .145
             if nom in PRODUITS:

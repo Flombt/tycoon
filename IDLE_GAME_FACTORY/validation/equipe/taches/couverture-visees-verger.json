@@ -1,0 +1,7 @@
+{
+  "titre": "Contrôler les trois points de chaque caisse des pavillons du Verger",
+  "controle": "Rejouer les quatre pavillons et les soixante caisses sur cinq niveaux. Vérifier les 180 points de lecture, les emplacements et les captures de service.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/exemples/modeles/abeilles.py"
+  ]
+}
