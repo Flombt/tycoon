@@ -42,7 +42,9 @@ Toucher l’office sur la carte, retrouver chacune des installations une fois, l
 
 ## Ouverture d’une partie neuve
 
-Lire dans l’ordre `1-ouverture`, `1-premiere-voiture`, `1-premiers-visiteurs`. La première date de simulation et l’instant où la carrosserie est cadrée sont deux mesures différentes. La revue exige une voiture sur la chaussée avant la descente, avec une marge de 10 % du cadre et un petit côté projeté d’au moins 8 px. Vérifier le sens des flèches et l’accès à l’office. Sur un parking dont le modèle fournit le parvis, le P doit rester visible en face du portail à tous les niveaux sans ajouter un îlot provisoire dans l’herbe.
+Lire dans l’ordre `1-ouverture`, `1-premiere-voiture`, `1-premiers-visiteurs`. Distinguer la création, la première carrosserie entièrement à l’écran (au plus 5 s) et la prise de vue. La revue exige une voiture sur la chaussée avant la descente, avec une marge de 10 % du cadre et un petit côté projeté d’au moins 8 px. Vérifier le sens des flèches et l’accès à l’office. Sur un parking dont le modèle fournit le parvis, le P doit rester visible en face du portail à tous les niveaux sans ajouter un îlot provisoire dans l’herbe.
+
+Sur les dix niveaux, contrôler les 1 800 pas avant la prise de vue. Compter les pas avec au moins une paire à moins de 9 m. Conserver le minimum et la distance à l’instant de la capture. Une photo à 9 000 mm indique le plafond du calcul, y compris sans paire proche. Un niveau entier sans rapprochement ne démontre aucun croisement. Ces distances en simulation complètent la relecture des vues du passage piéton.
 
 Le parc est prêt et vide : bâtiments ouverts, aucun visiteur, aucune voiture garée, aucune recette. La première voiture entre par la route en moins de cinq secondes, se gare, puis dépose ses passagers. Les suivantes arrivent à intervalles irréguliers, plus longs quand le parking se remplit, réglables par `arrivees.intervalle` du concept. Une sauvegarde reprend exactement où elle s’est arrêtée.
 

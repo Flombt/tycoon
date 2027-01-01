@@ -17,6 +17,7 @@ namespace MobileTycoon.Park
             public Vector3 from, to;
 #if UNITY_EDITOR || PARK_REVIEW
             public Vector3 submitted;
+            public Vector4 submittedPose;
             public long drawnAt = -1;
 #endif
             public Vector3 aim;
@@ -315,6 +316,17 @@ namespace MobileTycoon.Park
             position = actor.submitted;
             return true;
         }
+
+        internal bool ReviewPose(int id, string requested, out float frame)
+        {
+            frame = -1;
+            if (!actors.TryGetValue(id, out var actor) || actor.drawnAt != tick ||
+                !clips.TryGetValue(requested, out int clip) || actor.submittedPose.z < .999f) return false;
+            // Check the row sent for rendering. A missing clip can otherwise
+            // be silently replaced by the standing pose.
+            frame = actor.submittedPose.y - clip * (Frames + 1);
+            return frame >= 0 && frame <= Frames;
+        }
 #endif
 
         public void Dismiss() { staff.Clear(); foreach (var stand in stands.Values) stand.settled = false; }
@@ -341,11 +353,13 @@ namespace MobileTycoon.Park
                 a.tilt = a.prop != null ? Mathf.Lerp(a.tilt, -climb, turn) : 0;
                 var m = Matrix4x4.TRS(at, Quaternion.Euler(a.tilt, a.yaw, 0), Vector3.one);
                 places[a.outfit].Add(m);
+                var motion = State(a.clip, a.phase, a.old, a.oldPhase, a.blend);
 #if UNITY_EDITOR || PARK_REVIEW
                 a.submitted = m.GetColumn(3);
+                a.submittedPose = motion;
                 a.drawnAt = tick;
 #endif
-                states[a.outfit].Add(State(a.clip, a.phase, a.old, a.oldPhase, a.blend));
+                states[a.outfit].Add(motion);
                 if (a.prop != null) Prop(a.prop).Add(m * Mount);
                 if (a.upset) Prop("mecontent").Add(Matrix4x4.TRS(at + Vector3.up * (1.72f + (reduced ? 0 : .05f * Mathf.Sin(time * 4 + pair.Key))), face, Vector3.one));
             }

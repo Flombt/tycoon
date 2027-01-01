@@ -15,7 +15,7 @@ namespace MobileTycoon.Park
 
         // A car may still be off screen one second after spawning.
         // Check the rendered body on the road, before it turns into a stall.
-        bool FirstCarInView(ParkSession park, Car car)
+        bool FirstCarInView(ParkSession park, Car car, ref bool entered)
         {
             float time = park.Tick / (float)ParkSession.Hz;
             var road = park.Site.parking;
@@ -26,7 +26,14 @@ namespace MobileTycoon.Park
             float margin = 100 * Mathf.Min(box.xMin / Screen.width, 1 - box.xMax / Screen.width,
                                           box.yMin / Screen.height, 1 - box.yMax / Screen.height);
             float size = Mathf.Min(box.width, box.height);
-            if (margin < 10 || size < 8) return false;
+            if (margin < 0 || size < 8) return false;
+            if (!entered)
+            {
+                entered = true;
+                Value("premiere_voiture_ecran_s", time);
+                if (time > FirstCarSeconds) Fault($"Ouverture · première voiture visible seulement à {time:0.00} s");
+            }
+            if (margin < 10) return false;
             Value("premiere_voiture_vue_s", time);
             Value("premiere_voiture_marge_pct", margin);
             Value("premiere_voiture_taille_px", size);
@@ -68,16 +75,18 @@ namespace MobileTycoon.Park
                 if (!Until(() => park.State.cars.Count > 0, FirstCarSeconds)) Fault($"Ouverture · aucune voiture en {FirstCarSeconds:0} s");
                 Value("premiere_voiture_s", Now());
                 var first = park.State.cars.FirstOrDefault();
-                bool visible = false;
+                bool visible = false, entered = false;
                 while (first != null && first.phase == CarPhase.Arriving && park.Visitors.Count == 0 &&
                        park.Tick < FirstGuestsSeconds * ParkSession.Hz)
                 {
                     yield return null;
-                    if (FirstCarInView(park, first)) { visible = true; break; }
+                    if (FirstCarInView(park, first, ref entered)) { visible = true; break; }
                     for (int i = 0; i < ParkSession.Hz / 6 && first.phase == CarPhase.Arriving; i++)
                     {
                         park.Step();
                         game.World.Crowd.Capture(park);
+                        // Observe the last admissible frame even when the sampling stride straddles it.
+                        if (park.Tick == FirstCarSeconds * ParkSession.Hz) break;
                     }
                 }
                 if (!visible) Fault("Ouverture · première voiture jamais cadrée sur la route avant le stationnement");

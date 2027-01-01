@@ -37,7 +37,9 @@ POINTS = (
      ["1-accueil", "2-fiche", "4-parc-complet", "6-pres", "7-vedette"], "office", ()),
     ("office", "L’office est-il un vrai bâtiment (murs, porte, fenêtres, toit en volume, enseigne, accessoires) accordé au thème ?",
      ["1-office"], "office", ()),
-    ("public", "Les spectateurs et personnages de décor ont-ils des corps, des tenues variées et des poses différentes, sans figurant raide ?",
+    ("public", "Compare la vedette et les groupes embarqués, puis les figurants s’il y en a. Les corps, tenues et gestes "
+               "sont-ils crédibles et variés, sans personne raide, superposée ou détachée de son support ? "
+               "Une position commune imposée par le siège ou le manège est admise.",
      [], None, ("1-tribune", "6-tribune", "7-vedette")),
     ("boutons", "Aucun texte de bouton ne touche-t-il une icône, un bord ou une décoration, bonus actif et inactif, texte normal et agrandi ?",
      [f"8-ticket-{t}-{b}" for t in ("normal", "grand") for b in ("inactif", "actif")], None, ()),
@@ -105,10 +107,17 @@ def _vitrines(f):
 
 def captures(fabrique, vitrines=None):
     """vues à examiner pour chaque point, dans l'ordre de la grille"""
+    from .preuves import groupes_pleins
+    f = Path(fabrique)
     if vitrines is None:
-        vitrines = _vitrines(Path(fabrique))
+        vitrines = _vitrines(f)
     vus = {cle: list(requis) + [v for v in plus if image(fabrique, v).is_file()] for cle, _, requis, _, plus in POINTS}
     vus["modeles"] = [*vitrines, *vus["modeles"]]
+    if not lire(f / "etat.json", {}).get("paquet_fige"):
+        groupes, erreurs = groupes_pleins(lire(f / "Site.json", {}))
+        if erreurs:
+            raise Refus("Groupes à examiner", erreurs)
+        vus["public"].extend(groupes)
     return vus
 
 
@@ -225,13 +234,12 @@ def defauts(dossier):
         vus = captures(f, vitrines)
         erreurs = _verifier_vitrines(f, vitrines, copies=True)
         empreintes = _empreintes(f, vus, vitrines)
-        if "serie" in v:
-            if v.get("serie") != _serie(empreintes) or v.get("juge") != "regard-exterieur":
-                erreurs.append("Série ou lecteur différent du dossier remis au juge.")
-            for ref in sorted({r for _, _, _, r, _ in POINTS if r}):
-                copie = f / "regard" / f"attendu-{ref}.png"
-                if not copie.is_file() or qa3d.digest(copie) != qa3d.digest(REFERENCES / f"{ref}.png"):
-                    erreurs.append(f"{ref} · référence remise au juge absente ou modifiée.")
+        if v.get("juge") != "regard-exterieur" or ("serie" in v and v["serie"] != _serie(empreintes)):
+            erreurs.append("Série ou lecteur différent du dossier remis au juge.")
+        for ref in sorted({r for _, _, _, r, _ in POINTS if r}):
+            copie = f / "regard" / f"attendu-{ref}.png"
+            if not copie.is_file() or qa3d.digest(copie) != qa3d.digest(REFERENCES / f"{ref}.png"):
+                erreurs.append(f"{ref} · référence remise au juge absente ou modifiée.")
     except Refus as exc:
         return exc.defauts
     except OSError as exc:
@@ -244,21 +252,25 @@ def defauts(dossier):
     muettes = [n for n in empreintes if not isinstance(dits.get(n), str) or len(dits[n].strip()) < 12]
     if muettes:
         erreurs.append(f"{len(muettes)} capture(s) sans phrase du juge · " + ", ".join(muettes[:8]))
-    phrases = [t.strip().casefold() for t in dits.values() if isinstance(t, str) and t.strip()]
-    if phrases and max(map(phrases.count, phrases)) > 2:
-        erreurs.append("La même phrase sert à plus de deux captures : écrire ce que chacune montre.")
+    if set(dits) - set(empreintes):
+        erreurs.append("Commentaires étrangers à la série de captures.")
+    phrases = [" ".join(t.casefold().split()) for t in dits.values() if isinstance(t, str) and t.strip()]
+    if len(set(phrases)) != len(phrases):
+        erreurs.append("La même phrase sert à plusieurs captures. Décrire ce que chacune montre.")
     liste = v.get("points")
     points = {}
     for p in liste if isinstance(liste, list) else []:
         if not isinstance(p, dict):
             continue
         cle = str(p.get("id"))
+        if cle not in CLES:
+            erreurs.append("Point étranger à la grille de lecture.")
         if cle in points:      # un second avis plus doux n'efface pas le premier
             erreurs.append(f"{cle} · deux verdicts pour le même point : garder la réponse d'origine du juge")
         points.setdefault(cle, p)
     for cle, question, requis, _, _ in POINTS:
         p = points.get(cle, {})
-        absentes = [c for c in requis if not image(f, c).is_file()]
+        absentes = [c for c in vus[cle] if c not in vitrines and not image(f, c).is_file()]
         if absentes:
             erreurs.append(f"{cle} · captures absentes · " + ", ".join(absentes))
         constat = p.get("constat")

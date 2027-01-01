@@ -1181,7 +1181,39 @@ namespace MobileTycoon.Park
                             Fault(key + " · jauge décalée du tour");
                     }
                 }
-                if (at == (start + end) / 2) yield return Shot(key);
+                if (at == (start + end) / 2)
+                {
+                    // Simulation stopped at the crest. Let the walk-to-ride blend
+                    // finish, then compare actual animation rows on two frames.
+                    string Pose(Visitor v)
+                    {
+                        var requested = f.levels[v.level - 1].places[v.slot].pose;
+                        return string.IsNullOrEmpty(requested) || requested == "marche" ? "debout" : requested;
+                    }
+                    float limit = Time.realtimeSinceStartup + 1;
+                    var frames = new Dictionary<int, float>();
+                    while (frames.Count < riders.Length && Time.realtimeSinceStartup < limit)
+                    {
+                        yield return null;
+                        foreach (var passenger in riders)
+                            if (world.Crowd.ReviewPose(passenger.id, Pose(passenger), out float frame))
+                                frames[passenger.id] = frame;
+                    }
+                    yield return new WaitForSecondsRealtime(.16f);
+                    int moving = 0;
+                    foreach (var passenger in riders)
+                    {
+                        string pose = Pose(passenger);
+                        if (!frames.TryGetValue(passenger.id, out float firstFrame) ||
+                            !world.Crowd.ReviewPose(passenger.id, pose, out float lastFrame) ||
+                            Mathf.Abs(lastFrame - firstFrame) < .001f)
+                            Fault($"{key} · place {passenger.slot + 1} · geste absent ou figé · {pose}");
+                        else moving++;
+                    }
+                    Value(key + " · gestes animés", moving);
+                    Value(key + " · poses distinctes", riders.Select(Pose).Distinct().Count());
+                    yield return Shot(key);
+                }
             }
             Value(key + " · positions rendues", samples * bound.Count);
             Value(key + " · dérive mm", drift * 1000);
@@ -1880,6 +1912,14 @@ namespace MobileTycoon.Park
             Value("visiteurs du parc complet", g.Visitors.Count);
             Checked("Tous les niveaux construits jusqu’au dernier dans le vrai lecteur");
             yield return CarPark(s.parkingLevel);
+            foreach (var pair in parkingChecks)
+            {
+                string key = $"parking_vue_N{pair.Key}_";
+                Value(key + "pas", pair.Value.steps);
+                Value(key + "pas_proches", pair.Value.close);
+                Value(key + "minimum_mm", pair.Value.least * 1000);
+                Value(key + "capture_mm", pair.Value.shot * 1000);
+            }
             yield return Footing("parc complet");
             yield return Settle();
             yield return Shot("4-parc-complet");
@@ -1940,24 +1980,60 @@ namespace MobileTycoon.Park
         }
 
         // Every level of the car park with its cars and its people, seen as the player sees it.
+        readonly Dictionary<int, (int steps, int close, float least, float shot)> parkingChecks =
+            new Dictionary<int, (int, int, float, float)>();
+
         IEnumerator CarPark(int level)
         {
             var g = game.Session;
             var p = g.Site.parking;
             var l = p.levels[level - 1];
-            for (int i = 0; i < 60 * ParkSession.Hz; i++) { g.Step(); game.World.Crowd.Capture(g); if (i % 300 == 0) yield return null; }
-            game.View.Aim(new Vector3(p.x + (l.west + l.east) * .5f, 0, p.z + 5 + (l.South + 7) * .5f), Mathf.Max(l.east - l.west + 5, (12 - l.South) * .72f, 24), true);
-            yield return new WaitForSecondsRealtime(1.6f);
             float least = 9;
-            for (int n = 0; n < 6; n++)
+            float Inspect()
             {
                 float gap = g.Clearance(g.Tick * ParkSession.StepSeconds, out string who);
                 least = Mathf.Min(least, gap);
-                if (gap < 0) Fault($"Parking niveau {level} · {who} se touchent");
+                if (!(gap >= 0)) Fault($"Parking niveau {level} · {who} se touchent au pas {g.Tick}");
+                return gap;
+            }
+            int steps = 60 * ParkSession.Hz;
+            int close = 0;
+            for (int i = 0; i < steps; i++)
+            {
+                g.Step();
+                game.World.Crowd.Capture(g);
+                // Clearance caps at nine metres, also when there was no pair to compare.
+                if (Inspect() < 9) close++;
+                if (i % 300 == 0) yield return null;
+            }
+            game.View.Aim(new Vector3(p.x + (l.west + l.east) * .5f, 0, p.z + 5 + (l.South + 7) * .5f), Mathf.Max(l.east - l.west + 5, (12 - l.South) * .72f, 24), true);
+            yield return new WaitForSecondsRealtime(1.6f);
+            for (int n = 0; n < 6; n++)
+            {
+                Inspect();
                 yield return new WaitForSecondsRealtime(.1f);
             }
             if (g.State.cars.Count == 0) Fault($"Parking niveau {level} · aucune voiture");
-            yield return Shot($"8-parking-{level:00}");
+            float previous = game.Speed;
+            game.Speed = 0;
+            try
+            {
+                long tick = g.Tick;
+                float shot = Inspect();
+                yield return Shot($"8-parking-{level:00}");
+                if (g.Tick != tick || g.State.parkingLevel != level)
+                    Fault($"Parking niveau {level} · simulation différente à la capture");
+                // The last level may be visited twice. Keep the final image and both minima.
+                if (parkingChecks.TryGetValue(level, out var earlier))
+                {
+                    steps += earlier.steps;
+                    close += earlier.close;
+                    least = Mathf.Min(least, earlier.least);
+                }
+                if (close == 0) Fault($"Parking niveau {level} · aucune paire à moins de 9 m pendant la minute");
+                parkingChecks[level] = (steps, close, least, shot);
+            }
+            finally { game.Speed = previous; }
         }
 
         IEnumerator Load()

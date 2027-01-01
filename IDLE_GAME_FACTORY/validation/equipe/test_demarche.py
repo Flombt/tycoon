@@ -254,6 +254,51 @@ class Vitrines(unittest.TestCase):
         self.assertEqual(regard.defauts(self.d), [])
         return ou
 
+    def test_groupes_pleins_du_site_et_observation_des_gestes(self):
+        niveau = dict(places=[dict(mode="elevation")])
+        self.site["facilities"].append(dict(id="envol", batch=True, role="activity", levels=[niveau] * 4))
+        ecrire(self.f / "Site.json", self.site)
+        for n in (1, 2, 4):
+            regard.image(self.f, f"6-plein-envol-{n}").write_bytes(aplat(n + 50))
+        regard.image(self.f, "6-plein-autre-1").write_bytes(aplat(61))
+        ou = self.juger()
+        consigne = (ou / "consigne.txt").read_text(encoding="utf-8")
+        for nom in ("6-plein-envol-1", "6-plein-envol-4", "gestes"):
+            self.assertIn(nom, consigne)
+        for nom in ("6-plein-envol-2", "6-plein-autre-1"):
+            self.assertNotIn(nom, consigne)
+        cible = regard.image(self.f, "6-plein-envol-4")
+        cible.write_bytes(aplat(62))
+        self.assertIn("captures ont changé", str(regard.defauts(self.d)))
+        cible.unlink()
+        self.assertIn("public · captures absentes", str(regard.defauts(self.d)))
+        with self.assertRaises(Refus):
+            regard.preparer(self.d)
+        ecrire(self.f / "etat.json", dict(paquet_fige=True))
+        self.assertNotIn("6-plein-envol-1", regard.captures(self.f)["public"])
+
+    def test_juges_references_et_phrases_propres_aux_deux_formats(self):
+        ou = self.juger()
+        avis = lire(ou / "verdict.json")
+        serie = regard._serie(avis["vues"])
+        resume = {k: v for k, v in avis.items() if k != "vues"} | dict(serie=serie)
+        copie = ou / "attendu-office.png"
+        image = copie.read_bytes()
+        for verdict in (avis, resume):
+            phrases = dict(avis["captures"])
+            a, b = list(phrases)[:2]
+            phrases[b] = "   " + phrases[a].upper().replace(" ", "   ")
+            for invalide, motif in ((dict(juge="auteur"), "lecteur"), (dict(captures=phrases), "même phrase"),
+                                    (dict(captures=phrases | dict(autre="Vue étrangère")), "étrangers"),
+                                    (dict(points=avis["points"] + [dict(id="faux")]), "étranger")):
+                ecrire(ou / "verdict.json", verdict | invalide)
+                self.assertIn(motif, str(regard.defauts(self.d)))
+            ecrire(ou / "verdict.json", verdict)
+            copie.write_bytes(aplat(33))
+            self.assertIn("référence", str(regard.defauts(self.d)))
+            copie.write_bytes(image)
+            self.assertEqual(regard.defauts(self.d), [])
+
     def test_silhouettes_avant_gros_plans_sans_souffler_le_produit(self):
         with patch.object(qa3d, "parametrer", wraps=qa3d.parametrer) as preparer:
             ou = self.juger()

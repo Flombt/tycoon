@@ -290,45 +290,71 @@ def verifier_sorties(site, mesures, fige=False):
     return erreurs
 
 
+def groupes_pleins(site):
+    """Les mêmes installations et niveaux pour les mesures et la relecture visuelle."""
+    erreurs, pleins = [], {}
+    for f in site.get("facilities", []):
+        if not f.get("batch") or f.get("role") != "activity":
+            continue
+        niveaux = f.get("levels")
+        if not isinstance(niveaux, list) or not niveaux or not conception.identifiant(f.get("id")):
+            erreurs.append("Installation de groupe sans identifiant valide ou sans niveau")
+            continue
+        for n in sorted({1, len(niveaux)}):
+            niveau = niveaux[n - 1]
+            places = niveau.get("places") if isinstance(niveau, dict) else None
+            nom = f"6-plein-{f['id']}-{n}"
+            if places is not None and (not isinstance(places, list) or any(
+                    not isinstance(p, dict) or (p.get("pose") is not None and not isinstance(p["pose"], str))
+                    for p in places)):
+                erreurs.append(f"Places ou poses du groupe illisibles · {nom}")
+                continue
+            if not places or places[0].get("mode") not in ("elevation", "manege"):
+                continue
+            pleins[nom] = niveau
+    return pleins, erreurs
+
+
 def vues_groupes(site, mesures, fige=False):
     """Retrouver les essais de ParkReview.LoadedRides à partir des niveaux réellement importés."""
     declares = {k.partition(" · ")[0] for k in mesures if k.startswith(("6-plein-", "6-file-courte-"))}
     if fige and not declares:
         # Un paquet ancien peut précéder les essais de charge instrumentés.
         return [], []
-    erreurs, essais = [], {}
-    courte = False
-    for f in site.get("facilities", []):
-        if not f.get("batch") or f.get("role") != "activity":
-            continue
-        niveaux = f.get("levels")
-        if not niveaux or not conception.identifiant(f.get("id")):
-            erreurs.append("Installation de groupe sans identifiant valide ou sans niveau")
-            continue
-        for n in sorted({1, len(niveaux)}):
-            niveau = niveaux[n - 1]
-            places = niveau.get("places")
-            if not places or places[0].get("mode") not in ("elevation", "manege"):
-                continue
-            nom = f"{f['id']}-{n}"
-            plein = "6-plein-" + nom
-            essais[plein] = niveau
-            # La file utilisable dépend aussi de la longueur réelle du chemin.
-            # Le premier essai à quatre personnes ou plus permet de la raccourcir à trois.
-            if not courte and n == 1 and mesures.get(plein + " · attendus", 0) >= 4:
-                essais["6-file-courte-" + nom] = niveau
-                courte = True
+    pleins, erreurs = groupes_pleins(site)
+    essais, courte = {}, False
+    for plein, niveau in pleins.items():
+        essais[plein] = niveau
+        # La file utilisable dépend aussi de la longueur réelle du chemin.
+        # Le premier essai à quatre personnes ou plus permet de la raccourcir à trois.
+        if not courte and plein.endswith("-1") and _compteur(mesures.get(plein + " · attendus"), 4):
+            essais[plein.replace("6-plein-", "6-file-courte-", 1)] = niveau
+            courte = True
     for nom in sorted(declares - essais.keys()):
         erreurs.append(f"Essai de groupe étranger au site · {nom}")
     for nom, niveau in essais.items():
         def valeur(cle):
             return mesures.get(nom + " · " + cle, -1)
         attendu = valeur("attendus")
-        if not (valeur("capacité") == niveau["slots"] and 0 < attendu <= min(niveau["slots"], niveau["queue"])
-                and attendu % 1 == 0 and valeur("embarqués") == attendu
-                and valeur("positions rendues") == 4 * attendu and 0 <= valeur("dérive mm") <= 15.000001
+        if not (all(_compteur(niveau.get(champ), 1) for champ in ("slots", "queue"))
+                and all(_compteur(valeur(champ), 1) for champ in ("capacité", "attendus", "embarqués", "positions rendues"))
+                and valeur("capacité") == niveau["slots"] and attendu <= min(niveau["slots"], niveau["queue"])
+                and valeur("embarqués") == attendu and valeur("positions rendues") == 4 * attendu
+                and comparaison.nombre(valeur("dérive mm")) and 0 <= valeur("dérive mm") <= 15.000001
                 and (not nom.startswith("6-file-courte-") or attendu == 3)):
             erreurs.append(f"Mesures de groupe incomplètes ou incohérentes · {nom}")
+            continue
+        if not fige or any(nom + " · " + c in mesures for c in ("gestes animés", "poses distinctes")):
+            # Une nacelle peut exiger la même pose pour tous. Vérifier le choix
+            # du modèle sans imposer des gestes différents à un équipage assis.
+            poses = {p.get("pose") or "debout" for p in niveau["places"]}
+            if "marche" in poses:
+                poses = (poses - {"marche"}) | {"debout"}
+            distinctes = valeur("poses distinctes")
+            if not (_compteur(valeur("gestes animés"), 1) and valeur("gestes animés") == attendu
+                    and _compteur(distinctes, 1) and distinctes <= min(attendu, len(poses))
+                    and (attendu < niveau["slots"] or distinctes == len(poses))):
+                erreurs.append(f"Poses en charge absentes ou incohérentes · {nom}")
     return list(essais), erreurs
 
 
@@ -419,9 +445,31 @@ def vues_interface(site, mesures, fige=False):
     return vues, erreurs
 
 
+def _passages_parking(mesures, fige):
+    """Les dix captures ont leur propre mesure, distincte du minimum du banc en accéléré."""
+    cles = {k for k in mesures if k.startswith("parking_vue_")}
+    if fige and not cles:
+        return []
+    erreurs, attendues = [], set()
+    for niveau in range(1, len(parking.NIVEAUX) + 1):
+        prefixe = f"parking_vue_N{niveau}_"
+        champs = [prefixe + k for k in ("pas", "pas_proches", "minimum_mm", "capture_mm")]
+        attendues.update(champs)
+        pas, proches, minimum, photo = (mesures.get(k) for k in champs)
+        # Le dernier niveau peut être vu une seconde fois après la fin des achats.
+        if not (_compteur(pas, 1800) and (pas == 1800 or (niveau == len(parking.NIVEAUX) and pas == 3600))
+                and _compteur(proches, 1) and proches <= pas and comparaison.nombre(minimum)
+                and comparaison.nombre(photo) and 0 <= minimum < 9000 and minimum <= photo <= 9000):
+            erreurs.append(f"Parking N{niveau} · mesure de passage manquante ou incohérente à la capture")
+    if cles - attendues:
+        erreurs.append("Mesures de passage étrangères aux dix niveaux du parking")
+    return erreurs
+
+
 def verifier_captures(racine, site, mesures, fige=False):
     """Contrôler les mêmes vues avant les empreintes de l'étape et à la relecture du dossier."""
     groupes, erreurs = vues_groupes(site, mesures, fige)
+    erreurs.extend(_passages_parking(mesures, fige))
     passages = {"cas géométriques de passage": 20 if fige else 24, "allées contrôlées sous le relief": 1,
                 "couples pièce fixe hors relief et allée": 0, "couples rotation et allée": 0}
     # Le compteur des allées existe aussi dans les anciens lecteurs.
@@ -440,12 +488,13 @@ def verifier_captures(racine, site, mesures, fige=False):
         if not comparaison.nombre(voiture) or not 0 < voiture <= 5:
             erreurs.append("Première voiture absente dans les cinq secondes du lecteur")
         # La création du véhicule ne prouve pas sa présence dans le champ.
-        vue, passagers, marge, taille = (mesures.get(k) for k in (
-            "premiere_voiture_vue_s", "premiers_visiteurs_s", "premiere_voiture_marge_pct",
+        ecran, vue, passagers, marge, taille = (mesures.get(k) for k in (
+            "premiere_voiture_ecran_s", "premiere_voiture_vue_s", "premiers_visiteurs_s", "premiere_voiture_marge_pct",
             "premiere_voiture_taille_px"))
-        if (not all(comparaison.nombre(v) for v in (voiture, vue, passagers, marge, taille))
-                or not voiture <= vue < passagers <= 30 or not 10 <= marge < 50 or taille < 8):
-            erreurs.append("Première voiture non cadrée sur la route avant ses passagers")
+        if (not all(comparaison.nombre(v) for v in (voiture, ecran, vue, passagers, marge, taille))
+                or not voiture <= ecran <= 5 or not ecran <= vue < passagers <= 30
+                or not 10 <= marge < 50 or taille < 8):
+            erreurs.append("Première voiture absente de l’écran à cinq secondes ou non cadrée avant ses passagers")
     vues.extend(f"8-parking-{n:02}" for n in range(1, len(parking.NIVEAUX) + 1))
     images = {}
     for vue in vues + groupes:

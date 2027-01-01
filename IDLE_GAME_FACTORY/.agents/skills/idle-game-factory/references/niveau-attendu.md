@@ -91,3 +91,9 @@ Une réponse gênante se corrige avant la livraison, pas après le retour de la 
 ## Boutique et carte
 
 Comparer le joyau, le nombre de boutons et les écrans de retour [aux références du commerce](commerce.md). Les anciennes vues de la [carte](captures/ski/carte.jpg), de la [fiche](captures/ski/fiche.jpg) et des [réglages](captures/ski/reglages.jpg) servent à comparer les proportions.
+
+### Groupes en mouvement
+
+La revue compare les positions des visiteurs et la ligne de pose transmise au dessin pour chaque place. Sur deux images séparées de 160 ms, la phase doit progresser après le mélange de poses. Comparer aussi les vues en charge des niveaux extrêmes à la vedette. Le nombre de poses d’un groupe plein doit correspondre aux places prévues. Un siège qui exige la même posture pour tous est légitime. Une phase qui avance ne démontre à elle seule ni le mouvement perceptible des membres, ni la crédibilité des gestes.
+
+Dans les deux formats de verdict, donner une observation distincte par vue, identifier le lecteur indépendant et conserver les trois références remises. Toute nouvelle image ou référence nécessite une nouvelle lecture.

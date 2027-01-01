@@ -1,0 +1,12 @@
+{
+  "titre": "Mesurer le premier véhicule visible et la séparation aux dix niveaux de parking",
+  "controle": "En ouverture, distinguer la création, la carrosserie entièrement à l’écran en cinq secondes et la prise de vue avant les passagers. Contrôler 1 800 pas par niveau, exiger un rapprochement sous le plafond de neuf mètres et rapprocher la mesure de la photo du minimum. 75 tests ciblés dont dépassement à 5,01 s, pas manquants et photo sans paire.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/preuves.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_preuves.py",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkReview.Opening.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkReview.cs"
+  ]
+}
