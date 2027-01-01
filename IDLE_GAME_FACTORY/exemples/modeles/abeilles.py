@@ -9,7 +9,7 @@ from math import cos, sin, tau, pi
 import communs
 from vf import PILE
 from gabarits import (
-    allees_manege, box, boule, cyl, emit, employe, gabarit, loft, mobile, part, place, poutre, s, totem, tube,
+    allees_manege, box, boule, cyl, emit, employe, gabarit, loft, mobile, part, place, poutre, s, store_cabine, texte, totem, tube,
 )
 
 
@@ -254,18 +254,21 @@ def pavillon_sanitaire(n):
         for x in rang(s.k, 1.35):
             box((x, 1.67, .93), (.92,.13,1.86), 'teal')
             box((x, 1.589, .865), (.78,.09,.133), 'ivoire')
-            # La chicane masque la place quand on la regarde de biais.
-            box((x-.477, -.412, 1.04), (.222,.104,2.08), 'creme')
-            place((x+.087,.43,0), [(x+.087,-1.47,0)], [(x+.087,-1.39,0)])
+            box((x, .48, .025), (1.21, 2.19, .05), 'ivoire', b=0)
+            box((x, -.93, .025), (1.345, .61, .05), 'creme', b=.012)
+            store_cabine((x, -.55, 2), 1.19, 'turquoise')
+            place((x+.087,.43,0), [(x+.087,-1.47,0)], [(x+.087,-1.39,0)], mode='cabine')
+        # Fermer le dessus des ouvertures même aux grands niveaux.
+        if h > 2.43:
+            box((0, -.55, (2.005+h-.415)/2), (1.35*s.k, .076, h-.42-2), 'teal')
         box((0, -.49, h-.21),(w-.39,.33,.41),'creme')
         haut = toit(w, 3.65, .674, h, 'turquoise', 'teal')
-        # Goutte bleue, assortie au pictogramme de la fiche.
-        cyl((0, .61, haut), .061, .31, 'bois')
-        boule((0, .61, haut+.44), .41, 'bleu', 12, 6)
-        # Pointe inclinée vers le fond pour garder la silhouette en plongée.
-        tube([(0,.71,haut+.53), (0,.979,haut+.809), (0,1.31,haut+1.018)],
-             [.36,.193,.018], 'bleu', 12)
-        boule((-.17,.276,haut+.62), .115, 'ivoire', 8,4)
+        # Le bandeau suit l’angle de la vue du joueur au lieu de présenter sa tranche.
+        for cote in (-1, 1):
+            box((cote*.66, .64, haut+.11), (.11, .11, .22), 'teal', b=.009)
+        box((0,.76,haut+.53), (1.94,.145,.97), 'ivoire', rot=(-28,0,0), b=.042)
+        box((0,.683,haut+.571), (1.80,.032,.84), 'bleu', rot=(-28,0,0), b=.013)
+        texte('WC', (0,.652,haut+.592), .91, 'ivoire', rot=(62,0,0))
         for x in rang(s.k, 1.35):
             # Plaque centrée sur la rive visible, au droit de la porte.
             box((x,-1.167,h+.051), (.476,.086,.226),'bleu',b=.008)

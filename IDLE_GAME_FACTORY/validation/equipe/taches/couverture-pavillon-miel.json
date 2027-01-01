@@ -1,0 +1,7 @@
+{
+  "titre": "Identifier le pavillon du Verger et fermer les cabines occupées",
+  "controle": "Après le refus du premier modèle, cinq niveaux relus sur 35 images et cinq planches, accès avant et après identiques dans le plan aux postes, sol carrelé à 5 cm. Rapport 3D admis, signalétique WC lisible et trois vues Unity relues. La phase de service masque les occupants. Sept profils de jeu et épreuve de 40 minutes sans refus sur la copie.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/exemples/modeles/abeilles.py"
+  ]
+}
