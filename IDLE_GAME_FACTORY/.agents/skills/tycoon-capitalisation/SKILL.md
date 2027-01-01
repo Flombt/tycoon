@@ -58,6 +58,12 @@ Garder le kit réutilisable sans chemins privés, sauvegardes ni ressources prop
 
 La commande `python -B -m usine audit "<jeu>" --partage` produit aussi `Fabrique/AUDIT-partage.html`, une version autonome avec recherche et impression, et `Fabrique/AUDIT-grille.json`, une référence sans constats ni journal. Le HTML reprend les constats et les chemins vérifiés. La grille ne retient que les domaines, niveaux, limites, questions et preuves. Relire ces textes avant de les transmettre. Les fichiers `AUDIT.md`, `AUDIT.html`, `audit.json` et le journal complet restent locaux. Un échec de préparation laisse les anciens brouillons en place, il faut obtenir une réussite avant de les republier.
 
+## Préparer une vue à partager
+
+Avant d’intégrer un rendu PNG à un dossier public, utiliser `python -B -m usine.comparaison partager-png "rendu.png" "diffusion/vue.png"` depuis la fabrique. Choisir un répertoire existant et un nom neuf. Les textes, données EXIF et blocs privés sont retirés de la copie. Le lecteur vérifie les pixels avant et après sans réencoder le rendu. Le contrôle accepte aussi les vues carrées et de profil. La preuve du jeu en portrait reste soumise au format vertical.
+
+Relire ce qui apparaît à l’écran et le profil couleur conservé. Une copie sans champs descriptifs ne garantit pas l’absence de données personnelles. Composer aussi le HTML et le PDF depuis ces copies, puis appliquer le [contrôle Git](../../../validation/equipe/GIT.md) à l’ensemble.
+
 ## Comparer deux bilans de production
 
 Conserver la grille précédente dans un fichier distinct. Avec `python -B -m usine audit "<jeu>" --reference "<ancien-audit.json>"`, la fabrique lit ce bilan sans le modifier. Pour les relectures régulières, placer la référence dans `Fabrique/audit-reference.json`. La commande ordinaire la détecte automatiquement.

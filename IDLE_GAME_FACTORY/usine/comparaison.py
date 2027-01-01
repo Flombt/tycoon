@@ -181,6 +181,7 @@ def verifier_observation(dossier, nom, resultat):
 # Captures du lecteur et des comparatifs. La CI doit pouvoir les lire sous Python -I -S.
 _LIMITE_PNG = 48 * 1024 * 1024
 _VUES = {}  # Empreintes du contenu vers celles des pixels, sans retenir les images en mémoire.
+_BLOCS_RENDU = frozenset(b"IHDR PLTE IDAT IEND tRNS sBIT bKGD pHYs oFFs sRGB gAMA cHRM iCCP cICP mDCV cLLI".split())
 
 
 def _defiltrer(filtre, ligne, dessus, pas):
@@ -209,7 +210,7 @@ def _defiltrer(filtre, ligne, dessus, pas):
         raise ValueError("Filtre PNG inconnu")
 
 
-def _donnees_png(image, mode, canaux, bits, attendu):
+def _donnees_png(image, mode, canaux, bits, attendu, copie=None):
     """Exiger des blocs intacts et borner le flux décompressé au nombre de lignes annoncé."""
     flux = zlib.decompressobj()
     lignes = bytearray()
@@ -224,6 +225,8 @@ def _donnees_png(image, mode, canaux, bits, attendu):
                 or zlib.crc32(memoryview(image)[pos + 4:bout]) != int.from_bytes(image[bout:bout + 4], "big")):
             return None
         bloc = memoryview(image)[pos + 8:bout]
+        if copie is not None and nom in _BLOCS_RENDU:
+            copie.extend(memoryview(image)[pos:bout + 4])
         pos = bout + 4
         if nom == b"IDAT":
             if fin or mode == 3 and palette is None:
@@ -257,19 +260,20 @@ def _donnees_png(image, mode, canaux, bits, attendu):
     return None
 
 
-def _pixels_png(image, observer=None):
+def _pixels_png(image, observer=None, *, portrait=True, copie=None):
     """PNG fixe non entrelacé, huit bits par canal ou gris et indices sur 1, 2 ou 4 bits."""
     if len(image) < 33 or image[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR":
         return None
     largeur, hauteur, bits, mode, compression, filtre, entrelace = struct.unpack(">IIBBBBB", image[16:29])
     canaux = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(mode)
-    if (not 0 < largeur < hauteur <= 8192 or largeur * hauteur > _LIMITE_PNG // 4
+    if (not 0 < largeur <= 8192 or not 0 < hauteur <= 8192 or (portrait and largeur >= hauteur)
+            or largeur * hauteur > _LIMITE_PNG // 4
             or not canaux or compression or filtre or entrelace
             or bits != 8 and not (bits in (1, 2, 4) and mode in (0, 3))):
         return None
     taille = (largeur * canaux * bits + 7) // 8
     attendu = hauteur * (taille + 1)
-    donnees = _donnees_png(image, mode, canaux, bits, attendu)
+    donnees = _donnees_png(image, mode, canaux, bits, attendu, copie)
     if donnees is None:
         return None
     lignes, palette, alpha = donnees
@@ -320,6 +324,25 @@ def _pixels_png(image, observer=None):
         if observer is not None:
             observer(largeur, hauteur, pos // (taille + 1), rgba)
     return h.hexdigest()
+
+
+def partager_png(source, destination):
+    """Copie neuve sans champs descriptifs. Garder les couleurs et les pixels, sans réencodage."""
+    if destination.suffix.lower() != ".png":
+        raise ValueError("La copie doit porter l’extension .png.")
+    if not source.is_file() or source.stat().st_size > _LIMITE_PNG:
+        raise ValueError("Un fichier PNG de 48 Mio au plus est attendu.")
+    image = source.read_bytes()
+    copie = bytearray(image[:8])
+    try:
+        avant = _pixels_png(image, portrait=False, copie=copie)
+        if not avant or avant != _pixels_png(bytes(copie), portrait=False):
+            raise ValueError("PNG fixe illisible, non pris en charge ou pixels différents.")
+    except zlib.error as err:
+        raise ValueError("Flux PNG invalide.") from err
+    with destination.open("xb") as fichier:
+        fichier.write(copie)
+    return avant
 
 
 def empreinte_vue_portrait(dossier, chemin, *, observer=None):
@@ -488,6 +511,9 @@ def main(argv=None):
     p = cmd.add_parser("comparer", help="lire les résultats et calculer les indicateurs")
     p.add_argument("dossier", type=Path)
     p.add_argument("--json", action="store_true")
+    p = cmd.add_parser("partager-png", help="copier une vue sans texte ni EXIF et vérifier les pixels")
+    p.add_argument("source", type=Path)
+    p.add_argument("destination", type=Path)
     args = parser.parse_args(argv)
     try:
         if args.action == "preparer":
@@ -496,6 +522,9 @@ def main(argv=None):
             dire(f"{len(plan['cas'])} paires préparées · {args.sortie.resolve() / 'plan.json'}")
         elif args.action == "copier":
             dire(copier(args.dossier, args.version, args.cas))
+        elif args.action == "partager-png":
+            identite = partager_png(args.source, args.destination)
+            dire(f"Pixels identiques · {identite} · vérifier le contenu visible et le profil couleur avant partage.")
         else:
             bilan = comparer(args.dossier)
             if args.json:
