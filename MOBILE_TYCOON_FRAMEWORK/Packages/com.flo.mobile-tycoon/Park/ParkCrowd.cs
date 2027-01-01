@@ -31,6 +31,8 @@ namespace MobileTycoon.Park
 
         readonly struct Staff { public readonly Matrix4x4 At; public readonly int Clip; public readonly float Shift; public Staff(Matrix4x4 at, int clip, float shift) { At = at; Clip = clip; Shift = shift; } }
 
+        static readonly string[] IdlePoses = { "assure", "equilibre", "traverse", "joie", "applaudit", "agite", "acclame", "tribune" };
+
         readonly ParkCatalog catalog;
         readonly ParkSheet sheet;
         readonly Texture2D poses;
@@ -239,7 +241,13 @@ namespace MobileTycoon.Park
                 a.aim = s.Facing.V();
                 a.pace = moved > 1.4f ? 0 : moved;
                 bool still = s.Pose == "marche" && !s.Moving;
-                int clip = Find(still ? "debout" : s.Moving || s.Pose == "marche" ? "marche" : s.Pose);
+                bool frozenWalk = s.Pose == "marche" && s.Moving && a.pace < .002f;
+                string pose = s.Pose;
+                // A queue can be marked as moving while its visitors wait in place. Do not freeze a walk pose there.
+                // Ride and seat poses stay authoritative: only standing visitors vary.
+                if ((!s.Moving || frozenWalk) && (pose == "debout" || frozenWalk) && v.phase != Phase.Ride && v.phase != Phase.Seated)
+                    pose = IdlePoses[v.id % IdlePoses.Length];
+                int clip = Find(still ? "debout" : s.Moving && !frozenWalk || pose == "marche" ? "marche" : pose);
                 if (clip != a.clip && !a.fresh) { a.old = a.clip; a.oldPhase = a.phase; a.blend = 0; }
                 a.clip = clip;
                 if (a.fresh) { a.yaw = Yaw(a.aim, 0); a.phase = v.id * .37f % 1; a.fresh = false; }

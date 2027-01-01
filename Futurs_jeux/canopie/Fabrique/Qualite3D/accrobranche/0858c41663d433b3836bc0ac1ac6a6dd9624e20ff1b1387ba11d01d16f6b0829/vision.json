@@ -1,0 +1,27 @@
+{
+  "stamp": "28e24195b0203c0ec476320ddaaff099c5819b2f4b469781f043080a930f5f29",
+  "levels": {
+    "1": {
+      "status": "vu",
+      "note": "Passerelle en U continue ; quatre chênes derrière, rochers et souches à distance du tablier."
+    },
+    "2": {
+      "status": "vu",
+      "note": "Boucle plus profonde, premier chêne au centre ; aucun feuillage sur la passerelle vue du jeu."
+    },
+    "3": {
+      "status": "vu",
+      "note": "Abri de départ sur quatre poteaux, deux chênes au centre ; garde-corps complets."
+    },
+    "4": {
+      "status": "vu",
+      "note": "Passerelle plus haute, sous-bois au centre ; visiteurs dégagés dans la vue du jeu."
+    },
+    "5": {
+      "status": "vu",
+      "note": "Boucle la plus large, massif central de chênes sous le niveau du tablier arrière ; appuis au sol."
+    }
+  },
+  "issues": [],
+  "method": "Relecture par le pilote, sur planche, des vues jeu, avant, gauche, droite, arrière et dessus des cinq niveaux ; croisée avec les mesures."
+}

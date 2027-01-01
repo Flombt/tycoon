@@ -70,6 +70,9 @@ namespace MobileTycoon.Park
         int hintIndex = -1;
         double guideAt, nextGuideCheck;
         readonly List<HudControl> controls = new List<HudControl>();
+        readonly List<HudIcon> navigationIcons = new List<HudIcon>();
+        readonly List<Label> navigationCaptions = new List<Label>();
+        readonly List<VisualElement> navigationFaces = new List<VisualElement>();
         readonly int fixedControls;
         readonly VisualElement follow;
         readonly Label followState;
@@ -237,8 +240,16 @@ namespace MobileTycoon.Park
             var b = Button(parent, id, "menu", label, action);
             if (light) b.AddToClassList("trails-menu");
             b.Face.generateVisualContent += ctx => HudDockArt.Draw(ctx, b.Face, HudLayout.Forfait, kind);
-            Icon(b.Face, symbol, 21, light).AddToClassList("nav-symbol");
-            Text(b.Face, label, "menu-text");
+            var icon = Icon(b.Face, symbol, 19, light);
+            icon.AddToClassList("nav-symbol");
+            navigationIcons.Add(icon);
+            navigationFaces.Add(b.Face);
+            b.Face.style.justifyContent = Justify.Center;
+            b.Face.style.paddingLeft = 4;
+            b.Face.style.paddingRight = 4;
+            var caption = Text(b.Face, label, "menu-text");
+            navigationCaptions.Add(caption);
+            caption.style.marginLeft = 5;
         }
 
         HudControl Action(string id, string label, Action action, bool secondary = false, VisualElement parent = null)
@@ -265,6 +276,17 @@ namespace MobileTycoon.Park
                 largeText = value;
                 CancelInput();
                 screen.EnableInClassList("large-type", value);
+                bonusTime.style.minWidth = value ? 52 : 42;
+                bonusTime.style.flexShrink = 0;
+                float iconSize = value ? 16 : 19;
+                for (int i = 0; i < navigationIcons.Count; i++)
+                {
+                    var icon = navigationIcons[i];
+                    icon.style.width = icon.style.height = iconSize;
+                    icon.MarkDirtyRepaint();
+                    navigationFaces[i].style.paddingLeft = 4;
+                    navigationCaptions[i].style.marginLeft = value ? 4 : 5;
+                }
                 ResizeSheet();
                 nextDraw = 0;
             }
@@ -506,11 +528,14 @@ namespace MobileTycoon.Park
             draw?.Invoke();
         }
 
+        static string FollowName(FacilitySpec facility) => facility.label.Length <= 18 ? facility.label : facility.id;
+
         internal void Followed(Visitor v, ParkSpec spec)
         {
+            string destination = v != null && v.goal >= 0 ? FollowName(spec.facilities[v.goal]) : "";
             string text = v == null ? "Prochain visiteur" : v.leaving ? v.refused ? "Repart, parc complet" : "Rentre chez lui" :
-                v.phase == Phase.Lot ? "Arrive" : v.goal < 0 ? "Se promène" : v.phase == Phase.Queue ? "File · " + spec.facilities[v.goal].label :
-                v.phase == Phase.Walk ? "Vers " + spec.facilities[v.goal].label : spec.facilities[v.goal].label;
+                v.phase == Phase.Lot ? "Arrive" : v.goal < 0 ? "Se promène" : v.phase == Phase.Queue ? "File · " + destination :
+                v.phase == Phase.Walk ? "Vers " + destination : destination;
             if (followState.text != text) followState.text = text;
         }
 

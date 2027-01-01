@@ -1,0 +1,35 @@
+{
+ "stamp": "28e24195b0203c0ec476320ddaaff099c5819b2f4b469781f043080a930f5f29",
+ "points": {
+  "P001": {
+   "methode": "Recherche des faces superposées, des arêtes communes et des sommets doublés de cet objet dans geometrie-1.json.",
+   "resultat": "36 sommets supplémentaires dans une tolérance de 0.01 mm. Aucune face superposée, aucune arête partagée par plus de deux faces, aucun doublon sur une même pièce.",
+   "justification": "Deux pièces séparées se touchent par un coin. Sans plan commun, rien ne scintille, et chaque pièce garde son volume.",
+   "image": "images/n1-jeu.png"
+  },
+  "P002": {
+   "methode": "Recherche des faces superposées, des arêtes communes et des sommets doublés de cet objet dans geometrie-2.json.",
+   "resultat": "42 sommets supplémentaires dans une tolérance de 0.01 mm. Aucune face superposée, aucune arête partagée par plus de deux faces, aucun doublon sur une même pièce.",
+   "justification": "Deux pièces séparées se touchent par un coin. Sans plan commun, rien ne scintille, et chaque pièce garde son volume.",
+   "image": "images/n2-jeu.png"
+  },
+  "P003": {
+   "methode": "Recherche des faces superposées, des arêtes communes et des sommets doublés de cet objet dans geometrie-3.json.",
+   "resultat": "60 sommets supplémentaires dans une tolérance de 0.01 mm. Aucune face superposée, aucune arête partagée par plus de deux faces, aucun doublon sur une même pièce.",
+   "justification": "Deux pièces séparées se touchent par un coin. Sans plan commun, rien ne scintille, et chaque pièce garde son volume.",
+   "image": "images/n3-jeu.png"
+  },
+  "P004": {
+   "methode": "Recherche des faces superposées, des arêtes communes et des sommets doublés de cet objet dans geometrie-4.json.",
+   "resultat": "96 sommets supplémentaires dans une tolérance de 0.01 mm. Aucune face superposée, aucune arête partagée par plus de deux faces, aucun doublon sur une même pièce.",
+   "justification": "Deux pièces séparées se touchent par un coin. Sans plan commun, rien ne scintille, et chaque pièce garde son volume.",
+   "image": "images/n4-jeu.png"
+  },
+  "P005": {
+   "methode": "Recherche des faces superposées, des arêtes communes et des sommets doublés de cet objet dans geometrie-5.json.",
+   "resultat": "138 sommets supplémentaires dans une tolérance de 0.01 mm. Aucune face superposée, aucune arête partagée par plus de deux faces, aucun doublon sur une même pièce.",
+   "justification": "Deux pièces séparées se touchent par un coin. Sans plan commun, rien ne scintille, et chaque pièce garde son volume.",
+   "image": "images/n5-jeu.png"
+  }
+ }
+}

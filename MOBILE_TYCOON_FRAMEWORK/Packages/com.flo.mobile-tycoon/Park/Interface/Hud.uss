@@ -135,8 +135,8 @@
     -unity-font-style: bold;
     -unity-text-align: middle-center;
 }
-.bonus-clock { font-size: 12px; }
-.running .bonus-clock { font-size: 14px; }
+.bonus-clock { font-size: 11px; }
+.running .bonus-clock { font-size: 12px; }
 .bonus-indicator {
     flex-direction: row;
     align-items: center;
@@ -179,7 +179,7 @@
 .large-type.forfait .nav-symbol { display: none; }
 .large-type.forfait .menu-text { font-size: 16px; margin-left: 0; }
 .large-type .bonus-heading { font-size: 16px; }
-.large-type .bonus-clock { font-size: 15px; }
+.large-type .bonus-clock { font-size: 12px; }
 .large-type.panneaux .menu { width: 128px; }
 .large-type.panneaux .menu-text { font-size: 17px; }
 .wide-amount.panneaux .bonus-toggle { top: 63px; }
@@ -1157,3 +1157,60 @@
 .pass.long-heading .title { font-size: 18px; }
 .pass.compact-board.long-heading .title { font-size: 16px; }
 .large-type .pass.long-heading .title { font-size: 22px; }
+
+/* Les valeurs longues restent lisibles sur les fenêtres verticales. */
+.row-details {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    height: 32px;
+    margin-bottom: 1px;
+}
+.current { margin-left: 0; min-width: 0; }
+.row-name { font-size: 14px; }
+.pass .row-value { font-size: 12px; }
+.row-select { height: 58px; }
+.row-card { height: 67px; }
+.row-select .axis-art { width: 34px; height: 34px; margin-right: 4px; }
+.gauge-label { padding: 0 9px; }
+.level-text, .level-count { flex-shrink: 0; }
+.large-type .row-details { height: 47px; }
+.large-type .row-select { height: 80px; }
+.large-type .row-card { height: 92px; }
+.large-type .row-select .axis-art { width: 32px; height: 32px; margin-right: 4px; }
+.menu-text { font-size: 10px; margin-left: 2px; }
+.narrow.forfait .menu-text { font-size: 10px; }
+.bonus-labels { padding-left: 0; padding-right: 0; }
+.bonus-heading { font-size: 12px; }
+.large-type .bonus-labels { padding-left: 0; padding-right: 0; }
+.large-type .bonus-heading { font-size: 14px; }
+.bonus-buy .action-copy { font-size: 14px; }
+.large-type .bonus-buy .action-copy { font-size: 16px; }
+.bonus-buy .quote-price { margin-top: 4px; }
+.forfait .menu-text, .narrow.forfait .menu-text { margin-left: 5px; }
+.row-select .axis-art, .large-type .row-select .axis-art { margin-right: 8px; }
+.menu .face { justify-content: center; padding-left: 4px; padding-right: 4px; }
+.current { margin-top: 3px; }
+.row-details { height: 38px; }
+.row-select { height: 66px; }
+.row-card { height: 75px; }
+.pass .row-value { margin-left: 4px; }
+.tall .row-select { height: 66px; }
+.tall .row-card { height: 75px; }
+.tight .row-select { height: 78px; }
+.tight .row-card { height: 90px; }
+.large-type .row-select { height: 80px; }
+.large-type .row-card { height: 92px; }
+
+/* Le cadran inactif « 30 min » garde assez de largeur, même avec texte agrandi. */
+.bonus-labels, .narrow .bonus-labels, .large-type .bonus-labels {
+    min-width: 52px;
+    padding-left: 0;
+    padding-right: 0;
+}
+.bonus-clock { min-width: 42px; }
+.large-type .bonus-clock { min-width: 44px; }
+
+/* Les icônes restent présentes quand le texte grandit ; leurs corps s'adaptent. */
+.large-type.forfait .nav-symbol { display: flex; }
+.large-type.forfait .menu-text { font-size: 12px; }

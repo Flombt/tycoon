@@ -11,16 +11,76 @@
      "box": [
       [
        -0.477,
-       -0.472,
+       2.008,
        -0.002
       ],
       [
        0.477,
        2.452,
+       1.804
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabine 1 et Pavillon en bois, épaisseur commune de 44.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabine 1",
+      "Structure"
+     ],
+     "box": [
+      [
+       -0.477,
+       -0.472,
+       1.678
+      ],
+      [
+       0.477,
+       -0.348,
        1.7979
       ]
      ],
-     "reason": "Assemblage fixe de Cabine 1 et Pavillon en bois, épaisseur commune de 95.0 cm, hors des trajets."
+     "reason": "Assemblage fixe de Cabine 1 et Structure, épaisseur commune de 11.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Emblème du service",
+      "Pavillon en bois"
+     ],
+     "box": [
+      [
+       0.6107,
+       0.598,
+       2.4635
+      ],
+      [
+       1.6293,
+       1.632,
+       2.7315
+      ]
+     ],
+     "reason": "Assemblage fixe de Emblème du service et Pavillon en bois, épaisseur commune de 26.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois",
+      "Structure"
+     ],
+     "box": [
+      [
+       -1.992,
+       -0.727,
+       1.678
+      ],
+      [
+       1.992,
+       -0.348,
+       2.022
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et Structure, épaisseur commune de 34.0 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -31,16 +91,16 @@
      "box": [
       [
        -1.792,
-       -0.632,
-       2.153
+       -0.967,
+       2.113
       ],
       [
        1.792,
-       -0.528,
-       2.232
+       -0.848,
+       2.382
       ]
      ],
-     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 7.5 cm, hors des trajets."
+     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 11.5 cm, hors des trajets."
     }
    ],
    "nappes": [
@@ -63,16 +123,36 @@
      "box": [
       [
        -1.152,
-       -0.472,
+       2.008,
        -0.002
       ],
       [
        -0.198,
        2.452,
+       2.054
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabine 1 et Pavillon en bois, épaisseur commune de 44.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabine 1.001",
+      "Structure.001"
+     ],
+     "box": [
+      [
+       -1.152,
+       -0.472,
+       1.928
+      ],
+      [
+       -0.198,
+       -0.348,
        2.0479
       ]
      ],
-     "reason": "Assemblage fixe de Cabine 1 et Pavillon en bois, épaisseur commune de 95.0 cm, hors des trajets."
+     "reason": "Assemblage fixe de Cabine 1 et Structure, épaisseur commune de 11.6 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -83,16 +163,76 @@
      "box": [
       [
        0.198,
-       -0.472,
+       2.008,
        -0.002
       ],
       [
        1.152,
        2.452,
-       2.054
+       2.0479
       ]
      ],
-     "reason": "Assemblage fixe de Cabine 2 et Pavillon en bois, épaisseur commune de 95.0 cm, hors des trajets."
+     "reason": "Assemblage fixe de Cabine 2 et Pavillon en bois, épaisseur commune de 44.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabine 2",
+      "Structure.001"
+     ],
+     "box": [
+      [
+       0.198,
+       -0.472,
+       1.928
+      ],
+      [
+       1.152,
+       -0.348,
+       2.0479
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabine 2 et Structure, épaisseur commune de 11.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Emblème du service.001",
+      "Pavillon en bois.001"
+     ],
+     "box": [
+      [
+       1.268,
+       0.598,
+       2.736
+      ],
+      [
+       2.272,
+       1.632,
+       3.0112
+      ]
+     ],
+     "reason": "Assemblage fixe de Emblème du service et Pavillon en bois, épaisseur commune de 27.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.001",
+      "Structure.001"
+     ],
+     "box": [
+      [
+       -2.642,
+       -0.727,
+       1.928
+      ],
+      [
+       2.642,
+       -0.348,
+       2.272
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et Structure, épaisseur commune de 34.0 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -103,8 +243,8 @@
      "box": [
       [
        -2.722,
-       -0.752,
-       2.0326
+       -0.7137,
+       2.0603
       ],
       [
        2.722,
@@ -112,7 +252,7 @@
        2.317
       ]
      ],
-     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 28.0 cm, hors des trajets."
+     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 25.3 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -123,16 +263,36 @@
      "box": [
       [
        -2.442,
-       -0.632,
-       2.403
+       -0.967,
+       2.363
       ],
       [
        2.442,
-       -0.528,
-       2.482
+       -0.848,
+       2.632
       ]
      ],
-     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 7.5 cm, hors des trajets."
+     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 11.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure.001",
+      "Toiture des niveaux"
+     ],
+     "box": [
+      [
+       -2.642,
+       -0.752,
+       2.0326
+      ],
+      [
+       2.642,
+       -0.3588,
+       2.272
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et Toiture des niveaux, épaisseur commune de 23.5 cm, hors des trajets."
     }
    ],
    "nappes": [
@@ -155,7 +315,7 @@
      "box": [
       [
        -1.827,
-       -0.472,
+       2.008,
        -0.002
       ],
       [
@@ -164,7 +324,27 @@
        2.304
       ]
      ],
-     "reason": "Assemblage fixe de Cabine 1 et Pavillon en bois, épaisseur commune de 95.0 cm, hors des trajets."
+     "reason": "Assemblage fixe de Cabine 1 et Pavillon en bois, épaisseur commune de 44.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabine 1.002",
+      "Structure.002"
+     ],
+     "box": [
+      [
+       -1.827,
+       -0.472,
+       2.178
+      ],
+      [
+       -0.873,
+       -0.348,
+       2.2979
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabine 1 et Structure, épaisseur commune de 11.6 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -175,7 +355,7 @@
      "box": [
       [
        -0.477,
-       -0.472,
+       2.008,
        -0.002
       ],
       [
@@ -184,7 +364,27 @@
        2.304
       ]
      ],
-     "reason": "Assemblage fixe de Cabine 2 et Pavillon en bois, épaisseur commune de 95.0 cm, hors des trajets."
+     "reason": "Assemblage fixe de Cabine 2 et Pavillon en bois, épaisseur commune de 44.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabine 2.001",
+      "Structure.002"
+     ],
+     "box": [
+      [
+       -0.477,
+       -0.472,
+       2.178
+      ],
+      [
+       0.477,
+       -0.348,
+       2.2979
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabine 2 et Structure, épaisseur commune de 11.6 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -195,7 +395,7 @@
      "box": [
       [
        0.873,
-       -0.472,
+       2.008,
        -0.002
       ],
       [
@@ -204,7 +404,67 @@
        2.2979
       ]
      ],
-     "reason": "Assemblage fixe de Cabine 3 et Pavillon en bois, épaisseur commune de 95.0 cm, hors des trajets."
+     "reason": "Assemblage fixe de Cabine 3 et Pavillon en bois, épaisseur commune de 44.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabine 3",
+      "Structure.002"
+     ],
+     "box": [
+      [
+       0.873,
+       -0.472,
+       2.178
+      ],
+      [
+       1.827,
+       -0.348,
+       2.2979
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabine 3 et Structure, épaisseur commune de 11.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Emblème du service.002",
+      "Pavillon en bois.002"
+     ],
+     "box": [
+      [
+       1.518,
+       0.598,
+       3.0085
+      ],
+      [
+       2.522,
+       1.632,
+       3.2957
+      ]
+     ],
+     "reason": "Assemblage fixe de Emblème du service et Pavillon en bois, épaisseur commune de 28.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.002",
+      "Structure.002"
+     ],
+     "box": [
+      [
+       -2.892,
+       -0.727,
+       2.178
+      ],
+      [
+       2.892,
+       -0.348,
+       2.522
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et Structure, épaisseur commune de 34.0 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -215,16 +475,16 @@
      "box": [
       [
        -2.972,
-       -0.752,
-       2.2826
+       -0.7137,
+       2.3103
       ],
       [
        2.972,
        2.372,
-       2.732
+       3.3859
       ]
      ],
-     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 44.5 cm, hors des trajets."
+     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 107.2 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -235,16 +495,36 @@
      "box": [
       [
        -2.692,
-       -0.632,
-       2.653
+       -0.967,
+       2.613
       ],
       [
        2.692,
-       -0.528,
-       2.732
+       -0.848,
+       2.882
       ]
      ],
-     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 7.5 cm, hors des trajets."
+     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 11.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure.002",
+      "Toiture des niveaux.001"
+     ],
+     "box": [
+      [
+       -2.892,
+       -0.752,
+       2.2826
+      ],
+      [
+       2.892,
+       -0.3588,
+       2.522
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et Toiture des niveaux, épaisseur commune de 23.5 cm, hors des trajets."
     }
    ],
    "nappes": [
@@ -267,16 +547,36 @@
      "box": [
       [
        -2.502,
-       -0.472,
+       2.008,
        -0.002
       ],
       [
        -1.548,
        2.452,
-       2.554
+       2.5479
       ]
      ],
-     "reason": "Assemblage fixe de Cabine 1 et Pavillon en bois, épaisseur commune de 95.0 cm, hors des trajets."
+     "reason": "Assemblage fixe de Cabine 1 et Pavillon en bois, épaisseur commune de 44.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabine 1.003",
+      "Structure.003"
+     ],
+     "box": [
+      [
+       -2.502,
+       -0.472,
+       2.428
+      ],
+      [
+       -1.548,
+       -0.348,
+       2.5479
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabine 1 et Structure, épaisseur commune de 11.6 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -287,7 +587,7 @@
      "box": [
       [
        -1.152,
-       -0.472,
+       2.008,
        -0.002
       ],
       [
@@ -296,7 +596,27 @@
        2.5479
       ]
      ],
-     "reason": "Assemblage fixe de Cabine 2 et Pavillon en bois, épaisseur commune de 95.0 cm, hors des trajets."
+     "reason": "Assemblage fixe de Cabine 2 et Pavillon en bois, épaisseur commune de 44.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabine 2.002",
+      "Structure.003"
+     ],
+     "box": [
+      [
+       -1.152,
+       -0.472,
+       2.428
+      ],
+      [
+       -0.198,
+       -0.348,
+       2.5479
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabine 2 et Structure, épaisseur commune de 11.6 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -307,16 +627,36 @@
      "box": [
       [
        0.198,
-       -0.472,
+       2.008,
        -0.002
       ],
       [
        1.152,
        2.452,
+       2.554
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabine 3 et Pavillon en bois, épaisseur commune de 44.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabine 3.001",
+      "Structure.003"
+     ],
+     "box": [
+      [
+       0.198,
+       -0.472,
+       2.428
+      ],
+      [
+       1.152,
+       -0.348,
        2.5479
       ]
      ],
-     "reason": "Assemblage fixe de Cabine 3 et Pavillon en bois, épaisseur commune de 95.0 cm, hors des trajets."
+     "reason": "Assemblage fixe de Cabine 3 et Structure, épaisseur commune de 11.6 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -327,16 +667,76 @@
      "box": [
       [
        1.548,
-       -0.472,
+       2.008,
        -0.002
       ],
       [
        2.502,
        2.452,
-       2.554
+       2.5479
       ]
      ],
-     "reason": "Assemblage fixe de Cabine 4 et Pavillon en bois, épaisseur commune de 95.0 cm, hors des trajets."
+     "reason": "Assemblage fixe de Cabine 4 et Pavillon en bois, épaisseur commune de 44.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabine 4",
+      "Structure.003"
+     ],
+     "box": [
+      [
+       1.548,
+       -0.472,
+       2.428
+      ],
+      [
+       2.502,
+       -0.348,
+       2.5479
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabine 4 et Structure, épaisseur commune de 11.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Emblème du service.003",
+      "Pavillon en bois.003"
+     ],
+     "box": [
+      [
+       1.488,
+       0.598,
+       3.281
+      ],
+      [
+       2.552,
+       1.632,
+       3.5794
+      ]
+     ],
+     "reason": "Assemblage fixe de Emblème du service et Pavillon en bois, épaisseur commune de 29.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.003",
+      "Structure.003"
+     ],
+     "box": [
+      [
+       -2.892,
+       -0.727,
+       2.428
+      ],
+      [
+       2.892,
+       -0.348,
+       2.772
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et Structure, épaisseur commune de 34.0 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -347,16 +747,16 @@
      "box": [
       [
        -2.972,
-       -0.752,
-       2.5326
+       -0.7137,
+       2.5603
       ],
       [
        2.972,
        2.372,
-       2.982
+       3.6811
       ]
      ],
-     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 44.5 cm, hors des trajets."
+     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 111.7 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -367,16 +767,36 @@
      "box": [
       [
        -2.692,
-       -0.632,
-       2.903
+       -0.967,
+       2.863
       ],
       [
        2.692,
-       -0.528,
-       2.982
+       -0.848,
+       3.132
       ]
      ],
-     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 7.5 cm, hors des trajets."
+     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 11.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure.003",
+      "Toiture des niveaux.002"
+     ],
+     "box": [
+      [
+       -2.892,
+       -0.752,
+       2.5326
+      ],
+      [
+       2.892,
+       -0.3588,
+       2.772
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et Toiture des niveaux, épaisseur commune de 23.5 cm, hors des trajets."
     }
    ],
    "nappes": [
@@ -399,8 +819,8 @@
      "box": [
       [
        -2.677,
-       -0.472,
-       -0.0061
+       -0.4466,
+       -0.002
       ],
       [
        -1.723,
@@ -413,13 +833,33 @@
     {
      "kind": "joint",
      "objects": [
+      "Cabine 1.004",
+      "Structure.004"
+     ],
+     "box": [
+      [
+       -2.677,
+       -0.472,
+       2.678
+      ],
+      [
+       -1.723,
+       -0.348,
+       2.7979
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabine 1 et Structure, épaisseur commune de 11.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
       "Cabine 2.003",
       "Pavillon en bois.004"
      ],
      "box": [
       [
        -1.577,
-       -0.472,
+       2.008,
        -0.002
       ],
       [
@@ -428,7 +868,27 @@
        2.7979
       ]
      ],
-     "reason": "Assemblage fixe de Cabine 2 et Pavillon en bois, épaisseur commune de 95.0 cm, hors des trajets."
+     "reason": "Assemblage fixe de Cabine 2 et Pavillon en bois, épaisseur commune de 44.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabine 2.003",
+      "Structure.004"
+     ],
+     "box": [
+      [
+       -1.577,
+       -0.472,
+       2.678
+      ],
+      [
+       -0.623,
+       -0.348,
+       2.7979
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabine 2 et Structure, épaisseur commune de 11.6 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -439,16 +899,36 @@
      "box": [
       [
        -0.477,
-       -0.472,
+       2.008,
        -0.002
       ],
       [
        0.477,
        2.452,
+       2.804
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabine 3 et Pavillon en bois, épaisseur commune de 44.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabine 3.002",
+      "Structure.004"
+     ],
+     "box": [
+      [
+       -0.477,
+       -0.472,
+       2.678
+      ],
+      [
+       0.477,
+       -0.348,
        2.7979
       ]
      ],
-     "reason": "Assemblage fixe de Cabine 3 et Pavillon en bois, épaisseur commune de 95.0 cm, hors des trajets."
+     "reason": "Assemblage fixe de Cabine 3 et Structure, épaisseur commune de 11.6 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -459,16 +939,36 @@
      "box": [
       [
        0.623,
-       -0.472,
+       2.008,
        -0.002
       ],
       [
        1.577,
        2.452,
+       2.804
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabine 4 et Pavillon en bois, épaisseur commune de 44.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabine 4.001",
+      "Structure.004"
+     ],
+     "box": [
+      [
+       0.623,
+       -0.472,
+       2.678
+      ],
+      [
+       1.577,
+       -0.348,
        2.7979
       ]
      ],
-     "reason": "Assemblage fixe de Cabine 4 et Pavillon en bois, épaisseur commune de 95.0 cm, hors des trajets."
+     "reason": "Assemblage fixe de Cabine 4 et Structure, épaisseur commune de 11.6 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -479,16 +979,76 @@
      "box": [
       [
        1.723,
-       -0.472,
-       -0.0074
+       -0.4469,
+       -0.002
       ],
       [
        2.677,
        2.4563,
-       2.806
+       2.798
       ]
      ],
      "reason": "Assemblage fixe de Cabine 5 et Pavillon en bois, épaisseur commune de 95.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabine 5",
+      "Structure.004"
+     ],
+     "box": [
+      [
+       1.723,
+       -0.472,
+       2.678
+      ],
+      [
+       2.677,
+       -0.348,
+       2.7979
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabine 5 et Structure, épaisseur commune de 11.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Emblème du service.004",
+      "Pavillon en bois.004"
+     ],
+     "box": [
+      [
+       1.488,
+       0.598,
+       3.5535
+      ],
+      [
+       2.552,
+       1.632,
+       3.8632
+      ]
+     ],
+     "reason": "Assemblage fixe de Emblème du service et Pavillon en bois, épaisseur commune de 30.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.004",
+      "Structure.004"
+     ],
+     "box": [
+      [
+       -2.892,
+       -0.727,
+       2.678
+      ],
+      [
+       2.892,
+       -0.348,
+       3.022
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et Structure, épaisseur commune de 34.0 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -499,16 +1059,16 @@
      "box": [
       [
        -2.972,
-       -0.752,
-       2.7826
+       -0.7137,
+       2.8103
       ],
       [
        2.972,
        2.372,
-       3.232
+       3.9763
       ]
      ],
-     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 44.5 cm, hors des trajets."
+     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 116.2 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -519,16 +1079,36 @@
      "box": [
       [
        -2.692,
-       -0.632,
-       3.153
+       -0.967,
+       3.113
       ],
       [
        2.692,
-       -0.528,
-       3.232
+       -0.848,
+       3.382
       ]
      ],
-     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 7.5 cm, hors des trajets."
+     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 11.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure.004",
+      "Toiture des niveaux.003"
+     ],
+     "box": [
+      [
+       -2.892,
+       -0.752,
+       2.7826
+      ],
+      [
+       2.892,
+       -0.3588,
+       3.022
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et Toiture des niveaux, épaisseur commune de 23.5 cm, hors des trajets."
     }
    ],
    "nappes": [

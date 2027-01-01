@@ -1,0 +1,70 @@
+{
+ "juge": "regard-exterieur",
+ "a_construit": null,
+ "vues": {
+  "5-paysage-depart-proche": "e19662af9b895a82",
+  "5-paysage-depart-normal": "5945a481be8ca1e5",
+  "5-paysage-depart-large": "94159753a3adba7b",
+  "5-paysage-complet-proche": "c8b83511401a6f96",
+  "5-paysage-complet-normal": "259dc74536e4ca6d",
+  "5-paysage-complet-large": "4f1d0a8cf7d05717",
+  "5-vue-large": "f2a828ba85f59339",
+  "4-panorama": "c74f0494cbb249a1",
+  "1-ouverture": "786fb057a4e69b93",
+  "1-premiere-voiture": "725dc2283822629c",
+  "1-premiers-visiteurs": "1635890601893bcd",
+  "8-parking-01": "9941006c898aa189",
+  "8-parking-02": "ca07858dfe66d5d4",
+  "8-parking-03": "a2d95130bbd64cee",
+  "8-parking-04": "ae7cce1b6aa2e884",
+  "8-parking-05": "674fe237ab1a9b1d",
+  "8-parking-10": "4791628228f77765",
+  "1-accueil": "ebd939a101949dea",
+  "2-fiche": "b650a74032df6399",
+  "4-parc-complet": "a2aec0993682b637",
+  "6-pres": "8c5ff25a2a7c1d1e",
+  "7-vedette": "f854325e6b231c36",
+  "1-office": "c41f4c697ed0583b",
+  "8-ticket-normal-inactif": "82763905a3f83e78",
+  "8-ticket-normal-actif": "35e62faa5819edb2",
+  "8-ticket-grand-inactif": "b264fce2a0d6a7db",
+  "8-ticket-grand-actif": "f601a38db76bad91"
+ },
+ "points": [
+  {
+   "id": "paysage",
+   "verdict": "",
+   "constat": ""
+  },
+  {
+   "id": "ouverture",
+   "verdict": "",
+   "constat": ""
+  },
+  {
+   "id": "parking",
+   "verdict": "",
+   "constat": ""
+  },
+  {
+   "id": "modeles",
+   "verdict": "",
+   "constat": ""
+  },
+  {
+   "id": "office",
+   "verdict": "",
+   "constat": ""
+  },
+  {
+   "id": "public",
+   "verdict": "",
+   "constat": ""
+  },
+  {
+   "id": "boutons",
+   "verdict": "",
+   "constat": ""
+  }
+ ]
+}

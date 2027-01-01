@@ -1,0 +1,39 @@
+{
+ "verdict": "VALIDÉ",
+ "counts": {
+  "BLOQUANT": 0,
+  "IMPORTANT": 0,
+  "MINEUR": 0
+ },
+ "issues": [],
+ "missing_levels": [],
+ "pending_levels": [],
+ "pending_issues": [],
+ "deduplicated": 0,
+ "reviews": {
+  "1": {
+   "status": "vu",
+   "note": "Toit en pente à bardeaux deux tons, pignons pleins, comptoir ou cabine unique ; réserve d'eau cerclée à couvercle jaune posé sur le toit, sans jour à l'arrière."
+  },
+  "2": {
+   "status": "vu",
+   "note": "Auvent rayé relié aux pignons par ses équerres, enseigne entière et lisible ; réserve d'eau cerclée à couvercle jaune en place."
+  },
+  "3": {
+   "status": "vu",
+   "note": "Mâts à boule aux deux angles arrière, traversant franchement la couverture ; façade élargie."
+  },
+  "4": {
+   "status": "vu",
+   "note": "Quatre cabines cloisonnées alignées ; postes plus nombreux, enseigne éclairée."
+  },
+  "5": {
+   "status": "vu",
+   "note": "Palier le plus haut et le plus large, cinq postes ou davantage visibles ; aucune pièce détachée sur les six faces."
+  }
+ },
+ "closed": [],
+ "stamp": "983cbc4868571bc7d9f3ac01384c49cb693027c1946a5a78d6bdb7bcb917f948",
+ "source": "463e12f170e5bc86d8de569baeda09a055a48b90ae8c77747e0580d163472d7b",
+ "version": "cf59c5032b90bbbbb724ff1b17ce53081570f1cffe199c60b9a53ef6690f3644"
+}

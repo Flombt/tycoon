@@ -422,7 +422,7 @@ namespace MobileTycoon.Park
         // Low plants waiting along every possible border. They show once the ground beside them has been bought.
         void Seams()
         {
-            const float cell = 1.7f;
+            const float cell = 1.7f, marge = 18;
             float tile = 4;
             foreach (var p in plants) tile = Mathf.Max(tile, 2 * Reach(p));
             var grid = new Dictionary<long, List<int>>();
@@ -434,8 +434,9 @@ namespace MobileTycoon.Park
                 list.Add(i);
             }
             var r = land.park;
-            for (int iz = Mathf.FloorToInt((r.yMin - 7) / cell); iz * cell < r.yMax + 7; iz++)
-                for (int ix = Mathf.FloorToInt((r.xMin - 7) / cell); ix * cell < r.xMax + 7; ix++)
+            // The lateral districts are part of the first view too: cover their outer banks, not only the buildable rectangle.
+            for (int iz = Mathf.FloorToInt((r.yMin - marge) / cell); iz * cell < r.yMax + marge; iz++)
+                for (int ix = Mathf.FloorToInt((r.xMin - marge) / cell); ix * cell < r.xMax + marge; ix++)
                 {
                     var dice = new Dice(Dice.Cell(spec.graine, 9, ix, iz));
                     float x = (ix + dice.Next()) * cell, z = (iz + dice.Next()) * cell;

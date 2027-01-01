@@ -1,0 +1,17 @@
+{
+ "stamp": "1ef5dbef99ea5f2380456ec4f5e469a3d484905eba48964aad4fd6bd0733c606",
+ "points": {
+  "P001": {
+   "methode": "Recherche des faces superposées, des arêtes communes et des sommets doublés de cet objet dans geometrie-4.json.",
+   "resultat": "48 sommets supplémentaires dans une tolérance de 0.01 mm. Aucune face superposée, aucune arête partagée par plus de deux faces, aucun doublon sur une même pièce.",
+   "justification": "Deux pièces séparées se touchent par un coin. Sans plan commun, rien ne scintille, et chaque pièce garde son volume.",
+   "image": "images/n4-jeu.png"
+  },
+  "P002": {
+   "methode": "Recherche des faces superposées, des arêtes communes et des sommets doublés de cet objet dans geometrie-5.json.",
+   "resultat": "48 sommets supplémentaires dans une tolérance de 0.01 mm. Aucune face superposée, aucune arête partagée par plus de deux faces, aucun doublon sur une même pièce.",
+   "justification": "Deux pièces séparées se touchent par un coin. Sans plan commun, rien ne scintille, et chaque pièce garde son volume.",
+   "image": "images/n5-jeu.png"
+  }
+ }
+}

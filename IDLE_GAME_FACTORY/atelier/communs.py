@@ -146,7 +146,9 @@ COMMUNS = {
     'cactus-simple': lambda: cactus(2.9, 1),
     'palmier': lambda: palmier(4.2, 0), 'palmier-haut': lambda: palmier(5.4, 2), 'pin': lambda: sapin(3.8, 1), 'sapin': lambda: sapin(4.4, 0), 'feuillu': lambda: feuillu(3.9, 0), 'feuillu-rond': lambda: feuillu(3.2, 2),
     'fougere': lambda: fougere(0), 'hibiscus': lambda: buisson(.48, 0, 'framboise'), 'buisson': lambda: buisson(.5, 1), 'buisson-fleuri': lambda: buisson(.45, 2, 'citron'), 'herbes': lambda: herbes(0, 'citron', s=1.5),
-    'rocher': lambda: rocher((0, 0, 0), .75, .6, .7, seed=3), 'massif': massif_fleuri, 'banc': lambda: banc(1.6, s.C['bo']), 'lampadaire': lambda: lampadaire(2.8), 'poubelle': poubelle, 'parasol': lambda: parasol(s.C['a'], 1.2, 2.3),
+    'rocher': lambda: rocher((0, 0, 0), .75, .6, .7, seed=3),
+    'rocher-b': lambda: rocher((0, 0, 0), .90, .52, .64, ('calcaire', 'calcaire2', 'calcaire3', 'calcaire4'), seed=17, n=9),
+    'rocher-c': lambda: rocher((0, 0, 0), .56, .82, .70, ('terre2', 'ocre2', 'calcaire', 'calcaire2'), seed=29, n=7), 'massif': massif_fleuri, 'banc': lambda: banc(1.6, s.C['bo']), 'lampadaire': lambda: lampadaire(2.8), 'poubelle': poubelle, 'parasol': lambda: parasol(s.C['a'], 1.2, 2.3),
     'bouees': bouees_, 'planches': planches_, 'jardiniere': lambda: jardiniere(1.4, seed=2), 'drapeau': lambda: drapeau(s.C['a'], 4.0), 'fontaine': fontaine, 'souche': souche, 'rondins': rondins, 'tri': tri, 'velos': velos,
     # grands reliefs du lointain (ambiance.decor.repere) : rayon 7 m au sol, posés hors du terrain
     'mesa': lambda: relief(7.6, .34, ('ocre4', 'ocre2', 'ocre', 'terre2'), 'ocre3', 11), 'butte': lambda: relief(4.2, .8, ('vert', 'pin3', 'vert', 'pin2'), s.C['herbe'], 5), 'falaise': lambda: relief(8.6, .42, ('calcaire', 'calcaire2', 'calcaire3', 'calcaire4'), s.C['herbe'], 8),

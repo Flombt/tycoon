@@ -1,0 +1,11 @@
+{
+  "titre": "Canopée des Aigles · jeu, projet Unity et finitions",
+  "controle": "Six installations validées en contrôle 3D, économie et épreuves sans défaut, 59 vérifications et 135 mesures passées dans le jeu Windows. Le regard extérieur garde trois défauts (parking, modèles, public) : livraison officielle non faite. L'exécutable et Maillages.asset restent locaux.",
+  "livrables": [
+    "Futurs_jeux/canopie/Fabrique/concept.json",
+    "Futurs_jeux/canopie/Fabrique/revue/revue.json",
+    "Futurs_jeux/canopie/Fabrique/regard/verdict.json",
+    "CONTRIBUTION.md"
+  ],
+  "origine": "d7e97b11a191b250db748a7c7abfb203a2a0ed5e"
+}

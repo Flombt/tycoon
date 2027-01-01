@@ -5,12 +5,56 @@ Le manège a un socle fixe praticable et une toiture mobile au-dessus des têtes
 les passagers tournent autour du mât sans traverser une pièce mobile au sol.
 """
 import math
+import random
 
 import gabarits as G
 from gabarits import gabarit, part, place, mobile, employe, s
 
 
 TAU = math.tau
+
+# Chaque service se reconnaît de loin : couleur de toit, d'auvent et emblème.
+LIVREES = {
+    'entrance': ('toit', 'a', 'toitj'),
+    'drink': ('corail2', 'jaune', 'filet'),
+    'toilet': ('bleu', 'turquoise', 'cobalt'),
+    'food': ('ocre4', 'rouge', 'ocre2'),
+}
+
+
+def _embleme(role, x, y, z):
+    """Volume posé sur le toit, lisible depuis la caméra du parc."""
+    if role == 'drink':      # grand gobelet et sa paille
+        G.cyl((x, y, z), .40, 1.00, 'creme', 16, r2=.54)
+        G.cyl((x, y, z + .32), .455, .32, 'jaune', 16, r2=.50)
+        G.cyl((x, y, z + 1.00), .60, .10, 'ivoire', 16)
+        G.tube([(x, y, z + 1.05), (x + .14, y, z + 1.42), (x + .36, y, z + 1.50)], .065, 'rouge', 7)
+    elif role == 'toilet':   # réserve d'eau cerclée
+        G.cyl((x, y, z), .50, .56, 'clair', 16)
+        for dz in (.20, .42):
+            G.cyl((x, y, z + dz), .53, .07, 'acier', 16)
+        G.cyl((x, y, z + .56), .58, .22, 'citron', 16, r2=.10)
+    elif role == 'food':     # cheminée de pierre
+        G.box((x, y, z + .42), (.62, .62, .84), 'calcaire2', b=.03)
+        G.box((x, y, z + .88), (.78, .78, .12), 'calcaire4', b=.03)
+        G.cyl((x, y, z + .94), .18, .20, 'nuit', 10)
+
+
+def _bardeaux(x0, x1, y0, y1, zf, zb, teinte, graine):
+    """Second ton semé entre les joints : une grande pente n'est jamais unie."""
+    a = math.atan2(zb - zf, y1 - y0)
+    longueur = math.hypot(zb - zf, y1 - y0)
+    colonnes = max(1, round((x1 - x0) / .62))
+    rangs = max(3, round(longueur / .55))
+    e, f = (x1 - x0) / colonnes, longueur / rangs
+    r = random.Random(graine)
+    for i in range(colonnes):
+        for j in range(rangs):
+            if r.random() < .34:
+                d = (j + .5) * f
+                G.box((x0 + (i + .5) * e, y0 + d * math.cos(a) - .135 * math.sin(a),
+                       zf + d * math.sin(a) + .135 * math.cos(a)),
+                      (e - .12, f - .07, .035), teinte, rot=(math.degrees(a), 0, 0), b=0, detail=0)
 
 
 def _rang(k, largeur):
@@ -23,6 +67,8 @@ def _rang(k, largeur):
 def _parvis(n, role):
     """Un comptoir ou des cabines au fond, jamais sur les allées de visite."""
     C, F, l, p, k = s.C, s.F, s.l, s.p, s.k
+    livree = [C.get(c, c) for c in LIVREES.get(role, LIVREES['entrance'])]
+    toit, voile, joint = livree
     # La largeur reste inférieure à l'emprise : le couloir de sortie à droite
     # conserve au moins 65 cm entre le mur et l'axe du visiteur.
     w = max(2.8, min(l - 2.4, 2.5 + 1.02 * k + .28 * n))
@@ -47,7 +93,24 @@ def _parvis(n, role):
                   (.24, fond - comptoir, H), C['bm'], b=.018)
         # Toit large mais au-dessus du gabarit de circulation.
         G.box((0, (comptoir + fond) / 2, H + .14),
-              (w + .42, fond - comptoir + .55, .28), C['toit'], b=.035)
+              (w + .42, fond - comptoir + .55, .28), C['bs'], b=.035)
+        # Pente de bardeaux : le toit n'est plus un aplat, même au premier niveau.
+        pente = .34 + .05 * n
+        # Coin plein sous la pente : ni jour sur les côtés, ni vide à l'arrière.
+        ya, yb, demi = comptoir - .27, fond + .22, w / 2 + .12
+        sous = lambda y: H + .29 + pente * (y - comptoir + .36) / (fond - comptoir + .66)
+        coin = [(x, y, z) for x in (-demi, demi)
+                for y, z in ((ya, H + .20), (yb, H + .20), (yb, sous(yb)), (ya, sous(ya)))]
+        G.emit(coin, [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)],
+               C['bm'])
+        G.toit_pente(-w / 2 - .30, w / 2 + .30, comptoir - .36, fond + .30,
+                     H + .34, H + .34 + pente, toit, 'clair', .14, .62, joint)
+        if role != 'entrance':      # le vert du thème porte déjà ses nuances
+            _bardeaux(-w / 2 - .24, w / 2 + .24, comptoir - .34, fond + .28,
+                      H + .34, H + .34 + pente, joint, n)
+    if role != 'entrance':
+        with part('Emblème du service'):
+            _embleme(role, w / 2 - .78, (comptoir + fond) / 2 + .10, H + .34 + pente * .45)
         G.box((0, comptoir - .10, H - .10), (w + .18, .40, .34), C['bs'], b=.018)
 
     if role == 'toilet':
@@ -70,14 +133,14 @@ def _parvis(n, role):
 
     # Enseigne posée sur le toit : les festons de l'auvent ne la masquent plus.
     with part('Enseigne du parc'):
-        G.enseigne(s.i['titre'].upper()[:22], min(w - .35, 5.4), .46, C['nuit'], lum=n >= 4,
-                   at=(0, comptoir - .20, H + .50))
+        G.enseigne(s.i['titre'].upper(), min(w - .35, 5.4), .46, C['nuit'], lum=n >= 4,
+                   at=(0, comptoir - .52, H + .44))
 
     # Le toit change franchement à chaque palier : auvent, tour, puis couronne.
     with part('Toiture des niveaux'):
         if n >= 2:
             G.toile(-w / 2 - .12, w / 2 + .12, comptoir - .82, comptoir - .18,
-                    H - .18, H + .02, C['a'], pas=.48)
+                    H - .18, H + .02, voile, pas=.48)
             # Équerres reliant l'auvent aux pignons, sans empiéter sur le parvis.
             for sg in (-1, 1):
                 G.tube([(sg * (w / 2 - .12), comptoir + .08, H - .10),
@@ -88,11 +151,11 @@ def _parvis(n, role):
                 G.cyl((sg * (w / 2 - .18), fond - .18, H + .28), .10, .62 + .12 * n, C['bs'], 8)
                 G.boule((sg * (w / 2 - .18), fond - .18, H + .94 + .12 * n), .14, C['a'], 8, 5)
         if n >= 4 and s.h >= 5.5:
-            G.chapiteau(0, (comptoir + fond) / 2, min(1.05, w * .18), H + .28,
+            G.chapiteau(0, (comptoir + fond) / 2, min(1.05, w * .18), H + .34 + pente * .62,
                         .72 + .12 * n, C['a'], C['b'], n=12, bord=.25)
         if n == 5 and s.h >= 5.5:
-            G.cyl((0, fond - .12, H + .28), .035, .97, C['bs'], 8)
-            G.fanion(0, fond - .12, H + 1.25, C['c'])
+            G.cyl((0, fond - .12, H + .34), .035, 1.60, C['bs'], 8)
+            G.fanion(0, fond - .12, H + 1.94, C['c'])
 
     # Jardinières rétro, hors des trajets et des murs. À l’entrée, la droite
     # est réservée au couloir de sortie vers le parc.
@@ -132,14 +195,19 @@ def manege_canopie(n):
     H = (3.40, 3.80, 4.20, 4.60, 5.00)[n - 1]
     H = min(H, s.h - 1.0)
     rayon_visite = r - .55
+    # Une petite coupole centrale laisse tous les sièges visibles depuis la caméra.
+    rayon_toit = .35
 
     # Socle au ras du sol : les pieds restent à zéro, sans marche fictive.
     with part('Sol'):
         G.cyl((0, cy, -.05), r + .45, .06, C['bo'], 32)
     with part('Mât fixe'):
-        G.cyl((0, cy, .01), .25, H - .01, C['bo'], 12)
-        G.enseigne('TOUPIE DES AIGLES', 2.8, .42, C['nuit'], lum=n >= 4,
-                   at=(0, cy - .30, H - .55))
+        G.cyl((0, cy, .01), .20, H - .01, C['bo'], 12)
+        # L’enseigne large est portée devant les sièges, avec un bras visible.
+        G.enseigne(s.i['titre'].upper(), 4.2, .55, C['nuit'], lum=n >= 4,
+                   at=(0, cy - rayon_visite - .20, H - .55))
+        G.tube([(0, cy, H - .55), (0, cy - rayon_visite - .20, H - .55)],
+               .035, C['bs'], 6)
 
     # Toiture et sièges tournent ensemble. La toiture repose sur le mât par un
     # contact en H, au-dessus du gabarit de 1,55 m des visiteurs.
@@ -147,13 +215,23 @@ def manege_canopie(n):
     with mobile('plateau', 'rotation', (0, cy, 0), tours):
         toit = (C['a'], C['b'], C['c'], C['a'], C['b'])[n - 1]
         finial = (C['b'], C['c'], C['a'], C['c'], C['a'])[n - 1]
-        # La toiture couvre les passagers une fois assis sur les tabourets.
-        rayon_toit = max(1.15, rayon_visite - .40)
-        G.cyl((0, cy, H), rayon_toit, .34, toit, 32, r2=.42)
-        G.cyl((0, cy, H + .34), .42, .24, finial, 16, r2=.18)
+        G.cyl((0, cy, H), rayon_toit, .34, toit, 32, r2=.25)
+        # Le faîte entre légèrement dans la coupole : aucun anneau coplanaire.
+        G.cyl((0, cy, H + .30), .25, .28, finial, 16, r2=.12)
+        # Couronne ouverte et rayons fins : la silhouette grandit sans masquer
+        # les passagers sous une surface opaque.
+        rayon_couronne = rayon_visite
+        anneau = [(rayon_couronne * math.cos(TAU * j / 32),
+                   cy + rayon_couronne * math.sin(TAU * j / 32), H + .05)
+                  for j in range(32)]
+        G.tube(anneau, .045, C['bs'], 6, ferme=True)
         for j in range(12):
             a = TAU * j / 12
-            G.boule(((rayon_toit - .08) * math.cos(a), cy + (rayon_toit - .08) * math.sin(a), H + .05),
+            G.tube([(.10 * math.cos(a), cy + .10 * math.sin(a), H + .05),
+                    ((rayon_couronne - .08) * math.cos(a),
+                     cy + (rayon_couronne - .08) * math.sin(a), H + .05)],
+                   .035, C['bs'], 6)
+            G.boule((rayon_couronne * math.cos(a), cy + rayon_couronne * math.sin(a), H + .10),
                     .075, C['c'] if j % 2 else 'lueur', 7, 4)
         # Les tabourets sont décalés vers l'intérieur : le trajet de marche reste
         # sur le bord, puis le runtime replace les passagers assis sur ces sièges.

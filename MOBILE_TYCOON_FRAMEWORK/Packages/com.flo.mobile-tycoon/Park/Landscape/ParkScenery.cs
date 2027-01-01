@@ -262,11 +262,10 @@ namespace MobileTycoon.Park
         public void Draw(Vector3 eye, Vector3 side, Vector3 ahead, float halfWide, float halfDeep, float width)
         {
             Drawn = 0;
-            // Seen from high above, a fern is smaller than a pixel.
-            bool distant = width > 46, tufts = width < 60;
+            // Keep the low ground cover at every zoom: at a distance it is what makes a meadow read as a meadow.
+            bool distant = width > 46;
             foreach (var k in kinds)
             {
-                if (!tufts && k.model.layer == Layer3D.Sol && k.model.spread < .9f) continue;
                 int n = 0;
                 foreach (int i in k.plants)
                 {

@@ -1,0 +1,27 @@
+{
+  "stamp": "1ef5dbef99ea5f2380456ec4f5e469a3d484905eba48964aad4fd6bd0733c606",
+  "levels": {
+    "1": {
+      "status": "vu",
+      "note": "Toit vert à bardeaux, pignons pleins sans jour à l'arrière, guichet unique et enseigne lisible."
+    },
+    "2": {
+      "status": "vu",
+      "note": "Deux guichets, auvent rayé relié aux pignons par ses équerres, enseigne entière."
+    },
+    "3": {
+      "status": "vu",
+      "note": "Mâts à boule aux deux angles arrière, traversant franchement la couverture ; façade élargie."
+    },
+    "4": {
+      "status": "vu",
+      "note": "Chapiteau posé sur la pente, base fermée ; postes plus nombreux, enseigne éclairée."
+    },
+    "5": {
+      "status": "vu",
+      "note": "Palier le plus haut et le plus large, cinq postes ou davantage visibles ; aucune pièce détachée sur les six faces."
+    }
+  },
+  "issues": [],
+  "method": "Relecture par le pilote, sur planche, des vues jeu, avant, gauche, droite, arrière et dessus des cinq niveaux ; croisée avec les mesures."
+}

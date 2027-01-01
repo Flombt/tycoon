@@ -23,7 +23,7 @@ MATIERES = {
     'souterrain': (('beton3', 'beton2', 'beton3', 'beton3', 'beton', 'ivoire'), ('beton2', 'beton3', 'beton3', 'beton2', 'beton', 'jaune'), ('beton2', 'beton', 'ardoise', 'beton', 'panneau3', 'jaune')),
     'etages':     (('gravier', 'gravier2', 'gravier2', 'gravier', 'calcaire3', 'bois'), ('calcaire2', 'calcaire', 'calcaire4', 'calcaire2', 'panneau3', 'ivoire'), ('ardoise', 'beton', 'anthracite', 'ardoise', 'panneau3', 'ivoire')),
     'terrasses':  (('ocre3', 'terre', 'terre', 'ocre3', 'sable', None), ('gravier', 'calcaire2', 'gravier2', 'gravier', 'calcaire3', 'ocre2'), ('calcaire3', 'calcaire2', 'gravier2', 'calcaire3', 'panneau', 'ocre4')),
-    'montagnard': (('terre2', 'terre', 'terre', 'terre2', 'gravier2', None), ('gravier2', 'bois', 'calcaire4', 'gravier2', 'clair', 'bois'), ('calcaire4', 'calcaire2', 'ardoise', 'calcaire4', 'clair', 'jaune')),
+    'montagnard': (('terre2', 'terre', 'terre', 'terre2', 'gravier2', None), ('gravier2', 'bois', 'calcaire4', 'gravier2', 'clair', 'creme'), ('calcaire4', 'calcaire2', 'ardoise', 'calcaire4', 'clair', 'jaune')),
     'portuaire':  (('bois', 'sombre', 'tronc', 'bois', 'clair', None), ('clair', 'bois', 'panneau2', 'clair', 'creme', 'ivoire'), ('calcaire3', 'calcaire2', 'calcaire2', 'calcaire3', 'clair', 'bleu')),
     'futuriste':  (('calcaire2', 'calcaire', 'calcaire4', 'calcaire2', 'calcaire3', 'ivoire'), ('calcaire3', 'ivoire', 'calcaire4', 'calcaire3', 'vitre2', 'turquoise'), ('calcaire3', 'ivoire', 'ardoise', 'calcaire', 'vitre2', 'turquoise')),
     'orbital':    (('acier', 'argent', 'ardoise', 'acier', 'argent', 'orange'), ('calcaire4', 'ivoire', 'ardoise', 'acier', 'argent', 'turquoise'), ('calcaire4', 'ivoire', 'nuit', 'ardoise', 'argent', 'turquoise')),
@@ -262,11 +262,16 @@ def dessus(l, z, D, m):
     couches.append((dedans, sol_)); surface_une(C, D, z, couches, bord, rects)
 
 
+def dalle_du_jeu(l):
+    """au niveau 1, ParkArrival.Forecourt pose une dalle sur tout le lot et peint lui-même les places"""
+    return l.n == 1 and not l.P.parvis_integre and not l.P.fosses(1) and not l.P.clairieres(1)
+
+
 def marquage(l):
-    m = l.m[5]
+    dalle = dalle_du_jeu(l); m = 'ivoire' if dalle else l.m[5]; haut = .095 if dalle else .012      # au-dessus de la dalle
     if not m: return
     with part('Sol marquage'):
-        for R_ in l.N.rangees():
+        for R_ in [] if dalle else l.N.rangees():
             for k, p in enumerate(R_):
                 n_ = (p.ay, -p.ax); suite = R_[k + 1] if k + 1 < len(R_) else None; sg = None
                 if suite: sg = 1 if (suite.x - p.x) * n_[0] + (suite.y - p.y) * n_[1] > 0 else -1
@@ -278,19 +283,18 @@ def marquage(l):
                 if l.fam == 'orbital':
                     for c in (1, -1):
                         for d in (1.45, -1.4): trait((p.x + n_[0] * .9 * c + p.ax * d, p.y + n_[1] * .9 * c + p.ay * d), (p.x + n_[0] * .45 * c + p.ax * d, p.y + n_[1] * .45 * c + p.ay * d), .12, p.z + .012, m)
-        if l.n < 3: return
         vu = set()
         for a, b, w, v in l.lanes:                                     # flèches et axe en pointillés
             L_ = math.dist(a[:2], b[:2]); u = ((b[0] - a[0]) / L_, (b[1] - a[1]) / L_)
             if L_ > 4:
                 for i in range(int(L_ / 1.7)):
                     t = (i + .5) * 1.7; q = (a[0] + u[0] * t, a[1] + u[1] * t)
-                    if not v.unique and l.jeu_pied(q) > .9: trait(q, (q[0] + u[0] * .8, q[1] + u[1] * .8), .07, a[2] + .012, m)
+                    if not v.unique and l.jeu_pied(q) > .9: trait(q, (q[0] + u[0] * .8, q[1] + u[1] * .8), .07, a[2] + haut, m)
                 for t in ([L_ * .5] if L_ < 12 else [L_ * .28, L_ * .72]):
                     e = 1.0 if v.double else .75 if not v.unique else 0; cap = math.degrees(math.atan2(u[0], u[1])); q = (a[0] + u[0] * t, a[1] + u[1] * t)
                     if l.jeu_pied(q) > 1.1:
-                        GP.fleche(q[0] + u[1] * e, q[1] - u[0] * e, cap, a[2], m)
-                        if e: GP.fleche(q[0] - u[1] * e + u[0] * 1.4, q[1] + u[0] * e + u[1] * 1.4, cap + 180, a[2], m)
+                        GP.fleche(q[0] + u[1] * e, q[1] - u[0] * e, cap, a[2] + haut - .012, m)
+                        if e: GP.fleche(q[0] - u[1] * e + u[0] * 1.4, q[1] + u[0] * e + u[1] * 1.4, cap + 180, a[2] + haut - .012, m)
         for a, b in l.pas.values():                                    # zébras où une marche coupe une voie
             d = math.dist(a[:2], b[:2])
             if d < 1.2: continue
@@ -301,7 +305,7 @@ def marquage(l):
                     if abs(p[2] - a[2]) > .03: continue
                     L_ = math.dist(p[:2], q[:2]); c = ((q[0] - p[0]) / L_, (q[1] - p[1]) / L_); t = (x - p[0]) * c[0] + (y - p[1]) * c[1]; o = abs((x - p[0]) * c[1] - (y - p[1]) * c[0])
                     if 0 < t < L_ and o < w - .1 and abs(c[0] * u[0] + c[1] * u[1]) < .5 and not any(abs(x - e[0]) + abs(y - e[1]) < .42 for e in vu if e[2] == a[2]):
-                        vu.add((x, y, a[2])); trait((x - u[1] * .75, y + u[0] * .75), (x + u[1] * .75, y - u[0] * .75), .25, a[2] + .014, m if l.fam in ('orbital', 'futuriste') else 'ivoire'); break
+                        vu.add((x, y, a[2])); trait((x - u[1] * .75, y + u[0] * .75), (x + u[1] * .75, y - u[0] * .75), .25, a[2] + haut + .002, m if l.fam in ('orbital', 'futuriste') else 'ivoire'); break
 
 
 def jeu_pied(l, q):
@@ -772,10 +776,21 @@ def arbre(l, x, y, z, h, seed):
     (cypres(h * 1.15, seed % 3, **q) if e == 'cypres' else sapin(h, seed % 4, **q) if e == 'sapin' else palmier(h * 1.1, seed % 3, **q) if e == 'palmier' else cactus(h * .8, seed % 3, **q) if e == 'cactus' else boule_verte(h * .85, seed % 3, **q) if e == 'boule' else cristal(h * .6, seed % 3, **q) if e == 'cristal' else feuillu(h, seed % 4, **q))
 
 
+def bac(l, x, y, h, seed):
+    """arbre en bac sur l'enrobé : le rebord et les fleurs dépassent du feuillage, vus de la caméra"""
+    r = min(.76, .33 * h - .04)
+    cyl((x, y, -.02), r, .44, 'calcaire3', 8, r); cyl((x, y, .30), r + .05, .12, 'creme', 8, r + .05); cyl((x, y, .36), r - .10, .08, 'terre2', 8, r - .10)
+    for k in range(6): a = TAU * k / 6 + seed; boule((x + (r - .20) * math.cos(a), y + (r - .20) * math.sin(a), .50), .11, ('rose', 'citron', 'feuille')[k % 3], 6, 4)
+    if espece(l, seed) == 'sapin': sapin(h * .78, seed % 4, at=(x, y, .42), yaw=seed * 47 % 360, nu=.30)
+    else: arbre(l, x, y, .42, h * .78, seed)
+
+
 def plantations(l):
     """arbres et massifs dans les vides, jamais devant une voiture garée ni sur un passage"""
     n = l.n; r = random.Random(l.st['graine']); fam = l.fam; riche = {'vegetalise': 1.15, 'terrasses': 1.15, 'etendu': 1.0, 'souterrain': 1.0, 'montagnard': .95, 'etages': .8, 'futuriste': .9, 'portuaire': 0, 'orbital': 0}[fam]; quota = int(riche * (3 + 2.1 * n)) + 5 * (fam == 'futuriste' and n > 7); menus = int(riche * (6 + 3.4 * n)); pris = [(l.rep[0], l.rep[1], l.rep[2])] + [(x, y, q + .3) for x, y, q in l.massifs]
     if not riche: return
+    bacs = dalle_du_jeu(l)      # un arbre y pousse dans un bac, jamais à même l'enrobé
+    if bacs: quota += 2
     cases = [(x + r.uniform(-.4, .4), y + r.uniform(-.4, .4), r.random(), r.randrange(99)) for x in np.arange(l.dix.w + .5, l.dix.e, 1.0) for y in np.arange(l.dix.s + .5, BORD - .3, 1.0)]; r.shuffle(cases)
     for x, y, t, g in cases:
         x, y = float(x), float(y); z = l.sol_en(x, y)
@@ -786,7 +801,8 @@ def plantations(l):
         jeu_ = min(l.jeu(x, y, max(z, 0), 4), l.dix.jeu(x, y, max(z, 0), 4)); ecart = min((math.dist((x, y), q[:2]) - q[2] for q in pris), default=9)
         en_terre = dur > .15 if fam != 'souterrain' else l.C.lire(l.toit, x, y) < -.45
         if z > SOL + .1 or not en_terre: continue
-        if quota > 0 and l.w + marge < x < l.e - marge and l.s + marge < y and jeu_ > (max(.62, .33 * h) if e == 'sapin' else max(.7, .36 * h, large)) and ecart > 1.15 and not l.cache(x, y, h * .9, .55) and not l.dix.cache(x, y, h * .8, .4): arbre(l, x, y, z, h, g); pris.append((x, y, .95)); quota -= 1 if e != 'palmier' else 3 if fam == 'souterrain' else 2
+        if quota > 0 and l.w + marge < x < l.e - marge and l.s + marge < y and jeu_ > (max(.62, .33 * h) if e == 'sapin' else max(.7, .36 * h, large)) and ecart > 1.15 and not l.cache(x, y, h * .9, .55) and not l.dix.cache(x, y, h * .8, .4): bac(l, x, y, h, g) if bacs else arbre(l, x, y, z, h, g); pris.append((x, y, .95)); quota -= 1 if e != 'palmier' else 3 if fam == 'souterrain' else 2
+        elif bacs: continue
         elif menus > 0 and jeu_ > .32 and ecart > .42 and dur > .2 or menus > 0 and fam == 'souterrain' and jeu_ > .32 and ecart > .42:
             if t < .45: buisson(.34 + .2 * t, g % 3, ('rose', 'citron', 'ivoire', None)[g % 4], at=(x, y, z)); pris.append((x, y, .4))
             elif t < .85 or fam not in ('montagnard', 'terrasses'): herbes(g % 4, ('citron', 'rose', 'ivoire', None)[g % 4], at=(x, y, z), s=1.1); pris.append((x, y, .25))

@@ -1,0 +1,39 @@
+{
+ "verdict": "VALIDÉ",
+ "counts": {
+  "BLOQUANT": 0,
+  "IMPORTANT": 0,
+  "MINEUR": 0
+ },
+ "issues": [],
+ "missing_levels": [],
+ "pending_levels": [],
+ "pending_issues": [],
+ "deduplicated": 0,
+ "reviews": {
+  "1": {
+   "status": "vu",
+   "note": "2 tabourets visibles sous la couronne ouverte, mât et moyeu centrés, enseigne portée par son bras et lisible ; couleurs du palier distinctes du précédent."
+  },
+  "2": {
+   "status": "vu",
+   "note": "4 tabourets visibles sous la couronne ouverte, mât et moyeu centrés, enseigne portée par son bras et lisible ; couleurs du palier distinctes du précédent."
+  },
+  "3": {
+   "status": "vu",
+   "note": "6 tabourets visibles sous la couronne ouverte, mât et moyeu centrés, enseigne portée par son bras et lisible ; couleurs du palier distinctes du précédent."
+  },
+  "4": {
+   "status": "vu",
+   "note": "8 tabourets visibles sous la couronne ouverte, mât et moyeu centrés, enseigne portée par son bras et lisible ; couleurs du palier distinctes du précédent."
+  },
+  "5": {
+   "status": "vu",
+   "note": "10 tabourets visibles sous la couronne ouverte, mât et moyeu centrés, enseigne portée par son bras et lisible ; couleurs du palier distinctes du précédent."
+  }
+ },
+ "closed": [],
+ "stamp": "3e593bbb71b00060251fcc7c24ce606598676403d49446153a503962e27bc0ad",
+ "source": "19feb9f4600d9618be223026f288954b50ad16f1f2246a283b4b014aff00bab2",
+ "version": "c40e775b0c1fa719ea0e74dafe4bb9b54100d7af51ac918fb8beded03e2985b9"
+}

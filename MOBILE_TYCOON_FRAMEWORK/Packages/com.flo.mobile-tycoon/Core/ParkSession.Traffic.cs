@@ -316,7 +316,7 @@ namespace MobileTycoon.Park
         // Whoever can go now goes now, if every earlier booking still holds within two seconds: one car never holds back a free way.
         // Stop admitting new traffic early enough to drain a full aisle.
         // A rigid time slot too soon would block crossing traffic instead.
-        const int ExitPriority = 12 * Hz, CrossingPriority = 20 * Hz, FixedSlot = 50 * Hz, Overdue = 18 * Hz, Weary = 32 * Hz;
+        const int ExitPriority = 12 * Hz, CrossingPriority = 20 * Hz, FixedSlot = 50 * Hz, Overdue = 18 * Hz, Weary = 16 * Hz;
         void Empty()
         {
             foreach (var c in state.cars)
@@ -548,7 +548,7 @@ namespace MobileTycoon.Park
         static int StayTicks(ParkingLevel level) => Math.Max(Ticks(3.5f), level.shuttleSeats * DropStep + Ticks(1.2f));
         static float Stay(ParkingLevel level) => StayTicks(level) / (float)Hz;
         static float Row(int rank) => rank / 2 * .66f;
-        static float File(int rank) => .3f + rank % 2 * .62f;
+        static float File(int rank) => (.3f + rank % 2 * .62f) * SideScale;
 
         bool Ready(Car c) => c.phase == CarPhase.Parked && c.toDrop == 0 && c.away == 0 && Tick > c.until + Ticks(1.2f);
 

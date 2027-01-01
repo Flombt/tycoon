@@ -481,15 +481,9 @@ namespace MobileTycoon.Park
                     {
                         // Rigid rotation, even between two samples of the exported path.
                         var axis = Site.facilities[v.goal].Origin + new P3(p.axisX, 0, p.axisZ);
-                        var seat = l.At(0) - axis;
-                        // The walking mark stays outside the moving seats. Once aboard,
-                        // move radially inward to the same seat used by the exported model.
-                        float radius = MathF.Sqrt(seat.x * seat.x + seat.z * seat.z);
-                        if (p.seatOffset > 0 && radius > p.seatOffset)
-                        {
-                            float scale = (radius - p.seatOffset) / radius;
-                            seat = new P3(seat.x * scale, seat.y, seat.z * scale);
-                        }
+                        // The walking mark stays outside the moving seats. The same
+                        // radial offset is used by the access and exit paths.
+                        var seat = SeatMark(Site.facilities[v.goal], p, l.At(0)) - axis;
                         float angle = 2 * MathF.PI * p.turns * t;
                         float c = MathF.Cos(angle), s = MathF.Sin(angle);
                         var arm = new P3(seat.x * c - seat.z * s, seat.y, seat.x * s + seat.z * c);

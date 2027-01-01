@@ -1,0 +1,39 @@
+{
+ "verdict": "VALIDÉ",
+ "counts": {
+  "BLOQUANT": 0,
+  "IMPORTANT": 0,
+  "MINEUR": 0
+ },
+ "issues": [],
+ "missing_levels": [],
+ "pending_levels": [],
+ "pending_issues": [],
+ "deduplicated": 0,
+ "reviews": {
+  "1": {
+   "status": "vu",
+   "note": "Toit en pente à bardeaux deux tons, pignons pleins, comptoir ou cabine unique ; gobelet et paille posé sur le toit, sans jour à l'arrière."
+  },
+  "2": {
+   "status": "vu",
+   "note": "Auvent rayé relié aux pignons par ses équerres, enseigne entière et lisible ; gobelet et paille en place."
+  },
+  "3": {
+   "status": "vu",
+   "note": "Mâts à boule aux deux angles arrière, traversant franchement la couverture ; façade élargie."
+  },
+  "4": {
+   "status": "vu",
+   "note": "Gobelet dégagé entre les mâts ; postes plus nombreux, enseigne éclairée."
+  },
+  "5": {
+   "status": "vu",
+   "note": "Palier le plus haut et le plus large, cinq postes ou davantage visibles ; aucune pièce détachée sur les six faces."
+  }
+ },
+ "closed": [],
+ "stamp": "0ad0bd07c0cbf80d13c9e9a65bdcd6acec377d5b7e28b895ebf0e3f15d55622a",
+ "source": "e9dd2f7534015c7cc1ffab33430f5e4747dfa4208c5d2910e3be8cd183fbcc46",
+ "version": "0bb45fb2e81a34c6e8f2b68dc3520ca05a24f21862725cad42095d22f2723470"
+}

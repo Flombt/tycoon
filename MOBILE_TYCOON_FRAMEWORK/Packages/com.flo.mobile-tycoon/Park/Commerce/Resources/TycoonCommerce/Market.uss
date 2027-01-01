@@ -143,11 +143,13 @@
 .market-map.forfait .bonus-toggle .face { padding-left: 3px; }
 .market-map.forfait.large-type .bonus-toggle { width: 106px; }
 .market-map.forfait.large-type .bonus-labels { width: 72px; }
-.market-map.forfait.large-type .bonus-heading, .market-map.forfait.large-type .bonus-clock { font-size: 14px; }
+.market-map.forfait.large-type .bonus-heading, .market-map.forfait.large-type .bonus-clock { font-size: 13px; }
 .market-map.forfait.narrow .menu { width: 72px; }
 .market-map.forfait.tight .menu { width: 48px; }
-.market-map.forfait.large-type .menu { width: 74px; }
-.market-map.forfait.large-type.narrow .menu { width: 61px; }
+/* Market.uss est chargé après Hud.uss : gardez la place du grand libellé et
+   de son icône au lieu de laisser le texte toucher le bord droit. */
+.market-map.forfait.large-type .menu { width: 80px; }
+.market-map.forfait.large-type.narrow .menu { width: 72px; }
 .market-map.forfait.large-type.tight .menu { width: 46px; }
 .market-map .bonus-indicator .face { padding: 3px 6px; }
 .market-map .bonus-indicator .bonus-remaining { font-size: 12px; }

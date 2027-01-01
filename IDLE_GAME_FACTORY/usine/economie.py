@@ -556,7 +556,7 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
         for k, u in _usages(concept, actif["usage"]).items():
             ajuster(k, u, u * 1.3)
         debut = "sec_10min_s" in regles
-        if debut and elan > 0.5:
+        if ({"sec_10min_s", "achats_3min", "note"} & regles) and elan > 0.5:
             elan = round(elan - 0.1, 2)      # les tout premiers prix ne dépendent ni de la courbe ni de la durée
         if "sec_max_s" in regles or debut and reglages[-1] <= 0.5:
             courbe = max(0.6, courbe - 0.15)

@@ -1,0 +1,73 @@
+{
+    "verifie": [
+        "Ouverture · parc prêt et vide, première voiture puis premiers passagers",
+        "Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran",
+        "Vue haut droite · ouverture · 28 px à droite pour 100 px de montée",
+        "Simulation à la capture · 1 véhicule(s) en mouvement, 0 en activité",
+        "Mise en route · 3 visiteurs, 3 ensembles, 1 mécanisme(s)",
+        "Activité et service payants ouverts dès le départ",
+        "Premier pas · parc prêt, sans visiteur ni voiture garée",
+        "billetterie · 14 passages en 180 s · 42 pièces · première vente à 28,5 s",
+        "accrobranche · 9 passages en 180 s · 54 pièces · première vente à 57,4 s",
+        "buvette · 4 passages en 180 s · 12 pièces · première vente à 100,2 s",
+        "Prochaine attraction · Toupie des Branches",
+        "Point d’information visible et cliquable, fiche de l’entrée, retour au répertoire et solde intact",
+        "Repère d’agrandissement · Parcours des Chênes · fiche ouverte sans débit",
+        "Premier achat accessible, payé par le HUD et appliqué en partie normale"
+    ],
+    "defauts": [],
+    "mesures": [
+        {
+            "nom": "premiere_voiture_s",
+            "valeur": 0.10000000149011612
+        },
+        {
+            "nom": "premiers_visiteurs_s",
+            "valeur": 10.5
+        },
+        {
+            "nom": "haut_billetterie",
+            "valeur": 0.634306788444519
+        },
+        {
+            "nom": "haut_accrobranche",
+            "valeur": 0.7220779061317444
+        },
+        {
+            "nom": "haut_buvette",
+            "valeur": 0.7599318027496338
+        },
+        {
+            "nom": "amorce_pas",
+            "valeur": 0.0
+        },
+        {
+            "nom": "premiere_vente_pas_billetterie",
+            "valeur": 855.0
+        },
+        {
+            "nom": "premiere_vente_pas_accrobranche",
+            "valeur": 1721.0
+        },
+        {
+            "nom": "premiere_vente_pas_buvette",
+            "valeur": 3006.0
+        }
+    ],
+    "termine": true,
+    "masquee": false,
+    "premiereMinute": true,
+    "integrale": false,
+    "achat": {
+        "lieu": "Parcours des Chênes",
+        "action": "Améliorer",
+        "prix": 6,
+        "avant": 6,
+        "apres": 0,
+        "apresEffet": 3,
+        "niveauAvant": 1,
+        "niveauApres": 2,
+        "secondes": 32.599998474121097,
+        "verifie": true
+    }
+}

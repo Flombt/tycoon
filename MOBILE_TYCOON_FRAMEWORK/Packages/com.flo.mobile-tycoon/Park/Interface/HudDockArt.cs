@@ -56,11 +56,8 @@ namespace MobileTycoon.Park
                     }
                     p.LineTo(P(w-12,1));
                     p.QuadraticCurveTo(P(w-1,1),P(w-1,12));
-                    if (!gold)
-                    {
-                        p.LineTo(P(w-1,mid-4));
-                        p.BezierCurveTo(P(w-7,mid-4),P(w-7,mid+4),P(w-1,mid+4));
-                    }
+                    // Les boutons de navigation ont des bords pleins : une encoche
+                    // latérale couperait l’icône et le libellé à mi-hauteur.
                     p.LineTo(P(w-1,bottom-11));
                     p.QuadraticCurveTo(P(w-1,bottom),P(w-12,bottom));
                     if (gold)
@@ -70,11 +67,6 @@ namespace MobileTycoon.Park
                     }
                     p.LineTo(P(12,bottom));
                     p.QuadraticCurveTo(P(1,bottom),P(1,bottom-11));
-                    if (!gold)
-                    {
-                        p.LineTo(P(1,mid+4));
-                        p.BezierCurveTo(P(7,mid+4),P(7,mid-4),P(1,mid-4));
-                    }
                     p.LineTo(P(1,12));
                     p.QuadraticCurveTo(P(1,1),P(11,1));
                 }

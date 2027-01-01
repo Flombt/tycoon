@@ -1,0 +1,70 @@
+{
+ "juge": "regard-exterieur",
+ "a_construit": false,
+ "vues": {
+  "5-paysage-depart-proche": "e19662af9b895a82",
+  "5-paysage-depart-normal": "5945a481be8ca1e5",
+  "5-paysage-depart-large": "94159753a3adba7b",
+  "5-paysage-complet-proche": "c8b83511401a6f96",
+  "5-paysage-complet-normal": "259dc74536e4ca6d",
+  "5-paysage-complet-large": "4f1d0a8cf7d05717",
+  "5-vue-large": "f2a828ba85f59339",
+  "4-panorama": "c74f0494cbb249a1",
+  "1-ouverture": "786fb057a4e69b93",
+  "1-premiere-voiture": "725dc2283822629c",
+  "1-premiers-visiteurs": "1635890601893bcd",
+  "8-parking-01": "9941006c898aa189",
+  "8-parking-02": "ca07858dfe66d5d4",
+  "8-parking-03": "a2d95130bbd64cee",
+  "8-parking-04": "ae7cce1b6aa2e884",
+  "8-parking-05": "674fe237ab1a9b1d",
+  "8-parking-10": "4791628228f77765",
+  "1-accueil": "ebd939a101949dea",
+  "2-fiche": "b650a74032df6399",
+  "4-parc-complet": "a2aec0993682b637",
+  "6-pres": "8c5ff25a2a7c1d1e",
+  "7-vedette": "f854325e6b231c36",
+  "1-office": "c41f4c697ed0583b",
+  "8-ticket-normal-inactif": "82763905a3f83e78",
+  "8-ticket-normal-actif": "35e62faa5819edb2",
+  "8-ticket-grand-inactif": "b264fce2a0d6a7db",
+  "8-ticket-grand-actif": "f601a38db76bad91"
+ },
+ "points": [
+  {
+   "id": "paysage",
+   "verdict": "conforme",
+   "constat": "Aux trois zooms, au départ comme parc complet, on lit de vraies masses : sapinières denses à gauche et en haut, bosquets de bouleaux jaunes, forêt de feuillus en bas, clairières plus claires, rochers groupés et deux pitons rouges comme repère. La grande prairie au nord du parc est la zone la plus nue, mais elle est ponctuée de fleurs, de buissons, d'arbres isolés et de rochers."
+  },
+  {
+   "id": "ouverture",
+   "verdict": "conforme",
+   "constat": "1-ouverture montre le portique, la billetterie, le kiosque rouge, l'office et la passerelle déjà construits, aucun visiteur sur les allées et huit places vides ; seul un agent se tient à l'entrée du parking. Une voiture violette arrive ensuite par la route à gauche (1-premiere-voiture), puis elle est garée et ses passagers sont au passage piéton du parking (1-premiers-visiteurs)."
+  },
+  {
+   "id": "parking",
+   "verdict": "defaut",
+   "constat": "Du niveau 1 au niveau 2, au même cadrage, le parking rétrécit et perd sa bordure claire, ses jardinières et son panneau P : l'amélioration ressemble à un recul. Au niveau 1, huit petites places occupent le bas d'un grand bitume surtout vide ; au niveau 2, la rangée du bas est coupée en deux groupes de trois par un trou, et aux niveaux 4 et 5 les places se répartissent en poches de part et d'autre de l'entrée."
+  },
+  {
+   "id": "modeles",
+   "verdict": "defaut",
+   "constat": "Dans 4-parc-complet et 8-parking-03 à 10, la billetterie verte, le bâtiment bleu et le bâtiment rouge ont le même volume en boîte, le même toit rectangulaire et le même auvent rayé ; seuls la couleur et le petit emblème de toit les distinguent. Les abris du parking au niveau 10 sont de longues plaques orange unies, sans relief ni matière, d'aspect provisoire à côté de l'office et de la passerelle, qui sont soignés."
+  },
+  {
+   "id": "office",
+   "verdict": "conforme",
+   "constat": "1-office montre un vrai chalet : murs en bois, porte orange, fenêtre éclairée, toit à deux pans en bardeaux verts avec faîtage et cheminée, enseigne OFFICE et pastille i. L'étal à auvent rayé, les fleurs, la lanterne et le tas de bûches l'accordent au thème forestier."
+  },
+  {
+   "id": "public",
+   "verdict": "defaut",
+   "constat": "Dans 7-vedette, trois personnages blonds en tenue violette, apparemment identiques, se suivent sur la gauche et le haut de la passerelle ; on retrouve ce trio dans 6-pres. Les autres visiteurs ont des corps complets, des tenues variées et des poses de marche, mais cette répétition se voit sur l'attraction vedette."
+  },
+  {
+   "id": "boutons",
+   "verdict": "conforme",
+   "constat": "Dans les quatre vues 8-ticket, « Gains ×2 » avec « 30 min » ou « 29:59 » reste à droite du pointillé et à l'écart des pièces et du bord, bonus actif ou non. En texte agrandi, « Carnet » et « Parc » ne touchent ni leur icône ni le bord, même si la marge droite de « Carnet » est mince."
+  }
+ ]
+}

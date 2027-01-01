@@ -47,7 +47,23 @@ namespace MobileTycoon.Park
                 float Now() => park.Tick / (float)ParkSession.Hz;
                 if (!Until(() => park.State.cars.Count > 0, FirstCarSeconds)) Fault($"Ouverture · aucune voiture en {FirstCarSeconds:0} s");
                 Value("premiere_voiture_s", Now());
-                for (int i = 0; i < ParkSession.Hz; i++) { park.Step(); game.World.Crowd.Capture(park); }
+                bool FirstCarVisible()
+                {
+                    foreach (var car in park.State.cars)
+                    {
+                        if (car.phase != CarPhase.Arriving) continue;
+                        var pose = park.Where(car, park.Tick * ParkSession.StepSeconds);
+                        var p = game.lens.WorldToViewportPoint(pose.At.V());
+                        if (p.z > 0 && p.x > .04f && p.x < .96f && p.y > .08f && p.y < .92f) return true;
+                    }
+                    return false;
+                }
+                while (!FirstCarVisible() && park.Tick < FirstCarSeconds * ParkSession.Hz)
+                {
+                    park.Step();
+                    game.World.Crowd.Capture(park);
+                }
+                if (!FirstCarVisible()) Fault("Ouverture · la première voiture n’est pas visible à l’écran en 5 s");
                 yield return new WaitForSecondsRealtime(.2f);
                 yield return Shot("1-premiere-voiture");
                 if (!Until(() => park.Visitors.Count > 0, FirstGuestsSeconds)) Fault($"Ouverture · aucun passager descendu en {FirstGuestsSeconds:0} s");

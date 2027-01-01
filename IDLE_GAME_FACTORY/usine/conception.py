@@ -294,8 +294,10 @@ def controler(c):
     a = c.get("arrivees", {})
     if set(a) & {"avance", "cadence"}:
         dire("arrivees · avance et cadence n'existent plus : un parc ouvre vide, sa première voiture arrive en cinq secondes. Régler « intervalle » : [mini, maxi] en secondes")
-    elif set(a) - {"intervalle"}:
-        dire("arrivees · seul « intervalle » est réglable : [secondes entre deux voitures quand le parking est vide, quand il est presque plein]")
+    elif set(a) - {"intervalle", "visiteurs"}:
+        dire("arrivees · seuls « intervalle » et « visiteurs » sont réglables : cadence [mini, maxi] et plafond de visite")
+    if "visiteurs" in a and (type(a["visiteurs"]) is not int or not 20 <= a["visiteurs"] <= 240):
+        dire("arrivees.visiteurs · entier de 20 à 240 visiteurs, compatible avec le moteur et le rendu")
     q = a.get("intervalle", [8, 34])
     if not isinstance(q, (list, tuple)) or len(q) != 2 or not all(_nombre(v) for v in q) or not 2 <= q[0] < q[1] <= 38:
         dire("arrivees.intervalle · deux nombres croissants, de 2 à 38 secondes : au-delà, l'accès paraît arrêté")

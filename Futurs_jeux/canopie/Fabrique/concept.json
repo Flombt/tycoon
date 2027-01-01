@@ -31,7 +31,9 @@
         "buisson"
       ],
       "rocher": [
-        "rocher"
+        "rocher",
+        "rocher-b",
+        "rocher-c"
       ],
       "fleur": [
         "massif"
@@ -99,9 +101,10 @@
   },
   "arrivees": {
     "intervalle": [
-      2,
-      10
-    ]
+      12,
+      14
+    ],
+    "visiteurs": 100
   },
   "premier_choix": {
     "capacite": "accrobranche",
@@ -162,7 +165,7 @@
           "apport": "Cinq guichets et une arche",
           "places": 5,
           "duree": 4,
-          "file": 3
+          "file": 12
         }
       ]
     },
@@ -257,7 +260,7 @@
           "apport": "Huit visiteurs sur tout le sentier",
           "places": 8,
           "duree": 12,
-          "file": 3,
+          "file": 12,
           "intervalle": 2,
           "voies": 1
         }
@@ -316,7 +319,7 @@
           "apport": "Cinq comptoirs",
           "places": 5,
           "duree": 5,
-          "file": 3
+          "file": 12
         }
       ]
     },
@@ -371,7 +374,7 @@
           "apport": "Dix cabines",
           "places": 5,
           "duree": 10,
-          "file": 3
+          "file": 12
         }
       ]
     },
@@ -428,7 +431,7 @@
           "apport": "Quatorze visiteurs",
           "places": 10,
           "duree": 22,
-          "file": 4
+          "file": 12
         }
       ]
     },
@@ -483,7 +486,7 @@
           "apport": "Douze convives et un belvédère",
           "places": 6,
           "duree": 30,
-          "file": 3
+          "file": 12
         }
       ]
     }

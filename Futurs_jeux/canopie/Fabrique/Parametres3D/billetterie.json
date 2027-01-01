@@ -31,16 +31,16 @@
      "box": [
       [
        -1.792,
-       -1.132,
-       2.153
+       -1.467,
+       2.113
       ],
       [
        1.792,
-       -1.028,
-       2.232
+       -1.348,
+       2.382
       ]
      ],
-     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 7.5 cm, hors des trajets."
+     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 11.5 cm, hors des trajets."
     }
    ],
    "nappes": [
@@ -64,7 +64,7 @@
       [
        -2.5563,
        -0.9469,
-       0.0042
+       -0.002
       ],
       [
        2.556,
@@ -83,8 +83,8 @@
      "box": [
       [
        -2.722,
-       -1.252,
-       2.0326
+       -1.2137,
+       2.0603
       ],
       [
        2.722,
@@ -92,7 +92,7 @@
        2.317
       ]
      ],
-     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 28.0 cm, hors des trajets."
+     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 25.3 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -103,16 +103,16 @@
      "box": [
       [
        -2.442,
-       -1.132,
-       2.403
+       -1.467,
+       2.363
       ],
       [
        2.442,
-       -1.028,
-       2.482
+       -1.348,
+       2.632
       ]
      ],
-     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 7.5 cm, hors des trajets."
+     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 11.5 cm, hors des trajets."
     }
    ],
    "nappes": [
@@ -136,7 +136,7 @@
       [
        -2.8063,
        -0.9469,
-       0.0042
+       -0.002
       ],
       [
        2.806,
@@ -155,16 +155,16 @@
      "box": [
       [
        -2.972,
-       -1.252,
-       2.2826
+       -1.2137,
+       2.3103
       ],
       [
        2.972,
        2.872,
-       2.732
+       3.3568
       ]
      ],
-     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 44.5 cm, hors des trajets."
+     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 104.2 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -175,16 +175,16 @@
      "box": [
       [
        -2.692,
-       -1.132,
-       2.653
+       -1.467,
+       2.613
       ],
       [
        2.692,
-       -1.028,
-       2.732
+       -1.348,
+       2.882
       ]
      ],
-     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 7.5 cm, hors des trajets."
+     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 11.5 cm, hors des trajets."
     }
    ],
    "nappes": [
@@ -208,7 +208,7 @@
       [
        -2.8063,
        -0.9469,
-       -0.002
+       0.0042
       ],
       [
        2.806,
@@ -227,16 +227,16 @@
      "box": [
       [
        -2.972,
-       -1.252,
-       2.5326
+       -1.2137,
+       2.5603
       ],
       [
        2.972,
        2.872,
-       2.982
+       3.6528
       ]
      ],
-     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 44.5 cm, hors des trajets."
+     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 108.8 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -247,16 +247,16 @@
      "box": [
       [
        -2.692,
-       -1.132,
-       2.903
+       -1.467,
+       2.863
       ],
       [
        2.692,
-       -1.028,
-       2.982
+       -1.348,
+       3.132
       ]
      ],
-     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 7.5 cm, hors des trajets."
+     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 11.5 cm, hors des trajets."
     }
    ],
    "nappes": [
@@ -306,16 +306,16 @@
      "box": [
       [
        -2.972,
-       -1.252,
-       2.7826
+       -1.2137,
+       2.8103
       ],
       [
        2.972,
        2.872,
-       3.232
+       4.0086
       ]
      ],
-     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 44.5 cm, hors des trajets."
+     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 119.4 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -326,16 +326,16 @@
      "box": [
       [
        -2.692,
-       -1.132,
-       3.153
+       -1.467,
+       3.113
       ],
       [
        2.692,
-       -1.028,
-       3.232
+       -1.348,
+       3.382
       ]
      ],
-     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 7.5 cm, hors des trajets."
+     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 11.5 cm, hors des trajets."
     }
    ],
    "nappes": [

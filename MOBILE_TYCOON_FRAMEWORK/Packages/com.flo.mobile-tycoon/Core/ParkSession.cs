@@ -10,6 +10,9 @@ namespace MobileTycoon.Park
     public sealed partial class ParkSession
     {
         public const int Hz = 30, Buckets = 12, BucketTicks = 10 * Hz;
+        // Les couloirs latéraux restent suffisamment larges pour les croisés,
+        // sans faire accélérer les visiteurs dans les virages serrés.
+        internal const float SideScale = .5f;
         public const float StepSeconds = 1f / Hz, Pitch = .72f;
         public const int Depart = -1, Stroll = -2, Welcome = -3;
 
@@ -104,6 +107,17 @@ namespace MobileTycoon.Park
             return s;
         }
 
+        static P3 SeatMark(FacilitySpec f, PlaceSpec p, P3 mark)
+        {
+            if (p == null || p.seatOffset <= 0 || p.mode != "manege" || p.turns == 0) return mark;
+            var axis = f.Origin + new P3(p.axisX, 0, p.axisZ);
+            var seat = mark - axis;
+            float radius = MathF.Sqrt(seat.x * seat.x + seat.z * seat.z);
+            if (radius <= p.seatOffset) return mark;
+            float scale = (radius - p.seatOffset) / radius;
+            return axis + new P3(seat.x * scale, seat.y, seat.z * scale);
+        }
+
         Rides Set(int facility, int level)
         {
             int key = facility * 16 + level;
@@ -124,8 +138,11 @@ namespace MobileTycoon.Park
                 set.Lane[i] = p.lane;
                 set.Lanes = Math.Max(set.Lanes, p.lane + 1);
                 set.Ride[i] = Line.Of(p.ride, origin);
-                set.Access[i] = Line.Of(p.access, origin, head, set.Ride[i].At(0));
-                set.Leave[i] = Line.Of(p.leave, origin, set.Ride[i].At(float.MaxValue), end);
+                // L'accès et la sortie commencent et finissent sur le même siège que le modèle.
+                var aboard = SeatMark(f, p, set.Ride[i].At(0));
+                var departure = SeatMark(f, p, set.Ride[i].At(float.MaxValue));
+                set.Access[i] = Line.Of(p.access, origin, head, aboard);
+                set.Leave[i] = Line.Of(p.leave, origin, departure, end);
                 set.Walk += set.Access[i].Length / spec.slots;
             }
             // Places from the closest to the farthest on foot.

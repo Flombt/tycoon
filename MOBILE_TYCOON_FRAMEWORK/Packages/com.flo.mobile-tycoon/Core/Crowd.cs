@@ -59,11 +59,12 @@ namespace MobileTycoon.Park
                         }
                     }
                 if (close) Close++;
-                float goal = Math.Clamp(Rest(v) + push, -1.15f, 1.3f);
-                v.Side += Math.Clamp(goal - v.Side, -.035f, .035f);
+                float goal = Math.Clamp(Rest(v) + push * ParkSession.SideScale,
+                    -1.15f * ParkSession.SideScale, 1.3f * ParkSession.SideScale);
+                v.Side += Math.Clamp(goal - v.Side, -.035f * ParkSession.SideScale, .035f * ParkSession.SideScale);
             }
         }
 
-        static float Rest(Visitor v) => .3f + v.id * 7 % 5 * .2f;
+        static float Rest(Visitor v) => (.3f + v.id * 7 % 5 * .2f) * ParkSession.SideScale;
     }
 }

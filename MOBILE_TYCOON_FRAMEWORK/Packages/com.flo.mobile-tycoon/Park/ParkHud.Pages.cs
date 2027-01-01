@@ -222,7 +222,7 @@ namespace MobileTycoon.Park
             bool max = q.Max, poor = q.Reason == "Solde insuffisant", locked = !q.Available && !poor && !works && !max;
             row.Name.text = name;
             // The row says it all, once: today's value, then what the button brings.
-            row.Value.text = max ? value : works || value == "" ? future : $"{value} → {future}";
+            row.Value.text = max ? value : works || value == "" ? future : $"{value}→{future}";
             row.Card.EnableInClassList("active-row", focusedRow == order);
             row.Card.EnableInClassList("construction", project);
             row.Level.text = works ? waitingFor ?? "Travaux" : project ? "Projet" : "Niv. " + level;
@@ -262,7 +262,7 @@ namespace MobileTycoon.Park
             string places = up.Slots != a.Slots || level == limit ? "places" : up.Queue != a.Queue ? "file" : "min";
             string waitingFor = !s.draining ? null : f.batch && s.runUntil > Sim.Tick ? "Fin du tour" : "Derniers clients";
             DrawRow(rows[0], 0, live ? "Agrandir" : "Projet", !live ? "" : places == "places" ? level == limit ? a.Slots + " pl." : a.Slots.ToString() : places == "file" ? "File " + a.Queue : Rate(a.PerMinute),
-                !live ? up.Slots + (up.Slots > 1 ? " places" : " place") : places == "places" ? up.Slots + " pl." : places == "file" ? up.Queue.ToString() : Rate(up.PerMinute),
+                !live ? up.Slots + " pl." : places == "places" ? up.Slots + " pl." : places == "file" ? up.Queue.ToString() : Rate(up.PerMinute),
                 level, limit, works, Sim.BuildProgress(i), !live, waitingFor);
             Visible(rows[1].Card, live && !works);
             Visible(rows[2].Card, live && !works && f.fare > 0);
@@ -294,7 +294,7 @@ namespace MobileTycoon.Park
             Metric(2, Sim.Visitors.Count.ToString());
             Metric(3, HudText.Decimal(1 + Sim.State.rating * 4) + " / 5");
             string waitingFor = works && Sim.Tick >= Sim.State.parkingAt ? "Voie occupée" : null;
-            DrawRow(rows[0], 0, "Places", a.stalls.ToString(), b.stalls + " places", level, limit, works, Sim.ParkingBuildProgress, false, waitingFor);
+            DrawRow(rows[0], 0, "Places", a.stalls.ToString(), b.stalls + " pl.", level, limit, works, Sim.ParkingBuildProgress, false, waitingFor);
         }
 
         // ------------------------------------------------------------ park list and notebook
@@ -336,7 +336,7 @@ namespace MobileTycoon.Park
                 {
                     int level = Sim.State.facilities[at].level;
                     if (expansion?.Index == at)
-                        return ($"Niv. {level} · {f.levels[level - 1].slots} → {f.levels[level].slots} pl.", true);
+                        return ($"Niv. {level} · {f.levels[level - 1].slots}→{f.levels[level].slots} pl.", true);
                     if (level > 0) return (Sim.Building(at) ? "Travaux" : "Niveau " + level, true);
                     if (f.zone >= Sim.State.zones) return (Site.zones[f.zone].label, false);
                     return (Sim.Building(at) ? "Travaux" : "À ouvrir · " + Money(Math.Max(0, Sim.Quote(Upgrade.Level, at).Cost)), false);

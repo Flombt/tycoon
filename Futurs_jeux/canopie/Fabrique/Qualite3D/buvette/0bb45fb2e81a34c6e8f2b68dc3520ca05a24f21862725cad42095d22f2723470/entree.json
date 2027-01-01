@@ -1,0 +1,2757 @@
+{
+ "name": "buvette",
+ "footprint": [
+  8,
+  6
+ ],
+ "niveaux": {
+  "1": {
+   "triangles": {
+    "LOD0": 2450,
+    "LOD1": 1231
+   },
+   "boite": [
+    [
+     -3.98,
+     -0.01,
+     -1.25
+    ],
+    [
+     3.96,
+     4.03,
+     2.76
+    ]
+   ],
+   "volume": [
+    [
+     -3.98,
+     -0.01,
+     -1.25
+    ],
+    [
+     3.96,
+     4.03,
+     2.76
+    ]
+   ],
+   "employes": [
+    {
+     "at": [
+      0.0,
+      0.0,
+      1.9
+     ],
+     "cap": 180,
+     "pose": "travail"
+    }
+   ],
+   "publics": [],
+   "mobiles": [],
+   "places": [
+    {
+     "lane": 0,
+     "mode": "guichet",
+     "pose": "debout",
+     "prop": "",
+     "cap": 0,
+     "access": [
+      -2.0,
+      0.0,
+      -2.85,
+      0.0,
+      0.0,
+      -2.85,
+      0.0,
+      0.0,
+      -1.7
+     ],
+     "ride": [
+      0.0,
+      0.0,
+      -1.7
+     ],
+     "leave": [
+      0.0,
+      0.0,
+      -1.7,
+      0.0,
+      0.0,
+      -2.85,
+      2.0,
+      0.0,
+      -2.85
+     ]
+    }
+   ]
+  },
+  "2": {
+   "triangles": {
+    "LOD0": 2822,
+    "LOD1": 1487
+   },
+   "boite": [
+    [
+     -3.98,
+     -0.01,
+     -1.32
+    ],
+    [
+     3.96,
+     4.3,
+     2.76
+    ]
+   ],
+   "volume": [
+    [
+     -3.98,
+     -0.01,
+     -1.32
+    ],
+    [
+     3.96,
+     4.3,
+     2.76
+    ]
+   ],
+   "employes": [
+    {
+     "at": [
+      0.0,
+      0.0,
+      1.9
+     ],
+     "cap": 180,
+     "pose": "travail"
+    }
+   ],
+   "publics": [],
+   "mobiles": [],
+   "places": [
+    {
+     "lane": 0,
+     "mode": "guichet",
+     "pose": "debout",
+     "prop": "",
+     "cap": 0,
+     "access": [
+      -2.0,
+      0.0,
+      -2.85,
+      -0.68,
+      0.0,
+      -2.85,
+      -0.68,
+      0.0,
+      -1.7
+     ],
+     "ride": [
+      -0.68,
+      0.0,
+      -1.7
+     ],
+     "leave": [
+      -0.68,
+      0.0,
+      -1.7,
+      -0.68,
+      0.0,
+      -2.85,
+      2.0,
+      0.0,
+      -2.85
+     ]
+    },
+    {
+     "lane": 1,
+     "mode": "guichet",
+     "pose": "debout",
+     "prop": "",
+     "cap": 0,
+     "access": [
+      -2.0,
+      0.0,
+      -2.85,
+      0.68,
+      0.0,
+      -2.85,
+      0.68,
+      0.0,
+      -1.7
+     ],
+     "ride": [
+      0.68,
+      0.0,
+      -1.7
+     ],
+     "leave": [
+      0.68,
+      0.0,
+      -1.7,
+      0.68,
+      0.0,
+      -2.85,
+      2.0,
+      0.0,
+      -2.85
+     ]
+    }
+   ]
+  },
+  "3": {
+   "triangles": {
+    "LOD0": 3126,
+    "LOD1": 1569
+   },
+   "boite": [
+    [
+     -3.98,
+     -0.01,
+     -1.32
+    ],
+    [
+     3.96,
+     4.57,
+     2.76
+    ]
+   ],
+   "volume": [
+    [
+     -3.98,
+     -0.01,
+     -1.32
+    ],
+    [
+     3.96,
+     4.57,
+     2.76
+    ]
+   ],
+   "employes": [
+    {
+     "at": [
+      0.0,
+      0.0,
+      1.9
+     ],
+     "cap": 180,
+     "pose": "travail"
+    }
+   ],
+   "publics": [],
+   "mobiles": [],
+   "places": [
+    {
+     "lane": 0,
+     "mode": "guichet",
+     "pose": "debout",
+     "prop": "",
+     "cap": 0,
+     "access": [
+      -2.0,
+      0.0,
+      -2.85,
+      -1.35,
+      0.0,
+      -2.85,
+      -1.35,
+      0.0,
+      -1.7
+     ],
+     "ride": [
+      -1.35,
+      0.0,
+      -1.7
+     ],
+     "leave": [
+      -1.35,
+      0.0,
+      -1.7,
+      -1.35,
+      0.0,
+      -2.85,
+      2.0,
+      0.0,
+      -2.85
+     ]
+    },
+    {
+     "lane": 1,
+     "mode": "guichet",
+     "pose": "debout",
+     "prop": "",
+     "cap": 0,
+     "access": [
+      -2.0,
+      0.0,
+      -2.85,
+      0.0,
+      0.0,
+      -2.85,
+      0.0,
+      0.0,
+      -1.7
+     ],
+     "ride": [
+      0.0,
+      0.0,
+      -1.7
+     ],
+     "leave": [
+      0.0,
+      0.0,
+      -1.7,
+      0.0,
+      0.0,
+      -2.85,
+      2.0,
+      0.0,
+      -2.85
+     ]
+    },
+    {
+     "lane": 2,
+     "mode": "guichet",
+     "pose": "debout",
+     "prop": "",
+     "cap": 0,
+     "access": [
+      -2.0,
+      0.0,
+      -2.85,
+      1.35,
+      0.0,
+      -2.85,
+      1.35,
+      0.0,
+      -1.7
+     ],
+     "ride": [
+      1.35,
+      0.0,
+      -1.7
+     ],
+     "leave": [
+      1.35,
+      0.0,
+      -1.7,
+      1.35,
+      0.0,
+      -2.85,
+      2.0,
+      0.0,
+      -2.85
+     ]
+    }
+   ]
+  },
+  "4": {
+   "triangles": {
+    "LOD0": 3246,
+    "LOD1": 1669
+   },
+   "boite": [
+    [
+     -3.98,
+     -0.01,
+     -1.32
+    ],
+    [
+     3.96,
+     4.84,
+     2.76
+    ]
+   ],
+   "volume": [
+    [
+     -3.98,
+     -0.01,
+     -1.32
+    ],
+    [
+     3.96,
+     4.84,
+     2.76
+    ]
+   ],
+   "employes": [
+    {
+     "at": [
+      0.0,
+      0.0,
+      1.9
+     ],
+     "cap": 180,
+     "pose": "travail"
+    }
+   ],
+   "publics": [],
+   "mobiles": [],
+   "places": [
+    {
+     "lane": 0,
+     "mode": "guichet",
+     "pose": "debout",
+     "prop": "",
+     "cap": 0,
+     "access": [
+      -2.0,
+      0.0,
+      -2.85,
+      -2.03,
+      0.0,
+      -2.85,
+      -2.03,
+      0.0,
+      -1.7
+     ],
+     "ride": [
+      -2.03,
+      0.0,
+      -1.7
+     ],
+     "leave": [
+      -2.03,
+      0.0,
+      -1.7,
+      -2.03,
+      0.0,
+      -2.85,
+      2.0,
+      0.0,
+      -2.85
+     ]
+    },
+    {
+     "lane": 1,
+     "mode": "guichet",
+     "pose": "debout",
+     "prop": "",
+     "cap": 0,
+     "access": [
+      -2.0,
+      0.0,
+      -2.85,
+      -0.68,
+      0.0,
+      -2.85,
+      -0.68,
+      0.0,
+      -1.7
+     ],
+     "ride": [
+      -0.68,
+      0.0,
+      -1.7
+     ],
+     "leave": [
+      -0.68,
+      0.0,
+      -1.7,
+      -0.68,
+      0.0,
+      -2.85,
+      2.0,
+      0.0,
+      -2.85
+     ]
+    },
+    {
+     "lane": 2,
+     "mode": "guichet",
+     "pose": "debout",
+     "prop": "",
+     "cap": 0,
+     "access": [
+      -2.0,
+      0.0,
+      -2.85,
+      0.68,
+      0.0,
+      -2.85,
+      0.68,
+      0.0,
+      -1.7
+     ],
+     "ride": [
+      0.68,
+      0.0,
+      -1.7
+     ],
+     "leave": [
+      0.68,
+      0.0,
+      -1.7,
+      0.68,
+      0.0,
+      -2.85,
+      2.0,
+      0.0,
+      -2.85
+     ]
+    },
+    {
+     "lane": 3,
+     "mode": "guichet",
+     "pose": "debout",
+     "prop": "",
+     "cap": 0,
+     "access": [
+      -2.0,
+      0.0,
+      -2.85,
+      2.03,
+      0.0,
+      -2.85,
+      2.03,
+      0.0,
+      -1.7
+     ],
+     "ride": [
+      2.03,
+      0.0,
+      -1.7
+     ],
+     "leave": [
+      2.03,
+      0.0,
+      -1.7,
+      2.03,
+      0.0,
+      -2.85,
+      2.0,
+      0.0,
+      -2.85
+     ]
+    }
+   ]
+  },
+  "5": {
+   "triangles": {
+    "LOD0": 3282,
+    "LOD1": 1699
+   },
+   "boite": [
+    [
+     -3.98,
+     -0.01,
+     -1.32
+    ],
+    [
+     3.96,
+     5.12,
+     2.76
+    ]
+   ],
+   "volume": [
+    [
+     -3.98,
+     -0.01,
+     -1.32
+    ],
+    [
+     3.96,
+     5.12,
+     2.76
+    ]
+   ],
+   "employes": [
+    {
+     "at": [
+      0.0,
+      0.0,
+      1.9
+     ],
+     "cap": 180,
+     "pose": "travail"
+    }
+   ],
+   "publics": [],
+   "mobiles": [],
+   "places": [
+    {
+     "lane": 0,
+     "mode": "guichet",
+     "pose": "debout",
+     "prop": "",
+     "cap": 0,
+     "access": [
+      -2.0,
+      0.0,
+      -2.85,
+      -2.2,
+      0.0,
+      -2.85,
+      -2.2,
+      0.0,
+      -1.7
+     ],
+     "ride": [
+      -2.2,
+      0.0,
+      -1.7
+     ],
+     "leave": [
+      -2.2,
+      0.0,
+      -1.7,
+      -2.2,
+      0.0,
+      -2.85,
+      2.0,
+      0.0,
+      -2.85
+     ]
+    },
+    {
+     "lane": 1,
+     "mode": "guichet",
+     "pose": "debout",
+     "prop": "",
+     "cap": 0,
+     "access": [
+      -2.0,
+      0.0,
+      -2.85,
+      -1.1,
+      0.0,
+      -2.85,
+      -1.1,
+      0.0,
+      -1.7
+     ],
+     "ride": [
+      -1.1,
+      0.0,
+      -1.7
+     ],
+     "leave": [
+      -1.1,
+      0.0,
+      -1.7,
+      -1.1,
+      0.0,
+      -2.85,
+      2.0,
+      0.0,
+      -2.85
+     ]
+    },
+    {
+     "lane": 2,
+     "mode": "guichet",
+     "pose": "debout",
+     "prop": "",
+     "cap": 0,
+     "access": [
+      -2.0,
+      0.0,
+      -2.85,
+      0.0,
+      0.0,
+      -2.85,
+      0.0,
+      0.0,
+      -1.7
+     ],
+     "ride": [
+      0.0,
+      0.0,
+      -1.7
+     ],
+     "leave": [
+      0.0,
+      0.0,
+      -1.7,
+      0.0,
+      0.0,
+      -2.85,
+      2.0,
+      0.0,
+      -2.85
+     ]
+    },
+    {
+     "lane": 3,
+     "mode": "guichet",
+     "pose": "debout",
+     "prop": "",
+     "cap": 0,
+     "access": [
+      -2.0,
+      0.0,
+      -2.85,
+      1.1,
+      0.0,
+      -2.85,
+      1.1,
+      0.0,
+      -1.7
+     ],
+     "ride": [
+      1.1,
+      0.0,
+      -1.7
+     ],
+     "leave": [
+      1.1,
+      0.0,
+      -1.7,
+      1.1,
+      0.0,
+      -2.85,
+      2.0,
+      0.0,
+      -2.85
+     ]
+    },
+    {
+     "lane": 4,
+     "mode": "guichet",
+     "pose": "debout",
+     "prop": "",
+     "cap": 0,
+     "access": [
+      -2.0,
+      0.0,
+      -2.85,
+      2.2,
+      0.0,
+      -2.85,
+      2.2,
+      0.0,
+      -1.7
+     ],
+     "ride": [
+      2.2,
+      0.0,
+      -1.7
+     ],
+     "leave": [
+      2.2,
+      0.0,
+      -1.7,
+      2.2,
+      0.0,
+      -2.85,
+      2.0,
+      0.0,
+      -2.85
+     ]
+    }
+   ]
+  }
+ },
+ "title": "Buvette des Fougères",
+ "sha256": "e9dd2f7534015c7cc1ffab33430f5e4747dfa4208c5d2910e3be8cd183fbcc46",
+ "camera": [
+  46,
+  -11.5
+ ],
+ "camera_height": 78.89936075309521,
+ "origin": [
+  0,
+  0,
+  0
+ ],
+ "ground": 0,
+ "step": 5,
+ "budget": 70000,
+ "budget_lod1": 32000,
+ "radius": 0.22,
+ "height": 1.55,
+ "tolerance": 0.01,
+ "weld": 1e-05,
+ "neighbours": {
+  "billetterie": {
+   "footprint": [
+    13,
+    7
+   ],
+   "niveaux": {
+    "1": {
+     "boite": [
+      [
+       -6.48,
+       -0.01,
+       -1.75
+      ],
+      [
+       2.24,
+       2.85,
+       3.25
+      ]
+     ],
+     "volume": [
+      [
+       -6.48,
+       -0.01,
+       -1.75
+      ],
+      [
+       2.24,
+       2.85,
+       3.25
+      ]
+     ]
+    },
+    "2": {
+     "boite": [
+      [
+       -6.48,
+       -0.01,
+       -1.82
+      ],
+      [
+       2.89,
+       3.15,
+       3.25
+      ]
+     ],
+     "volume": [
+      [
+       -6.48,
+       -0.01,
+       -1.82
+      ],
+      [
+       2.89,
+       3.15,
+       3.25
+      ]
+     ]
+    },
+    "3": {
+     "boite": [
+      [
+       -6.48,
+       -0.01,
+       -1.82
+      ],
+      [
+       3.14,
+       3.89,
+       3.26
+      ]
+     ],
+     "volume": [
+      [
+       -6.48,
+       -0.01,
+       -1.82
+      ],
+      [
+       3.14,
+       3.89,
+       3.26
+      ]
+     ]
+    },
+    "4": {
+     "boite": [
+      [
+       -6.48,
+       -0.01,
+       -1.82
+      ],
+      [
+       3.14,
+       5.07,
+       3.26
+      ]
+     ],
+     "volume": [
+      [
+       -6.48,
+       -0.01,
+       -1.82
+      ],
+      [
+       3.14,
+       5.07,
+       3.26
+      ]
+     ]
+    },
+    "5": {
+     "boite": [
+      [
+       -6.48,
+       -0.01,
+       -1.82
+      ],
+      [
+       3.14,
+       5.99,
+       3.26
+      ]
+     ],
+     "volume": [
+      [
+       -6.48,
+       -0.01,
+       -1.82
+      ],
+      [
+       3.14,
+       5.99,
+       3.26
+      ]
+     ]
+    }
+   }
+  },
+  "accrobranche": {
+   "footprint": [
+    16,
+    9
+   ],
+   "niveaux": {
+    "1": {
+     "boite": [
+      [
+       -7.82,
+       -0.01,
+       -4.13
+      ],
+      [
+       7.35,
+       2.23,
+       0.75
+      ]
+     ],
+     "volume": [
+      [
+       -7.83,
+       -0.01,
+       -4.13
+      ],
+      [
+       7.95,
+       4.2,
+       4.11
+      ]
+     ]
+    },
+    "2": {
+     "boite": [
+      [
+       -7.82,
+       -0.01,
+       -4.24
+      ],
+      [
+       7.54,
+       2.52,
+       4.15
+      ]
+     ],
+     "volume": [
+      [
+       -7.83,
+       -0.01,
+       -4.24
+      ],
+      [
+       7.95,
+       4.2,
+       4.22
+      ]
+     ]
+    },
+    "3": {
+     "boite": [
+      [
+       -7.82,
+       -0.01,
+       -4.44
+      ],
+      [
+       6.54,
+       2.78,
+       4.15
+      ]
+     ],
+     "volume": [
+      [
+       -7.83,
+       -0.01,
+       -4.44
+      ],
+      [
+       7.88,
+       3.64,
+       4.25
+      ]
+     ]
+    },
+    "4": {
+     "boite": [
+      [
+       -7.82,
+       -0.01,
+       -4.44
+      ],
+      [
+       7.16,
+       3.04,
+       4.15
+      ]
+     ],
+     "volume": [
+      [
+       -7.82,
+       -0.01,
+       -4.44
+      ],
+      [
+       7.88,
+       4.2,
+       4.23
+      ]
+     ]
+    },
+    "5": {
+     "boite": [
+      [
+       -7.82,
+       -0.01,
+       -4.44
+      ],
+      [
+       7.96,
+       3.35,
+       3.83
+      ]
+     ],
+     "volume": [
+      [
+       -7.82,
+       -0.01,
+       -4.44
+      ],
+      [
+       7.96,
+       4.21,
+       4.21
+      ]
+     ]
+    }
+   }
+  },
+  "sanitaires": {
+   "footprint": [
+    8,
+    6
+   ],
+   "niveaux": {
+    "1": {
+     "boite": [
+      [
+       -3.98,
+       -0.01,
+       -1.25
+      ],
+      [
+       3.96,
+       3.25,
+       2.76
+      ]
+     ],
+     "volume": [
+      [
+       -3.98,
+       -0.01,
+       -1.25
+      ],
+      [
+       3.96,
+       3.25,
+       2.76
+      ]
+     ]
+    },
+    "2": {
+     "boite": [
+      [
+       -3.98,
+       -0.01,
+       -1.32
+      ],
+      [
+       3.96,
+       3.52,
+       2.76
+      ]
+     ],
+     "volume": [
+      [
+       -3.98,
+       -0.01,
+       -1.32
+      ],
+      [
+       3.96,
+       3.52,
+       2.76
+      ]
+     ]
+    },
+    "3": {
+     "boite": [
+      [
+       -3.98,
+       -0.01,
+       -1.32
+      ],
+      [
+       3.96,
+       3.89,
+       2.76
+      ]
+     ],
+     "volume": [
+      [
+       -3.98,
+       -0.01,
+       -1.32
+      ],
+      [
+       3.96,
+       3.89,
+       2.76
+      ]
+     ]
+    },
+    "4": {
+     "boite": [
+      [
+       -3.98,
+       -0.01,
+       -1.32
+      ],
+      [
+       3.96,
+       4.26,
+       2.76
+      ]
+     ],
+     "volume": [
+      [
+       -3.98,
+       -0.01,
+       -1.32
+      ],
+      [
+       3.96,
+       4.26,
+       2.76
+      ]
+     ]
+    },
+    "5": {
+     "boite": [
+      [
+       -3.98,
+       -0.01,
+       -1.32
+      ],
+      [
+       3.96,
+       4.63,
+       2.76
+      ]
+     ],
+     "volume": [
+      [
+       -3.98,
+       -0.01,
+       -1.32
+      ],
+      [
+       3.96,
+       4.63,
+       2.76
+      ]
+     ]
+    }
+   }
+  },
+  "toupie": {
+   "footprint": [
+    14,
+    12
+   ],
+   "niveaux": {
+    "1": {
+     "boite": [
+      [
+       -3.72,
+       -0.01,
+       -2.03
+      ],
+      [
+       3.72,
+       3.98,
+       5.4
+      ]
+     ],
+     "volume": [
+      [
+       -3.72,
+       -0.01,
+       -2.03
+      ],
+      [
+       3.72,
+       3.98,
+       5.4
+      ]
+     ]
+    },
+    "2": {
+     "boite": [
+      [
+       -4.21,
+       -0.01,
+       -3.02
+      ],
+      [
+       4.21,
+       4.38,
+       5.4
+      ]
+     ],
+     "volume": [
+      [
+       -4.21,
+       -0.01,
+       -3.02
+      ],
+      [
+       4.21,
+       4.38,
+       5.4
+      ]
+     ]
+    },
+    "3": {
+     "boite": [
+      [
+       -4.71,
+       -0.01,
+       -4.01
+      ],
+      [
+       4.71,
+       4.78,
+       5.4
+      ]
+     ],
+     "volume": [
+      [
+       -4.71,
+       -0.01,
+       -4.01
+      ],
+      [
+       4.71,
+       4.78,
+       5.4
+      ]
+     ]
+    },
+    "4": {
+     "boite": [
+      [
+       -5.1,
+       -0.01,
+       -4.81
+      ],
+      [
+       5.1,
+       5.18,
+       5.4
+      ]
+     ],
+     "volume": [
+      [
+       -5.1,
+       -0.01,
+       -4.81
+      ],
+      [
+       5.1,
+       5.18,
+       5.4
+      ]
+     ]
+    },
+    "5": {
+     "boite": [
+      [
+       -5.4,
+       -0.01,
+       -5.4
+      ],
+      [
+       5.4,
+       5.58,
+       5.4
+      ]
+     ],
+     "volume": [
+      [
+       -5.4,
+       -0.01,
+       -5.4
+      ],
+      [
+       5.4,
+       5.58,
+       5.4
+      ]
+     ]
+    }
+   }
+  },
+  "refuge": {
+   "footprint": [
+    12,
+    9
+   ],
+   "niveaux": {
+    "1": {
+     "boite": [
+      [
+       -5.98,
+       -0.01,
+       -2.75
+      ],
+      [
+       5.96,
+       3.61,
+       4.25
+      ]
+     ],
+     "volume": [
+      [
+       -5.98,
+       -0.01,
+       -2.75
+      ],
+      [
+       5.96,
+       3.61,
+       4.25
+      ]
+     ]
+    },
+    "2": {
+     "boite": [
+      [
+       -5.98,
+       -0.01,
+       -2.82
+      ],
+      [
+       5.96,
+       3.88,
+       4.25
+      ]
+     ],
+     "volume": [
+      [
+       -5.98,
+       -0.01,
+       -2.82
+      ],
+      [
+       5.96,
+       3.88,
+       4.25
+      ]
+     ]
+    },
+    "3": {
+     "boite": [
+      [
+       -5.98,
+       -0.01,
+       -2.82
+      ],
+      [
+       5.96,
+       4.15,
+       4.25
+      ]
+     ],
+     "volume": [
+      [
+       -5.98,
+       -0.01,
+       -2.82
+      ],
+      [
+       5.96,
+       4.15,
+       4.25
+      ]
+     ]
+    },
+    "4": {
+     "boite": [
+      [
+       -5.98,
+       -0.01,
+       -2.82
+      ],
+      [
+       5.96,
+       5.07,
+       4.25
+      ]
+     ],
+     "volume": [
+      [
+       -5.98,
+       -0.01,
+       -2.82
+      ],
+      [
+       5.96,
+       5.07,
+       4.25
+      ]
+     ]
+    },
+    "5": {
+     "boite": [
+      [
+       -5.98,
+       -0.01,
+       -2.82
+      ],
+      [
+       5.96,
+       5.99,
+       4.25
+      ]
+     ],
+     "volume": [
+      [
+       -5.98,
+       -0.01,
+       -2.82
+      ],
+      [
+       5.96,
+       5.99,
+       4.25
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "levels": {
+  "1": {
+   "paths": {
+    "arrivée 1": [
+     [
+      -2.0,
+      -3.55,
+      0
+     ],
+     [
+      -2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      0.0,
+      -2.85,
+      0.0
+     ],
+     [
+      0.0,
+      -1.7,
+      0.0
+     ]
+    ],
+    "sortie 1": [
+     [
+      0.0,
+      -1.7,
+      0.0
+     ],
+     [
+      0.0,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -7.99,
+      0
+     ]
+    ]
+   },
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Comptoir",
+      "Pavillon en bois"
+     ],
+     "box": [
+      [
+       -1.9063,
+       -0.4469,
+       0.0042
+      ],
+      [
+       1.906,
+       -0.068,
+       1.162
+      ]
+     ],
+     "reason": "Assemblage fixe de Comptoir et Pavillon en bois, épaisseur commune de 37.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Emblème du service",
+      "Pavillon en bois"
+     ],
+     "box": [
+      [
+       0.6918,
+       0.6783,
+       2.4635
+      ],
+      [
+       1.5514,
+       1.5295,
+       2.7205
+      ]
+     ],
+     "reason": "Assemblage fixe de Emblème du service et Pavillon en bois, épaisseur commune de 25.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois",
+      "Structure"
+     ],
+     "box": [
+      [
+       -1.992,
+       -0.727,
+       1.678
+      ],
+      [
+       1.992,
+       -0.348,
+       2.022
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et Structure, épaisseur commune de 34.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois",
+      "enseigne"
+     ],
+     "box": [
+      [
+       -1.792,
+       -0.967,
+       2.113
+      ],
+      [
+       1.792,
+       -0.848,
+       2.382
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 11.5 cm, hors des trajets."
+    }
+   ],
+   "pivots": {},
+   "open_materials": {
+    "enseigne": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "2": {
+   "paths": {
+    "arrivée 1": [
+     [
+      -2.0,
+      -3.55,
+      0
+     ],
+     [
+      -2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      -0.68,
+      -2.85,
+      0.0
+     ],
+     [
+      -0.68,
+      -1.7,
+      0.0
+     ]
+    ],
+    "sortie 1": [
+     [
+      -0.68,
+      -1.7,
+      0.0
+     ],
+     [
+      -0.68,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -7.99,
+      0
+     ]
+    ],
+    "arrivée 2": [
+     [
+      -2.0,
+      -3.55,
+      0
+     ],
+     [
+      -2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      0.68,
+      -2.85,
+      0.0
+     ],
+     [
+      0.68,
+      -1.7,
+      0.0
+     ]
+    ],
+    "sortie 2": [
+     [
+      0.68,
+      -1.7,
+      0.0
+     ],
+     [
+      0.68,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -7.99,
+      0
+     ]
+    ]
+   },
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Comptoir.001",
+      "Pavillon en bois.001"
+     ],
+     "box": [
+      [
+       -2.5563,
+       -0.4469,
+       -0.002
+      ],
+      [
+       2.556,
+       -0.068,
+       1.162
+      ]
+     ],
+     "reason": "Assemblage fixe de Comptoir et Pavillon en bois, épaisseur commune de 37.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Emblème du service.001",
+      "Pavillon en bois.001"
+     ],
+     "box": [
+      [
+       1.3464,
+       0.6836,
+       2.736
+      ],
+      [
+       2.197,
+       1.531,
+       3.002
+      ]
+     ],
+     "reason": "Assemblage fixe de Emblème du service et Pavillon en bois, épaisseur commune de 26.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.001",
+      "Structure.001"
+     ],
+     "box": [
+      [
+       -2.642,
+       -0.727,
+       1.928
+      ],
+      [
+       2.642,
+       -0.348,
+       2.272
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et Structure, épaisseur commune de 34.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.001",
+      "Toiture des niveaux"
+     ],
+     "box": [
+      [
+       -2.722,
+       -0.7137,
+       2.0603
+      ],
+      [
+       2.722,
+       -0.3588,
+       2.317
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 25.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.001",
+      "enseigne.001"
+     ],
+     "box": [
+      [
+       -2.442,
+       -0.967,
+       2.363
+      ],
+      [
+       2.442,
+       -0.848,
+       2.632
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 11.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure.001",
+      "Toiture des niveaux"
+     ],
+     "box": [
+      [
+       -2.642,
+       -0.752,
+       2.0326
+      ],
+      [
+       2.642,
+       -0.3588,
+       2.272
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et Toiture des niveaux, épaisseur commune de 23.5 cm, hors des trajets."
+    }
+   ],
+   "pivots": {},
+   "open_materials": {
+    "enseigne.001": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "3": {
+   "paths": {
+    "arrivée 1": [
+     [
+      -2.0,
+      -3.55,
+      0
+     ],
+     [
+      -2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      -1.35,
+      -2.85,
+      0.0
+     ],
+     [
+      -1.35,
+      -1.7,
+      0.0
+     ]
+    ],
+    "sortie 1": [
+     [
+      -1.35,
+      -1.7,
+      0.0
+     ],
+     [
+      -1.35,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -7.99,
+      0
+     ]
+    ],
+    "arrivée 2": [
+     [
+      -2.0,
+      -3.55,
+      0
+     ],
+     [
+      -2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      0.0,
+      -2.85,
+      0.0
+     ],
+     [
+      0.0,
+      -1.7,
+      0.0
+     ]
+    ],
+    "sortie 2": [
+     [
+      0.0,
+      -1.7,
+      0.0
+     ],
+     [
+      0.0,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -7.99,
+      0
+     ]
+    ],
+    "arrivée 3": [
+     [
+      -2.0,
+      -3.55,
+      0
+     ],
+     [
+      -2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      1.35,
+      -2.85,
+      0.0
+     ],
+     [
+      1.35,
+      -1.7,
+      0.0
+     ]
+    ],
+    "sortie 3": [
+     [
+      1.35,
+      -1.7,
+      0.0
+     ],
+     [
+      1.35,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -7.99,
+      0
+     ]
+    ]
+   },
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Comptoir.002",
+      "Pavillon en bois.002"
+     ],
+     "box": [
+      [
+       -2.8063,
+       -0.4469,
+       0.0042
+      ],
+      [
+       2.806,
+       -0.068,
+       1.162
+      ]
+     ],
+     "reason": "Assemblage fixe de Comptoir et Pavillon en bois, épaisseur commune de 37.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Emblème du service.002",
+      "Pavillon en bois.002"
+     ],
+     "box": [
+      [
+       1.5958,
+       0.6838,
+       3.0085
+      ],
+      [
+       2.4527,
+       1.5325,
+       3.287
+      ]
+     ],
+     "reason": "Assemblage fixe de Emblème du service et Pavillon en bois, épaisseur commune de 27.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.002",
+      "Structure.002"
+     ],
+     "box": [
+      [
+       -2.892,
+       -0.727,
+       2.178
+      ],
+      [
+       2.892,
+       -0.348,
+       2.522
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et Structure, épaisseur commune de 34.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.002",
+      "Toiture des niveaux.001"
+     ],
+     "box": [
+      [
+       -2.972,
+       -0.7137,
+       2.3103
+      ],
+      [
+       2.972,
+       2.372,
+       3.3859
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 107.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.002",
+      "enseigne.002"
+     ],
+     "box": [
+      [
+       -2.692,
+       -0.967,
+       2.613
+      ],
+      [
+       2.692,
+       -0.848,
+       2.882
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 11.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure.002",
+      "Toiture des niveaux.001"
+     ],
+     "box": [
+      [
+       -2.892,
+       -0.752,
+       2.2826
+      ],
+      [
+       2.892,
+       -0.3588,
+       2.522
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et Toiture des niveaux, épaisseur commune de 23.5 cm, hors des trajets."
+    }
+   ],
+   "pivots": {},
+   "open_materials": {
+    "enseigne.002": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "4": {
+   "paths": {
+    "arrivée 1": [
+     [
+      -2.0,
+      -3.55,
+      0
+     ],
+     [
+      -2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      -2.03,
+      -2.85,
+      0.0
+     ],
+     [
+      -2.03,
+      -1.7,
+      0.0
+     ]
+    ],
+    "sortie 1": [
+     [
+      -2.03,
+      -1.7,
+      0.0
+     ],
+     [
+      -2.03,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -7.99,
+      0
+     ]
+    ],
+    "arrivée 2": [
+     [
+      -2.0,
+      -3.55,
+      0
+     ],
+     [
+      -2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      -0.68,
+      -2.85,
+      0.0
+     ],
+     [
+      -0.68,
+      -1.7,
+      0.0
+     ]
+    ],
+    "sortie 2": [
+     [
+      -0.68,
+      -1.7,
+      0.0
+     ],
+     [
+      -0.68,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -7.99,
+      0
+     ]
+    ],
+    "arrivée 3": [
+     [
+      -2.0,
+      -3.55,
+      0
+     ],
+     [
+      -2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      0.68,
+      -2.85,
+      0.0
+     ],
+     [
+      0.68,
+      -1.7,
+      0.0
+     ]
+    ],
+    "sortie 3": [
+     [
+      0.68,
+      -1.7,
+      0.0
+     ],
+     [
+      0.68,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -7.99,
+      0
+     ]
+    ],
+    "arrivée 4": [
+     [
+      -2.0,
+      -3.55,
+      0
+     ],
+     [
+      -2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      2.03,
+      -2.85,
+      0.0
+     ],
+     [
+      2.03,
+      -1.7,
+      0.0
+     ]
+    ],
+    "sortie 4": [
+     [
+      2.03,
+      -1.7,
+      0.0
+     ],
+     [
+      2.03,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -7.99,
+      0
+     ]
+    ]
+   },
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Comptoir.003",
+      "Pavillon en bois.003"
+     ],
+     "box": [
+      [
+       -2.8063,
+       -0.4469,
+       -0.002
+      ],
+      [
+       2.806,
+       -0.068,
+       1.162
+      ]
+     ],
+     "reason": "Assemblage fixe de Comptoir et Pavillon en bois, épaisseur commune de 37.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Emblème du service.003",
+      "Pavillon en bois.003"
+     ],
+     "box": [
+      [
+       1.5898,
+       0.6788,
+       3.281
+      ],
+      [
+       2.4533,
+       1.534,
+       3.5701
+      ]
+     ],
+     "reason": "Assemblage fixe de Emblème du service et Pavillon en bois, épaisseur commune de 28.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.003",
+      "Structure.003"
+     ],
+     "box": [
+      [
+       -2.892,
+       -0.727,
+       2.428
+      ],
+      [
+       2.892,
+       -0.348,
+       2.772
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et Structure, épaisseur commune de 34.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.003",
+      "Toiture des niveaux.002"
+     ],
+     "box": [
+      [
+       -2.972,
+       -0.7137,
+       2.5603
+      ],
+      [
+       2.972,
+       2.372,
+       3.6811
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 111.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.003",
+      "enseigne.003"
+     ],
+     "box": [
+      [
+       -2.692,
+       -0.967,
+       2.863
+      ],
+      [
+       2.692,
+       -0.848,
+       3.132
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 11.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure.003",
+      "Toiture des niveaux.002"
+     ],
+     "box": [
+      [
+       -2.892,
+       -0.752,
+       2.5326
+      ],
+      [
+       2.892,
+       -0.3588,
+       2.772
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et Toiture des niveaux, épaisseur commune de 23.5 cm, hors des trajets."
+    }
+   ],
+   "pivots": {},
+   "open_materials": {
+    "enseigne.003": [
+     "VF lueur"
+    ]
+   }
+  },
+  "5": {
+   "paths": {
+    "arrivée 1": [
+     [
+      -2.0,
+      -3.55,
+      0
+     ],
+     [
+      -2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      -2.2,
+      -2.85,
+      0.0
+     ],
+     [
+      -2.2,
+      -1.7,
+      0.0
+     ]
+    ],
+    "sortie 1": [
+     [
+      -2.2,
+      -1.7,
+      0.0
+     ],
+     [
+      -2.2,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -7.99,
+      0
+     ]
+    ],
+    "arrivée 2": [
+     [
+      -2.0,
+      -3.55,
+      0
+     ],
+     [
+      -2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      -1.1,
+      -2.85,
+      0.0
+     ],
+     [
+      -1.1,
+      -1.7,
+      0.0
+     ]
+    ],
+    "sortie 2": [
+     [
+      -1.1,
+      -1.7,
+      0.0
+     ],
+     [
+      -1.1,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -7.99,
+      0
+     ]
+    ],
+    "arrivée 3": [
+     [
+      -2.0,
+      -3.55,
+      0
+     ],
+     [
+      -2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      0.0,
+      -2.85,
+      0.0
+     ],
+     [
+      0.0,
+      -1.7,
+      0.0
+     ]
+    ],
+    "sortie 3": [
+     [
+      0.0,
+      -1.7,
+      0.0
+     ],
+     [
+      0.0,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -7.99,
+      0
+     ]
+    ],
+    "arrivée 4": [
+     [
+      -2.0,
+      -3.55,
+      0
+     ],
+     [
+      -2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      1.1,
+      -2.85,
+      0.0
+     ],
+     [
+      1.1,
+      -1.7,
+      0.0
+     ]
+    ],
+    "sortie 4": [
+     [
+      1.1,
+      -1.7,
+      0.0
+     ],
+     [
+      1.1,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -7.99,
+      0
+     ]
+    ],
+    "arrivée 5": [
+     [
+      -2.0,
+      -3.55,
+      0
+     ],
+     [
+      -2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      2.2,
+      -2.85,
+      0.0
+     ],
+     [
+      2.2,
+      -1.7,
+      0.0
+     ]
+    ],
+    "sortie 5": [
+     [
+      2.2,
+      -1.7,
+      0.0
+     ],
+     [
+      2.2,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -2.85,
+      0.0
+     ],
+     [
+      2.0,
+      -7.99,
+      0
+     ]
+    ]
+   },
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Comptoir.004",
+      "Pavillon en bois.004"
+     ],
+     "box": [
+      [
+       -2.8063,
+       -0.4469,
+       -0.002
+      ],
+      [
+       2.806,
+       -0.068,
+       1.162
+      ]
+     ],
+     "reason": "Assemblage fixe de Comptoir et Pavillon en bois, épaisseur commune de 37.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Emblème du service.004",
+      "Pavillon en bois.004"
+     ],
+     "box": [
+      [
+       1.5892,
+       0.679,
+       3.5535
+      ],
+      [
+       2.454,
+       1.5355,
+       3.8533
+      ]
+     ],
+     "reason": "Assemblage fixe de Emblème du service et Pavillon en bois, épaisseur commune de 29.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.004",
+      "Structure.004"
+     ],
+     "box": [
+      [
+       -2.892,
+       -0.727,
+       2.678
+      ],
+      [
+       2.892,
+       -0.348,
+       3.022
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et Structure, épaisseur commune de 34.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.004",
+      "Toiture des niveaux.003"
+     ],
+     "box": [
+      [
+       -2.972,
+       -0.7137,
+       2.8103
+      ],
+      [
+       2.972,
+       2.372,
+       3.9763
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et Toiture des niveaux, épaisseur commune de 116.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon en bois.004",
+      "enseigne.004"
+     ],
+     "box": [
+      [
+       -2.692,
+       -0.967,
+       3.113
+      ],
+      [
+       2.692,
+       -0.848,
+       3.382
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon en bois et enseigne, épaisseur commune de 11.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure.004",
+      "Toiture des niveaux.003"
+     ],
+     "box": [
+      [
+       -2.892,
+       -0.752,
+       2.7826
+      ],
+      [
+       2.892,
+       -0.3588,
+       3.022
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et Toiture des niveaux, épaisseur commune de 23.5 cm, hors des trajets."
+    }
+   ],
+   "pivots": {},
+   "open_materials": {
+    "enseigne.004": [
+     "VF lueur"
+    ]
+   }
+  }
+ },
+ "exports": {
+  "1": "b326ab2b55bcc196357742c37e7c969b7ff50f66eb4b21d3c537c08f4ad8b578",
+  "2": "90bc6b6ed52184f225110ef71a5d9339e666fdf914760c15036b27a5e3e56e49",
+  "3": "4e28c933a3830d77b5e95170fedfa47a9d2ff86726fdd76c7395360d97960fdb",
+  "4": "ac9b453bd232147055d34ebf14b0f3b7e929d44bef236ba677974b6e20e958c3",
+  "5": "40490a1f2f4489b78a07a6672eb822b9abdd6f08f2a9872338ccef160a5d001c"
+ },
+ "tools": {
+  "analyser": "6c1cc5feaa557e7291c3023c94f3528280202accb89d8421c7bdcdde6700c49f",
+  "geometrie": "f1fbf30eafd6eb659fb05a1cd696917b437a0e95c6a3d8b713b18bc5916f93e4",
+  "collisions": "9e55327a8716a7ddec8fc7adf48b1706071c627c96856eee6be9cf290c2252d5",
+  "compatibilite": "3e47b7b23326b7fb244b0e0a8761db49d0262cdbeb92c9c23eb0d77e4644c011",
+  "vues": "f59f84841c20aa2d57df3208aa0f49ba4663ef6980396e25e2f5e25d4031d807",
+  "chef": "368e83e1ab0f8a6702d2c0c2e851ef4c5b8c94128c5608eeeba22b0d57041178",
+  "dossier": "0490db19b2db9e5feb064ffe8be6cc688f438fd37a660a3b9c4cd5340a3c10b8",
+  "declarer": "95889ae2740b2d3b2677094d24077221c6b72f4f1cb8f862b5b09d6b188f89a7",
+  "plantes": "258c2d566bc9bbf79c1bf5f01b44f65e247404a4e4bb9a4b3b66210c72dc85c4"
+ },
+ "stamp": "0bb45fb2e81a34c6e8f2b68dc3520ca05a24f21862725cad42095d22f2723470"
+}

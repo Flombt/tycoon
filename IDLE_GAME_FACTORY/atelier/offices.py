@@ -160,7 +160,11 @@ def batiment():
     C, A = s.C, s.C.get('ambiance_', {}); q = A.get('office') or {}; st = style(A); fr = q.get('frise') or FRISE_DE[st]; mot = q.get('texte', 'OFFICE'); neige = A.get('palette') == 'neige' or A.get('paysage') == 'neige'
     if st not in STYLES or fr not in FRISES: raise ValueError(f'ambiance.office : style {STYLES}, frise {FRISES}')
     if st == 'capsule': return _capsule(mot)
-    a, b, c, nuit = C['a'], C['b'], C['c'], C['nuit']; x0, x1, y0, y1, z0, z1 = -1.88, 1.88, -.92, 1.72, .34, 2.30; f = y0
+    a, b, c, nuit = C['a'], C['b'], C['c'], C['nuit']; x0, x1, y0, y1, z0, z1 = -1.88, 1.88, -.92, 1.72, .34, 2.30
+    # Le chalet doit rester un bâtiment fermé depuis la caméra 2.5D : la façade
+    # avance sous la galerie au lieu de se perdre derrière l'enseigne.
+    if st == 'chalet': y0 = -1.50
+    f = y0
     planche = dict(mas='calcaire3', adobe='calcaire2').get(st, 'panneau2'); terrasse(-2.18, 2.18, -1.78, 1.92, z0, planche, dict(mas='calcaire2', adobe='ocre4', paillote='bois').get(st, 'sombre'), (-1.42, -.18))
     # murs
     with part('Murs'):
@@ -205,7 +209,7 @@ def batiment():
         bandeau(mot, -2.20, z1 - .02, fr, nuit, a, 'bois'); [poutre((x, -1.9, z1 + .1), (x, -2.14, z1 + .1), .08, .10, 'bois') for x in (-1.0, 1.0)]; insigne((0, -1.42, z1 + 1.0), .54, 50)
     else:
         h, deb = dict(chalet=1.46, mas=1.22, grange=1.66, pavillon=1.42)[st], dict(chalet=.52, mas=.40, grange=.34, pavillon=.40)[st]; toit = dict(chalet=C['toit'], mas=C['toit'] if C['toit'] in ('ocre4', 'ocre', 'corail2') else 'ocre4', grange='anthracite', pavillon=C['toit'])[st]
-        ya = -1.62
+        ya = -1.35 if st == 'chalet' else -1.62
         with part('Toit'):
             if st == 'mas': tuiles(x0 - .12, x1 + .12, ya, y1, z1, h, toit, C['toitj'] if C['toitj'] != toit else 'ocre', 'panneau3', deb)
             else: toit_deux(x0 - .08, x1 + .08, ya, y1, z1, h, toit, 'ivoire' if st != 'chalet' else 'clair', deb, .18, dict(chalet=.52, grange=.62, pavillon=.46)[st], C['toitj'] if C['toitj'] != toit else 'clair')

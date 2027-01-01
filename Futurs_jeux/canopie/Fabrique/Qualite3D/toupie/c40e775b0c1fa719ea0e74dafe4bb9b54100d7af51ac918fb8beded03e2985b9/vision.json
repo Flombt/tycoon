@@ -1,0 +1,27 @@
+{
+  "stamp": "3e593bbb71b00060251fcc7c24ce606598676403d49446153a503962e27bc0ad",
+  "levels": {
+    "1": {
+      "status": "vu",
+      "note": "2 tabourets visibles sous la couronne ouverte, mât et moyeu centrés, enseigne portée par son bras et lisible ; couleurs du palier distinctes du précédent."
+    },
+    "2": {
+      "status": "vu",
+      "note": "4 tabourets visibles sous la couronne ouverte, mât et moyeu centrés, enseigne portée par son bras et lisible ; couleurs du palier distinctes du précédent."
+    },
+    "3": {
+      "status": "vu",
+      "note": "6 tabourets visibles sous la couronne ouverte, mât et moyeu centrés, enseigne portée par son bras et lisible ; couleurs du palier distinctes du précédent."
+    },
+    "4": {
+      "status": "vu",
+      "note": "8 tabourets visibles sous la couronne ouverte, mât et moyeu centrés, enseigne portée par son bras et lisible ; couleurs du palier distinctes du précédent."
+    },
+    "5": {
+      "status": "vu",
+      "note": "10 tabourets visibles sous la couronne ouverte, mât et moyeu centrés, enseigne portée par son bras et lisible ; couleurs du palier distinctes du précédent."
+    }
+  },
+  "issues": [],
+  "method": "Relecture par le pilote, sur planche, des vues jeu, avant, gauche, droite, arrière et dessus des cinq niveaux ; croisée avec les mesures."
+}
