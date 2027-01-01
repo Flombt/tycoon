@@ -184,13 +184,28 @@ def _verifier_partage(titre, audit):
         raise Refus("Brouillon de partage à corriger", incidents)
 
 
+def _guide_public(racine, nom):
+    """Seuls le guide de production et ses renvois directs dans le kit sont citables."""
+    dossier = racine / "IDLE_GAME_FACTORY/.agents/skills"
+    guide = dossier / "idle-game-factory/SKILL.md"
+    if not re.fullmatch(r"(?:[a-z0-9-]+/SKILL|idle-game-factory/references/[a-z0-9-]+)\.md", nom):
+        return False
+    if guide.resolve() != guide or not guide.is_file():
+        return False
+    from . import skills
+    fichier = dossier / nom
+    return fichier == guide or fichier in skills.references(guide)
+
+
 def _source_publique(nom):
     # Le document est préparé localement pour docs/experiences/<jeu>/.
     # Aucune copie ni opération Git n'est effectuée ici.
     from . import equipe
     racine = equipe.RACINE.resolve()
     try:
-        equipe.responsable(nom)
+        prefixe = "IDLE_GAME_FACTORY/.agents/skills/"
+        if not (nom.startswith(prefixe) and _guide_public(racine, nom[len(prefixe):])):
+            equipe.responsable(nom)
         fichier = (racine / nom).resolve()
         relatif = fichier.relative_to(racine)
         if (relatif.as_posix() != nom or not fichier.is_file()

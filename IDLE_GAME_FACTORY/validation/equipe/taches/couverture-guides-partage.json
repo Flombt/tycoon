@@ -1,0 +1,10 @@
+{
+  "titre": "Citer les guides internes liés à la production dans l’audit partagé",
+  "controle": "Refuser les renvois libres et les chemins non canoniques. Vérifier la copie précédente après refus et produire la grille du Verger avec les sources documentaires directes.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-capitalisation/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/audit.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_audit.py"
+  ]
+}

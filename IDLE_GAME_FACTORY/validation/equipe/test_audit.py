@@ -310,6 +310,28 @@ class Audit(unittest.TestCase):
         self.assertEqual(avant, public.read_text(encoding="utf-8"))
         audit.generer(self.p)  # La version locale reste disponible.
 
+    def test_guides_du_kit_uniquement_sur_renvoi_direct(self):
+        from unittest.mock import patch
+        prefixe = "IDLE_GAME_FACTORY/.agents/skills/"
+        guides = [prefixe + nom for nom in ("idle-game-factory/SKILL.md",
+                  "idle-game-factory/references/modeles.md", "tycoon-premiere-minute/SKILL.md")]
+        a = audit.base()
+        a["observations"].append(dict.fromkeys(audit.RUBRIQUES, "Justification") |
+                                 dict(id="G1", domaine="livraison", statut="vérifié", sources=guides))
+        ecrire(self.p.f / "audit.json", a)
+        audit.generer(self.p, partage=True)
+        sortie = self.p.f / "AUDIT-partage.md"
+        avant = sortie.read_bytes()
+        for g in guides:
+            self.assertIn(f"(../../../{g})", avant.decode("utf8"))
+        with patch("usine.skills.references", return_value=[]), self.assertRaises(Refus):
+            audit.generer(self.p, partage=True)
+        self.assertEqual(avant, sortie.read_bytes())
+        for source in ("../skills/tycoon-premiere-minute/SKILL.md", "tycoon-premiere-minute/notes.md",
+                       "idle-game-factory/references/../SKILL.md", "inconnu/SKILL.md"):
+            with self.subTest(source=source), self.assertRaises(Refus):
+                audit._source_publique(prefixe + source)
+
     def test_nom_canonique_exige_meme_sans_reference(self):
         a = audit.base()
         op = dict(nom="Cadrer les écrans", avant="partiel", apres="complet", preuve="Mesure")
