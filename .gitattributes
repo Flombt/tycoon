@@ -6,3 +6,4 @@
 # Ces fichiers conservent les octets du patch et les espaces sérialisés par Unity.
 Integrations/Snowlift/Visiteurs/Visiteurs.patch -whitespace
 Integrations/Snowlift/Visiteurs/Skieurs/*.asset -whitespace
+/Ski-Tycoon.apk filter=lfs diff=lfs merge=lfs -text
