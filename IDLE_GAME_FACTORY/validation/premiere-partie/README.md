@@ -2,6 +2,10 @@
 
 Ski Tycoon désigne ici Snowlift Valley 1.3.0. Prendre sa carte de départ et son office du tourisme comme référence de parcours. Les règles d’interface actuelles s’appliquent aux nouveaux jeux.
 
+## Visite guidée incarnée
+
+La [recette de visite interactive](GUIDE-INTERACTIF.md) est obligatoire pour les futurs tycoons. Vérifier le personnage dans le lecteur, ses déplacements et le contrôle de caméra, en plus de la provenance des mouvements et transactions.
+
 ## Contrôle de l’ouverture
 
 Depuis le dossier de l’usine, exécuter `python -B validation/premiere-partie/test_ouverture.py` puis `python -B -m usine controle`. Les cas couvrent le service fermé, gratuit, sans palier ou bloqué, le vestiaire obligatoire, l’office unique et le cadrage en 486 × 864, 360 × 640 et 390 × 844.

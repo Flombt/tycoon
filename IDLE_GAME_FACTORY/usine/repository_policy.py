@@ -14,6 +14,7 @@ REFERENCES = "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/capt
 # Chemins explicites : ne pas remplacer un guide pertinent par un fichier
 # quelconque de la même famille. Les miroirs d'agents ne comptent qu'une fois.
 COMMUN = {
+    "validation-premiere-partie": ["IDLE_GAME_FACTORY/validation/premiere-partie/GUIDE-INTERACTIF.md"],
     "references-visuelles": [f"{REFERENCES}/qualite/{n}.png" for n in ("paysage", "parking", "office")],
     "registre-bugs": ["BUGS-ET-CORRECTIONS/README.md",
                       "BUGS-ET-CORRECTIONS/09-prevention/01-plan-de-tests-pour-un-autre-jeu.md",

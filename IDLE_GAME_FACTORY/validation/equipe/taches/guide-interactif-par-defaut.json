@@ -1,0 +1,11 @@
+{
+  "titre": "Rendre la visite guidée incarnée obligatoire dans les futurs tycoons",
+  "controle": "Contrat de première minute et chemin requis Repository Engine ; adaptation et preuve lecteur obligatoires. Pas de preuve d'intégration runtime d'un autre thème.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/validation/premiere-partie/GUIDE-INTERACTIF.md",
+    "MEMOIRE.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-premiere-minute/SKILL.md",
+    "IDLE_GAME_FACTORY/validation/premiere-partie/README.md",
+    "IDLE_GAME_FACTORY/usine/repository_policy.py"
+  ]
+}
