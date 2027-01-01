@@ -361,10 +361,13 @@ def piste(n, largeur, profondeur):
 def nacelle(xs, course, luxe=False):
     demilargeur = max(abs(x) for x in xs) + .47
     # Les deux extrémités latérales sont libres. Première place attribuée au fond.
-    for x in reversed(xs):
+    for rang_place, x in enumerate(reversed(xs)):
         a = demilargeur + .49
+        # Un voyageur salue pendant que son voisin regarde le paysage.
+        # Les deux poses gardent les pieds au même niveau, même à la descente.
+        pose = 'joie' if rang_place % 2 == 0 else 'debout'
         place([(x,0,.01),(x,0,course+.01),(x,0,.01)],
-              [(-a,-2.16,0),(-a,0,0)], [(a,0,0),(a,-2.16,0)], mode='elevation', cap=180)
+              [(-a,-2.16,0),(-a,0,0)], [(a,0,0),(a,-2.16,0)], mode='elevation', cap=180, pose=pose)
     w = demilargeur
     box((0,0,.004),(2*w,1.35,.008),'clair', b=0)
     for side in (-1,1):
