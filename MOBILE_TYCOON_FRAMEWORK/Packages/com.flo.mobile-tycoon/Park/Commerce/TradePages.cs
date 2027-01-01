@@ -180,7 +180,7 @@ namespace Tycoon.Commerce
 
         public void OpenOffer()
         {
-            if (busy || owner==null || owner.Wallet.quiet || owner.Wallet.offer==VisitOffer.None) return;
+            if (busy || owner==null || owner.Wallet.quiet || owner.Wallet.offer==VisitOffer.None || (!Desktop && store==null)) return;
             var w=owner.Wallet;
             var kind=w.offer;
             long stamp=w.shownAt;
@@ -189,12 +189,28 @@ namespace Tycoon.Commerce
             string label=flight ? theme.Name : theme.Coach;
             void Skip()
             {
-                if (w.offer==kind && w.shownAt==stamp) w.Dismiss();
-                Close();
+                var now=owner.Wallet;
+                if (now.offer!=kind || now.shownAt!=stamp || Commit((GuestWallet next,ref long cash)=>next.Dismiss(kind,stamp))) Close();
             }
             Page("escale",label,flight ? theme.Icon : "bus",Skip);
-            if (flight) Prize(w.offerCash);
-            else Text(content,"50 visiteurs","market-number");
+            var reward=Box(content,"market-offer-reward");
+            reward.style.flexDirection=FlexDirection.Row;
+            reward.style.alignItems=Align.Center;
+            reward.style.justifyContent=Justify.Center;
+            reward.style.backgroundColor=flight ? (Color)new Color32(220,244,255,255) : (Color)new Color32(255,239,197,255);
+            reward.style.borderTopLeftRadius=reward.style.borderTopRightRadius=14;
+            reward.style.borderBottomLeftRadius=reward.style.borderBottomRightRadius=14;
+            reward.style.paddingTop=5; reward.style.paddingBottom=5;
+            reward.style.marginBottom=8;
+            reward.Add(new TradeArt(flight ? theme.Icon : "bus",82));
+            var copy=Box(reward,"market-offer-copy");
+            copy.style.flexShrink=1;
+            var amount=Text(copy,flight ? "+"+money(w.offerCash) : "+"+GuestWallet.CoachSize+" visiteurs","market-number");
+            amount.style.fontSize=amount.text.Length>14 ? 17 : 22;
+            amount.style.whiteSpace=WhiteSpace.Normal;
+            var condition=Text(copy,Desktop ? "Vidéo démo" : "Vidéo publicitaire");
+            condition.style.fontSize=12;
+            condition.style.color=(Color)new Color32(18,52,87,255);
             if (!VideoReady && store!=null) ready=OpenOffer;
             Wide("voir-escale",VideoLabel,"market-video",()=>Watch(flight?"event_cash":"event_coach",()=>
             {

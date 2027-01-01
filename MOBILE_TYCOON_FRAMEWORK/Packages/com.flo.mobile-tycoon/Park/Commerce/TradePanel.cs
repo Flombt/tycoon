@@ -17,7 +17,9 @@ namespace Tycoon.Commerce
         readonly IStoreServices store;
         readonly VisualElement screen, overlay, card;
         readonly Button shortcut, chip;
-        readonly Label gemCount, chipText;
+        readonly Label gemCount, chipText, chipTitle, chipTime, chipMode;
+        readonly VisualElement chipFill;
+        VisitOffer chipKind;
         readonly TradeArt chipIcon;
         readonly Dictionary<string,Action> actions = new Dictionary<string,Action>();
         IGameEconomy owner;
@@ -45,8 +47,12 @@ namespace Tycoon.Commerce
         public bool IsOpen => screenId != null;
         public bool Blocking => IsOpen || pointer >= 0 || transition == Time.frameCount;
         public bool ShowingFlight => owner != null && owner.Wallet.offer == VisitOffer.Flight && !owner.Wallet.quiet;
+#if SNOWLIFT_PUBLIC
+        bool Desktop => false;
+#else
         bool Desktop => Application.isEditor || Application.platform == RuntimePlatform.WindowsPlayer ||
             Application.platform == RuntimePlatform.LinuxPlayer || Application.platform == RuntimePlatform.OSXPlayer;
+#endif
         bool VideoReady => Desktop || (store?.CanWatch ?? false);
         string VideoLabel => !VideoReady ? "Indisponible" : Desktop ? "Vidéo démo" : "Voir la pub";
         public bool Landed { get; set; }
@@ -76,9 +82,39 @@ namespace Tycoon.Commerce
             shortcut.Add(plus);
             top.Insert(top.IndexOf(coin),shortcut);
             chip = Command(screen,"escale","market-chip",OpenOffer);
-            chipIcon = new TradeArt(theme.Icon,29);
-            chip.Add(chipIcon);
-            chipText = Text(chip,"");
+            // Inline styling keeps the updated offers compatible with the bundled stylesheet.
+            chip.style.width=108;
+            chip.style.height=91;
+            chip.style.minHeight=91;
+            chip.style.paddingTop=3; chip.style.paddingBottom=3;
+            chip.style.paddingLeft=5; chip.style.paddingRight=5;
+            chip.style.flexDirection=FlexDirection.Column;
+            chip.style.alignItems=Align.Stretch;
+            chip.style.justifyContent=Justify.Center;
+            var crest=Box(chip,"market-offer-crest");
+            crest.style.flexDirection=FlexDirection.Row;
+            crest.style.alignItems=Align.Center;
+            crest.style.justifyContent=Justify.SpaceBetween;
+            crest.style.height=43;
+            chipIcon = new TradeArt(theme.Icon,46);
+            crest.Add(chipIcon);
+            var meta=Box(crest,"market-offer-meta");
+            meta.style.flexGrow=1;
+            meta.style.alignItems=Align.Stretch;
+            chipTitle=OfferLabel(meta,11);
+            chipTime=OfferLabel(meta,13);
+            chipText=OfferLabel(chip,15);
+            chipText.style.height=20;
+            chipMode=OfferLabel(chip,10);
+            chipMode.style.height=14;
+            var rail=Box(chip,"market-offer-rail");
+            rail.style.height=3;
+            rail.style.marginTop=1;
+            rail.style.backgroundColor=(Color)new Color32(185,204,217,255);
+            rail.style.overflow=Overflow.Hidden;
+            chipFill=Box(rail,"market-offer-fill");
+            chipFill.style.height=3;
+            chipFill.style.backgroundColor=(Color)new Color32(10,109,153,255);
             Show(chip,false);
             overlay = Box(screen,"market-shade");
             overlay.name = "market-shade";
@@ -127,6 +163,31 @@ namespace Tycoon.Commerce
             v.AddToClassList(name);
             parent.Add(v);
             return v;
+        }
+        static Label OfferLabel(VisualElement parent,int size)
+        {
+            var label=Text(parent,"");
+            label.style.fontSize=size;
+            label.style.height=16;
+            label.style.marginLeft=0; label.style.marginRight=0;
+            label.style.paddingLeft=0; label.style.paddingRight=0;
+            label.style.unityTextAlign=TextAnchor.MiddleCenter;
+            label.style.unityFontStyleAndWeight=FontStyle.Bold;
+            label.style.color=(Color)new Color32(18,52,87,255);
+            label.style.whiteSpace=WhiteSpace.NoWrap;
+            return label;
+        }
+        void StyleOffer(bool flight)
+        {
+            var kind=flight ? VisitOffer.Flight : VisitOffer.Coach;
+            if (chipKind==kind) return;
+            chipKind=kind;
+            chipIcon.Set(flight ? theme.Icon : "bus");
+            chip.style.backgroundColor=flight ? (Color)new Color32(220,244,255,255) : (Color)new Color32(255,239,197,255);
+            chip.style.borderTopColor=chip.style.borderRightColor=chip.style.borderLeftColor=Color.white;
+            chip.style.borderBottomColor=flight ? (Color)new Color32(32,112,166,255) : (Color)new Color32(186,119,34,255);
+            chipFill.style.backgroundColor=flight ? (Color)new Color32(10,109,153,255) : (Color)new Color32(179,111,21,255);
+            chipTitle.text=flight ? (theme.Icon=="flight" ? "Hélico" : "Prime") : "Car";
         }
         static void Show(VisualElement v,bool visible)
         {
@@ -301,7 +362,18 @@ namespace Tycoon.Commerce
                 if (visibleTime>=1)
                 {
                     visibleTime-=1;
-                    state.MapSecond(owner.StandardMinute,owner.CoachAvailable,VideoReady && BayFree);
+                    long income=owner.StandardMinute;
+                    bool coach=owner.CoachAvailable, canShow=VideoReady && BayFree;
+                    bool offerVisible=VideoReady && (state.offer==VisitOffer.Flight ? Landed : state.offer==VisitOffer.Coach && coach);
+                    // Save offer transitions atomically; ordinary clock ticks are handled by autosave.
+                    var probe=state.Copy();
+                    probe.MapSecond(income,coach,canShow,offerVisible);
+                    if (probe.offer!=state.offer)
+                    {
+                        Commit((GuestWallet w,ref long cash)=>{w.MapSecond(income,coach,canShow,offerVisible);return true;});
+                        state=owner.Wallet;
+                    }
+                    else state.MapSecond(income,coach,canShow,offerVisible);
                 }
             }
             bool flight=state.offer==VisitOffer.Flight;
@@ -310,9 +382,20 @@ namespace Tycoon.Commerce
             Show(chip,display);
             if (display)
             {
-                chipIcon.Set(flight ? theme.Icon : "bus");
-                chipText.text=flight ? "Prime" : "+50";
-                chip.tooltip=flight ? theme.Name : theme.Coach+" · 50 visiteurs";
+                StyleOffer(flight);
+                string reward=flight ? "+"+money(state.offerCash) : "+"+GuestWallet.CoachSize+" visiteurs";
+                if(chipText.text!=reward)
+                {
+                    chipText.text=reward;
+                    chipText.style.fontSize=!flight ? 11 : reward.Length>17 ? 9 : reward.Length>10 ? 11 : 15;
+                }
+                int left=state.OfferSecondsRemaining;
+                string remains=left/60+":"+(left%60).ToString("00");
+                if(chipTime.text!=remains) chipTime.text=remains;
+                chipFill.style.width=Length.Percent(100f*Mathf.Clamp01((float)left/GuestWallet.Stay));
+                string mode=Desktop ? "Vidéo démo" : "Publicité";
+                if(chipMode.text!=mode) chipMode.text=mode;
+                chip.tooltip=(flight ? theme.Name : theme.Coach)+" · "+reward+" · "+mode;
             }
             if (preview>0)
             {

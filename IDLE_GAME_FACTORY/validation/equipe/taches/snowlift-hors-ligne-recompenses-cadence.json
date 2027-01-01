@@ -1,0 +1,28 @@
+{
+  "titre": "Snowlift : jeu hors connexion, sauvegarde automatique, cartes de récompense et montée progressive des arrivées",
+  "controle": "Sources C# Windows/Android public/socle compilées ; 73 contrôles Mono, sauvegarde CRC et reprise réelle Windows en banque isolée, examen des cartes en portrait. Fichiers source contrôlés, nouveaux PlayMode non exécutés, pas de nouveau build Unity complet ni de test physique Android.",
+  "livrables": [
+    "Integrations/Snowlift/HorsLigne/README.md",
+    "Integrations/Snowlift/HorsLigne/correction.json",
+    "Integrations/Snowlift/HorsLigne/appliquer.py",
+    "Integrations/Snowlift/HorsLigne/Verifier-Sources.py",
+    "Integrations/Snowlift/HorsLigne/RewardChecks.cs",
+    "Integrations/Snowlift/HorsLigne/PacingChecks.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/GuestWallet.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkHud.Pages.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkGame.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Runtime/TycoonGame.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/Commerce/TradePanel.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/Commerce/TradeArt.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/Commerce/TradePages.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSession.Traffic.cs",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-retour/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-evenements/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-publicites/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md",
+    ".claude/skills/tycoon-interface/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/equipe.py",
+    "MEMOIRE.md"
+  ]
+}

@@ -1,0 +1,2921 @@
+{
+  "Windows": {
+    "files": {
+      "Assets/Snowlift/StationEntrance.cs": {
+        "before": "4d1e2485add85c1760a695ff8820f3f08520c39390cd66b36add8a3d42445ee4",
+        "after": "e4ffe53f6cb70c3739c06df5c5a510d27a364873e9b79886b932d4096cb84dc8",
+        "edits": [
+          {
+            "at": 49,
+            "before": [
+              "        bool openingCaptured, rightLaneCaptured;\n"
+            ],
+            "after": [
+              "        bool openingCaptured, rightLaneCaptured, rewardCaptured;\n"
+            ]
+          },
+          {
+            "at": 290,
+            "before": [],
+            "after": [
+              "                var reward = GetComponent<UIDocument>().rootVisualElement.Q(\"escale\");\n",
+              "                if (!rewardCaptured && reward != null && reward.resolvedStyle.display == DisplayStyle.Flex && reward.worldBound.width > 0)\n",
+              "                {\n",
+              "                    rewardCaptured = true;\n",
+              "                    TraceRun(\"Reward window visible\");\n",
+              "                    ScreenCapture.CaptureScreenshot(Path.Combine(captureDirectory,\"offre-recompense.png\"));\n",
+              "                }\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/StationSimulation.cs": {
+        "before": "109ff6f642e8bfe7315c89da9318b69f89a8b165a513078be1d93cff467dc953",
+        "after": "4c9a45dcb93df7b89c30618407969927d8fa256bbb92c0b3e3344615f02dcde4",
+        "edits": [
+          {
+            "at": 121,
+            "before": [
+              "            if (!trial) game.s.coinsCents = Balance.CareerOpeningFunds * 100;\n"
+            ],
+            "after": [
+              "            if (!trial)\n",
+              "            {\n",
+              "                game.s.coinsCents = Balance.CareerOpeningFunds * 100;\n",
+              "                game.s.gradualCareer = true;\n",
+              "            }\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Commerce/GuestWallet.cs": {
+        "before": "0ab1d2933eacd0805c48b88951ef93e713b254e4ca327e44e210c4f6a253512f",
+        "after": "5b8969b4a0c6d361ea36fe700fedccdcf3574fe19f592eab5f229d19095534a3",
+        "edits": [
+          {
+            "at": 43,
+            "before": [
+              "        public const int Stay = 75, FirstFlight = 24, FirstCoach = 180, Interval = 480;\n"
+            ],
+            "after": [
+              "        public const int Stay = 300, FirstFlight = 24, FirstCoach = 180, Interval = 300;\n"
+            ]
+          },
+          {
+            "at": 49,
+            "before": [],
+            "after": [
+              "        // Both types share this persisted deadline; lastOffer only determines which eligible type goes first.\n",
+              "        public long nextOfferAt;\n",
+              "        public VisitOffer lastOffer;\n",
+              "        public int OfferSecondsRemaining => offer == VisitOffer.None ? 0 : (int)Math.Max(0, Stay - (clock - shownAt));\n",
+              "        public int CooldownSecondsRemaining => (int)Math.Min(int.MaxValue, Math.Max(0, EffectiveOfferAt(out _) - clock));\n"
+            ]
+          },
+          {
+            "at": 78,
+            "before": [
+              "                flightAt < 0 || coachAt < 0 || clock < 0 || shownAt < 0 || shownAt > clock ||\n"
+            ],
+            "after": [
+              "                flightAt < 0 || coachAt < 0 || clock < 0 || shownAt < 0 || shownAt > clock || nextOfferAt < 0 ||\n",
+              "                (uint)lastOffer > (uint)VisitOffer.Coach ||\n"
+            ]
+          },
+          {
+            "at": 178,
+            "before": [
+              "        // This clock advances only on a visible, unobstructed map. Pausing an ad cannot expire its offer.\n",
+              "        public void MapSecond(long perMinute, bool coachAvailable, bool canShow)\n"
+            ],
+            "after": [
+              "        // A pre-300s wallet did not store the shared deadline. Its most recent type deadline was\n",
+              "        // set 480s after dismissal (the other type got at most 90s). Recover that dismissal when possible.\n",
+              "        long EffectiveOfferAt(out VisitOffer previous)\n"
+            ]
+          },
+          {
+            "at": 181,
+            "before": [
+              "            if (quiet) return;\n"
+            ],
+            "after": [
+              "            previous = lastOffer;\n",
+              "            if (nextOfferAt != 0 || offer != VisitOffer.None || shownAt == 0) return nextOfferAt;\n",
+              "            const int oldInterval = 480;\n",
+              "            long due = Math.Max(flightAt, coachAt);\n",
+              "            if (due < oldInterval) return 0;\n",
+              "            long dismissed = due - oldInterval;\n",
+              "            if (dismissed < shownAt || dismissed > clock) return 0;\n",
+              "            previous = flightAt >= coachAt ? VisitOffer.Flight : VisitOffer.Coach;\n",
+              "            return dismissed + Interval;\n",
+              "        }\n",
+              "\n",
+              "        // Active-map seconds only. A reward in approach, hidden by another panel, or paused for an\n",
+              "        // ad does not consume any of its five visible minutes. One clock makes cooldowns resumable.\n",
+              "        public void MapSecond(long perMinute, bool coachAvailable, bool canShow, bool offerVisible = true)\n",
+              "        {\n",
+              "            if (quiet || clock == long.MaxValue || (offer != VisitOffer.None && !offerVisible)) return;\n",
+              "            if (nextOfferAt == 0)\n",
+              "            {\n",
+              "                long migrated = EffectiveOfferAt(out VisitOffer previous);\n",
+              "                if (migrated > 0)\n",
+              "                {\n",
+              "                    nextOfferAt = migrated;\n",
+              "                    lastOffer = previous;\n",
+              "                    if (previous == VisitOffer.Flight) flightAt = migrated;\n",
+              "                    else coachAt = migrated;\n",
+              "                }\n",
+              "            }\n"
+            ]
+          },
+          {
+            "at": 185,
+            "before": [
+              "                if (clock - shownAt >= Stay) Dismiss();\n"
+            ],
+            "after": [
+              "                if (OfferSecondsRemaining == 0) Dismiss();\n"
+            ]
+          },
+          {
+            "at": 188,
+            "before": [
+              "            if (!canShow || baseCash > 0) return;\n",
+              "            if (clock >= flightAt && perMinute > 0)\n"
+            ],
+            "after": [
+              "            if (!canShow || baseCash > 0 || clock < nextOfferAt) return;\n",
+              "            bool flight = clock >= flightAt && perMinute > 0;\n",
+              "            bool coach = clock >= coachAt && queue == 0 && coachAvailable;\n",
+              "            if (coach && (lastOffer == VisitOffer.Flight || !flight)) offer = VisitOffer.Coach;\n",
+              "            else if (flight)\n"
+            ]
+          },
+          {
+            "at": 194,
+            "before": [
+              "            else if (clock >= coachAt && queue == 0 && coachAvailable) offer = VisitOffer.Coach;\n"
+            ],
+            "after": []
+          },
+          {
+            "at": 201,
+            "before": [
+              "            if (offer == VisitOffer.Flight) flightAt = clock + Interval;\n",
+              "            else coachAt = clock + Interval;\n",
+              "            flightAt = Math.Max(flightAt, clock + 90);\n",
+              "            coachAt = Math.Max(coachAt, clock + 90);\n"
+            ],
+            "after": [
+              "            lastOffer = offer;\n",
+              "            nextOfferAt = clock > long.MaxValue - Interval ? long.MaxValue : clock + Interval;\n",
+              "            if (offer == VisitOffer.Flight) flightAt = nextOfferAt;\n",
+              "            else coachAt = nextOfferAt;\n"
+            ]
+          },
+          {
+            "at": 207,
+            "before": [],
+            "after": [
+              "        }\n",
+              "\n",
+              "        // For a UI callback, a stale button must never dismiss a different offer.\n",
+              "        public bool Dismiss(VisitOffer expected, long stamp)\n",
+              "        {\n",
+              "            if (expected == VisitOffer.None || expected != offer || stamp != shownAt) return false;\n",
+              "            Dismiss();\n",
+              "            return true;\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Commerce/TradeArt.cs": {
+        "before": "24cbd1f200a2e96e224061c4d1563e82650d7e76bd4efd7640e949f9dd5d40bb",
+        "after": "c41e02b58ddba0711130e36c6295ae503223ad7f4de88c9ac9b78336f1bcca9f",
+        "edits": [
+          {
+            "at": 85,
+            "before": [
+              "                    Bar(navy,11,34,11,41,7); Bar(navy,37,34,37,41,7);\n",
+              "                    Bar(navy,15,13,33,13,20); Bar(navy,10,31,38,31,12);\n",
+              "                    Poly(gold,7,11,41,11,41,35,7,35); Bar(gold,13,10,35,10,11);\n",
+              "                    Poly(navy,9,13,39,13,39,26,9,26); Poly(ice,11,15,37,15,37,23,11,23);\n",
+              "                    Poly(white,17,15,23,15,17,23,11,23);Bar(navy,18,9,30,9,3);\n",
+              "                    Dot(white,12,31,2.4f);Dot(white,36,31,2.4f);Bar(navy,21,31,27,31,3);\n"
+            ],
+            "after": [
+              "                    // Touring coach: reflective glazing, axles, livery, lights and luggage doors.\n",
+              "                    Bar(0xADC8D5,7,41,43,41,4);\n",
+              "                    Poly(navy,3,14,9,8,35,8,45,14,47,19,47,34,42,39,5,39,1,35,1,18);\n",
+              "                    Poly(0xF5A52A,5,14,10,10,35,10,44,16,45,20,45,34,41,37,6,37,3,34,3,18);\n",
+              "                    Poly(0xFFE7A0,6,14,10,10,35,10,43,15,37,17,5,17);\n",
+              "                    Poly(0x244D72,5,16,36,16,36,25,5,25);\n",
+              "                    for(int i=0;i<4;i++)\n",
+              "                    {\n",
+              "                        float x=6+i*8;\n",
+              "                        Poly(0x7BC6E8,x,17,x+6,17,x+6,23,x,23);\n",
+              "                        Poly(0xDBF7FF,x,17,x+4,17,x+1,23,x,23);\n",
+              "                    }\n",
+              "                    Poly(navy,37,16,43,17,45,23,45,26,37,25);\n",
+              "                    Poly(0x91DEEE,38,17,42,18,44,23,44,24,38,23);\n",
+              "                    Poly(0xFBEEC3,38,17,41,18,38,22);\n",
+              "                    Poly(0xE7821F,5,28,36,28,44,26,44,30,36,33,5,32);\n",
+              "                    Bar(0xFFF4BB,6,30,33,30,1.5f);\n",
+              "                    Bar(0xBF7A2B,16,34,31,34,1); Bar(0xBF7A2B,23,31,23,35,1);\n",
+              "                    Dot(navy,11,37,6); Dot(navy,34,37,6);\n",
+              "                    Dot(0x7697B4,11,37,3.8f); Dot(0x7697B4,34,37,3.8f);\n",
+              "                    Dot(0xBCE5F5,11,37,1.5f); Dot(0xBCE5F5,34,37,1.5f);\n",
+              "                    Dot(0xFFFAE3,42,29,2); Dot(0xE84948,5,29,1.4f);\n",
+              "                    Bar(navy,40,34,45,32,1.8f);\n"
+            ]
+          },
+          {
+            "at": 93,
+            "before": [
+              "                    Bar(navy,10,39,32,39,2.8f);Bar(navy,15,33,15,38,3);Bar(navy,27,33,27,38,3);\n",
+              "                    Bar(navy,20,10,20,17,3);Bar(navy,4,10,37,10,3);\n",
+              "                    Poly(0xE96034,25,22,42,18,42,13,46,13,45,24,26,29);\n",
+              "                    Bar(navy,13,26,24,26,20);Bar(gold,13,25,24,25,17);\n",
+              "                    Poly(navy,5,26,11,17,20,17,20,27);Poly(ice,8,24,12,19,18,19,18,24);\n",
+              "                    Bar(white,10,31,28,31,2.5f);Dot(navy,43,20,4); Dot(white,43,20,1.7f);\n"
+            ],
+            "after": [
+              "                    // Mountain rescue helicopter: rotor hubs, trussed skids, swept tail and cabin glazing.\n",
+              "                    Bar(0xADC8D5,6,42,35,42,3.6f);\n",
+              "                    Bar(navy,9,39,32,39,2.8f); Bar(0x96B7CA,9,38,31,38,1.2f);\n",
+              "                    Bar(navy,13,32,15,39,3); Bar(navy,26,32,25,39,3);\n",
+              "                    Bar(navy,20,8,20,18,3.8f); Bar(0x7C9EB8,20,8,20,15,1.3f);\n",
+              "                    Bar(navy,3,8,39,8,3.2f); Bar(0x708DA8,4,7,38,7,1);\n",
+              "                    Dot(0xFFD66C,20,8,2.5f);\n",
+              "                    Poly(navy,25,21,39,17,42,11,47,12,46,25,29,29);\n",
+              "                    Poly(0xE85B32,26,22,40,18,43,13,45,14,44,23,28,27);\n",
+              "                    Poly(0xFFC35A,31,23,43,18,43,21,30,26);\n",
+              "                    Dot(navy,43,19,4.2f); Dot(0x92BDD3,43,19,2.8f);\n",
+              "                    Bar(white,43,15,43,23,1.3f); Bar(white,39,19,47,19,1.3f);\n",
+              "                    Poly(navy,2,25,7,17,14,14,27,14,33,19,35,26,32,33,23,36,10,35,3,31);\n",
+              "                    Poly(0xFAB138,4,25,9,18,15,16,27,16,32,21,33,27,30,32,23,34,10,33,5,30);\n",
+              "                    Poly(0xFFF0A3,9,18,15,16,27,16,31,20,14,20);\n",
+              "                    Poly(navy,5,25,10,18,17,17,17,26,8,29);\n",
+              "                    Poly(0x71C5E6,7,25,11,19,16,18,16,25,9,27);\n",
+              "                    Poly(0xD6F8FF,10,20,15,19,11,25,8,25);\n",
+              "                    Poly(navy,19,19,27,19,30,23,30,28,19,28);\n",
+              "                    Poly(0x87D4EC,20,20,26,20,29,24,29,26,20,26);\n",
+              "                    Poly(0xDDF9FF,20,20,25,20,20,25);\n",
+              "                    Poly(0xF06639,7,30,32,28,30,32,12,33);\n",
+              "                    Bar(white,10,31,27,29,1.5f); Bar(navy,26,27,26,32,1);\n",
+              "                    Dot(white,5,29,1.8f); Dot(0xF94D35,31,21,1.3f);\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Commerce/TradePages.cs": {
+        "before": "42671c571abc8d3bf6ce870c727fec4a201ce8482edeb9241c7f819bb719b37a",
+        "after": "3d8b7d600165d6980440976f3fdc32471f9324c12131a4727049b1ce547762a4",
+        "edits": [
+          {
+            "at": 182,
+            "before": [
+              "            if (busy || owner==null || owner.Wallet.quiet || owner.Wallet.offer==VisitOffer.None) return;\n"
+            ],
+            "after": [
+              "            if (busy || owner==null || owner.Wallet.quiet || owner.Wallet.offer==VisitOffer.None || (!Desktop && store==null)) return;\n"
+            ]
+          },
+          {
+            "at": 191,
+            "before": [
+              "                if (w.offer==kind && w.shownAt==stamp) w.Dismiss();\n",
+              "                Close();\n"
+            ],
+            "after": [
+              "                var now=owner.Wallet;\n",
+              "                if (now.offer!=kind || now.shownAt!=stamp || Commit((GuestWallet next,ref long cash)=>next.Dismiss(kind,stamp))) Close();\n"
+            ]
+          },
+          {
+            "at": 195,
+            "before": [
+              "            if (flight) Prize(w.offerCash);\n",
+              "            else Text(content,\"50 visiteurs\",\"market-number\");\n"
+            ],
+            "after": [
+              "            var reward=Box(content,\"market-offer-reward\");\n",
+              "            reward.style.flexDirection=FlexDirection.Row;\n",
+              "            reward.style.alignItems=Align.Center;\n",
+              "            reward.style.justifyContent=Justify.Center;\n",
+              "            reward.style.backgroundColor=flight ? (Color)new Color32(220,244,255,255) : (Color)new Color32(255,239,197,255);\n",
+              "            reward.style.borderTopLeftRadius=reward.style.borderTopRightRadius=14;\n",
+              "            reward.style.borderBottomLeftRadius=reward.style.borderBottomRightRadius=14;\n",
+              "            reward.style.paddingTop=5; reward.style.paddingBottom=5;\n",
+              "            reward.style.marginBottom=8;\n",
+              "            reward.Add(new TradeArt(flight ? theme.Icon : \"bus\",82));\n",
+              "            var copy=Box(reward,\"market-offer-copy\");\n",
+              "            copy.style.flexShrink=1;\n",
+              "            var amount=Text(copy,flight ? \"+\"+money(w.offerCash) : \"+\"+GuestWallet.CoachSize+\" visiteurs\",\"market-number\");\n",
+              "            amount.style.fontSize=amount.text.Length>14 ? 17 : 22;\n",
+              "            amount.style.whiteSpace=WhiteSpace.Normal;\n",
+              "            var condition=Text(copy,Desktop ? \"Vidéo démo\" : \"Vidéo publicitaire\");\n",
+              "            condition.style.fontSize=12;\n",
+              "            condition.style.color=(Color)new Color32(18,52,87,255);\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Commerce/TradePanel.cs": {
+        "before": "a729a04e1205b3538f776874c235ec6b553010438374f6e035afe3931c636dad",
+        "after": "5193fca24930cb2b1638b1f0be7fcd1d59b1912a81a92ae48351dd1f738ccfc7",
+        "edits": [
+          {
+            "at": 19,
+            "before": [
+              "        readonly Label gemCount, chipText;\n"
+            ],
+            "after": [
+              "        readonly Label gemCount, chipText, chipTitle, chipTime, chipMode;\n",
+              "        readonly VisualElement chipFill;\n",
+              "        VisitOffer chipKind;\n"
+            ]
+          },
+          {
+            "at": 47,
+            "before": [],
+            "after": [
+              "#if SNOWLIFT_PUBLIC\n",
+              "        bool Desktop => false;\n",
+              "#else\n"
+            ]
+          },
+          {
+            "at": 49,
+            "before": [],
+            "after": [
+              "#endif\n"
+            ]
+          },
+          {
+            "at": 78,
+            "before": [
+              "            chipIcon = new TradeArt(theme.Icon,29);\n",
+              "            chip.Add(chipIcon);\n",
+              "            chipText = Text(chip,\"\");\n"
+            ],
+            "after": [
+              "            // Inline styling keeps the updated offers compatible with the bundled stylesheet.\n",
+              "            chip.style.width=108;\n",
+              "            chip.style.height=91;\n",
+              "            chip.style.minHeight=91;\n",
+              "            chip.style.paddingTop=3; chip.style.paddingBottom=3;\n",
+              "            chip.style.paddingLeft=5; chip.style.paddingRight=5;\n",
+              "            chip.style.flexDirection=FlexDirection.Column;\n",
+              "            chip.style.alignItems=Align.Stretch;\n",
+              "            chip.style.justifyContent=Justify.Center;\n",
+              "            var crest=Box(chip,\"market-offer-crest\");\n",
+              "            crest.style.flexDirection=FlexDirection.Row;\n",
+              "            crest.style.alignItems=Align.Center;\n",
+              "            crest.style.justifyContent=Justify.SpaceBetween;\n",
+              "            crest.style.height=43;\n",
+              "            chipIcon = new TradeArt(theme.Icon,46);\n",
+              "            crest.Add(chipIcon);\n",
+              "            var meta=Box(crest,\"market-offer-meta\");\n",
+              "            meta.style.flexGrow=1;\n",
+              "            meta.style.alignItems=Align.Stretch;\n",
+              "            chipTitle=OfferLabel(meta,11);\n",
+              "            chipTime=OfferLabel(meta,13);\n",
+              "            chipText=OfferLabel(chip,15);\n",
+              "            chipText.style.height=20;\n",
+              "            chipMode=OfferLabel(chip,10);\n",
+              "            chipMode.style.height=14;\n",
+              "            var rail=Box(chip,\"market-offer-rail\");\n",
+              "            rail.style.height=3;\n",
+              "            rail.style.marginTop=1;\n",
+              "            rail.style.backgroundColor=(Color)new Color32(185,204,217,255);\n",
+              "            rail.style.overflow=Overflow.Hidden;\n",
+              "            chipFill=Box(rail,\"market-offer-fill\");\n",
+              "            chipFill.style.height=3;\n",
+              "            chipFill.style.backgroundColor=(Color)new Color32(10,109,153,255);\n"
+            ]
+          },
+          {
+            "at": 129,
+            "before": [],
+            "after": [
+              "        }\n",
+              "        static Label OfferLabel(VisualElement parent,int size)\n",
+              "        {\n",
+              "            var label=Text(parent,\"\");\n",
+              "            label.style.fontSize=size;\n",
+              "            label.style.height=16;\n",
+              "            label.style.marginLeft=0; label.style.marginRight=0;\n",
+              "            label.style.paddingLeft=0; label.style.paddingRight=0;\n",
+              "            label.style.unityTextAlign=TextAnchor.MiddleCenter;\n",
+              "            label.style.unityFontStyleAndWeight=FontStyle.Bold;\n",
+              "            label.style.color=(Color)new Color32(18,52,87,255);\n",
+              "            label.style.whiteSpace=WhiteSpace.NoWrap;\n",
+              "            return label;\n",
+              "        }\n",
+              "        void StyleOffer(bool flight)\n",
+              "        {\n",
+              "            var kind=flight ? VisitOffer.Flight : VisitOffer.Coach;\n",
+              "            if (chipKind==kind) return;\n",
+              "            chipKind=kind;\n",
+              "            chipIcon.Set(flight ? theme.Icon : \"bus\");\n",
+              "            chip.style.backgroundColor=flight ? (Color)new Color32(220,244,255,255) : (Color)new Color32(255,239,197,255);\n",
+              "            chip.style.borderTopColor=chip.style.borderRightColor=chip.style.borderLeftColor=Color.white;\n",
+              "            chip.style.borderBottomColor=flight ? (Color)new Color32(32,112,166,255) : (Color)new Color32(186,119,34,255);\n",
+              "            chipFill.style.backgroundColor=flight ? (Color)new Color32(10,109,153,255) : (Color)new Color32(179,111,21,255);\n",
+              "            chipTitle.text=flight ? (theme.Icon==\"flight\" ? \"Hélico\" : \"Prime\") : \"Car\";\n"
+            ]
+          },
+          {
+            "at": 303,
+            "before": [
+              "                    state.MapSecond(owner.StandardMinute,owner.CoachAvailable,VideoReady && BayFree);\n"
+            ],
+            "after": [
+              "                    long income=owner.StandardMinute;\n",
+              "                    bool coach=owner.CoachAvailable, canShow=VideoReady && BayFree;\n",
+              "                    bool offerVisible=VideoReady && (state.offer==VisitOffer.Flight ? Landed : state.offer==VisitOffer.Coach && coach);\n",
+              "                    // Save offer transitions atomically; ordinary clock ticks are handled by autosave.\n",
+              "                    var probe=state.Copy();\n",
+              "                    probe.MapSecond(income,coach,canShow,offerVisible);\n",
+              "                    if (probe.offer!=state.offer)\n",
+              "                    {\n",
+              "                        Commit((GuestWallet w,ref long cash)=>{w.MapSecond(income,coach,canShow,offerVisible);return true;});\n",
+              "                        state=owner.Wallet;\n",
+              "                    }\n",
+              "                    else state.MapSecond(income,coach,canShow,offerVisible);\n"
+            ]
+          },
+          {
+            "at": 312,
+            "before": [
+              "                chipIcon.Set(flight ? theme.Icon : \"bus\");\n",
+              "                chipText.text=flight ? \"Prime\" : \"+50\";\n",
+              "                chip.tooltip=flight ? theme.Name : theme.Coach+\" · 50 visiteurs\";\n"
+            ],
+            "after": [
+              "                StyleOffer(flight);\n",
+              "                string reward=flight ? \"+\"+money(state.offerCash) : \"+\"+GuestWallet.CoachSize+\" visiteurs\";\n",
+              "                if(chipText.text!=reward)\n",
+              "                {\n",
+              "                    chipText.text=reward;\n",
+              "                    chipText.style.fontSize=!flight ? 11 : reward.Length>17 ? 9 : reward.Length>10 ? 11 : 15;\n",
+              "                }\n",
+              "                int left=state.OfferSecondsRemaining;\n",
+              "                string remains=left/60+\":\"+(left%60).ToString(\"00\");\n",
+              "                if(chipTime.text!=remains) chipTime.text=remains;\n",
+              "                chipFill.style.width=Length.Percent(100f*Mathf.Clamp01((float)left/GuestWallet.Stay));\n",
+              "                string mode=Desktop ? \"Vidéo démo\" : \"Publicité\";\n",
+              "                if(chipMode.text!=mode) chipMode.text=mode;\n",
+              "                chip.tooltip=(flight ? theme.Name : theme.Coach)+\" · \"+reward+\" · \"+mode;\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Persistence/StationStorage.cs": {
+        "before": "8a9ce8f9edc185cd4a9722c736570f878e4adc123212dec1f1e2b7daced61832",
+        "after": "f3bd17d50e81faba38145bdff6eaa261a4c7105e79e60adbf8ad7aa5da9fb71c",
+        "edits": [
+          {
+            "at": 23,
+            "before": [],
+            "after": [
+              "        long writerTick; // Tick exact du snapshot envoyé au disque.\n"
+            ]
+          },
+          {
+            "at": 34,
+            "before": [
+              "        const int AutosaveTicks=30*Balance.Hz;\n"
+            ],
+            "after": [
+              "        const int AutosaveTicks=5*Balance.Hz;\n"
+            ]
+          },
+          {
+            "at": 200,
+            "before": [
+              "            SaveSuccess(file.Revision);\n"
+            ],
+            "after": [
+              "            SaveSuccess(file.Revision,file.Game.Tick);\n"
+            ]
+          },
+          {
+            "at": 251,
+            "before": [
+              "                archive==null?\"Sauvegarde inaccessible · session provisoire\":\n",
+              "                \"Échec de sauvegarde · réessaie dans Réglages\";\n"
+            ],
+            "after": [
+              "                archive==null?\"Sauvegarde inaccessible – session provisoire, relance le jeu\":\n",
+              "                \"Échec de sauvegarde – nouvel essai automatique\";\n"
+            ]
+          },
+          {
+            "at": 259,
+            "before": [
+              "        void SaveSuccess(long rev)\n"
+            ],
+            "after": [
+              "        void SaveSuccess(long rev,long tick)\n"
+            ]
+          },
+          {
+            "at": 261,
+            "before": [
+              "            long tick=sessions[profile]?.Tick??0;\n"
+            ],
+            "after": [
+              "            // Compter depuis le snapshot durable, pas depuis la fin de l'écriture.\n"
+            ]
+          },
+          {
+            "at": 296,
+            "before": [
+              "                SaveSuccess(revision);\n"
+            ],
+            "after": [
+              "                SaveSuccess(revision,candidate.Tick);\n"
+            ]
+          },
+          {
+            "at": 321,
+            "before": [
+              "            try{SaveSuccess(job.GetAwaiter().GetResult());}\n"
+            ],
+            "after": [
+              "            try\n",
+              "            {\n",
+              "                SaveSuccess(job.GetAwaiter().GetResult(),writerTick);\n",
+              "                if(audit)TraceRun(\"Auto durable tick=\"+writerTick);\n",
+              "            }\n"
+            ]
+          },
+          {
+            "at": 342,
+            "before": [],
+            "after": [
+              "                writerTick=next.state.tick;\n",
+              "                // Un seul enregistrement à la fois, sans file de snapshots périmés.\n",
+              "                // Les décisions importantes mettent aussi à jour la copie de reprise.\n",
+              "                var target=archive;\n",
+              "                bool mirror=saveRequested || target.MirrorWarning;\n"
+            ]
+          },
+          {
+            "at": 343,
+            "before": [
+              "                writer=Task.Run(()=>archive.Publish(next,false));\n"
+            ],
+            "after": [
+              "                writer=Task.Run(()=>target.Publish(next,mirror));\n"
+            ]
+          },
+          {
+            "at": 372,
+            "before": [
+              "                SaveSuccess(rev);\n"
+            ],
+            "after": [
+              "                SaveSuccess(rev,next.state.tick);\n"
+            ]
+          },
+          {
+            "at": 543,
+            "before": [],
+            "after": [
+              "        public void TestBeginAutosave()=>StoreAfterStep();\n",
+              "        public void TestCompleteAutosave()=>EndWrite();\n",
+              "        public long TestNextAutosaveTick=>nextPeriodic;\n",
+              "        public bool TestHasPendingWrite=>writer!=null;\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Simulation/StationSave.cs": {
+        "before": "3aef4db4381eb346b2b5e94a0ddc0cfde9476f4412fd552a36d8ec6e9f6a13bf",
+        "after": "3f4884e2c3aade592e9b81bb09e8c27fd5592cc33496473a9610af59e30e0cd0",
+        "edits": [
+          {
+            "at": 55,
+            "before": [],
+            "after": [
+              "        // Exclusive to a real new career; absent in earlier saves and deterministic scenarios.\n",
+              "        public bool gradualCareer;\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Simulation/UpgradeEffects.cs": {
+        "before": "8ae7a897151e2eeaa49b9db8f0e70d6d3019b97c3772fce7a5292ca59f8c0908",
+        "after": "57b7df7e6884abcb3dce48741f0a81a4a5e6f62e1d48b6979380803e773dd104",
+        "edits": [
+          {
+            "at": 55,
+            "before": [],
+            "after": [
+              "        // The special opening cadence runs on completed arrivals, not on wall time or road speed.\n",
+              "        // Every generation (including barrier demand) and every rate preview uses the same base.\n",
+              "        int ParkingArrivalDelay(int primary)\n",
+              "        {\n",
+              "            if (!s.gradualCareer || s.arrived < 1 || s.arrived > 10) return balance.arrivalDelay;\n",
+              "            int seconds = s.arrived switch\n",
+              "            {\n",
+              "                1 => 5,\n",
+              "                2 => 15,\n",
+              "                3 => 17,\n",
+              "                4 or 5 or 6 or 7 => 18,\n",
+              "                8 => 12,\n",
+              "                9 => 8,\n",
+              "                _ => 5\n",
+              "            };\n",
+              "            // A completed parking expansion halves the remaining startup surcharge on future\n",
+              "            // arrivals. Speed upgrades still use the same historical rational multiplier below.\n",
+              "            int extra = Math.Max(0, seconds * Balance.Hz - balance.arrivalDelay);\n",
+              "            int expansionScale = 1 << Math.Min(10, Math.Max(0, primary - 1));\n",
+              "            return balance.arrivalDelay + extra / expansionScale;\n",
+              "        }\n",
+              "\n"
+            ]
+          },
+          {
+            "at": 59,
+            "before": [
+              "                Facility.Parking => balance.arrivalDelay,\n"
+            ],
+            "after": [
+              "                Facility.Parking => ParkingArrivalDelay(primary),\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/UI/ValleyHud.Settings.cs": {
+        "before": "52f3c05acab17ef02f97026625221f0ca5a7f6dda5800c77186bea21d7405313",
+        "after": "90bdbaf2a9aa24233fe79ae95e44ba9c1409a31f30f3862c946a591980da7d39",
+        "edits": [
+          {
+            "at": 104,
+            "before": [
+              "                if(host is StationEntrance station && station.StorageProblem)\n"
+            ],
+            "after": [
+              "                if(host is StationEntrance station)\n"
+            ]
+          },
+          {
+            "at": 109,
+            "before": [
+              "                    draw+=()=>Visible(issue,station.StorageProblem);\n"
+            ],
+            "after": [
+              "                    draw+=()=>{ issue.text=station.SaveStatus; Visible(issue,station.StorageProblem); };\n",
+              "                    Visible(issue,station.StorageProblem);\n"
+            ]
+          },
+          {
+            "at": 111,
+            "before": [
+              "                var save = Button(body, \"sauver\", \"secondary\", \"Sauvegarder la partie\", host.Save);\n",
+              "                Icon(save.Face, HudSymbol.Book, 23);\n",
+              "                Text(save.Face, \"Sauvegarder la partie\", \"option-label\");\n"
+            ],
+            "after": []
+          }
+        ]
+      },
+      "Assets/Snowlift/Tests/EditMode/CommerceTests.cs": {
+        "before": "f6e32b082898a08d389769dcea34a78edbbebaa5a63d4a927c33b592ad7ffc4d",
+        "after": "4f61b28ad0ebd7c9b6ce380cd5e29d4e5bd17baa8f0528fdec688088c86b8953",
+        "edits": [
+          {
+            "at": 243,
+            "before": [],
+            "after": [
+              "        [TestCase(\"claim\")]\n",
+              "        [TestCase(\"dismiss\")]\n",
+              "        [TestCase(\"expire\")]\n",
+              "        public void VisibleFiveMinutesAndSharedCooldownSurviveResume(string ending)\n",
+              "        {\n",
+              "            var game = new S();\n",
+              "            var w = game.Wallet;\n",
+              "            Assert.That(GuestWallet.FirstFlight, Is.InRange(24,60));\n",
+              "            Assert.AreEqual(300,GuestWallet.Stay);\n",
+              "            Assert.AreEqual(300,GuestWallet.Interval);\n",
+              "            for(int i=1;i<GuestWallet.FirstFlight;i++) w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.None,w.offer);\n",
+              "            w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.Flight,w.offer);\n",
+              "            Assert.AreEqual(300,w.OfferSecondsRemaining);\n",
+              "            long stamp=w.shownAt, before=game.CoinsCents;\n",
+              "\n",
+              "            // An approaching plane or hidden offer is not an exposed offer.\n",
+              "            for(int i=0;i<45;i++) w.MapSecond(100,true,true,offerVisible:false);\n",
+              "            Assert.AreEqual(300,w.OfferSecondsRemaining);\n",
+              "            for(int i=0;i<299;i++) w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.Flight,w.offer);\n",
+              "            Assert.AreEqual(1,w.OfferSecondsRemaining);\n",
+              "            game=Reload(game); w=game.Wallet;\n",
+              "            Assert.AreEqual(1,w.OfferSecondsRemaining);\n",
+              "            Assert.AreEqual(stamp,w.shownAt);\n",
+              "\n",
+              "            if(ending==\"claim\")\n",
+              "            {\n",
+              "                bool Claim(GuestWallet copy,ref long b)=>copy.Redeem(VisitOffer.Flight,stamp,ref b);\n",
+              "                Assert.False(WalletTransaction.Try(game,game,Claim,()=>false));\n",
+              "                Assert.AreEqual(before,game.CoinsCents);\n",
+              "                Assert.AreEqual(VisitOffer.Flight,game.Wallet.offer);\n",
+              "                Assert.AreEqual(1,game.Wallet.OfferSecondsRemaining);\n",
+              "                Assert.True(WalletTransaction.Try(game,game,Claim,()=>true));\n",
+              "                Assert.AreEqual(before+150,game.CoinsCents);\n",
+              "                Assert.False(WalletTransaction.Try(game,game,Claim,()=>true));\n",
+              "            }\n",
+              "            else if(ending==\"dismiss\")\n",
+              "            {\n",
+              "                bool Ignore(GuestWallet copy,ref long b)=>copy.Dismiss(VisitOffer.Flight,stamp);\n",
+              "                Assert.False(WalletTransaction.Try(game,game,Ignore,()=>false));\n",
+              "                Assert.AreEqual(VisitOffer.Flight,game.Wallet.offer);\n",
+              "                Assert.True(WalletTransaction.Try(game,game,Ignore,()=>true));\n",
+              "                Assert.AreEqual(before,game.CoinsCents);\n",
+              "            }\n",
+              "            else\n",
+              "            {\n",
+              "                w.MapSecond(100,true,true);\n",
+              "                Assert.AreEqual(before,game.CoinsCents);\n",
+              "            }\n",
+              "            w=game.Wallet;\n",
+              "            Assert.AreEqual(VisitOffer.None,w.offer);\n",
+              "            Assert.AreEqual(300,w.CooldownSecondsRemaining);\n",
+              "            Assert.AreEqual(w.clock+300,w.nextOfferAt);\n",
+              "            Assert.AreEqual(VisitOffer.Flight,w.lastOffer);\n",
+              "\n",
+              "            game=Reload(game); w=game.Wallet;\n",
+              "            Assert.AreEqual(300,w.CooldownSecondsRemaining);\n",
+              "            // Neither quiet mode nor changing season can buy or reset the remaining delay.\n",
+              "            w.quiet=true;\n",
+              "            for(int i=0;i<60;i++) w.MapSecond(100,true,true);\n",
+              "            w.quiet=false; w.NewSeason();\n",
+              "            Assert.AreEqual(300,w.CooldownSecondsRemaining);\n",
+              "            for(int i=0;i<299;i++) w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.None,w.offer);\n",
+              "            Assert.AreEqual(1,w.CooldownSecondsRemaining);\n",
+              "            game=Reload(game); w=game.Wallet;\n",
+              "            Assert.AreEqual(1,w.CooldownSecondsRemaining);\n",
+              "            w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.Coach,w.offer);\n",
+              "            Assert.AreEqual(300,w.OfferSecondsRemaining);\n",
+              "            Assert.False(w.Dismiss(VisitOffer.Coach,stamp));\n",
+              "            long cash=game.CoinsCents;\n",
+              "            Assert.False(w.Redeem(VisitOffer.Flight,stamp,ref cash));\n",
+              "            Assert.AreEqual(VisitOffer.Coach,w.offer);\n",
+              "            Assert.True(w.Dismiss(VisitOffer.Coach,w.shownAt));\n",
+              "            for(int i=0;i<299;i++) w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.None,w.offer);\n",
+              "            w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.Flight,w.offer);\n",
+              "        }\n",
+              "\n",
+              "        [Test]\n",
+              "        public void NoOfferWithoutServiceAndNoCoachWhileBusy()\n",
+              "        {\n",
+              "            var w=new GuestWallet();\n",
+              "            for(int i=0;i<900;i++) w.MapSecond(100,true,false);\n",
+              "            Assert.AreEqual(VisitOffer.None,w.offer);\n",
+              "            Assert.AreEqual(0,w.OfferSecondsRemaining);\n",
+              "            Assert.Zero(w.offerCash);\n",
+              "            Assert.Zero(w.queue);\n",
+              "            w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.Flight,w.offer);\n",
+              "            w.Dismiss();\n",
+              "            w.queue=GuestWallet.CoachSize;\n",
+              "            for(int i=0;i<300;i++) w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.Flight,w.offer);\n",
+              "            w.Dismiss();\n",
+              "            w.queue=0;\n",
+              "            for(int i=0;i<300;i++) w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.Coach,w.offer);\n",
+              "        }\n",
+              "\n",
+              "        [Test]\n",
+              "        public void LegacyDismissalPreservesTheNewGlobalCooldown()\n",
+              "        {\n",
+              "            var game=new S();\n",
+              "            var old=game.Wallet;\n",
+              "            old.clock=120; old.shownAt=24;\n",
+              "            old.flightAt=540; old.coachAt=180; // 60+480 and the older minimum 180\n",
+              "            var w=Reload(game).Wallet;\n",
+              "            Assert.AreEqual(240,w.CooldownSecondsRemaining);\n",
+              "            for(int i=0;i<239;i++) w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.None,w.offer);\n",
+              "            Assert.AreEqual(1,w.CooldownSecondsRemaining);\n",
+              "            w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.Coach,w.offer);\n",
+              "        }\n",
+              "\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Tests/EditMode/SimLayoutTests.cs": {
+        "before": "49fb50f4aeb55d3c1eae38c5913d79a67de039dc14ac9658e9dd324e134c3e95",
+        "after": "11d913ac1e69f4f1bc6049896e18069bc92e80fc5b87713fa9ddfb5b77e3a6d1",
+        "edits": [
+          {
+            "at": 8,
+            "before": [],
+            "after": [
+              "        [Test]\n",
+              "        public void NewCareerSpacesFirstEightCarsAndKeepsCadenceOnResume()\n",
+              "        {\n",
+              "            var game = StationSimulation.NewProfile(false);\n",
+              "            game.DeparturesEnabled = false;\n",
+              "            Assert.IsTrue(game.Export().gradualCareer);\n",
+              "            Assert.Zero(game.Cars.Count);\n",
+              "            Assert.Zero(game.Visitors.Count);\n",
+              "            long[] starts = new long[8], parked = new long[8];\n",
+              "            int[] seconds = { 5, 15, 17, 18, 18, 18, 18, 12 };\n",
+              "            int launched = 0, arrived = 0;\n",
+              "            bool resumed = false;\n",
+              "            while (arrived < 8 && game.Tick < 300*Balance.Hz)\n",
+              "            {\n",
+              "                game.Step(StationSimulation.StepSeconds);\n",
+              "                if(game.Cars.Count>launched)\n",
+              "                {\n",
+              "                    Assert.AreEqual(launched+1,game.Cars.Count);\n",
+              "                    starts[launched++] = game.Tick;\n",
+              "                }\n",
+              "                if(game.Arrived>arrived)\n",
+              "                {\n",
+              "                    Assert.AreEqual(arrived+1,game.Arrived);\n",
+              "                    parked[arrived] = game.Tick;\n",
+              "                    Assert.AreEqual(game.Tick+seconds[arrived]*Balance.Hz,game.Export().nextArrival);\n",
+              "                    Assert.AreEqual(seconds[arrived],game.ServiceSeconds(Facility.Parking,1),.01f);\n",
+              "                    arrived++;\n",
+              "                }\n",
+              "                if(!resumed && arrived==2 && game.Tick==parked[1]+7*Balance.Hz)\n",
+              "                {\n",
+              "                    var record=ValleyRecord.Capture(game,new ValleyPreferences(),0);\n",
+              "                    record.revision=1;\n",
+              "                    long deadline=record.state.nextArrival, tick=game.Tick;\n",
+              "                    game=StationSimulation.Restore(ValleyFormat.Decode(ValleyFormat.Encode(record),false,out _).state);\n",
+              "                    Assert.IsTrue(game.Export().gradualCareer);\n",
+              "                    Assert.AreEqual(deadline,game.Export().nextArrival);\n",
+              "                    Assert.AreEqual(tick,game.Tick);\n",
+              "                    resumed=true;\n",
+              "                }\n",
+              "            }\n",
+              "            Assert.IsTrue(resumed);\n",
+              "            Assert.AreEqual(8,launched);\n",
+              "            Assert.AreEqual(8,arrived);\n",
+              "            Assert.AreEqual(11,starts[0]);\n",
+              "            for(int i=1;i<8;i++) Assert.AreEqual(seconds[i-1]*Balance.Hz,starts[i]-parked[i-1], \"car \"+(i+1));\n",
+              "            for(int i=0;i<8;i++) Assert.Greater(parked[i],starts[i]);\n",
+              "            Assert.AreEqual(8,game.Parked);\n",
+              "            Assert.AreEqual(6d,game.Effect(Facility.Parking,UpgradeAxis.Speed,0,Balance.UpgradeLimit),.01);\n",
+              "            Assert.AreEqual(7.4f,game.ServiceSeconds(Facility.Parking,2),.01f);\n",
+              "            Assert.AreEqual(5.1f,game.ServiceSeconds(Facility.Parking,3),.01f);\n",
+              "            Debug.Log(\"SNOWLIFT_START starts=\"+string.Join(\",\",starts)+\" parked=\"+string.Join(\",\",parked));\n",
+              "        }\n",
+              "\n",
+              "        [Test]\n",
+              "        public void OpeningDelayDoesNotAffectTrialLegacyOrSeededScenarios()\n",
+              "        {\n",
+              "            var trial=StationSimulation.NewProfile(true);\n",
+              "            Assert.IsFalse(trial.Export().gradualCareer);\n",
+              "            Assert.Greater(trial.Cars.Count,0);\n",
+              "            Assert.IsFalse(new StationSimulation().Export().gradualCareer);\n",
+              "            var old=new StationSimulation(seedStation:false);\n",
+              "            Assert.IsFalse(old.Export().gradualCareer);\n",
+              "            while(old.Arrived==0 && old.Tick<60*Balance.Hz) old.Step(StationSimulation.StepSeconds);\n",
+              "            Assert.AreEqual(1,old.Arrived);\n",
+              "            Assert.AreEqual(84,old.Export().nextArrival-old.Tick);\n",
+              "            Assert.AreEqual(2.8f,old.ServiceSeconds(Facility.Parking,1),.01f);\n",
+              "            var resumed=StationSimulation.Restore(old.Export());\n",
+              "            Assert.IsFalse(resumed.Export().gradualCareer);\n",
+              "            Assert.AreEqual(2.8f,resumed.ServiceSeconds(Facility.Parking,1),.01f);\n",
+              "        }\n",
+              "\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Tests/PlayMode/HudControls14Play.cs": {
+        "before": "ecae5febcd24b01172e2899523e87321aef0000382e66abaf9e092de6009b0fd",
+        "after": "63907d5032b524aa415629eb911977f9ef81b03096a0807b1c564ae84f16c2ba",
+        "edits": [
+          {
+            "at": 356,
+            "before": [
+              "                    Assert.AreEqual(stage >= 17, root.Q(\"sauver\") != null);\n"
+            ],
+            "after": [
+              "                    Assert.IsNull(root.Q(\"sauver\"), \"La sauvegarde automatique ne doit pas nécessiter de bouton.\");\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Tests/PlayMode/HudSettings21Play.cs": {
+        "before": "505961d34e9f4f52fe1fd82117d9e365be2419b8e10637f9fbd1be7c4dc20a1e",
+        "after": "a84c370730927ced6c775c4054bf5fc7fbbaef2fe5f67418c5e4f5e88b6b8660",
+        "edits": [
+          {
+            "at": 107,
+            "before": [
+              "            Assert.AreSame(Pick(root,\"sauver\"), root.panel.focusController.focusedElement);\n"
+            ],
+            "after": [
+              "            Assert.IsNull(root.Q(\"sauver\"));\n",
+              "            var next=root.Q(\"rappels\") ?? root.Q(\"offres-carte\") ?? root.Q(\"reinitialiser\");\n",
+              "            Assert.NotNull(next,\"Le réglage suivant doit être disponible.\");\n",
+              "            Assert.AreSame(next, root.panel.focusController.focusedElement);\n"
+            ]
+          },
+          {
+            "at": 109,
+            "before": [],
+            "after": [
+              "            root.Q<ScrollView>().ScrollTo(next);\n"
+            ]
+          },
+          {
+            "at": 110,
+            "before": [
+              "            var save=Pick(root,\"sauver\");\n",
+              "            var from=save.worldBound.center;\n",
+              "            Pointer(save,from,true);\n"
+            ],
+            "after": [
+              "            var option=Pick(root,next.name);\n",
+              "            var from=option.worldBound.center;\n",
+              "            Pointer(option,from,true);\n"
+            ]
+          },
+          {
+            "at": 114,
+            "before": [
+              "            Pointer(save,from,false);\n"
+            ],
+            "after": [
+              "            Pointer(option,from,false);\n"
+            ]
+          },
+          {
+            "at": 137,
+            "before": [
+              "        public IEnumerator SauverFermerEnUnClicPuisRetrouverLePremierForfait()\n"
+            ],
+            "after": [
+              "        public IEnumerator AutosaveFermerEnUnClicPuisRetrouverLePremierForfait()\n"
+            ]
+          },
+          {
+            "at": 159,
+            "before": [
+              "                Click(Pick(root, \"sauver\"));\n"
+            ],
+            "after": [
+              "                Assert.IsNull(root.Q(\"sauver\"));\n",
+              "                host.TestAutosave();\n"
+            ]
+          },
+          {
+            "at": 162,
+            "before": [
+              "                Assert.AreEqual(host.SaveStatus, root.Q<Label>(className: \"notice\").text);\n"
+            ],
+            "after": [
+              "                var persisted = host.TestStorage.ReadCopy(host.Simulation.Unlimited).options;\n",
+              "                Assert.IsTrue(persisted.reduced && persisted.largeText);\n",
+              "                Assert.IsFalse(persisted.hintSeen);\n"
+            ]
+          },
+          {
+            "at": 171,
+            "before": [
+              "                // vierge dès que la confirmation d'enregistrement s'efface.\n"
+            ],
+            "after": [
+              "                // vierge sans confirmation ni appui d'enregistrement.\n"
+            ]
+          },
+          {
+            "at": 186,
+            "before": [
+              "                Assert.IsFalse(host.TestStorage.ReadCopy(true).options.hintSeen);\n"
+            ],
+            "after": [
+              "                Assert.IsFalse(host.TestStorage.ReadCopy(host.Simulation.Unlimited).options.hintSeen);\n"
+            ]
+          },
+          {
+            "at": 239,
+            "before": [
+              "                Debug.Log($\"SNOWLIFT PREMIER FORFAIT fermeture unique après sauvegarde en {close}, état conservé.\");\n"
+            ],
+            "after": [
+              "                Debug.Log($\"SNOWLIFT PREMIER FORFAIT fermeture unique après sauvegarde automatique en {close}, état conservé.\");\n"
+            ]
+          },
+          {
+            "at": 266,
+            "before": [
+              "            public Action SaveAction;\n"
+            ],
+            "after": []
+          },
+          {
+            "at": 271,
+            "before": [
+              "            public void Save() => SaveAction();\n"
+            ],
+            "after": [
+              "            public void Save() => Assert.Fail(\"Aucune sauvegarde manuelle attendue\");\n"
+            ]
+          },
+          {
+            "at": 299,
+            "before": [
+              "                        int saves = 0;\n",
+              "                        host.SaveAction = () => { saves++; hud.ShowMessage(\"Partie enregistrée\"); };\n"
+            ],
+            "after": [
+              "\n"
+            ]
+          },
+          {
+            "at": 327,
+            "before": [
+              "                        Assert.AreSame(Pick(root, \"sauver\"), root.panel.focusController.focusedElement);\n"
+            ],
+            "after": [
+              "                        Assert.IsNull(root.Q(\"sauver\"));\n",
+              "                        Assert.AreSame(Pick(root, \"fermer\"), root.panel.focusController.focusedElement);\n"
+            ]
+          },
+          {
+            "at": 335,
+            "before": [
+              "                        Click(Pick(root, \"sauver\"));\n",
+              "                        Assert.AreEqual(1, saves);\n",
+              "                        yield return null;\n"
+            ],
+            "after": [
+              "\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Tests/PlayMode/StationStoragePlay.cs": {
+        "before": "c433e6dfad9ee1365150c858cb5e9a47878be2e984ee7ba707724a80561e055c",
+        "after": "e0dbe13b13070afdfc2b20a8d976e8dd30df777f676b8bf15c0b252b7831bf51",
+        "edits": [
+          {
+            "at": 46,
+            "before": [],
+            "after": [
+              "        void AdvanceTicks(int ticks)\n",
+              "        {\n",
+              "            while(ticks>0)\n",
+              "            {\n",
+              "                int count=Math.Min(18,ticks);\n",
+              "                Assert.AreEqual(count,host.Advance(count/(double)Balance.Hz));\n",
+              "                ticks-=count;\n",
+              "            }\n",
+              "        }\n",
+              "\n",
+              "        [UnityTest]public IEnumerator AutosaveCadenceUsesTheDurableSnapshotTick()\n",
+              "        {\n",
+              "            host.Simulation.ArrivalsEnabled=false;\n",
+              "            host.Save();\n",
+              "            long start=host.Simulation.Tick;\n",
+              "            long revision=host.TestStorage.Revision;\n",
+              "            AdvanceTicks(5*Balance.Hz-1);\n",
+              "            host.TestAutosave();\n",
+              "            Assert.AreEqual(revision,host.TestStorage.Revision);\n",
+              "            AdvanceTicks(1);\n",
+              "            host.TestBeginAutosave();\n",
+              "            Assert.True(host.TestHasPendingWrite);\n",
+              "            long captured=host.Simulation.Tick;\n",
+              "            Assert.AreEqual(start+5*Balance.Hz,captured);\n",
+              "            // Simulation continues while a snapshot is written. Its completion\n",
+              "            // must not postpone the next deadline by these elapsed ticks.\n",
+              "            AdvanceTicks(2*Balance.Hz);\n",
+              "            host.TestCompleteAutosave();\n",
+              "            Assert.AreEqual(captured,host.TestStorage.ReadCopy(true).state.tick);\n",
+              "            Assert.AreEqual(captured+5*Balance.Hz,host.TestNextAutosaveTick);\n",
+              "            Assert.AreEqual(revision+1,host.TestStorage.Revision);\n",
+              "            AdvanceTicks(3*Balance.Hz);\n",
+              "            host.TestAutosave();\n",
+              "            Assert.AreEqual(captured+5*Balance.Hz,host.TestStorage.ReadCopy(true).state.tick);\n",
+              "            Assert.AreEqual(revision+2,host.TestStorage.Revision);\n",
+              "            yield return null;\n",
+              "        }\n",
+              "\n",
+              "        [UnityTest]public IEnumerator PurchaseDuringAutosaveIsWrittenImmediatelyAfterwards()\n",
+              "        {\n",
+              "            var game=host.Simulation;\n",
+              "            game.ArrivalsEnabled=false;\n",
+              "            host.Save();\n",
+              "            AdvanceTicks(5*Balance.Hz);\n",
+              "            host.TestBeginAutosave();\n",
+              "            Assert.True(host.TestHasPendingWrite);\n",
+              "            long captured=game.Tick;\n",
+              "            game.Request(game.Offer(Facility.Parking));\n",
+              "            AdvanceTicks(1);\n",
+              "            Assert.AreEqual(2,game.Level(Facility.Parking));\n",
+              "            host.TestCompleteAutosave();\n",
+              "            Assert.AreEqual(1,host.TestStorage.ReadCopy(true).state.levels[0]);\n",
+              "            host.TestAutosave();\n",
+              "            var latest=host.TestStorage.ReadCopy(true).state;\n",
+              "            Assert.AreEqual(2,latest.levels[0]);\n",
+              "            Assert.AreEqual(captured+1,latest.tick);\n",
+              "            Assert.False(host.TestHasPendingWrite);\n",
+              "            host.AttachTestStorage(folder,probe);\n",
+              "            Assert.AreEqual(2,host.Simulation.Level(Facility.Parking));\n",
+              "            yield return null;\n",
+              "        }\n",
+              "\n",
+              "        [UnityTest]public IEnumerator FailedAutosavePreservesOldSnapshotAndRetriesLatestTransaction()\n",
+              "        {\n",
+              "            var game=host.Simulation;\n",
+              "            game.ArrivalsEnabled=false;\n",
+              "            host.Save();\n",
+              "            long revision=host.TestStorage.Revision, saved=game.Tick;\n",
+              "            host.TestStorage.BeforePublish=_=>throw new IOException(\"Incident contrôlé\");\n",
+              "            game.Request(game.Offer(Facility.Parking));\n",
+              "            AdvanceTicks(1);\n",
+              "            host.TestAutosave();\n",
+              "            Assert.True(host.StorageProblem);\n",
+              "            Assert.AreEqual(revision,host.TestStorage.Revision);\n",
+              "            Assert.AreEqual(saved,host.TestStorage.ReadCopy(true).state.tick);\n",
+              "            Assert.AreEqual(1,host.TestStorage.ReadCopy(true).state.levels[0]);\n",
+              "            host.TestStorage.BeforePublish=null;\n",
+              "            AdvanceTicks(5*Balance.Hz-1);\n",
+              "            host.TestAutosave();\n",
+              "            Assert.AreEqual(revision,host.TestStorage.Revision);\n",
+              "            AdvanceTicks(1);\n",
+              "            host.TestAutosave();\n",
+              "            Assert.False(host.StorageProblem);\n",
+              "            var latest=host.TestStorage.ReadCopy(true).state;\n",
+              "            Assert.AreEqual(game.Tick,latest.tick);\n",
+              "            Assert.AreEqual(2,latest.levels[0]);\n",
+              "            host.AttachTestStorage(folder,probe);\n",
+              "            Assert.AreEqual(2,host.Simulation.Level(Facility.Parking));\n",
+              "            yield return null;\n",
+              "        }\n",
+              "\n"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "Android": {
+    "files": {
+      "Assets/Snowlift/StationLayout.cs": {
+        "before": "db7d40816a0b89bc08f00e1cf421782daf9d8c7c12647324371cc92dbf050d89",
+        "after": "befb98d21da4a695c5750f1c74cd39c4adc9b7d02f83b86a7f73b02a79f274a1",
+        "edits": [
+          {
+            "at": 41,
+            "before": [
+              "            Math.Abs(walker.x - CrossingX) < .6f && Math.Abs(walker.z - Aisle(area)) < 2.3f;\n"
+            ],
+            "after": [
+              "            Math.Abs(walker.x - CrossingX) < .6f && Math.Abs(walker.z - car.z) < 2.3f;\n"
+            ]
+          },
+          {
+            "at": 47,
+            "before": [
+              "            float z = Aisle(area);\n"
+            ],
+            "after": [
+              "            // L'enveloppe à protéger est celle du véhicule sur sa voie, non l'axe dessiné.\n",
+              "            float z = car.z;\n"
+            ]
+          },
+          {
+            "at": 140,
+            "before": [
+              "        public static RoadPath BayDepart(int slot, bool lowerOpen = false)\n"
+            ],
+            "after": [
+              "        // Les voitures se placent à droite de leur sens de marche, et non de la caméra.\n",
+              "        internal const float ExitLaneOffset = .98f;\n",
+              "        static Vector3 RightNormal(Vector3 direction) => new Vector3(direction.z,0,-direction.x).normalized;\n",
+              "\n",
+              "        public static RoadPath BayDepart(int slot, bool lowerOpen = false) => BayDepart(slot, lowerOpen, true);\n",
+              "\n",
+              "        // Le trajet historique reste disponible pour les voitures déjà en mouvement dans une sauvegarde.\n",
+              "        internal static RoadPath BayDepart(int slot, bool lowerOpen, bool rightLane)\n"
+            ]
+          },
+          {
+            "at": 146,
+            "before": [
+              "            for (int i = 1; i < road.Length; i++) points.Add(road[i] + Vector3.up * .08f);\n",
+              "            var path=new RoadPath(points,.72f);\n",
+              "            if(!lowerOpen || slot>=16)return path;\n"
+            ],
+            "after": [
+              "            if (rightLane)\n",
+              "            {\n",
+              "                // Sortie de marche arrière inchangée; se ranger ensuite progressivement.\n",
+              "                points.Add(points[0] + Vector3.right * .7f);\n",
+              "                points.Add(points[0] + Vector3.right * 3.25f + Vector3.back * ExitLaneOffset);\n",
+              "            }\n",
+              "            for (int i = 1; i < road.Length; i++)\n",
+              "            {\n",
+              "                Vector3 p = road[i] + Vector3.up * .08f;\n",
+              "                if (rightLane)\n",
+              "                {\n",
+              "                    var a = RightNormal(road[i] - road[i-1]);\n",
+              "                    var b = i+1 < road.Length ? RightNormal(road[i+1] - road[i]) : a;\n",
+              "                    // Intersection des deux segments parallèles : pas de déplacement\n",
+              "                    // brutal, ni de boucle à l'intérieur des virages serrés.\n",
+              "                    p += (a + b) * (ExitLaneOffset / (1 + Vector3.Dot(a,b)));\n",
+              "                }\n",
+              "                points.Add(p);\n",
+              "            }\n",
+              "            var path = new RoadPath(points,.72f);\n",
+              "            if (!lowerOpen || slot>=16) return path;\n"
+            ]
+          },
+          {
+            "at": 150,
+            "before": [
+              "            var last=road[road.Length-1];\n",
+              "            var tail=Point(31.5f,-108)-last;\n",
+              "            var longer=new List<Vector3>(path.Points)\n"
+            ],
+            "after": [
+              "            var last = road[road.Length-1] + Vector3.up*.08f;\n",
+              "            var tail = Point(31.5f,-108,.08f)-last;\n",
+              "            return ExtendDeparture(path,last,rightLane,last+tail*((Aisle(1)-18-last.z)/tail.z));\n",
+              "        }\n",
+              "\n",
+              "        internal static RoadPath ExtendDeparture(RoadPath path, Vector3 last, bool rightLane, params Vector3[] tail)\n",
+              "        {\n",
+              "            var points = new List<Vector3>(path.Points);\n",
+              "            foreach (var p in tail)\n"
+            ]
+          },
+          {
+            "at": 154,
+            "before": [
+              "                last+tail*((Aisle(1)-18-last.z)/tail.z)+Vector3.up*.08f\n",
+              "            };\n",
+              "            return new RoadPath(longer,0);\n"
+            ],
+            "after": [
+              "                points.Add(p + (rightLane ? RightNormal(p-last)*ExitLaneOffset : Vector3.zero));\n",
+              "                last = p;\n",
+              "            }\n",
+              "            return new RoadPath(points,0);\n",
+              "        }\n",
+              "\n",
+              "        internal static Vector3 DepartureCenterEnd(int slot, bool lowerOpen)\n",
+              "        {\n",
+              "            var road = Outbound(slot/16);\n",
+              "            var last = road[road.Length-1]+Vector3.up*.08f;\n",
+              "            if (!lowerOpen || slot>=16) return last;\n",
+              "            var tail = Point(31.5f,-108,.08f)-last;\n",
+              "            return last + tail*((Aisle(1)-18-last.z)/tail.z);\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/StationSimulation.cs": {
+        "before": "92615a7484ad23f1b208d1551743d747c6bacd4581403a35cc4556763515f43f",
+        "after": "4c9a45dcb93df7b89c30618407969927d8fa256bbb92c0b3e3344615f02dcde4",
+        "edits": [
+          {
+            "at": 116,
+            "before": [],
+            "after": [
+              "        // A real new career has no pre-simulated visits; the first arrival occurs on a game tick.\n",
+              "        // Trial, editor scenarios and season renewal keep their original initialization contract.\n",
+              "        public static StationSimulation NewProfile(bool trial)\n",
+              "        {\n",
+              "            var game = new StationSimulation(seedStation: trial, unlimited: trial);\n",
+              "            if (!trial)\n",
+              "            {\n",
+              "                game.s.coinsCents = Balance.CareerOpeningFunds * 100;\n",
+              "                game.s.gradualCareer = true;\n",
+              "            }\n",
+              "            return game;\n",
+              "        }\n",
+              "\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Commerce/GuestWallet.cs": {
+        "before": "0ab1d2933eacd0805c48b88951ef93e713b254e4ca327e44e210c4f6a253512f",
+        "after": "5b8969b4a0c6d361ea36fe700fedccdcf3574fe19f592eab5f229d19095534a3",
+        "edits": [
+          {
+            "at": 43,
+            "before": [
+              "        public const int Stay = 75, FirstFlight = 24, FirstCoach = 180, Interval = 480;\n"
+            ],
+            "after": [
+              "        public const int Stay = 300, FirstFlight = 24, FirstCoach = 180, Interval = 300;\n"
+            ]
+          },
+          {
+            "at": 49,
+            "before": [],
+            "after": [
+              "        // Both types share this persisted deadline; lastOffer only determines which eligible type goes first.\n",
+              "        public long nextOfferAt;\n",
+              "        public VisitOffer lastOffer;\n",
+              "        public int OfferSecondsRemaining => offer == VisitOffer.None ? 0 : (int)Math.Max(0, Stay - (clock - shownAt));\n",
+              "        public int CooldownSecondsRemaining => (int)Math.Min(int.MaxValue, Math.Max(0, EffectiveOfferAt(out _) - clock));\n"
+            ]
+          },
+          {
+            "at": 78,
+            "before": [
+              "                flightAt < 0 || coachAt < 0 || clock < 0 || shownAt < 0 || shownAt > clock ||\n"
+            ],
+            "after": [
+              "                flightAt < 0 || coachAt < 0 || clock < 0 || shownAt < 0 || shownAt > clock || nextOfferAt < 0 ||\n",
+              "                (uint)lastOffer > (uint)VisitOffer.Coach ||\n"
+            ]
+          },
+          {
+            "at": 178,
+            "before": [
+              "        // This clock advances only on a visible, unobstructed map. Pausing an ad cannot expire its offer.\n",
+              "        public void MapSecond(long perMinute, bool coachAvailable, bool canShow)\n"
+            ],
+            "after": [
+              "        // A pre-300s wallet did not store the shared deadline. Its most recent type deadline was\n",
+              "        // set 480s after dismissal (the other type got at most 90s). Recover that dismissal when possible.\n",
+              "        long EffectiveOfferAt(out VisitOffer previous)\n"
+            ]
+          },
+          {
+            "at": 181,
+            "before": [
+              "            if (quiet) return;\n"
+            ],
+            "after": [
+              "            previous = lastOffer;\n",
+              "            if (nextOfferAt != 0 || offer != VisitOffer.None || shownAt == 0) return nextOfferAt;\n",
+              "            const int oldInterval = 480;\n",
+              "            long due = Math.Max(flightAt, coachAt);\n",
+              "            if (due < oldInterval) return 0;\n",
+              "            long dismissed = due - oldInterval;\n",
+              "            if (dismissed < shownAt || dismissed > clock) return 0;\n",
+              "            previous = flightAt >= coachAt ? VisitOffer.Flight : VisitOffer.Coach;\n",
+              "            return dismissed + Interval;\n",
+              "        }\n",
+              "\n",
+              "        // Active-map seconds only. A reward in approach, hidden by another panel, or paused for an\n",
+              "        // ad does not consume any of its five visible minutes. One clock makes cooldowns resumable.\n",
+              "        public void MapSecond(long perMinute, bool coachAvailable, bool canShow, bool offerVisible = true)\n",
+              "        {\n",
+              "            if (quiet || clock == long.MaxValue || (offer != VisitOffer.None && !offerVisible)) return;\n",
+              "            if (nextOfferAt == 0)\n",
+              "            {\n",
+              "                long migrated = EffectiveOfferAt(out VisitOffer previous);\n",
+              "                if (migrated > 0)\n",
+              "                {\n",
+              "                    nextOfferAt = migrated;\n",
+              "                    lastOffer = previous;\n",
+              "                    if (previous == VisitOffer.Flight) flightAt = migrated;\n",
+              "                    else coachAt = migrated;\n",
+              "                }\n",
+              "            }\n"
+            ]
+          },
+          {
+            "at": 185,
+            "before": [
+              "                if (clock - shownAt >= Stay) Dismiss();\n"
+            ],
+            "after": [
+              "                if (OfferSecondsRemaining == 0) Dismiss();\n"
+            ]
+          },
+          {
+            "at": 188,
+            "before": [
+              "            if (!canShow || baseCash > 0) return;\n",
+              "            if (clock >= flightAt && perMinute > 0)\n"
+            ],
+            "after": [
+              "            if (!canShow || baseCash > 0 || clock < nextOfferAt) return;\n",
+              "            bool flight = clock >= flightAt && perMinute > 0;\n",
+              "            bool coach = clock >= coachAt && queue == 0 && coachAvailable;\n",
+              "            if (coach && (lastOffer == VisitOffer.Flight || !flight)) offer = VisitOffer.Coach;\n",
+              "            else if (flight)\n"
+            ]
+          },
+          {
+            "at": 194,
+            "before": [
+              "            else if (clock >= coachAt && queue == 0 && coachAvailable) offer = VisitOffer.Coach;\n"
+            ],
+            "after": []
+          },
+          {
+            "at": 201,
+            "before": [
+              "            if (offer == VisitOffer.Flight) flightAt = clock + Interval;\n",
+              "            else coachAt = clock + Interval;\n",
+              "            flightAt = Math.Max(flightAt, clock + 90);\n",
+              "            coachAt = Math.Max(coachAt, clock + 90);\n"
+            ],
+            "after": [
+              "            lastOffer = offer;\n",
+              "            nextOfferAt = clock > long.MaxValue - Interval ? long.MaxValue : clock + Interval;\n",
+              "            if (offer == VisitOffer.Flight) flightAt = nextOfferAt;\n",
+              "            else coachAt = nextOfferAt;\n"
+            ]
+          },
+          {
+            "at": 207,
+            "before": [],
+            "after": [
+              "        }\n",
+              "\n",
+              "        // For a UI callback, a stale button must never dismiss a different offer.\n",
+              "        public bool Dismiss(VisitOffer expected, long stamp)\n",
+              "        {\n",
+              "            if (expected == VisitOffer.None || expected != offer || stamp != shownAt) return false;\n",
+              "            Dismiss();\n",
+              "            return true;\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Commerce/TradeArt.cs": {
+        "before": "24cbd1f200a2e96e224061c4d1563e82650d7e76bd4efd7640e949f9dd5d40bb",
+        "after": "c41e02b58ddba0711130e36c6295ae503223ad7f4de88c9ac9b78336f1bcca9f",
+        "edits": [
+          {
+            "at": 85,
+            "before": [
+              "                    Bar(navy,11,34,11,41,7); Bar(navy,37,34,37,41,7);\n",
+              "                    Bar(navy,15,13,33,13,20); Bar(navy,10,31,38,31,12);\n",
+              "                    Poly(gold,7,11,41,11,41,35,7,35); Bar(gold,13,10,35,10,11);\n",
+              "                    Poly(navy,9,13,39,13,39,26,9,26); Poly(ice,11,15,37,15,37,23,11,23);\n",
+              "                    Poly(white,17,15,23,15,17,23,11,23);Bar(navy,18,9,30,9,3);\n",
+              "                    Dot(white,12,31,2.4f);Dot(white,36,31,2.4f);Bar(navy,21,31,27,31,3);\n"
+            ],
+            "after": [
+              "                    // Touring coach: reflective glazing, axles, livery, lights and luggage doors.\n",
+              "                    Bar(0xADC8D5,7,41,43,41,4);\n",
+              "                    Poly(navy,3,14,9,8,35,8,45,14,47,19,47,34,42,39,5,39,1,35,1,18);\n",
+              "                    Poly(0xF5A52A,5,14,10,10,35,10,44,16,45,20,45,34,41,37,6,37,3,34,3,18);\n",
+              "                    Poly(0xFFE7A0,6,14,10,10,35,10,43,15,37,17,5,17);\n",
+              "                    Poly(0x244D72,5,16,36,16,36,25,5,25);\n",
+              "                    for(int i=0;i<4;i++)\n",
+              "                    {\n",
+              "                        float x=6+i*8;\n",
+              "                        Poly(0x7BC6E8,x,17,x+6,17,x+6,23,x,23);\n",
+              "                        Poly(0xDBF7FF,x,17,x+4,17,x+1,23,x,23);\n",
+              "                    }\n",
+              "                    Poly(navy,37,16,43,17,45,23,45,26,37,25);\n",
+              "                    Poly(0x91DEEE,38,17,42,18,44,23,44,24,38,23);\n",
+              "                    Poly(0xFBEEC3,38,17,41,18,38,22);\n",
+              "                    Poly(0xE7821F,5,28,36,28,44,26,44,30,36,33,5,32);\n",
+              "                    Bar(0xFFF4BB,6,30,33,30,1.5f);\n",
+              "                    Bar(0xBF7A2B,16,34,31,34,1); Bar(0xBF7A2B,23,31,23,35,1);\n",
+              "                    Dot(navy,11,37,6); Dot(navy,34,37,6);\n",
+              "                    Dot(0x7697B4,11,37,3.8f); Dot(0x7697B4,34,37,3.8f);\n",
+              "                    Dot(0xBCE5F5,11,37,1.5f); Dot(0xBCE5F5,34,37,1.5f);\n",
+              "                    Dot(0xFFFAE3,42,29,2); Dot(0xE84948,5,29,1.4f);\n",
+              "                    Bar(navy,40,34,45,32,1.8f);\n"
+            ]
+          },
+          {
+            "at": 93,
+            "before": [
+              "                    Bar(navy,10,39,32,39,2.8f);Bar(navy,15,33,15,38,3);Bar(navy,27,33,27,38,3);\n",
+              "                    Bar(navy,20,10,20,17,3);Bar(navy,4,10,37,10,3);\n",
+              "                    Poly(0xE96034,25,22,42,18,42,13,46,13,45,24,26,29);\n",
+              "                    Bar(navy,13,26,24,26,20);Bar(gold,13,25,24,25,17);\n",
+              "                    Poly(navy,5,26,11,17,20,17,20,27);Poly(ice,8,24,12,19,18,19,18,24);\n",
+              "                    Bar(white,10,31,28,31,2.5f);Dot(navy,43,20,4); Dot(white,43,20,1.7f);\n"
+            ],
+            "after": [
+              "                    // Mountain rescue helicopter: rotor hubs, trussed skids, swept tail and cabin glazing.\n",
+              "                    Bar(0xADC8D5,6,42,35,42,3.6f);\n",
+              "                    Bar(navy,9,39,32,39,2.8f); Bar(0x96B7CA,9,38,31,38,1.2f);\n",
+              "                    Bar(navy,13,32,15,39,3); Bar(navy,26,32,25,39,3);\n",
+              "                    Bar(navy,20,8,20,18,3.8f); Bar(0x7C9EB8,20,8,20,15,1.3f);\n",
+              "                    Bar(navy,3,8,39,8,3.2f); Bar(0x708DA8,4,7,38,7,1);\n",
+              "                    Dot(0xFFD66C,20,8,2.5f);\n",
+              "                    Poly(navy,25,21,39,17,42,11,47,12,46,25,29,29);\n",
+              "                    Poly(0xE85B32,26,22,40,18,43,13,45,14,44,23,28,27);\n",
+              "                    Poly(0xFFC35A,31,23,43,18,43,21,30,26);\n",
+              "                    Dot(navy,43,19,4.2f); Dot(0x92BDD3,43,19,2.8f);\n",
+              "                    Bar(white,43,15,43,23,1.3f); Bar(white,39,19,47,19,1.3f);\n",
+              "                    Poly(navy,2,25,7,17,14,14,27,14,33,19,35,26,32,33,23,36,10,35,3,31);\n",
+              "                    Poly(0xFAB138,4,25,9,18,15,16,27,16,32,21,33,27,30,32,23,34,10,33,5,30);\n",
+              "                    Poly(0xFFF0A3,9,18,15,16,27,16,31,20,14,20);\n",
+              "                    Poly(navy,5,25,10,18,17,17,17,26,8,29);\n",
+              "                    Poly(0x71C5E6,7,25,11,19,16,18,16,25,9,27);\n",
+              "                    Poly(0xD6F8FF,10,20,15,19,11,25,8,25);\n",
+              "                    Poly(navy,19,19,27,19,30,23,30,28,19,28);\n",
+              "                    Poly(0x87D4EC,20,20,26,20,29,24,29,26,20,26);\n",
+              "                    Poly(0xDDF9FF,20,20,25,20,20,25);\n",
+              "                    Poly(0xF06639,7,30,32,28,30,32,12,33);\n",
+              "                    Bar(white,10,31,27,29,1.5f); Bar(navy,26,27,26,32,1);\n",
+              "                    Dot(white,5,29,1.8f); Dot(0xF94D35,31,21,1.3f);\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Commerce/TradePages.cs": {
+        "before": "e5628c24dae23bede0c4aaaec03063e0471b15d88d52039b5a358bd5168a5917",
+        "after": "6501ce9b77eeae69e994edb9b22a97e3629c1d44d4e86596ae4f32017a3d78e6",
+        "edits": [
+          {
+            "at": 190,
+            "before": [
+              "            if (busy || owner==null || owner.Wallet.quiet || owner.Wallet.offer==VisitOffer.None) return;\n"
+            ],
+            "after": [
+              "            if (busy || owner==null || owner.Wallet.quiet || owner.Wallet.offer==VisitOffer.None || (!Desktop && store==null)) return;\n"
+            ]
+          },
+          {
+            "at": 199,
+            "before": [
+              "                if (w.offer==kind && w.shownAt==stamp) w.Dismiss();\n",
+              "                Close();\n"
+            ],
+            "after": [
+              "                var now=owner.Wallet;\n",
+              "                if (now.offer!=kind || now.shownAt!=stamp || Commit((GuestWallet next,ref long cash)=>next.Dismiss(kind,stamp))) Close();\n"
+            ]
+          },
+          {
+            "at": 203,
+            "before": [
+              "            if (flight) Prize(w.offerCash);\n",
+              "            else Text(content,\"50 visiteurs\",\"market-number\");\n"
+            ],
+            "after": [
+              "            var reward=Box(content,\"market-offer-reward\");\n",
+              "            reward.style.flexDirection=FlexDirection.Row;\n",
+              "            reward.style.alignItems=Align.Center;\n",
+              "            reward.style.justifyContent=Justify.Center;\n",
+              "            reward.style.backgroundColor=flight ? (Color)new Color32(220,244,255,255) : (Color)new Color32(255,239,197,255);\n",
+              "            reward.style.borderTopLeftRadius=reward.style.borderTopRightRadius=14;\n",
+              "            reward.style.borderBottomLeftRadius=reward.style.borderBottomRightRadius=14;\n",
+              "            reward.style.paddingTop=5; reward.style.paddingBottom=5;\n",
+              "            reward.style.marginBottom=8;\n",
+              "            reward.Add(new TradeArt(flight ? theme.Icon : \"bus\",82));\n",
+              "            var copy=Box(reward,\"market-offer-copy\");\n",
+              "            copy.style.flexShrink=1;\n",
+              "            var amount=Text(copy,flight ? \"+\"+money(w.offerCash) : \"+\"+GuestWallet.CoachSize+\" visiteurs\",\"market-number\");\n",
+              "            amount.style.fontSize=amount.text.Length>14 ? 17 : 22;\n",
+              "            amount.style.whiteSpace=WhiteSpace.Normal;\n",
+              "            var condition=Text(copy,Desktop ? \"Vidéo démo\" : \"Vidéo publicitaire\");\n",
+              "            condition.style.fontSize=12;\n",
+              "            condition.style.color=(Color)new Color32(18,52,87,255);\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Commerce/TradePanel.cs": {
+        "before": "a729a04e1205b3538f776874c235ec6b553010438374f6e035afe3931c636dad",
+        "after": "5193fca24930cb2b1638b1f0be7fcd1d59b1912a81a92ae48351dd1f738ccfc7",
+        "edits": [
+          {
+            "at": 19,
+            "before": [
+              "        readonly Label gemCount, chipText;\n"
+            ],
+            "after": [
+              "        readonly Label gemCount, chipText, chipTitle, chipTime, chipMode;\n",
+              "        readonly VisualElement chipFill;\n",
+              "        VisitOffer chipKind;\n"
+            ]
+          },
+          {
+            "at": 47,
+            "before": [],
+            "after": [
+              "#if SNOWLIFT_PUBLIC\n",
+              "        bool Desktop => false;\n",
+              "#else\n"
+            ]
+          },
+          {
+            "at": 49,
+            "before": [],
+            "after": [
+              "#endif\n"
+            ]
+          },
+          {
+            "at": 78,
+            "before": [
+              "            chipIcon = new TradeArt(theme.Icon,29);\n",
+              "            chip.Add(chipIcon);\n",
+              "            chipText = Text(chip,\"\");\n"
+            ],
+            "after": [
+              "            // Inline styling keeps the updated offers compatible with the bundled stylesheet.\n",
+              "            chip.style.width=108;\n",
+              "            chip.style.height=91;\n",
+              "            chip.style.minHeight=91;\n",
+              "            chip.style.paddingTop=3; chip.style.paddingBottom=3;\n",
+              "            chip.style.paddingLeft=5; chip.style.paddingRight=5;\n",
+              "            chip.style.flexDirection=FlexDirection.Column;\n",
+              "            chip.style.alignItems=Align.Stretch;\n",
+              "            chip.style.justifyContent=Justify.Center;\n",
+              "            var crest=Box(chip,\"market-offer-crest\");\n",
+              "            crest.style.flexDirection=FlexDirection.Row;\n",
+              "            crest.style.alignItems=Align.Center;\n",
+              "            crest.style.justifyContent=Justify.SpaceBetween;\n",
+              "            crest.style.height=43;\n",
+              "            chipIcon = new TradeArt(theme.Icon,46);\n",
+              "            crest.Add(chipIcon);\n",
+              "            var meta=Box(crest,\"market-offer-meta\");\n",
+              "            meta.style.flexGrow=1;\n",
+              "            meta.style.alignItems=Align.Stretch;\n",
+              "            chipTitle=OfferLabel(meta,11);\n",
+              "            chipTime=OfferLabel(meta,13);\n",
+              "            chipText=OfferLabel(chip,15);\n",
+              "            chipText.style.height=20;\n",
+              "            chipMode=OfferLabel(chip,10);\n",
+              "            chipMode.style.height=14;\n",
+              "            var rail=Box(chip,\"market-offer-rail\");\n",
+              "            rail.style.height=3;\n",
+              "            rail.style.marginTop=1;\n",
+              "            rail.style.backgroundColor=(Color)new Color32(185,204,217,255);\n",
+              "            rail.style.overflow=Overflow.Hidden;\n",
+              "            chipFill=Box(rail,\"market-offer-fill\");\n",
+              "            chipFill.style.height=3;\n",
+              "            chipFill.style.backgroundColor=(Color)new Color32(10,109,153,255);\n"
+            ]
+          },
+          {
+            "at": 129,
+            "before": [],
+            "after": [
+              "        }\n",
+              "        static Label OfferLabel(VisualElement parent,int size)\n",
+              "        {\n",
+              "            var label=Text(parent,\"\");\n",
+              "            label.style.fontSize=size;\n",
+              "            label.style.height=16;\n",
+              "            label.style.marginLeft=0; label.style.marginRight=0;\n",
+              "            label.style.paddingLeft=0; label.style.paddingRight=0;\n",
+              "            label.style.unityTextAlign=TextAnchor.MiddleCenter;\n",
+              "            label.style.unityFontStyleAndWeight=FontStyle.Bold;\n",
+              "            label.style.color=(Color)new Color32(18,52,87,255);\n",
+              "            label.style.whiteSpace=WhiteSpace.NoWrap;\n",
+              "            return label;\n",
+              "        }\n",
+              "        void StyleOffer(bool flight)\n",
+              "        {\n",
+              "            var kind=flight ? VisitOffer.Flight : VisitOffer.Coach;\n",
+              "            if (chipKind==kind) return;\n",
+              "            chipKind=kind;\n",
+              "            chipIcon.Set(flight ? theme.Icon : \"bus\");\n",
+              "            chip.style.backgroundColor=flight ? (Color)new Color32(220,244,255,255) : (Color)new Color32(255,239,197,255);\n",
+              "            chip.style.borderTopColor=chip.style.borderRightColor=chip.style.borderLeftColor=Color.white;\n",
+              "            chip.style.borderBottomColor=flight ? (Color)new Color32(32,112,166,255) : (Color)new Color32(186,119,34,255);\n",
+              "            chipFill.style.backgroundColor=flight ? (Color)new Color32(10,109,153,255) : (Color)new Color32(179,111,21,255);\n",
+              "            chipTitle.text=flight ? (theme.Icon==\"flight\" ? \"Hélico\" : \"Prime\") : \"Car\";\n"
+            ]
+          },
+          {
+            "at": 303,
+            "before": [
+              "                    state.MapSecond(owner.StandardMinute,owner.CoachAvailable,VideoReady && BayFree);\n"
+            ],
+            "after": [
+              "                    long income=owner.StandardMinute;\n",
+              "                    bool coach=owner.CoachAvailable, canShow=VideoReady && BayFree;\n",
+              "                    bool offerVisible=VideoReady && (state.offer==VisitOffer.Flight ? Landed : state.offer==VisitOffer.Coach && coach);\n",
+              "                    // Save offer transitions atomically; ordinary clock ticks are handled by autosave.\n",
+              "                    var probe=state.Copy();\n",
+              "                    probe.MapSecond(income,coach,canShow,offerVisible);\n",
+              "                    if (probe.offer!=state.offer)\n",
+              "                    {\n",
+              "                        Commit((GuestWallet w,ref long cash)=>{w.MapSecond(income,coach,canShow,offerVisible);return true;});\n",
+              "                        state=owner.Wallet;\n",
+              "                    }\n",
+              "                    else state.MapSecond(income,coach,canShow,offerVisible);\n"
+            ]
+          },
+          {
+            "at": 312,
+            "before": [
+              "                chipIcon.Set(flight ? theme.Icon : \"bus\");\n",
+              "                chipText.text=flight ? \"Prime\" : \"+50\";\n",
+              "                chip.tooltip=flight ? theme.Name : theme.Coach+\" · 50 visiteurs\";\n"
+            ],
+            "after": [
+              "                StyleOffer(flight);\n",
+              "                string reward=flight ? \"+\"+money(state.offerCash) : \"+\"+GuestWallet.CoachSize+\" visiteurs\";\n",
+              "                if(chipText.text!=reward)\n",
+              "                {\n",
+              "                    chipText.text=reward;\n",
+              "                    chipText.style.fontSize=!flight ? 11 : reward.Length>17 ? 9 : reward.Length>10 ? 11 : 15;\n",
+              "                }\n",
+              "                int left=state.OfferSecondsRemaining;\n",
+              "                string remains=left/60+\":\"+(left%60).ToString(\"00\");\n",
+              "                if(chipTime.text!=remains) chipTime.text=remains;\n",
+              "                chipFill.style.width=Length.Percent(100f*Mathf.Clamp01((float)left/GuestWallet.Stay));\n",
+              "                string mode=Desktop ? \"Vidéo démo\" : \"Publicité\";\n",
+              "                if(chipMode.text!=mode) chipMode.text=mode;\n",
+              "                chip.tooltip=(flight ? theme.Name : theme.Coach)+\" · \"+reward+\" · \"+mode;\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Data/Balance.cs": {
+        "before": "2452a881dc6835c316173e4fe83cfa9811df86884647b49b61134df46ff47dc2",
+        "after": "ec5c4ea5653562bb6c8fe7fc3987cd82112f1c87b7859aca760d37329c24e104",
+        "edits": [
+          {
+            "at": 15,
+            "before": [
+              "        public const long OpeningFunds = 20;\n"
+            ],
+            "after": [
+              "        public const long OpeningFunds = 20; // Historic scenarios and season renewal.\n",
+              "        public const long CareerOpeningFunds = 100;\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Persistence/StationStorage.cs": {
+        "before": "ea0d24b2e532e88e5b4d6160592beeb1018d7282da566539206ce08e1fe612e1",
+        "after": "8603465a6d5056e11f9c03102398337b3621d7622cd2390e705c8ba76fb43991",
+        "edits": [
+          {
+            "at": 23,
+            "before": [],
+            "after": [
+              "        long writerTick; // Tick exact du snapshot envoyé au disque.\n"
+            ]
+          },
+          {
+            "at": 34,
+            "before": [
+              "        const int AutosaveTicks=30*Balance.Hz;\n"
+            ],
+            "after": [
+              "        const int AutosaveTicks=5*Balance.Hz;\n"
+            ]
+          },
+          {
+            "at": 144,
+            "before": [
+              "            sessions[0]=new StationSimulation(unlimited:true);\n",
+              "            sessions[1]=new StationSimulation(unlimited:false);\n"
+            ],
+            "after": [
+              "            sessions[0]=StationSimulation.NewProfile(true);\n",
+              "            sessions[1]=StationSimulation.NewProfile(false);\n",
+              "#if !UNITY_EDITOR\n",
+              "            profile=1;\n",
+              "#endif\n"
+            ]
+          },
+          {
+            "at": 153,
+            "before": [
+              "                if(!StorageDisabled)LoadArchive(location);\n"
+            ],
+            "after": [
+              "                if(!StorageDisabled)\n",
+              "                {\n",
+              "                    profile=1; // Mode carrière en cas d'échec de l'ouverture du disque.\n",
+              "                    LoadArchive(location);\n",
+              "                }\n"
+            ]
+          },
+          {
+            "at": 194,
+            "before": [
+              "            SaveSuccess(file.Revision);\n"
+            ],
+            "after": [
+              "            SaveSuccess(file.Revision,file.Game.Tick);\n"
+            ]
+          },
+          {
+            "at": 246,
+            "before": [
+              "                archive==null?\"Sauvegarde inaccessible · session provisoire\":\n",
+              "                \"Échec de sauvegarde · réessaie dans Réglages\";\n"
+            ],
+            "after": [
+              "                archive==null?\"Sauvegarde inaccessible – session provisoire, relance le jeu\":\n",
+              "                \"Échec de sauvegarde – nouvel essai automatique\";\n"
+            ]
+          },
+          {
+            "at": 254,
+            "before": [
+              "        void SaveSuccess(long rev)\n"
+            ],
+            "after": [
+              "        void SaveSuccess(long rev,long tick)\n"
+            ]
+          },
+          {
+            "at": 256,
+            "before": [
+              "            long tick=sessions[profile]?.Tick??0;\n"
+            ],
+            "after": [
+              "            // Compter depuis le snapshot durable, pas depuis la fin de l'écriture.\n"
+            ]
+          },
+          {
+            "at": 291,
+            "before": [
+              "                SaveSuccess(revision);\n"
+            ],
+            "after": [
+              "                SaveSuccess(revision,candidate.Tick);\n"
+            ]
+          },
+          {
+            "at": 316,
+            "before": [
+              "            try{SaveSuccess(job.GetAwaiter().GetResult());}\n"
+            ],
+            "after": [
+              "            try\n",
+              "            {\n",
+              "                SaveSuccess(job.GetAwaiter().GetResult(),writerTick);\n",
+              "                if(audit)TraceRun(\"Auto durable tick=\"+writerTick);\n",
+              "            }\n"
+            ]
+          },
+          {
+            "at": 337,
+            "before": [],
+            "after": [
+              "                writerTick=next.state.tick;\n",
+              "                // Un seul enregistrement à la fois, sans file de snapshots périmés.\n",
+              "                // Les décisions importantes mettent aussi à jour la copie de reprise.\n",
+              "                var target=archive;\n",
+              "                bool mirror=saveRequested || target.MirrorWarning;\n"
+            ]
+          },
+          {
+            "at": 338,
+            "before": [
+              "                writer=Task.Run(()=>archive.Publish(next,false));\n"
+            ],
+            "after": [
+              "                writer=Task.Run(()=>target.Publish(next,mirror));\n"
+            ]
+          },
+          {
+            "at": 367,
+            "before": [
+              "                SaveSuccess(rev);\n"
+            ],
+            "after": [
+              "                SaveSuccess(rev,next.state.tick);\n"
+            ]
+          },
+          {
+            "at": 392,
+            "before": [
+              "            var fresh = new StationSimulation(unlimited:simulation.Unlimited);\n"
+            ],
+            "after": [
+              "            var fresh = StationSimulation.NewProfile(simulation.Unlimited);\n"
+            ]
+          },
+          {
+            "at": 548,
+            "before": [],
+            "after": [
+              "        public void TestBeginAutosave()=>StoreAfterStep();\n",
+              "        public void TestCompleteAutosave()=>EndWrite();\n",
+              "        public long TestNextAutosaveTick=>nextPeriodic;\n",
+              "        public bool TestHasPendingWrite=>writer!=null;\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Persistence/ValleyArchive.cs": {
+        "before": "27b8a4324eb5db61d0bf3d395fdfd72feb72285c45c3a0fce40cb3c299db8b02",
+        "after": "12dd351666644061bc023028e4c5997d24dfc878777f6da25ed2e28db4ab10a8",
+        "edits": [
+          {
+            "at": 49,
+            "before": [
+              "                SelectedTrial=Score(slots[0])>=Score(slots[1]);\n",
+              "                revision=Math.Max(0,Math.Max(Score(slots[0]),Score(slots[1])));\n"
+            ],
+            "after": [
+              "                long trial=Score(slots[0]), normal=Score(slots[1]);\n",
+              "                // A brand new player starts the normal career. Existing revision ordering is unchanged.\n",
+              "                SelectedTrial=trial>normal || (trial==normal && trial!=-1);\n",
+              "                revision=Math.Max(0,Math.Max(trial,normal));\n"
+            ]
+          },
+          {
+            "at": 120,
+            "before": [
+              "                return s.last?.Copy()??ValleyRecord.Capture(new StationSimulation(unlimited:trial),new ValleyPreferences(),0);\n"
+            ],
+            "after": [
+              "                return s.last?.Copy()??ValleyRecord.Capture(StationSimulation.NewProfile(trial),new ValleyPreferences(),0);\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Simulation/Actors.cs": {
+        "before": "d69657f56f145d1c3f2a7c3e88a919dcef6c6935d5e016b5d37b48a310d39e14",
+        "after": "555514bfe8bf12a236eff7c1bcc248226782167e79a8948ecb19460b0257d84a",
+        "edits": [
+          {
+            "at": 26,
+            "before": [],
+            "after": [
+              "            // Absent ou faux dans les sauvegardes historiques : trajet déjà commencé conservé.\n",
+              "            [SerializeField] internal bool rightExitLane;\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Simulation/Parking.cs": {
+        "before": "1b4081f8456ad3f6651072f9942f6117d94bed5fd2f37d312e7cdeddcf7fd2c7",
+        "after": "88846e6255c691cff46dcc2a8cc046d80e4d0b627c69cddfca112b91b2001b95",
+        "edits": [
+          {
+            "at": 205,
+            "before": [
+              "                    var way=new System.Collections.Generic.List<Vector3>(BayDepart(c.slot,true).Points);\n",
+              "                    way.Add(Point(c.slot<16 ? 25.8f : 23.5f,-55,.08f));\n",
+              "                    way.Add(Point(c.slot<16 ? 28.5f : 26f,-71,.08f));\n",
+              "                    return new RoadPath(way,0);\n"
+            ],
+            "after": [
+              "                    var path = BayDepart(c.slot,true,c.rightExitLane);\n",
+              "                    return ExtendDeparture(path,DepartureCenterEnd(c.slot,true),c.rightExitLane,\n",
+              "                        Point(c.slot<16 ? 25.8f : 23.5f,-55,.08f),\n",
+              "                        Point(c.slot<16 ? 28.5f : 26f,-71,.08f));\n"
+            ]
+          },
+          {
+            "at": 215,
+            "before": [
+              "            DriveState.Leaving => BayDepart(c.slot,c.valleyTrip),\n"
+            ],
+            "after": [
+              "            DriveState.Leaving => BayDepart(c.slot,c.valleyTrip,c.rightExitLane),\n"
+            ]
+          },
+          {
+            "at": 224,
+            "before": [],
+            "after": [
+              "            car.rightExitLane=state==DriveState.Leaving;\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Simulation/StationSave.cs": {
+        "before": "583df1a7e0b4645afa09a3ac4f8574cb1427477cc1e63ff1945a75c3dd4716c2",
+        "after": "3f4884e2c3aade592e9b81bb09e8c27fd5592cc33496473a9610af59e30e0cd0",
+        "edits": [
+          {
+            "at": 9,
+            "before": [
+              "        public const int CurrentVersion = 17;\n"
+            ],
+            "after": [
+              "        public const int CurrentVersion = 18;\n"
+            ]
+          },
+          {
+            "at": 55,
+            "before": [],
+            "after": [
+              "        // Exclusive to a real new career; absent in earlier saves and deterministic scenarios.\n",
+              "        public bool gradualCareer;\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Simulation/UpgradeEffects.cs": {
+        "before": "8ae7a897151e2eeaa49b9db8f0e70d6d3019b97c3772fce7a5292ca59f8c0908",
+        "after": "57b7df7e6884abcb3dce48741f0a81a4a5e6f62e1d48b6979380803e773dd104",
+        "edits": [
+          {
+            "at": 55,
+            "before": [],
+            "after": [
+              "        // The special opening cadence runs on completed arrivals, not on wall time or road speed.\n",
+              "        // Every generation (including barrier demand) and every rate preview uses the same base.\n",
+              "        int ParkingArrivalDelay(int primary)\n",
+              "        {\n",
+              "            if (!s.gradualCareer || s.arrived < 1 || s.arrived > 10) return balance.arrivalDelay;\n",
+              "            int seconds = s.arrived switch\n",
+              "            {\n",
+              "                1 => 5,\n",
+              "                2 => 15,\n",
+              "                3 => 17,\n",
+              "                4 or 5 or 6 or 7 => 18,\n",
+              "                8 => 12,\n",
+              "                9 => 8,\n",
+              "                _ => 5\n",
+              "            };\n",
+              "            // A completed parking expansion halves the remaining startup surcharge on future\n",
+              "            // arrivals. Speed upgrades still use the same historical rational multiplier below.\n",
+              "            int extra = Math.Max(0, seconds * Balance.Hz - balance.arrivalDelay);\n",
+              "            int expansionScale = 1 << Math.Min(10, Math.Max(0, primary - 1));\n",
+              "            return balance.arrivalDelay + extra / expansionScale;\n",
+              "        }\n",
+              "\n"
+            ]
+          },
+          {
+            "at": 59,
+            "before": [
+              "                Facility.Parking => balance.arrivalDelay,\n"
+            ],
+            "after": [
+              "                Facility.Parking => ParkingArrivalDelay(primary),\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/UI/ValleyHud.Settings.cs": {
+        "before": "971cf2c0549db7028d12c8fb2573c91f07df42a220f6d529707cb096b61bb096",
+        "after": "9b577f74a44e928e2b70e2996707f532e7960badf40ba459424ef9fb7a18a9e6",
+        "edits": [
+          {
+            "at": 112,
+            "before": [
+              "                if(host is StationEntrance station && station.StorageProblem)\n"
+            ],
+            "after": [
+              "                if(host is StationEntrance station)\n"
+            ]
+          },
+          {
+            "at": 117,
+            "before": [
+              "                    draw+=()=>Visible(issue,station.StorageProblem);\n"
+            ],
+            "after": [
+              "                    draw+=()=>{ issue.text=station.SaveStatus; Visible(issue,station.StorageProblem); };\n",
+              "                    Visible(issue,station.StorageProblem);\n"
+            ]
+          },
+          {
+            "at": 119,
+            "before": [
+              "                var save = Button(body, \"sauver\", \"secondary\", \"Sauvegarder la partie\", host.Save);\n",
+              "                Icon(save.Face, HudSymbol.Book, 23);\n",
+              "                Text(save.Face, \"Sauvegarder la partie\", \"option-label\");\n"
+            ],
+            "after": []
+          }
+        ]
+      },
+      "Assets/Snowlift/Tests/EditMode/ArchiveBasicsTests.cs": {
+        "before": "680b541474b7e8f5e019143c0b540bfe82a0155cb25aae4d6c8d290aa61d713a",
+        "after": "849487b7d57fc64e825c90613ae38c653cb36f8a561d8d82cca0926dd547d4b7",
+        "edits": [
+          {
+            "at": 26,
+            "before": [],
+            "after": [
+              "                Assert.IsFalse(files.SelectedTrial);\n",
+              "                Assert.IsFalse(files.ChooseTrialForEdition(true));\n",
+              "                Assert.IsFalse(files.ChooseTrialForEdition(false));\n",
+              "                var career=files.Open(files.ChooseTrialForEdition(true),100).Game;\n",
+              "                Assert.IsFalse(career.Unlimited);\n",
+              "                Assert.AreEqual(10000L,career.CoinsCents);\n",
+              "                Assert.Zero(career.Tick);\n",
+              "                Assert.Zero(career.Parked);\n",
+              "                files.Open(true,110);\n"
+            ]
+          },
+          {
+            "at": 27,
+            "before": [
+              "                Assert.IsFalse(files.ChooseTrialForEdition(true));\n"
+            ],
+            "after": []
+          },
+          {
+            "at": 29,
+            "before": [
+              "                Assert.IsFalse(files.Open(files.ChooseTrialForEdition(true),100).Game.Unlimited);\n",
+              "                files.Open(true,110);\n"
+            ],
+            "after": []
+          },
+          {
+            "at": 36,
+            "before": [],
+            "after": [
+              "            }\n",
+              "        }\n",
+              "\n",
+              "        [Test] public void FirstCareerStartsAt100EurosWithEmptyParkingAndRealArrival()\n",
+              "        {\n",
+              "            using(var files=new ValleyArchive(root))\n",
+              "            {\n",
+              "                Assert.False(files.SelectedTrial);\n",
+              "                Assert.False(files.HasCopy(false));\n",
+              "                Assert.False(files.HasCopy(true));\n",
+              "                var active=files.Open(files.SelectedTrial,123);\n",
+              "                var game=active.Game;\n",
+              "                Assert.False(game.Unlimited);\n",
+              "                Assert.AreEqual(0,game.Tick);\n",
+              "                Assert.AreEqual(10000L,game.CoinsCents);\n",
+              "                Assert.Zero(game.Parked);\n",
+              "                Assert.Zero(game.Occupied);\n",
+              "                Assert.IsEmpty(game.Visitors);\n",
+              "                Assert.IsNull(game.PassingCar);\n",
+              "                Assert.Zero(game.EarnedCents);\n",
+              "                Assert.Zero(active.Credit);\n",
+              "                for(int i=0;i<5*Balance.Hz && game.PassingCar==null;i++)game.Step(StepSeconds);\n",
+              "                Assert.NotNull(game.PassingCar,\"First real car within five seconds\");\n",
+              "                Assert.Greater(game.Tick,0L);\n",
+              "                Assert.AreEqual(0,game.Parked);\n",
+              "                Assert.AreEqual(10000L,game.CoinsCents);\n",
+              "                files.Save(game,active.Options,123);\n",
+              "                var trial=files.Open(true,123);\n",
+              "                Assert.True(trial.Game.Unlimited);\n",
+              "                Assert.AreEqual(0L,trial.Game.CoinsCents);\n",
+              "                Assert.Greater(trial.Game.Parked,0);\n",
+              "            }\n",
+              "            using(var files=new ValleyArchive(root))\n",
+              "            {\n",
+              "                Assert.True(files.SelectedTrial,\"The previously selected profile must be preserved\");\n",
+              "                var game=files.Open(false,123).Game;\n",
+              "                Assert.AreEqual(10000L,game.CoinsCents);\n",
+              "                Assert.NotNull(game.PassingCar);\n",
+              "                Assert.Greater(game.Tick,0L);\n"
+            ]
+          },
+          {
+            "at": 49,
+            "before": [
+              "                    Assert.True(files.SelectedTrial);\n"
+            ],
+            "after": [
+              "                    Assert.AreEqual(target!=targets[0],files.SelectedTrial);\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Tests/EditMode/ArchiveRecoveryProfiles.cs": {
+        "before": "aa8d70fda8b9b6c9aff2d629ef724b3c4b944b419d9a0fc2fd55a0e77a0f4101",
+        "after": "218fe563bed029292130d8f3ba5a3b9cad50f6c37e9730370ab91ad882195071",
+        "edits": [
+          {
+            "at": 29,
+            "before": [
+              "                Assert.True(files.SelectedTrial);\n"
+            ],
+            "after": [
+              "                Assert.False(files.SelectedTrial);\n"
+            ]
+          },
+          {
+            "at": 40,
+            "before": [
+              "                Assert.AreEqual(0, normal.Game.CoinsCents);\n"
+            ],
+            "after": [
+              "                Assert.AreEqual(8000, normal.Game.CoinsCents);\n"
+            ]
+          },
+          {
+            "at": 117,
+            "before": [
+              "            Assert.AreEqual(0, restored.Game.CoinsCents);\n"
+            ],
+            "after": [
+              "            Assert.AreEqual(8000, restored.Game.CoinsCents);\n"
+            ]
+          },
+          {
+            "at": 119,
+            "before": [
+              "            Console.WriteLine(\"E17 essai 48 places, niveau 400, saison 2, dépenses 0. Normal saison 1, solde 0, dépense 20.\");\n"
+            ],
+            "after": [
+              "            Console.WriteLine(\"E17 essai 48 places, niveau 400, saison 2, dépenses 0. Normal saison 1, solde 80, dépense 20.\");\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Tests/EditMode/CommerceTests.cs": {
+        "before": "f6e32b082898a08d389769dcea34a78edbbebaa5a63d4a927c33b592ad7ffc4d",
+        "after": "4f61b28ad0ebd7c9b6ce380cd5e29d4e5bd17baa8f0528fdec688088c86b8953",
+        "edits": [
+          {
+            "at": 243,
+            "before": [],
+            "after": [
+              "        [TestCase(\"claim\")]\n",
+              "        [TestCase(\"dismiss\")]\n",
+              "        [TestCase(\"expire\")]\n",
+              "        public void VisibleFiveMinutesAndSharedCooldownSurviveResume(string ending)\n",
+              "        {\n",
+              "            var game = new S();\n",
+              "            var w = game.Wallet;\n",
+              "            Assert.That(GuestWallet.FirstFlight, Is.InRange(24,60));\n",
+              "            Assert.AreEqual(300,GuestWallet.Stay);\n",
+              "            Assert.AreEqual(300,GuestWallet.Interval);\n",
+              "            for(int i=1;i<GuestWallet.FirstFlight;i++) w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.None,w.offer);\n",
+              "            w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.Flight,w.offer);\n",
+              "            Assert.AreEqual(300,w.OfferSecondsRemaining);\n",
+              "            long stamp=w.shownAt, before=game.CoinsCents;\n",
+              "\n",
+              "            // An approaching plane or hidden offer is not an exposed offer.\n",
+              "            for(int i=0;i<45;i++) w.MapSecond(100,true,true,offerVisible:false);\n",
+              "            Assert.AreEqual(300,w.OfferSecondsRemaining);\n",
+              "            for(int i=0;i<299;i++) w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.Flight,w.offer);\n",
+              "            Assert.AreEqual(1,w.OfferSecondsRemaining);\n",
+              "            game=Reload(game); w=game.Wallet;\n",
+              "            Assert.AreEqual(1,w.OfferSecondsRemaining);\n",
+              "            Assert.AreEqual(stamp,w.shownAt);\n",
+              "\n",
+              "            if(ending==\"claim\")\n",
+              "            {\n",
+              "                bool Claim(GuestWallet copy,ref long b)=>copy.Redeem(VisitOffer.Flight,stamp,ref b);\n",
+              "                Assert.False(WalletTransaction.Try(game,game,Claim,()=>false));\n",
+              "                Assert.AreEqual(before,game.CoinsCents);\n",
+              "                Assert.AreEqual(VisitOffer.Flight,game.Wallet.offer);\n",
+              "                Assert.AreEqual(1,game.Wallet.OfferSecondsRemaining);\n",
+              "                Assert.True(WalletTransaction.Try(game,game,Claim,()=>true));\n",
+              "                Assert.AreEqual(before+150,game.CoinsCents);\n",
+              "                Assert.False(WalletTransaction.Try(game,game,Claim,()=>true));\n",
+              "            }\n",
+              "            else if(ending==\"dismiss\")\n",
+              "            {\n",
+              "                bool Ignore(GuestWallet copy,ref long b)=>copy.Dismiss(VisitOffer.Flight,stamp);\n",
+              "                Assert.False(WalletTransaction.Try(game,game,Ignore,()=>false));\n",
+              "                Assert.AreEqual(VisitOffer.Flight,game.Wallet.offer);\n",
+              "                Assert.True(WalletTransaction.Try(game,game,Ignore,()=>true));\n",
+              "                Assert.AreEqual(before,game.CoinsCents);\n",
+              "            }\n",
+              "            else\n",
+              "            {\n",
+              "                w.MapSecond(100,true,true);\n",
+              "                Assert.AreEqual(before,game.CoinsCents);\n",
+              "            }\n",
+              "            w=game.Wallet;\n",
+              "            Assert.AreEqual(VisitOffer.None,w.offer);\n",
+              "            Assert.AreEqual(300,w.CooldownSecondsRemaining);\n",
+              "            Assert.AreEqual(w.clock+300,w.nextOfferAt);\n",
+              "            Assert.AreEqual(VisitOffer.Flight,w.lastOffer);\n",
+              "\n",
+              "            game=Reload(game); w=game.Wallet;\n",
+              "            Assert.AreEqual(300,w.CooldownSecondsRemaining);\n",
+              "            // Neither quiet mode nor changing season can buy or reset the remaining delay.\n",
+              "            w.quiet=true;\n",
+              "            for(int i=0;i<60;i++) w.MapSecond(100,true,true);\n",
+              "            w.quiet=false; w.NewSeason();\n",
+              "            Assert.AreEqual(300,w.CooldownSecondsRemaining);\n",
+              "            for(int i=0;i<299;i++) w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.None,w.offer);\n",
+              "            Assert.AreEqual(1,w.CooldownSecondsRemaining);\n",
+              "            game=Reload(game); w=game.Wallet;\n",
+              "            Assert.AreEqual(1,w.CooldownSecondsRemaining);\n",
+              "            w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.Coach,w.offer);\n",
+              "            Assert.AreEqual(300,w.OfferSecondsRemaining);\n",
+              "            Assert.False(w.Dismiss(VisitOffer.Coach,stamp));\n",
+              "            long cash=game.CoinsCents;\n",
+              "            Assert.False(w.Redeem(VisitOffer.Flight,stamp,ref cash));\n",
+              "            Assert.AreEqual(VisitOffer.Coach,w.offer);\n",
+              "            Assert.True(w.Dismiss(VisitOffer.Coach,w.shownAt));\n",
+              "            for(int i=0;i<299;i++) w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.None,w.offer);\n",
+              "            w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.Flight,w.offer);\n",
+              "        }\n",
+              "\n",
+              "        [Test]\n",
+              "        public void NoOfferWithoutServiceAndNoCoachWhileBusy()\n",
+              "        {\n",
+              "            var w=new GuestWallet();\n",
+              "            for(int i=0;i<900;i++) w.MapSecond(100,true,false);\n",
+              "            Assert.AreEqual(VisitOffer.None,w.offer);\n",
+              "            Assert.AreEqual(0,w.OfferSecondsRemaining);\n",
+              "            Assert.Zero(w.offerCash);\n",
+              "            Assert.Zero(w.queue);\n",
+              "            w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.Flight,w.offer);\n",
+              "            w.Dismiss();\n",
+              "            w.queue=GuestWallet.CoachSize;\n",
+              "            for(int i=0;i<300;i++) w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.Flight,w.offer);\n",
+              "            w.Dismiss();\n",
+              "            w.queue=0;\n",
+              "            for(int i=0;i<300;i++) w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.Coach,w.offer);\n",
+              "        }\n",
+              "\n",
+              "        [Test]\n",
+              "        public void LegacyDismissalPreservesTheNewGlobalCooldown()\n",
+              "        {\n",
+              "            var game=new S();\n",
+              "            var old=game.Wallet;\n",
+              "            old.clock=120; old.shownAt=24;\n",
+              "            old.flightAt=540; old.coachAt=180; // 60+480 and the older minimum 180\n",
+              "            var w=Reload(game).Wallet;\n",
+              "            Assert.AreEqual(240,w.CooldownSecondsRemaining);\n",
+              "            for(int i=0;i<239;i++) w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.None,w.offer);\n",
+              "            Assert.AreEqual(1,w.CooldownSecondsRemaining);\n",
+              "            w.MapSecond(100,true,true);\n",
+              "            Assert.AreEqual(VisitOffer.Coach,w.offer);\n",
+              "        }\n",
+              "\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Tests/EditMode/SimLayoutTests.cs": {
+        "before": "223f3d141a58841ac127a01bdc1d5a7f78343c40dbe2de23fc3a076ab1dc4d6a",
+        "after": "11d913ac1e69f4f1bc6049896e18069bc92e80fc5b87713fa9ddfb5b77e3a6d1",
+        "edits": [
+          {
+            "at": 8,
+            "before": [],
+            "after": [
+              "        [Test]\n",
+              "        public void NewCareerSpacesFirstEightCarsAndKeepsCadenceOnResume()\n",
+              "        {\n",
+              "            var game = StationSimulation.NewProfile(false);\n",
+              "            game.DeparturesEnabled = false;\n",
+              "            Assert.IsTrue(game.Export().gradualCareer);\n",
+              "            Assert.Zero(game.Cars.Count);\n",
+              "            Assert.Zero(game.Visitors.Count);\n",
+              "            long[] starts = new long[8], parked = new long[8];\n",
+              "            int[] seconds = { 5, 15, 17, 18, 18, 18, 18, 12 };\n",
+              "            int launched = 0, arrived = 0;\n",
+              "            bool resumed = false;\n",
+              "            while (arrived < 8 && game.Tick < 300*Balance.Hz)\n",
+              "            {\n",
+              "                game.Step(StationSimulation.StepSeconds);\n",
+              "                if(game.Cars.Count>launched)\n",
+              "                {\n",
+              "                    Assert.AreEqual(launched+1,game.Cars.Count);\n",
+              "                    starts[launched++] = game.Tick;\n",
+              "                }\n",
+              "                if(game.Arrived>arrived)\n",
+              "                {\n",
+              "                    Assert.AreEqual(arrived+1,game.Arrived);\n",
+              "                    parked[arrived] = game.Tick;\n",
+              "                    Assert.AreEqual(game.Tick+seconds[arrived]*Balance.Hz,game.Export().nextArrival);\n",
+              "                    Assert.AreEqual(seconds[arrived],game.ServiceSeconds(Facility.Parking,1),.01f);\n",
+              "                    arrived++;\n",
+              "                }\n",
+              "                if(!resumed && arrived==2 && game.Tick==parked[1]+7*Balance.Hz)\n",
+              "                {\n",
+              "                    var record=ValleyRecord.Capture(game,new ValleyPreferences(),0);\n",
+              "                    record.revision=1;\n",
+              "                    long deadline=record.state.nextArrival, tick=game.Tick;\n",
+              "                    game=StationSimulation.Restore(ValleyFormat.Decode(ValleyFormat.Encode(record),false,out _).state);\n",
+              "                    Assert.IsTrue(game.Export().gradualCareer);\n",
+              "                    Assert.AreEqual(deadline,game.Export().nextArrival);\n",
+              "                    Assert.AreEqual(tick,game.Tick);\n",
+              "                    resumed=true;\n",
+              "                }\n",
+              "            }\n",
+              "            Assert.IsTrue(resumed);\n",
+              "            Assert.AreEqual(8,launched);\n",
+              "            Assert.AreEqual(8,arrived);\n",
+              "            Assert.AreEqual(11,starts[0]);\n",
+              "            for(int i=1;i<8;i++) Assert.AreEqual(seconds[i-1]*Balance.Hz,starts[i]-parked[i-1], \"car \"+(i+1));\n",
+              "            for(int i=0;i<8;i++) Assert.Greater(parked[i],starts[i]);\n",
+              "            Assert.AreEqual(8,game.Parked);\n",
+              "            Assert.AreEqual(6d,game.Effect(Facility.Parking,UpgradeAxis.Speed,0,Balance.UpgradeLimit),.01);\n",
+              "            Assert.AreEqual(7.4f,game.ServiceSeconds(Facility.Parking,2),.01f);\n",
+              "            Assert.AreEqual(5.1f,game.ServiceSeconds(Facility.Parking,3),.01f);\n",
+              "            Debug.Log(\"SNOWLIFT_START starts=\"+string.Join(\",\",starts)+\" parked=\"+string.Join(\",\",parked));\n",
+              "        }\n",
+              "\n",
+              "        [Test]\n",
+              "        public void OpeningDelayDoesNotAffectTrialLegacyOrSeededScenarios()\n",
+              "        {\n",
+              "            var trial=StationSimulation.NewProfile(true);\n",
+              "            Assert.IsFalse(trial.Export().gradualCareer);\n",
+              "            Assert.Greater(trial.Cars.Count,0);\n",
+              "            Assert.IsFalse(new StationSimulation().Export().gradualCareer);\n",
+              "            var old=new StationSimulation(seedStation:false);\n",
+              "            Assert.IsFalse(old.Export().gradualCareer);\n",
+              "            while(old.Arrived==0 && old.Tick<60*Balance.Hz) old.Step(StationSimulation.StepSeconds);\n",
+              "            Assert.AreEqual(1,old.Arrived);\n",
+              "            Assert.AreEqual(84,old.Export().nextArrival-old.Tick);\n",
+              "            Assert.AreEqual(2.8f,old.ServiceSeconds(Facility.Parking,1),.01f);\n",
+              "            var resumed=StationSimulation.Restore(old.Export());\n",
+              "            Assert.IsFalse(resumed.Export().gradualCareer);\n",
+              "            Assert.AreEqual(2.8f,resumed.ServiceSeconds(Facility.Parking,1),.01f);\n",
+              "        }\n",
+              "\n",
+              "        [Test]\n",
+              "        public void SortieCoteDroitSurLesDeuxParkingsEtProlongementContinu()\n",
+              "        {\n",
+              "            for (int slot = 0; slot < 32; slot++)\n",
+              "            {\n",
+              "                float z = StationLayout.Aisle(slot/16);\n",
+              "                var path = StationLayout.BayDepart(slot);\n",
+              "                var arriving = StationLayout.BayArrival(slot);\n",
+              "                Assert.Greater(arriving.Position(0).x,-17.3f);\n",
+              "                bool alongAisle = false, alongExit = false;\n",
+              "                for (float d=0; d<path.Length; d+=.04f)\n",
+              "                {\n",
+              "                    var at=path.Position(d);\n",
+              "                    if (Mathf.Abs(at.x-11.4f)<.03f)\n",
+              "                    {\n",
+              "                        Assert.AreEqual(z-.98f,at.z,.09f,\"Voie dans l'allée, place \"+slot);\n",
+              "                        alongAisle=true;\n",
+              "                    }\n",
+              "                    if (Mathf.Abs(at.z-(z-5.5f))<.03f)\n",
+              "                    {\n",
+              "                        Assert.AreEqual(16.05f-.98f,at.x,.09f,\"Voie vers le bas, place \"+slot);\n",
+              "                        alongExit=true;\n",
+              "                    }\n",
+              "                }\n",
+              "                Assert.IsTrue(alongAisle && alongExit);\n",
+              "                var extended = StationLayout.BayDepart(slot,true);\n",
+              "                for(float d=0;d<path.Length;d+=.3f)\n",
+              "                    Assert.Less((path.Position(d)-extended.Position(d)).magnitude,.001f,\n",
+              "                        \"Le prolongement ne déplace pas une voiture déjà engagée.\");\n",
+              "            }\n",
+              "        }\n",
+              "\n",
+              "        [Test]\n",
+              "        public void RepriseDesDepartAncienEtNouveauSansChangerDePosition()\n",
+              "        {\n",
+              "            var game = new StationSimulation(seedStation:false,unlimited:true)\n",
+              "                { ArrivalsEnabled=false, DeparturesEnabled=true };\n",
+              "            int id=game.DispatchGroup(true);\n",
+              "            Assert.Greater(id,0);\n",
+              "            var car=game.FindCar(id);\n",
+              "            for(int t=0;t<720*Balance.Hz &&\n",
+              "                (car.State!=StationSimulation.DriveState.Leaving || car.RouteDistance<6);t++)\n",
+              "                game.Step(StationSimulation.StepSeconds);\n",
+              "            Assert.AreEqual(StationSimulation.DriveState.Leaving,car.State);\n",
+              "            Assert.IsTrue(car.rightExitLane);\n",
+              "            var save=game.Export();\n",
+              "            var current=StationSimulation.Restore(save).FindCar(id);\n",
+              "            Assert.AreEqual(car.Position,current.Position);\n",
+              "            var former=save.cars.Find(c=>c.id==id);\n",
+              "            former.rightExitLane=false;\n",
+              "            var oldPath=StationLayout.BayDepart(former.slot,former.valleyTrip,false);\n",
+              "            former.position=former.previousPosition=oldPath.Position(former.routeDistance);\n",
+              "            former.forward=oldPath.Direction(former.routeDistance);\n",
+              "            var restored=StationSimulation.Restore(save);\n",
+              "            var old=restored.FindCar(id);\n",
+              "            Assert.AreEqual(former.position,old.Position);\n",
+              "            Assert.IsFalse(old.rightExitLane);\n",
+              "            restored.Step(StationSimulation.StepSeconds);\n",
+              "            Assert.Less((oldPath.Position(old.RouteDistance)-old.Position).magnitude,.001f);\n",
+              "        }\n",
+              "\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Tests/PlayMode/Endurance23Play.cs": {
+        "before": "0d14b7cb177acfb288cb243165710cf217a04e1e54b4fb72ae97d0835942ec91",
+        "after": "93b1d20c24aafa96ce7ade667e86d79ac75242736edec77f37b4b6f9ba6b7842",
+        "edits": [
+          {
+            "at": 142,
+            "before": [],
+            "after": [
+              "            host.SwitchProfile(); // This stress scenario exercises trial first.\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Tests/PlayMode/Enseigne23Play.cs": {
+        "before": "194737c23a8627f6aaf7595b943648698c972697ed78db703a9a73e8a868f207",
+        "after": "bfb55d8ded0e388e00fef51944e3ea743c512da550cd464ab4cc80b9ede65d73",
+        "edits": [
+          {
+            "at": 28,
+            "before": [],
+            "after": [
+              "                host.SwitchProfile(); // The first half of this scenario is the free trial.\n"
+            ]
+          },
+          {
+            "at": 41,
+            "before": [
+              "                var sim=host.Simulation;\n"
+            ],
+            "after": [
+              "                // Keep the low-wallet fixture explicit: two name changes then a refused purchase.\n",
+              "                var data=host.Simulation.Export();\n",
+              "                data.coinsCents=2000;\n",
+              "                var sim=StationSimulation.Restore(data);\n",
+              "                host.SetTestStation(sim);hud.Refresh();\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Tests/PlayMode/EntrancePlay.cs": {
+        "before": "130fb09315096d08ce23ee99b6c5961b700647e9da03ffd026e51cff48ac5e03",
+        "after": "b27ae282b5c91018f6bd9a16cb200b513e035b2bd8fdc32ee982b294e92388f3",
+        "edits": [
+          {
+            "at": 78,
+            "before": [
+              "            Assert.AreEqual(20,control.Simulation.Coins);\n"
+            ],
+            "after": [
+              "            Assert.AreEqual(100,control.Simulation.Coins);\n",
+              "            Assert.Zero(control.Simulation.Occupied);\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Tests/PlayMode/HudControls14Play.cs": {
+        "before": "ecae5febcd24b01172e2899523e87321aef0000382e66abaf9e092de6009b0fd",
+        "after": "63907d5032b524aa415629eb911977f9ef81b03096a0807b1c564ae84f16c2ba",
+        "edits": [
+          {
+            "at": 356,
+            "before": [
+              "                    Assert.AreEqual(stage >= 17, root.Q(\"sauver\") != null);\n"
+            ],
+            "after": [
+              "                    Assert.IsNull(root.Q(\"sauver\"), \"La sauvegarde automatique ne doit pas nécessiter de bouton.\");\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Tests/PlayMode/HudSettings21Play.cs": {
+        "before": "505961d34e9f4f52fe1fd82117d9e365be2419b8e10637f9fbd1be7c4dc20a1e",
+        "after": "a84c370730927ced6c775c4054bf5fc7fbbaef2fe5f67418c5e4f5e88b6b8660",
+        "edits": [
+          {
+            "at": 107,
+            "before": [
+              "            Assert.AreSame(Pick(root,\"sauver\"), root.panel.focusController.focusedElement);\n"
+            ],
+            "after": [
+              "            Assert.IsNull(root.Q(\"sauver\"));\n",
+              "            var next=root.Q(\"rappels\") ?? root.Q(\"offres-carte\") ?? root.Q(\"reinitialiser\");\n",
+              "            Assert.NotNull(next,\"Le réglage suivant doit être disponible.\");\n",
+              "            Assert.AreSame(next, root.panel.focusController.focusedElement);\n"
+            ]
+          },
+          {
+            "at": 109,
+            "before": [],
+            "after": [
+              "            root.Q<ScrollView>().ScrollTo(next);\n"
+            ]
+          },
+          {
+            "at": 110,
+            "before": [
+              "            var save=Pick(root,\"sauver\");\n",
+              "            var from=save.worldBound.center;\n",
+              "            Pointer(save,from,true);\n"
+            ],
+            "after": [
+              "            var option=Pick(root,next.name);\n",
+              "            var from=option.worldBound.center;\n",
+              "            Pointer(option,from,true);\n"
+            ]
+          },
+          {
+            "at": 114,
+            "before": [
+              "            Pointer(save,from,false);\n"
+            ],
+            "after": [
+              "            Pointer(option,from,false);\n"
+            ]
+          },
+          {
+            "at": 137,
+            "before": [
+              "        public IEnumerator SauverFermerEnUnClicPuisRetrouverLePremierForfait()\n"
+            ],
+            "after": [
+              "        public IEnumerator AutosaveFermerEnUnClicPuisRetrouverLePremierForfait()\n"
+            ]
+          },
+          {
+            "at": 159,
+            "before": [
+              "                Click(Pick(root, \"sauver\"));\n"
+            ],
+            "after": [
+              "                Assert.IsNull(root.Q(\"sauver\"));\n",
+              "                host.TestAutosave();\n"
+            ]
+          },
+          {
+            "at": 162,
+            "before": [
+              "                Assert.AreEqual(host.SaveStatus, root.Q<Label>(className: \"notice\").text);\n"
+            ],
+            "after": [
+              "                var persisted = host.TestStorage.ReadCopy(host.Simulation.Unlimited).options;\n",
+              "                Assert.IsTrue(persisted.reduced && persisted.largeText);\n",
+              "                Assert.IsFalse(persisted.hintSeen);\n"
+            ]
+          },
+          {
+            "at": 171,
+            "before": [
+              "                // vierge dès que la confirmation d'enregistrement s'efface.\n"
+            ],
+            "after": [
+              "                // vierge sans confirmation ni appui d'enregistrement.\n"
+            ]
+          },
+          {
+            "at": 186,
+            "before": [
+              "                Assert.IsFalse(host.TestStorage.ReadCopy(true).options.hintSeen);\n"
+            ],
+            "after": [
+              "                Assert.IsFalse(host.TestStorage.ReadCopy(host.Simulation.Unlimited).options.hintSeen);\n"
+            ]
+          },
+          {
+            "at": 239,
+            "before": [
+              "                Debug.Log($\"SNOWLIFT PREMIER FORFAIT fermeture unique après sauvegarde en {close}, état conservé.\");\n"
+            ],
+            "after": [
+              "                Debug.Log($\"SNOWLIFT PREMIER FORFAIT fermeture unique après sauvegarde automatique en {close}, état conservé.\");\n"
+            ]
+          },
+          {
+            "at": 266,
+            "before": [
+              "            public Action SaveAction;\n"
+            ],
+            "after": []
+          },
+          {
+            "at": 271,
+            "before": [
+              "            public void Save() => SaveAction();\n"
+            ],
+            "after": [
+              "            public void Save() => Assert.Fail(\"Aucune sauvegarde manuelle attendue\");\n"
+            ]
+          },
+          {
+            "at": 299,
+            "before": [
+              "                        int saves = 0;\n",
+              "                        host.SaveAction = () => { saves++; hud.ShowMessage(\"Partie enregistrée\"); };\n"
+            ],
+            "after": [
+              "\n"
+            ]
+          },
+          {
+            "at": 327,
+            "before": [
+              "                        Assert.AreSame(Pick(root, \"sauver\"), root.panel.focusController.focusedElement);\n"
+            ],
+            "after": [
+              "                        Assert.IsNull(root.Q(\"sauver\"));\n",
+              "                        Assert.AreSame(Pick(root, \"fermer\"), root.panel.focusController.focusedElement);\n"
+            ]
+          },
+          {
+            "at": 335,
+            "before": [
+              "                        Click(Pick(root, \"sauver\"));\n",
+              "                        Assert.AreEqual(1, saves);\n",
+              "                        yield return null;\n"
+            ],
+            "after": [
+              "\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Tests/PlayMode/SeasonStoragePlay.cs": {
+        "before": "a527bcd1090f0037138d192f67b25850f7e48c759e477c1fcafa315319bdade5",
+        "after": "33aba7ce12ac68e63d744efcc1917cc734e39eef6dcf928eff961f03f0928ddf",
+        "edits": [
+          {
+            "at": 32,
+            "before": [
+              "            host.SwitchProfile();\n"
+            ],
+            "after": [
+              "            Assert.False(host.Simulation.Unlimited);\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Tests/PlayMode/StationStoragePlay.cs": {
+        "before": "8a381a92b57e23295e5f634721e2ae12afd97080b3b8a70e34a9808c0e1ca7e5",
+        "after": "9743bf742f0ae273059c9327d8451dddf96cce4419e76d085eeb6861d6808e59",
+        "edits": [
+          {
+            "at": 29,
+            "before": [],
+            "after": [
+              "            Assert.IsFalse(host.Simulation.Unlimited);\n",
+              "            Assert.AreEqual(10000L,host.Simulation.CoinsCents);\n",
+              "            Assert.Zero(host.Simulation.Occupied);\n",
+              "            Assert.IsEmpty(host.Simulation.Visitors);\n",
+              "            host.SwitchProfile();\n"
+            ]
+          },
+          {
+            "at": 41,
+            "before": [],
+            "after": [
+              "        void AdvanceTicks(int ticks)\n",
+              "        {\n",
+              "            while(ticks>0)\n",
+              "            {\n",
+              "                int count=Math.Min(18,ticks);\n",
+              "                Assert.AreEqual(count,host.Advance(count/(double)Balance.Hz));\n",
+              "                ticks-=count;\n",
+              "            }\n",
+              "        }\n",
+              "\n",
+              "        [UnityTest]public IEnumerator AutosaveCadenceUsesTheDurableSnapshotTick()\n",
+              "        {\n",
+              "            host.Simulation.ArrivalsEnabled=false;\n",
+              "            host.Save();\n",
+              "            long start=host.Simulation.Tick;\n",
+              "            long revision=host.TestStorage.Revision;\n",
+              "            AdvanceTicks(5*Balance.Hz-1);\n",
+              "            host.TestAutosave();\n",
+              "            Assert.AreEqual(revision,host.TestStorage.Revision);\n",
+              "            AdvanceTicks(1);\n",
+              "            host.TestBeginAutosave();\n",
+              "            Assert.True(host.TestHasPendingWrite);\n",
+              "            long captured=host.Simulation.Tick;\n",
+              "            Assert.AreEqual(start+5*Balance.Hz,captured);\n",
+              "            // Simulation continues while a snapshot is written. Its completion\n",
+              "            // must not postpone the next deadline by these elapsed ticks.\n",
+              "            AdvanceTicks(2*Balance.Hz);\n",
+              "            host.TestCompleteAutosave();\n",
+              "            Assert.AreEqual(captured,host.TestStorage.ReadCopy(true).state.tick);\n",
+              "            Assert.AreEqual(captured+5*Balance.Hz,host.TestNextAutosaveTick);\n",
+              "            Assert.AreEqual(revision+1,host.TestStorage.Revision);\n",
+              "            AdvanceTicks(3*Balance.Hz);\n",
+              "            host.TestAutosave();\n",
+              "            Assert.AreEqual(captured+5*Balance.Hz,host.TestStorage.ReadCopy(true).state.tick);\n",
+              "            Assert.AreEqual(revision+2,host.TestStorage.Revision);\n",
+              "            yield return null;\n",
+              "        }\n",
+              "\n",
+              "        [UnityTest]public IEnumerator PurchaseDuringAutosaveIsWrittenImmediatelyAfterwards()\n",
+              "        {\n",
+              "            var game=host.Simulation;\n",
+              "            game.ArrivalsEnabled=false;\n",
+              "            host.Save();\n",
+              "            AdvanceTicks(5*Balance.Hz);\n",
+              "            host.TestBeginAutosave();\n",
+              "            Assert.True(host.TestHasPendingWrite);\n",
+              "            long captured=game.Tick;\n",
+              "            game.Request(game.Offer(Facility.Parking));\n",
+              "            AdvanceTicks(1);\n",
+              "            Assert.AreEqual(2,game.Level(Facility.Parking));\n",
+              "            host.TestCompleteAutosave();\n",
+              "            Assert.AreEqual(1,host.TestStorage.ReadCopy(true).state.levels[0]);\n",
+              "            host.TestAutosave();\n",
+              "            var latest=host.TestStorage.ReadCopy(true).state;\n",
+              "            Assert.AreEqual(2,latest.levels[0]);\n",
+              "            Assert.AreEqual(captured+1,latest.tick);\n",
+              "            Assert.False(host.TestHasPendingWrite);\n",
+              "            host.AttachTestStorage(folder,probe);\n",
+              "            Assert.AreEqual(2,host.Simulation.Level(Facility.Parking));\n",
+              "            yield return null;\n",
+              "        }\n",
+              "\n",
+              "        [UnityTest]public IEnumerator FailedAutosavePreservesOldSnapshotAndRetriesLatestTransaction()\n",
+              "        {\n",
+              "            var game=host.Simulation;\n",
+              "            game.ArrivalsEnabled=false;\n",
+              "            host.Save();\n",
+              "            long revision=host.TestStorage.Revision, saved=game.Tick;\n",
+              "            host.TestStorage.BeforePublish=_=>throw new IOException(\"Incident contrôlé\");\n",
+              "            game.Request(game.Offer(Facility.Parking));\n",
+              "            AdvanceTicks(1);\n",
+              "            host.TestAutosave();\n",
+              "            Assert.True(host.StorageProblem);\n",
+              "            Assert.AreEqual(revision,host.TestStorage.Revision);\n",
+              "            Assert.AreEqual(saved,host.TestStorage.ReadCopy(true).state.tick);\n",
+              "            Assert.AreEqual(1,host.TestStorage.ReadCopy(true).state.levels[0]);\n",
+              "            host.TestStorage.BeforePublish=null;\n",
+              "            AdvanceTicks(5*Balance.Hz-1);\n",
+              "            host.TestAutosave();\n",
+              "            Assert.AreEqual(revision,host.TestStorage.Revision);\n",
+              "            AdvanceTicks(1);\n",
+              "            host.TestAutosave();\n",
+              "            Assert.False(host.StorageProblem);\n",
+              "            var latest=host.TestStorage.ReadCopy(true).state;\n",
+              "            Assert.AreEqual(game.Tick,latest.tick);\n",
+              "            Assert.AreEqual(2,latest.levels[0]);\n",
+              "            host.AttachTestStorage(folder,probe);\n",
+              "            Assert.AreEqual(2,host.Simulation.Level(Facility.Parking));\n",
+              "            yield return null;\n",
+              "        }\n",
+              "\n"
+            ]
+          },
+          {
+            "at": 64,
+            "before": [
+              "            Assert.AreEqual(Balance.OpeningFunds*100, host.Simulation.CoinsCents);\n"
+            ],
+            "after": [
+              "            Assert.AreEqual(Balance.CareerOpeningFunds*100, host.Simulation.CoinsCents);\n",
+              "            Assert.Zero(host.Simulation.Occupied);\n",
+              "            Assert.IsEmpty(host.Simulation.Visitors);\n"
+            ]
+          },
+          {
+            "at": 150,
+            "before": [
+              "            Assert.AreEqual(Balance.OpeningFunds * 100, host.Simulation.CoinsCents);\n"
+            ],
+            "after": [
+              "            Assert.AreEqual(Balance.CareerOpeningFunds * 100, host.Simulation.CoinsCents);\n"
+            ]
+          },
+          {
+            "at": 253,
+            "before": [
+              "            Assert.AreEqual(2000,normal.CoinsCents);\n"
+            ],
+            "after": [
+              "            Assert.AreEqual(10000L,normal.CoinsCents);\n"
+            ]
+          }
+        ]
+      },
+      "Assets/Snowlift/Tests/PlayMode/TrialPlay.cs": {
+        "before": "a4075ab258be4d889566e4ae8c2f5834cc6747cb74353c4ce5b4bb73e84f8358",
+        "after": "bf8f43e896de812a009f9ce7a22d175e2f408514f3a2aef1cac420354b7c8159",
+        "edits": [
+          {
+            "at": 140,
+            "before": [
+              "            Assert.AreEqual(20,game.Simulation.Coins);\n"
+            ],
+            "after": [
+              "            Assert.AreEqual(100,game.Simulation.Coins);\n",
+              "            Assert.Zero(game.Simulation.Occupied);\n"
+            ]
+          },
+          {
+            "at": 143,
+            "before": [],
+            "after": [
+              "            // Resume the historical low-wallet validation with its explicit seeded fixture.\n",
+              "            game.SetTestStation(new StationSimulation(420, true, false));\n",
+              "            hud.Refresh();\n"
+            ]
+          }
+        ]
+      },
+      "ProjectSettings/ProjectSettings.asset": {
+        "before": "0c629dbd189d83fbfb9570d72a6c7ddf2e44f5f4001bb856daa1287b312c90c0",
+        "after": "8807f43b65e296ce2f66c548997a6e4792bca9700ca24162a6dc73e30a8bd62a",
+        "edits": [
+          {
+            "at": 92,
+            "before": [
+              "  submitAnalytics: 1\n"
+            ],
+            "after": [
+              "  submitAnalytics: 0\n"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -497,7 +497,6 @@ namespace MobileTycoon.Park
             issue.AddToClassList("error");
             draw = () => { issue.text = host.SaveError; Visible(issue, !string.IsNullOrEmpty(host.SaveError)); };
             draw();
-            if (!host.Maximum) Plain("sauver", HudSymbol.Book, "Sauvegarder la partie", () => host.Save(true));
             if (!host.Maximum) Plain("reinitialiser", HudSymbol.Back, "Réinitialiser la progression", ConfirmReset);
             Plain("revoir-aide", HudSymbol.Hand, "Revoir l’aide", () => { Sim.State.hintSeen = false; CloseSheet(); host.Recenter(); });
         }

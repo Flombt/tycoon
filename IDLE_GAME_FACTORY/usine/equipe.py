@@ -76,6 +76,8 @@ SOURCES["integration-unity"] += " r/appliquer.py r/Overlay/Assets/Snowlift/Edito
 SOURCES["qualite-tests"] += " r/Verifier-AAB.py r/Verifier-Sources.py r/Controles/** r/Overlay/Assets/Snowlift/Tests/**"
 SOURCES["integration-unity"] += " Integrations/Snowlift/Circulation/appliquer.py"
 SOURCES["qualite-tests"] += " Integrations/Snowlift/Circulation/Verifier-Sources.py Integrations/Snowlift/Circulation/CirculationChecks.cs"
+SOURCES["integration-unity"] += " Integrations/Snowlift/HorsLigne/appliquer.py"
+SOURCES["qualite-tests"] += " Integrations/Snowlift/HorsLigne/Verifier-Sources.py Integrations/Snowlift/HorsLigne/RewardChecks.cs Integrations/Snowlift/HorsLigne/PacingChecks.cs"
 ROLES = (set(SOURCES) - {"pilote"}) | LECTEURS
 PROFILS_CIBLES = {"revue-commit", "revue-push", "suivi-publication", "qa-eau-visuelle", "qa-navigation"}
 

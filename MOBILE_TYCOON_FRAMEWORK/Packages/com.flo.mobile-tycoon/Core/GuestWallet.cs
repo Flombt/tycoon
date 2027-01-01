@@ -41,12 +41,17 @@ namespace Tycoon.Commerce
     public sealed class GuestWallet
     {
         public const int Welcome = 10, Daily = 5, PlaySeconds = 300, CoachSize = 50;
-        public const int Stay = 75, FirstFlight = 24, FirstCoach = 180, Interval = 480;
+        public const int Stay = 300, FirstFlight = 24, FirstCoach = 180, Interval = 300;
         public int gems = Welcome;
         public int activeToday, queue;
         public long day, dailyClaim, flightAt = FirstFlight, coachAt = FirstCoach;
         public long baseCash, absenceSeconds, ticket, clock, offerCash, shownAt;
         public long typicalMinute;
+        // Both types share this persisted deadline; lastOffer only determines which eligible type goes first.
+        public long nextOfferAt;
+        public VisitOffer lastOffer;
+        public int OfferSecondsRemaining => offer == VisitOffer.None ? 0 : (int)Math.Max(0, Stay - (clock - shownAt));
+        public int CooldownSecondsRemaining => (int)Math.Min(int.MaxValue, Math.Max(0, EffectiveOfferAt(out _) - clock));
 
         // Sample once per two active minutes. Reading a price or receiving a prize cannot move it.
         public void SampleIncome(long observed,long floor)
@@ -76,7 +81,8 @@ namespace Tycoon.Commerce
         {
             if (typicalMinute < 0 || gems < 0 || day < 0 || dailyClaim < 0 || dailyClaim > day ||
                 (uint)activeToday > PlaySeconds || (uint)queue > CoachSize ||
-                flightAt < 0 || coachAt < 0 || clock < 0 || shownAt < 0 || shownAt > clock ||
+                flightAt < 0 || coachAt < 0 || clock < 0 || shownAt < 0 || shownAt > clock || nextOfferAt < 0 ||
+                (uint)lastOffer > (uint)VisitOffer.Coach ||
                 (uint)offer > (uint)VisitOffer.Coach || offerCash < 0 || (offer == VisitOffer.Flight) != (offerCash > 0) ||
                 baseCash < 0 || absenceSeconds < 0 || absenceSeconds > 86400 ||
                 (baseCash > 0) != (absenceSeconds > 0) || ticket < 0 || (baseCash > 0 && ticket == 0) ||
@@ -176,35 +182,72 @@ namespace Tycoon.Commerce
             return true;
         }
 
-        // This clock advances only on a visible, unobstructed map. Pausing an ad cannot expire its offer.
-        public void MapSecond(long perMinute, bool coachAvailable, bool canShow)
+        // A pre-300s wallet did not store the shared deadline. Its most recent type deadline was
+        // set 480s after dismissal (the other type got at most 90s). Recover that dismissal when possible.
+        long EffectiveOfferAt(out VisitOffer previous)
         {
-            if (quiet) return;
+            previous = lastOffer;
+            if (nextOfferAt != 0 || offer != VisitOffer.None || shownAt == 0) return nextOfferAt;
+            const int oldInterval = 480;
+            long due = Math.Max(flightAt, coachAt);
+            if (due < oldInterval) return 0;
+            long dismissed = due - oldInterval;
+            if (dismissed < shownAt || dismissed > clock) return 0;
+            previous = flightAt >= coachAt ? VisitOffer.Flight : VisitOffer.Coach;
+            return dismissed + Interval;
+        }
+
+        // Active-map seconds only. A reward in approach, hidden by another panel, or paused for an
+        // ad does not consume any of its five visible minutes. One clock makes cooldowns resumable.
+        public void MapSecond(long perMinute, bool coachAvailable, bool canShow, bool offerVisible = true)
+        {
+            if (quiet || clock == long.MaxValue || (offer != VisitOffer.None && !offerVisible)) return;
+            if (nextOfferAt == 0)
+            {
+                long migrated = EffectiveOfferAt(out VisitOffer previous);
+                if (migrated > 0)
+                {
+                    nextOfferAt = migrated;
+                    lastOffer = previous;
+                    if (previous == VisitOffer.Flight) flightAt = migrated;
+                    else coachAt = migrated;
+                }
+            }
             clock++;
             if (offer != VisitOffer.None)
             {
-                if (clock - shownAt >= Stay) Dismiss();
+                if (OfferSecondsRemaining == 0) Dismiss();
                 return;
             }
-            if (!canShow || baseCash > 0) return;
-            if (clock >= flightAt && perMinute > 0)
+            if (!canShow || baseCash > 0 || clock < nextOfferAt) return;
+            bool flight = clock >= flightAt && perMinute > 0;
+            bool coach = clock >= coachAt && queue == 0 && coachAvailable;
+            if (coach && (lastOffer == VisitOffer.Flight || !flight)) offer = VisitOffer.Coach;
+            else if (flight)
             {
                 offer = VisitOffer.Flight;
                 offerCash = ForSeconds(Math.Min(perMinute, long.MaxValue / 2), 90);
             }
-            else if (clock >= coachAt && queue == 0 && coachAvailable) offer = VisitOffer.Coach;
             if (offer != VisitOffer.None) shownAt = clock;
         }
 
         public void Dismiss()
         {
             if (offer == VisitOffer.None) return;
-            if (offer == VisitOffer.Flight) flightAt = clock + Interval;
-            else coachAt = clock + Interval;
-            flightAt = Math.Max(flightAt, clock + 90);
-            coachAt = Math.Max(coachAt, clock + 90);
+            lastOffer = offer;
+            nextOfferAt = clock > long.MaxValue - Interval ? long.MaxValue : clock + Interval;
+            if (offer == VisitOffer.Flight) flightAt = nextOfferAt;
+            else coachAt = nextOfferAt;
             offer = VisitOffer.None;
             offerCash = 0;
+        }
+
+        // For a UI callback, a stale button must never dismiss a different offer.
+        public bool Dismiss(VisitOffer expected, long stamp)
+        {
+            if (expected == VisitOffer.None || expected != offer || stamp != shownAt) return false;
+            Dismiss();
+            return true;
         }
 
         public bool Redeem(VisitOffer expected, long stamp, ref long balance)

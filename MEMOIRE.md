@@ -69,6 +69,14 @@ La [fabrique](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md) et le
 | [Essais](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/essais.md) | Commencer par un ou deux scénarios critiques. Réutiliser les résultats encore valables. Justifier un test long par un risque lié à la durée ou une demande explicite. Aucun jeu jetable pour vérifier un correctif. Tester sur une copie, préserver les autres applications et respecter le silence demandé. |
 | [Livraison](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/telephone.md) | Windows vertical 486 × 864 par défaut. Ne compiler ni tester d’APK sans demande explicite pour la tâche en cours. Distinguer vérifications effectuées, simulations et limites. |
 
+
+## Carrière, sauvegarde et récompenses
+
+- Toutes les carrières doivent être jouables sans Internet dès la première ouverture. Sauvegarde locale automatique au plus 5 secondes entre snapshots durables, et immédiatement après les décisions économiques, à la suspension et à la fermeture. Pas de bouton manuel ; état d'erreur et reprise automatique. Voir [tycoon-retour](IDLE_GAME_FACTORY/.agents/skills/tycoon-retour/SKILL.md).
+- Première voiture rapide, suivantes espacées pour que les premiers revenus ne saturent pas le démarrage. Contrôler les huit premières arrivées et la reprise de leur calendrier : [tycoon-accueil](IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md).
+- Cartes vidéo facultatives, détaillées et thématiques : récompense exacte et décompte, une carte à la fois pendant cinq minutes visibles puis cinq minutes de repos global après collecte, refus ou expiration. Les fournisseurs indisponibles n'inventent aucun visionnage ni gain. Voir [tycoon-evenements](IDLE_GAME_FACTORY/.agents/skills/tycoon-evenements/SKILL.md) et [tycoon-publicites](IDLE_GAME_FACTORY/.agents/skills/tycoon-publicites/SKILL.md).
+- [Correctif Snowlift Windows/Android](Integrations/Snowlift/HorsLigne/README.md) : les particularités du rythme de ski et ses essais restent dans cette intégration.
+
 ## Faire évoluer la mémoire
 
 Quand une préférence durable est précisée, corriger la règle à sa source et vérifier les consignes voisines. Un bug réutilisable rejoint le [registre des défauts](IDLE_GAME_FACTORY/defauts.json) avec sa cause, son correctif et un contrôle ciblé. Garder les particularités d’un jeu dans son dossier. Ne jamais publier les conversations brutes, les sauvegardes, les identifiants privés ou les chemins personnels.

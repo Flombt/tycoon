@@ -505,7 +505,15 @@ namespace MobileTycoon.Park
             float full = Math.Clamp(Held() / room, 0, 1.15f), eager = Math.Clamp(a.gapMin * FirstDay / MathF.Max(.1f, Demand), MathF.Min(2.2f, a.gapMin), a.gapMin);
             float gap = MathF.Max(eager, Turnover / room * (.7f + .36f * full));
             if (Held() >= Lot.stalls * .88f) gap = MathF.Max(gap, 24);           // the last places are let go slowly, so that a large car park keeps breathing
-            return Math.Clamp(gap * (.78f + .44f * Random()), MathF.Min(2.2f, a.gapMax), a.gapMax);
+            float roll = Random();
+            float normal = Math.Clamp(gap * (.78f + .44f * roll), MathF.Min(2.2f, a.gapMax), a.gapMax);
+            // Preserve the first two arrivals, then give a level-one career time to breathe.
+            if (!Unlimited && state.season == 0 && state.parkingLevel == 1 && state.nextCar >= 2 && state.nextCar < 8)
+            {
+                float floor = state.nextCar < 5 ? 16f : 20f;
+                normal = MathF.Max(normal, floor * (1f + .2f * roll));
+            }
+            return normal;
         }
 
         // The park opens empty: its first two cars follow one another and bring whole families, so that the gate has customers at once.

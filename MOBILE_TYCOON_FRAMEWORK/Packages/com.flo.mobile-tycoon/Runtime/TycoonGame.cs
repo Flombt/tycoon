@@ -50,7 +50,7 @@ namespace MobileTycoon
                 initialized = true;
                 if (archive.Recovered) hud.Notify("Révision de secours chargée");
                 if (session.LastUtc > 0) Resume();
-                else nextSave = Time.unscaledTime + 12;
+                else nextSave = Time.unscaledTime + 5;
                 dirty = true;
                 hud.Refresh(session, selection, paused);
                 Debug.Log($"Mobile Tycoon prêt · {site.id} · révision de jeu au pas {session.Tick}");
@@ -148,7 +148,7 @@ namespace MobileTycoon
                 session.MarkTime(Now);
                 archive.Save(session);
                 dirty = false;
-                nextSave = Time.unscaledTime + 12;
+                nextSave = Time.unscaledTime + 5;
                 hud.Storage("Partie enregistrée");
                 if (announce) hud.Notify("Partie enregistrée");
             }
@@ -172,7 +172,7 @@ namespace MobileTycoon
                 archive.Save(candidate);
                 SetSession(candidate);
                 pendingResumeAt = 0;
-                nextSave = Time.unscaledTime + 12;
+                nextSave = Time.unscaledTime + 5;
                 hud.Storage("Partie enregistrée");
                 if (credit > 0) hud.Notify("Revenus hors ligne  +" + TycoonHud.Money(credit));
             }

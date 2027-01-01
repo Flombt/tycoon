@@ -30,7 +30,8 @@ namespace MobileTycoon.Park
         WorldGestures gestures;
         RevisionStore store;
         string folder;
-        float accumulator, sinceSave, aimed = -1;
+        float accumulator, aimed = -1;
+        double nextSave;
         int target = -1;
         ParkWorld.Target targetKind;
         bool started, emptyFirstFrame;
@@ -184,7 +185,8 @@ namespace MobileTycoon.Park
             long credit = initial ? Session.CreditAbsence(Utc) : 0;
             if (!initial) Session.MarkTime(Utc);
             SaveError = store.Recovered ? "Copie précédente récupérée." : "";
-            accumulator = sinceSave = 0;
+            accumulator = 0;
+            nextSave = Time.unscaledTimeAsDouble + 5;
             target = followPlace = followed = -1;
             absence = Session.Wallet.baseCash == 0 ? credit : 0;
             if (credit > 0) Save(false);
@@ -202,13 +204,14 @@ namespace MobileTycoon.Park
                 Session.MarkTime(Utc);
                 store.Save(JsonUtility.ToJson(Session.State));
                 SaveError = "";
-                sinceSave = 0;
+                nextSave = Time.unscaledTimeAsDouble + 5;
                 if (show) hud.Notify("Partie enregistrée");
                 return true;
             }
             catch (Exception e)
             {
                 Debug.LogException(e);
+                nextSave = Time.unscaledTimeAsDouble + 3;
                 SaveError = "Sauvegarde impossible. Libère de l’espace.";
                 if (show) hud?.Notify(SaveError);
                 return false;
@@ -234,7 +237,8 @@ namespace MobileTycoon.Park
                 Session = full;
             }
             Session.Changed += Heard;
-            accumulator = sinceSave = 0;
+            accumulator = 0;
+            nextSave = Time.unscaledTimeAsDouble + 5;
             target = followPlace = followed = -1;
             hud.NewSession();
             view.Reset(Session.State.reducedMotion);
@@ -296,7 +300,7 @@ namespace MobileTycoon.Park
             sound.Play("achat");
             Session.State.hintSeen = true;
             hud.Changed();
-            sinceSave = Mathf.Max(sinceSave, 8);
+            Save(false);
             return true;
         }
 
@@ -528,8 +532,7 @@ namespace MobileTycoon.Park
             hud.Refresh(lens);
             Frame();
             if (absence > 0) { hud.Notify("Pendant ton absence · +" + ParkHud.Money(absence)); absence = 0; }
-            sinceSave += delta;
-            if (sinceSave > 10) { sinceSave = 0; Save(false); }
+            if (!Maximum && Time.unscaledTimeAsDouble >= nextSave) Save(false);
         }
 
         // Tight clip planes: the shadow map only covers what is on the screen.

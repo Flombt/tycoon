@@ -12,3 +12,7 @@ Lire [le contrat du fournisseur](../../../../MOBILE_TYCOON_FRAMEWORK/Tools/Comme
 3. Associer chaque visionnage à un emplacement, un profil, une instance de la demande et une offre. Seul le rappel de récompense permet de payer. Traiter les rappels tardifs ou dans le désordre, la fermeture sans récompense, la perte de connexion et la reprise. Ne jamais créditer deux fois.
 4. Réserver réellement les places du car. Un personnage = un débarquement, une entrée, une destination réservée et un retour. Le car offert fonctionne dès l'ouverture, quel que soit le niveau du transport normal. Utiliser les déplacements et les files du jeu. Ralentir la descente si la capacité manque.
 5. Tester une partie neuve et un parc saturé, une sauvegarde au milieu de l'arrivée et le dernier retour. Vérifier aussi les 200 places si le jeu propose ce service distinct. Sur Windows, marquer la simulation vidéo, la rendre annulable et garder les annonces commerciales désactivées. Consigner ce qui reste à tester sur la plateforme cible.
+
+## Cadence et absence de réseau
+
+Conserver 5 minutes de visibilité réelle maximum et 5 minutes de repos global après chaque résolution, y compris expiration ou refus. Réutiliser le portefeuille commun et sa deadline persistante. Le jeu reste jouable hors ligne ; aucune pub simulée ni paiement inventé en édition publique. Sur PC, les démonstrations sont explicitement nommées comme telles. L'annulation d'un visionnage ne crédite rien. La fiche de récompense peut être fermée et l'option des offres désactivée.
