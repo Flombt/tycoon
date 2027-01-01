@@ -15,7 +15,7 @@ from pathlib import Path
 
 from atelier.traces import GABARIT
 
-from . import carte, conception, demarche, direction, economie, modeles, parkings, paysage, references, regard, repository, scelles, unity
+from . import carte, conception, demarche, direction, economie, modeles, parkings, paysage, references, regard, repository, repository_learning, scelles, unity
 from .premiere_image import REFERENCE as REFERENCE_ACCUEIL
 from .commun import JEUX, USINE, Refus, dire, ecrire, empreinte, lire
 
@@ -244,6 +244,7 @@ class Production:
                 raise Refus("Circulation à reprendre", ["Rejouer les trente cas avant livraison."])
             demarche.exiger(self, *ETAPES)
             repository.exiger(self, "livraison")
+            repository_learning.exiger(self)
             regard.exiger(self.d)      # un défaut visible bloque, quels que soient les autres résultats
         unity.compiler(self.d, garder=True)
         (self.d / "Jouer.cmd").write_text('@echo off\r\nstart "" "%~dp0Builds\\Windows\\Tycoon.exe" -screen-fullscreen 0 -screen-width 486 -screen-height 864\r\n', encoding="ascii", newline="")
@@ -296,39 +297,67 @@ class Production:
         if suite >= 2:
             refus.__init__(refus.titre, [f"MÊME REFUS {suite + 1} FOIS. Ne plus changer de valeur au hasard : lire le rapport de l'étape, trouver la cause, puis changer la structure (places, files, trajets, forme)."] + refus.defauts)
 
-    def produire(self, jusque="livraison"):
+    def produire(self, jusque="livraison", *, partager_retour=True):
         from . import lots
         with lots.production(self.d), Verrou(self.f):
             # Un autre lot a pu se terminer depuis la création de cet objet.
             self._charger()
-            ordre = list(ETAPES)[:list(ETAPES).index(jusque) + 1]
-            ressources = None if self.etat.get("paquet_fige") else repository.catalogue()
-            demarche.exiger(self, "concept")
-            repository.exiger(self, "concept", ressources)
-            self.executer("concept")
-            demarche.exiger(self, *(e for e in ("carte", "modeles") if e in ordre))
-            for phase in ("carte", "modeles", "sons"):
-                if phase in ordre:
-                    repository.exiger(self, phase, ressources)
-            # Carte, modèles et sons n'écrivent jamais les mêmes fichiers : ils avancent ensemble.
-            ensemble = [e for e in ("carte", "modeles", "sons") if e in ordre and not self.faite(e)]
-            erreurs = []
-            with cf.ThreadPoolExecutor(3) as x:
-                for a in cf.as_completed([x.submit(self.executer, e) for e in ensemble]):
-                    if a.exception():
-                        erreurs.append(a.exception())
-            if erreurs:
-                raise erreurs[0] if len(erreurs) == 1 else Refus("Plusieurs étapes à corriger", [d for e in erreurs for d in (getattr(e, "defauts", None) or [str(e)])])
-            for e in ordre:
-                if e == "compilation":
-                    # La reprise d'une compilation en cache doit aussi relire les preuves.
-                    from .qa3d.dossier import exiger_validation
-                    exiger_validation(self.d, self.concept)
-                if e not in ("concept", "carte", "modeles", "sons"):
-                    # Même un résultat en cache doit relire la couverture.
-                    demarche.exiger(self, e)
-                    repository.exiger(self, e, None if e == "livraison" else ressources)
-                    self.executer(e)
+            if not partager_retour and repository_learning.actif(self):
+                self.etat["repository_partage"] = False
+                ecrire(self.f / "etat.json", self.etat)
+            try:
+                self._produire_verrouille(jusque)
+            except BaseException:
+                # Ne jamais masquer le diagnostic initial par un incident de journal.
+                try:
+                    if repository_learning.actif(self):
+                        repository_learning.collecter(self)
+                except (Refus, OSError, ValueError):
+                    dire("Capitalisation V3 : journal à revoir avant livraison.")
+                raise
+            if repository_learning.actif(self):
+                if jusque == "livraison":
+                    retour = repository_learning.finaliser(self)
+                    if retour is not None and partager_retour and self.etat.get("repository_partage", True):
+                        try:
+                            chemin = repository_learning.enregistrer_retour(retour)
+                            dire(f"Capitalisation V3 : retour commun intégré · {chemin.name} · publication à contrôler.")
+                        except (Refus, OSError, ValueError):
+                            dire("Capitalisation V3 : retour public conservé localement ; intégration à reprendre.")
+                else:
+                    repository_learning.collecter(self)
+
+    def _produire_verrouille(self, jusque):
+        ordre = list(ETAPES)[:list(ETAPES).index(jusque) + 1]
+        ressources = None if self.etat.get("paquet_fige") else repository.catalogue()
+        demarche.exiger(self, "concept")
+        repository.exiger(self, "concept", ressources)
+        self.executer("concept")
+        demarche.exiger(self, *(e for e in ("carte", "modeles") if e in ordre))
+        for phase in ("carte", "modeles", "sons"):
+            if phase in ordre:
+                repository.exiger(self, phase, ressources)
+        # Carte, modèles et sons n'écrivent jamais les mêmes fichiers : ils avancent ensemble.
+        ensemble = [e for e in ("carte", "modeles", "sons") if e in ordre and not self.faite(e)]
+        erreurs = []
+        with cf.ThreadPoolExecutor(3) as x:
+            for a in cf.as_completed([x.submit(self.executer, e) for e in ensemble]):
+                if a.exception():
+                    erreurs.append(a.exception())
+        if erreurs:
+            raise erreurs[0] if len(erreurs) == 1 else Refus("Plusieurs étapes à corriger", [d for e in erreurs for d in (getattr(e, "defauts", None) or [str(e)])])
+        for e in ordre:
+            if e == "compilation":
+                # La reprise d'une compilation en cache doit aussi relire les preuves.
+                from .qa3d.dossier import exiger_validation
+                exiger_validation(self.d, self.concept)
+            if e not in ("concept", "carte", "modeles", "sons"):
+                # Même un résultat en cache doit relire la couverture.
+                demarche.exiger(self, e)
+                repository.exiger(self, e, None if e == "livraison" else ressources)
+                if e == "livraison":
+                    repository_learning.exiger(self)
+                self.executer(e)
 
 
 def _nu(defauts):
@@ -422,10 +451,15 @@ def nouveau(identifiant, demande, ou=None):
         f.mkdir(parents=True, exist_ok=False)
     except FileExistsError as e:
         raise Refus("Ce projet existe déjà", [f'Consulter son état avec python -m usine etat "{d}"']) from e
-    ecrire(f / "demande.json", dict(demande=demande, date=datetime.now().strftime("%d/%m/%Y %H:%M")))
+    lot_repository = repository_learning.nouvel_identifiant()
+    ecrire(f / "demande.json", dict(demande=demande, date=datetime.now().strftime("%d/%m/%Y %H:%M"),
+                                    repository_engine=3, lot_repository=lot_repository))
+    ecrire(f / repository_learning.VERSION, {"schema": 3, "lot": lot_repository})
     ecrire(f / "audit.json", audit.base())
     demarche.completer(f)
-    repository.preparer(Production(d))
+    p = Production(d)
+    repository.preparer(p)
+    repository_learning.initialiser(p)
     return d
 
 

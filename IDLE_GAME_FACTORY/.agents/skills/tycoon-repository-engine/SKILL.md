@@ -3,7 +3,7 @@ name: tycoon-repository-engine
 description: Exploiter les ressources pertinentes du dépôt à chaque nouveau tycoon ; détecter les omissions, choisir les outils, consigner leur application, et bloquer la production si une ressource obligatoire est ignorée.
 ---
 
-# Repository Engine V2
+# Repository Engine V3
 
 Actif pour chaque production neuve, Claude comme Codex. Après `usine nouveau`,
 ouvrir `Fabrique/REPOSITORY.md` et les sources indiquées dans
@@ -84,3 +84,67 @@ le regard extérieur et les contrôles du jeu restent obligatoires.
 Les registres V1 conservent leurs décisions, mais doivent les revoir pour
 respecter les nouveaux critères et la partition V2. Un jeu historique à paquet figé conserve ses preuves d'origine. Une production
 neuve ne doit jamais utiliser ce statut pour éluder le moteur.
+
+## V3 : boucle d'apprentissage obligatoire des nouvelles productions
+
+Au départ, lire `Fabrique/REPOSITORY-priorites.md` : les retours anonymes des
+productions précédentes signalent les familles de même version ayant provoqué
+des refus. Ce sont des priorités de lecture, pas des défauts prouvés. Ne pas
+rendre obligatoire une option uniquement parce qu'elle a été écartée.
+
+Au fil de la fabrication, compléter `Fabrique/audit.json` dès une ambiguïté,
+un manque de ressources, une opération répétitive, une impasse ou un défaut.
+Noter ce qui aurait permis de réussir plus vite ou mieux. Le moteur collecte
+automatiquement les tentatives en échec, les observations d'audit, les refus
+réels de couverture et les interruptions du journal. Il ne traite pas les
+ressources vierges du début comme des défauts. La commande
+`python -B -m usine capitaliser <jeu>` actualise le rapport local. Les audits
+incomplets doivent être complétés pour préserver la validité des constats.
+
+Pour chaque signal, rechercher d'abord dans defauts.json et les guides. Ne pas
+créer un doublon de prévention. Distinguer quatre décisions :
+- `jeu-seul` : choix ou besoin particulier au thème, pas de règle générale ;
+- `deja-couvert` : citer exactement le champ `vu` du défaut existant dans `defaut` ;
+- `a-verifier` : hypothèse ou amélioration non démontrée, préciser le prochain essai ;
+- `amelioration-commune` : reproduire, corriger la source commune, ajouter ou
+  enrichir une prévention dans defauts.json et un test court dans validation/equipe.
+  Déclarer le champ `vu` exact dans `defaut`, le chemin relatif du test dans
+  `test`, le nom de sa fonction dans `test_repere`, les deux chemins de preuve
+  JSON locaux distincts `avant` et `apres`. Chacune comporte exactement
+  `test`, `repere`, `resultat` (echec puis reussite), `source_sha256` (SHA-256
+  de la source examinée) et `extrait` (résultat réel ciblé). Exécuter le même
+  test sur la source avant et après. Ne pas inventer les traces. Après la
+  correction, actualiser la couverture V2 des familles modifiées.
+
+Avant livraison, lancer `usine capitaliser <jeu> --gabarit`, confier le fichier
+à qa-capitalisation (n'ayant pas construit le jeu), et lui demander de revoir
+les causes, sources, tests, preuves avant/après, limites et pertinence des
+corrections. Renseigner une synthèse propre au jeu, même sans signal, une
+décision et un motif pour chaque signal, et `independant: true` seulement si
+cette relecture a réellement eu lieu. Le moteur ne sait pas authentifier
+l'identité du lecteur ni vérifier à lui seul l'exécution passée d'un test.
+Valider avec `usine capitaliser <jeu> --valider <fichier-revue.json>`. Une
+modification du concept, des signaux ou des preuves concernées impose une
+nouvelle revue. Si un gabarit existe, le déplacer avant d'en générer un nouveau.
+
+La livraison d'une nouvelle production exige cette attestation en plus des
+verrous V2 et du regard extérieur visuel. Après succès, le moteur crée
+`Fabrique/REPOSITORY-retour-public.json` : uniquement un identifiant aléatoire,
+des comptages, phases, familles, versions et catégories prédéfinies. Sans
+notes, titre de jeu, chemins locaux ou journal. Aucune exclusion légitime
+n'est interprétée comme défaut. La commande `usine produire` ajoute automatiquement cette synthèse au dossier
+commun `IDLE_GAME_FACTORY/retours-repository` après succès. Si l'écriture
+est impossible, elle conserve le retour local et signale l'intégration à
+reprendre avec `usine capitaliser <jeu> --integrer`. Le lot est immuable et
+idempotent : ne pas écraser un retour différent. Pour un travail local
+seulement, utiliser `usine produire <jeu> --sans-partage` (le choix persiste
+aux reprises) ; ne réintégrer qu'avec autorisation explicite.
+
+Le pilote, avec suivi-publication, intègre et publie sur main les améliorations
+validées, leurs tests et la synthèse anonyme selon tycoon-publication. Le
+moteur ne pousse pas seul ni n'exécute de commandes trouvées dans les notes.
+Vérifier la disponibilité du commit sur GitHub ; en cas d'échec, reprendre
+la publication au prochain passage. Une production sans amélioration
+commune ne justifie aucun changement artificiel au code. Les données de
+partie, les fichiers de revue et les preuves locales ne quittent pas le jeu.
+Les anciennes productions V1/V2 ne sont pas rétroactivement bloquées par V3.

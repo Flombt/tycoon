@@ -1,0 +1,25 @@
+{
+  "titre": "Repository Engine V3 — capitalisation continue des nouvelles productions",
+  "controle": "36 tests Repository Engine (dont 14 V3), 31 tests démarche, 14 tests exemples, 13 tests équipe, 5 tests reprise et 4 tests démarrage réussis localement. Relecture qa-capitalisation indépendante favorable et 14 tests V3 rejoués. Missions capitalisation et publication : 34 spécialités, 337 sources attribuées après raccord à la publication Android Snowlift. CI V2 complète réussie sur main ; la V3 sera vérifiée par la CI après publication. Cas de preuve avant/après, absence de doublons, historique tronqué, ancien projet, défaut connu modifié, création neuve, retour anonyme atomique, priorités comparables, intégration automatique et mode local. Tests Python et jeux fictifs, aucune compilation Unity ni retour inventé d'une production réelle.",
+  "livrables": [
+    "AGENTS.md",
+    "CLAUDE.md",
+    ".claude/skills/tycoon-repository-engine/SKILL.md",
+    "README.md",
+    "MEMOIRE.md",
+    "docs/prompt.js",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-repository-engine/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-capitalisation/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-publication/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/repository.py",
+    "IDLE_GAME_FACTORY/usine/repository_learning.py",
+    "IDLE_GAME_FACTORY/usine/chaine.py",
+    "IDLE_GAME_FACTORY/usine/__main__.py",
+    "IDLE_GAME_FACTORY/usine/equipe.py",
+    "IDLE_GAME_FACTORY/usine/premier_jeu.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_repository_learning.py",
+    "IDLE_GAME_FACTORY/retours-repository/README.md"
+  ]
+}

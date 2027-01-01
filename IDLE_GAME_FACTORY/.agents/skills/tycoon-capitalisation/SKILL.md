@@ -37,6 +37,10 @@ Le brouillon détaillé signale la rubrique qui contient une adresse de contact,
 
 Le sommaire Markdown regroupe les symptômes par domaine. Pour citer une observation depuis un bilan, reprendre le fragment stable du sommaire. Le contrôle de `usine/references.py` examine les chemins, la casse et les renvois explicites vers les constats dans `docs/experiences`. Si un ancien bilan cite une source déplacée, rétablir un chemin valide ou rattacher la citation à la révision historique concernée. Relire le sens des renvois et les preuves illustrées.
 
+## Boucle Repository Engine V3
+
+Pour chaque nouveau jeu, suivre le [parcours V3](../tycoon-repository-engine/SKILL.md) : le journal et les observations sont collectés automatiquement. Classifier tous les signaux, sceller le témoin commun et sa revue indépendante, puis intégrer le retour anonyme après livraison. Les constats privés restent locaux. Une amélioration n'est réutilisable qu'après correction et vérification de la cause ; ne pas créer un défaut artificiel pour un jeu sans incident commun.
+
 ## Choisir une action durable
 
 | Signal | Travail à faire |

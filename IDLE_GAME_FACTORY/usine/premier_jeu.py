@@ -232,7 +232,7 @@ Ouvre les images suivantes de {nom}, puis choisis le cadre, la densité et les g
 
 Suis dans l’ordre les onze étapes obligatoires en tête de IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md.
 La chaîne refuse d’avancer sans la preuve de chaque étape. `python -B -m usine etat <jeu>` dit laquelle manque.
-Dès la création, ouvre Fabrique/REPOSITORY.md et applique le Repository Engine avec `python -B -m usine ressources <jeu>`. Prépare les lots avec `--gabarit <phase>` : sélectionne les chemins requis et justifie chaque unité écartée. Chaque phase refuse les ressources sans décision et preuve.
+Dès la création, ouvre Fabrique/REPOSITORY.md et applique le Repository Engine avec `python -B -m usine ressources <jeu>`. Prépare les lots avec `--gabarit <phase>` : sélectionne les chemins requis et justifie chaque unité écartée. Chaque phase refuse les ressources sans décision et preuve. Lis aussi Fabrique/REPOSITORY-priorites.md. Capitalise dès la découverte ; avant livraison, `usine capitaliser <jeu> --gabarit` puis revue indépendante et `--valider`. Après livraison réussie, `--integrer` et publication des progrès du kit.
 Applique aussi IDLE_GAME_FACTORY/.agents/skills/tycoon-notifications/SKILL.md pour choisir le rappel de l’étape 2.
 Les commandes se lancent depuis IDLE_GAME_FACTORY. Points à ne pas oublier pendant ces étapes :
 

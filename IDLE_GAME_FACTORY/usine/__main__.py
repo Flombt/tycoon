@@ -94,6 +94,7 @@ def main():
     q.add_argument("--ou", type=Path, help="dossier parent des jeux")
     q.add_argument("--id", help="nouvel identifiant en cas de variante")
     q = s.add_parser("produire"); q.add_argument("jeu", nargs="?"); q.add_argument("--jusque", default="livraison", choices=list(chaine.ETAPES))
+    q.add_argument("--sans-partage", action="store_true", help="conserver le retour V3 uniquement dans ce jeu, y compris les reprises")
     q = s.add_parser("etat"); q.add_argument("jeu", nargs="?")
     q = s.add_parser("ressources", help="plan de couverture Repository Engine et preuves par jeu")
     q.add_argument("jeu")
@@ -109,6 +110,12 @@ def main():
     q.add_argument("--retenir", action="append", help="chemin du dépôt retenu dans un catalogue (répéter)")
     q = s.add_parser("comparer-ressources", help="comparer deux bilans V2 sans notes privées")
     q.add_argument("avant", type=Path); q.add_argument("apres", type=Path)
+    q = s.add_parser("capitaliser", help="Repository Engine V3 : signaux, revue et retour anonyme")
+    q.add_argument("jeu")
+    choix = q.add_mutually_exclusive_group()
+    choix.add_argument("--gabarit", action="store_true", help="préparer la revue indépendante")
+    choix.add_argument("--valider", type=Path, help="attester la revue et les preuves réellement vérifiées")
+    choix.add_argument("--integrer", action="store_true", help="intégrer le retour anonyme après livraison, sans pousser")
     q = s.add_parser("regard", help="préparer la revue visuelle d’un agent qui n’a pas construit le jeu, ou lire son verdict")
     q.add_argument("jeu", nargs="?"); q.add_argument("--verdict", action="store_true", help="contrôler le verdict enregistré")
     q = s.add_parser("audit", help="actualiser les rapports locaux HTML et Markdown des dix domaines de production")
@@ -162,9 +169,10 @@ def main():
                  'Puis préparer les modèles et leur revue 3D avant la compilation.')
             dire("  Étape 2 du skill : ouvrir les images, lire les cinq skills de conception.")
             dire(f"  Repository Engine · {d / 'Fabrique/REPOSITORY.md'} · traiter les ressources avant chaque phase.")
+            dire(f"  Apprentissage V3 · {d / 'Fabrique/REPOSITORY-priorites.md'} · capitaliser au fil des étapes.")
         elif o.quoi == "produire":
             p = chaine.Production(chaine.trouver(o.jeu))
-            p.produire(o.jusque)
+            p.produire(o.jusque, partager_retour=not o.sans_partage)
             dire(chaine.resume(p, livrer=o.jusque == "livraison"))
         elif o.quoi == "etat":
             dire(chaine.resume(chaine.Production(chaine.trouver(o.jeu))))
@@ -200,6 +208,21 @@ def main():
         elif o.quoi == "comparer-ressources":
             from . import repository
             dire(repository.comparer(o.avant, o.apres))
+        elif o.quoi == "capitaliser":
+            from . import repository_learning as apprentissage
+            p = chaine.Production(chaine.trouver(o.jeu))
+            with chaine.Verrou(p.f):
+                p._charger()
+                if o.gabarit:
+                    dire(f"Revue à confier à qa-capitalisation · {apprentissage.gabarit(p)}")
+                elif o.valider:
+                    apprentissage.valider(p, o.valider)
+                    dire("Revue de capitalisation enregistrée ; vérifier les améliorations et leur publication.")
+                elif o.integrer:
+                    dire(f"Retour anonyme intégré · {apprentissage.integrer(p)} · suivre tycoon-publication.")
+                else:
+                    q = apprentissage.collecter(p)
+                    dire(f"{len(q['signaux'])} signaux · {p.f / apprentissage.RAPPORT}")
         elif o.quoi == "regard":
             from . import regard
             dossier = chaine.trouver(o.jeu)
@@ -216,6 +239,9 @@ def main():
             with chaine.Verrou(p.f):
                 p._charger()
                 bilan = audit.generer(p, partage=o.partage, reference=o.reference)
+                from . import repository_learning
+                if repository_learning.actif(p):
+                    repository_learning.collecter(p)
                 dire(f"Bilan de production · {bilan.with_suffix('.html')}")
                 dire(f"Version Markdown · {bilan}")
                 dire(f"Chiffres sans texte libre · {p.f / 'AUDIT-chiffres.md'}")

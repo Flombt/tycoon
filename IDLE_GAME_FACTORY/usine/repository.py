@@ -203,7 +203,7 @@ def _preuve(p, nom, repere=None):
     if not isinstance(nom, str) or not nom or "\\" in nom or ":" in nom:
         raise ValueError("chemin relatif au jeu attendu")
     relatif = Path(nom)
-    if relatif.is_absolute() or ".." in relatif.parts or relatif.name in (FICHE, RAPPORT, BILAN) or relatif.name.startswith("REPOSITORY-lot-"):
+    if relatif.is_absolute() or ".." in relatif.parts or relatif.name.casefold() == FICHE.casefold() or relatif.name.casefold().startswith("repository-") or relatif.name.casefold() == RAPPORT.casefold():
         raise ValueError("preuve extérieure ou autoréférentielle")
     fichier = (p.d / relatif).resolve()
     if not fichier.is_relative_to(p.d.resolve()) or not fichier.is_file() or not fichier.stat().st_size:
@@ -543,5 +543,10 @@ def exiger(p, phase, ressources=None):
         if etats[n] not in ("appliqué", "écarté", "hérité"):
             erreurs.append(f"{n} · {etats[n]} · {r['phase']}")
     if erreurs:
+        from . import repository_learning
+        try:
+            repository_learning.noter_couverture(p, phase, ressources, etats)
+        except (Refus, OSError, ValueError):
+            erreurs.append("Capitalisation V3 : journal de couverture à vérifier ; le refus initial reste valable.")
         raise Refus("Repository Engine : ressources à traiter avant " + phase,
                     erreurs + [f"Consulter Fabrique/{RAPPORT} et utiliser usine ressources <jeu>."])
