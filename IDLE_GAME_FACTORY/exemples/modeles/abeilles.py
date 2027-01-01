@@ -9,7 +9,7 @@ from math import cos, sin, tau, pi
 import communs
 from vf import PILE
 from gabarits import (
-    allees_manege, box, boule, cyl, emit, employe, gabarit, loft, mobile, part, place, poutre, s, tube,
+    allees_manege, box, boule, cyl, emit, employe, gabarit, loft, mobile, part, place, poutre, s, totem, tube,
 )
 
 
@@ -55,13 +55,6 @@ def pot(x, y, z, r):
     cyl((x, y, z + r * 1.78), r * .86, r * .3, 'framboise', 14, r * .9)
     if r > .26:
         boule((x, y - r * .96, z + r * .83), r * .33, 'teal', 8, 5, (1, .21, 1))
-
-
-def fruit(x, y, z, r):
-    boule((x, y, z), r, 'framboise', 11, 6, (1, 1, .94))
-    tube([(x, y, z + .6*r), (x + .14*r, y, z + 1.18*r)], .09*r, 'sombre')
-    boule((x + .36*r, y, z + 1.08*r), .4*r, 'feuille2', 8, 5, (1.32, .62, .32), rot=(0, -18, 30))
-    boule((x - .32*r, y - .76*r, z + .46*r), .125*r, 'panneau3', 7, 4, (1, .6, 1.35))
 
 
 def pommier(rose=False):
@@ -161,25 +154,16 @@ def toit(w, d, y, z, col, bord):
     return z + h + .275
 
 
-def gaufre(x, y, z, r):
-    # Palet croustillant, quadrillage et noisette de crème.
-    tube([(x,y+.11*r,z), (x,y-.11*r,z)], r, 'orange', 16)
-    for t in (-.6, -.2, .2, .6):
-        w = 1.89*r*math.sqrt(1-t*t)
-        box((x+t*r, y-.131*r, z), (.11*r, .075*r, w), 'jaune', b=0)
-        box((x, y-.16*r, z+t*r), (w, .072*r, .11*r), 'or_', b=0)
-    boule((x+.4*r,y-.26*r,z+.28*r),r*.33,'creme',9,5)
+PRODUITS = {'gaufres': 'gaufre', 'pomme': 'jus'}
 
 
 def symbole(nom, h, r):
     if nom == 'accueil':
         abeille(0, .35, h+.74*r, r)
-    if nom == 'pomme':
-        fruit(0, .35, h+.88*r, r)
+    if nom in PRODUITS:
+        totem(PRODUITS[nom], (0, .5, h), r + .21)
     if nom == 'comptoir':
         pot(0, .35, h, .83*r)
-    if nom == 'gaufres':
-        gaufre(0, .35, h+.92*r, r)
 
 
 def bac(x, y, m, d=.68):
@@ -221,10 +205,8 @@ def pavillon(n):
             box((x-.246, front-.219, 1.077), (.235,.018,.105), 'menthe', b=0)
             # La vitrine reste devant le store, sur la partie plane de la tablette.
             etal = front - .145
-            if nom == 'gaufres':
-                gaufre(x+.24,etal,1.105,.206)
-            elif nom == 'pomme':
-                fruit(x+.24,etal,1.102,.202)
+            if nom in PRODUITS:
+                totem(PRODUITS[nom], (x+.24, etal, .918), .206)
             elif nom == 'comptoir':
                 pot(x+.24,etal,.918,.179)
             else:
