@@ -59,7 +59,7 @@ namespace MobileTycoon.Park
             sheet.EnableInClassList("long-heading", f.label.Length >= 19);
             focusedRow = 0;
             Rank();
-            Metrics(("File", HudSymbol.People), ("Places", HudSymbol.Seats), ("Par min", HudSymbol.Bonus), ("Tarif", HudSymbol.Coin));
+            Metrics(("File", HudSymbol.People), ("Place", HudSymbol.Seats), ("Par min", HudSymbol.Bonus), ("Tarif", HudSymbol.Coin));
             rows = new[] { Build(Upgrade.Level, i, 0, symbol), Build(Upgrade.Speed, i, 1, HudSymbol.Timer), Build(Upgrade.Fare, i, 2, HudSymbol.Fare) };
             followButton = Action("suivre", "Suivre un visiteur", () => host.Follow(i), true);
             draw = DrawFacility;
@@ -77,7 +77,7 @@ namespace MobileTycoon.Park
             sheet.AddToClassList("service");
             focusedRow = 0;
             Rank();
-            Metrics(("Places", HudSymbol.Car), ("Navette", HudSymbol.Shuttle), ("Visiteurs", HudSymbol.People), ("Note", HudSymbol.Sparkles));
+            Metrics(("Place", HudSymbol.Car), ("Navette", HudSymbol.Shuttle), ("Visiteurs", HudSymbol.People), ("Note", HudSymbol.Sparkles));
             rows = new[] { Build(Upgrade.Parking, 0, 0, HudSymbol.Stall) };
             draw = DrawParking;
             DrawParking();
@@ -251,18 +251,20 @@ namespace MobileTycoon.Park
             bool works = Sim.Building(i), live = level > 0;
             if (!live || works) focusedRow = 0;
             stars.Set(level, limit);
-            caption.text = works ? "Travaux" : live ? "Niveau " + level : "À ouvrir";
+            caption.text = works ? "Travaux" : live ? "" : "À ouvrir";
+            Visible(caption, caption.text.Length > 0);
             portrait.Construction(!live);
             var a = Sim.Now(i);
             Metric(0, live ? $"{Sim.Waiting(i)} / {a.Queue}" : "–");
-            Metric(1, live ? $"{Sim.Active(i)} / {a.Slots}" : "–");
+            Metric(1, live ? a.Slots.ToString() : "–");
             Metric(2, live ? Rate(a.PerMinute) : "–");
             Metric(3, f.fare == 0 ? "Gratuit" : Money(Sim.Income(live ? a.Fare : Sim.Fare(i, 1, 1))));
             var up = Sim.Preview(i, next, s.speed, s.fare);
             string places = up.Slots != a.Slots || level == limit ? "places" : up.Queue != a.Queue ? "file" : "min";
             string waitingFor = !s.draining ? null : f.batch && s.runUntil > Sim.Tick ? "Fin du tour" : "Derniers clients";
-            DrawRow(rows[0], 0, live ? "Agrandir" : "Projet", !live ? "" : places == "places" ? level == limit ? a.Slots + " pl." : a.Slots.ToString() : places == "file" ? "File " + a.Queue : Rate(a.PerMinute),
-                !live ? up.Slots + (up.Slots > 1 ? " places" : " place") : places == "places" ? up.Slots + " pl." : places == "file" ? up.Queue.ToString() : Rate(up.PerMinute),
+            string axis = !live || places == "places" ? "Place" : places == "file" ? "File" : "Par min";
+            DrawRow(rows[0], 0, axis, !live ? "" : places == "places" ? a.Slots.ToString() : places == "file" ? a.Queue.ToString() : Rate(a.PerMinute),
+                !live || places == "places" ? up.Slots.ToString() : places == "file" ? up.Queue.ToString() : Rate(up.PerMinute),
                 level, limit, works, Sim.BuildProgress(i), !live, waitingFor);
             Visible(rows[1].Card, live && !works);
             Visible(rows[2].Card, live && !works && f.fare > 0);
@@ -288,13 +290,14 @@ namespace MobileTycoon.Park
             bool works = Sim.State.parkingAt != 0;
             stars.Set(level, limit);
             stars.style.maxWidth = 136;
-            caption.text = works ? "Travaux" : "Niveau " + level;
+            caption.text = works ? "Travaux" : "";
+            Visible(caption, caption.text.Length > 0);
             Metric(0, a.stalls.ToString());
-            Metric(1, a.shuttleSeats > 0 ? a.shuttleSeats + " pl." : "–");
+            Metric(1, a.shuttleSeats > 0 ? a.shuttleSeats.ToString() : "–");
             Metric(2, Sim.Visitors.Count.ToString());
             Metric(3, HudText.Decimal(1 + Sim.State.rating * 4) + " / 5");
             string waitingFor = works && Sim.Tick >= Sim.State.parkingAt ? "Voie occupée" : null;
-            DrawRow(rows[0], 0, "Places", a.stalls.ToString(), b.stalls + " places", level, limit, works, Sim.ParkingBuildProgress, false, waitingFor);
+            DrawRow(rows[0], 0, "Place", a.stalls.ToString(), b.stalls.ToString(), level, limit, works, Sim.ParkingBuildProgress, false, waitingFor);
         }
 
         // ------------------------------------------------------------ park list and notebook
@@ -336,7 +339,7 @@ namespace MobileTycoon.Park
                 {
                     int level = Sim.State.facilities[at].level;
                     if (expansion?.Index == at)
-                        return ($"Niv. {level} · {f.levels[level - 1].slots} → {f.levels[level].slots} pl.", true);
+                        return ($"Place · {f.levels[level - 1].slots} → {f.levels[level].slots}", true);
                     if (level > 0) return (Sim.Building(at) ? "Travaux" : "Niveau " + level, true);
                     if (f.zone >= Sim.State.zones) return (Site.zones[f.zone].label, false);
                     return (Sim.Building(at) ? "Travaux" : "À ouvrir · " + Money(Math.Max(0, Sim.Quote(Upgrade.Level, at).Cost)), false);

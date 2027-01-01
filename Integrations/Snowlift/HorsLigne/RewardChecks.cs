@@ -17,13 +17,21 @@ class RewardChecks
         Advance(w,299); Check(w.offer==VisitOffer.None && w.CooldownSecondsRemaining==1,"no intervening alternative");
         Advance(w,1); Check(w.offer==VisitOffer.Coach && w.OfferSecondsRemaining==300,"alternate real bus after cooldown");
         long cash=100; long stamp=w.shownAt;
-        Check(w.Redeem(VisitOffer.Coach,stamp,ref cash) && w.queue==50 && !w.Redeem(VisitOffer.Coach,stamp,ref cash),"50 visitors once only");
+        Check(!w.Redeem(VisitOffer.Coach,stamp,ref cash,false) && w.queue==0,"locked or stale callback cannot redeem");
+        Check(w.Redeem(VisitOffer.Coach,stamp,ref cash,true) && w.queue==30 && !w.Redeem(VisitOffer.Coach,stamp,ref cash,true),"30 visitors once only");
         w=w.Copy(); w.Validate(); Advance(w,299);
         Check(w.offer==VisitOffer.None && w.CooldownSecondsRemaining==1,"saved cooldown after successful claim");
         Advance(w,1); Check(w.offer==VisitOffer.Flight && !w.Dismiss(VisitOffer.Coach,stamp),"flight and stale callback protected");
         stamp=w.shownAt; Check(w.Dismiss(VisitOffer.Flight,stamp) && w.CooldownSecondsRemaining==300,"dismissed reward starts cooldown");
         w=new GuestWallet(); Advance(w,1000,true,false);
         Check(w.offer==VisitOffer.None,"offline unavailable provider offers nothing");
+        w=new GuestWallet{flightAt=long.MaxValue}; Advance(w,1000,coach:false);
+        Check(w.offer==VisitOffer.None,"locked bus never offered");
+        Advance(w,1,coach:true); Check(w.offer==VisitOffer.Coach,"unlocked bus offered");
+        stamp=w.shownAt; Advance(w,1,visible:false,coach:false);
+        Check(w.offer==VisitOffer.None && !w.Redeem(VisitOffer.Coach,stamp,ref cash,true),"lost eligibility invalidates old button");
+        w=new GuestWallet{queue=GuestWallet.LegacyCoachSize}; w.Validate();
+        Check(w.Copy().queue==50,"previous durable 50-person queue preserved");
         w=new GuestWallet{clock=100,shownAt=24,flightAt=504,coachAt=180}; Advance(w,1);
         Check(w.CooldownSecondsRemaining==223 && w.offer==VisitOffer.None,"old cooldown migration");
     }

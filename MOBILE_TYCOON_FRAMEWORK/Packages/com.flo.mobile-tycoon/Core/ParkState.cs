@@ -14,7 +14,7 @@ namespace MobileTycoon.Park
         public const int CurrentSchema = 3;
         public Tycoon.Commerce.GuestWallet wallet = new Tycoon.Commerce.GuestWallet();
         public long coachArrival, coachEnd, nextPassenger;
-        public int delivered, returned;
+        public int delivered, returned, coachSize;
         public int schema = CurrentSchema;
         public string site;
         public long tick, coins, earned, lastUtc, ticket;

@@ -19,7 +19,7 @@ namespace MobileTycoon.Park
         }
         public bool Trial => Unlimited;
         public bool HasEvent => !string.IsNullOrWhiteSpace(Site.eventName);
-        public bool CoachAvailable => HasEvent && state.coachArrival == 0 && Wallet.queue == 0;
+        public bool CoachAvailable => HasEvent && state.parkingLevel > 1 && state.coachArrival == 0 && Wallet.queue == 0;
         long MinuteFloor => Math.Max(1L,Site.facilities[gate].fare * 2L);
         public long StandardMinute => Wallet.QuoteMinute((long)IncomePerMinute,MinuteFloor);
         public void Apply(GuestWallet next,long cash) { state.wallet = next; state.coins = cash; }
@@ -46,7 +46,8 @@ namespace MobileTycoon.Park
         public float CoachProgress => state.coachArrival == 0 ? 0 :
             Math.Clamp((state.coachEnd > 0 ? state.coachEnd - Tick : Tick + Travel - state.coachArrival) / (float)Travel, 0, 1);
 
-        // Independent of the public shuttle timetable and paid parking level.
+        // Eligibility requires the completed parking upgrade, but previously earned passengers
+        // always travel (even after a season reset). Independent of the public shuttle timetable.
         // Each person reserves an actual place, uses the counter and walks back to this same bay.
         void ServiceCoach()
         {
@@ -54,7 +55,8 @@ namespace MobileTycoon.Park
             {
                 if (Wallet.queue == 0) return;
                 // On season changes, passengers who already bought their ticket never appear twice.
-                state.delivered = state.returned = GuestWallet.CoachSize-Wallet.queue;
+                state.coachSize = Wallet.queue;
+                state.delivered = state.returned = 0;
                 state.coachArrival = Tick + Travel;
                 state.nextPassenger = state.coachArrival + Hz / 2;
             }

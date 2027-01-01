@@ -556,12 +556,42 @@ static class Epreuves
         double_.State.boostThrough = double_.Tick;
         Non(double_.BoostTicksLeft != 0, "le bonus ne s'arrête pas");
 
+        // The bank also compiles frozen historical packages: probe the newer contract without
+        // requiring fields/methods that those historical packages did not contain.
+        int rewardCount = Tycoon.Commerce.GuestWallet.CoachSize;
+        var coachSizeField = typeof(ParkState).GetField("coachSize");
+        int legacyCount = (int)(typeof(Tycoon.Commerce.GuestWallet).GetField("LegacyCoachSize")?.GetRawConstantValue() ?? rewardCount);
+        var gatedRedeem = typeof(Tycoon.Commerce.GuestWallet).GetMethod("Redeem", new[] {
+            typeof(Tycoon.Commerce.VisitOffer), typeof(long), typeof(long).MakeByRefType(), typeof(bool) });
+        bool RedeemCoach(Tycoon.Commerce.GuestWallet wallet,long stamp,ref long cash,bool eligible)
+        {
+            if (gatedRedeem == null) return eligible && wallet.Redeem(Tycoon.Commerce.VisitOffer.Coach,stamp,ref cash);
+            object[] args = { Tycoon.Commerce.VisitOffer.Coach, stamp, cash, eligible };
+            bool granted=(bool)gatedRedeem.Invoke(wallet,args);
+            cash=(long)args[2];
+            return granted;
+        }
+
         // Départ et fin de partie, navette verrouillée puis en service, relecture en plein débarquement.
         if (!string.IsNullOrWhiteSpace(s.eventName))
         {
             foreach (bool full in new[] { false, true })
             {
                 var sim = full ? ParkSession.Complete(s) : new ParkSession(s);
+                if (!full && gatedRedeem != null)
+                {
+                    Non(sim.CoachAvailable,"car offert avant l'agrandissement du parking");
+                    var locked=sim.Wallet; locked.flightAt=long.MaxValue;
+                    for (int t=0;t<500;t++) locked.MapSecond(sim.StandardMinute,sim.CoachAvailable,true);
+                    Non(locked.offer != Tycoon.Commerce.VisitOffer.None,"offre de car alors que le parking est verrouillé");
+                    sim.Apply(new Tycoon.Commerce.GuestWallet(),sim.Coins);
+                    sim.Unlimited=true;
+                    Non(!sim.Buy(sim.Quote(Upgrade.Parking,0)),"achat de parking refusé");
+                    Non(sim.CoachAvailable,"car offert pendant la construction");
+                    for(int t=0;t<180*ParkSession.Hz && sim.State.parkingAt!=0;t++) sim.Step();
+                    sim.Unlimited=false;
+                    Non(!sim.CoachAvailable,"car toujours verrouillé après l'agrandissement");
+                }
                 long cash = sim.Coins;
                 var w = sim.Wallet;
                 for (int t = 0; t < Tycoon.Commerce.GuestWallet.FirstFlight; t++) w.MapSecond(sim.StandardMinute,sim.CoachAvailable,true);
@@ -575,7 +605,9 @@ static class Epreuves
                     Non(w.offer != Tycoon.Commerce.VisitOffer.None || (int)cooldown.GetValue(w) != 1,
                         "une offre a contourné le délai commun de repos");
                     w.MapSecond(sim.StandardMinute,sim.CoachAvailable,true);
-                    Non(w.offer != Tycoon.Commerce.VisitOffer.Coach || w.OfferSecondsRemaining != Tycoon.Commerce.GuestWallet.Stay,
+                    var remaining=w.GetType().GetProperty("OfferSecondsRemaining");
+                    Non(w.offer != Tycoon.Commerce.VisitOffer.Coach ||
+                        (remaining != null && (int)remaining.GetValue(w) != Tycoon.Commerce.GuestWallet.Stay),
                         "excursion absente à la fin du délai commun");
                 }
                 else
@@ -583,7 +615,9 @@ static class Epreuves
                     // Témoin de l’ancien portefeuille uniquement pour les paquets historiques.
                     for (int t = 24; t < 180; t++) w.MapSecond(sim.StandardMinute,sim.CoachAvailable,true);
                 }
-                Non(!w.Redeem(Tycoon.Commerce.VisitOffer.Coach,w.shownAt,ref cash), "excursion refusée");
+                if (gatedRedeem != null)
+                    Non(RedeemCoach(w,w.shownAt,ref cash,false),"car crédité par un ancien rappel devenu inéligible");
+                Non(!RedeemCoach(w,w.shownAt,ref cash,sim.CoachAvailable), "excursion refusée");
                 sim.Apply(w,cash);
                 string id = full ? "maximum" : "ouverture";
                 int seen = 0, served = 0, lastDrop = 0, lastReturn = 0;
@@ -619,14 +653,14 @@ static class Epreuves
                         sim.Changed += Sale;
                     }
                     if (sim.State.delivered > seen) lastDrop = step + 1;
-                    if (lastReturn == 0 && sim.State.returned == 50) lastReturn = step + 1;
+                    if (lastReturn == 0 && sim.State.returned == rewardCount) lastReturn = step + 1;
                     seen = Math.Max(seen,sim.State.delivered);
                     if (sim.State.delivered + sim.State.returned != compte) { compte = sim.State.delivered + sim.State.returned; bouge = step; }
                 }
                 mesures["excursion_" + id + "_s"] = step / (double)ParkSession.Hz;
                 mesures["excursion_" + id + "_derniere_descente_s"] = lastDrop / (double)ParkSession.Hz;
                 mesures["excursion_" + id + "_dernier_retour_s"] = lastReturn / (double)ParkSession.Hz;
-                if (seen != 50 || served != 50 || programme.Count != 50 || sim.State.returned != 50 || !sim.CoachAvailable)
+                if (seen != rewardCount || served != rewardCount || programme.Count != rewardCount || sim.State.returned != rewardCount || !sim.CoachAvailable)
                 {
                     var encore = sim.Visitors.Where(v => v.car == ParkSession.Excursion)
                         .Select(v => $"{v.id} {v.phase} vers {(v.goal >= 0 ? s.facilities[v.goal].id : "le quai")}");
@@ -679,10 +713,18 @@ static class Epreuves
         int billetsRestants=0;
         if(saison.HasEvent)
         {
-            saison.Wallet.queue=Tycoon.Commerce.GuestWallet.CoachSize;
-            for (int k=0;k<160*ParkSession.Hz && saison.UnservedGroup>46;k++) saison.Step();
+            // The previously granted large group survives migration and season renewal.
+            saison.Wallet.queue=legacyCount;
+            if (coachSizeField != null)
+            {
+                saison.Step();
+                var legacy=copie(saison.State); coachSizeField.SetValue(legacy,0);
+                saison=new ParkSession(s,legacy);
+                Non((int)coachSizeField.GetValue(saison.State)!=legacyCount,"taille historique du car perdue");
+            }
+            for (int k=0;k<160*ParkSession.Hz && saison.UnservedGroup>legacyCount-4;k++) saison.Step();
             billetsRestants=saison.UnservedGroup;
-            Non(billetsRestants>=50 || billetsRestants<=0,"car partiellement servi introuvable");
+            Non(billetsRestants>=legacyCount || billetsRestants<=0,"ancien car partiellement servi introuvable");
             saison.Wallet.gems=137;
         }
         // Une minute achetée reste une minute jouable, même si le préremplissage
@@ -742,6 +784,7 @@ static class Epreuves
                 {
                     etat.coachArrival = 1;
                     etat.delivered = Tycoon.Commerce.GuestWallet.CoachSize;
+                    typeof(ParkState).GetField("coachSize")?.SetValue(etat,etat.delivered);
                     etat.returned = etat.delivered - 1;
                 }
                 var client = new Visitor { id = ++etat.nextVisitor, phase = Phase.Ride, paid = true, wants = 0,

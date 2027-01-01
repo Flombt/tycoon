@@ -1,5 +1,7 @@
 # Snowlift Valley — offres premium
 
+> **Version à jour :** après HorsLigne puis OffresPremium, appliquer [Interface30](../Interface30/README.md). Les anciennes quantités et commandes ci-dessous sont historiques ; les nouvelles offres sont de 30 visiteurs après achat et ouverture de l’arrêt, sans commande publique de 200 visiteurs.
+
 Cette refonte se pose **après** [HorsLigne](../HorsLigne/README.md), qui conserve le démarrage à 100 €, parking vide, circulation à droite, remplissage en quatre minutes, sauvegarde automatique et calendrier 5 + 5 minutes.
 
 - Raccourci 74 × 74 à droite, illustration originale, gain et échéance.

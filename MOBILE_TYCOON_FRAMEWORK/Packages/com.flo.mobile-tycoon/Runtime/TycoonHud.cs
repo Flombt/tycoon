@@ -178,7 +178,8 @@ namespace MobileTycoon
                 Show(button, i == 0 || current > 0);
                 button.SetEnabled(offer.Available);
                 string action = i == 0 ? (current == 0 ? "Construire" : "Capacité") : i == 1 ? "Vitesse" : "Tarif";
-                button.text = offer.Available ? $"{action}  ·  {Money(offer.Cost)}" : $"{action}  ·  {offer.Reason}";
+                bool poor = offer.Reason == "Solde insuffisant";
+                button.text = offer.Available || poor ? $"{action}  ·  {Money(offer.Cost)}" : $"{action}  ·  {offer.Reason}";
             }
         }
     }

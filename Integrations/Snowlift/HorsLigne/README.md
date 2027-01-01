@@ -1,5 +1,7 @@
 # Snowlift Valley 1.3.0 — hors ligne, offres et démarrage progressif
 
+> **Version à jour :** après HorsLigne puis OffresPremium, appliquer [Interface30](../Interface30/README.md). Les anciennes quantités et commandes ci-dessous sont historiques ; les nouvelles offres sont de 30 visiteurs après achat et ouverture de l’arrêt, sans commande publique de 200 visiteurs.
+
 Correctif sur copies de projets, sans écrasement des carrières ni des sources initiales. Le paquet versionné contient des deltas texte avec empreintes SHA-256, pas les projets Unity, les exécutables ou les sauvegardes.
 
 ## Appliquer

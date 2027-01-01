@@ -10,7 +10,7 @@ Partir du [guide des captures actuelles](snowlift.md). Les exemples de textes su
 - Écrire le moins possible : un nom, une valeur, un verbe. Pas de mission permanente, pas de message à chaque vente, pas d'explication de ce qui se voit.
 - **Ne jamais afficher la différence entre un prix et le solde**, ni « −123 », ni « Il manque… ». Bouton gris, verbe et prix.
 - Toujours « Tout au maximum » dans les réglages : il ouvre le jeu terminé, sans toucher à la partie.
-- Réserver la commande de test du bus de 200 visiteurs à Snowlift. Ne pas l’ajouter aux prochains jeux. L’offre facultative de 50 visiteurs est une mécanique distincte.
+- Supprimer toute commande visible du bus de 200 visiteurs, même dans Snowlift. Le car facultatif de 30 visiteurs est distinct de la navette et n’est disponible qu’après achat et ouverture de l’arrêt. Bloquer les rappels vidéo inéligibles.
 - Un glissement, un pincement ou la molette n'achètent jamais.
 - Retirer les phrases qui répètent la ligne du dessous. Treize menus du ski ont été validés ainsi, voir la planche du skill `tycoon-interface`.
 - Vitesse ×1. Portrait 486 × 864 sur Windows. Caméra orthographique, inclinaison 46°, rotation −11,5°, le domaine monte vers le haut à droite.

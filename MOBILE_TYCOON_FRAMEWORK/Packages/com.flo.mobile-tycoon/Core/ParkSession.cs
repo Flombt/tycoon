@@ -290,7 +290,7 @@ namespace MobileTycoon.Park
             state.wallet.NewSeason();
             state.wallet.queue = 0;
             state.coachArrival = state.coachEnd = state.nextPassenger = 0;
-            state.delivered = state.returned = 0;
+            state.delivered = state.returned = state.coachSize = 0;
             state.season++;
             state.coins = fresh.coins;
             state.facilities = fresh.facilities;
@@ -415,11 +415,16 @@ namespace MobileTycoon.Park
                 }
             }
             Need(state.coachArrival >= 0 && state.coachEnd >= 0 && state.nextPassenger >= 0 &&
-                state.returned >= 0 && state.returned <= state.delivered && state.delivered <= Tycoon.Commerce.GuestWallet.CoachSize &&
+                state.returned >= 0 && state.returned <= state.delivered && state.delivered <= Tycoon.Commerce.GuestWallet.LegacyCoachSize &&
                 state.returned + passengers == state.delivered, "suivi du car");
             if (state.coachArrival > 0)
-                Need(HasEvent && state.wallet.queue + state.delivered == Tycoon.Commerce.GuestWallet.CoachSize &&
+            {
+                // Older saves implicitly tracked a 50-person group, including those already served.
+                if (state.coachSize == 0) state.coachSize = Tycoon.Commerce.GuestWallet.LegacyCoachSize;
+                Need(HasEvent && state.coachSize > 0 && state.coachSize <= Tycoon.Commerce.GuestWallet.LegacyCoachSize &&
+                    state.wallet.queue + state.delivered == state.coachSize &&
                     (state.coachEnd == 0 || (passengers == 0 && state.wallet.queue == 0 && state.coachEnd > Tick)), "excursion");
+            }
             else Need(state.coachEnd == 0 && passengers == 0 &&
                 (state.wallet.queue == 0 || HasEvent), "réservation du car");
             // Saved before visits had an end: theirs starts counting now.

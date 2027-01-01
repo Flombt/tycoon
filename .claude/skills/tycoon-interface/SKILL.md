@@ -27,6 +27,8 @@ Les cadres rouges ont été supprimés dans treize menus : le résumé qui rép�
 
 ## Le texte d'un bouton respire
 
+Dans les fiches de capacité, afficher « Place » au-dessus du nombre seul (pas de « En ligne », « pl. » ni de suffixe). Supprimer les sous-titres de modèle/niveau et toute indication monétaire de manque. Le bouton porte « Améliorer », jamais « Améliorer +1 » ; prix exact visible même grisé. Aucun bouton public ou de réglages pour appeler un bus de 200 visiteurs.
+
 Aucun texte de bouton ne touche une icône, un bord ou une décoration. Laisser la largeur suivre le texte et réserver la place de l'icône et du pointillé, jamais une largeur fixe choisie pour un seul libellé. Le ticket « Gains ×2 » garde ses deux lignes centrées dans l'espace qui lui reste. La revue mesure ces écarts dans les trois formats, texte normal et agrandi, bonus actif et inactif, et garde les captures `8-ticket-*`. Un contact bloque la livraison.
 
 ## Vérifier

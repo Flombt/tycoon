@@ -197,15 +197,24 @@ namespace Tycoon.Commerce
             hero.Add(new TradeArt(flight ? theme.Icon : "bus",128,true));
             string gain=flight ? "+"+OfferValue(w.offerCash)+" pièces" : "+"+GuestWallet.CoachSize+" visiteurs";
             if (!VideoReady && store!=null) ready=OpenOffer;
-            var cta=Command(content,"voir-escale","market-wide",()=>Watch(flight?"event_cash":"event_coach",()=>
+            void Reopen()
             {
-                if (Commit((GuestWallet next,ref long cash)=>next.Redeem(kind,stamp,ref cash)))
-                {
-                    Result(flight ? gain : "Car réservé · "+GuestWallet.CoachSize+" visiteurs");
-                    if (!flight) OnCoach?.Invoke();
-                }
+                if (owner.Wallet.offer!=kind || owner.Wallet.shownAt!=stamp || (!flight && !owner.CoachAvailable)) Close();
                 else OpenOffer();
-            },OpenOffer));
+            }
+            var cta=Command(content,"voir-escale","market-wide",()=>
+            {
+                if (owner.Wallet.offer!=kind || owner.Wallet.shownAt!=stamp || (!flight && !owner.CoachAvailable)) { Close(); return; }
+                Watch(flight?"event_cash":"event_coach",()=>
+                {
+                    if (Commit((GuestWallet next,ref long cash)=>next.Redeem(kind,stamp,ref cash,owner.CoachAvailable)))
+                    {
+                        Result(flight ? gain : "Car réservé · "+GuestWallet.CoachSize+" visiteurs");
+                        if (!flight) OnCoach?.Invoke();
+                    }
+                    else Reopen();
+                },Reopen);
+            });
             cta.AddToClassList("market-video");
             cta.AddToClassList("market-offer-cta");
             cta.Add(new TradeArt("play",22));

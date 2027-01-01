@@ -40,7 +40,9 @@ namespace Tycoon.Commerce
     [Serializable]
     public sealed class GuestWallet
     {
-        public const int Welcome = 10, Daily = 5, PlaySeconds = 300, CoachSize = 50;
+        public const int Welcome = 10, Daily = 5, PlaySeconds = 300, CoachSize = 30;
+        // Previous careers may already have paid/deferred a larger group. Never discard it.
+        public const int LegacyCoachSize = 50;
         public const int Stay = 300, FirstFlight = 24, FirstCoach = 180, Interval = 300;
         public int gems = Welcome;
         public int activeToday, queue;
@@ -80,7 +82,7 @@ namespace Tycoon.Commerce
         public void Validate()
         {
             if (typicalMinute < 0 || gems < 0 || day < 0 || dailyClaim < 0 || dailyClaim > day ||
-                (uint)activeToday > PlaySeconds || (uint)queue > CoachSize ||
+                (uint)activeToday > PlaySeconds || (uint)queue > LegacyCoachSize ||
                 flightAt < 0 || coachAt < 0 || clock < 0 || shownAt < 0 || shownAt > clock || nextOfferAt < 0 ||
                 (uint)lastOffer > (uint)VisitOffer.Coach ||
                 (uint)offer > (uint)VisitOffer.Coach || offerCash < 0 || (offer == VisitOffer.Flight) != (offerCash > 0) ||
@@ -201,6 +203,8 @@ namespace Tycoon.Commerce
         // ad does not consume any of its five visible minutes. One clock makes cooldowns resumable.
         public void MapSecond(long perMinute, bool coachAvailable, bool canShow, bool offerVisible = true)
         {
+            // A restored or newly-invalidated coach offer must not block other rewards indefinitely.
+            if (offer == VisitOffer.Coach && !coachAvailable) { Dismiss(); return; }
             if (quiet || clock == long.MaxValue || (offer != VisitOffer.None && !offerVisible)) return;
             if (nextOfferAt == 0)
             {
@@ -250,7 +254,7 @@ namespace Tycoon.Commerce
             return true;
         }
 
-        public bool Redeem(VisitOffer expected, long stamp, ref long balance)
+        public bool Redeem(VisitOffer expected, long stamp, ref long balance, bool coachAvailable = false)
         {
             if (expected == VisitOffer.None || expected != offer || stamp != shownAt || balance < 0) return false;
             if (offer == VisitOffer.Flight)
@@ -260,7 +264,7 @@ namespace Tycoon.Commerce
             }
             else
             {
-                if (queue != 0) return false;
+                if (!coachAvailable || queue != 0) return false;
                 queue = CoachSize;
             }
             Dismiss();

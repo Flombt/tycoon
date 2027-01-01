@@ -737,7 +737,7 @@ namespace MobileTycoon.Park
             var saved=state.wallet.Copy();
             var wallet=state.wallet;
             wallet.nextOfferAt=wallet.flightAt=wallet.clock+1;
-            wallet.MapSecond(game.Session.StandardMinute,true,true);
+            wallet.MapSecond(game.Session.StandardMinute,game.Session.CoachAvailable,true);
             float limit=Time.realtimeSinceStartup+13;
             while (!game.World.Stopped && Time.realtimeSinceStartup < limit) yield return null;
             yield return Shot("1-evenement");
@@ -775,9 +775,12 @@ namespace MobileTycoon.Park
             wallet = state.wallet;
             var queue = wallet.queue;
             var oldArrival = state.coachArrival;
+            int oldSize=state.coachSize, oldDelivered=state.delivered, oldReturned=state.returned;
             try
             {
                 wallet.queue = Tycoon.Commerce.GuestWallet.CoachSize;
+                state.coachSize=wallet.queue;
+                state.delivered=state.returned=0;
                 state.coachArrival = game.Session.Tick;
                 yield return null;
                 if (!market.BayFree) Fault("La voie du car bloque la visite après le stationnement.");
@@ -832,22 +835,49 @@ namespace MobileTycoon.Park
             finally
             {
                 state.coachArrival = oldArrival;
+                state.coachSize=oldSize;
+                state.delivered=oldDelivered;
+                state.returned=oldReturned;
                 state.wallet.queue = queue;
                 game.Speed = speed;
             }
             wallet=state.wallet;
+            // Confirm the locked reward on the isolated review profile, then buy the real upgrade.
+            // Never fabricate a public offer in a locked park simply to take a screenshot.
+            if (state.parkingLevel==1)
+            {
+                if (game.Session.CoachAvailable) Fault("Car proposé avant l'agrandissement du parking.");
+                var locked=wallet.Copy();
+                locked.nextOfferAt=locked.coachAt=locked.clock+1;
+                locked.flightAt=long.MaxValue;
+                locked.MapSecond(game.Session.StandardMinute,game.Session.CoachAvailable,true);
+                if (locked.offer==Tycoon.Commerce.VisitOffer.Coach) Fault("Car proposé au parking verrouillé.");
+                bool trial=game.Session.Unlimited;
+                game.Session.Unlimited=true;
+                bool bought;
+                try { bought=game.Purchase(game.Session.Quote(Upgrade.Parking,0)); }
+                finally { game.Session.Unlimited=trial; }
+                if (!bought) Fault("Achat de parking impossible en recette.");
+                if (game.Session.CoachAvailable) Fault("Car proposé pendant les travaux.");
+                for(int i=0;i<180*ParkSession.Hz && state.parkingAt>0;i++) game.Session.Step();
+                yield return null;
+                if (!game.Session.CoachAvailable) Fault("Car absent après construction du parking.");
+                else Checked("Car verrouillé jusqu'à l'achat et à l'ouverture du parking");
+            }
             // Une deuxième famille d'offre doit avoir une illustration propre, non un pictogramme de repli.
             if (game.Session.CoachAvailable)
             {
                 wallet.nextOfferAt = wallet.coachAt = wallet.clock + 1;
                 wallet.flightAt = wallet.clock + Tycoon.Commerce.GuestWallet.Interval;
-                wallet.MapSecond(game.Session.StandardMinute,true,true);
+                wallet.MapSecond(game.Session.StandardMinute,game.Session.CoachAvailable,true);
                 yield return null;
                 if (state.wallet.offer != Tycoon.Commerce.VisitOffer.Coach) Fault("Offre car absente en recette.");
                 else
                 {
                     yield return Tap("escale");
                     if (market.ScreenId != "escale" || Hud.Screen_.Q("market-card")?.Q<Image>() == null) Fault("Illustration locale du car absente.");
+                    var gain=Hud.Screen_.Q<Label>(className:"market-offer-gain");
+                    if (gain==null || !gain.text.Contains("+"+Tycoon.Commerce.GuestWallet.CoachSize)) Fault("Gain du car différent des 30 visiteurs attendus.");
                     yield return Shot("1-offre-car");
                     yield return Tap("fermer-commerce");
                 }

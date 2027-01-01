@@ -151,6 +151,13 @@ def commerce():
         d.append("Récompense : raccourci à droite et carte compacte obligatoire")
     if "TycoonCommerce/Offers/" not in icons or "ScaleMode.ScaleToFit" not in icons:
         d.append("Récompense : illustrations locales thématiques manquantes")
+    fiches = (package.parent / "ParkHud.Pages.cs").read_text(encoding="utf-8")
+    hud = (package.parent.parent / "Runtime/TycoonHud.cs").read_text(encoding="utf-8")
+    for term in ("En ligne", "Modèle du niv.", "Améliorer +1", "Il manque", "Appeler un bus de 200 visiteurs", ' + " pl."'):
+        if term in fiches or term in hud:
+            d.append("Texte interdit dans les commandes et fiches · " + term)
+    if 'Metrics(("Place", HudSymbol.Car)' not in fiches or 'offer.Available || poor' not in hud:
+        d.append("Capacité Place ou prix grisé absent")
     d.extend(_evenements((USINE / "exemples").glob("*.json")))
     tests = SOCLE / "Tools/Commerce/serveur"
     result = subprocess.run([sys.executable, "-B", "-m", "unittest", "-q", "test_service"], cwd=tests,

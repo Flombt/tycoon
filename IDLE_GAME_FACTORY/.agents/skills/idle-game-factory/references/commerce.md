@@ -17,7 +17,7 @@ Consulter les [15 cas classés de correction et de prévention](../../../../vali
 | Échange moyen | 70 joyaux | 30 minutes |
 | Grand échange | 125 joyaux | 60 minutes |
 | Visite thématique | Vidéo facultative | 90 secondes de recettes ordinaires |
-| Car de groupe | Vidéo facultative | 50 visiteurs effectivement simulés |
+| Car de groupe | Vidéo facultative | 30 visiteurs effectivement simulés, arrêt préalablement acheté et ouvert |
 
 Pour un échange, le taux de référence évolue toutes les deux minutes de jeu d'un cinquième de l’écart avec la recette ordinaire récente. Retenir la plus petite valeur entre cette référence et le taux récent, avec un plancher d’ouverture. La simple consultation de la boutique ne change jamais le cours. En cas de retour répété avant validation, conserver le meilleur supplément disponible et son coût d'origine, sans cumuler les multiplicateurs. Les bases déjà acquises restent sur le compte. [Simulations et tests de reprise](../../../../validation/commerce/README.md).
 
@@ -40,7 +40,7 @@ Soit R la recette ordinaire par minute et t le nombre de minutes écoulées, pla
 
 ## Fréquence et présentation
 
-La première visite devient possible après 24 secondes sur une carte dégagée. Le car devient éligible après 3 minutes. Une seule offre illustrée et détaillée est affichée au maximum 5 minutes, avec gain et compte à rebours lisibles. Après consommation, expiration ou refus, attendre 5 minutes avant toute nouvelle offre (délai commun). Une publicité est toujours facultative ; sans fournisseur disponible, ne pas afficher de fausse vidéo ni bloquer la progression. Attendre la place disponible et la disponibilité de la vidéo. Ne pas interrompre un achat ou le suivi d'une personne.
+La première visite devient possible après 24 secondes sur une carte dégagée. Le car devient éligible après 3 minutes seulement si l’arrêt de bus a été acheté et ouvert, et si ses places sont disponibles ; vérifier à l'affichage, au lancement et au rappel vidéo. Une seule offre illustrée et détaillée est affichée au maximum 5 minutes, avec gain et compte à rebours lisibles. Après consommation, expiration ou refus, attendre 5 minutes avant toute nouvelle offre (délai commun). Une publicité est toujours facultative ; sans fournisseur disponible, ne pas afficher de fausse vidéo ni bloquer la progression. Attendre la place disponible et la disponibilité de la vidéo. Ne pas interrompre un achat ou le suivi d'une personne.
 
 Sur la carte, mettre le joyau dans le portefeuille en haut et limiter le bord droit à une seule action temporaire compacte (74 × 74 unités de référence). La fiche d’offre, centrée et ivoire, ne dépasse pas 76 % de largeur (292 unités), utilise une illustration 3D générée et propre au thème, et contient un unique bouton vidéo avec le gain exact et la contrepartie. Pas de bouton Passer ni de croix massive ; croix discrète (cible de 44 unités), toucher au-dessus ou au-dessous ferme et refuse l'offre. [Référence visuelle Snowlift](../../../../../Integrations/Snowlift/OffresPremium/reference-offres.jpg). Afficher l'objet thématique dans le jeu dès la zone de départ. Conserver les quantités, le prix exact de l'action, la validation et la sortie. Supprimer la phrase qui réexplique le gain, le solde en pied de carte et les conversions supposées. Une capture normale et une capture agrandie doivent permettre de choisir d'un seul regard.
 
