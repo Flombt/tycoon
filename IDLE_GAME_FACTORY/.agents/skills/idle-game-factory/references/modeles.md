@@ -94,6 +94,12 @@ Pendant une retouche, lancer `python -B -m usine.qa3d mesurer ../Futurs_jeux/JEU
 
 Nombre de places, emprise, hauteur, triangles, trajets qui traversent un mur, pieds sur le sol, espacement des visiteurs, silhouette assez différente d'un niveau à l'autre, orientation et taille exactes après import dans Unity.
 
+## Préserver l’intimité pendant un service
+
+Pour une cabine à porte verticale, appeler `store_cabine((x, y, haut), largeur, matiere)` juste avant le `place(..., mode='cabine')` correspondant. Le sommet est le centre du linteau, en mètres. Utiliser une rotation de quart de tour pour une ouverture latérale. Garder au moins 1,60 m de passage sous la toile repliée de 12 cm et 30 cm entre son plan et le poste. Les chemins d’entrée et de sortie traversent sa largeur utile. Le gabarit commun répartit les ouvertures sur la profondeur libre et préserve le seuil et les pignons.
+
+Le lecteur ne ferme le store que pendant le service. Une réservation à venir et la marche de sortie laissent le passage libre. Comparer les vues `5-service-*` aux `6-cabines-*` des niveaux extrêmes. Vérifier la lisibilité du panneau depuis le dessus, le sol et l’occultation, même en mouvements réduits. Un autre type de bâtiment fermé peut employer sa propre solution et garder une vue en activité.
+
 ## Ce qui se juge à l'œil
 
 Aux niveaux extrêmes, compter les postes visibles et les comparer aux places promises. Observer de profil la jonction entre soubassement, façade et toiture. Examiner de dessus la plus grande enseigne ou le plus large accessoire, sa prise sur le toit et sa distance aux rebords. À la caméra du jeu, vérifier que les ornements restent lisibles à côté des visiteurs et que le couronnement reste visible en haut de course.

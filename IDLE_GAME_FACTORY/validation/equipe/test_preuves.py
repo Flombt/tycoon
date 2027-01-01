@@ -152,6 +152,19 @@ class Passages(unittest.TestCase):
                                dict(premiere_voiture_marge_pct=50), dict(premiere_voiture_taille_px=7.9)):
                 self.assertIn("cadrée", str(lire_vue(ARRIVEE | changement)))
 
+    def test_services_prives_aux_extremes_et_pendant_la_visite(self):
+        niveau = dict(places=[dict(mode="cabine")])
+        site = dict(facilities=[dict(id="abri", role="change", levels=[niveau, {}, niveau])])
+        mesures = {f"6-cabines-abri-{n} · stores {etat}": 1 for n in (1, 3) for etat in ("ouverts", "fermés")}
+        self.assertEqual(preuves.vues_cabines(site, mesures),
+                         (["5-service-abri", "6-cabines-abri-1", "6-cabines-abri-3"], []))
+        self.assertEqual(preuves.vues_cabines(site, {}, True), ([], []))
+        self.assertTrue(preuves.vues_cabines(site, {})[1])
+        self.assertTrue(preuves.vues_cabines(site, mesures | {"6-cabines-abri-2 · stores fermés": 1})[1])
+        for k in mesures:
+            for v in (None, True, 0, 2, float("nan")):
+                self.assertIn(k, str(preuves.vues_cabines(site, mesures | {k: v})[1]))
+
     def test_passages_mesures_jusqu_a_la_capture_de_chaque_parking(self):
         verifier = preuves._passages_parking
         self.assertEqual(verifier({}, True), [])

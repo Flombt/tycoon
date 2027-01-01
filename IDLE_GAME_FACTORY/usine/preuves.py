@@ -290,6 +290,40 @@ def verifier_sorties(site, mesures, fige=False):
     return erreurs
 
 
+def vues_cabines(site, mesures=None, fige=False):
+    """Les extrêmes en charge et le service naturel sont des vues distinctes."""
+    if fige:
+        return [], []
+    vues, essais, erreurs = [], {}, []
+    for f in site.get("facilities", []):
+        if f.get("batch"):
+            continue
+        niveaux = f.get("levels") or []
+        prive = f.get("role") in ("toilet", "change")
+        for n in sorted({1, len(niveaux)}) if niveaux else ():
+            places = niveaux[n - 1].get("places") or []
+            nombre = sum(isinstance(p, dict) and p.get("mode") == "cabine" for p in places)
+            if not nombre:
+                continue
+            prive = True
+            if conception.identifiant(f.get("id")):
+                essais[f"6-cabines-{f['id']}-{n}"] = nombre
+        if prive:
+            if not conception.identifiant(f.get("id")):
+                erreurs.append("Service privé sans identifiant valide")
+                continue
+            vues.append("5-service-" + f["id"])
+    if mesures is not None:
+        attendues = {f"{vue} · stores {etat}": nombre for vue, nombre in essais.items()
+                     for etat in ("fermés", "ouverts")}
+        for cle, nombre in attendues.items():
+            if not _compteur(mesures.get(cle), 1) or mesures[cle] != nombre:
+                erreurs.append(f"{cle} · contrôle de cabine absent ou incomplet")
+        if any(cle.startswith("6-cabines-") and cle not in attendues for cle in mesures):
+            erreurs.append("Mesure de cabine étrangère au site")
+    return [*vues, *essais], erreurs
+
+
 def groupes_pleins(site):
     """Les mêmes installations et niveaux pour les mesures et la relecture visuelle."""
     erreurs, pleins = [], {}
@@ -469,6 +503,9 @@ def _passages_parking(mesures, fige):
 def verifier_captures(racine, site, mesures, fige=False):
     """Contrôler les mêmes vues avant les empreintes de l'étape et à la relecture du dossier."""
     groupes, erreurs = vues_groupes(site, mesures, fige)
+    cabines, anomalies = vues_cabines(site, mesures, fige)
+    groupes.extend(cabines)
+    erreurs.extend(anomalies)
     erreurs.extend(_passages_parking(mesures, fige))
     passages = {"cas géométriques de passage": 20 if fige else 24, "allées contrôlées sous le relief": 1,
                 "couples pièce fixe hors relief et allée": 0, "couples rotation et allée": 0}

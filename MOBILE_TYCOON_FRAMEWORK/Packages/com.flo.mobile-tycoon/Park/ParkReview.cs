@@ -1067,8 +1067,19 @@ namespace MobileTycoon.Park
             game.Speed = 0;
             for (int i = 0; i < park.Site.facilities.Length; i++)
             {
-                if (!park.IsCyclicRide(i)) continue;
                 var f = park.Site.facilities[i];
+                if (!park.IsCyclicRide(i))
+                {
+                    if (!f.batch)
+                        foreach (int n in new[] { 1, f.levels.Length }.Distinct())
+                        {
+                            var places = f.levels[n - 1].places;
+                            if (places == null) continue;
+                            var slots = Enumerable.Range(0, places.Length).Where(k => places[k].mode == "cabine").ToArray();
+                            if (slots.Length > 0) yield return CabinTrial(park, i, n, slots);
+                        }
+                    continue;
+                }
                 foreach (int n in new[] { 1, f.levels.Length }.Distinct())
                 {
                     var stage = f.levels[n - 1];
@@ -1087,6 +1098,89 @@ namespace MobileTycoon.Park
             }
             game.Speed = previous;
             yield return null;
+        }
+
+        // Put two neighbouring cabins at different instants of service. The real
+        // session advances the exits. No clocks or contacts in the live park change.
+        IEnumerator CabinTrial(ParkSession original, int i, int n, int[] slots)
+        {
+            var f = original.Site.facilities[i];
+            var level = f.levels[n - 1];
+            string key = $"6-cabines-{f.id}-{n}";
+            var state = WorksState(original.Site);
+            state.facilities[i].level = n;
+            int duration = Mathf.Max(ParkSession.Hz, Mathf.RoundToInt(level.seconds * ParkSession.Hz));
+            state.tick = Math.Max(state.tick, duration);
+            foreach (int slot in slots)
+            {
+                long start = state.tick - (slot == slots[0] ? 0 : duration / 2);
+                state.visitors.Add(new Visitor {
+                    id = ++state.nextVisitor, phase = Phase.Ride, paid = true, wants = 1, look = slot,
+                    from = f.door, to = f.door, epoch = state.zones, goal = i, slot = slot, level = n,
+                    since = start, until = start + duration
+                });
+            }
+            var trial = new ParkSession(original.Site, state);
+            long startTick = trial.Tick;
+            game.ReviewQueue(trial);
+            try
+            {
+                game.View.Aim(new Vector3(f.x, 0, f.z + .3f * f.height), Mathf.Max(f.width * 1.55f, 15), true);
+                yield return WaitForGround();
+                yield return new WaitForSecondsRealtime(.55f);
+                var tops = new Dictionary<int, float>();
+                void Advance(int ticks)
+                {
+                    while (trial.Tick < startTick + ticks)
+                    {
+                        trial.Step();
+                        game.World.Crowd.Capture(trial);
+                    }
+                }
+                // Compare mesh extents with the local floor, not the command sent to the renderer.
+                bool Check(int slot, bool closed)
+                {
+                    var part = game.World.ReviewCurtain(i, slot);
+                    if (!part || !part.gameObject.activeInHierarchy || !part.GetComponent<MeshRenderer>().enabled)
+                    { Fault($"{key} · store {slot} absent"); return false; }
+                    var bounds = part.GetComponent<MeshFilter>().sharedMesh.bounds;
+                    float top = part.localPosition.y + bounds.max.y * part.localScale.y;
+                    float y = part.localPosition.y + bounds.min.y * part.localScale.y - level.places[slot].ride[1];
+                    if (!tops.ContainsKey(slot)) tops.Add(slot, top);
+                    bool height = closed ? Mathf.Abs(y - .06f) < .02f : y >= 1.6f;
+                    if (!height || Mathf.Abs(top - tops[slot]) > .01f)
+                    { Fault($"{key} · store {slot} à {y:0.000} m, fermeture attendue {closed}"); return false; }
+                    return true;
+                }
+                foreach (int slot in slots) Check(slot, slot != slots[0]);
+                Advance(1 + duration / 4);
+                yield return null;
+                yield return null;
+                int occupied = 0;
+                foreach (int slot in slots)
+                {
+                    var guest = trial.Visitors.FirstOrDefault(v => v.goal == i && v.phase == Phase.Ride && v.slot == slot);
+                    if (guest == null || !game.World.Crowd.ReviewPosition(guest.id, out _))
+                        Fault($"{key} · personne absente à la place {slot}");
+                    else if (Check(slot, true)) occupied++;
+                }
+                Value(key + " · stores fermés", occupied);
+                yield return Shot(key);
+                // Reduced motion must keep the occupied places covered.
+                state.reducedMotion = true;
+                yield return null;
+                yield return null;
+                foreach (int slot in slots) Check(slot, true);
+                state.reducedMotion = false;
+                Advance(duration);
+                yield return null;
+                yield return null;
+                int open = 0;
+                foreach (int slot in slots)
+                    if (Check(slot, false)) open++;
+                Value(key + " · stores ouverts", open);
+            }
+            finally { game.ReviewQueue(null); }
         }
 
         IEnumerator QueueTrial(ParkSession park, int i, int n, string mode, string key, int line, bool shorten)

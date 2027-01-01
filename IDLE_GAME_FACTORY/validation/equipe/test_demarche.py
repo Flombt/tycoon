@@ -277,6 +277,20 @@ class Vitrines(unittest.TestCase):
         ecrire(self.f / "etat.json", dict(paquet_fige=True))
         self.assertNotIn("6-plein-envol-1", regard.captures(self.f)["public"])
 
+    def test_l_intimite_exige_observation_en_service(self):
+        niveau = dict(places=[dict(mode="cabine")])
+        self.site["facilities"].append(dict(id="bains", role="toilet", levels=[niveau] * 2))
+        ecrire(self.f / "Site.json", self.site)
+        vues = ("5-service-bains", "6-cabines-bains-1", "6-cabines-bains-2")
+        for n, nom in enumerate(vues, 41):
+            regard.image(self.f, nom).write_bytes(aplat(n))
+        ou = self.juger()
+        consigne = (ou / "consigne.txt").read_text(encoding="utf-8")
+        for nom in vues:
+            self.assertIn(nom, consigne)
+        regard.image(self.f, vues[0]).unlink()
+        self.assertIn("public · captures absentes", str(regard.defauts(self.d)))
+
     def test_juges_references_et_phrases_propres_aux_deux_formats(self):
         ou = self.juger()
         avis = lire(ou / "verdict.json")

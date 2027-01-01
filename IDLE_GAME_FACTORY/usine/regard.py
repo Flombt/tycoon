@@ -39,7 +39,8 @@ POINTS = (
      ["1-office"], "office", ()),
     ("public", "Compare la vedette et les groupes embarqués, puis les figurants s’il y en a. Les corps, tenues et gestes "
                "sont-ils crédibles et variés, sans personne raide, superposée ou détachée de son support ? "
-               "Une position commune imposée par le siège ou le manège est admise.",
+               "Une position commune imposée par le siège ou le manège est admise. "
+               "Si le parc a des cabines, peut-on identifier leur usage et l’occupant est-il masqué pendant le service ?",
      [], None, ("1-tribune", "6-tribune", "7-vedette")),
     ("boutons", "Aucun texte de bouton ne touche-t-il une icône, un bord ou une décoration, bonus actif et inactif, texte normal et agrandi ?",
      [f"8-ticket-{t}-{b}" for t in ("normal", "grand") for b in ("inactif", "actif")], None, ()),
@@ -107,17 +108,21 @@ def _vitrines(f):
 
 def captures(fabrique, vitrines=None):
     """vues à examiner pour chaque point, dans l'ordre de la grille"""
-    from .preuves import groupes_pleins
+    from .preuves import groupes_pleins, vues_cabines
     f = Path(fabrique)
     if vitrines is None:
         vitrines = _vitrines(f)
     vus = {cle: list(requis) + [v for v in plus if image(fabrique, v).is_file()] for cle, _, requis, _, plus in POINTS}
     vus["modeles"] = [*vitrines, *vus["modeles"]]
     if not lire(f / "etat.json", {}).get("paquet_fige"):
-        groupes, erreurs = groupes_pleins(lire(f / "Site.json", {}))
+        site = lire(f / "Site.json", {})
+        groupes, erreurs = groupes_pleins(site)
+        cabines, anomalies = vues_cabines(site)
+        erreurs.extend(anomalies)
         if erreurs:
             raise Refus("Groupes à examiner", erreurs)
         vus["public"].extend(groupes)
+        vus["public"].extend(cabines)
     return vus
 
 

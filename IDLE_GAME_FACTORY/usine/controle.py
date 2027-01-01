@@ -247,7 +247,8 @@ def tests_atelier():
         return [f"atelier non vérifié : {e}"]
     # Un processus par lot : les plus longs, dans Blender, avancent ensemble.
     long = "test_finition.Finition.test_exemples"
-    lots = [[long], ["test_finition", "-k", "*.test_[!e]*"], ["test_declarer", "test_modeles_propres", "test_reperes", "test_reprise"]]
+    lots = [[long], ["test_finition", "-k", "*.test_[!e]*"],
+            ["test_declarer", "test_modeles_propres", "test_reperes", "test_reprise", "test_vol"]]
     lances = [subprocess.Popen([sys.executable, "-B", "-m", "unittest", "-q", *lot], cwd=USINE / "validation/equipe", stdout=subprocess.DEVNULL,
                                stderr=subprocess.PIPE, encoding="utf-8", errors="replace") for lot in lots]
     defauts = []

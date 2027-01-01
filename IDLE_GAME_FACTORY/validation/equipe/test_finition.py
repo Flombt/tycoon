@@ -9,7 +9,7 @@ from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI.parents[1]))
-from usine import conception, modeles
+from usine import conception, modeles, unity
 from atelier import themes, traces
 
 
@@ -216,6 +216,32 @@ for col in bpy.data.collections:
                     self.assertTrue(marches, f"{nom} · la marche du bord sec a disparu")
                     self.assertGreaterEqual(min(min(m) for m in marches), -.06,
                                             f"{nom} · marche ajoutée sous l'eau {marches}")
+
+    def test_rideaux_aux_deux_extremites_et_dans_les_ailes(self):
+        try:
+            blender = modeles.blender()
+        except Exception as e:
+            self.skipTest(f"Blender absent : {e}")
+        usine = ICI.parents[1]
+        with tempfile.TemporaryDirectory() as dossier:
+            fab = Path(dossier) / "Fabrique"
+            fab.mkdir()
+            shutil.copyfile(usine / "exemples/parc-aquatique.json", fab / "concept.json")
+            installations = json.loads((fab / "concept.json").read_bytes())["installations"]
+            for cle in ("sanitaires", "vestiaires"):
+                i = next(x for x in installations if x["id"] == cle)
+                r = subprocess.run([blender, "-b", "--factory-startup", "--python-exit-code", "1",
+                                    "--python", str(usine / "atelier" / "batir.py"), "--", dossier, cle, "n=1,4,5"],
+                                   capture_output=True, encoding="utf-8", errors="replace", timeout=240)
+                self.assertEqual(r.returncode, 0, (r.stdout + r.stderr)[-1500:])
+                resultats = [json.loads(l[9:]) for l in r.stdout.splitlines() if l.startswith("RESULTAT ")]
+                self.assertEqual([x["defauts"] for x in resultats], [[]])
+                niveaux = json.loads((fab / f"fiches/{cle}.json").read_bytes())["niveaux"]
+                self.assertEqual(set(niveaux), {"1", "4", "5"})
+                for n, niveau in niveaux.items():
+                    self.assertEqual(len(niveau["mobiles"]), i["paliers"][int(n) - 1]["places"])
+                    self.assertEqual(unity.verifier_stores(i, n, niveau), [])
+                    self.assertTrue(all(niveau["triangles"]["Mobile_" + m["nom"]] > 0 for m in niveau["mobiles"]))
 
     def test_derniers_paliers_circuits(self):
         """Le contrôle rapide des exemples isolait chaque palier et perdait la comparaison N4 → N5."""

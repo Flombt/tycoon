@@ -7,6 +7,29 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from usine import assemblage, modeles, unity
 
 
+class Cabines(unittest.TestCase):
+    def test_verifier_les_ouvertures_et_le_poste_associe(self):
+        i = dict(id="vestiaires", decor3d="cabines")
+        def place(x):
+            return dict(mode="cabine", access=[x, 0, -2, x, 0, .5], ride=[x, 0, .5], leave=[x, 0, .5, x, 0, -2])
+        def store(x):
+            return dict(nom=f"store_{x}", sorte="store", pivot=[x, 2, 0],
+                        volume=[[x - .47, 1.88, -.03], [x + .47, 2, .03]])
+        def verifier(mobiles, p=None):
+            return unity.verifier_stores(i, 2, dict(mobiles=mobiles, places=[place(0), p or place(1)]))
+        a, b = store(0), store(1)
+        self.assertEqual(verifier([b, a]), [])
+        for mauvais in ([b], [a, a], [b, a, b], [a, b | dict(nom="store_3")],
+                        [a | dict(nom=b["nom"]), b | dict(nom=a["nom"])],
+                        [a, b | dict(volume=[[.4, 1.88, -.03], [1.4, 2, .03]])],
+                        [a, b | dict(pivot=[1, 1.86, 0])], [a, b | dict(volume=[])],
+                        [a, b | dict(pivot=[1, float("nan"), 0])]):
+            self.assertTrue(verifier(mauvais), mauvais)
+        for anomalie in (dict(mode=""), dict(ride=[1, .5, .5]), dict(access=[1, 0, .2]),
+                         dict(leave=[0, 0, -.2]), dict(ride=[1, 0, .25])):
+            self.assertTrue(verifier([a, b], place(1) | anomalie), anomalie)
+
+
 class Vol(unittest.TestCase):
     def test_rotation_a_axe_decentre(self):
         i = dict(id="plateau", mode="groupe")

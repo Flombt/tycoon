@@ -35,7 +35,7 @@ def place(ride, acces=(), sortie=(), lane=None, pose='debout', cap=0, mode='', p
 
 
 def mobile(nom, sorte, pivot=(0, 0, 0), vitesse=1.0):
-    """Rotation (tours par cycle), élévation (course en m), houle, balance ou toupie."""
+    """Rotation (tours par cycle), élévation (course en m), houle, balance, toupie ou store."""
     MOBILES.append(dict(nom=nom, sorte=sorte, pivot=pivot, vitesse=vitesse))
     return _Mobile('Mobile ' + nom)
 
@@ -442,6 +442,25 @@ def accueil(n):
 
 
 # ---------------------------------------------------------------- cabines : vestiaires, sanitaires, essayage
+def store_cabine(sommet, largeur, matiere, rot=None):
+    """Rideau replié à 12 cm sous le linteau, à poser juste avant la place correspondante."""
+    if not .6 <= largeur <= 3:
+        raise ValueError("Le store de cabine doit couvrir une seule ouverture.")
+    pivot = tuple(round(v, 2) for v in sommet)
+    # Un seul volume fermé par ouverture. Les bandes suivent la toile.
+    with mobile(f'store_{len(PLACES)}', 'store', pivot):
+        demi = largeur / 2
+        contour = [(-demi, -.03), (demi, -.03), (demi, .03), (-demi, .03)]
+        sommets = [(x, y, z) for z in (-.12, -.10, -.09, -.01, 0) for x, y in contour]
+        faces, teintes = [(3, 2, 1, 0), (16, 17, 18, 19)], ['teal', 'ivoire']
+        for k, teinte in enumerate(('teal', 'ivoire', matiere, 'ivoire')):
+            for j in range(4):
+                a, b = 4 * k + j, 4 * k + (j + 1) % 4
+                faces.append((a, b, b + 4, a + 4))
+                teintes.append(teinte)
+        emit(sommets, faces, teintes, at=pivot, rot=rot if rot is not None else (0, 0, 0))
+
+
 @gabarit('cabines')
 def cabines(n):
     """un petit pavillon à portes, jamais une rangée de guérites sur un grand plancher vide"""
@@ -455,14 +474,22 @@ def cabines(n):
     if y0 - F > .9:      # devant : allée dallée et massifs, jamais une plage de gazon ou de planches vide
         w = max(.6, l / 4 - .75); w > .9 and FACADES.massif_fleuri(-w, w, F + .35, y0 - .12, n)
 
-    def cabine(x, y, yaw, c, o):
-        """cloisons, porte pleine entrouverte avec hublot et poignée, linteau peint, pastille"""
-        r = Matrix.Rotation(R(yaw), 3, 'Z'); T = lambda a, b_, z: V((x, y, 0)) + r @ V((a, b_, z)); r3 = r
+    # Empêcher la finition de rogner la dernière ouverture au bord de la parcelle.
+    debut_aile = yb - 2.2 + e / 2
+    pas = min(e, (debut_aile - F - .12) / max(g, 1))
+    if cote and pas < .95:
+        raise ValueError("Aile trop courte pour les cabines. Agrandir la parcelle ou réduire le nombre de places.")
+
+    def cabine(x, y, yaw, c):
+        """Cloisons, rideau replié sous le linteau et pastille de service."""
+        r = Matrix.Rotation(R(yaw), 3, 'Z')
+        if yaw:
+            r = r @ Matrix.Diagonal((pas / e, 1, 1))
+        T = lambda a, b_, z: V((x, y, 0)) + r @ V((a, b_, z)); r3 = r
         for c0, d0, w in (((-.62, .0, H / 2), (.10, 1.2, H), mu), ((.62, .0, H / 2), (.10, 1.2, H), mu), ((0, .56, H / 2), (1.24, .10, H), m2)): box(T(*c0), d0, w, rot=r3, b=0, detail=0)
         for a in (-.62, .62): box(T(a, -.60, H / 2), (.15, .12, H), cadre, rot=r3, b=.02, detail=0)
         box(T(0, -.60, H - .20), (1.38, .14, .40), c, rot=r3, b=.02, detail=0); box(T(0, -.68, H - .20), (1.14, .03, .20), clair(c), rot=r3, b=0, detail=1)
-        q = r3 @ Matrix.Rotation(R(-68), 3, 'Z'); D = lambda a, z, k_=0: T(-.52, -.60, 0) + q @ V((a, -k_, 0)) + HAUT * z      # vantail ouvert vers l'extérieur, contre la cloison
-        box(D(.36, 1.04), (.74, .07, 1.86), c, rot=q, b=.015, detail=0); [box(D(.36, z, .045), (.56, .03, h), clair(c), rot=q, b=0, detail=1) for z, h in ((.52, .56), (1.40, .50))]; box(D(.62, 1.02, .07), (.05, .08, .18), 'or_', rot=q, b=0, detail=1)
+        store_cabine(T(0, -.60, H - .41), 1.06, c, r3)
         box(T(0, .50, H * .60), (.82, .03, .50), 'chaud', rot=r3, b=0)
         if eau:
             box(T(0, .30, .22), (.40, .50, .34), 'ivoire', rot=r3, b=.06); box(T(0, .46, .62), (.44, .18, .46), 'ivoire', rot=r3, b=.04); box(T(0, .24, .41), (.36, .38, .05), 'nuage', rot=r3, b=.02)
@@ -470,14 +497,15 @@ def cabines(n):
 
     with part('Cabines'):
         for i in range(fond):
-            x = (i - (fond - 1) / 2) * e; cabine(x, yb, 0, m[i % 3], i)
+            x = (i - (fond - 1) / 2) * e; cabine(x, yb, 0, m[i % 3])
             ya = yb - (.12 if eau else 0)      # debout devant la cuvette, pas dedans
             if n < 3: place((x, ya, 0), [(x * .55, yb - 1.9, 0), (x, yb - 1.35, 0), (x, ya, 0)], [(x, yb - 1.35, 0), (x * .55 + .4, yb - 1.9, 0)], cap=180, mode='cabine')
             else:          # au ras des portes : ni les cabines de côté ni le lavabo ne coupent le passage
                 q = max(-l / 2 + 2.0, min(l / 2 - 2.0, x)); w = max(-l / 2 + 2.0, min(l / 2 - 2.0, x * .55)); place((x, ya, 0), [(w, yb - 1.9, 0), (q, yb - 1.35, 0), (x, yb - 1.35, 0), (x, ya, 0)], [(x, yb - 1.35, 0), (q, yb - 1.35, 0), (min(l / 2 - 2.0, w + .4), yb - 1.9, 0)], cap=180, mode='cabine')
         for q, sg in ((g, -1), (d, 1)):
             for i in range(q):
-                x, y = sg * (l / 2 - .85), yb - 2.2 - i * e; cabine(x, y, 90 * sg * -1, m[(i + 1) % 3], i)
+                x, y = sg * (l / 2 - .85), debut_aile - (i + .5) * pas
+                cabine(x, y, -90 * sg, m[(i + 1) % 3])
                 xa = x - sg * (.12 if eau else 0)
                 place((xa, y, 0), [(-1.35, F + 2.35, 0), (sg * (l / 2 - 2.5), y, 0), (xa, y, 0)], [(sg * (l / 2 - 2.5), y, 0), (1.35, F + 2.35, 0)], cap=-90 * sg, mode='cabine')      # on contourne la jardinière du parvis
     haut = min(s.h * 1.1, 9); hp = min(.85 + .08 * n, haut - H - .2)
@@ -492,7 +520,11 @@ def cabines(n):
             if n > 3 and haut - H - hp > .9: FACADES.clocheton(0, yb + .02, H + hp + .02, min(.72, (haut - H - hp) / 2.1))
         for q, sg in ((g, -1), (d, 1)):
             if q:
-                x = sg * (l / 2 - .82); y1 = yb - 2.2 + e / 2; y2 = y1 - q * e; toit_deux(x - .62, x + .62, y2 + .1, y1 - .1, H, .62, C['toit'], FACADES.rive(), .22, .13, .5, C['toitj']); emit([(x - .62, y2 + .06, H), (x + .62, y2 + .06, H), (x, y2 + .06, H + .62)], [(0, 1, 2)], mu, sens=(0, -1, 0), detail=0)
+                x = sg * (l / 2 - .82); y1 = debut_aile; y2 = y1 - q * pas
+                # À l'agrandissement final, deux pignons hauts distinguent les ailes.
+                pente = min(1.18, haut - H - .15) if n == 5 else .62
+                toit_deux(x - .62, x + .62, y2 + .1, y1 - .1, H, pente, C['toit'], FACADES.rive(), .22, .13, .5, C['toitj'])
+                emit([(x - .62, y2 + .06, H), (x + .62, y2 + .06, H), (x, y2 + .06, H + pente)], [(0, 1, 2)], mu, sens=(0, -1, 0), detail=0)
     with part('Équipement'):
         FACADES.lanternes([(sg * (bx + .0), yb - .66, 1.72) for sg in (-1, 1)])
         if n > 2 and not eau: casier(3 if l < 10 else 4, 2, n, C['a'], C['c'], C['b'], at=(-bx + 1.2, y0 + .42, .13)) if not cote else None
@@ -501,10 +533,14 @@ def cabines(n):
             x = l / 2 - .9; box((x, yb - 1.7, .5), (1.4, .5, .8), fonce('menthe') if 0 else 'beton', b=.03); [box((x + t, yb - 1.96, .5), (.40, .03, .6), 'menthe', b=0) for t in (-.44, 0, .44)]; box((x, yb - 1.7, .92), (1.5, .56, .07), 'ivoire', b=.02)
             for t in (-.36, .36): cyl((x + t, yb - 1.72, .95), .17, .012, 'eau2', 12); tube([(x + t, yb - 1.50, .95), (x + t, yb - 1.50, 1.16), (x + t, yb - 1.62, 1.18)], .025, 'argent', 6)
             box((x, yb - 1.40, 1.5), (1.4, .06, .75), cadre, b=.02); box((x, yb - 1.44, 1.5), (1.26, .02, .62), 'vitre2', b=0); [box((x + t, yb - 1.40, .9), (.07, .07, 1.5), C['bs'], b=0) for t in (-.62, .62)]
-    if n < 3 or eau or cote: jardiniere(1.1, .5, .45, 1, 'rose', C['bo'], at=(-bx - (.05 if n == 1 else .0), y0 + .42, .1))
-    jardiniere(1.1, .5, .45, 2, 'citron', C['bo'], at=(bx + (.05 if n == 1 else .0), y0 + .42, .1))
+    for q, sg in ((g, -1), (d, 1)):
+        devant = debut_aile - q * pas if q else yb - .68
+        if (sg > 0 or n < 3 or eau or cote) and devant > y0 + .75:
+            jardiniere(1.1, .5, .45, 1 if sg < 0 else 2, 'rose' if sg < 0 else 'citron',
+                       C['bo'], at=(sg * (bx + (.05 if n == 1 else 0)), y0 + .42, .1))
+        if n > 2 and devant > F + .68:
+            lampadaire(at=(sg * (l / 2 - .5), F + .45, 0))
     if not cote and l / 2 - bx > 1.0: verdure([(-l / 2 + .55, yb - .5, 1.25), (l / 2 - .55, yb + .2, 1.2)][:2 if not lave else 1], n)
-    if n > 2: [lampadaire(at=(sg * (l / 2 - .5), F + .45, 0)) for sg in (-1, 1)]
 
 
 

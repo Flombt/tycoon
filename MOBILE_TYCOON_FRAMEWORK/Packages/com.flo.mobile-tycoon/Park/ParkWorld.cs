@@ -20,7 +20,40 @@ namespace MobileTycoon.Park
             public MeshRenderer near, far;
             public readonly List<(Transform t, MobileSpec spec, Vector3 rest)> mobiles = new List<(Transform, MobileSpec, Vector3)>();
             public readonly List<DialPart> outline = new List<DialPart>();
+            public Curtain[] curtains;
             public float born = -10;
+        }
+
+        // One mesh per opening. The exported top edge stays on the lintel.
+        sealed class Curtain
+        {
+            public Transform part;
+            public float closed, fraction;
+        }
+
+        static void Curtains(ParkSession game, int facility, Building building, float fraction, bool reduced)
+        {
+            var curtains = building.curtains;
+            if (curtains == null) return;
+            foreach (var curtain in curtains) if (curtain != null) curtain.fraction = 0;
+            // A reservation is made before arrival. During departure the next guest may
+            // already hold that slot, but neither should make the curtain cross the path.
+            var guests = game.Visitors;
+            for (int j = 0; j < guests.Count; j++)
+            {
+                var guest = guests[j];
+                if (guest.phase != Phase.Ride || guest.goal != facility || guest.level != building.level ||
+                    guest.slot < 0 || guest.slot >= curtains.Length || curtains[guest.slot] == null) continue;
+                float duration = guest.until - guest.since;
+                if (duration <= 0) continue;
+                float age = game.Tick - guest.since - 1 + Mathf.Clamp01(fraction);
+                float ramp = Mathf.Min(.28f * ParkSession.Hz, duration * .2f);
+                float t = Mathf.Min(age, duration - age) / ramp;
+                curtains[guest.slot].fraction = reduced ? 1 : Mathf.SmoothStep(0, 1, t);
+            }
+            foreach (var curtain in curtains)
+                if (curtain != null)
+                    curtain.part.localScale = new Vector3(1, Mathf.Lerp(1, curtain.closed, curtain.fraction), 1);
         }
 
         // A world-aligned box contains large empty corners above a round canopy.
@@ -145,6 +178,12 @@ namespace MobileTycoon.Park
             foreach (var (part, motion, _) in buildings[i].mobiles)
                 if (motion.sorte == kind) return part;
             return null;
+        }
+
+        internal Transform ReviewCurtain(int i, int slot)
+        {
+            var row = buildings[i].curtains;
+            return row != null && slot >= 0 && slot < row.Length ? row[slot]?.part : null;
         }
 #endif
 
@@ -633,6 +672,7 @@ int n = 0;
             b.model = null;
             b.near = b.far = null;
             b.mobiles.Clear();
+            b.curtains = null;
             b.outline.Clear();
             b.level = level;
             stages.TryGetValue(f.id + "/" + level, out var stage);
@@ -652,6 +692,18 @@ int n = 0;
                 if (s == null) continue;
                 var r = Part(b.model.transform, q.mesh, catalog.palette, "Mobile " + q.name);
                 r.transform.localPosition = q.pivot;
+                if (s.sorte == "store")
+                {
+                    var places = f.levels[level - 1].places;
+                    if (!q.name.StartsWith("store_", StringComparison.Ordinal) ||
+                        !int.TryParse(q.name.Substring(6), out int slot) || slot < 0 || slot >= places.Length ||
+                        places[slot].mode != "cabine" || q.mesh.bounds.min.y >= -.01f)
+                        throw new InvalidOperationException($"Store sans place ou sans hauteur · {key} · {q.name}");
+                    if (b.curtains == null) b.curtains = new Curtain[places.Length];
+                    float floor = places[slot].ride[1];
+                    b.curtains[slot] = new Curtain { part = r.transform, closed = (q.pivot.y - floor - .06f) / -q.mesh.bounds.min.y };
+                    continue;
+                }
                 b.mobiles.Add((r.transform, s, q.pivot));
                 outline?.Add(new DialPart(r, q.mesh, s.sorte));
             }
@@ -701,6 +753,7 @@ int n = 0;
             Works(ref b.site, working, b.root, new Vector3(state.level == 0 ? 0 : f.width * .5f - 1.2f, 0, state.level == 0 ? 0 : f.depth * .5f - 1.2f));
             if (!b.model) return;
             Pop(b, now, reduced);
+            Curtains(game, i, b, fraction, reduced);
             foreach (var (part, m, rest) in b.mobiles)
             {
                 // A ride and its passengers share one clock: the angle comes from the simulation.
