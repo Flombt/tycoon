@@ -1,0 +1,7 @@
+{
+  "titre": "Attribuer les sources des intégrations Guide Snowlift",
+  "controle": "66 sources V5/V6 attribuées exactement une fois ; plan local publication et capitalisation réussi (360 sources).",
+  "livrables": [
+    "IDLE_GAME_FACTORY/usine/equipe.py"
+  ]
+}

@@ -197,6 +197,16 @@ SOURCES["sauvegardes"] += " alpes/Overlay/Persistence/** alpes/Android/Persisten
 SOURCES["integration-unity"] += " alpes/appliquer.py alpes/Overlay/Editor/**"
 SOURCES["qualite-tests"] += " alpes/Tests/** alpes/Overlay/Tests/**"
 
+# Les intégrations du guide conservent les mêmes responsabilités que le projet Unity.
+PREFIXES["guide"] = "Integrations/Snowlift/GuideV*"
+SOURCES["commerce-retour"] += " guide/Sources/Commerce/**"
+SOURCES["simulation-economie"] += " guide/Sources/Data/** guide/Sources/Simulation/**"
+SOURCES["sauvegardes"] += " guide/Sources/Persistence/**"
+SOURCES["animation-visiteurs"] += " guide/Sources/Presentation/**"
+SOURCES["interface-son"] += " guide/Sources/UI/**"
+SOURCES["integration-unity"] += " guide/Sources/Editor/** guide/Sources/StationEntrance.cs"
+SOURCES["qualite-tests"] += " guide/Sources/Tests/** guide/Tests/**"
+
 REGLES = [(nom, motif(glob)) for nom, chemins in SOURCES.items() for glob in chemins.split()]
 
 
