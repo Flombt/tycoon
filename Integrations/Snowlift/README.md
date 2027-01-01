@@ -1,5 +1,7 @@
 # Snowlift Valley 1.3.0
 
+> **Guide V6** · [Tutoriel libre, office et tarifs de chantier](GuideV6/README.md). À intégrer après [V5](GuideV5/README.md), en préservant les travaux parallèles.
+
 > **Guide final V5** · [Visite interactive, économie et sources de l'atelier](GuideV5/README.md). Intégrer après comparaison de la base cible ; préserver les correctifs parallèles.
 
 > **Nouvelle économie** · Appliquer [Économie](Economie/README.md) après Interface30 et les raccords du village. La [recette](Economie/README.md) couvre les 19 sites et les banques de développement v19.

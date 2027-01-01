@@ -1,0 +1,29 @@
+{
+  "base": "GuideV5, 7c5074347913528984fb99601b52c4170d2a2842",
+  "normalisation": "UTF-8 sans BOM, LF",
+  "sha256": {
+    "Sources/Data/Balance.cs": "c7137ae249d82bb7b56776c47a2a959e2708975d31e82f83f46c421be494453c",
+    "Sources/Simulation/Pool.cs": "7a547a0b8203a9fd0e441b112e0d07021ee88e85cec14d39a868b6eefac1520d",
+    "Sources/Simulation/SorbiersLine.cs": "cadc22701ca8a36dd935f032f1a9362e2ba71b532940bda63ac16b93ec4482e1",
+    "Sources/Simulation/SurfaceLine.cs": "d52d09564d32dad2a7cad41e6b677deb71d4086e2578b0e3827c39efaba73568",
+    "Sources/UI/HudIcon.cs": "5b4785f10c1515c57e7d5a6566486accc3d3fb7547a2d85b59539137b163ee71",
+    "Sources/UI/ValleyHud.Progress.cs": "e1d66900c113a873ced6e4b93b3f162ef692be201f17ae5adb7d70e65c191162",
+    "Sources/UI/WelcomeGuideBindings.cs": "50d1c1770cd0ff50c8a51ebca70abe19c51842cf41ebc957d95ac26b02eefa7b",
+    "Sources/UI/WelcomeGuideFlow.cs": "b3d33ee1091aed0afa1e4815fd8e34082bebbb7a2645bfaf1a2c2c0598843038",
+    "Sources/UI/WelcomeGuidePanel.cs": "704ce5f4a03f3c4a7ff36d20013f663ded31577fb8f72d1693a05e93bb073380",
+    "Sources/Tests/EditMode/BalanceLot3Tests.cs": "576d843f31f2a5f8082f4c58cb4dfef0c8563f1e650e07084a730ca8c40ea6f4",
+    "Sources/Tests/EditMode/HudAxesTests.cs": "1fe3dbcf6c4e63acb88c03b6fb9105b1b740fdfa951e7549fa9633640e683635",
+    "Sources/Tests/EditMode/LessonTests.cs": "3c9d187ab5774e1d7b16a7a8f849f461b8618550277361ef5f5b0c43d03a7370",
+    "Sources/Tests/EditMode/PoolTests.cs": "ddc2ead4f3a96cc2751f8b6ea6991b98245502667621bb6b51822c86d36aa4d0",
+    "Sources/Tests/EditMode/RestaurantTests.cs": "4e5124d0fc87f8287336f54f9e8475f5ea6fb81023af394ccaf9d978198d3ee7",
+    "Sources/Tests/EditMode/SimBlueOpeningTests.cs": "a3c70d7e1466a80c11a2b5ba00a3a82c3422a6e7e45ecc6ac3d8e525e82238cb",
+    "Sources/Tests/EditMode/SimHighNetworkTests.cs": "85763f1ffc785712a863882719891c5ca7462ad0efc41f85382cfdf58ffeee91",
+    "Sources/Tests/EditMode/SorbiersTests.cs": "3a45e8b3596a637d3357239fc3df7d00c0f9160a29a95b6e5b4fb1cef70db942",
+    "Sources/Tests/EditMode/SurfaceTests.cs": "d290ee00c4b1f0f32f465ea5acfc856824f640859f068e10d0f1e454b3f16169",
+    "Tests/BlueSeparateChecks.cs": "f19390eeeaceafd0d952235b3b38da1127e5c3b831b148f0ffaa33a03bbb6fe6",
+    "Tests/BlueVisualReview.cs": "b01cc1edcc4de8c5ce541310a7e19c4635faf5e17d287906bb59619b19b35824",
+    "Tests/GuideWalkReview.cs": "6afc4d7cea324462f3ee9e7544135cb2899ac0c9db379a783f8d0354fcd1445d",
+    "Tests/WelcomeGuideFlowChecks.cs": "11812e849925588c49183ccc89f96249881c98a964701ad72b83e53eb3ed9c8f",
+    "Tests/WelcomeGuideSimChecks.cs": "eb182b20668d967fcbf088e5c656cdda04830fa9af5457e21a7db56a60e55b11"
+  }
+}

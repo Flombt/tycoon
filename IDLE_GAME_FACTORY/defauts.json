@@ -2,6 +2,15 @@
   "mode_d_emploi": "Un défaut = ce que la personne a vu, sa cause, ce qui l'empêche de revenir et le contrôle qui le prouve. En ajouter un à chaque correction utile à plusieurs jeux.",
   "defauts": [
     {
+      "vu": "Les aides vertes du guide encombraient les fiches d’amélioration et le bouton Passer supprimait toute la visite.",
+      "origine": "Snowlift Valley, 1 janvier 2027, revue des captures",
+      "cause": "Le guide injectait un message et une mise en évidence dans les fiches ; l’action secondaire interrompait le parcours.",
+      "prevention": "Dissocier navigation et transaction : action principale compacte centrée, aucune aide injectée dans les fiches, premier achat libre ; fin naturelle ou expiration.",
+      "controle": "Guide V6 : un seul bouton, 65 % et marges symétriques, absence d’aide contextuelle, autre investissement accepté, débit unique et fin. GuideWalkReview 486×864 et 360×640 ; GuideSim.",
+      "skill": "tycoon-premiere-minute",
+      "agent": "qualite-tests"
+    },
+    {
       "vu": "Offre de récompense volumineuse, pictogramme enfantin, gain séparé du bouton et raccourci à gauche",
       "origine": "Snowlift Valley, 1 janvier 2027, revue visuelle",
       "cause": "La fiche commerciale standard était réutilisée sans hiérarchie visuelle ni illustration locale",
