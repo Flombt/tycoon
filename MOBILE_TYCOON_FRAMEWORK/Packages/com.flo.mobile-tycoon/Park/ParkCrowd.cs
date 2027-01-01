@@ -369,6 +369,22 @@ namespace MobileTycoon.Park
 
         public bool Position(int visitor, out Vector3 at) { at = default; if (!actors.TryGetValue(visitor, out var a)) return false; at = a.to; return true; }
 
+        // Fixed workstations, not moving hands. Keep the dial steady during a gesture.
+        internal float CounterClearance(int facility, Vector3 customerTop, Vector3 right, Vector3 up)
+        {
+            if (!staff.TryGetValue(facility, out var team)) return 0;
+            float rise = 0;
+            foreach (var e in team)
+            {
+                Vector3 feet = e.at.GetColumn(3);
+                // Nearby counter row only. Leave room for the cap and raised hands.
+                Vector3 delta = feet + Vector3.up * 1.6f - customerTop;
+                if (delta.sqrMagnitude > 2.5f * 2.5f || Mathf.Abs(Vector3.Dot(right, delta)) > 1f) continue;
+                rise = Mathf.Max(rise, Vector3.Dot(up, delta));
+            }
+            return rise;
+        }
+
         public void Employ(int facility, StageSpec stage, Vector3 origin)
         {
             if (stage?.employes == null || stage.employes.Length == 0) { staff.Remove(facility); return; }

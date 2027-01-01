@@ -2257,6 +2257,20 @@ namespace MobileTycoon.Park
             var team = game.World.ReviewTeam(f.id, level);
             if (team.Length == 0 || f.levels[level - 1].places?.Any(p => p.mode == "guichet") != true) return;
             const string key = "masques du guichet · ";
+            // Same upper bound as cadrans_masquants in the workshop. Start
+            // with a clear row, then a staffed one and an excessive offset.
+            foreach (float width in new[] { 15f, 28f, 40f, 46f, 57.99f })
+            foreach (float panel in new[] { 360f, 412f, 486f })
+            {
+                float u = panel / width, scale = Mathf.Clamp(28f / width, .62f, 1f);
+                float half = ServiceDial.Diameter * .5f;
+                float working = ParkHud.CounterLift(1.2f, u, scale);
+                float far = ParkHud.CounterLift(2.5f, u, scale);
+                if (ParkHud.CounterLift(0, u, scale) != 0 ||
+                    Mathf.Abs((working + half * (1 - scale)) / u - 1.2f) > .001f ||
+                    far < working || (far + half * (1 + scale)) / u > 20f * 58 / 360 + .001f)
+                    Fault(key + $"enveloppe dépassée à {width} m sur {panel}");
+            }
             var dials = Hud.ReviewCounterDials(gate).ToArray();
             Value(key + "cadrans", dials.Length);
             if (dials.Length == 0) { Fault(key + "aucun paiement visible"); return; }

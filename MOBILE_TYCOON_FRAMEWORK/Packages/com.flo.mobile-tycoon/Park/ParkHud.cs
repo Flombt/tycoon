@@ -347,6 +347,24 @@ namespace MobileTycoon.Park
         }
 #endif
 
+        // The workshop checks a 20-unit dial across a 360-unit panel out to
+        // 58 m. Stay in that envelope at every zoom, including the scale inset.
+        internal static float CounterLift(float rise, float unitsPerMetre, float scale)
+        {
+            const float size = ServiceDial.Diameter;
+            float inset = (1 - scale) * size * .5f;
+            float room = size * (58f / 360f) * unitsPerMetre - (size - inset);
+            return Mathf.Clamp(rise * unitsPerMetre - inset, 0, Mathf.Max(0, room));
+        }
+
+        bool DialFits(Rect footprint, int shown)
+        {
+            if (Reserved(footprint)) return false;
+            for (int j = 0; j < shown; j++)
+                if (footprint.Overlaps(timers[j].Footprint)) return false;
+            return true;
+        }
+
         void RefreshTimers(Camera lens)
         {
             int shown = 0;
@@ -356,6 +374,8 @@ namespace MobileTycoon.Park
                 Array.Clear(rides, 0, rides.Length);
                 var visitors = Sim.Visitors;
                 var up = lens.transform.up;
+                var right = lens.transform.right;
+                float unitsPerMetre = root.layout.width / host.View.Width;
                 var origin = baseLayer.worldBound.position;
                 // Open rides may have passengers standing higher than the platform.
                 for (int i = 0; i < visitors.Count; i++)
@@ -395,15 +415,17 @@ namespace MobileTycoon.Park
                     float scale = Mathf.Clamp(28f / host.View.Width, .62f, 1f);
                     var footprint = new Rect(origin.x + x, origin.y + y, size * scale, size * scale);
                     footprint.position += Vector2.one * (size * (1 - scale) * .5f);
-                    if (Reserved(footprint)) continue;
-                    bool covered = false;
-                    for (int j = 0; j < shown; j++)
+                    // Keep the customer's X and the actual payment time. If the
+                    // raised position meets the HUD, try the original one.
+                    float lift = cycle ? 0 : CounterLift(host.World.Crowd.CounterClearance(v.goal, at, right, up), unitsPerMetre, scale);
+                    var raised = footprint;
+                    raised.y -= lift;
+                    if (lift > 0 && y >= lift && DialFits(raised, shown))
                     {
-                        if (!footprint.Overlaps(timers[j].Footprint)) continue;
-                        covered = true;
-                        break;
+                        y -= lift;
+                        footprint = raised;
                     }
-                    if (covered) continue;
+                    else if (!DialFits(footprint, shown)) continue;
                     var dial = shown == timers.Count ? CreateTimer() : timers[shown];
                     shown++;
                     dial.Facility = cycle ? v.goal : -1;

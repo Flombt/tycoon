@@ -1,0 +1,12 @@
+{
+  "titre": "Dégager les employés sans délier les cadrans des clients servis",
+  "controle": "Revue Windows sur la copie du Verger, 64 contrôles et 276 mesures. Les deux cadrans restent au guichet et les quatre repères masqués sur vingt sont maintenant dégagés. Essais de hauteur sur cinq zooms et trois largeurs de panneau. Comparaison des vues 5-guichet et 8-parking-04.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/modeles.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-cycles/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkCrowd.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkHud.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkReview.cs"
+  ]
+}
