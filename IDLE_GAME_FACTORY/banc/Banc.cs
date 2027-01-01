@@ -30,12 +30,13 @@ static class Banc
             "tarifer" => Tarifer(site, double.Parse(a[2]), double.Parse(a[3]), a.Length > 4 ? double.Parse(a[4]) : 1),
             "jouer" => Jouer(site, double.Parse(a[2])),
             "minute" => PremiereMinute(site),
-            "occuper" => Occuper(site),
+            "occuper" => Occuper(site, prechauffage: a.Length > 2 ? int.Parse(a[2]) : 600,
+                mesure: a.Length > 3 ? int.Parse(a[3]) : 480),
             "charge" => Occuper(site, true),
 #if !ECONOMIE_SEULE
             "eprouver" => Epreuves.Tout(site, Copie),
 #endif
-            "circuler" => Flux.Tout(site, Copie),
+            "circuler" => Flux.Tout(site, Copie, a.Length > 2 && a[2] == "complet"),
             _ => throw new ArgumentException(a[0])
         };
         Console.Out.Write(Ecrire(sortie));
@@ -242,8 +243,10 @@ static class Banc
     }
 
     // Parc au maximum, dix minutes pour se remplir puis huit de mesure.
-    static object Occuper(ParkSpec s, bool diagnostic = false)
+    static object Occuper(ParkSpec s, bool diagnostic = false, int prechauffage = 600, int mesure = 480)
     {
+        if (prechauffage <= 0 || mesure <= 0 || (diagnostic && (prechauffage != 600 || mesure != 480)))
+            throw new ArgumentException("Durée de sondage invalide");
         var etat = new ParkSession(s).State;
         etat.visitors.Clear();
         etat.cars.Clear();
@@ -258,8 +261,8 @@ static class Banc
             f.lanes = Array.Empty<long>();
         }
         var j = new ParkSession(s, etat);
-        for (int k = 0; k < 600 * ParkSession.Hz; k++) j.Step();
-        if (!diagnostic) return Occupation(j, 480);
+        for (int k = 0; k < prechauffage * ParkSession.Hz; k++) j.Step();
+        if (!diagnostic) return Occupation(j, mesure);
 
         // Aucune fermeture artificielle, aucune jauge reconstruite. Ne garder
         // que les mesures directement accessibles sur ce moteur.

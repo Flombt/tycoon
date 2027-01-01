@@ -28,16 +28,19 @@ static class Flux
             pas_apres_30_min_s;
     }
 
-    public static object Tout(ParkSpec s, Func<ParkState, ParkState> copie)
+    public static object Tout(ParkSpec s, Func<ParkState, ParkState> copie, bool complet = false)
     {
         var defauts = new List<string>();
         var plan = new List<(string cas, int niveau, uint graine)>();
         int fin = s.parking.levels.Length;
-        foreach (uint g in Graines)
+        // Les six états restent couverts. Réserver les répétitions à toutes
+        // les graines au contrôle approfondi, notamment si le trafic a changé.
+        foreach (uint g in complet ? Graines : Graines.Take(1))
         {
             foreach (int n in Niveaux.Where(n => n <= fin)) plan.Add(($"parking N{n}", n, g));
             plan.Add(("parc complet", fin + 1, g));
         }
+        if (!complet) plan.Add(("parc complet", fin + 1, Graines[1]));
         var r = new Releve[plan.Count];
         Parallel.For(0, plan.Count, k => r[k] = Mesurer(s, copie, plan[k].cas, plan[k].niveau, plan[k].graine));
         Ouverture(s, defauts, out double premiere);
@@ -60,8 +63,8 @@ static class Flux
         }
         return new
         {
-            defauts, seuils = new { duree_s = Duree, sans_arrivee_s = SansArrivee, premiere_voiture_s = PremiereVoiture, sejour_max_s = SejourMax,
-                plein_sans_depart_s = PleinSansDepart, plein_part = PartPlein, sejour_median_s = SejourMedian, cycle_depart_s = CycleDepart, graines = Graines },
+            defauts, mode = complet ? "complet" : "cible", cas = plan.Count, seuils = new { duree_s = Duree, sans_arrivee_s = SansArrivee, premiere_voiture_s = PremiereVoiture, sejour_max_s = SejourMax,
+                plein_sans_depart_s = PleinSansDepart, plein_part = PartPlein, sejour_median_s = SejourMedian, cycle_depart_s = CycleDepart, graines = plan.Select(p => p.graine).Distinct().ToArray() },
             premiere_voiture_s = premiere, releves = r
         };
     }

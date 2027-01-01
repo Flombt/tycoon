@@ -46,7 +46,7 @@ Le parc est prêt et vide : bâtiments ouverts, aucun visiteur, aucune voiture g
 
 Ne jamais simuler une activité avant la première image pour la rendre vivante : ni préparation cachée, ni visiteur posé d’avance, ni voiture déjà garée. L’envie d’entrer vient des bâtiments, du paysage et de l’arrivée elle-même.
 
-Un car ne s’arrête que s’il dépose ou reprend quelqu’un. Chaque visiteur a une visite bornée, rentre et libère sa place de parking. La simulation de trente minutes aux niveaux 1, 2, 3, 5, 10 et parc complet, sur plusieurs graines, bloque la livraison : 45 secondes au plus sans arrivée, aucun arrêt vide, aucun visiteur sans fin, un parking qui se libère. Résultats dans `Fabrique/circulation.json`.
+Un car ne s’arrête que s’il dépose ou reprend quelqu’un. Chaque visiteur a une visite bornée, rentre et libère sa place de parking. La simulation accélérée de trente minutes aux niveaux 1, 2, 3, 5, 10 et parc complet, avec une graine fixe et une seconde au parc complet (7 cas), bloque la livraison : 45 secondes au plus sans arrivée, aucun arrêt vide, aucun visiteur sans fin, un parking qui se libère. Résultats dans `Fabrique/circulation.json`. Pour un changement du moteur de circulation ou un défaut dépendant des graines, appliquer le contrôle approfondi (`usine circulation-complete <jeu>`, 30 cas).
 
 ## Office
 

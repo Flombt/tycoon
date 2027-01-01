@@ -57,6 +57,63 @@ def trajets(carte, nom, niveau):
     return paths
 
 
+def rayon_enveloppe(fiche):
+    """Disque horizontal conservateur de toutes les variantes et rotations.
+    Inclut parcelle, coins extrêmes, mobiles et trajets des sièges."""
+    def disque(a, b):
+        if len(a) != 3 or len(b) != 3 or not all(math.isfinite(x) for x in (*a, *b)):
+            raise ValueError("Enveloppe non finie")
+        return math.hypot(max(abs(a[0]), abs(b[0])), max(abs(a[2]), abs(b[2])))
+    if not all(math.isfinite(x) and x > 0 for x in fiche["footprint"]):
+        raise ValueError("Parcelle invalide")
+    r = math.hypot(*fiche["footprint"]) / 2
+    for v in fiche["niveaux"].values():
+        if not (v.get("boite") or v.get("volume")):
+            raise ValueError("Enveloppe de niveau absente")
+        for champ in ("boite", "volume"):
+            if champ not in v:
+                continue
+            a, b = v[champ]
+            r = max(r, disque(a, b))
+        for m in v.get("mobiles", []):
+            if m.get("volume") and m.get("pivot"):
+                a, b = m["volume"]
+                p = m["pivot"]
+                if len(p) != 3 or not all(math.isfinite(x) for x in p):
+                    raise ValueError("Pivot non fini")
+                # Le volume exporté est exprimé dans le repère du bâtiment.
+                # Mesurer autour du pivot pour couvrir une rotation complète.
+                disque(a, b)
+                r = max(r, math.hypot(p[0], p[2])
+                        + disque([x-y for x,y in zip(a,p)], [x-y for x,y in zip(b,p)]))
+        for place in v.get("places", []):
+            for champ in ("access", "ride", "leave"):
+                trajet = place.get(champ, [])
+                if len(trajet) % 3 or not all(math.isfinite(x) for x in trajet):
+                    raise ValueError("Trajet non fini ou incomplet")
+                for k in range(0, len(trajet), 3):
+                    r = max(r, math.hypot(trajet[k], trajet[k+2]))
+    if not math.isfinite(r):
+        raise ValueError("Enveloppe non finie")
+    return r
+
+
+def voisins_possibles(nom, obj, voisins, terrains, marge):
+    """Écarter uniquement les modèles dont les disques ne peuvent se toucher
+    sur la carte actuelle, tous niveaux et orientations confondus."""
+    a = terrains[nom]
+    r = rayon_enveloppe(obj)
+    if not math.isfinite(marge) or marge < 0:
+        raise ValueError("Marge de voisinage invalide")
+    def proche(k, q):
+        b = terrains[k]
+        d = math.hypot(a["x"] - b["x"], a["z"] - b["z"])
+        if not math.isfinite(d):
+            raise ValueError("Position de parcelle non finie")
+        return d <= r + rayon_enveloppe(q) + marge
+    return {k: q for k, q in voisins.items() if proche(k, q)}
+
+
 def parametrer(jeu, nom):
     root = Path(jeu).resolve()
     f = root/"Fabrique"
@@ -73,7 +130,7 @@ def parametrer(jeu, nom):
         return dict(footprint=[t["width"],t["depth"]], niveaux=info["niveaux"])
     def enveloppe(q):
         """Garder les fiches complètes pour le cadrage, seulement les volumes pour les contacts entre voisins."""
-        return dict(q, niveaux={n:{c:v[c] for c in ("boite","volume") if c in v} for n, v in q["niveaux"].items()})
+        return dict(q, niveaux={n:{c:v[c] for c in ("boite","volume","mobiles") if c in v} for n, v in q["niveaux"].items()})
     obj = fiche(nom)
     source = f/"Blender"/(nom+".blend")
     opt = lire(f/"Parametres3D"/(nom+".json"), {})
@@ -81,11 +138,14 @@ def parametrer(jeu, nom):
     voisins = {k:fiche(k) for k in batiments if k!=nom}
     ouverts = {k:(obj if k==nom else voisins[k])["niveaux"][str(i["ouvert"])]
                for k,i in batiments.items() if i.get("ouvert")}
+    # La liste est recalculée à chaque changement de carte, de taille ou de
+    # mouvement. Un bâtiment distant qui s'étend redevient un candidat.
+    proches = voisins_possibles(nom, obj, voisins, carte["terrains"], 2 * opt.get("tolerance", .01) + .1)
     cfg = dict(name=nom, **obj, title=batiments[nom]["titre"], sha256=digest(source),
                camera=camera, camera_height=opt.get("camera_height", vue_initiale(carte,concept,camera[1],ouverts,camera[0])),
                origin=[0,0,0], ground=0, step=5, budget=70000, budget_lod1=32000,
                radius=.22, height=1.55, tolerance=.01, weld=.00001,
-               neighbours={k:enveloppe(q) for k,q in voisins.items()}, levels={},
+               neighbours={k:enveloppe(q) for k,q in proches.items()}, levels={},
                exports={k:digest(root/"Assets/Jeu/Modeles"/f"{nom}_{k}.fbx") for k in obj["niveaux"]})
     for key in ("tolerance","radius","height","budget","budget_lod1","weld","camera_height"):
         val = opt.get(key,cfg[key])

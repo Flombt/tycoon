@@ -38,6 +38,8 @@ Pour garder la même base à plusieurs, partager le lien d’un commit précis e
 
 ## Démarrer
 
+La [production rapide](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/production-rapide.md) est le mode par défaut. Cible : 1 h 30 pour un jeu comparable au Karting, avec une priorité forte aux modèles, aux décors et au paysage. Les contrôles critiques restent obligatoires ; les simulations répétées et les preuves encore valides ne doivent pas absorber la création.
+
 Sur un PC **Windows 10 ou 11**, ouvre un nouveau chat dans [Codex](https://developers.openai.com/codex/) ou [Claude Code](https://claude.com/claude-code) avec accès aux fichiers et au terminal.
 
 Tu peux envoyer **[le lien du dépôt](https://github.com/Flombt/tycoon)** et une seule phrase, par exemple « Crée-moi un tycoon sur une station spatiale ». Codex et Claude Code ont pour consigne de récupérer le dépôt, d’exécuter son générateur et de travailler avec le brief obtenu dans le même chat.
@@ -88,7 +90,9 @@ Codex https://github.com/Flombt/tycoon/blob/main/AGENTS.md
 Claude Code https://github.com/Flombt/tycoon/blob/main/CLAUDE.md
 
 Depuis IDLE_GAME_FACTORY, lance python -B -m usine demarrer avec ma demande d’origine.
-Produis le plan et les vues cibles avec usine previsualiser. Consulte le catalogue de
+Applique le parcours de production rapide du dépôt (90 minutes visées, priorité à la
+création graphique, validation sélective). Produis le plan et les vues cibles avec usine
+previsualiser. Compose le paysage et les quartiers à ce stade. Consulte le catalogue de
 mécaniques. Avant les modèles définitifs, joue une première minute avec le cycle propre
 au thème. Vérifie la capacité réelle, le premier gain, le premier achat et son effet
 visible. Calibre le premier investissement sur le débit observé dans ce scénario.
@@ -103,6 +107,8 @@ Vérifie que le parc monte vers le haut à droite à l’ouverture, après recen
 dézoom, y compris dans un mini-test. Ouvre des quartiers latéraux avec des repères
 lointains et laisse la carte libre au lancement.
 
+Réserve environ la moitié du temps aux modèles et au paysage. Travaille par couches :
+implantation, silhouettes, détails métier, matériaux, végétation, accessoires et vie du parc.
 Crée une attraction vedette et une première installation propres à mon thème. Rends
 leurs cinq niveaux distincts et garde les sources 3D éditables. Utilise les mêmes
 repères pour le modèle, les sièges et les trajets. Donne une silhouette aux visiteurs et
@@ -118,10 +124,13 @@ aussi un montage.
 
 Adapte la visite et l’événement au lieu. Prévois un parcours gratuit complet, une
 interface courte et une sauvegarde qui reprend correctement. Fais un ou deux essais sur
-les risques principaux et vérifie les modèles importés à la caméra du jeu. Utilise les
+les risques principaux, avec une partie neuve courte et des états intermédiaire et maximal
+préparés. Réutilise les preuves intactes et les modules communs validés. Garde la validation
+économique finale complète et les seuils de circulation critiques. Ne relance une simulation
+longue que sur un risque identifié. Vérifie les modèles importés à la caméra du jeu. Utilise les
 références Snowlift, Via Ferrata et La Belle Étoile pour juger la lisibilité et la
 finition. Corrige les défauts observés et vérifie le premier achat avec usine comparer
-<jeu> --jouer.
+<jeu> (ajoute --jouer si la preuve est absente ou périmée).
 
 Livre le jeu dans une fenêtre Windows verticale de 486 × 864 ou adaptée à l’écran.
 Indique le chemin de Jouer.cmd, les contrôles réellement effectués et les limites qui

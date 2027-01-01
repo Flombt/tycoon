@@ -59,6 +59,11 @@ class Production:
         amont = []
         fige = self.etat.get("paquet_fige", False)
         for e in ETAPES[etape][1]:
+            # La validation du concept précède toujours ces étapes. Leurs clés
+            # suivent leurs propres entrées : un changement de prix ne régénère
+            # ni la carte, ni les modèles, ni les fichiers audio.
+            if e == "concept" and etape in ("carte", "modeles", "sons"):
+                continue
             if fige and e == "paysage":      # un ancien jeu garde ses preuves d'origine
                 continue
             precedent = self.etat["etapes"].get(e, {})
@@ -72,10 +77,14 @@ class Production:
             "concept": lambda: [empreinte(self.f / "concept.json", ICI / "conception.py", USINE / "atelier/escales.py",
                                           USINE / "atelier/traces.py", USINE / "atelier/themes.py",
                                           USINE / "atelier/noyau/palette.py", ICI / "parkings/selection.py")] + ([empreinte(self.f / "parking.json")] if self._neuf() else []),
-            "carte": lambda: [empreinte(ICI / "carte.py", ICI / "commun.py", USINE / "atelier/themes.py")] + self._plans(),
-            "modeles": lambda: sorted(modeles.attendus(self.concept, self.d).values()) + [empreinte(ICI / "modeles.py")],
-            "sons": lambda: [empreinte(ICI / "audio.py"), repr(self.concept.get("sons"))],
-            "economie": lambda: [empreinte(ICI / "economie.py", ICI / "assemblage.py", *economie.sources_banc(moteur))] + self._plans(),
+            "carte": lambda: [empreinte(ICI / "carte.py", ICI / "commun.py", ICI / "parking.py",
+                                       USINE / "atelier/themes.py"), carte.entrees(self.concept)] + self._plans(),
+            "modeles": lambda: sorted(modeles.attendus(self.concept, self.d).items()) + [
+                self.concept.get("ambiance"), empreinte(ICI / "modeles.py", ICI / "unity.py")],
+            "sons": lambda: [empreinte(ICI / "audio.py"), self.concept.get("id"),
+                             self.concept.get("ambiance", {}).get("palette"), self.concept.get("sons")],
+            "economie": lambda: [empreinte(ICI / "economie.py", ICI / "assemblage.py", *economie.sources_banc(moteur)),
+                                 self.concept] + self._plans(),
             "epreuves": lambda: [empreinte(*economie.sources_banc(moteur), ICI / "preuves.py")],
             "compilation": lambda: unity.sources_compilation(self.d, fige),
             "paysage": lambda: [empreinte(ICI / "paysage.py"), paysage.sources()],
@@ -153,6 +162,10 @@ class Production:
         k = carte.generer(self.concept)
         ecrire(self.f / "carte.json", k)
         carte.dessin(k, self.f / "carte.svg", self.concept)
+        # Préparer la recette artistique dès le plan ; conserver toute retouche
+        # existante. La validation en jeu reste à faire après compilation.
+        if not (self.d / "ProjectSettings").exists():
+            unity.amorcer_paysage(self.concept, self.d)
         return k["mesures"]
 
     def _modeles(self):
@@ -229,6 +242,12 @@ class Production:
             return
         t = time.time()
         cle = self.cle(etape)
+        ancien = self.etat["etapes"].get(etape, {})
+        if (etape == "economie" and ancien.get("statut") == "à corriger"
+                and ancien.get("cle") == cle
+                and str(ancien.get("titre", "")).startswith(("Économie non validée après", "Première minute à corriger avant calibrage"))):
+            raise Refus("Économie inchangée", ["Lire le diagnostic précédent et corriger les entrées avant une nouvelle simulation.",
+                                                   *ancien.get("defauts", [])])
         self.noter(etape, "en cours", cle=cle)
         try:
             mesures = getattr(self, "_" + etape)() or {}

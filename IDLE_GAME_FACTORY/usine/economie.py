@@ -472,6 +472,16 @@ def _expliquer(tentatives, retenu, arret, minute, erreurs_minute):
                 effets_choix=[] if erreurs_minute else _effets_choix(minute))
 
 
+def stagnation(tentatives):
+    def ecarts(t):
+        return {(c["regle"], c["profil"], c.get("installation"), c.get("seuil"),
+                 c.get("motif") if c["regle"] == "moteur" else None):
+                abs(c["ecart"]) if isinstance(c.get("ecart"), (int, float)) else 0
+                for c in t["diagnostics"]}
+    a, b, c = map(ecarts, tentatives)
+    return bool(a) and a.keys() == b.keys() == c.keys() and all(a[k] <= b[k] <= c[k] for k in a)
+
+
 def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
     """cherche des durées puis des prix qui passent toutes les règles ; écrit prix.json et Site.json"""
     heures = heures or concept.get("duree_h", 3)
@@ -507,9 +517,11 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
 
     # 1. les durées : un bâtiment agrandi ne doit pas rester vide
     passages, precedent = [], None
-    for tour in range(14):
+    for tour in range(3):
         ecrire(site, assembler(concept, carte, fiches, dict(durees=durees, attraits=attraits, pente=pente)), compact=True)
-        usage = banc("occuper", site)
+        # Sondage court à parc maximal ; les profils complets ci-dessous
+        # confirment l'occupation après stabilisation longue.
+        usage = banc("occuper", site, 120, 180)
         hors = _usages(concept, usage, 1.25)
         courant = coefficients()
         passages.append(dict(passage=tour + 1, changements=_changements(precedent, courant),
@@ -525,11 +537,24 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
          f"{usage['_marche']:.0%} du temps à marcher, {usage['_file']:.0%} en file")
     # 2. les prix, jugés par sept façons de jouer
     tentatives, precedent = [], None
+    minutes = {}     # chaque mesure est liée au candidat exact
     arret = "limite d’essais"
     for tour in range(1, tours + 1):
         prix = tarifer()
         journal = prix.pop("journal")
         ecrire(site, assembler(concept, carte, fiches, prix), compact=True)
+        # Avant les sept profils, vérifier le choix initial du nouveau parc
+        # au vrai moteur, sur les mêmes prix que ceux qui seront simulés.
+        if concept.get("premier_choix"):
+            sonde = banc("minute", site)
+            minutes[tour] = sonde
+            erreurs = sonde["defauts"] + verifier_choix(concept, sonde)
+            if erreurs:
+                ecrire(dossier / "diagnostic-minute.json", dict(tour=tour, defauts=erreurs, premiere_minute=sonde))
+                if meilleur is None:
+                    raise Refus("Première minute à corriger avant calibrage", erreurs)
+                arret = "première minute refusée après ajustement"
+                break
         bilans = banc("jouer", site, max(9, heures * 3))
         controles = {}
         d = juger(concept, bilans, controles=controles)
@@ -554,6 +579,12 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
             meilleur = (d, prix, bilans, journal, tour)
         if not d:
             break
+        # Trois mêmes familles de diagnostics sans diminution de l'écart :
+        # les réglages successifs ne convergent pas. Garder les mesures,
+        # laisser l'agent corriger les places, les trajets ou la structure.
+        if tour < tours and len(tentatives) >= 3 and stagnation(tentatives[-3:]):
+            arret = "trois essais sans progrès"
+            break
         reglages = dict(durees), dict(attraits), courbe, heures, pente, elan
         regles = {c["regle"] for c in diagnostics}
         if "croissance" in regles:
@@ -575,7 +606,9 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
     ecrire(dossier / "prix.json", prix)
     ecrire(site, assembler(concept, carte, fiches, prix), compact=True)
     a = next(b for b in bilans if b["profil"] == "actif")
-    minute = banc("minute", site)
+    minute = minutes.get(retenu)
+    if minute is None:
+        minute = banc("minute", site)
     erreurs_minute = minute["defauts"] + verifier_choix(concept, minute)
     d = d + erreurs_minute
     calibration = _expliquer(tentatives, retenu, arret, minute, erreurs_minute)
@@ -699,13 +732,18 @@ def eprouver(dossier):
     return dict(r["mesures"], **circuler(dossier))
 
 
-def circuler(dossier):
-    """trente minutes de circulation à chaque âge du parking : arrivées continues, navettes utiles, séjours et stationnements qui finissent"""
+def circuler(dossier, *, complet=False):
+    """Trente minutes à chaque âge du parking, une graine fixe et une seconde
+    au parc complet. Mode approfondi : toutes les graines à tous les âges."""
     if lire(dossier / "etat.json", {}).get("paquet_fige"):
         dire("Paquet figé : la circulation d'origine est conservée, sans l'épreuve des trente minutes.")
         return {}
-    r = banc("circuler", dossier / "Site.json")
-    ecrire(dossier / "circulation.json", r)
+    moteur = empreinte(paquet_jeu(Path(dossier).parent, False) / "Core")
+    precedent = lire(dossier / "circulation.json", {})
+    approfondir = complet or bool(precedent.get("moteur") and precedent["moteur"] != moteur)
+    r = banc("circuler", dossier / "Site.json", *(["complet"] if approfondir else []))
+    r["moteur"] = moteur
+    ecrire(dossier / ("circulation-complete.json" if complet else "circulation.json"), r)
     if r["defauts"]:
         raise Refus("Circulation à corriger", r["defauts"])
     return bilan_circulation(r)

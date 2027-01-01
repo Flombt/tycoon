@@ -104,6 +104,7 @@ def main():
     choix = q.add_mutually_exclusive_group()
     choix.add_argument("--copie", type=Path, help="préparer un dossier de diagnostic neuf, sans compilation")
     choix.add_argument("--trace", type=Path, help="analyser un CSV fourni pour cette révision du jeu")
+    q = s.add_parser("circulation-complete", help="approfondir la circulation sur toutes les graines"); q.add_argument("jeu")
     q = s.add_parser("essayer"); q.add_argument("jeu", nargs="?"); q.add_argument("--volume", type=float); q.add_argument("--suivre", action="store_true")
     premiere_minute.ajouter_arguments(s.add_parser("premiere-minute", help="jouer et contrôler le premier choix de gestion"))
     q = s.add_parser("modeles"); q.add_argument("jeu"); q.add_argument("noms", nargs="+"); q.add_argument("--vue")
@@ -190,6 +191,17 @@ def main():
                     dire("  · " + remarque)
                 dire("Mesures · " + str(dossier / "Fabrique/telephone" / ("mesures-" + mesures["trace"] + ".json")))
             dire("Contrôle hors ligne. Appareil, signature et distribution non vérifiés.")
+        elif o.quoi == "circulation-complete":
+            from . import economie
+            p = chaine.Production(chaine.trouver(o.jeu))
+            with chaine.Verrou(p.f):
+                p._charger()
+                if p.etat.get("paquet_fige"):
+                    raise Refus("Circulation approfondie indisponible sur paquet figé", ["Conserver le diagnostic historique du jeu."])
+                if not p.faite("economie"):
+                    raise Refus("Économie à valider avant circulation", ["Produire le jeu jusque economie."])
+                economie.circuler(p.f, complet=True)
+                dire(f"Circulation approfondie : {p.f / 'circulation-complete.json'}")
         elif o.quoi == "essayer":
             from . import essai
             essai.suivre(chaine.trouver(o.jeu)) if o.suivre else essai.ouvrir(chaine.trouver(o.jeu), o.volume)

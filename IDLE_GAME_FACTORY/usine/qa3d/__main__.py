@@ -14,7 +14,7 @@ import time
 from .. import modeles
 from ..commun import lire, ecrire, Refus
 from ..chaine import JEUX, Verrou
-from .declarer import coutures, declarer
+from .declarer import coutures, declarer, perimees
 from .dossier import digest, parametrer, examiner, chemin, exiger_declarations
 
 
@@ -73,9 +73,24 @@ def analyser(jeu, cfg, out, images=False, *, mesures=False):
         return []
 
 
+def verdict_reutilisable(jeu, cfg, out):
+    if perimees(jeu, [cfg["name"]]):
+        return False
+    try:
+        if not (out / "chef.json").is_file():
+            return False
+        bilan, _, _ = examiner(out, cfg)
+        return bilan["verdict"] == "VALIDÉ" and bilan == lire(out / "chef.json")
+    except (OSError, ValueError, TypeError, KeyError):
+        return False
+
+
 def preparer(jeu, nom):
     """Mesure sans image, puis déclaration des assemblages prouvés par la mesure. Le verdict reste à établir par analyser."""
     cfg = parametrer(jeu,nom)
+    if verdict_reutilisable(jeu, cfg, chemin(jeu, cfg)):
+        print(f"{nom} : preuve 3D intacte, réutilisée sans Blender", flush=True)
+        return {}
     with tempfile.TemporaryDirectory() as tmp:
         dossier = Path(tmp)
         copie = dossier/"copie.blend"
@@ -268,6 +283,8 @@ def main():
                         return False, "À CORRIGER, sans image", defauts
                 bilan, _, _ = examiner(dest,cfg)
                 if args.action == "planches":
+                    if args.nom == "tous" and verdict_reutilisable(jeu, cfg, dest):
+                        return True, "preuves visuelles intactes, réutilisées", dest/"Rapport.html"
                     cible = dest / "planches"
                     planches(dest, cible)
                     return True, "aide à la lecture, sans admission", cible

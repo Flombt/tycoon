@@ -1,5 +1,7 @@
 # Tycoon
 
+Pour chaque nouveau jeu, appliquer par défaut le [parcours rapide de production](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/production-rapide.md) : 90 minutes visées, création 3D et paysage prioritaires, preuves valides réutilisées et tests ciblés. Ne pas répéter les simulations sans changement d’entrées ni abandonner un contrôle critique en échec.
+
 Au premier message de chaque nouvelle conversation, consulter la [mémoire du projet](MEMOIRE.md). Pour une création ou une reprise, suivre [CLAUDE.md](CLAUDE.md) et les skills utiles. Une demande de contexte seule ne lance aucun jeu.
 
 ## Créer ou reprendre un jeu

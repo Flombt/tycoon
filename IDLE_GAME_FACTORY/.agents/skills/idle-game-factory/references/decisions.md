@@ -49,6 +49,8 @@ Partir du [guide des captures actuelles](snowlift.md). Les exemples de textes su
 
 ## Essais
 
+Le [parcours rapide](production-rapide.md) dirige la production par défaut : 90 minutes visées, modèles et paysage prioritaires, réduction de 75 % du temps de contrôles répétitifs à mesurer. La validation critique et le regard visuel indépendant demeurent.
+
 - [Commencer par un ou deux tests critiques](essais.md) et éviter les répétitions longues. Son faible par défaut, silence si demandé. Préserver le volume du système et des autres applications.
 - Pas de mini-jeu fabriqué juste pour vérifier une correction : un jeu existant suffit.
 

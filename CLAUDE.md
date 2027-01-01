@@ -1,5 +1,7 @@
 # Tycoon
 
+Pour chaque nouveau jeu, appliquer par défaut le [parcours rapide de production](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/production-rapide.md) : 90 minutes visées, création 3D et paysage prioritaires, preuves valides réutilisées et tests ciblés. Ne pas répéter les simulations sans changement d’entrées ni abandonner un contrôle critique en échec.
+
 Ce dépôt sert à fabriquer un jeu mobile de gestion complet à partir d'une phrase, au niveau de la station de ski qui sert de référence. La personne veut un jeu jouable dès la première livraison, sans valider les étapes ni redemander les mêmes corrections.
 
 ## Nouvelle conversation

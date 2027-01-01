@@ -52,6 +52,8 @@ L’option `--vue` exporte la planche et les fichiers Blender éditables. Revoir
 Après la compilation de revue, lancer la [recette de première partie](../../../../validation/premiere-partie/README.md) et ouvrir la planche.
 
 ```powershell
+python -B -m usine comparer <jeu>
+# Seulement si la preuve est absente/périmée :
 python -B -m usine comparer <jeu> --jouer
 ```
 

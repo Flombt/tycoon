@@ -412,6 +412,19 @@ def _note(concept, carte, m):
     return m["longueur"] * 0.35 + m["largeur"] * 0.3 + loin * 0.5 + poids * 1.6 + voisins * 6 + m["chemins_caches"] * 120 + m["detour_max"] * 6 + premier_ecran(concept, carte) * 400
 
 
+def entrees(concept):
+    """Entrées de la carte. Conserver les choix de parking, relief, décor et
+    dimensions ; ignorer uniquement les réglages commerciaux et sonores.
+    La fabrication concept reste contrôlée avant le calcul."""
+    resultat = {k: v for k, v in concept.items()
+                if k not in ("installations", "sons", "duree_h", "premier_choix", "arrivees")}
+    resultat["installations"] = [
+        {k: v for k, v in i.items() if k not in ("prix", "attrait", "accroche")}
+        for i in concept.get("installations", [])
+    ]
+    return resultat
+
+
 def generer(concept, essais=500):
     """cherche la meilleure composition ; même concept, même carte"""
     import zlib

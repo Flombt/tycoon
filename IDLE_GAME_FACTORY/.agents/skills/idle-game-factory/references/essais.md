@@ -2,6 +2,10 @@
 
 ## Tester en priorité ce qui peut casser le jeu
 
+Appliquer [la production rapide](production-rapide.md). Sur nouveau jeu, budget indicatif de 12 min pour contrôles ciblés hors création et intégration ; l'objectif porte sur le temps réel répétitif, pas sur la durée fictive des parties. Vérifier la première minute puis 3 minutes, un état intermédiaire et le parc au maximum. Ne pas attendre en temps réel un déblocage que l'on peut préparer avec un état d'essai.
+
+Le banc de circulation conserve les six états importants (parking 1, 2, 3, 5, 10 et parc complet) sur une graine, et une seconde graine au parc complet. Les 30 min accélérées par scénario restent nécessaires pour les seuils de séjour et de vidange. Pour un risque lié aux graines, une modification du moteur de circulation ou un défaut temporel, lancer `python -B -m usine circulation-complete <jeu>` (30 cas sur cinq graines). Le rapport approfondi ne remplace pas le rapport standard. La progression économique finale conserve ses sept profils complets.
+
 1. **Choisir un ou deux scénarios critiques en premier.** Partir du changement, des bugs connus et de leur impact sur le joueur. Priorité aux plantages, pertes de sauvegarde, achats ou récompenses en double, visiteurs bloqués et progression impossible. Définir le résultat attendu avant de lancer le test.
 2. **Prendre le chemin le plus court qui expose le risque.** Repartir d’une sauvegarde d’essai, d’une graine connue ou d’une horloge simulée lorsque cela reproduit le problème. Après correction, rejouer le cas défaillant et la variante voisine la plus exposée.
 3. **Réutiliser les résultats pertinents.** Consulter le journal et `python -m usine etat`. Vérifier que le code, les données et les conditions du scénario n’ont pas changé. Éviter les doublons, y compris entre agents. Conserver les contrôles requis par la production.
