@@ -564,12 +564,17 @@ static class Epreuves
                 var sim = full ? ParkSession.Complete(s) : new ParkSession(s);
                 long cash = sim.Coins;
                 var w = sim.Wallet;
-                for (int t = 0; t < 24; t++) w.MapSecond(sim.StandardMinute,sim.CoachAvailable,true);
+                for (int t = 0; t < Tycoon.Commerce.GuestWallet.FirstFlight; t++) w.MapSecond(sim.StandardMinute,sim.CoachAvailable,true);
                 Non(w.offer != Tycoon.Commerce.VisitOffer.Flight || w.offerCash < 1, "événement thématique absent");
                 var offer = w.shownAt;
                 Non(!w.Redeem(Tycoon.Commerce.VisitOffer.Flight,offer,ref cash) ||
                     w.Redeem(Tycoon.Commerce.VisitOffer.Flight,offer,ref cash),"prime de visite non unique");
-                for (int t = 24; t < 180; t++) w.MapSecond(sim.StandardMinute,sim.CoachAvailable,true);
+                for (int t = 1; t < Tycoon.Commerce.GuestWallet.Interval; t++) w.MapSecond(sim.StandardMinute,sim.CoachAvailable,true);
+                Non(w.offer != Tycoon.Commerce.VisitOffer.None || w.CooldownSecondsRemaining != 1,
+                    "une offre a contourné le délai commun de repos");
+                w.MapSecond(sim.StandardMinute,sim.CoachAvailable,true);
+                Non(w.offer != Tycoon.Commerce.VisitOffer.Coach || w.OfferSecondsRemaining != Tycoon.Commerce.GuestWallet.Stay,
+                    "excursion absente à la fin du délai commun");
                 Non(!w.Redeem(Tycoon.Commerce.VisitOffer.Coach,w.shownAt,ref cash), "excursion refusée");
                 sim.Apply(w,cash);
                 string id = full ? "maximum" : "ouverture";
