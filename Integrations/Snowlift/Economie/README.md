@@ -2,6 +2,8 @@
 
 La nouvelle fiche conserve les cartes blanches sur fond bleu. Les Mélèzes ouvrent avec deux places, un trajet de 30,7 s et un tarif de 1,10. Le premier niveau coûte 19 pièces et la première vitesse 350. À partir du niveau 50, une troisième place coûte 1 650 pièces. Les places vides ne déclenchent aucune vente.
 
+**[Voir le bilan, les captures et les simulations à 72 heures](BILAN.md)**
+
 ## Installer sur une copie
 
 Utiliser la version Windows ou Android du projet privé après [Interface30](../Interface30/README.md) et les [raccords du village](../RaccordOffice/README.md). Python 3.10 ou plus récent. Depuis ce dossier, remplacer les chemins d’exemple. Une divergence dans un fichier remplacé interrompt l’installation. Ne jamais réunir les deux plateformes dans le même projet.

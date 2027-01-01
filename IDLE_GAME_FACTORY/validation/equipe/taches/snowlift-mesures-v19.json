@@ -1,0 +1,28 @@
+{
+  "titre": "Documenter les simulations et la recette visuelle de Snowlift Valley",
+  "controle": "Comparer 50 relevés par mode et 12 captures réelles. Deux passages Windows par version, contrôle des journaux, reprise et grilles de prix.",
+  "livrables": [
+    "Integrations/Snowlift/Economie/BILAN.md",
+    "Integrations/Snowlift/Economie/Mesures/avant.csv",
+    "Integrations/Snowlift/Economie/Mesures/continu.csv",
+    "Integrations/Snowlift/Economie/Mesures/courbes.csv",
+    "Integrations/Snowlift/Economie/Mesures/decisions.csv",
+    "Integrations/Snowlift/Economie/Mesures/impact.csv",
+    "Integrations/Snowlift/Economie/Mesures/ouverture.csv",
+    "Integrations/Snowlift/Economie/Mesures/performances.csv",
+    "Integrations/Snowlift/Economie/Mesures/retours.csv",
+    "Integrations/Snowlift/Economie/Preuves/avant.png",
+    "Integrations/Snowlift/Economie/Preuves/bains.png",
+    "Integrations/Snowlift/Economie/Preuves/debut.png",
+    "Integrations/Snowlift/Economie/Preuves/guichet.png",
+    "Integrations/Snowlift/Economie/Preuves/moniteurs.png",
+    "Integrations/Snowlift/Economie/Preuves/niveau-1000.png",
+    "Integrations/Snowlift/Economie/Preuves/niveau-12.png",
+    "Integrations/Snowlift/Economie/Preuves/niveau-50.png",
+    "Integrations/Snowlift/Economie/Preuves/parking.png",
+    "Integrations/Snowlift/Economie/Preuves/reprise.png",
+    "Integrations/Snowlift/Economie/Preuves/restaurant.png",
+    "Integrations/Snowlift/Economie/Preuves/trois-places.png",
+    "Integrations/Snowlift/Economie/README.md"
+  ]
+}
