@@ -1042,8 +1042,12 @@ class Preuves(DossierFictif, unittest.TestCase):
             self.assertEqual(self.production._revue()["mesures"], self.mesures)
 
     def test_lanceur_sans_double_retour_chariot(self):
-        with patch.object(chaine.unity, "compiler"), patch.object(chaine, "guide"):
+        # Le témoin porte uniquement sur les octets du lanceur ; les refus de
+        # couverture réels sont testés dans test_repository_engine.
+        with patch.object(chaine.unity, "compiler"), patch.object(chaine, "guide"), \
+                patch.object(chaine.repository, "exiger") as couverture:
             self.production._livraison()
+            couverture.assert_called_once_with(self.production, "livraison")
         lanceur = (self.d / "Jouer.cmd").read_bytes()
         self.assertNotIn(b"\r\r", lanceur)
         self.assertEqual(lanceur.count(b"\r\n"), 2)

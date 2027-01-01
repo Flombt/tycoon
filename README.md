@@ -1,6 +1,6 @@
 # Tycoon · une phrase, un jeu
 
-**Repository Engine obligatoire.** Pour chaque nouveau jeu, le plan de ressources est créé par `usine nouveau`. Consulter `Fabrique/REPOSITORY.md`, traiter les ressources par phase avec `usine ressources <jeu>` et suivre le [skill commun](IDLE_GAME_FACTORY/.agents/skills/tycoon-repository-engine/SKILL.md). La chaîne refuse les ressources non traitées, preuves périmées et exclusions non justifiées, y compris lors d'une reprise.
+**Repository Engine V2 obligatoire.** Pour chaque nouveau jeu, le plan de ressources est créé par `usine nouveau`. Consulter `Fabrique/REPOSITORY.md`, traiter les ressources par phase avec `usine ressources <jeu>` et suivre le [skill commun](IDLE_GAME_FACTORY/.agents/skills/tycoon-repository-engine/SKILL.md). La chaîne sélectionne les ressources selon le thème, exige le traitement de chaque unité des catalogues et refuse les omissions, preuves périmées et exclusions non justifiées, y compris lors d'une reprise. Le bilan distingue applications, héritages et exclusions.
 
 Tu écris une phrase à Claude Code ou à Codex, par exemple « un tycoon sur une fête foraine ». Il fabrique le jeu en entier : bâtiments en 3D, personnages, prix, interface, sons, puis une version Windows à lancer d'un double-clic.
 
@@ -94,6 +94,9 @@ Codex https://github.com/Flombt/tycoon/blob/main/AGENTS.md
 Claude Code https://github.com/Flombt/tycoon/blob/main/CLAUDE.md
 
 Depuis IDLE_GAME_FACTORY, lance python -B -m usine demarrer avec ma demande d’origine.
+Dès la création, ouvre Fabrique/REPOSITORY.md et utilise usine ressources <jeu> --gabarit <phase>.
+Traite les unités de chaque catalogue avec des preuves réelles et des exclusions justifiées.
+Ne livre pas tant que la couverture reste incomplète.
 Sauf mode ou durée explicitement demandés, applique le mode Qualité (120 à 150 minutes,
 soit 2 h à 2 h 30). En mode Qualité, consacre 69 à 90 minutes aux modèles 3D et au
 paysage. Dans tous les modes, garde 12

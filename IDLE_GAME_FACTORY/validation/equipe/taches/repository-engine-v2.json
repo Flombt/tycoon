@@ -1,0 +1,19 @@
+{
+  "titre": "Repository Engine V2 : couverture interne, sélection thématique et preuves comparables",
+  "controle": "22 tests Repository Engine (12 V1 et 10 V2), 4 tests démarrage et le test ciblé du lanceur réussis. Missions équipe capitalisation et publication : 34 spécialités, 309 sources attribuées. Relecture indépendante favorable : 72 familles, 224 sujets, 887 fichiers uniques. Suite générale en cours ; le test de clonage temporaire de comparaison est bloqué dans le sandbox Windows (NtCreateDirectoryObject), sans modifier son contrôle. Validation complète attendue sur GitHub Actions. Aucun lancement de Unity ni livraison de jeu.",
+  "livrables": [
+    "README.md",
+    "MEMOIRE.md",
+    "docs/prompt.js",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-repository-engine/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/repository.py",
+    "IDLE_GAME_FACTORY/usine/repository_policy.py",
+    "IDLE_GAME_FACTORY/usine/__main__.py",
+    "IDLE_GAME_FACTORY/usine/equipe.py",
+    "IDLE_GAME_FACTORY/usine/premier_jeu.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_preuves.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_repository_v2.py"
+  ]
+}

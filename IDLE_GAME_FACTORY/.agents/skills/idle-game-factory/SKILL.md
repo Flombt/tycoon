@@ -5,7 +5,7 @@ description: Produire un jeu mobile tycoon ou idle complet à partir d'une simpl
 
 # IDLE GAME FACTORY
 
-**Repository Engine actif par défaut.** `usine nouveau` crée le plan. Consulter `Fabrique/REPOSITORY.md` et les sources de `repository-engine.json` avant chaque phase ; suivre [le moteur de couverture](../tycoon-repository-engine/SKILL.md). `usine ressources <jeu> --lot <fichier.json>` enregistre en une fois les décisions distinctes et leurs preuves. Un héritage est contrôlé automatiquement ; une ressource obligatoire ne peut pas être écartée. La production bloque aussi en reprise si une preuve est périmée.
+**Repository Engine V2 actif par défaut.** `usine nouveau` crée le plan. Consulter `Fabrique/REPOSITORY.md` et les sources de `repository-engine.json` avant chaque phase ; suivre [le moteur de couverture](../tycoon-repository-engine/SKILL.md). `usine ressources <jeu> --lot <fichier.json>` enregistre en une fois les décisions distinctes et leurs preuves. Préparer les lots avec `--gabarit <phase>` et traiter chaque unité des catalogues, dont les chemins requis pour le thème. Un héritage est contrôlé automatiquement ; une ressource obligatoire ne peut pas être écartée. La production bloque aussi en reprise si une preuve est périmée.
 
 Une phrase suffit. Le but est un jeu Windows jouable et beau. Ne rien faire valider en route : la chaîne contrôle et refuse.
 

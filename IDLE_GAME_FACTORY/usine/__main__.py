@@ -100,10 +100,15 @@ def main():
     choix = q.add_mutually_exclusive_group()
     choix.add_argument("--traiter", metavar="ID")
     choix.add_argument("--lot", type=Path, help="liste JSON de décisions spécifiques au jeu")
+    choix.add_argument("--gabarit", choices=list(chaine.ETAPES), help="lot à compléter pour une phase, sans valider")
+    choix.add_argument("--importer-demarche", action="store_true", help="réutiliser les notes des cinq skills après relecture")
     q.add_argument("--decision", choices=("applique", "hors-perimetre"))
     q.add_argument("--note")
     q.add_argument("--preuve")
+    q.add_argument("--repere", help="champ JSON Pointer ou citation exacte dans une preuve texte")
     q.add_argument("--retenir", action="append", help="chemin du dépôt retenu dans un catalogue (répéter)")
+    q = s.add_parser("comparer-ressources", help="comparer deux bilans V2 sans notes privées")
+    q.add_argument("avant", type=Path); q.add_argument("apres", type=Path)
     q = s.add_parser("regard", help="préparer la revue visuelle d’un agent qui n’a pas construit le jeu, ou lire son verdict")
     q.add_argument("jeu", nargs="?"); q.add_argument("--verdict", action="store_true", help="contrôler le verdict enregistré")
     q = s.add_parser("audit", help="actualiser les rapports locaux HTML et Markdown des dix domaines de production")
@@ -168,22 +173,33 @@ def main():
             p = chaine.Production(chaine.trouver(o.jeu))
             with chaine.Verrou(p.f):
                 p._charger()
+                if o.gabarit:
+                    if o.decision or o.note or o.preuve or o.repere or o.retenir:
+                        a.error("--gabarit ne valide aucune décision")
+                    dire(f"Gabarit à compléter · {repository.gabarit(p, o.gabarit)}")
+                    return
                 if o.traiter:
-                    etats = repository.traiter(p, o.traiter, o.decision, o.note, o.preuve, retenus=o.retenir)
+                    etats = repository.traiter(p, o.traiter, o.decision, o.note, o.preuve,
+                                               retenus=o.retenir, repere=o.repere)
                 elif o.lot:
                     try:
                         lot = lire(o.lot)
                     except (OSError, ValueError) as exc:
                         raise Refus("Lot de ressources illisible", [str(exc)]) from exc
                     etats = repository.traiter_lot(p, lot)
+                elif o.importer_demarche:
+                    etats = repository.importer_demarche(p)
                 else:
-                    if o.decision or o.note or o.preuve or o.retenir:
+                    if o.decision or o.note or o.preuve or o.repere or o.retenir:
                         a.error("--decision, --note et --preuve nécessitent --traiter")
                     etats = repository.preparer(p)
                 for nom, statut in etats.items():
                     if statut not in ("appliqué", "écarté", "hérité"):
                         dire(f"  {nom} · {statut}")
                 dire(f"Bilan des ressources · {p.f / repository.RAPPORT}")
+        elif o.quoi == "comparer-ressources":
+            from . import repository
+            dire(repository.comparer(o.avant, o.apres))
         elif o.quoi == "regard":
             from . import regard
             dossier = chaine.trouver(o.jeu)
