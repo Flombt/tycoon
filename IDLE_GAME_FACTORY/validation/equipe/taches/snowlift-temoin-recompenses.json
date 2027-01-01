@@ -1,0 +1,9 @@
+{
+  "titre": "Contrôle commun des récompenses : délai global et repère du registre",
+  "controle": "Le banc vérifie l'absence d'une nouvelle offre au 299e second, le car au 300e et sa fenêtre de 300 secondes. Le repère du registre est un identifiant valide. CI de branche en attente au moment de ce correctif.",
+  "origine": "9e0d8054c7f17f48fb8b64eaf5ce9db44f42b9e1",
+  "livrables": [
+    "IDLE_GAME_FACTORY/banc/Epreuves.cs",
+    "IDLE_GAME_FACTORY/defauts.json"
+  ]
+}

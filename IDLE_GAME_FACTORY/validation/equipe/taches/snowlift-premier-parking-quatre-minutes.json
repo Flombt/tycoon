@@ -1,0 +1,13 @@
+{
+  "titre": "Cadence Snowlift : parking initial de huit places en quatre minutes",
+  "controle": "Sources Windows et Android public recompilées, 73 contrôles Mono. Stationnements au tick 7187 (3 min 59,6 s) pour la huitième voiture, première apparition tick 11, reprise du délai, essai préservé. Défaut commun et règle d'accueil ajustés.",
+  "origine": "16d0c59d0d296ce105490d9d142c3377986b847e",
+  "livrables": [
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSession.Traffic.cs",
+    "Integrations/Snowlift/HorsLigne/README.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "Integrations/Snowlift/HorsLigne/correction.json",
+    "Integrations/Snowlift/HorsLigne/PacingChecks.cs"
+  ]
+}
