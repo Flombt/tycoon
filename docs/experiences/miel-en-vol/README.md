@@ -1,5 +1,9 @@
 # Ce que le verger a changé dans l’usine
 
+> **Mise à jour du 1ᵉʳ janvier 2027** · Le [bilan de la deuxième passe](PROGRES.md) porte la couverture de 41 à **52 opérations sur 58**. Consulter le [rapport illustré](RAPPORT.pdf), le [rapport interactif à ouvrir localement](RAPPORT.html), les [58 nouveaux constats](SUIVI.md#index-constats) et les [révisions associées](JOURNAL-SUITE.md#revisions). La [grille de référence](grille.json) est réutilisable dès le projet suivant.
+
+## Première production · état conservé
+
 Au premier essai de **Montgolfières du Miel**, le joueur voyait une gaufre vendue à 13,87 secondes. Le banc de tarification prévoyait la même vente à 77,23 secondes. À une minute, les deux simulations ne racontaient donc pas la même partie. Le démarrage dépendait du décor Unity. Il passe désormais par la même fonction dans le moteur, le banc et le lecteur. La [première vente de chacun des trois services](AUDIT.md#constat-83) est comparée au pas de simulation près.
 
 Ce cas résume la priorité du chantier. Un contrôle utile doit pouvoir échouer lorsque ce que voit le joueur contredit ce qu’annonce l’outil.

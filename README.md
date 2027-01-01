@@ -24,7 +24,9 @@ Pour un nouveau jeu, un seul agent extérieur est obligatoire : celui qui juge l
 
 ## Retours de production
 
-Le [bilan de Montgolfières du Miel](docs/experiences/miel-en-vol/README.md) compare la couverture de 58 opérations sur dix domaines. Le [sommaire par symptôme](docs/experiences/miel-en-vol/AUDIT.md#index-constats) renvoie aux sources concernées. Les [essais sur cinq parcs](docs/experiences/miel-en-vol/PREUVES.md) et le [journal des décisions](docs/experiences/miel-en-vol/JOURNAL.md) indiquent ce qui a été mesuré, ce qui reste manuel et les limites de la comparaison.
+Le [bilan de Montgolfières du Miel](docs/experiences/miel-en-vol/PROGRES.md) suit 58 opérations dans dix domaines. Le nombre d’opérations complètement couvertes passe de 4 à 41 puis à **52 sur 58**. Quatre décisions artistiques et deux étapes mobiles restent partielles. Le [rapport illustré](docs/experiences/miel-en-vol/RAPPORT.pdf) présente les sept comparaisons avant et après. La [grille de référence](docs/experiences/miel-en-vol/grille.json) permet de reprendre les questions sur un nouveau projet.
+
+La [première production](docs/experiences/miel-en-vol/README.md) et ses [134 constats](docs/experiences/miel-en-vol/AUDIT.md#index-constats) sont conservés. Les [58 constats suivants](docs/experiences/miel-en-vol/SUIVI.md#index-constats) et le [journal des 36 révisions](docs/experiences/miel-en-vol/JOURNAL-SUITE.md) relient chaque difficulté aux contrôles et aux sources.
 
 Pour un autre exemple de production, consulter le [Val des Fossiles](docs/experiences/fossil-dig/README.md).
 
