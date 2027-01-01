@@ -8,6 +8,8 @@ Correction Snowlift Valley compatible avec les projets Windows et Android après
 - Car vidéo : 30 visiteurs, arrêt acheté et ouvert et baie disponible avant affichage, clic et récompense. La vidéo ne débloque pas d’infrastructure. Préserver les groupes en cours déjà sauvegardés ; navette normale inchangée.
 - Les délais de 5 min, la partie hors ligne et la sauvegarde automatique restent en vigueur.
 
+Le [raccord Office/pistes](../RaccordOffice/README.md) est appliqué automatiquement après les sources de cette correction : continuité du chemin vers l’office et neige de service sous le dallage.
+
 ## Reproduire
 
 ```sh

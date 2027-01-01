@@ -74,3 +74,7 @@ Leçons du ski et de Via Ferrata.
 - Le pont, les rochers et l'eau restent des volumes séparés.
 - Retirer le socle plat d'un modèle importé avant de le poser : il laisse une tache d'une autre teinte.
 - Contrôler le sol seul, sans personnages, en vue verticale, puis au zoom du jeu.
+
+## Raccords entre sols et chemins
+
+Contrôler la continuité des surfaces sur la trajectoire réelle, marges du corps comprises, du parking jusqu’aux portes et sorties. Prolonger la géométrie, sans multiplier les dalles qui se recouvrent, et dégager la réserve de décor avant la génération. Si une piste ou un ruban de service rencontre un dallage, ne pas laisser son liseré former une languette ou un trait parasite sur le sol : utiliser une emprise précise et adoucir la lèvre, préserver les trajets et la neige de glisse réelle. Comparer les images du lecteur avant/après, au démarrage puis avec les accès ouverts.

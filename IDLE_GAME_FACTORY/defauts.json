@@ -2727,6 +2727,17 @@
       "agent": "evenements",
       "source": "Integrations/Snowlift/Heliport/FlightDeck.cs",
       "repere": "FlightYaw"
+    },
+    {
+      "vu": "Un chemin interrompu devant l’office et une languette blanche de service dépassant sur le dallage au pied de la piste.",
+      "origine": "Snowlift Valley, deux captures de Flo du 1 janvier 2027",
+      "cause": "La surface du passage s’arrêtait à -5 m et deux revêtements de hauteurs proches se coupaient au raccord : ruban neigeux de service au-dessus du parvis inférieur.",
+      "prevention": "Emprise piétonne continue jusqu’à la destination, une surface de même matériau, bordures estompées. Masquer le ruban de service sous le dallage dans son empreinte arrondie, sans toucher la calotte skiable ou les trajectoires.",
+      "controle": "OfficeWalkwayTests (couverture continue des trois axes piétons et marge des potelets), compilation Windows/Android, captures lecteur avant/après à l’ouverture ; vérifier la Bleue ouverte.",
+      "skill": "idle-game-factory",
+      "agent": "integration-unity",
+      "source": "Integrations/Snowlift/RaccordOffice/appliquer.py",
+      "repere": "apply_in_copy"
     }
   ]
 }

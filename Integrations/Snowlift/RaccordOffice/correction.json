@@ -1,0 +1,122 @@
+{
+  "Windows": {
+    "Assets/Snowlift/StationLayout.cs": {
+      "before": "befb98d21da4a695c5750f1c74cd39c4adc9b7d02f83b86a7f73b02a79f274a1",
+      "after": "b89de82171d1d8763331169d47253b011f5f5fc0d0f66944eefcc90f4824d2e2",
+      "edits": [
+        [
+          "        internal const float WalkCrossingX = CrossingX+.13f;\n        internal const float WestExitX = -9.79f;\n        public const float WalkwayOffset = 7.55f;\n        public static int GateIndex(int ordinal) => ordinal == 0 ? 1 : ordinal == 1 ? 0 : ordinal;\n        public static float Aisle(int area) => AisleZ - area * 20f;\n\n",
+          "        internal const float WalkCrossingX = CrossingX+.13f;\n        internal const float WestExitX = -9.79f;\n        public const float WalkwayOffset = 7.55f;\n        // Continue the existing first crossing to the office detour, without moving posts or road markings.\n        public const float OfficeWalkSouth = AisleZ - 8f, OfficeWalkNorth = -1.32f;\n        public const float OfficeWalkDepth = OfficeWalkNorth - OfficeWalkSouth;\n        public const float OfficeWalkCenter = (OfficeWalkSouth + OfficeWalkNorth) * .5f;\n        public const float OfficeWalkWidth = 1.24f, OfficeWalkRadius = .38f, OfficeWalkHeight = .115f;\n\n        // Same rounded footprint as the editor's path; upgrades and baked scenes use one surface.\n        internal static Mesh OfficeWalkMesh()\n        {\n            var center=Point(CrossingX,OfficeWalkCenter,OfficeWalkHeight);\n            var vertices=new List<Vector3>{center};\n            var triangles=new List<int>();\n            const int segments=5;\n            for(int q=0;q<4;q++)\n            {\n                float cx=(q==0 || q==3?1:-1)*(OfficeWalkWidth*.5f-OfficeWalkRadius);\n                float cz=(q<2?1:-1)*(OfficeWalkDepth*.5f-OfficeWalkRadius);\n                for(int i=0;i<=segments;i++)\n                {\n                    float a=(q+i/(float)segments)*Mathf.PI*.5f;\n                    vertices.Add(center+new Vector3(cx+Mathf.Cos(a)*OfficeWalkRadius,0,\n                        cz+Mathf.Sin(a)*OfficeWalkRadius));\n                }\n            }\n            for(int i=1;i<vertices.Count;i++)\n                triangles.AddRange(new[]{0,i==vertices.Count-1?1:i+1,i});\n            var mesh=new Mesh{name=\"Chemin piéton continu de l'office\"};\n            mesh.SetVertices(vertices);mesh.SetTriangles(triangles,0);\n            mesh.RecalculateNormals();mesh.RecalculateBounds();\n            return mesh;\n        }\n        public static int GateIndex(int ordinal) => ordinal == 0 ? 1 : ordinal == 1 ? 0 : ordinal;\n        public static float Aisle(int area) => AisleZ - area * 20f;\n\n"
+        ]
+      ]
+    },
+    "Assets/Snowlift/StationEntrance.cs": {
+      "before": "e4ffe53f6cb70c3739c06df5c5a510d27a364873e9b79886b932d4096cb84dc8",
+      "after": "c9b64eee30ccf9772f029b848731f1535740ac5ca40d097e6cb5754e703c28d4",
+      "edits": [
+        [
+          "            ActivateProfile();\n            if (audit) Debug.Log($\"SNOWLIFT Séance {Application.version} · {Screen.width}x{Screen.height} · musique={MusicEnabled} effets={SoundEnabled}\");\n        }\n        void PrepareViews()\n        {\n            works=FindFirstObjectByType<SiteWorks>();\n            shop=FindFirstObjectByType<RentalView>();\n            restaurant=FindFirstObjectByType<RestaurantView>();\n",
+          "            ActivateProfile();\n            if (audit) Debug.Log($\"SNOWLIFT Séance {Application.version} · {Screen.width}x{Screen.height} · musique={MusicEnabled} effets={SoundEnabled}\");\n        }\n        Mesh officeWalkMesh;\n        // The shipping scene was baked before the office connection was extended.\n        // Replace only the named surface, never a shared asset or another parking level.\n        void RestoreOfficeWalkway()\n        {\n            foreach(var filter in FindObjectsByType<MeshFilter>(FindObjectsInactive.Include,FindObjectsSortMode.None))\n            {\n                if(filter.name!=\"Chemin piéton latéral\" || !filter.transform.parent ||\n                    filter.transform.parent.name!=\"Voies A\" || !filter.sharedMesh)continue;\n                if(filter.sharedMesh.bounds.max.z>=StationLayout.OfficeWalkNorth-.01f)return;\n                officeWalkMesh=StationLayout.OfficeWalkMesh();\n                filter.sharedMesh=officeWalkMesh;\n                return;\n            }\n        }\n\n        void PrepareViews()\n        {\n            RestoreOfficeWalkway();\n            works=FindFirstObjectByType<SiteWorks>();\n            shop=FindFirstObjectByType<RentalView>();\n            restaurant=FindFirstObjectByType<RestaurantView>();\n"
+        ],
+        [
+          "        void OnApplicationQuit() { CancelAll(); SaveNow(\"Fermeture\"); TraceRun(\"Fermeture\"); }\n        void OnDestroy()\n        {\n            surfaceTerrain?.Dispose();\n            if(coachCoat)Release(coachCoat);\n            if(coachColors)Release(coachColors);\n",
+          "        void OnApplicationQuit() { CancelAll(); SaveNow(\"Fermeture\"); TraceRun(\"Fermeture\"); }\n        void OnDestroy()\n        {\n            if(officeWalkMesh)Destroy(officeWalkMesh);\n            surfaceTerrain?.Dispose();\n            if(coachCoat)Release(coachCoat);\n            if(coachColors)Release(coachColors);\n"
+        ]
+      ]
+    },
+    "Assets/Snowlift/Editor/ParkingBuilder.cs": {
+      "before": "6cdc88d2e6bbc5c74be9e72da4588b69991f283b2726c7ff615ae0681dd7f0de",
+      "after": "41f15fc2b1fec7165c34418d644f453c52a14e81df9206e184edbb693f5dc31e",
+      "edits": [
+        [
+          "                    DashedLine(links,\"Marquage route de sortie\",outbound,.077f,2.4f);\n                    RoadArrow(links,\"Flèche entrée\",Point(-4.3f,z,.086f),90);\n                    RoadArrow(links,\"Flèche sortie\",Point(4.3f,z,.086f),90);\n                    Rounded(links,\"Chemin piéton latéral\",Point(CrossingX,area==0?z:z+2.42f,.115f),\n                        1.24f,area==0?16f:20.9f,.38f,sand);\n                    for(int i=0;i<8;i++)\n                        Box(links,\"Passage piéton\",Point(CrossingX,z-1.89f+i*.54f,.131f),new Vector3(1.46f,.012f,.28f),lane);\n                    for(int i=-1;i<=1;i+=2)\n",
+          "                    DashedLine(links,\"Marquage route de sortie\",outbound,.077f,2.4f);\n                    RoadArrow(links,\"Flèche entrée\",Point(-4.3f,z,.086f),90);\n                    RoadArrow(links,\"Flèche sortie\",Point(4.3f,z,.086f),90);\n                    Rounded(links,\"Chemin piéton latéral\",Point(CrossingX,area==0?OfficeWalkCenter:z+2.42f,OfficeWalkHeight),\n                        OfficeWalkWidth,area==0?OfficeWalkDepth:20.9f,OfficeWalkRadius,sand);\n                    for(int i=0;i<8;i++)\n                        Box(links,\"Passage piéton\",Point(CrossingX,z-1.89f+i*.54f,.131f),new Vector3(1.46f,.012f,.28f),lane);\n                    for(int i=-1;i<=1;i+=2)\n"
+        ]
+      ]
+    },
+    "Assets/Snowlift/Editor/ValleyTerrain.cs": {
+      "before": "ae0cfa4cae906585e7c377d5af9f1d7ab0158bfb043e557e1ae284e524957d4d",
+      "after": "72b13c0a87dea77bf51eaa9c6ee3e37f7efebc1c2d60625447dcf145c201b1d4",
+      "edits": [
+        [
+          "                l.Box(\"Liaison piétonne\",12.55f,-21,1.9f,39,4);\n                l.Box(\"Office du tourisme\",StationEntrance.OfficeX,2.4f,6.46f,5.75f);\n                l.Box(\"Parvis de l’office\",13,-.90f,7.45f,3.54f);\n                l.Box(\"Retour du restaurant\",-11.83f,.6f,1.43f,10f);\n                l.Box(\"Restaurant et terrasse\",RestaurantLayout.X,12.25f,8.78f,6.88f);\n                l.Box(\"Restaurant d’altitude\",RestaurantLayout.UpperX,11.86f,8.54f,5.87f);\n",
+          "                l.Box(\"Liaison piétonne\",12.55f,-21,1.9f,39,4);\n                l.Box(\"Office du tourisme\",StationEntrance.OfficeX,2.4f,6.46f,5.75f);\n                l.Box(\"Parvis de l’office\",13,-.90f,7.45f,3.54f);\n                l.Box(\"Raccord piéton de l'office\",StationLayout.CrossingX,(-5.0f+StationLayout.OfficeWalkNorth)*.5f,\n                    StationLayout.OfficeWalkWidth+.4f,StationLayout.OfficeWalkNorth+5.4f);\n                l.Box(\"Retour du restaurant\",-11.83f,.6f,1.43f,10f);\n                l.Box(\"Restaurant et terrasse\",RestaurantLayout.X,12.25f,8.78f,6.88f);\n                l.Box(\"Restaurant d’altitude\",RestaurantLayout.UpperX,11.86f,8.54f,5.87f);\n"
+        ]
+      ]
+    },
+    "Assets/Snowlift/Presentation/SnowNetwork.cs": {
+      "before": "3b32522084379d93845e14eb783b935fca2d23a49bab4b9cda8eb978ebac474c",
+      "after": "84cd4fa442f20b2d427882668c2408910013a6ed9a22c29cc04a3c11b4f9eda8",
+      "edits": [
+        [
+          "                    clear*=blend;\n                    if(blend<.09f)s.edge=Min(s.edge,-.05f);\n                }\n                if(p.x>78 && p.z>16 && p.z<26)lift=Lerp(lift,.025f,Ease(16,19.5f,p.z));\n                // La dalle de l'atelier passe au-dessus de l'arrivée des deux branches.\n                if(p.z<2 && p.z> -3 && p.x>19 && p.x<42)\n",
+          "                    clear*=blend;\n                    if(blend<.09f)s.edge=Min(s.edge,-.05f);\n                }\n                // In the village the groomed trail joins honey paving, not a raised blue curb.\n                // Keep its walking footprint, but blend its edge and relief until it clears the office.\n                if(p.x>11.8f && p.x<23.5f && p.z>-7.3f && p.z<-2.9f)\n                {\n                    float blend=Ease(14.5f,23.5f,p.x);\n                    clear*=blend;\n                    lift=Lerp(.052f,lift,blend);\n                }\n                if(p.x>78 && p.z>16 && p.z<26)lift=Lerp(lift,.025f,Ease(16,19.5f,p.z));\n                // La dalle de l'atelier passe au-dessus de l'arrivée des deux branches.\n                if(p.z<2 && p.z> -3 && p.x>19 && p.x<42)\n"
+        ],
+        [
+          "                if(p.x>78 && p.z>16 && p.z<26)lift=Lerp(lift,.025f,Ease(16,19.5f,p.z));",
+          "                // The school/blue service ribbon crosses the lower station forecourt.\n                // Keep it below the honey paving, with a soft transition outside the real rounded footprint.\n                // The rounded ski finish itself is independent and remains untouched.\n                if(p.x>6.1f && p.x<12.5f && p.z>3.1f && p.z<9.3f)\n                {\n                    float dx=Abs(p.x-9.23f)-(4.45f*.5f-1.28f);\n                    float dz=Abs(p.z-6.17f)-(4.2f*.5f-1.28f);\n                    float gap=Sqrt(Max(0,dx)*Max(0,dx)+Max(0,dz)*Max(0,dz))+\n                        Min(Max(dx,dz),0)-1.28f;\n                    float blend=Ease(0,.72f,gap);\n                    clear*=blend;\n                    lift=Lerp(.045f,lift,blend);\n                }\n                if(p.x>78 && p.z>16 && p.z<26)lift=Lerp(lift,.025f,Ease(16,19.5f,p.z));"
+        ]
+      ]
+    }
+  },
+  "Android": {
+    "Assets/Snowlift/StationLayout.cs": {
+      "before": "befb98d21da4a695c5750f1c74cd39c4adc9b7d02f83b86a7f73b02a79f274a1",
+      "after": "b89de82171d1d8763331169d47253b011f5f5fc0d0f66944eefcc90f4824d2e2",
+      "edits": [
+        [
+          "        internal const float WalkCrossingX = CrossingX+.13f;\n        internal const float WestExitX = -9.79f;\n        public const float WalkwayOffset = 7.55f;\n        public static int GateIndex(int ordinal) => ordinal == 0 ? 1 : ordinal == 1 ? 0 : ordinal;\n        public static float Aisle(int area) => AisleZ - area * 20f;\n\n",
+          "        internal const float WalkCrossingX = CrossingX+.13f;\n        internal const float WestExitX = -9.79f;\n        public const float WalkwayOffset = 7.55f;\n        // Continue the existing first crossing to the office detour, without moving posts or road markings.\n        public const float OfficeWalkSouth = AisleZ - 8f, OfficeWalkNorth = -1.32f;\n        public const float OfficeWalkDepth = OfficeWalkNorth - OfficeWalkSouth;\n        public const float OfficeWalkCenter = (OfficeWalkSouth + OfficeWalkNorth) * .5f;\n        public const float OfficeWalkWidth = 1.24f, OfficeWalkRadius = .38f, OfficeWalkHeight = .115f;\n\n        // Same rounded footprint as the editor's path; upgrades and baked scenes use one surface.\n        internal static Mesh OfficeWalkMesh()\n        {\n            var center=Point(CrossingX,OfficeWalkCenter,OfficeWalkHeight);\n            var vertices=new List<Vector3>{center};\n            var triangles=new List<int>();\n            const int segments=5;\n            for(int q=0;q<4;q++)\n            {\n                float cx=(q==0 || q==3?1:-1)*(OfficeWalkWidth*.5f-OfficeWalkRadius);\n                float cz=(q<2?1:-1)*(OfficeWalkDepth*.5f-OfficeWalkRadius);\n                for(int i=0;i<=segments;i++)\n                {\n                    float a=(q+i/(float)segments)*Mathf.PI*.5f;\n                    vertices.Add(center+new Vector3(cx+Mathf.Cos(a)*OfficeWalkRadius,0,\n                        cz+Mathf.Sin(a)*OfficeWalkRadius));\n                }\n            }\n            for(int i=1;i<vertices.Count;i++)\n                triangles.AddRange(new[]{0,i==vertices.Count-1?1:i+1,i});\n            var mesh=new Mesh{name=\"Chemin piéton continu de l'office\"};\n            mesh.SetVertices(vertices);mesh.SetTriangles(triangles,0);\n            mesh.RecalculateNormals();mesh.RecalculateBounds();\n            return mesh;\n        }\n        public static int GateIndex(int ordinal) => ordinal == 0 ? 1 : ordinal == 1 ? 0 : ordinal;\n        public static float Aisle(int area) => AisleZ - area * 20f;\n\n"
+        ]
+      ]
+    },
+    "Assets/Snowlift/StationEntrance.cs": {
+      "before": "5e071aa5526ef724ae0ac170216e4b0de8794f13b663a371d7e453b06572029f",
+      "after": "026093ecf3755255eb324c67730bf67b0bd89e55bf318cf84d5aa485d878434e",
+      "edits": [
+        [
+          "            ActivateProfile();\n            if (audit) Debug.Log($\"SNOWLIFT Séance {Application.version} · {Screen.width}x{Screen.height} · musique={MusicEnabled} effets={SoundEnabled}\");\n        }\n        void PrepareViews()\n        {\n            works=FindFirstObjectByType<SiteWorks>();\n            shop=FindFirstObjectByType<RentalView>();\n            restaurant=FindFirstObjectByType<RestaurantView>();\n",
+          "            ActivateProfile();\n            if (audit) Debug.Log($\"SNOWLIFT Séance {Application.version} · {Screen.width}x{Screen.height} · musique={MusicEnabled} effets={SoundEnabled}\");\n        }\n        Mesh officeWalkMesh;\n        // The shipping scene was baked before the office connection was extended.\n        // Replace only the named surface, never a shared asset or another parking level.\n        void RestoreOfficeWalkway()\n        {\n            foreach(var filter in FindObjectsByType<MeshFilter>(FindObjectsInactive.Include,FindObjectsSortMode.None))\n            {\n                if(filter.name!=\"Chemin piéton latéral\" || !filter.transform.parent ||\n                    filter.transform.parent.name!=\"Voies A\" || !filter.sharedMesh)continue;\n                if(filter.sharedMesh.bounds.max.z>=StationLayout.OfficeWalkNorth-.01f)return;\n                officeWalkMesh=StationLayout.OfficeWalkMesh();\n                filter.sharedMesh=officeWalkMesh;\n                return;\n            }\n        }\n\n        void PrepareViews()\n        {\n            RestoreOfficeWalkway();\n            works=FindFirstObjectByType<SiteWorks>();\n            shop=FindFirstObjectByType<RentalView>();\n            restaurant=FindFirstObjectByType<RestaurantView>();\n"
+        ],
+        [
+          "        void OnApplicationQuit() { CancelAll(); SaveNow(\"Fermeture\"); TraceRun(\"Fermeture\"); }\n        void OnDestroy()\n        {\n            surfaceTerrain?.Dispose();\n            if(coachCoat)Release(coachCoat);\n            if(coachColors)Release(coachColors);\n",
+          "        void OnApplicationQuit() { CancelAll(); SaveNow(\"Fermeture\"); TraceRun(\"Fermeture\"); }\n        void OnDestroy()\n        {\n            if(officeWalkMesh)Destroy(officeWalkMesh);\n            surfaceTerrain?.Dispose();\n            if(coachCoat)Release(coachCoat);\n            if(coachColors)Release(coachColors);\n"
+        ]
+      ]
+    },
+    "Assets/Snowlift/Editor/ParkingBuilder.cs": {
+      "before": "6cdc88d2e6bbc5c74be9e72da4588b69991f283b2726c7ff615ae0681dd7f0de",
+      "after": "41f15fc2b1fec7165c34418d644f453c52a14e81df9206e184edbb693f5dc31e",
+      "edits": [
+        [
+          "                    DashedLine(links,\"Marquage route de sortie\",outbound,.077f,2.4f);\n                    RoadArrow(links,\"Flèche entrée\",Point(-4.3f,z,.086f),90);\n                    RoadArrow(links,\"Flèche sortie\",Point(4.3f,z,.086f),90);\n                    Rounded(links,\"Chemin piéton latéral\",Point(CrossingX,area==0?z:z+2.42f,.115f),\n                        1.24f,area==0?16f:20.9f,.38f,sand);\n                    for(int i=0;i<8;i++)\n                        Box(links,\"Passage piéton\",Point(CrossingX,z-1.89f+i*.54f,.131f),new Vector3(1.46f,.012f,.28f),lane);\n                    for(int i=-1;i<=1;i+=2)\n",
+          "                    DashedLine(links,\"Marquage route de sortie\",outbound,.077f,2.4f);\n                    RoadArrow(links,\"Flèche entrée\",Point(-4.3f,z,.086f),90);\n                    RoadArrow(links,\"Flèche sortie\",Point(4.3f,z,.086f),90);\n                    Rounded(links,\"Chemin piéton latéral\",Point(CrossingX,area==0?OfficeWalkCenter:z+2.42f,OfficeWalkHeight),\n                        OfficeWalkWidth,area==0?OfficeWalkDepth:20.9f,OfficeWalkRadius,sand);\n                    for(int i=0;i<8;i++)\n                        Box(links,\"Passage piéton\",Point(CrossingX,z-1.89f+i*.54f,.131f),new Vector3(1.46f,.012f,.28f),lane);\n                    for(int i=-1;i<=1;i+=2)\n"
+        ]
+      ]
+    },
+    "Assets/Snowlift/Editor/ValleyTerrain.cs": {
+      "before": "ae0cfa4cae906585e7c377d5af9f1d7ab0158bfb043e557e1ae284e524957d4d",
+      "after": "72b13c0a87dea77bf51eaa9c6ee3e37f7efebc1c2d60625447dcf145c201b1d4",
+      "edits": [
+        [
+          "                l.Box(\"Liaison piétonne\",12.55f,-21,1.9f,39,4);\n                l.Box(\"Office du tourisme\",StationEntrance.OfficeX,2.4f,6.46f,5.75f);\n                l.Box(\"Parvis de l’office\",13,-.90f,7.45f,3.54f);\n                l.Box(\"Retour du restaurant\",-11.83f,.6f,1.43f,10f);\n                l.Box(\"Restaurant et terrasse\",RestaurantLayout.X,12.25f,8.78f,6.88f);\n                l.Box(\"Restaurant d’altitude\",RestaurantLayout.UpperX,11.86f,8.54f,5.87f);\n",
+          "                l.Box(\"Liaison piétonne\",12.55f,-21,1.9f,39,4);\n                l.Box(\"Office du tourisme\",StationEntrance.OfficeX,2.4f,6.46f,5.75f);\n                l.Box(\"Parvis de l’office\",13,-.90f,7.45f,3.54f);\n                l.Box(\"Raccord piéton de l'office\",StationLayout.CrossingX,(-5.0f+StationLayout.OfficeWalkNorth)*.5f,\n                    StationLayout.OfficeWalkWidth+.4f,StationLayout.OfficeWalkNorth+5.4f);\n                l.Box(\"Retour du restaurant\",-11.83f,.6f,1.43f,10f);\n                l.Box(\"Restaurant et terrasse\",RestaurantLayout.X,12.25f,8.78f,6.88f);\n                l.Box(\"Restaurant d’altitude\",RestaurantLayout.UpperX,11.86f,8.54f,5.87f);\n"
+        ]
+      ]
+    },
+    "Assets/Snowlift/Presentation/SnowNetwork.cs": {
+      "before": "3b32522084379d93845e14eb783b935fca2d23a49bab4b9cda8eb978ebac474c",
+      "after": "84cd4fa442f20b2d427882668c2408910013a6ed9a22c29cc04a3c11b4f9eda8",
+      "edits": [
+        [
+          "                    clear*=blend;\n                    if(blend<.09f)s.edge=Min(s.edge,-.05f);\n                }\n                if(p.x>78 && p.z>16 && p.z<26)lift=Lerp(lift,.025f,Ease(16,19.5f,p.z));\n                // La dalle de l'atelier passe au-dessus de l'arrivée des deux branches.\n                if(p.z<2 && p.z> -3 && p.x>19 && p.x<42)\n",
+          "                    clear*=blend;\n                    if(blend<.09f)s.edge=Min(s.edge,-.05f);\n                }\n                // In the village the groomed trail joins honey paving, not a raised blue curb.\n                // Keep its walking footprint, but blend its edge and relief until it clears the office.\n                if(p.x>11.8f && p.x<23.5f && p.z>-7.3f && p.z<-2.9f)\n                {\n                    float blend=Ease(14.5f,23.5f,p.x);\n                    clear*=blend;\n                    lift=Lerp(.052f,lift,blend);\n                }\n                if(p.x>78 && p.z>16 && p.z<26)lift=Lerp(lift,.025f,Ease(16,19.5f,p.z));\n                // La dalle de l'atelier passe au-dessus de l'arrivée des deux branches.\n                if(p.z<2 && p.z> -3 && p.x>19 && p.x<42)\n"
+        ],
+        [
+          "                if(p.x>78 && p.z>16 && p.z<26)lift=Lerp(lift,.025f,Ease(16,19.5f,p.z));",
+          "                // The school/blue service ribbon crosses the lower station forecourt.\n                // Keep it below the honey paving, with a soft transition outside the real rounded footprint.\n                // The rounded ski finish itself is independent and remains untouched.\n                if(p.x>6.1f && p.x<12.5f && p.z>3.1f && p.z<9.3f)\n                {\n                    float dx=Abs(p.x-9.23f)-(4.45f*.5f-1.28f);\n                    float dz=Abs(p.z-6.17f)-(4.2f*.5f-1.28f);\n                    float gap=Sqrt(Max(0,dx)*Max(0,dx)+Max(0,dz)*Max(0,dz))+\n                        Min(Max(dx,dz),0)-1.28f;\n                    float blend=Ease(0,.72f,gap);\n                    clear*=blend;\n                    lift=Lerp(.045f,lift,blend);\n                }\n                if(p.x>78 && p.z>16 && p.z<26)lift=Lerp(lift,.025f,Ease(16,19.5f,p.z));"
+        ]
+      ]
+    }
+  }
+}

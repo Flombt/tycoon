@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import runpy
 
 HERE = Path(__file__).resolve().parent
 
@@ -46,6 +47,9 @@ def main():
         for name in ("FlightDeckPlay.cs", "FlightDeckPlay.cs.meta"):
             if not (source / test_rel / name).is_file() or digest(source / test_rel / name) != digest(flight_tests / name):
                 parser.error(f"Témoin hélicoptère absent ou différent : {name}")
+    raccord = runpy.run_path(str(HERE.parent / "RaccordOffice/appliquer.py"))["apply_in_copy"]
+    if args.verify_installed:
+        raccord(source, args.platform, verify_installed=True)
     if args.verify_only or args.verify_installed:
         print("Sources exactes vérifiées ; aucun fichier modifié.")
         return
@@ -67,6 +71,7 @@ def main():
     (destination / test_rel).mkdir(parents=True, exist_ok=True)
     for name in ("FlightDeckPlay.cs", "FlightDeckPlay.cs.meta"):
         shutil.copy2(flight_tests / name, destination / test_rel / name)
+    raccord(destination, args.platform)
     print(f"Interface30 appliquée : {destination}")
 
 if __name__ == "__main__":
