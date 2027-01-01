@@ -555,9 +555,9 @@ def _fiche(o):
 <a href="#{fragment}">Lien direct vers {_e(cle)}</a></div></details>"""
 
 
-def _html(p, audit, bilan):
+def _html(p, audit, bilan, *, partage=False):
     operations, avant, apres, etapes, alertes = bilan
-    titre = _e(p.concept.get("titre", p.d.name))
+    titre = _e(p.concept.get("titre", "la production" if partage else p.d.name))
     obs = audit["observations"]
     if operations:
         mesures = "".join(f'<div>{libelle}<br><b>{n}</b> / {len(operations)}</div>'
@@ -581,13 +581,21 @@ def _html(p, audit, bilan):
         f'<td>{duree:.1f} s</td><td>{_e(statut)}</td></tr>' for nom, departs, echecs, duree, statut in etapes)
     incidents = ("<ul>" + "".join(f'<li class="note">{_e(a)}</li>' for a in alertes) + "</ul>"
                  if alertes else "<p>Aucun incident enregistré.</p>")
+    onglet = '' if partage else '<a href="#journal">Journal</a>'
+    mention = "Rapport à partager · Sans journal de production" if partage else "Rapport local · Usage interne"
+    journal = "" if partage else f"""<section id="journal"><h2>Journal de production</h2>
+<p>Les durées des tâches simultanées se recouvrent. La commande <code>etat</code> vérifie si une étape doit être reprise.</p>
+<div class="groupe"><table aria-label="Étapes enregistrées"><thead><tr>
+<th scope="col">Étape</th><th scope="col">Départs</th><th scope="col">Échecs</th>
+<th scope="col">Temps cumulé</th><th scope="col">Dernier état</th></tr></thead><tbody>{lignes}</tbody>
+</table></div><h3>Incidents du journal</h3>{incidents}</section>"""
     return f"""<!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{titre} · Audit de production</title><style>{_STYLE}</style></head>
 <body id="debut"><header><a class="marque" href="#debut">Fabrique</a>
 <nav aria-label="Sommaire"><a href="#couverture">Couverture</a><a href="#constats">Constats</a>
-<a href="#journal">Journal</a></nav><button hidden id="impression">Tout imprimer</button></header>
+{onglet}</nav><button hidden id="impression">Tout imprimer</button></header>
 <main><div class="intro"><div><div class="rubrique">Audit de production</div><h1>{titre}</h1>
 <ul class="totaux" aria-label="Répartition des constats">{compteurs}</ul></div>
 <aside><h2>Opérations entièrement couvertes</h2>{comparaison}</aside></div>
@@ -603,13 +611,8 @@ def _html(p, audit, bilan):
 <label>Statut<select id="statut"><option value="">Tous les statuts</option>{statuts}</select></label>
 <button type="reset">Effacer</button><output aria-live="polite" id="resultats"></output></form>
 <div class="groupe">{fiches}</div></section>
-<section id="journal"><h2>Journal de production</h2>
-<p>Les durées des tâches simultanées se recouvrent. La commande <code>etat</code> vérifie si une étape doit être reprise.</p>
-<div class="groupe"><table aria-label="Étapes enregistrées"><thead><tr>
-<th scope="col">Étape</th><th scope="col">Départs</th><th scope="col">Échecs</th>
-<th scope="col">Temps cumulé</th><th scope="col">Dernier état</th></tr></thead><tbody>{lignes}</tbody>
-</table></div><h3>Incidents du journal</h3>{incidents}</section></main>
-<footer>Rapport local · Usage interne <a href="#debut">Retour en haut ↑</a></footer>
+{journal}</main>
+<footer>{mention} <a href="#debut">Retour en haut ↑</a></footer>
 <script>{_SCRIPT}</script></body></html>
 """
 
@@ -721,16 +724,29 @@ def progression(reference, audit):
     return "\n".join(lignes) + "\n"
 
 
+def _grille_publique(audit):
+    """Référence transférable. Ne pas propager les champs locaux ni les fiches privées."""
+    grille = base()
+    for nom, d in audit["couverture"].items():
+        cible = grille["couverture"][nom]
+        cible.update(avant=d["avant"], apres=d["apres"], limites=d["limites"])
+        cible["operations"] = [{k: op[k] for k in ("nom", "avant", "apres", "preuve")}
+                               for op in d.get("operations", [])]
+    return json.dumps(grille, ensure_ascii=False, indent=2) + "\n"
+
+
 def generer(p, *, partage=False, reference=None):
     source = p.f / "audit.json"
     auto = p.f / "audit-reference.json"
+    grille = p.f / "AUDIT-grille.json"
     if reference is None and auto.exists():
         reference = auto
     precedent = None
     if reference is not None:
         try:
             chemin = Path(reference)
-            if chemin.suffix.lower() != ".json" or (source.exists() and chemin.samefile(source)):
+            if (chemin.suffix.lower() != ".json" or (source.exists() and chemin.samefile(source))
+                    or (partage and grille.exists() and chemin.samefile(grille))):
                 raise ValueError
             precedent = lire(chemin)
             verifier(precedent)
@@ -755,9 +771,12 @@ def generer(p, *, partage=False, reference=None):
     if partage:
         from .garde_git import trace_personnelle
         extrait = _markdown(p, audit, bilan, partage=True)
-        if trace_personnelle(extrait.encode("utf-8")):
+        publics = [(p.f / "AUDIT-partage.md", extrait),
+                   (p.f / "AUDIT-partage.html", _html(p, audit, bilan, partage=True)),
+                   (grille, _grille_publique(audit))]
+        if any(trace_personnelle(contenu.encode("utf-8")) for _, contenu in publics):
             raise Refus("Chemin personnel dans les notes", ["Retirer les chemins du poste avant de préparer le partage."])
-        fichiers.append((p.f / "AUDIT-partage.md", extrait))
+        fichiers.extend(publics)
     if initialiser:
         ecrire(source, audit)
     for fichier, contenu in fichiers:

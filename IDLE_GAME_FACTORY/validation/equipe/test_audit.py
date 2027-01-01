@@ -226,10 +226,13 @@ class Audit(unittest.TestCase):
         ecrire(ref, avant)
         audit.generer(self.p, reference=ref, partage=True)
         def editions():
-            return {p: p.read_bytes() for p in self.p.f.glob("AUDIT*") if p.suffix in (".md", ".html")}
+            return {p: p.read_bytes() for p in self.p.f.glob("AUDIT*")
+                    if p.suffix in (".md", ".html") or p.name == "AUDIT-grille.json"}
 
         sorties = editions()
-        self.assertEqual(len(sorties), 5)
+        self.assertEqual({p.name for p in sorties}, {
+            "AUDIT.html", "AUDIT.md", "AUDIT-progression.md", "AUDIT-chiffres.md",
+            "AUDIT-partage.md", "AUDIT-partage.html", "AUDIT-grille.json"})
         ok = dict(a, avant="partiel", apres="complet", preuve="Mesure récente")
         for essais in ([b], [ok, b, dict(a, nom="En plus")], [b, dict(ok, nom="Autre")],
                        [ok, dict(b, nom="couleur   du parc")], [b, dict(ok, avant="complet")],
@@ -306,6 +309,51 @@ class Audit(unittest.TestCase):
             audit.generer(self.p, partage=True)
         self.assertEqual(avant, public.read_text(encoding="utf-8"))
         audit.generer(self.p)  # La version locale reste disponible.
+
+    def test_partage_html_et_grille_transportable(self):
+        notes = self.p.f / "audit.json"
+        self.p.concept.pop("titre", None)
+        self.p.noter("concept", "en cours")
+        self.p.noter("concept", "à corriger", titre="Origine réservée au poste", secondes=1.5)
+        a = audit.base()
+        a["prive"] = "Donnée inconnue"
+        action = dict(nom="Cadrer les vues", avant="partiel", apres="complet",
+                      preuve="Contrôle sur trois formats", prive="Donnée inconnue")
+        a["couverture"]["camera"].update(avant="absent", apres="partiel", limites="À apprécier",
+                                          operations=[action], prive="Donnée inconnue")
+        a["observations"].append(dict.fromkeys(audit.RUBRIQUES, "Détail du problème") |
+                                  dict(id="E1", domaine="camera", statut="vérifié", prive="Donnée inconnue"))
+        ecrire(notes, a)
+        fichiers = [self.p.f / nom for nom in ("AUDIT-partage.md", "AUDIT-partage.html", "AUDIT-grille.json")]
+        audit.generer(self.p)
+        self.assertFalse(any(f.exists() for f in fichiers))
+        audit.generer(self.p, partage=True)
+        sauvegarde = {f: f.read_bytes() for f in fichiers}
+        for contenu in sauvegarde.values():
+            for motif in ("Origine réservée au poste", self.d.name, "Donnée inconnue", "Temps cumulé"):
+                self.assertNotIn(motif.encode(), contenu)
+        page = Page(fichiers[1])
+        self.assertNotIn("journal", {a.get("id") for _, a in page.balises})
+        self.assertFalse(any(a.get("href") == "#journal" for a in page.attributs("a")))
+        self.assertIn("Détail du problème", "".join(page.texte))
+        self.assertTrue(page.attributs("form"))
+        reference = json.loads(fichiers[2].read_bytes())
+        audit.verifier(reference)
+        self.assertEqual(reference["observations"], [])
+        self.assertNotIn("Détail du problème", str(reference))
+        self.assertIn("Contrôle sur trois formats", str(reference))
+        self.assertEqual(audit.reprendre(reference), audit.reprendre(a))
+        suivant = chaine.Production(self.d / "suivant")
+        ecrire(suivant.f / "concept.json", {"titre": "Autre parc"})
+        audit.generer(suivant, partage=True, reference=fichiers[2])
+        self.assertEqual(json.loads((suivant.f / "audit.json").read_bytes()), audit.reprendre(a))
+        with self.assertRaises(Refus):
+            audit.generer(self.p, partage=True, reference=fichiers[2])
+        action["preuve"] = "destinataire@example.invalid"
+        ecrire(notes, a)
+        with self.assertRaises(Refus):
+            audit.generer(self.p, partage=True)
+        self.assertEqual(sauvegarde, {f: f.read_bytes() for f in fichiers})
 
     def test_chiffres_independants_de_tout_texte_prive(self):
         a = audit.base()

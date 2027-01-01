@@ -54,9 +54,13 @@ Exécuter le plus petit cas qui échouait puis son témoin valide. Pour un rendu
 
 Garder le kit réutilisable sans chemins privés, sauvegardes ni ressources propres au jeu. Respecter les autorisations de publication de la tâche en cours.
 
+La même commande produit aussi `Fabrique/AUDIT-partage.html`, une version autonome avec recherche et impression, et `Fabrique/AUDIT-grille.json`, une référence sans constats ni journal. Le HTML reprend les constats et les chemins vérifiés. La grille ne retient que les domaines, niveaux, limites, questions et preuves. Relire ces textes avant de les transmettre. Les fichiers `AUDIT.md`, `AUDIT.html`, `audit.json` et le journal complet restent locaux. Un échec de préparation laisse les anciens brouillons en place, il faut obtenir une réussite avant de les republier.
+
 ## Comparer deux bilans de production
 
 Conserver la grille précédente dans un fichier distinct. Avec `python -B -m usine audit "<jeu>" --reference "<ancien-audit.json>"`, la fabrique lit ce bilan sans le modifier. Pour les relectures régulières, placer la référence dans `Fabrique/audit-reference.json`. La commande ordinaire la détecte automatiquement.
+
+Pour repartir du dernier projet, utiliser comme référence son fichier `AUDIT-grille.json` relu. Conserver cette copie hors des sorties du nouveau projet afin de ne pas l’écraser. Le rapport du nouveau jeu doit montrer ses résultats propres même quand la méthode reste identique.
 
 Si les notes sont absentes ou correspondent exactement à la trame vierge, le premier passage reprend uniquement les noms d’opérations et les niveaux de départ. Chaque opération reste non évaluée jusqu’à la revue. Les notes déjà saisies restent intactes. Revoir les états et les preuves dans `Fabrique/audit.json`. Une évolution demande une nouvelle preuve, à vérifier sur le fond.
 
