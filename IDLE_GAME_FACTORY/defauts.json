@@ -2715,7 +2715,7 @@
       "skill": "tycoon-publicites",
       "agent": "commerce-retour",
       "source": "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSession.Commerce.cs",
-      "repere": "Coach"
+      "repere": "CoachAvailable"
     },
     {
       "vu": "Après récompense, refus ou expiration, l’hélicoptère quittait l’hélistation en marche arrière.",
@@ -2749,6 +2749,17 @@
       "agent": "integration-unity",
       "source": "Integrations/Snowlift/RaccordOffice/appliquer.py",
       "repere": "apply_in_copy"
+    },
+    {
+      "vu": "Aux Mélèzes, les trois boutons demandaient 34,50 au niveau 12. Acheter le rang de sièges n’ajoutait généralement aucune place.",
+      "origine": "Snowlift Valley, 1 janvier 2027, observation de Flo",
+      "cause": "Même courbe de prix pour trois bénéfices différents. La capacité ne changeait qu’à certains rangs.",
+      "prevention": "Chiffrer séparément revenu, capacité et durée. Distinguer déblocage, paiement et mise en service. Compter les ventes réellement encaissées.",
+      "controle": "Tests/Transactions.cs confronte devis et débits au centime. Tests/Chairs.cs rejoue la même file de douze personnes avant et après ajout d’une place. Tests/Profils.cs compare plusieurs stratégies.",
+      "skill": "tycoon-premiere-minute",
+      "agent": "simulation-economie",
+      "source": "Integrations/Snowlift/Economie/Overlay/Data/AlpineEconomy.cs",
+      "repere": "ContinuousPrice"
     }
   ]
 }

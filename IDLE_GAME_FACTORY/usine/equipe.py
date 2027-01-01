@@ -189,6 +189,14 @@ def motif(glob):
     return re.compile(re.escape(chemin).replace(r"\*\*", ".*").replace(r"\*", "[^/]*"), re.I)
 
 
+PREFIXES["alpes"] = "Integrations/Snowlift/Economie"
+SOURCES["interface-son"] += " alpes/Overlay/UI/** alpes/Android/UI/**"
+SOURCES["animation-visiteurs"] += " alpes/Overlay/Presentation/**"
+SOURCES["simulation-economie"] += " alpes/Overlay/Data/** alpes/Overlay/Simulation/** alpes/Android/Simulation/** alpes/Overlay/DomainLayout.cs"
+SOURCES["sauvegardes"] += " alpes/Overlay/Persistence/** alpes/Android/Persistence/**"
+SOURCES["integration-unity"] += " alpes/appliquer.py alpes/Overlay/Editor/**"
+SOURCES["qualite-tests"] += " alpes/Tests/** alpes/Overlay/Tests/**"
+
 REGLES = [(nom, motif(glob)) for nom, chemins in SOURCES.items() for glob in chemins.split()]
 
 

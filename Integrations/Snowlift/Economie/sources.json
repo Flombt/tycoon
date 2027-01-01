@@ -1,0 +1,446 @@
+{
+  "Windows": {
+    "Data/AlpineEconomy.cs": {
+      "before": null,
+      "after": "e325035242d7aa711d1aba1673188fcaccbbbe7a2c413513ab89310bee09e2e8",
+      "overlay": "Overlay/Data/AlpineEconomy.cs"
+    },
+    "Data/AlpineEconomy.cs.meta": {
+      "before": null,
+      "after": "5047c17fdc03fe1718b2cc25583cdbd1a7e47000090bcb798d1e3cf3795b7b36",
+      "overlay": "Overlay/Data/AlpineEconomy.cs.meta"
+    },
+    "Data/Balance.cs": {
+      "before": "ec5c4ea5653562bb6c8fe7fc3987cd82112f1c87b7859aca760d37329c24e104",
+      "after": "86d178667a1a0c56a5e9111d71e9f3aaf69e6f5a0f6e049cccc4ca8d2d1d8b8c",
+      "overlay": "Overlay/Data/Balance.cs"
+    },
+    "Data/ProgressionCurve.cs": {
+      "before": null,
+      "after": "02858e8cbf3b637017bc07199ce802ecf34cbb85438b307074228dc6e028560f",
+      "overlay": "Overlay/Data/ProgressionCurve.cs"
+    },
+    "Data/ProgressionCurve.cs.meta": {
+      "before": null,
+      "after": "44bf9b882d09f7ede77941bb1bb65883b876c57160dd78559200f16ebcd35ca8",
+      "overlay": "Overlay/Data/ProgressionCurve.cs.meta"
+    },
+    "DomainLayout.cs": {
+      "before": "2530029e9ae49cc7d1f91e51c0e1df0653320365a3c049a70836008d5e414080",
+      "after": "f9a89e6e1ae21aac5d75a80eb709370735da3327fed68694a37d9567f277740e",
+      "overlay": "Overlay/DomainLayout.cs"
+    },
+    "Editor/LiftBuilder.cs": {
+      "before": "993e80c45410326ebc5dee32bf70b9c58eae03927ce72f2011a1167c3135720a",
+      "after": "d4a9928e4edf5b6816cf3bf420cdfd810941c96b529967ca01874dca19a15b4a",
+      "overlay": "Overlay/Editor/LiftBuilder.cs"
+    },
+    "Editor/LiftVehicles.cs": {
+      "before": "de61debb3daba9255f55fe1494c0b095f356b623694a6e0fdca30a9325929309",
+      "after": "bf5312c7c6a70bf9e57d4fddc36537970abdd006c2ea64f516397bc168bbee46",
+      "overlay": "Overlay/Editor/LiftVehicles.cs"
+    },
+    "Persistence/StationStorage.cs": {
+      "before": "f3bd17d50e81faba38145bdff6eaa261a4c7105e79e60adbf8ad7aa5da9fb71c",
+      "after": "9141f46de075433520f2dc25effdce3d947e507f5bd3f90d93afb6d04e0b5296",
+      "overlay": "Overlay/Persistence/StationStorage.cs"
+    },
+    "Presentation/AlpineChairs.cs": {
+      "before": null,
+      "after": "52ccf958b0ddb3144903b09dc4c13dace37e69d9c16cbb06a8951bdbe8933f2c",
+      "overlay": "Overlay/Presentation/AlpineChairs.cs"
+    },
+    "Presentation/AlpineChairs.cs.meta": {
+      "before": null,
+      "after": "39b014f8ad4b4aaa117a54b9c64b97a151d3cf2136fbd349648c813635f90152",
+      "overlay": "Overlay/Presentation/AlpineChairs.cs.meta"
+    },
+    "Presentation/CounterView.cs": {
+      "before": "620fbefc5856a50d7506989fa7faa79f5302f48763a1b949e22953f76caa3da4",
+      "after": "323e451f61d0557c7d18ba82eca058df5f84888d0a487eb4437e837b2e18f0ad",
+      "overlay": "Overlay/Presentation/CounterView.cs"
+    },
+    "Presentation/GateFocus.cs": {
+      "before": "22f1ce1c0e8af94d879b317f0ad574ddb7f0cd2f5e00719c6293e88d89313b31",
+      "after": "072829f843eab90867bf4465dd4a65c23b5cd555beff0bb7c5fcf71cab82e08a",
+      "overlay": "Overlay/Presentation/GateFocus.cs"
+    },
+    "Presentation/LiftMotion.cs": {
+      "before": "50c77385a223c23b166dbfb35e6fca5c77065e8d0ec3bc66108332d3e52b7b7b",
+      "after": "cdefdc8f039008e8d8f3b78df6df258740b9f35cd051044c907199aadc23be54",
+      "overlay": "Overlay/Presentation/LiftMotion.cs"
+    },
+    "Presentation/LiftSystem.cs": {
+      "before": "c44593942a7fc39433bac5786f36378cd12be94763e9bba8c0c5920123904b45",
+      "after": "fdddcd64d36dc8d0e9f70c8b5c0e345621a9e885df839296cbc1bb5e67dfef98",
+      "overlay": "Overlay/Presentation/LiftSystem.cs"
+    },
+    "Presentation/RentalView.cs": {
+      "before": "42172e0149ca62cd09811807c88a71fef633dd4fafa8b6a9dc54efd38c5a6fc6",
+      "after": "198744b908502b030a3073746710d258b5a792d620bae371ef95d36b6e03c853",
+      "overlay": "Overlay/Presentation/RentalView.cs"
+    },
+    "Presentation/StationSound.cs": {
+      "before": "a11a36f0f06a95207b6283ebe8cbbdec50b0418ac3e289521a060227b6053b82",
+      "after": "32e216104dd096f566c50e6964ca2ee87e86c8f5dcd3ebcc46b5b9337e70b8aa",
+      "overlay": "Overlay/Presentation/StationSound.cs"
+    },
+    "Presentation/TrailEquipment.cs": {
+      "before": "ed2ea1607e4bc964eef5640fe40790db5fbc11a0e72ac0c7b15fa58f8ac5955d",
+      "after": "fdd3fbc10795e55a3ff3db560b7d5ad00326fffe83a4ceddb6d444ad984fcf4c",
+      "overlay": "Overlay/Presentation/TrailEquipment.cs"
+    },
+    "Simulation/Activities.cs": {
+      "before": "7ab706516759b365d919432a71da082a0dafad026e07370fdb5db3150c4f4d5b",
+      "after": "61bb1cb3e9e40fa8d5956d57386115f7459334c2fb90ee05eb64ba9451f93307",
+      "overlay": "Overlay/Simulation/Activities.cs"
+    },
+    "Simulation/AlpineEconomy.cs": {
+      "before": null,
+      "after": "26c6815b4bcf9190c525fbef99d02ba5de2fcbcc6b303f0586cb02063093daaa",
+      "overlay": "Overlay/Simulation/AlpineEconomy.cs"
+    },
+    "Simulation/AlpineEconomy.cs.meta": {
+      "before": null,
+      "after": "67aca39d4e2ecae06de4fd1892c94fbb692ff63513cd4e7927f62a37e36bad24",
+      "overlay": "Overlay/Simulation/AlpineEconomy.cs.meta"
+    },
+    "Simulation/Grooming.cs": {
+      "before": "086d71a09c7313361883ba0f563ea44335a3fdafacf9ea143cbbafda75d54b16",
+      "after": "7742f33f9f7cb91e13dcddd9283923dd001ad58974412b2d7068a8c481133522",
+      "overlay": "Overlay/Simulation/Grooming.cs"
+    },
+    "Simulation/Lessons.cs": {
+      "before": "44cca2e6647368a27933e8c50cad5e9b824504f7f1168d04d092d21a3dfded33",
+      "after": "e8e64dc9ac1933e5d592b55a21d8c8627ceec8a155aacf34445ae658f115e01d",
+      "overlay": "Overlay/Simulation/Lessons.cs"
+    },
+    "Simulation/Network.cs": {
+      "before": "14d201fb0c72fa85d09cf0766b3e0f84dde2ee072a193c425baf07e97724125c",
+      "after": "6f1af47a8a51d3af5e12b65de7acfb92d634b1568cc92ccd33c60f614087ff67",
+      "overlay": "Overlay/Simulation/Network.cs"
+    },
+    "Simulation/Pool.cs": {
+      "before": "c78ac530e83e3b1b48bbbeb04fbb42a7cee18af7cefa711121f7a77e7a8f4735",
+      "after": "be4ffee7c6680dd0f7a59a774a719dc6ff6dc2dab345f2fe8e7b405bc0f87201",
+      "overlay": "Overlay/Simulation/Pool.cs"
+    },
+    "Simulation/Restore.cs": {
+      "before": "1f6c28eff24e5b04d641d92854d63264d96ff743bdb1cf9d10daec83d4ab863c",
+      "after": "45ce1cff700267911f5a0dd6a0e1859f5808af1f46582a62e922df4638b09e04",
+      "overlay": "Overlay/Simulation/Restore.cs"
+    },
+    "Simulation/SorbiersLine.cs": {
+      "before": "07dbbab9bc5cc4fd42ba7ecb41a459c9b28420dff4982af23c0a4b54fa92aedd",
+      "after": "db1895a62140d14ff22edc8bcdc6acf82510850b2d2d11f6f1bfe04dda18c1f6",
+      "overlay": "Overlay/Simulation/SorbiersLine.cs"
+    },
+    "Simulation/SorbiersRide.cs": {
+      "before": "e4b128da88e8ec288859305bb4c0b13c44b3135dcdd730f3630a16bb6601ae6d",
+      "after": "02ea016f8d347cb04aa13124b1c3b32bef4b993204f14ece8dcbef6e5d6b45f9",
+      "overlay": "Overlay/Simulation/SorbiersRide.cs"
+    },
+    "Simulation/StationSave.cs": {
+      "before": "3f4884e2c3aade592e9b81bb09e8c27fd5592cc33496473a9610af59e30e0cd0",
+      "after": "d5e4802704d154fa9d716ddc872e396c2e0c7f404423c7fb6571d9a6dd4a38ad",
+      "overlay": "Overlay/Simulation/StationSave.cs"
+    },
+    "Simulation/SurfaceLine.cs": {
+      "before": "310409b0330fd48dafa9f8ce6b687dac5d984008f87a98b88b4e3014b3c1b373",
+      "after": "ef0ff34dc9e99eef48d455ad3a496cceebba3837cf229c8d3cdcf2174b22dbbd",
+      "overlay": "Overlay/Simulation/SurfaceLine.cs"
+    },
+    "Simulation/Transactions.cs": {
+      "before": "9668999f79cc9a15ec7fb05ce15860606fa3853d494e0cd2c8a391b1af07850f",
+      "after": "39fa05fe692443e0c15b48193bc229c8a1c3f7ef70d9ac0724bffc7ab6f89095",
+      "overlay": "Overlay/Simulation/Transactions.cs"
+    },
+    "Simulation/UpgradeEffects.cs": {
+      "before": "cc3aa8fd2c25af30e856fc2c53d686f0e27341e19beca5370277be6003ad5db9",
+      "after": "ce0628426b1b1efdb04cc872a1ed553a566aa2bd693f14a0044ad4bd93f617eb",
+      "overlay": "Overlay/Simulation/UpgradeEffects.cs"
+    },
+    "Tests/EditMode/SimPurchases23Tests.cs": {
+      "before": "69a0046ba197cd92a22d7285f18ad724ec17c270e6ad59d723226ac2173e5fd4",
+      "after": "970db0af2d386b349619bb94f69d69ab6f9ad0a2952c9ebac88663df7e1e503d",
+      "overlay": "Overlay/Tests/EditMode/SimPurchases23Tests.cs"
+    },
+    "UI/AlpineIcon.cs": {
+      "before": null,
+      "after": "cea05955e9472105d7aff158f6a951c7c821a2c6cb094ff58213734ba3d97d96",
+      "overlay": "Overlay/UI/AlpineIcon.cs"
+    },
+    "UI/AlpineIcon.cs.meta": {
+      "before": null,
+      "after": "738d239864f8fd79057aad518b48111a06e841a1a3978346e1057d3f23901598",
+      "overlay": "Overlay/UI/AlpineIcon.cs.meta"
+    },
+    "UI/HudGesture.cs": {
+      "before": "0f0ead9974b247a35008c229ef33e7b8c2e94922144f169071ab2baea74fc771",
+      "after": "3c578f961c1f7809f00fcd489a7e831ec20ee4fe1929c033f2189acb6db44af9",
+      "overlay": "Overlay/UI/HudGesture.cs"
+    },
+    "UI/HudInvestment.cs": {
+      "before": "f5fe7c79704df531de62500c813f30fcdddb731b909e22e289fb45e1fac50376",
+      "after": "3b76bb10109adc0de8063bb770fd55b7003383fe0b9588f9c65a3906e958dfd0",
+      "overlay": "Overlay/UI/HudInvestment.cs"
+    },
+    "UI/HudRowInfo.cs": {
+      "before": "5de1740ebfd9e4e68d4e5c1514335f6461f763edd8086de7f0ff52967d504757",
+      "after": "081ff8a2e780c64d1374f2f44b98a3e040b2c7bb9dba3fd7f5ff815bde6e4cdd",
+      "overlay": "Overlay/UI/HudRowInfo.cs"
+    },
+    "UI/HudServiceInfo.cs": {
+      "before": "5f7e84abb7d38d1546b84ef744ef5cd4187d1a4f42e35240d8456651857e4b5b",
+      "after": "854aac9dd2e78579f0dd723d458272233c472e2bd78810c947ea2809215d8bdf",
+      "overlay": "Overlay/UI/HudServiceInfo.cs"
+    },
+    "UI/HudText.cs": {
+      "before": "df4d798b0f6a87eedd3d55c021a3e27fb57f98f58291a3204eb99c70138cc59c",
+      "after": "47c342c2aebf0410c11f1e4de52c7a7a06d5a681e8beebc45f565ec36fe4565e",
+      "overlay": "Overlay/UI/HudText.cs"
+    },
+    "UI/ValleyHud.Progress.cs": {
+      "before": "d1fbbf662f2366b484b6cd9a0181ffa5cb42bcb9994fbec893ea2f9876dd6629",
+      "after": "f4582bbb7b74ba69446ebd8dbba8eebcfdc0af9c5bdfa6bed4a898772ade0ba6",
+      "overlay": "Overlay/UI/ValleyHud.Progress.cs"
+    },
+    "UI/ValleyHud.Services.cs": {
+      "before": "a9a4b3f3a50017d79d4e238300928493c6e4287704cceaabd98f499f3a3e14c8",
+      "after": "90a2666fa20a4b5a3a0b3d27c98ed270f8978bbd768a0b7b5e68bd15359cd082",
+      "overlay": "Overlay/UI/ValleyHud.Services.cs"
+    },
+    "UI/ValleyHud.Sheets.cs": {
+      "before": "b2d00c47edc0f00d878dbf8008e4d265d0b46fa4396670962378a584609f8374",
+      "after": "25cc1f6e7b3b10d507fb1301a4d21414651924fcb9045edf04678a9e7d68367f",
+      "overlay": "Overlay/UI/ValleyHud.Sheets.cs"
+    },
+    "UI/ValleyHud.Sorbiers.cs": {
+      "before": "408f6f20869022e5eb264f71fc78e10769773e72befdc337565031beaa335a2f",
+      "after": "857746ef6bc3a9c8fe81d7eb0efdb9927bc103dd15bdcf5310d34fded273991b",
+      "overlay": "Overlay/UI/ValleyHud.Sorbiers.cs"
+    }
+  },
+  "Android": {
+    "Data/AlpineEconomy.cs": {
+      "before": null,
+      "after": "e325035242d7aa711d1aba1673188fcaccbbbe7a2c413513ab89310bee09e2e8",
+      "overlay": "Overlay/Data/AlpineEconomy.cs"
+    },
+    "Data/AlpineEconomy.cs.meta": {
+      "before": null,
+      "after": "5047c17fdc03fe1718b2cc25583cdbd1a7e47000090bcb798d1e3cf3795b7b36",
+      "overlay": "Overlay/Data/AlpineEconomy.cs.meta"
+    },
+    "Data/Balance.cs": {
+      "before": "ec5c4ea5653562bb6c8fe7fc3987cd82112f1c87b7859aca760d37329c24e104",
+      "after": "86d178667a1a0c56a5e9111d71e9f3aaf69e6f5a0f6e049cccc4ca8d2d1d8b8c",
+      "overlay": "Overlay/Data/Balance.cs"
+    },
+    "Data/ProgressionCurve.cs": {
+      "before": null,
+      "after": "02858e8cbf3b637017bc07199ce802ecf34cbb85438b307074228dc6e028560f",
+      "overlay": "Overlay/Data/ProgressionCurve.cs"
+    },
+    "Data/ProgressionCurve.cs.meta": {
+      "before": null,
+      "after": "44bf9b882d09f7ede77941bb1bb65883b876c57160dd78559200f16ebcd35ca8",
+      "overlay": "Overlay/Data/ProgressionCurve.cs.meta"
+    },
+    "DomainLayout.cs": {
+      "before": "2530029e9ae49cc7d1f91e51c0e1df0653320365a3c049a70836008d5e414080",
+      "after": "f9a89e6e1ae21aac5d75a80eb709370735da3327fed68694a37d9567f277740e",
+      "overlay": "Overlay/DomainLayout.cs"
+    },
+    "Editor/LiftBuilder.cs": {
+      "before": "993e80c45410326ebc5dee32bf70b9c58eae03927ce72f2011a1167c3135720a",
+      "after": "d4a9928e4edf5b6816cf3bf420cdfd810941c96b529967ca01874dca19a15b4a",
+      "overlay": "Overlay/Editor/LiftBuilder.cs"
+    },
+    "Editor/LiftVehicles.cs": {
+      "before": "de61debb3daba9255f55fe1494c0b095f356b623694a6e0fdca30a9325929309",
+      "after": "bf5312c7c6a70bf9e57d4fddc36537970abdd006c2ea64f516397bc168bbee46",
+      "overlay": "Overlay/Editor/LiftVehicles.cs"
+    },
+    "Persistence/StationStorage.cs": {
+      "before": "8603465a6d5056e11f9c03102398337b3621d7622cd2390e705c8ba76fb43991",
+      "after": "b1a886486fff9de115adaa6733ee51c11542446e630b518f4e9952b965ce81e3",
+      "overlay": "Android/Persistence/StationStorage.cs"
+    },
+    "Presentation/AlpineChairs.cs": {
+      "before": null,
+      "after": "52ccf958b0ddb3144903b09dc4c13dace37e69d9c16cbb06a8951bdbe8933f2c",
+      "overlay": "Overlay/Presentation/AlpineChairs.cs"
+    },
+    "Presentation/AlpineChairs.cs.meta": {
+      "before": null,
+      "after": "39b014f8ad4b4aaa117a54b9c64b97a151d3cf2136fbd349648c813635f90152",
+      "overlay": "Overlay/Presentation/AlpineChairs.cs.meta"
+    },
+    "Presentation/CounterView.cs": {
+      "before": "620fbefc5856a50d7506989fa7faa79f5302f48763a1b949e22953f76caa3da4",
+      "after": "323e451f61d0557c7d18ba82eca058df5f84888d0a487eb4437e837b2e18f0ad",
+      "overlay": "Overlay/Presentation/CounterView.cs"
+    },
+    "Presentation/GateFocus.cs": {
+      "before": "22f1ce1c0e8af94d879b317f0ad574ddb7f0cd2f5e00719c6293e88d89313b31",
+      "after": "072829f843eab90867bf4465dd4a65c23b5cd555beff0bb7c5fcf71cab82e08a",
+      "overlay": "Overlay/Presentation/GateFocus.cs"
+    },
+    "Presentation/LiftMotion.cs": {
+      "before": "50c77385a223c23b166dbfb35e6fca5c77065e8d0ec3bc66108332d3e52b7b7b",
+      "after": "cdefdc8f039008e8d8f3b78df6df258740b9f35cd051044c907199aadc23be54",
+      "overlay": "Overlay/Presentation/LiftMotion.cs"
+    },
+    "Presentation/LiftSystem.cs": {
+      "before": "c44593942a7fc39433bac5786f36378cd12be94763e9bba8c0c5920123904b45",
+      "after": "fdddcd64d36dc8d0e9f70c8b5c0e345621a9e885df839296cbc1bb5e67dfef98",
+      "overlay": "Overlay/Presentation/LiftSystem.cs"
+    },
+    "Presentation/RentalView.cs": {
+      "before": "42172e0149ca62cd09811807c88a71fef633dd4fafa8b6a9dc54efd38c5a6fc6",
+      "after": "198744b908502b030a3073746710d258b5a792d620bae371ef95d36b6e03c853",
+      "overlay": "Overlay/Presentation/RentalView.cs"
+    },
+    "Presentation/StationSound.cs": {
+      "before": "a11a36f0f06a95207b6283ebe8cbbdec50b0418ac3e289521a060227b6053b82",
+      "after": "32e216104dd096f566c50e6964ca2ee87e86c8f5dcd3ebcc46b5b9337e70b8aa",
+      "overlay": "Overlay/Presentation/StationSound.cs"
+    },
+    "Presentation/TrailEquipment.cs": {
+      "before": "ed2ea1607e4bc964eef5640fe40790db5fbc11a0e72ac0c7b15fa58f8ac5955d",
+      "after": "fdd3fbc10795e55a3ff3db560b7d5ad00326fffe83a4ceddb6d444ad984fcf4c",
+      "overlay": "Overlay/Presentation/TrailEquipment.cs"
+    },
+    "Simulation/Activities.cs": {
+      "before": "7ab706516759b365d919432a71da082a0dafad026e07370fdb5db3150c4f4d5b",
+      "after": "61bb1cb3e9e40fa8d5956d57386115f7459334c2fb90ee05eb64ba9451f93307",
+      "overlay": "Overlay/Simulation/Activities.cs"
+    },
+    "Simulation/AlpineEconomy.cs": {
+      "before": null,
+      "after": "26c6815b4bcf9190c525fbef99d02ba5de2fcbcc6b303f0586cb02063093daaa",
+      "overlay": "Overlay/Simulation/AlpineEconomy.cs"
+    },
+    "Simulation/AlpineEconomy.cs.meta": {
+      "before": null,
+      "after": "67aca39d4e2ecae06de4fd1892c94fbb692ff63513cd4e7927f62a37e36bad24",
+      "overlay": "Overlay/Simulation/AlpineEconomy.cs.meta"
+    },
+    "Simulation/Grooming.cs": {
+      "before": "086d71a09c7313361883ba0f563ea44335a3fdafacf9ea143cbbafda75d54b16",
+      "after": "7742f33f9f7cb91e13dcddd9283923dd001ad58974412b2d7068a8c481133522",
+      "overlay": "Overlay/Simulation/Grooming.cs"
+    },
+    "Simulation/Lessons.cs": {
+      "before": "44cca2e6647368a27933e8c50cad5e9b824504f7f1168d04d092d21a3dfded33",
+      "after": "e8e64dc9ac1933e5d592b55a21d8c8627ceec8a155aacf34445ae658f115e01d",
+      "overlay": "Overlay/Simulation/Lessons.cs"
+    },
+    "Simulation/Network.cs": {
+      "before": "14d201fb0c72fa85d09cf0766b3e0f84dde2ee072a193c425baf07e97724125c",
+      "after": "6f1af47a8a51d3af5e12b65de7acfb92d634b1568cc92ccd33c60f614087ff67",
+      "overlay": "Overlay/Simulation/Network.cs"
+    },
+    "Simulation/Pool.cs": {
+      "before": "c78ac530e83e3b1b48bbbeb04fbb42a7cee18af7cefa711121f7a77e7a8f4735",
+      "after": "be4ffee7c6680dd0f7a59a774a719dc6ff6dc2dab345f2fe8e7b405bc0f87201",
+      "overlay": "Overlay/Simulation/Pool.cs"
+    },
+    "Simulation/Restore.cs": {
+      "before": "1f6c28eff24e5b04d641d92854d63264d96ff743bdb1cf9d10daec83d4ab863c",
+      "after": "45ce1cff700267911f5a0dd6a0e1859f5808af1f46582a62e922df4638b09e04",
+      "overlay": "Overlay/Simulation/Restore.cs"
+    },
+    "Simulation/SorbiersLine.cs": {
+      "before": "07dbbab9bc5cc4fd42ba7ecb41a459c9b28420dff4982af23c0a4b54fa92aedd",
+      "after": "db1895a62140d14ff22edc8bcdc6acf82510850b2d2d11f6f1bfe04dda18c1f6",
+      "overlay": "Overlay/Simulation/SorbiersLine.cs"
+    },
+    "Simulation/SorbiersRide.cs": {
+      "before": "e4b128da88e8ec288859305bb4c0b13c44b3135dcdd730f3630a16bb6601ae6d",
+      "after": "02ea016f8d347cb04aa13124b1c3b32bef4b993204f14ece8dcbef6e5d6b45f9",
+      "overlay": "Overlay/Simulation/SorbiersRide.cs"
+    },
+    "Simulation/StationSave.cs": {
+      "before": "3f4884e2c3aade592e9b81bb09e8c27fd5592cc33496473a9610af59e30e0cd0",
+      "after": "d5e4802704d154fa9d716ddc872e396c2e0c7f404423c7fb6571d9a6dd4a38ad",
+      "overlay": "Overlay/Simulation/StationSave.cs"
+    },
+    "Simulation/SurfaceLine.cs": {
+      "before": "310409b0330fd48dafa9f8ce6b687dac5d984008f87a98b88b4e3014b3c1b373",
+      "after": "ef0ff34dc9e99eef48d455ad3a496cceebba3837cf229c8d3cdcf2174b22dbbd",
+      "overlay": "Overlay/Simulation/SurfaceLine.cs"
+    },
+    "Simulation/Transactions.cs": {
+      "before": "3650ec17ab1e8beda04fbf5d2196abc57f3b35401d03984bbcfb1d9932af9fe4",
+      "after": "7a9d976fac93d6edc5ab11ebed55a6773b2b246286d44b3751fc67a32818d670",
+      "overlay": "Android/Simulation/Transactions.cs"
+    },
+    "Simulation/UpgradeEffects.cs": {
+      "before": "cc3aa8fd2c25af30e856fc2c53d686f0e27341e19beca5370277be6003ad5db9",
+      "after": "ce0628426b1b1efdb04cc872a1ed553a566aa2bd693f14a0044ad4bd93f617eb",
+      "overlay": "Overlay/Simulation/UpgradeEffects.cs"
+    },
+    "Tests/EditMode/SimPurchases23Tests.cs": {
+      "before": "69a0046ba197cd92a22d7285f18ad724ec17c270e6ad59d723226ac2173e5fd4",
+      "after": "970db0af2d386b349619bb94f69d69ab6f9ad0a2952c9ebac88663df7e1e503d",
+      "overlay": "Overlay/Tests/EditMode/SimPurchases23Tests.cs"
+    },
+    "UI/AlpineIcon.cs": {
+      "before": null,
+      "after": "cea05955e9472105d7aff158f6a951c7c821a2c6cb094ff58213734ba3d97d96",
+      "overlay": "Overlay/UI/AlpineIcon.cs"
+    },
+    "UI/AlpineIcon.cs.meta": {
+      "before": null,
+      "after": "738d239864f8fd79057aad518b48111a06e841a1a3978346e1057d3f23901598",
+      "overlay": "Overlay/UI/AlpineIcon.cs.meta"
+    },
+    "UI/HudGesture.cs": {
+      "before": "0f0ead9974b247a35008c229ef33e7b8c2e94922144f169071ab2baea74fc771",
+      "after": "3c578f961c1f7809f00fcd489a7e831ec20ee4fe1929c033f2189acb6db44af9",
+      "overlay": "Overlay/UI/HudGesture.cs"
+    },
+    "UI/HudInvestment.cs": {
+      "before": "f5fe7c79704df531de62500c813f30fcdddb731b909e22e289fb45e1fac50376",
+      "after": "3b76bb10109adc0de8063bb770fd55b7003383fe0b9588f9c65a3906e958dfd0",
+      "overlay": "Overlay/UI/HudInvestment.cs"
+    },
+    "UI/HudRowInfo.cs": {
+      "before": "5de1740ebfd9e4e68d4e5c1514335f6461f763edd8086de7f0ff52967d504757",
+      "after": "081ff8a2e780c64d1374f2f44b98a3e040b2c7bb9dba3fd7f5ff815bde6e4cdd",
+      "overlay": "Overlay/UI/HudRowInfo.cs"
+    },
+    "UI/HudServiceInfo.cs": {
+      "before": "5f7e84abb7d38d1546b84ef744ef5cd4187d1a4f42e35240d8456651857e4b5b",
+      "after": "854aac9dd2e78579f0dd723d458272233c472e2bd78810c947ea2809215d8bdf",
+      "overlay": "Overlay/UI/HudServiceInfo.cs"
+    },
+    "UI/HudText.cs": {
+      "before": "df4d798b0f6a87eedd3d55c021a3e27fb57f98f58291a3204eb99c70138cc59c",
+      "after": "47c342c2aebf0410c11f1e4de52c7a7a06d5a681e8beebc45f565ec36fe4565e",
+      "overlay": "Overlay/UI/HudText.cs"
+    },
+    "UI/ValleyHud.Progress.cs": {
+      "before": "d1fbbf662f2366b484b6cd9a0181ffa5cb42bcb9994fbec893ea2f9876dd6629",
+      "after": "f4582bbb7b74ba69446ebd8dbba8eebcfdc0af9c5bdfa6bed4a898772ade0ba6",
+      "overlay": "Overlay/UI/ValleyHud.Progress.cs"
+    },
+    "UI/ValleyHud.Services.cs": {
+      "before": "a9a4b3f3a50017d79d4e238300928493c6e4287704cceaabd98f499f3a3e14c8",
+      "after": "90a2666fa20a4b5a3a0b3d27c98ed270f8978bbd768a0b7b5e68bd15359cd082",
+      "overlay": "Overlay/UI/ValleyHud.Services.cs"
+    },
+    "UI/ValleyHud.Sheets.cs": {
+      "before": "520df2d12cb6fc7e50b5167695abec886b20a90243b60be854289158ee5bf9e5",
+      "after": "51fb195d8caa4817f79c1c2e6238efa7c020025347e7ae7590bfa0d426c5ac66",
+      "overlay": "Android/UI/ValleyHud.Sheets.cs"
+    },
+    "UI/ValleyHud.Sorbiers.cs": {
+      "before": "408f6f20869022e5eb264f71fc78e10769773e72befdc337565031beaa335a2f",
+      "after": "857746ef6bc3a9c8fe81d7eb0efdb9927bc103dd15bdcf5310d34fded273991b",
+      "overlay": "Overlay/UI/ValleyHud.Sorbiers.cs"
+    }
+  }
+}

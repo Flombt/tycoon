@@ -1,6 +1,8 @@
 # Snowlift Valley 1.3.0
 
-> **Version à jour :** après HorsLigne puis OffresPremium, appliquer [Interface30](Interface30/README.md). Les anciennes quantités et commandes ci-dessous sont historiques ; les nouvelles offres sont de 30 visiteurs après achat et ouverture de l’arrêt, sans commande publique de 200 visiteurs.
+> **Nouvelle économie** · Appliquer [Économie](Economie/README.md) après Interface30 et les raccords du village. La [recette](Economie/README.md) couvre les 19 sites et les banques de développement v19.
+
+> **Étape précédente** · après HorsLigne puis OffresPremium, appliquer [Interface30](Interface30/README.md). Les anciennes quantités et commandes ci-dessous sont historiques ; les nouvelles offres sont de 30 visiteurs après achat et ouverture de l’arrêt, sans commande publique de 200 visiteurs.
 
 Le [lot visiteurs](Visiteurs/README.md) s’applique à une copie de la 1.3.0 assemblée. Il ajoute deux tenues hivernales et améliore les appuis au parvis.
 
