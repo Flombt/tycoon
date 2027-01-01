@@ -20,9 +20,10 @@ def apply_in_copy(project, platform, verify_installed=False):
         current = digest(text)
         if current == entry["after"]:
             continue
-        if verify_installed or current != entry["before"]:
+        offset = 0 if current == entry["before"] else entry.get("checkpoints", {}).get(current)
+        if verify_installed or offset is None:
             raise ValueError(f"Source différente : {rel}")
-        for old, new in entry["edits"]:
+        for old, new in entry["edits"][offset:] :
             if text.count(old) != 1:
                 raise ValueError(f"Correction ambiguë : {rel}")
             text = text.replace(old, new, 1)
@@ -30,7 +31,7 @@ def apply_in_copy(project, platform, verify_installed=False):
             raise ValueError(f"Résultat différent : {rel}")
         staged[path] = text
     tests = project / "Assets/Snowlift/Tests/EditMode"
-    names = ("OfficeWalkwayTests.cs", "OfficeWalkwayTests.cs.meta")
+    names = ("OfficeWalkwayTests.cs", "OfficeWalkwayTests.cs.meta", "SchoolJunctionTests.cs", "SchoolJunctionTests.cs.meta")
     if verify_installed:
         for name in names:
             if not (tests / name).is_file() or digest((tests / name).read_text(encoding="utf-8-sig")) != digest((HERE / name).read_text(encoding="utf-8-sig")):
@@ -50,3 +51,4 @@ if __name__ == "__main__":
     cli.add_argument("--verify-installed", action="store_true")
     args = cli.parse_args()
     apply_in_copy(args.project, args.platform, args.verify_installed)
+

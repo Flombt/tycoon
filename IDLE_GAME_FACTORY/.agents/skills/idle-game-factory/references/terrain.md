@@ -77,4 +77,6 @@ Leçons du ski et de Via Ferrata.
 
 ## Raccords entre sols et chemins
 
+Contrôle de départ obligatoire : ouvrir une partie neuve au niveau 1, puis cadrer les deux extrémités de chaque parcours et les raccords aux stations. Ne jamais valider seulement un parc au maximum. Le revêtement praticable doit se lire comme une surface continue, plutôt que des disques, plaques ou rebords empilés ; conserver les trajets et la capacité physique. Les rives doivent correspondre aux branches actuellement ouvertes. Vérifier ensuite les variantes de capacité, les branches débloquées et le maximum. Inspecter aussi les petits éléments décoratifs en taille réelle.
+
 Contrôler la continuité des surfaces sur la trajectoire réelle, marges du corps comprises, du parking jusqu’aux portes et sorties. Prolonger la géométrie, sans multiplier les dalles qui se recouvrent, et dégager la réserve de décor avant la génération. Si une piste ou un ruban de service rencontre un dallage, ne pas laisser son liseré former une languette ou un trait parasite sur le sol : utiliser une emprise précise et adoucir la lèvre, préserver les trajets et la neige de glisse réelle. Comparer les images du lecteur avant/après, au démarrage puis avec les accès ouverts.

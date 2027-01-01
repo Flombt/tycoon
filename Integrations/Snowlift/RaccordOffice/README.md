@@ -13,3 +13,9 @@ python -B Integrations/Snowlift/RaccordOffice/appliquer.py PROJET --platform And
 ```
 
 Validation : compilation Windows et Android, captures du lecteur avant/après sur la partie neuve. Contrôler également le même secteur avec la Bleue ouverte et avec les autres niveaux du parking.
+
+## Reprise niveau 1 : départ et portique
+
+Le quai supérieur des Mélèzes et la piste École utilisaient deux maillages superposés. Le correctif retire uniquement les deux anciens volumes de neige, conserve les chevrons et les équipements, et sculpte la calotte de l’École dans le même maillage que la piste, suivant le nombre de sièges. La Bleue ouverte se fond sous la surface commune au raccord ; sa rive intérieure est atténuée. La rive de l’École n’anticipe plus la Bleue verrouillée à l’arrivée. Les deux chapeaux du portique deviennent des finitions fines en bois, sans déplacer poteaux ou traverse.
+
+La preuve prioritaire est le lecteur Windows sur **une partie neuve, niveau 1, 100 € et parking vide** : trois cadrages du départ/arrivée avec `-snowlift-local-log oui -snowlift-piste-proof oui -snowlift-capture DOSSIER`, puis contrôle au maximum avec la Bleue ouverte. Les deux configurations compilent ; `SchoolJunctionTests` est compilé mais n’a pas été exécuté dans le runner Unity. Aucun APK ni téléphone testé. L’installateur accepte aussi le checkpoint de la correction précédente et refuse un état inconnu.

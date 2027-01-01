@@ -1,0 +1,14 @@
+{
+  "titre": "Snowlift : raccord continu des pistes au niveau 1 et portique",
+  "controle": "Sources Windows et Android compilées ; témoin SchoolJunctionTests compilé ; installation précédente et vérification exacte sur copie des deux plateformes ; captures Windows en nouvelle partie, niveau 1 à 100 €, aucun véhicule, et maximum avec Bleue ouverte.",
+  "origine": "bfc6985dbed7714a5768160fded8cf31eded24da",
+  "livrables": [
+    "Integrations/Snowlift/RaccordOffice/appliquer.py",
+    "Integrations/Snowlift/RaccordOffice/correction.json",
+    "Integrations/Snowlift/RaccordOffice/SchoolJunctionTests.cs",
+    "Integrations/Snowlift/RaccordOffice/README.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/terrain.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "MEMOIRE.md"
+  ]
+}

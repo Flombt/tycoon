@@ -2738,6 +2738,17 @@
       "agent": "integration-unity",
       "source": "Integrations/Snowlift/RaccordOffice/appliquer.py",
       "repere": "apply_in_copy"
+    },
+    {
+      "vu": "Au niveau 1, le départ de piste est formé de deux plaques superposées ; une rive anticipait une piste verrouillée et les poteaux du portique avaient un gros chapeau blanc.",
+      "origine": "Snowlift Valley, 1 janvier 2027, trois captures de Flo sur partie neuve",
+      "cause": "La calotte École et le quai de débarquement avaient deux maillages et matériaux proches en hauteur. La rive École anticipait la Bleue fermée. Les chapeaux du portique étaient des cubes de neige disproportionnés.",
+      "prevention": "Créer un raccord continu assorti au revêtement de la piste ; adapter sa largeur à la capacité réelle. Lorsqu'une branche voisine est ouverte, atténuer la surface dormante sous l'autre au raccord et supprimer les rives internes. Adapter les détails à l'échelle du poteau. Vérifier la partie neuve au niveau 1 avant les autres niveaux.",
+      "controle": "SchoolJunctionTests (extrémités de coupe, extension selon les sièges) compilé Windows et Android ; captures lecteur Windows niveau 1 à 100 €, zéro voiture, départ large et gros plan, arrivée ; contrôle correspondant au maximum et avec la Bleue ouverte.",
+      "skill": "idle-game-factory",
+      "agent": "integration-unity",
+      "source": "Integrations/Snowlift/RaccordOffice/appliquer.py",
+      "repere": "apply_in_copy"
     }
   ]
 }
