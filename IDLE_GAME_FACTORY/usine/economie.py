@@ -1,5 +1,6 @@
 """Équilibrage : le banc fait jouer le vrai moteur, ce module lit les résultats, ajuste et recommence."""
 import hashlib
+from copy import deepcopy
 import json
 import math
 import os
@@ -148,7 +149,7 @@ def compiler(moteur=MOTEUR, *, commande=None):
         raise Refus("Moteur de simulation introuvable", ["Restaurer le dossier Core du paquet du jeu."])
     cle = empreinte(*sources_banc(moteur))
     lieu = CACHE / f"banc-{COPIE}" / cle
-    repli = moteur != MOTEUR and commande in ("tarifer", "occuper", "jouer", "minute", "charge")
+    repli = moteur != MOTEUR and commande in ("tarifer", "occuper", "jouer", "minute", "charge", "achats")
     panorama = repli and _panorama_equivalent(moteur)
     reduit = lieu / (_CACHE_PANORAMA if panorama else _CACHE_REDUIT)
     for dossier in ((lieu, reduit) if repli else (lieu,)):
@@ -191,7 +192,8 @@ def banc(commande, site, *args):
         resultat = json.loads(r.stdout, parse_float=_mesure, parse_constant=_mesure)
     except ValueError as exc:
         raise Refus(f"Banc « {commande} » illisible", [str(exc)]) from exc
-    # Seuls les profils et la première minute appellent OpenForVisitors.
+    # Les profils et la première minute publient la portée de l'ouverture.
+    # Le sondage interne des achats ne publie qu'un nombre, sans verdict.
     # Le binaire réduit peut être réutilisé sans repasser par la compilation.
     mode = Path(exe).parent.parent.name
     if fige and commande in ("jouer", "minute") and mode in (_CACHE_REDUIT, _CACHE_PANORAMA):
@@ -337,6 +339,43 @@ def premier_choix(concept, prix):
     reserver(prix["zones"], 1)
 
 
+def _prix_amorce(concept, prix, facteur):
+    """Essayer un premier cran moins cher, jamais une remise sur les places ni sur les billets."""
+    if facteur == 1:
+        return {}
+    avant = {}
+    for i in concept["installations"]:
+        if not i.get("ouvert") or i["zone"] != 0:
+            continue
+        offre = prix["installations"][i["id"]]
+        for axe in ("vitesse", "tarif"):
+            valeurs = offre[axe]
+            if not valeurs or valeurs[0] <= 0 or (axe == "tarif" and i.get("prix") == 0):
+                continue
+            avant[i["id"], axe] = valeurs[0]
+            valeurs[0] = max(1, round(valeurs[0] * facteur))
+    # Rétablir les deux offres prioritaires et le plancher des offres concurrentes.
+    premier_choix(concept, prix)
+    return {f"{nom}.{axe}": [cout, prix["installations"][nom][axe][0]]
+            for (nom, axe), cout in avant.items() if prix["installations"][nom][axe][0] != cout}
+
+
+def _ventes_ouverture(concept, minute):
+    """Repérer avant Unity une première vente impossible dans la branche sans achat."""
+    if minute.get("ouverture_approximative"):
+        return []  # le lecteur ancien n'a pas la même préparation
+    installations = minute.get("suite", {}).get("sansAchat", {}).get("installations", {})
+    erreurs = []
+    for i in concept["installations"]:
+        if not i.get("ouvert") or not i.get("prix"):
+            continue
+        vente = installations.get(i["id"], {}).get("premiereVente_s")
+        if type(vente) not in (int, float) or not 0 < vente <= 180:
+            erreurs.append(f"{i['id']} · aucune vente dans les 180 premières secondes sans achat. "
+                           "Vérifier le débit de la billetterie, la file et le parcours vers ce service.")
+    return erreurs
+
+
 def verifier_choix(concept, minute):
     """Les deux achats voulus sont-ils vraiment disponibles et appliqués dans le lecteur ?"""
     choix = concept.get("premier_choix")
@@ -468,6 +507,9 @@ def _expliquer(tentatives, retenu, arret, minute, erreurs_minute):
         if essai["changements"]:
             valeurs = [f"{k} de {a:g} à {b:g}" for k, (a, b) in essai["changements"].items()]
             lignes.append("Réglages modifiés depuis le précédent essai · " + ", ".join(valeurs) + ".")
+        if essai.get("prix_amorce"):
+            valeurs = [f"{k} de {a} à {b}" for k, (a, b) in essai["prix_amorce"].items()]
+            lignes.append("Premières améliorations avant et après ajustement · " + ", ".join(valeurs) + " pièces.")
         essai["explication"] = " ".join(lignes)
     return dict(issue=issue, explication=texte, ecart_duree_actif_min=delta,
                 effets_choix=[] if erreurs_minute else _effets_choix(minute))
@@ -490,6 +532,8 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
     tours = tours or max(5, 4 + len(concept["zones"]))     # plus de zones, plus de réglages à accorder
     site = dossier / "Site.json"
     durees, attraits, courbe, pente, elan, meilleur = {}, {}, 1.1, 1.0, 1.0, None
+    amorce, candidat = 1.0, None
+    sondages = []
     modes = {i["id"]: i["role"] for i in concept["installations"]}
 
     PAR_ID = {i["id"]: i for i in concept["installations"]}
@@ -541,15 +585,20 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
     minutes = {}     # chaque mesure est liée au candidat exact
     arret = "limite d’essais"
     for tour in range(1, tours + 1):
-        prix = tarifer()
-        journal = prix.pop("journal")
+        if candidat is None:
+            prix = tarifer()
+            journal = prix.pop("journal")
+            ajustements = _prix_amorce(concept, prix, amorce)
+        else:
+            prix, ajustements = candidat
+            candidat = None
         ecrire(site, assembler(concept, carte, fiches, prix), compact=True)
         # Avant les sept profils, vérifier le choix initial du nouveau parc
         # au vrai moteur, sur les mêmes prix que ceux qui seront simulés.
         if concept.get("premier_choix"):
             sonde = banc("minute", site)
             minutes[tour] = sonde
-            erreurs = sonde["defauts"] + verifier_choix(concept, sonde)
+            erreurs = sonde["defauts"] + verifier_choix(concept, sonde) + _ventes_ouverture(concept, sonde)
             if erreurs:
                 ecrire(dossier / "diagnostic-minute.json", dict(tour=tour, defauts=erreurs, premiere_minute=sonde))
                 if meilleur is None:
@@ -567,6 +616,8 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
                     resultat = controles[cle]
                     c["suivant"] = dict(mesure=resultat["mesure"], conforme=resultat["conforme"])
         parametres = dict(cible_h=round(heures, 3), courbe=round(courbe, 3), pente=pente, elan=elan)
+        if amorce < 1:
+            parametres.update(amorce=amorce)
         courant = {**parametres, **coefficients()}
         actif = next(b for b in bilans if b["profil"] == "actif")
         tentatives.append(dict(tour=tour, **parametres,
@@ -574,6 +625,8 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
                                changements=_changements(precedent, courant), diagnostics=diagnostics,
                                attentes_10min={b["profil"]: dict(duree_s=b["secheresse10"],
                                                                origine=b.get("attenteMax10")) for b in bilans}))
+        if ajustements:
+            tentatives[-1]["prix_amorce"] = ajustements
         precedent = courant
         dire(f"  équilibrage {tour} : {len(d)} défaut(s)" + (f", {d[0]}" if d else ""))
         if meilleur is None or len(d) < len(meilleur[0]):
@@ -586,8 +639,35 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
         if tour < tours and len(tentatives) >= 3 and stagnation(tentatives[-3:]):
             arret = "trois essais sans progrès"
             break
-        reglages = dict(durees), dict(attraits), courbe, heures, pente, elan
         regles = {c["regle"] for c in diagnostics}
+        # Le prix global suit les revenus simulés et ne résout pas toujours une ouverture lente.
+        # Isoler ce seul écart avant de retoucher les premières offres. Le banc rejoue tout.
+        if regles == {"achats_3min"} and amorce == 1 and tour < tours:
+            # Un pas par achat visé, sans passer sous la moitié du prix de départ.
+            # Même joueur, même ouverture et même limite stricte de 180 s que le profil long.
+            cible = REGLES["achats_3min"]
+            deja = []
+            for pas in range(1, cible // 2 + 1):
+                facteur = 1 - pas / cible
+                variante = deepcopy(prix)
+                rabais = _prix_amorce(concept, variante, facteur)
+                if not rabais or rabais in deja:
+                    continue
+                deja.append(rabais)
+                ecrire(site, assembler(concept, carte, fiches, variante), compact=True)
+                nombre = banc("achats", site)
+                if type(nombre) is not int or nombre < 0:
+                    raise Refus("Sondage des achats illisible", ["Nombre entier positif ou nul attendu."])
+                sondages.append(dict(apres=tour, facteur=facteur, achats_3min=nombre, prix_amorce=rabais))
+                if nombre >= cible:
+                    amorce, candidat = facteur, (variante, rabais)
+                    break
+            if candidat is not None:
+                continue
+            arret = ("aucun tarif sondé n’atteint la cible" if deja
+                     else "prix d’ouverture inchangés après arrondi ou plancher")
+            break
+        reglages = dict(durees), dict(attraits), courbe, heures, pente, elan
         if "croissance" in regles:
             pente = round(max(0.4, pente * 0.8), 3)
         for k, u in _usages(concept, actif["usage"]).items():
@@ -610,10 +690,12 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
     minute = minutes.get(retenu)
     if minute is None:
         minute = banc("minute", site)
-    erreurs_minute = minute["defauts"] + verifier_choix(concept, minute)
+    erreurs_minute = minute["defauts"] + verifier_choix(concept, minute) + _ventes_ouverture(concept, minute)
     d = d + erreurs_minute
     calibration = _expliquer(tentatives, retenu, arret, minute, erreurs_minute)
     calibration["occupation"] = passages
+    if sondages:
+        calibration["sondages_achats"] = sondages
     lent = max((b for b in bilans if b["fin"] >= 0), key=lambda b: b["fin"], default=None)
     attente = max((b for b in bilans if b["profil"] != "absent"), key=lambda b: b["secheresse"])
     ouverture = "même ouverture que le joueur"
@@ -622,7 +704,7 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
         dire(f"  Banc économique · {ouverture}. Épreuves de charge indisponibles.")
     elif minute.get("ouverture_panorama"):
         ouverture = "même amorce que le panorama du lecteur figé, sans épreuves de charge"
-    bilan = dict(tours=tour, defauts=d, duree_h=round(a["fin"] / 60, 2), premier_achat_s=a["premier"], achats_3min=a["achats3"], zones_min=a["zones"],
+    bilan = dict(tours=len(tentatives), defauts=d, duree_h=round(a["fin"] / 60, 2), premier_achat_s=a["premier"], achats_3min=a["achats3"], zones_min=a["zones"],
                  revenus=[a["revenu10"], a["revenuFin"]], attente_max_s=attente["secheresse"],
                  occupation=a["usage"], note=a["note"], profils={b["profil"]: round(b["fin"], 1) for b in bilans},
                  objectif_h=objectif_h, tour_retenu=retenu, tentatives=tentatives, journal_tarification=journal,
@@ -631,7 +713,7 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
                  profil_le_plus_lent=lent["profil"] if lent else None, profil_attente_max=attente["profil"],
                  mesures_par_profil={b["profil"]: b for b in bilans},
                  unites=dict(fin="minutes actives jusqu’à tous les achats, -1 si inachevé", zones="minutes actives",
-                             journal_tarification="simulation de calibration avant réglage du premier choix, prix définitifs dans prix.json",
+                             journal_tarification="simulation avant réglage du premier choix et des améliorations initiales, prix définitifs dans prix.json",
                              premiere_minute=f"{ouverture} à 60 et 180 s, première vente par métier, un achat au plus, attente cumulée en secondes-personnes depuis le choix",
                              premier="secondes actives", secheresse="secondes sans offre accessible",
                              secheresseA="fin de l’attente en minutes actives", gainAbsence="minutes de recettes",
@@ -644,7 +726,7 @@ def equilibrer(concept, carte, dossier, fiches=None, heures=None, tours=None):
     if d:
         for piste in dict.fromkeys(c["piste"] for c in tentatives[retenu - 1]["diagnostics"] if "piste" in c):
             dire("  " + piste)
-        raise Refus(f"Économie non validée après {tour} essai(s)", d)
+        raise Refus(f"Économie non validée après {len(tentatives)} essai(s)", d)
     if concept.get("premier_choix"):
         for effet in calibration["effets_choix"]:
             dire("  " + effet["explication"])

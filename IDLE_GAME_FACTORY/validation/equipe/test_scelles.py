@@ -344,26 +344,31 @@ class Scelles(unittest.TestCase):
             self.assertEqual("panorama" in bilan["calibration"]["explication"], panorama)
             self.assertEqual(bilan["calibration"]["effets_choix"], [])
 
-    def _calibrer(self, essais, *, minute=None, installation=None, occupations=None):
+    def _calibrer(self, essais, *, minute=None, installation=None, occupations=None, prix=None, achats=()):
         """Les mesures du banc sont imposées, les décisions de l'usine restent réelles."""
         dossier = self.d / "Fabrique"
         concept = dict(installations=[installation] if installation else [], zones=["entrée", "suite"])
-        passages = iter(occupations or [{}])
+        usage = {installation["id"]: .3} if installation else {}
+        passages = iter(occupations or [usage])
         essais = iter(essais)
+        achats = iter(achats)
 
         def simuler(action, site, *args):
             if action == "occuper":
                 return dict(_marche=.3, _file=.1, **next(passages))
             if action == "tarifer":
-                return {"journal": [], "depart": 50}
+                return {"journal": [], "depart": 50, **json.loads(json.dumps(prix or {}))}
+            if action == "achats":
+                return next(achats)
             if action == "jouer":
                 changements = next(essais)
                 return [dict(dict(profil=n, fin=160, premier=10, achats3=12, zones=[0, 9], revenu10=100,
                                   revenuFin=350, erreurs=[], secheresse=60, secheresse10=30, secheresseA=75,
-                                  gainAbsence=0, usage={}, note=4.5), **changements.get(n, {}))
+                                  gainAbsence=0, usage=usage, note=4.5), **changements.get(n, {}))
                         for n in economie.CHRONOMETRES + economie.SURETE]
             self.assertEqual(action, "minute")
-            return minute or {"choix": [], "defauts": []}
+            ventes = {i["id"]: dict(premiereVente_s=50) for i in concept["installations"]}
+            return minute or {"choix": [], "defauts": [], "suite": {"sansAchat": {"installations": ventes}}}
 
         with patch.object(economie, "banc", simuler), patch.object(economie, "dire"), \
                 patch.object(economie, "assembler", return_value={}), patch.object(
@@ -377,6 +382,79 @@ class Scelles(unittest.TestCase):
         self.assertEqual(bilan["defauts"], erreur.defauts if erreur else [])
         self.assertEqual(bool(erreur), bilan["calibration"]["issue"] != "validé")
         return bilan
+
+    def test_amorce_limitee_au_premier_cran_des_services_ouverts(self):
+        offre = dict(niveaux=[0, 40, 100], vitesse=[20, 40], tarif=[30, 60])
+        concept = dict(installations=[
+            dict(id="caisse", role="entrance", zone=0, ouvert=1, prix=6),
+            dict(id="roue", role="activity", zone=0, ouvert=1, prix=5),
+            dict(id="repos", role="rest", zone=0, ouvert=1, prix=0),
+            dict(id="ferme", role="shop", zone=0, ouvert=0, prix=3),
+            dict(id="loin", role="shop", zone=1, ouvert=1, prix=3)],
+            premier_choix=dict(guichet="vitesse", capacite="roue", billets=1))
+        prix = dict(installations={i["id"]: json.loads(json.dumps(offre)) for i in concept["installations"]},
+                    parking=[0, 150], zones=[0, 200])
+        prix["installations"]["roue"]["tarif"][0] = 12
+        economie.premier_choix(concept, prix)
+        avant = json.loads(json.dumps(prix))
+        self.assertEqual(economie._prix_amorce(concept, prix, 1), {})
+        self.assertEqual(prix, avant)
+        self.assertEqual(economie._prix_amorce(concept, prix, .9), {
+            "caisse.tarif": [30, 27], "roue.vitesse": [20, 18], "repos.vitesse": [20, 18]})
+        for nom, axe in (("caisse", "tarif"), ("roue", "vitesse"), ("repos", "vitesse")):
+            avant["installations"][nom][axe][0] = prix["installations"][nom][axe][0]
+        self.assertEqual(prix, avant)
+
+    def test_huitieme_achat_rejoue_sur_tous_les_profils(self):
+        lieu = dict(id="roue", role="activity", mode="groupe", paliers=[1], zone=0, ouvert=1, prix=4)
+        tarifs = dict(installations={"roue": dict(vitesse=[30, 50], tarif=[40, 80])})
+        lent = {"actif": dict(achats3=7)}
+        huit = {"actif": dict(achats3=8)}
+        b = self._calibrer([lent, huit], installation=lieu, prix=tarifs, achats=[7, 7, 8])
+        a, t = b["tentatives"]
+        self.assertEqual(t["changements"], {"amorce": [1, .625]})
+        self.assertEqual(t["prix_amorce"], {"roue.vitesse": [30, 19], "roue.tarif": [40, 25]})
+        self.assertIn("roue.vitesse de 30 à 19", t["explication"])
+        self.assertEqual([x["achats_3min"] for x in b["calibration"]["sondages_achats"]], [7, 7, 8])
+        self.assertEqual(a["diagnostics"][0]["suivant"], {"mesure": 8, "conforme": True})
+        self.assertEqual(b["defauts"], [])
+        self.assertEqual(len(b["mesures_par_profil"]), 7)
+        # Le huitième achat ne justifie pas une anomalie sur un autre profil.
+        b = self._calibrer([lent, dict(huit, absent=dict(erreurs=["incident"])), lent],
+                           installation=lieu, prix=tarifs, achats=[8])
+        self.assertTrue(b["defauts"])
+        self.assertEqual(b["tour_retenu"], 1)
+        self.assertEqual(json.loads((self.d / "Fabrique/prix.json").read_bytes())["installations"],
+                         tarifs["installations"])
+
+    def test_prix_amorce_arrondis_et_limite_sans_relance_inutile(self):
+        lent = {"actif": dict(achats3=7)}
+        lieu = dict(id="roue", role="activity", mode="groupe", paliers=[1], zone=0, ouvert=1, prix=4)
+        prix = dict(installations={"roue": dict(vitesse=[1], tarif=[])})
+        b = self._calibrer([lent], installation=lieu, prix=prix)
+        self.assertEqual(len(b["tentatives"]), 1)
+        self.assertEqual(b["tours"], 1)
+        self.assertIn("arrondi", b["calibration"]["issue"])
+        prix["installations"]["roue"]["vitesse"][0] = 100
+        b = self._calibrer([lent], installation=lieu, prix=prix, achats=[7] * 4)
+        self.assertEqual(b["tours"], 1)
+        self.assertEqual([x["prix_amorce"]["roue.vitesse"] for x in b["calibration"]["sondages_achats"]],
+                         [[100, 88], [100, 75], [100, 62], [100, 50]])
+        self.assertTrue(b["defauts"])
+
+    def test_premiere_vente_de_chaque_offre_payante_ouverte(self):
+        offre = dict(id="boutique", ouvert=1, prix=3)
+        concept = dict(installations=[offre, dict(id="toilettes", ouvert=1, prix=0),
+                                     dict(id="kiosque", prix=5)])
+        vente = dict(premiereVente_s=180)
+        minute = dict(suite=dict(sansAchat=dict(installations={"boutique": vente})))
+        self.assertFalse(economie._ventes_ouverture(concept, minute))
+        for mauvais in (0, -1, 180.01, None, False, "45", float("nan")):
+            vente["premiereVente_s"] = mauvais
+            erreur, = economie._ventes_ouverture(concept, minute)
+            self.assertIn("boutique", erreur)
+        self.assertIn("boutique", str(economie._ventes_ouverture(concept, {})))
+        self.assertFalse(economie._ventes_ouverture(concept, dict(ouverture_approximative=True)))
 
     def test_explication_attente_choix_et_essai_accepte(self):
         # Le pire profil change. Un progrès se mesure sur le profil qui avait échoué.

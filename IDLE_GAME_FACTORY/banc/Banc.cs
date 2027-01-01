@@ -48,6 +48,7 @@ static class Banc
         {
             "tarifer" => Tarifer(site, double.Parse(a[2]), double.Parse(a[3]), a.Length > 4 ? double.Parse(a[4]) : 1),
             "jouer" => Jouer(site, double.Parse(a[2])),
+            "achats" => Achats(site),
             "minute" => PremiereMinute(site),
             "occuper" => Occuper(site, prechauffage: a.Length > 2 ? int.Parse(a[2]) : 600,
                 mesure: a.Length > 3 ? int.Parse(a[3]) : 480),
@@ -233,6 +234,13 @@ static class Banc
             return ParkSession.OpenForVisitors(site);
 #endif
         return new ParkSession(site);
+    }
+
+    static int Achats(ParkSpec s)
+    {
+        var profil = Joueurs.Single(j => j.nom == "actif");
+        var ouverture = Copie(s.OpenForVisitors().State);
+        return Partie(s, ouverture, profil.nom, profil.pas, 180.0 / 3600, court: true).achats3;
     }
 
     static object Jouer(ParkSpec s, double heuresMax)
@@ -457,7 +465,7 @@ static class Banc
         return vendus * (b.Fare - a.Fare) + Math.Max(0, b.PerMinute - a.PerMinute) * b.Fare * sature + (f.level == 0 ? b.Fare * Math.Min(b.PerMinute, 8) : 0);
     }
 
-    static Bilan Partie(ParkSpec s, ParkState debut, string profil, float pas, double heuresMax)
+    static Bilan Partie(ParkSpec s, ParkState debut, string profil, float pas, double heuresMax, bool court = false)
     {
         var b = new Bilan { profil = profil, pas_s = pas, zones = Enumerable.Repeat(-1.0, s.zones.Length).ToArray() };
         var j = new ParkSession(s, debut);
@@ -541,6 +549,7 @@ static class Banc
         b.etatFinal = new { tempsActif_s = Secondes(Depuis()), zones = j.State.zones, parking = j.State.parkingLevel,
             ouverts = j.OpenCount, ventes = j.State.served, recettes = j.State.earned, solde = j.Coins,
             perdus = j.State.lost, complet = j.State.full, objectifs = j.State.goal, tousAchats = b.fin >= 0 };
+        if (court) return b;
         // l'usage réel de chaque bâtiment, parc complet : le temps d'abord que les visiteurs atteignent la dernière zone
         for (int k = 0; k < 600 * ParkSession.Hz; k++) j.Step();
         b.usage = Occupation(j, 480);

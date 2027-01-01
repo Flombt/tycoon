@@ -103,7 +103,8 @@ class BancCompile(unittest.TestCase):
                                cwd=self.d, capture_output=True, encoding="utf-8")
             self.assertEqual(r.returncode, 0, r.stderr)
             rapport = json.loads(r.stdout)
-            self.assertEqual(rapport["defauts"], [])
+            if commande not in ("achats", "jouer"):
+                self.assertEqual(rapport["defauts"], [])
             return rapport
 
         mesures = simuler("eprouver")["mesures"]
@@ -119,6 +120,11 @@ class BancCompile(unittest.TestCase):
             self.assertIn(releve, circulation["releves"])
         for cle in ("passagers_navette_fermeture", "deposes_voitures_fermeture"):
             self.assertGreater(sum(x[cle] for x in circulation["releves"]), 0)
+        # Le sondage de prix doit partager les pas et les choix du profil actif.
+        court = simuler("achats")
+        actif, = [b for b in simuler("jouer", "0.05") if b["profil"] == "actif"]
+        self.assertIs(type(court), int)
+        self.assertEqual(court, actif["achats3"])
 
     def test_economie_seule(self):
         self.verifier_repli(economie.MOTEUR)
