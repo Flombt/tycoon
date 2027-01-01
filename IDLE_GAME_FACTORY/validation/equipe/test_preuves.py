@@ -635,6 +635,26 @@ class Regard(DossierFictif, unittest.TestCase):
         self.sceller()
         self.assertIn("circulation", str(preuves.verifier(self.d)))
 
+    @patch("usine.qa3d.dossier.exiger_validation")
+    def test_refus_approfondi_bloque_cache_et_livraison(self, validation_3d):
+        p = self.production
+        cible = self.d / "Fabrique/circulation-complete.json"
+        self.assertTrue(p.faite("epreuves"))
+        self.assertTrue(p.faite("livraison"))
+        ecrire(cible, CIRCULATION | dict(a_reprendre="complet", defauts=["visiteur au cas 28"]))
+        self.sceller()
+        self.assertFalse(p.faite("epreuves"))
+        self.assertFalse(p.faite("livraison"))
+        self.assertIn("circulation-complete.json", str(preuves.verifier(self.d)))
+        with patch.object(chaine.unity, "compiler") as compiler:
+            with self.assertRaisesRegex(Refus, "Circulation"):
+                p._livraison()
+            compiler.assert_not_called()
+        ecrire(cible, CIRCULATION)
+        self.assertTrue(p.faite("epreuves"))
+        self.assertTrue(p.faite("livraison"))
+        self.assertEqual(preuves.verifier(self.d), [])
+
 
 class Preuves(DossierFictif, unittest.TestCase):
 

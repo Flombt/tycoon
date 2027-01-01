@@ -628,6 +628,8 @@ def verifier(dossier):
             if etape == "epreuves" and not fige:
                 from . import economie
                 tours = rapport("Fabrique/circulation.json")
+                if economie.reprise_circulation(p.f):
+                    erreurs.append("Fabrique/circulation-complete.json · trente cas à reprendre avant livraison")
                 if tours.get("defauts") != []:
                     erreurs.append("Fabrique/circulation.json · trente minutes de circulation à reprendre")
                 try:

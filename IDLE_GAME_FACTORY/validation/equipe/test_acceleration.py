@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from usine import carte, chaine, economie
-from usine.commun import Refus, ecrire
+from usine.commun import Refus, ecrire, lire
 from usine.qa3d import dossier, __main__ as outil
 
 
@@ -139,6 +139,113 @@ class Acceleration(unittest.TestCase):
                     economie.circuler(f)
                     banc.assert_called_with("circuler",f/"Site.json","complet")
 
+    def test_refus_au_28e_cas_impose_une_reprise_complete(self):
+        from validation.equipe.test_preuves import CIBLE, CIRCULATION, PARKING
+        refus = copy.deepcopy(CIRCULATION)
+        refus["releves"][27]["visiteurs_restants"] = 1
+        with tempfile.TemporaryDirectory() as tmp, patch.object(
+                economie, "banc", side_effect=[CIBLE, refus, CIBLE, CIRCULATION, CIBLE, CIBLE]) as banc:
+            f = Path(tmp)
+            ecrire(f / "Site.json", PARKING)
+            court, long = f / "circulation.json", f / "circulation-complete.json"
+            self.assertEqual(economie.circuler(f)["cas_circulation"], 7)
+            avant = court.read_bytes()
+            with self.assertRaisesRegex(Refus, "fermeture"):
+                economie.circuler(f, complet=True)
+            self.assertEqual(court.read_bytes(), avant)
+            self.assertEqual(lire(long)["a_reprendre"], "complet")
+            with patch.object(economie, "ecrire") as enregistrer:
+                self.assertTrue(economie.reprise_circulation(f))
+                enregistrer.assert_not_called()
+                self.assertEqual(banc.call_count, 2)
+            with self.assertRaisesRegex(Refus, "Mode de circulation"):
+                economie.circuler(f)  # sept résultats corrects ne suffisent plus
+            banc.assert_called_with("circuler", f / "Site.json", "complet")
+            self.assertTrue(economie.reprise_circulation(f))
+            self.assertEqual(economie.circuler(f)["cas_circulation"], 30)
+            banc.assert_called_with("circuler", f / "Site.json", "complet")
+            for rapport in (lire(court), lire(long)):
+                self.assertEqual(economie.bilan_circulation(rapport, PARKING, complet=True)["cas_circulation"], 30)
+                self.assertEqual(set(rapport["entrees"]), {"site", "moteur", "banc"})
+            self.assertFalse(economie.reprise_circulation(f))
+            self.assertEqual(economie.circuler(f)["cas_circulation"], 7)
+            banc.assert_called_with("circuler", f / "Site.json")
+            ecrire(f / "Site.json", PARKING | dict(maxVisitors=151))
+            self.assertEqual(economie.circuler(f)["cas_circulation"], 7)
+            banc.assert_called_with("circuler", f / "Site.json")
+            self.assertEqual(lire(long)["cas"], 30)
+            self.assertNotEqual(lire(long)["entrees"]["site"], lire(court)["entrees"]["site"])
+
+    def test_interruption_du_banc_et_correction_du_site(self):
+        from validation.equipe.test_preuves import CIBLE, CIRCULATION, PARKING
+        erreurs = (Refus("Banc arrêté", ["Lecture impossible"]), RuntimeError("interruption"))
+        with tempfile.TemporaryDirectory() as tmp, patch.object(
+                economie, "banc", side_effect=[CIBLE, *erreurs, CIRCULATION]) as banc:
+            f = Path(tmp)
+            ecrire(f / "Site.json", PARKING)
+            economie.circuler(f)
+            avant = (f / "circulation.json").read_bytes()
+            annexe = f / "circulation-complete.json"
+            for erreur in erreurs:
+                with self.assertRaises(type(erreur)):
+                    economie.circuler(f, complet=True)
+                self.assertTrue(economie.reprise_circulation(f))
+                self.assertEqual((f / "circulation.json").read_bytes(), avant)
+                self.assertEqual(lire(annexe)["a_reprendre"], "complet")
+                if isinstance(erreur, Refus):
+                    self.assertEqual(lire(annexe)["defauts"], erreur.defauts)
+            entrees = lire(annexe)["entrees"]
+            ecrire(f / "Site.json", PARKING | dict(maxVisitors=151))
+            self.assertTrue(economie.reprise_circulation(f))
+            economie.circuler(f)
+            banc.assert_called_with("circuler", f / "Site.json", "complet")
+            self.assertNotEqual(entrees["site"], lire(annexe)["entrees"]["site"])
+            self.assertFalse(economie.reprise_circulation(f))
+
+    def test_ancienne_annexe_refusee_ou_illisible_et_paquet_fige(self):
+        from validation.equipe.test_preuves import CIBLE, CIRCULATION, PARKING
+        with tempfile.TemporaryDirectory() as tmp, patch.object(economie, "banc", return_value=CIRCULATION) as banc:
+            f = Path(tmp)
+            ecrire(f / "Site.json", PARKING)
+            ecrire(f / "circulation.json", CIBLE)
+            annexe = f / "circulation-complete.json"
+            annexe.write_text("{", encoding="utf-8")
+            ecrire(f / "etat.json", dict(paquet_fige=True))
+            self.assertFalse(economie.reprise_circulation(f))
+            self.assertEqual(economie.circuler(f), {})
+            banc.assert_not_called()
+            ecrire(f / "etat.json", dict(paquet_fige=False))
+            for ancien in (None, CIRCULATION | dict(defauts=["refus sans empreinte"]), CIBLE,
+                           CIRCULATION | dict(entrees={}),
+                           CIRCULATION | dict(entrees=dict(site="autre", moteur="avant", banc="avant"),
+                                             releves=CIRCULATION["releves"][:-1]),
+                           CIRCULATION | dict(releves=CIRCULATION["releves"][:-1])):
+                if ancien is not None:
+                    ecrire(annexe, ancien)
+                self.assertTrue(economie.reprise_circulation(f))
+                self.assertEqual(economie.circuler(f)["cas_circulation"], 30)
+                banc.assert_called_with("circuler", f / "Site.json", "complet")
+                self.assertFalse(economie.reprise_circulation(f))
+
+    def test_changement_des_entrees_pendant_le_banc(self):
+        from validation.equipe.test_preuves import CIRCULATION, PARKING
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp)
+            site = f / "Site.json"
+            ecrire(site, PARKING)
+
+            def modifier(*args):
+                ecrire(site, PARKING | dict(maxVisitors=151))
+                return CIRCULATION
+
+            with patch.object(economie, "banc", side_effect=modifier):
+                with self.assertRaisesRegex(Refus, "modifié pendant"):
+                    economie.circuler(f, complet=True)
+            self.assertTrue(economie.reprise_circulation(f))
+            with patch.object(economie, "banc", return_value=CIRCULATION) as banc:
+                self.assertEqual(economie.circuler(f)["cas_circulation"], 30)
+                banc.assert_called_once_with("circuler", site, "complet")
+            self.assertFalse(economie.reprise_circulation(f))
 
 
 if __name__ == "__main__":

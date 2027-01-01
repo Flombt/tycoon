@@ -121,6 +121,10 @@ class Production:
 
     def _present(self, etape):
         attendues = self.etat["etapes"].get(etape, {}).get("sorties")
+        if etape in ("epreuves", "livraison") and not self.etat.get("paquet_fige"):
+            # Le rapport approfondi reste distinct du cache normal des sept scénarios.
+            if economie.reprise_circulation(self.f):
+                return False
         if etape == "revue":
             dossier = self.f / "revue"
             for nom in ("revue.json", "1-accueil.png", "premiere-image.html", "premiere-image.json"):
@@ -234,6 +238,8 @@ class Production:
 
     def _livraison(self):
         if not self.etat.get("paquet_fige"):
+            if economie.reprise_circulation(self.f):
+                raise Refus("Circulation à reprendre", ["Rejouer les trente cas avant livraison."])
             demarche.exiger(self, *ETAPES)
             regard.exiger(self.d)      # un défaut visible bloque, quels que soient les autres résultats
         unity.compiler(self.d, garder=True)

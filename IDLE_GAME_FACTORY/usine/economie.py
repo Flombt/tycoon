@@ -822,12 +822,15 @@ class _SondesAbsentes(Refus):
     """Refus spécifique des anciens moteurs sans les deux sondes connues."""
 
 
+def _entrees_banc(dossier, *, fige=False):
+    moteur = paquet_jeu(dossier.parent, fige) / "Core"
+    return dict(site=empreinte(dossier / "Site.json"), moteur=empreinte(moteur), banc=empreinte(*sources_banc(moteur)))
+
+
 def _entrees_charge(dossier):
-    site = dossier / "Site.json"
     if not lire(dossier / "etat.json", {}).get("paquet_fige"):
         raise Refus("Diagnostic réservé à une archive", ["Le paquet du jeu doit être figé."])
-    moteur = paquet_jeu(dossier.parent, True) / "Core"
-    return dict(site=empreinte(site), moteur=empreinte(moteur), banc=empreinte(*sources_banc(moteur)))
+    return _entrees_banc(dossier, fige=True)
 
 
 def _verifier_charge(dossier, rapport):
@@ -897,31 +900,80 @@ def eprouver(dossier):
     return dict(r["mesures"], **circuler(dossier))
 
 
+def reprise_circulation(dossier, *, entrees=None):
+    """Le rapport approfondi séparé impose-t-il une reprise ? Lecture seule, sans lancer le banc."""
+    annexe = dossier / "circulation-complete.json"
+    if not annexe.exists():
+        return False
+    try:
+        etat = lire(dossier / "etat.json", {})
+        if not isinstance(etat, dict):
+            return True
+        if etat.get("paquet_fige"):
+            return False
+        rapport = lire(annexe)
+        # Une correction du site ou du banc ne prouve pas que le cas refusé passe.
+        # Cela couvre aussi les anciens diagnostics, dépourvus d'empreintes.
+        if (not isinstance(rapport, dict) or "a_reprendre" in rapport or rapport.get("defauts") != []
+                or rapport.get("mode") != "complet"):
+            return True
+        # Un succès antérieur sur d'autres entrées reste un diagnostic historique.
+        if "entrees" in rapport:
+            trace = rapport["entrees"]
+            if not isinstance(trace, dict) or any(not isinstance(trace.get(k), str) or not trace[k]
+                                                  for k in ("site", "moteur", "banc")):
+                return True
+            if trace != (entrees or _entrees_banc(dossier)):
+                # Un autre site peut avoir d'autres capacités. Vérifier tout de
+                # même que les trente cas annoncés ont bien été enregistrés.
+                bilan_circulation(rapport, complet=True)
+                return False
+        bilan_circulation(rapport, lire(dossier / "Site.json"), complet=True)
+    except (Refus, ValueError, OSError):
+        return True
+    return False
+
+
 def circuler(dossier, *, complet=False):
     """Trente minutes à chaque âge du parking, une graine fixe et une seconde
     au parc complet. Mode approfondi : toutes les graines à tous les âges."""
     if lire(dossier / "etat.json", {}).get("paquet_fige"):
         dire("Paquet figé : la circulation d'origine est conservée, sans l'épreuve des trente minutes.")
         return {}
-    moteur = empreinte(paquet_jeu(Path(dossier).parent, False) / "Core")
+    entrees = _entrees_banc(dossier)
+    moteur = entrees["moteur"]
     precedent = lire(dossier / "circulation.json", {})
     if not isinstance(precedent, dict):
         raise Refus("Rapport de circulation illisible", ["Revoir circulation.json avant de choisir la portée des essais."])
     # Un essai complet en échec ne doit pas se transformer en essai court
     # au deuxième passage simplement parce que la nouvelle clé a été écrite.
-    approfondir = (complet or bool(precedent.get("moteur") and precedent["moteur"] != moteur)
+    reprise = not complet and reprise_circulation(dossier, entrees=entrees)
+    approfondir = (complet or reprise or bool(precedent.get("moteur") and precedent["moteur"] != moteur)
                    or precedent.get("a_reprendre") == "complet"
                    or precedent.get("mode") == "complet" and bool(precedent.get("defauts")))
-    r = banc("circuler", dossier / "Site.json", *(["complet"] if approfondir else []))
-    sortie = dossier / ("circulation-complete.json" if complet else "circulation.json")
+    annexe = dossier / "circulation-complete.json"
+    sortie = annexe if complet else dossier / "circulation.json"
+    if approfondir:
+        # Même une interruption avant la réponse du banc doit préserver la portée.
+        ecrire(sortie, dict(moteur=moteur, entrees=entrees, a_reprendre="complet",
+                           defauts=["Essai approfondi interrompu ou en cours."]))
+    r = None
     try:
+        r = banc("circuler", dossier / "Site.json", *(["complet"] if approfondir else []))
         bilan = bilan_circulation(r, lire(dossier / "Site.json"), complet=approfondir)
+        if entrees != _entrees_banc(dossier):
+            raise Refus("Circulation à reprendre", ["Site, moteur ou banc modifié pendant les essais."])
     except Refus as erreur:
         diagnostic = dict(r) if isinstance(r, dict) else {}
-        diagnostic.update(moteur=moteur, defauts=erreur.defauts, a_reprendre="complet" if approfondir else "cible")
+        diagnostic.update(moteur=moteur, entrees=entrees, defauts=erreur.defauts or [erreur.titre],
+                          a_reprendre="complet" if approfondir else "cible")
         ecrire(sortie, diagnostic)
         raise
-    ecrire(sortie, dict(r, moteur=moteur))
+    rapport = dict(r, moteur=moteur, entrees=entrees)
+    ecrire(sortie, rapport)
+    if reprise:
+        # Le même passage complet valide les deux rapports sans rejouer les trente cas.
+        ecrire(annexe, rapport)
     return bilan
 
 
