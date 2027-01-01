@@ -69,6 +69,40 @@ class Charge(unittest.TestCase):
                 self.assertFalse(self.valide(CHARGE | {nom: valeur}))
 
 
+class Equipes(unittest.TestCase):
+    def test_postes_modes_et_gestes_depuis_les_fiches(self):
+        def poste(pose):
+            return {"pose": pose, "at": [0, 0, 0]}
+        with tempfile.TemporaryDirectory() as dossier:
+            fiche = Path(dossier) / "Fabrique/fiches/accueil.json"
+            site = {"facilities": [dict(id="accueil", levels=[{}, {}], role="entrance")]}
+            cles = {"en place": 7, "mode réduit": 7, "travail animé": 6, "gestes distincts": 5}
+            mesures = {"équipe accueil · " + k: v for k, v in cles.items()}
+
+            def essai(m=mesures, fige=False):
+                return preuves.verifier_equipes(dossier, site, m, fige)
+
+            self.assertTrue(essai()[1])
+            self.assertEqual(essai({}, True), ([], []))
+            equipe = [poste("travail")] * 6 + [poste("assis")]
+            ecrire(fiche, dict(niveaux={"1": {}, "2": dict(employes=equipe)}))
+            self.assertEqual(essai(), (["5-guichet"], []))
+            site["facilities"][0]["batch"] = True
+            self.assertEqual(essai(), ([], []))
+            for cle, valeur in mesures.items():
+                with self.subTest(cle=cle):
+                    self.assertTrue(essai({k: v for k, v in mesures.items() if k != cle})[1])
+                    for faux in (valeur - 1, valeur + 1, True, float("nan")):
+                        self.assertTrue(essai(mesures | {cle: faux})[1])
+            self.assertTrue(essai(mesures | {"équipe ailleurs · en place": 1})[1])
+            ecrire(fiche, dict(niveaux={"2": dict(employes=[poste("assis")])}))
+            self.assertTrue(essai()[1])
+            self.assertEqual(essai({k: int(v == 7) for k, v in mesures.items()}), ([], []))
+            for invalide in (None, {}, [None], [{}]):
+                ecrire(fiche, dict(niveaux={"2": dict(employes=invalide)}))
+                self.assertTrue(essai({})[1])
+
+
 class Passages(unittest.TestCase):
     def test_sortie_longue_courte_et_passager_seul(self):
         niveau = dict(slots=4, queue=10, places=[dict(mode="manege")])

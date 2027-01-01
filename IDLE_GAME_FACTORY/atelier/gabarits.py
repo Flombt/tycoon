@@ -545,6 +545,48 @@ def cabines(n):
 
 
 # ---------------------------------------------------------------- comptoirs : restauration rapide, boissons, boutique
+def support_degage(x, rayon, visees, limites, jeu=.02):
+    """Placer un montant au plus près de x sans masquer les axes (centre, demi-largeur) vus de face."""
+    if rayon <= 0 or jeu < 0:
+        raise ValueError("Épaisseur de montant ou marge invalide")
+    a, b = limites[0] + rayon, limites[1] - rayon
+    intervalles = []
+    for centre, demi in visees:
+        if demi < 0:
+            raise ValueError("Demi-largeur de visée négative")
+        d = demi + rayon + jeu
+        intervalles.append((centre - d, centre + d))
+    candidats = [x, a, b] + [v for intervalle in intervalles for v in intervalle]
+    libres = [v for v in candidats if a <= v <= b and all(not bas < v < haut for bas, haut in intervalles)]
+    if not libres:
+        raise ValueError("Aucune position de montant ne dégage les lignes de visée")
+    return min(libres, key=lambda v: (abs(v - x), abs(v)))
+
+
+def enseigne_inclinee(titre, centre, largeur, hauteur, pente, fond='teal', cadre='or_', encre='ivoire'):
+    """Panneau parallèle au pan de toiture. Centre de la face arrière, pente en degrés depuis le sol."""
+    if not titre.strip() or largeur < .6 or hauteur < .35 or not 0 <= pente <= 90:
+        raise ValueError("Enseigne sans titre ou support trop petit")
+    q = Matrix.Rotation(R(pente), 3, 'X')
+    def at(z):
+        return V(centre) + q @ V((0, 0, z))
+    box(at(.051), (largeur, hauteur, .102), cadre, rot=q, b=.025)
+    box(at(.121), (largeur - .10, hauteur - .10, .046), fond, rot=q, b=.016)
+    # Mesurer les vrais glyphes, accents compris. Une chaîne courte n'a pas
+    # la même chasse suivant la police choisie et la largeur des lettres.
+    tampon = PILE[-1]
+    debut = len(tampon.v)
+    texte(titre, (0, 0, 0), 1, encre, rot=(0, 0, 0))
+    lettres = tampon.v[debut:]
+    if not lettres:
+        raise ValueError("Lettrage vide")
+    bas, haut = (V((fn(v.x for v in lettres), fn(v.y for v in lettres), 0)) for fn in (min, max))
+    milieu = (bas + haut) * .5
+    k = min((largeur - .32) / (haut.x - bas.x), (hauteur - .24) / (haut.y - bas.y))
+    for j in range(debut, len(tampon.v)):
+        tampon.v[j] = at(.151) + q @ ((tampon.v[j] - milieu) * k)
+
+
 def medaillon(n, y, z):
     """Enseigne en relief, inclinée vers la caméra, ancrée par son pied en (0, y, z)."""
     from traces import insigne

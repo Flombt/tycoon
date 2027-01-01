@@ -500,11 +500,53 @@ def _passages_parking(mesures, fige):
     return erreurs
 
 
+def verifier_equipes(racine, site, mesures, fige=False):
+    """Les employés proviennent des niveaux Blender, pas des places réservées aux clients."""
+    if fige:
+        return [], []
+    erreurs, attendues, vues = [], {}, []
+    for lieu in site.get("facilities", []):
+        niveaux = lieu.get("levels")
+        if not niveaux:
+            continue
+        nom = lieu.get("id")
+        if not conception.identifiant(nom):
+            erreurs.append("Équipe sans identifiant valide")
+            continue
+        try:
+            fiche = lire(Path(racine) / "Fabrique/fiches" / (nom + ".json"))
+            equipe = fiche["niveaux"][str(len(niveaux))].get("employes", [])
+            if not isinstance(equipe, list) or not all(isinstance(e, dict) and e.get("pose") for e in equipe):
+                raise ValueError
+        except (OSError, KeyError, ValueError, TypeError, AttributeError):
+            erreurs.append(f"{nom} · fiche du dernier niveau absente ou équipe illisible")
+            continue
+        if not equipe:
+            continue
+        if not lieu.get("batch"):
+            vues.append("5-guichet" if lieu.get("role") == "entrance" else "5-service-" + nom)
+        travail = sum(e["pose"] == "travail" for e in equipe)
+        cle = "équipe " + nom + " · "
+        attendues[cle + "en place"] = len(equipe)
+        attendues[cle + "mode réduit"] = len(equipe)
+        attendues[cle + "travail animé"] = travail
+        attendues[cle + "gestes distincts"] = min(travail, 5)
+    for cle, nombre in attendues.items():
+        if not _compteur(mesures.get(cle)) or mesures[cle] != nombre:
+            erreurs.append(f"{cle} · effectif ou geste rendu incohérent")
+    if any(cle.startswith("équipe ") and cle not in attendues for cle in mesures):
+        erreurs.append("Équipe étrangère aux fiches du parc")
+    return vues, erreurs
+
+
 def verifier_captures(racine, site, mesures, fige=False):
     """Contrôler les mêmes vues avant les empreintes de l'étape et à la relecture du dossier."""
     groupes, erreurs = vues_groupes(site, mesures, fige)
     cabines, anomalies = vues_cabines(site, mesures, fige)
     groupes.extend(cabines)
+    erreurs.extend(anomalies)
+    equipes, anomalies = verifier_equipes(racine, site, mesures, fige)
+    groupes.extend(v for v in equipes if v not in groupes)
     erreurs.extend(anomalies)
     erreurs.extend(_passages_parking(mesures, fige))
     passages = {"cas géométriques de passage": 20 if fige else 24, "allées contrôlées sous le relief": 1,

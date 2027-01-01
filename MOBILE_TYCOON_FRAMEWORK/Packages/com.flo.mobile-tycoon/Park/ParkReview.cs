@@ -973,11 +973,76 @@ namespace MobileTycoon.Park
                     yield return RideView(opening, i, "2-debut-" + opening.Site.facilities[i].id);
         }
 
+        // Read two submitted frames for the full team. The simulation remains
+        // paused, so only the visual gestures are allowed to move.
+        IEnumerator ReviewTeams(ParkSession sim)
+        {
+            bool previous = sim.State.reducedMotion;
+            var crowd = game.World.Crowd;
+            try
+            {
+                foreach (bool reduced in new[] { false, true })
+                {
+                    sim.State.reducedMotion = reduced;
+                    yield return null;
+                    yield return null;
+                    var first = new Dictionary<(int, int), (string gesture, float frame)>();
+                    for (int i = 0; i < sim.Site.facilities.Length; i++)
+                    {
+                        var f = sim.Site.facilities[i];
+                        var team = game.World.ReviewTeam(f.id, sim.State.facilities[i].level);
+                        for (int j = 0; j < team.Length; j++)
+                            if (crowd.ReviewStaff(i, j, out var gesture, out var frame, out _))
+                                first[(i, j)] = (gesture, frame);
+                    }
+                    yield return new WaitForSecondsRealtime(.16f);
+                    for (int i = 0; i < sim.Site.facilities.Length; i++)
+                    {
+                        var f = sim.Site.facilities[i];
+                        var team = game.World.ReviewTeam(f.id, sim.State.facilities[i].level);
+                        string key = "équipe " + f.id;
+                        if (crowd.ReviewStaff(i, team.Length, out _, out _, out _))
+                            Fault(key + " · employé supplémentaire");
+                        if (team.Length == 0) continue;
+                        var gestures = new HashSet<string>();
+                        int verified = 0, working = 0;
+                        for (int j = 0; j < team.Length; j++)
+                        {
+                            var e = team[j];
+                            var at = new Vector3(f.x + e.at[0], e.at[1], f.z + e.at[2]);
+                            bool work = e.pose == "travail";
+                            if (!first.TryGetValue((i, j), out var start) ||
+                                !crowd.ReviewStaff(i, j, out var action, out float frame, out var position) ||
+                                (at - position).sqrMagnitude > .000001f || action != start.gesture ||
+                                (work ? action == "travail" : action != e.pose) ||
+                                ((reduced || work) && (Mathf.Abs(frame - start.frame) < .001f) != reduced))
+                            {
+                                Fault($"{key} · poste {j + 1} · ancrage ou geste incorrect (réduit {reduced})");
+                                continue;
+                            }
+                            if (work) { gestures.Add(action); working++; }
+                            verified++;
+                        }
+                        Value(key + (reduced ? " · mode réduit" : " · en place"), verified);
+                        if (!reduced)
+                        {
+                            Value(key + " · travail animé", working);
+                            Value(key + " · gestes distincts", gestures.Count);
+                            if (gestures.Count < Math.Min(5, working)) Fault(key + " · gestes répétitifs");
+                        }
+                    }
+                }
+            }
+            finally { sim.State.reducedMotion = previous; }
+            yield return null;
+        }
+
         IEnumerator Tour(ParkSession sim)
         {
             float previous = game.Speed;
             game.Speed = 0;
             game.World.Crowd.Capture(sim);
+            yield return ReviewTeams(sim);
             var p = sim.Site.parking;
             var lot = p.levels[sim.State.parkingLevel - 1];
             game.View.Aim(new Vector3(p.x, 0, p.z + 6), lot.east - lot.west + 14, true);

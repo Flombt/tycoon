@@ -277,6 +277,20 @@ class Vitrines(unittest.TestCase):
         ecrire(self.f / "etat.json", dict(paquet_fige=True))
         self.assertNotIn("6-plein-envol-1", regard.captures(self.f)["public"])
 
+    def test_nom_de_l_entree_et_personnel(self):
+        self.site["facilities"].append(dict(id="portail", role="entrance", levels=[{}]))
+        ecrire(self.f / "Site.json", self.site)
+        with self.assertRaisesRegex(Refus, "5-guichet"):
+            regard.preparer(self.d)
+        vue = regard.image(self.f, "5-guichet")
+        vue.write_bytes(aplat(94))
+        ou = self.juger()
+        consigne = (ou / "consigne.txt").read_text(encoding="utf-8")
+        for texte in ("Quel nom", "5-guichet", "personnel"):
+            self.assertIn(texte, consigne)
+        vue.write_bytes(aplat(95))
+        self.assertIn("captures ont changé", str(regard.defauts(self.d)))
+
     def test_l_intimite_exige_observation_en_service(self):
         niveau = dict(places=[dict(mode="cabine")])
         self.site["facilities"].append(dict(id="bains", role="toilet", levels=[niveau] * 2))

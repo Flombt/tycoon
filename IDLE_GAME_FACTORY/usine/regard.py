@@ -30,16 +30,18 @@ POINTS = (
                 "le même style, avec les mêmes arbres que le parc ?",
      [f"8-parking-{n:02}" for n in range(1, 11)], "parking", ()),
     ("modeles", "Chaque bâtiment, attraction, véhicule et personnage a-t-il une silhouette reconnaissable, une toiture et une façade "
-                "travaillées, des matières distinctes et un aspect fini dès le niveau 1 ? L’enseigne d’entrée se lit-elle ? "
+                "travaillées, des matières distinctes et un aspect fini dès le niveau 1 ? Quel nom lis-tu à l’entrée, "
+                "sur la vue initiale puis au guichet ? "
                 "Rien ne s’enfonce ni ne flotte au bord des bassins, des pistes et des marches ? "
                 "Si plusieurs comptoirs partagent un quartier, que vend chacun dès le niveau 1 et au dernier niveau ? "
                 "Note le produit reconnu à taille réelle avant de consulter les gros plans ou de lire les noms.",
-     ["1-accueil", "2-fiche", "4-parc-complet", "6-pres", "7-vedette"], "office", ()),
+     ["1-accueil", "2-fiche", "4-parc-complet", "6-pres", "7-vedette"], "office", ("5-guichet",)),
     ("office", "L’office est-il un vrai bâtiment (murs, porte, fenêtres, toit en volume, enseigne, accessoires) accordé au thème ?",
      ["1-office"], "office", ()),
     ("public", "Compare la vedette et les groupes embarqués, puis les figurants s’il y en a. Les corps, tenues et gestes "
                "sont-ils crédibles et variés, sans personne raide, superposée ou détachée de son support ? "
-               "Une position commune imposée par le siège ou le manège est admise. "
+               "Une position commune imposée par le siège ou le manège est admise. Observe aussi le personnel "
+               "aux guichets et sur les gros plans des comptoirs. "
                "Si le parc a des cabines, peut-on identifier leur usage et l’occupant est-il masqué pendant le service ?",
      [], None, ("1-tribune", "6-tribune", "7-vedette")),
     ("boutons", "Aucun texte de bouton ne touche-t-il une icône, un bord ou une décoration, bonus actif et inactif, texte normal et agrandi ?",
@@ -123,6 +125,15 @@ def captures(fabrique, vitrines=None):
             raise Refus("Groupes à examiner", erreurs)
         vus["public"].extend(groupes)
         vus["public"].extend(cabines)
+        if any(fac.get("role") == "entrance" for fac in site.get("facilities", [])):
+            if "5-guichet" not in vus["modeles"]:
+                vus["modeles"].append("5-guichet")
+        for fac in site.get("facilities", []):
+            if fac.get("batch") or fac.get("role") not in ("food", "drink", "shop"):
+                continue
+            vue = "5-service-" + fac["id"]
+            if vue not in vitrines and image(f, vue).is_file():
+                vus["public"].append(vue)
     return vus
 
 

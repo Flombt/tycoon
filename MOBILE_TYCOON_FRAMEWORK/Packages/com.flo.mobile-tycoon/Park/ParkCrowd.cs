@@ -30,7 +30,24 @@ namespace MobileTycoon.Park
             public long seen;
         }
 
-        readonly struct Staff { public readonly Matrix4x4 At; public readonly int Clip; public readonly float Shift; public Staff(Matrix4x4 at, int clip, float shift) { At = at; Clip = clip; Shift = shift; } }
+        sealed class Staff
+        {
+            public Matrix4x4 at;
+            public int clip;
+            public float shift;
+#if UNITY_EDITOR || PARK_REVIEW
+            public long drawnAt = -1;
+            public int instance;
+#endif
+        }
+
+        // Extra rows in the same texture, private to working staff. Alternate
+        // outward gestures with compact ones, even on a long row of counters.
+        const string ShowLeft = "presente-gauche", ShowRight = "presente-droite",
+            Prepare = "manipule", Wave = "salue", Wait = "attend";
+        static readonly (string name, float rate)[] Gestures = {
+            (ShowLeft, .32f), (ShowRight, .38f), (Prepare, .65f), (Wave, .26f), (Wait, .18f)
+        };
 
         readonly ParkCatalog catalog;
         readonly ParkSheet sheet;
@@ -59,8 +76,10 @@ namespace MobileTycoon.Park
         {
             this.catalog = catalog;
             this.sheet = sheet;
-            tempo = new float[sheet.poses.Length];
-            poses = Bake(sheet, clips, tempo);
+            employee = Array.FindIndex(catalog.outfits, o => o.key == "employe");
+            var work = employee < 0 ? null : Array.Find(sheet.poses, p => p.nom == "travail");
+            tempo = new float[sheet.poses.Length + (work == null ? 0 : Gestures.Length)];
+            poses = Bake(sheet, clips, tempo, work);
             material = new Material(catalog.crowd) { enableInstancing = true };
             material.SetTexture("_Poses", poses);
             places = new List<Matrix4x4>[catalog.outfits.Length];
@@ -73,7 +92,6 @@ namespace MobileTycoon.Park
                 else if (catalog.outfits[i].key.StartsWith("parc-")) park++;
                 else if (catalog.outfits[i].key.StartsWith("public-")) supporters++;
             }
-            employee = Array.FindIndex(catalog.outfits, o => o.key == "employe");
         }
 
         public void Dispose() { UnityEngine.Object.Destroy(poses); UnityEngine.Object.Destroy(material); }
@@ -82,7 +100,10 @@ namespace MobileTycoon.Park
 
         // ------------------------------------------------------------ poses
         // The import check samples the same transforms as the texture, before half precision.
-        public static void SamplePose(ParkSheet sheet, PoseSpec pose, int frame, Matrix4x4[] world)
+        public static void SamplePose(ParkSheet sheet, PoseSpec pose, int frame, Matrix4x4[] world) =>
+            SampleJoints(sheet, pose, frame, world, null);
+
+        static void SampleJoints(ParkSheet sheet, PoseSpec pose, int frame, Matrix4x4[] world, string gesture)
         {
             var r = pose.rotations;
             if (r == null || r.Length != 4 * sheet.articulations.Length)
@@ -93,7 +114,9 @@ namespace MobileTycoon.Park
                 var a = sheet.articulations[j];
                 int k = 4 * j;
                 var rest = new Quaternion(r[k], r[k + 1], r[k + 2], r[k + 3]);
-                Motion(pose.nom, a.nom, t, out var turn, out var shift);
+                Vector3 turn, shift = Vector3.zero;
+                if (gesture == null) Motion(pose.nom, a.nom, t, out turn, out shift);
+                else turn = StaffMotion(gesture, a.nom, t);
                 // Blender rounds rest rotations. Normalize the product, including old exports.
                 var rotation = rest * Quaternion.Euler(turn);
                 float squared = Quaternion.Dot(rotation, rotation);
@@ -104,19 +127,21 @@ namespace MobileTycoon.Park
             }
         }
 
-        static Texture2D Bake(ParkSheet sheet, Dictionary<string, int> clips, float[] tempo)
+        static Texture2D Bake(ParkSheet sheet, Dictionary<string, int> clips, float[] tempo, PoseSpec work)
         {
-            int joints = sheet.articulations.Length, rows = sheet.poses.Length * (Frames + 1);
+            int joints = sheet.articulations.Length, rows = tempo.Length * (Frames + 1);
             var data = new Vector4[joints * 3 * rows];
             var world = new Matrix4x4[joints];
-            for (int p = 0; p < sheet.poses.Length; p++)
+            for (int p = 0; p < tempo.Length; p++)
             {
-                var pose = sheet.poses[p];
-                clips[pose.nom] = p;
-                tempo[p] = pose.nom switch { "marche" => 0, "nage" => .62f, "barbote" => .8f, "travail" => .7f, "joie" => 1.1f, "glisse" => .9f, "applaudit" => 2.3f, "acclame" => 1.5f, "agite" => .9f, "tribune" => .27f, _ => .22f };
+                int extra = p - sheet.poses.Length;
+                var pose = extra < 0 ? sheet.poses[p] : work;
+                string gesture = extra < 0 ? null : Gestures[extra].name;
+                if (extra < 0) clips[pose.nom] = p;
+                tempo[p] = extra >= 0 ? Gestures[extra].rate : pose.nom switch { "marche" => 0, "nage" => .62f, "barbote" => .8f, "travail" => .7f, "joie" => 1.1f, "glisse" => .9f, "applaudit" => 2.3f, "acclame" => 1.5f, "agite" => .9f, "tribune" => .27f, _ => .22f };
                 for (int f = 0; f <= Frames; f++)
                 {
-                    SamplePose(sheet, pose, f, world);
+                    SampleJoints(sheet, pose, f, world, gesture);
                     for (int j = 0; j < joints; j++)
                     {
                         int at = (p * (Frames + 1) + f) * joints * 3 + j * 3;
@@ -135,6 +160,50 @@ namespace MobileTycoon.Park
             var h = new ushort[v.Length * 4];
             for (int i = 0; i < v.Length; i++) for (int k = 0; k < 4; k++) h[4 * i + k] = Mathf.FloatToHalf(v[i][k]);
             return h;
+        }
+
+        // Offsets from "travail" (shoulder -38°, elbow -52°). Open the
+        // arms sideways, keeping the hands behind the counter and feet planted.
+        static Vector3 StaffMotion(string gesture, string joint, float t)
+        {
+            float s = Mathf.Sin(t), c = Mathf.Cos(t);
+            float side = joint.EndsWith("L", StringComparison.Ordinal) ? 1 : -1;
+            bool shoulder = joint == "ShoulderL" || joint == "ShoulderR";
+            bool elbow = joint == "ElbowL" || joint == "ElbowR";
+            switch (gesture)
+            {
+                case ShowLeft:
+                case ShowRight:
+                    float hand = gesture == ShowLeft ? 1 : -1;
+                    if (joint == "Chest") return new Vector3(2, -hand * 4, hand * (5 + 2 * c));
+                    if (joint == "Neck") return new Vector3(6 + 4 * c, hand * (24 + 5 * s), -hand * 5);
+                    if (side == hand && shoulder) return new Vector3(39, 0, hand * (70 + 14 * s));
+                    if (side == hand && elbow) return new Vector3(11, 0, hand * (65 + 6 * c));
+                    break;
+                case Wave:
+                    // Lift, wave with a small delay at the elbow, lower and rest.
+                    float up = Mathf.SmoothStep(0, 1, s + .55f);
+                    if (joint == "Chest") return new Vector3(0, 3, -4 * up);
+                    if (joint == "Neck") return new Vector3(4 * c, 15 * s, 5 * up);
+                    if (joint == "ShoulderR") return new Vector3(50, 0, -40 - 63 * up);
+                    if (joint == "ElbowR") return new Vector3(26, 0, -72 - up * (7 + 24 * Mathf.Sin(3 * t - .6f)));
+                    break;
+                case Prepare:
+                    if (joint == "Chest") return new Vector3(0, 0, 2 * s);
+                    if (joint == "Neck") return new Vector3(20 + 4 * c, 7 * s, 0);
+                    if (shoulder) return new Vector3(34 + side * 5 * s, 0, side * 39 + 2 * c);
+                    if (elbow) return new Vector3(-68 - side * 15 * s, 0, -side * 47 + 14 * s);
+                    break;
+                case Wait:
+                    if (joint == "Chest") return new Vector3(-1, 4 * s, 4);
+                    if (joint == "Neck") return new Vector3(1, 20 * Mathf.Sin(t - .4f), 0);
+                    if (joint == "ShoulderL") return new Vector3(30, 0, 43 + 4 * s);
+                    if (joint == "ElbowL") return new Vector3(13, 0, -72 + 5 * c);
+                    break;
+            }
+            if (shoulder) return new Vector3(33, 0, side * 6 + 3 * s);
+            if (elbow) return new Vector3(38, 0, 0);
+            return Vector3.zero;
         }
 
         // Additive motion, in degrees around the joint. Everything loops on 2 pi.
@@ -304,11 +373,39 @@ namespace MobileTycoon.Park
         {
             if (stage?.employes == null || stage.employes.Length == 0) { staff.Remove(facility); return; }
             var list = staff[facility] = new List<Staff>();
+            int working = 0;
             foreach (var e in stage.employes)
-                list.Add(new Staff(Matrix4x4.TRS(origin + new Vector3(e.at[0], e.at[1], e.at[2]), Quaternion.Euler(0, e.cap, 0), Vector3.one), Find(e.pose), (facility * .31f + list.Count * .43f) % 1));
+            {
+                int clip = Find(e.pose);
+                if (e.pose == "travail" && tempo.Length > sheet.poses.Length)
+                    clip = sheet.poses.Length + (facility % Gestures.Length + Gestures.Length + working++) % Gestures.Length;
+                list.Add(new Staff {
+                    at = Matrix4x4.TRS(origin + new Vector3(e.at[0], e.at[1], e.at[2]), Quaternion.Euler(0, e.cap, 0), Vector3.one),
+                    clip = clip, shift = Mathf.Repeat(facility * .31f + list.Count * .43f, 1)
+                });
+            }
         }
 
 #if UNITY_EDITOR || PARK_REVIEW
+        internal bool ReviewStaff(int facility, int index, out string gesture, out float frame, out Vector3 position)
+        {
+            gesture = null;
+            frame = -1;
+            position = default;
+            if (employee < 0 || catalog.outfits[employee].mesh == null ||
+                !staff.TryGetValue(facility, out var team) || index < 0 || index >= team.Count) return false;
+            var e = team[index];
+            if (e.drawnAt != tick) return false;
+            // Read the submitted batch, not the role assigned by Employ.
+            var motion = states[employee][e.instance];
+            int clip = Mathf.FloorToInt(motion.y / (Frames + 1));
+            if (motion.z < .999f || clip < 0 || clip >= tempo.Length) return false;
+            gesture = clip < sheet.poses.Length ? sheet.poses[clip].nom : Gestures[clip - sheet.poses.Length].name;
+            frame = motion.y - clip * (Frames + 1);
+            position = places[employee][e.instance].GetColumn(3);
+            return frame >= 0 && frame <= Frames;
+        }
+
         internal bool ReviewPosition(int id, out Vector3 position)
         {
             position = default;
@@ -369,12 +466,17 @@ namespace MobileTycoon.Park
                 kart.Size = Mathf.MoveTowards(kart.Size, kart.Out ? 1 : 0, delta * 4);
                 if (kart.Size > .01f) Prop(kart.Prop).Add(kart.At * Mount * Matrix4x4.Scale(Vector3.one * kart.Size));
             }
-            if (employee >= 0)
+            if (employee >= 0 && catalog.outfits[employee].mesh != null)
                 foreach (var team in staff.Values)
                     foreach (var e in team)
                     {
-                        places[employee].Add(e.At);
-                        states[employee].Add(State(e.Clip, Mathf.Repeat(time * tempo[e.Clip] + e.Shift, 1), 0, 0, 1));
+#if UNITY_EDITOR || PARK_REVIEW
+                        e.drawnAt = tick;
+                        e.instance = states[employee].Count;
+#endif
+                        float phase = reduced ? e.shift : Mathf.Repeat(time * tempo[e.clip] + e.shift, 1);
+                        places[employee].Add(e.at);
+                        states[employee].Add(State(e.clip, phase, 0, 0, 1));
                     }
             Applaud(time, delta, reduced);
             for (int i = 0; i < places.Length; i++) Send(catalog.outfits[i].mesh, material, places[i], states[i]);

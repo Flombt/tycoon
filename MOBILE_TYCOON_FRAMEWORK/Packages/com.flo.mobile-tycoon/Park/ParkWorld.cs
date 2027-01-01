@@ -173,6 +173,10 @@ namespace MobileTycoon.Park
         }
 
 #if UNITY_EDITOR || PARK_REVIEW
+        internal EmployeeSpec[] ReviewTeam(string id, int level) =>
+            stages.TryGetValue(id + "/" + level, out var stage) && stage.employes != null
+                ? stage.employes : System.Array.Empty<EmployeeSpec>();
+
         internal Transform ReviewPlatform(int i, string kind)
         {
             foreach (var (part, motion, _) in buildings[i].mobiles)

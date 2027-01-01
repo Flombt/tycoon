@@ -217,6 +217,58 @@ for col in bpy.data.collections:
                     self.assertGreaterEqual(min(min(m) for m in marches), -.06,
                                             f"{nom} · marche ajoutée sous l'eau {marches}")
 
+    def test_enseigne_et_montants_hors_des_lignes_de_visee(self):
+        try:
+            blender = modeles.blender()
+        except Exception as e:
+            self.skipTest(f"Blender absent : {e}")
+        atelier = ICI.parents[1] / "atelier"
+        script = """import sys, math
+from mathutils import Vector, Matrix
+sys.path[:0] = sys.argv[sys.argv.index('--')+1:]
+import vf, gabarits
+libre = gabarits.support_degage
+for n in range(1, 6):
+    visees = [((j+.5-n)*.866+c*.151, .142) for j in range(2*n) for c in (-1, 1)]
+    for sens in (-1, 1):
+        x = sens * (2.14+.069*n)
+        m = libre(x, .116, visees, (x-.52, x+.52))
+        assert abs(x-m) < .26
+        assert all(abs(m-v)-r-.116 >= .01999 for v, r in visees)
+        assert (m == x) == (n < 3)
+assert abs(libre(1, .1, [(1, .25), (1.3, .15)], (.5, 2)) - .63) < 1e-5
+try: libre(1, .1, [(1, .5)], (.6, 1.4))
+except ValueError: pass
+else: raise AssertionError("Une ligne de visée obstruée a été admise")
+centre = Vector((-1.42, -.52, 4))
+for pente, largeur, hauteur, titre in [(0, 3.2, 1, 'ICI'), (29, 5.31, 1.08, 'MIEL EN VOL'),
+                                        (57, 7.88, 1.24, 'CAFÉ DES ÎLES'), (90, 2, .5, 'W')]:
+    vf.PILE[-1] = buf = vf.Buf()
+    gabarits.enseigne_inclinee(titre, centre, largeur, hauteur, pente)
+    inverse = Matrix.Rotation(-math.radians(pente), 3, 'X')
+    local = [inverse @ (v - centre) for v in buf.v]
+    lettres = [v for v in local if abs(v.z - .151) < 1e-5]
+    assert len(lettres) > 4
+    assert all(-.0001 <= v.z <= .1511 for v in local)
+    marges = []
+    for axe, plafond in enumerate((largeur - .32, hauteur - .24)):
+        a = min(v[axe] for v in lettres)
+        b = max(v[axe] for v in lettres)
+        assert abs(b + a) < 1e-5 and b > .01 and b-a <= plafond + 1e-5
+        marges.append(abs(b-a-plafond))
+    assert min(marges) < 1e-5
+for dimensions in [(' ', 3, 1, 0), ('ABC', .3, 1, 0), ('D', 1, .2, 0), ('A', 1, 1, 91)]:
+    try: gabarits.enseigne_inclinee(dimensions[0], centre, *dimensions[1:])
+    except ValueError: continue
+    raise AssertionError(dimensions)
+print("ENSEIGNES_OK")
+"""
+        r = subprocess.run([blender, "-b", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1",
+                            "--python-expr", script, "--", str(atelier), str(atelier / "noyau")],
+                           capture_output=True, encoding="utf-8", errors="replace", timeout=120)
+        self.assertEqual(r.returncode, 0, (r.stdout + r.stderr)[-1500:])
+        self.assertIn("ENSEIGNES_OK", r.stdout)
+
     def test_rideaux_aux_deux_extremites_et_dans_les_ailes(self):
         try:
             blender = modeles.blender()

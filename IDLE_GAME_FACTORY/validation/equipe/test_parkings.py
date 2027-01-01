@@ -1,6 +1,7 @@
 """Bibliothèque de parkings : le choix, la stabilité d'un niveau à l'autre et les défauts déjà rencontrés."""
 import ast
 import builtins
+from contextlib import nullcontext
 import json
 import math
 from pathlib import Path
@@ -23,6 +24,15 @@ FERME = json.loads((USINE / "exemples/ferme.json").read_text(encoding="utf-8-sig
 
 def jeu(ident="essai", theme="", **parking):
     return dict(FERME, id=ident, titre=ident, theme=theme or FERME.get("theme", ""), parking=dict(titre="Parking", **parking))
+
+
+def atelier_parking(**primitives):
+    """Interroger le générateur réel sans charger Blender ni NumPy en CI."""
+    scalaire = SimpleNamespace(abs=abs, minimum=min, maximum=max, hypot=math.hypot)
+    atelier = SimpleNamespace(module=lambda f: f, part=nullcontext, delaunay_2d_cdt=None, **primitives)
+    modules = {"numpy": scalaire, "gabarits": atelier, "grand_parking": atelier, "mathutils.geometry": atelier}
+    with patch.dict(sys.modules, modules), patch.object(sys, "path", sys.path.copy()):
+        return runpy.run_path(str(USINE / "atelier/parkings3d.py"))
 
 
 class Parkings(unittest.TestCase):
@@ -74,6 +84,54 @@ class Parkings(unittest.TestCase):
                     places = {p["id"]: p for p in niveaux[1]["places"]}
                     for p in niveaux[0]["places"]:
                         self.assertEqual(places[p["id"]], p)
+
+    def test_marquage_des_parkings_vegetalises(self):
+        """Les cases et le sens des voies se lisent avant le portique et les haies."""
+        traits, fleches = [], []
+
+        def trait(points, faces, matiere, **options):
+            a, b, c, _ = points
+            centre = ((a[0] + c[0]) / 2, (a[1] + c[1]) / 2)
+            traits.append((math.dist(a, b), math.dist(b, c), matiere, centre))
+
+        def fleche(x, y, cap, z, m, s=1):
+            fleches.append((x, y, math.radians(cap), m, s))
+
+        modele = atelier_parking(emit=trait, fleche=fleche)
+        matieres = modele["MATIERES"]["vegetalise"]
+        self.assertEqual(len(set(matieres)), 1)
+        self.assertEqual(matieres[0][2:], ("gravier2", "gazon", "panneau3", "ivoire"))
+        for ref in ("vegetalise/verger", "vegetalise/canopee", "vegetalise/clairieres"):
+            for n in (1, 2, 3):
+                with self.subTest(ref=ref, niveau=n):
+                    niveau = catalogue.niveau(ref, n, "compact")
+                    voie = niveau.places[0].voie
+                    # Isoler une ligne droite ouverte, y compris l'allée oblique et la boucle à sens unique.
+                    points = voie.ligne.bout(0, niveau.ouvert[voie])
+                    a, b = max(zip(points, points[1:]), key=lambda ab: math.dist(*ab))
+                    traits.clear()
+                    fleches.clear()
+                    lieu = SimpleNamespace(fam=niveau.famille, n=n, N=niveau, m=matieres[n - 1],
+                                           lanes=[(a, b, voie.demi, voie)], pas={}, jeu_pied=lambda q: 9.)
+                    modele["marquage"](lieu)
+                    cases = [p for d, w, m, p in traits if d > 2.9 and w >= .13 and m == "ivoire"]
+                    self.assertEqual(len(cases), sum(len(r) + 1 for r in niveau.rangees()))
+                    if ref.endswith("/verger") and n == 2:
+                        for p in niveau.rangees()[-1]:  # même les cases de la courte rangée du bas
+                            for c in (-1, 1):
+                                bord = (p.x + c * p.ay * trace.PAS / 2, p.y - c * p.ax * trace.PAS / 2)
+                                self.assertLess(min(math.dist(bord, q) for q in cases), .03)
+                    self.assertEqual(any(d < 1 and w >= .1 and m == "ivoire" for d, w, m, _ in traits), not voie.unique)
+                    directions = set()
+                    ux, uy = ((b[i] - a[i]) / math.dist(a, b) for i in (0, 1))
+                    for x, y, cap, m, s in fleches:
+                        droite = (x - a[0]) * uy - (y - a[1]) * ux
+                        sens = ux * math.sin(cap) + uy * math.cos(cap)
+                        self.assertAlmostEqual(sens, 1 if voie.unique or droite > 0 else -1)
+                        directions.add(round(sens))
+                        self.assertEqual(m, "ivoire")
+                        self.assertGreaterEqual(s, 1.2)
+                    self.assertEqual(directions, {1} if voie.unique else {-1, 1})
 
     def test_repere_permanent_du_parvis_integre(self):
         """Le P reste face au portail après les travaux, hors chaussée et hors file de la navette."""
@@ -162,12 +220,7 @@ class Parkings(unittest.TestCase):
     def test_appui_du_virage_en_epi(self):
         """Les quatre centres de pneus signalés par Unity doivent reposer sur la dalle."""
 
-        # Évaluer le champ réel en un point, sans charger Blender ni NumPy en CI.
-        scalaire = SimpleNamespace(abs=abs, minimum=min, maximum=max, hypot=math.hypot)
-        atelier = SimpleNamespace(module=lambda f: f, delaunay_2d_cdt=None)
-        modules = {"numpy": scalaire, "gabarits": atelier, "grand_parking": atelier, "mathutils.geometry": atelier}
-        with patch.dict(sys.modules, modules), patch.object(sys, "path", sys.path.copy()):
-            modele = runpy.run_path(str(USINE / "atelier/parkings3d.py"))
+        modele = atelier_parking()
         champ = modele["Champ"].__new__(modele["Champ"])
         champ.vide = lambda: 99.
 

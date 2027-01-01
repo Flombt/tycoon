@@ -27,7 +27,8 @@ MATIERES = {
     'portuaire':  (('bois', 'sombre', 'tronc', 'bois', 'clair', None), ('clair', 'bois', 'panneau2', 'clair', 'creme', 'ivoire'), ('calcaire3', 'calcaire2', 'calcaire2', 'calcaire3', 'clair', 'bleu')),
     'futuriste':  (('calcaire2', 'calcaire', 'calcaire4', 'calcaire2', 'calcaire3', 'ivoire'), ('calcaire3', 'ivoire', 'calcaire4', 'calcaire3', 'vitre2', 'turquoise'), ('calcaire3', 'ivoire', 'ardoise', 'calcaire', 'vitre2', 'turquoise')),
     'orbital':    (('acier', 'argent', 'ardoise', 'acier', 'argent', 'orange'), ('calcaire4', 'ivoire', 'ardoise', 'acier', 'argent', 'turquoise'), ('calcaire4', 'ivoire', 'nuit', 'ardoise', 'argent', 'turquoise')),
-    'vegetalise': (('gravier', 'bois', 'beton3', 'gravier2', 'sable', 'creme'), ('gazon2', 'bois', 'gravier2', 'gazon2', 'sable', 'clair'), ('gazon2', 'clair', 'gravier', 'gazon', 'panneau3', 'ivoire')),
+    # La clairière est aménagée dès l'ouverture. Le portique puis les haies marquent les deux progrès suivants.
+    'vegetalise': (('gazon2', 'clair', 'gravier2', 'gazon', 'panneau3', 'ivoire'),) * 3,
 }
 FLANCS = {'terrasses': 'calcaire2', 'montagnard': 'roche', 'souterrain': 'beton2', 'etages': 'beton2', 'portuaire': 'calcaire4', 'orbital': 'acier'}
 BLOCS = {'terrasses': ('calcaire3', 'calcaire2', 'sable'), 'montagnard': ('calcaire4', 'roche', 'calcaire2')}
@@ -255,16 +256,21 @@ def dessus(l, z, D, m):
     sol_, bord, voie, place, allee, _ = m; C = l.C; ici = [p for p in l.N.places if abs(p.z - z) < .03]; rects = [BASE._coins(p.x, p.y, p.ax, p.ay, .06) for p in ici]
     rects = [[(p.x + p.ax * 1.52 * i + p.ay * .98 * j, p.y + p.ay * 1.52 * i - p.ax * .98 * j) for i, j in ((1, 1), (1, -1), (-1, -1), (-1, 1))] for p in ici]
     dans_ = lambda x, y: min((max(abs((x - p.x) * p.ax + (y - p.y) * p.ay) - 1.52, abs((x - p.x) * p.ay - (y - p.y) * p.ax) - .98) for p in ici if abs(p.x - x) + abs(p.y - y) < 3.4), default=9.)
-    dedans = D + (.16 if l.n > 1 else .3)
+    amenage = l.n > 1 or l.fam == 'vegetalise'
+    dedans = D + (.16 if amenage else .3)
     couches = [(np.maximum(l.champ(z, .02, places=False, pied=False), dedans), voie)]
     couches.append((dans_, place))
-    if l.n > 1 or l.fam == 'vegetalise': couches.append((np.maximum(l.champ(z, voies=False, places=False), dedans), allee))
+    if amenage: couches.append((np.maximum(l.champ(z, voies=False, places=False), dedans), allee))
     couches.append((dedans, sol_)); surface_une(C, D, z, couches, bord, rects)
 
 
 def marquage(l):
     m = l.m[5]
     if not m: return
+    vegetalise = l.fam == 'vegetalise'
+    largeur = .14 if vegetalise else .08
+    axe = .12 if vegetalise else .07
+    echelle = 1.3 if vegetalise else 1
     with part('Sol marquage'):
         for R_ in l.N.rangees():
             for k, p in enumerate(R_):
@@ -273,24 +279,23 @@ def marquage(l):
                 for c in (1, -1):
                     if c == sg: continue
                     if l.fam == 'orbital': continue
-                    largeur = .13 if l.fam == 'vegetalise' and l.n == 1 else .08
                     trait((p.x + n_[0] * 1.02 * c - p.ax * 1.5, p.y + n_[1] * 1.02 * c - p.ay * 1.5), (p.x + n_[0] * 1.02 * c + p.ax * 1.5, p.y + n_[1] * 1.02 * c + p.ay * 1.5), largeur, p.z + .012, m)
                 if l.fam == 'orbital':
                     for c in (1, -1):
                         for d in (1.45, -1.4): trait((p.x + n_[0] * .9 * c + p.ax * d, p.y + n_[1] * .9 * c + p.ay * d), (p.x + n_[0] * .45 * c + p.ax * d, p.y + n_[1] * .45 * c + p.ay * d), .12, p.z + .012, m)
-        if l.n < 3: return
+        if l.n < 3 and not vegetalise: return
         vu = set()
         for a, b, w, v in l.lanes:                                     # flèches et axe en pointillés
             L_ = math.dist(a[:2], b[:2]); u = ((b[0] - a[0]) / L_, (b[1] - a[1]) / L_)
             if L_ > 4:
                 for i in range(int(L_ / 1.7)):
                     t = (i + .5) * 1.7; q = (a[0] + u[0] * t, a[1] + u[1] * t)
-                    if not v.unique and l.jeu_pied(q) > .9: trait(q, (q[0] + u[0] * .8, q[1] + u[1] * .8), .07, a[2] + .012, m)
+                    if not v.unique and l.jeu_pied(q) > .9: trait(q, (q[0] + u[0] * .8, q[1] + u[1] * .8), axe, a[2] + .012, m)
                 for t in ([L_ * .5] if L_ < 12 else [L_ * .28, L_ * .72]):
                     e = 1.0 if v.double else .75 if not v.unique else 0; cap = math.degrees(math.atan2(u[0], u[1])); q = (a[0] + u[0] * t, a[1] + u[1] * t)
                     if l.jeu_pied(q) > 1.1:
-                        GP.fleche(q[0] + u[1] * e, q[1] - u[0] * e, cap, a[2], m)
-                        if e: GP.fleche(q[0] - u[1] * e + u[0] * 1.4, q[1] + u[0] * e + u[1] * 1.4, cap + 180, a[2], m)
+                        GP.fleche(q[0] + u[1] * e, q[1] - u[0] * e, cap, a[2], m, echelle)
+                        if e: GP.fleche(q[0] - u[1] * e + u[0] * 1.4, q[1] + u[0] * e + u[1] * 1.4, cap + 180, a[2], m, echelle)
         for a, b in l.pas.values():                                    # zébras où une marche coupe une voie
             d = math.dist(a[:2], b[:2])
             if d < 1.2: continue

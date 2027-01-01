@@ -6,6 +6,8 @@ En [mode Qualité](production-rapide.md), prévoir 45 à 58 minutes de modélisa
 
 ## Dessiner une enseigne
 
+Sur un toit ou une façade, `enseigne_inclinee(s.titre.upper(), centre, largeur, hauteur, pente, fond='nuit')` ajuste le nom du parc sans déformer les lettres. Le centre est celui du dos du panneau, en mètres. L’angle en degrés va du sol (0) à une façade tournée vers le parvis (90). Le panneau ajoute 15,1 cm en avant. Prévoir la place du cadre, des arêtiers et du symbole au-dessus. Le centrage utilise les contours réels de la police, accents compris. Choisir un nom court et une encre contrastée. Faire lire le nom sur la vue initiale et au guichet sans le donner au lecteur.
+
 Pour les gabarits de comptoir, choisir un [objet existant](concept.md) quand il représente le produit. Par exemple, `"totem": "gaufre"` donne une plaque dorée à neuf creux et `"totem": "jus"` un gobelet avec fruit, bord clair et paille coudée. Réserver au moins 4,15 m de hauteur dans le concept. Le support et le toit s’adaptent à chaque niveau. Deux lanternons distinguent le dernier étage des petits pavillons. Le test `test_produits_sur_kiosque_bas` rouvre dix modèles à la hauteur minimale, vérifie les faces et cherche un contact avec la toiture.
 
 Le concept compare les couleurs après retouches et l’objet qui sera vraiment construit, y compris quand il est choisi par défaut. Deux stands de rôles différents peuvent donc se confondre. Les recettes personnalisées gardent leurs propres formes. La [lecture à taille réelle](niveau-attendu.md#le-regard-qui-bloque-la-livraison) complète ce contrôle.
@@ -74,7 +76,13 @@ Un modèle passe s’il se reconnaît à sa silhouette, avec une toiture et une 
 - **Nuances.** `clair(m)` et `fonce(m)` donnent les deux tons voisins d’une matière. Un mur, un toit ou un feuillage d’une seule teinte paraît plat.
 - **Personnages.** Proportions, coiffures, tenues et poses variées. `atelier/habitants.py` fabrique les visiteurs, le personnel et le public.
 
-## Public de décor
+## Lignes de visée
+
+Pour une longue-vue, un panneau ou un étal derrière un montant, vérifier aussi la vue de face dans le sens du regard. `support_degage(x, rayon, visees, limites)` décale le montant au plus près de sa position initiale dans les limites données. Chaque visée est un couple centre et demi-largeur en mètres sur l’axe horizontal. La marge par défaut vaut 2 cm. La fonction refuse un intervalle sans solution. Conserver les ancrages des clients, rattacher les jambes de force et revoir les vues obliques. Un contrôle des contacts seuls ne repère pas un objet placé devant une lentille.
+
+## Personnel et public de décor
+
+Déclarer un `employe` par poste. Avec la pose `travail`, le lecteur alterne cinq gestes sur une même rangée. Les poses explicites sont conservées. Garder assez d’espace pour les bras, les comptoirs et les voisins. La revue compare les ancrages et les gestes transmis à deux images successives en mouvement normal puis réduit. Elle confronte les effectifs du dernier niveau aux fiches Blender. Examiner les mains sur les gros plans et les rangées dans la vue du joueur.
 
 Aucun public ni personnage de décor figé, dans aucun jeu. Ne jamais modeler un spectateur avec des cubes ou des boules soudés au bâtiment : `anc('public', …)` pose une place, le jeu y assied un vrai petit personnage qui respire, tourne la tête, se penche et applaudit, chacun à son rythme. « Mouvements réduits » les calme. La revue mesure la part du public en mouvement et refuse un public immobile.
 
