@@ -16,7 +16,7 @@ namespace Snowlift
         public readonly bool Available, Building, Complete, Insufficient, Construction, Continuous;
         public readonly string Name, Value, Caption, Count, Action, Price, Forecast, Missing, BlockReason;
         public readonly float Fill;
-        public readonly int PriceCents;
+        public readonly int PriceCents, GuideAidCents;
         public readonly long MissingCents;
 
         public static int Rows(StationSimulation sim, Facility f) => f == Facility.Tickets
@@ -55,8 +55,9 @@ namespace Snowlift
             Complete = !Building && Level == Maximum;
             Insufficient = !Building && !Complete && offer.MissingCents > 0 && offer.Reason == "Solde insuffisant";
             PriceCents = Building || Complete ? 0 : offer.PriceCents;
+            GuideAidCents = Building || Complete ? 0 : offer.GuideAidCents;
             MissingCents = Insufficient ? offer.MissingCents : 0;
-            Price = Building || Complete ? "" : Cents(PriceCents);
+            Price = Building || Complete ? "" : Cents(PriceCents - GuideAidCents);
             Missing = "";
             int target = Building ? Level : offer.Target;
             // La jauge résume exactement le rapport annoncé en en-tête, même au passage du palier.
@@ -377,12 +378,7 @@ namespace Snowlift
                 Action="Disponible";
                 BlockReason=BlockReason.Substring("Accessible ".Length);
             }
-            if (!Complete && !Building && offer.Reason == StationSimulation.GuidePurchaseLimitReason)
-            {
-                Action = "Disponible";
-                BlockReason = offer.Reason;
-                Price = "";
-            }
+            if (GuideAidCents > 0) Action = "Aide de Léa";
             if (Building)
             {
                 Caption = "Payé";
@@ -397,7 +393,7 @@ namespace Snowlift
                 index < 0 || index >= Rows(sim, f)) return false;
             var live = new HudRowInfo(sim, f, index, fares);
             return Available && live.Available && live.Axis == Axis && live.Unit == Unit &&
-                live.Level == Level && live.PriceCents == PriceCents;
+                live.Level == Level && live.PriceCents == PriceCents && live.GuideAidCents == GuideAidCents;
         }
     }
 

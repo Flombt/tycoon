@@ -16,7 +16,7 @@ namespace Snowlift
                 throw new InvalidOperationException("Assembler et vérifier le projet Guide V7 avec appliquer.py.");
 
             var lines = File.ReadAllLines(seal);
-            if (lines.Length != 97 || lines[0] != "Snowlift Guide V7")
+            if (lines.Length != 98 || lines[0] != "Snowlift Guide V7")
                 throw new InvalidOperationException("Manifeste Guide V7 invalide.");
 
             using var sha = SHA256.Create();

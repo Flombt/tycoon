@@ -8,21 +8,26 @@ namespace Snowlift
     {
         readonly List<PurchaseCommand> requests = new List<PurchaseCommand>(8);
         long lastSubmitted;
-        internal bool LimitGuidePurchases { get; set; }
-        internal const string GuidePurchaseLimitReason = "Après la visite";
+        internal bool GuideAidEnabled { get; set; }
+        bool GuideAidActive => GuideAidEnabled && !Unlimited && Season == 1;
 
-        int GuideStandBit(Facility facility, UpgradeAxis axis)
+        static int GuideStandBit(Facility facility) => facility switch
         {
-            if (!LimitGuidePurchases || Unlimited || Season != 1) return 0;
-            return facility switch
-            {
-                Facility.Parking when !Balance.IsBusAxis(axis) => 1,
-                Facility.Tickets => 2,
-                Facility.School => 4,
-                Facility.Turquoise => 8,
-                _ => 0
-            };
+            Facility.Parking => 1, Facility.Tickets => 2,
+            Facility.School => 4, Facility.Turquoise => 8, _ => 0
+        };
+
+        internal bool RegisterGuideStand(Facility facility)
+        {
+            int bit = GuideStandBit(facility);
+            if (!GuideAidActive || bit == 0 || (s.guideAidStops & bit) != 0) return false;
+            s.guideAidStops |= bit;
+            return true;
         }
+
+        bool GuideAidAvailable(Facility facility, UpgradeAxis axis) =>
+            GuideAidActive && axis == UpgradeAxis.Fare &&
+            (s.guideAidStops & ~s.guideAidUsed & GuideStandBit(facility)) != 0;
         public bool Pending => requests.Count != 0;
         public long LastCommand => s.lastProcessed;
         public bool LastAccepted { get; private set; }
@@ -94,6 +99,7 @@ namespace Snowlift
             int cap = Balance.MaxLevel(f, axis);
             int price = balance.PriceCents(f, axis, level);
             long missing = Unlimited ? 0 : Math.Max(0, price - CoinsCents);
+            int guideAid = 0;
             bool primary = axis == UpgradeAxis.Primary;
             string reason = "";
             string bath = f == Facility.Pool ? PoolReason(axis, level) : "";
@@ -128,11 +134,15 @@ namespace Snowlift
                 reason = "Objectifs de saison à remplir";
             else if (f >= Facility.Blue && f <= Facility.Black && !PathExists(1 + (int)f - (int)Facility.Blue))
                 reason = "Itinéraire indisponible";
-            else if ((s.guidePurchases & GuideStandBit(f, axis)) != 0) reason = GuidePurchaseLimitReason;
             else if (required>Level(f,UpgradeAxis.Fare,unit)) reason = "Disponible au niveau " + required;
-            else if (!Unlimited && SpentCents > long.MaxValue - price) reason = "Plafond comptable";
-            else if (missing > 0) reason = "Solde insuffisant";
-            return new Offer(this, f, axis, unit, level, Math.Min(cap, level + 1), price, reason, missing);
+            else
+            {
+                if (GuideAidAvailable(f, axis)) guideAid = (int)missing;
+                if (!Unlimited && SpentCents > long.MaxValue - (price - guideAid)) reason = "Plafond comptable";
+                else if (missing > guideAid) reason = "Solde insuffisant";
+            }
+            return new Offer(this, f, axis, unit, level, Math.Min(cap, level + 1), price, reason,
+                missing - guideAid, reason == "" ? guideAid : 0);
         }
 
         // L'identifiant croissant est local au profil et conservé même si le geste est annulé.
@@ -174,12 +184,17 @@ namespace Snowlift
                 var axis = proposed.Axis;
                 int unit = proposed.Unit;
                 Offer current = Offer(f, axis, unit);
+                // L'aide affichée est réservée à cette commande. Une recette ne relève pas le débit confirmé.
+                int debit = Unlimited ? 0 : proposed.PlayerPriceCents;
                 if (proposed.Owner != this || proposed.Season != Season || proposed.Tick > Tick ||
                     proposed.Level != current.Level || proposed.Target != current.Target ||
                     proposed.PriceCents != current.PriceCents)
                     LastReason = "Offre périmée";
                 else if (!proposed.CanBuy) LastReason = proposed.Reason;
                 else if (!current.CanBuy) LastReason = current.Reason;
+                else if (proposed.GuideAidCents > 0 && !GuideAidAvailable(f, axis)) LastReason = "Offre périmée";
+                else if (CoinsCents < debit) LastReason = "Solde insuffisant";
+                else if (SpentCents > long.MaxValue - debit) LastReason = "Plafond comptable";
                 else if (current.Target != current.Level + 1) LastReason = "Niveau invalide";
                 else LastReason = "";
                 LastAccepted = LastReason == "";
@@ -194,7 +209,6 @@ namespace Snowlift
                     TrySeason(intent.Id);
                     return;
                 }
-                int debit = Unlimited ? 0 : current.PriceCents;
                 long total = checked(SpentCents + debit);
                 bool primary = axis == UpgradeAxis.Primary;
                 int ticks = primary ? balance.BuildTicks(f, current.Level) : 0;
@@ -243,7 +257,7 @@ namespace Snowlift
                         line.rampStart = Tick;
                     }
                 }
-                s.guidePurchases |= GuideStandBit(f, axis);
+                if (proposed.GuideAidCents > 0) s.guideAidUsed |= GuideStandBit(f);
                 Emit(StationEventKind.Bought, f, intent.Id, -debit, axis, unit);
             }
         }

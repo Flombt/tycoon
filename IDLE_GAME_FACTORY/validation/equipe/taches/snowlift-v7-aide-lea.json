@@ -1,0 +1,24 @@
+{
+  "titre": "Compléter un achat par stand pendant la visite de Léa",
+  "controle": "Base Guide V7 d064405. GuideAidChecks : 30 vérifications du manque exact, du devis, de la double soumission, de la reprise, des profils, des achats personnels et du maintien. GuideSim : 15 contrôles. Recettes Windows 486×864 et 360×640 : deux achats personnels École, niveau des Mélèzes aidé à zéro pièce, aide consommée dans la sauvegarde, puis départ pour l’office et fin avant une descente. Assemblages vérifiés (92 entrées Windows, 97 mobiles) et code C# Windows, Android et iOS compilé.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/validation/premiere-partie/GUIDE-INTERACTIF.md",
+    "Integrations/Snowlift/GuideV7/README.md",
+    "Integrations/Snowlift/GuideV7/Sources/Editor/GuideV7Inputs.cs",
+    "Integrations/Snowlift/GuideV7/Sources/Presentation/WelcomeGuideCamera.cs",
+    "Integrations/Snowlift/GuideV7/Sources/Simulation/Mobile/Transactions.cs",
+    "Integrations/Snowlift/GuideV7/Sources/Simulation/Restore.cs",
+    "Integrations/Snowlift/GuideV7/Sources/Simulation/StationContracts.cs",
+    "Integrations/Snowlift/GuideV7/Sources/Simulation/StationSave.cs",
+    "Integrations/Snowlift/GuideV7/Sources/Simulation/Transactions.cs",
+    "Integrations/Snowlift/GuideV7/Sources/UI/HudGesture.cs",
+    "Integrations/Snowlift/GuideV7/Sources/UI/HudRowInfo.cs",
+    "Integrations/Snowlift/GuideV7/Sources/UI/HudTransit.cs",
+    "Integrations/Snowlift/GuideV7/Sources/UI/WelcomeGuideBindings.cs",
+    "Integrations/Snowlift/GuideV7/Sources/UI/WelcomeGuideFlow.cs",
+    "Integrations/Snowlift/GuideV7/Tests/GuideAidChecks.cs",
+    "Integrations/Snowlift/GuideV7/Tests/GuideWalkReview.cs",
+    "Integrations/Snowlift/GuideV7/sources.json"
+  ]
+}

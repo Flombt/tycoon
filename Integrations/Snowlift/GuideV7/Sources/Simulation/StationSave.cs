@@ -91,7 +91,7 @@ namespace Snowlift
         public Snowpack[] snow = Snowpack.NewSeason();
         public int[] installedBumps = new int[4], installedSlalom = new int[4];
         public bool firstSale, upgraded;
-        public int guidePurchases;
+        public int guideAidStops, guideAidUsed;
         public List<Receipt> receipts = new List<Receipt>();
         public List<long> freeArrivals = new List<long>();
         public List<long> recentRefusals = new List<long>();

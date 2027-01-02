@@ -51,7 +51,8 @@ namespace Snowlift
         // Simulation time, not wall-clock time: pausing, relaunching and slow
         // devices do not shorten the player's opportunity to discover the game.
         internal const int SchoolVisitedFlag = 32, LiftVisitedFlag = 16;
-        internal const int StoredFlags = 15 | SchoolVisitedFlag | LiftVisitedFlag;
+        internal const int SchoolExplainedFlag = 64;
+        internal const int StoredFlags = 15 | SchoolVisitedFlag | LiftVisitedFlag | SchoolExplainedFlag;
         internal const long TickRate = 30;
         internal const long EndTick = 5 * 60 * TickRate;
         const long FirstSaleWait = 25 * TickRate;
@@ -100,7 +101,7 @@ namespace Snowlift
             "Voir les guichets", "3 / 6");
 
         static GuideCue Upgrade(bool sold) => new GuideCue(GuideStage.Upgrade, GuideAction.Upgrade,
-            sold ? "Premier forfait vendu !" : "À nous de jouer !", "Choisis ton amélioration. Une par stand pendant la visite.",
+            sold ? "Premier forfait vendu !" : "À nous de jouer !", "Choisis une amélioration pour la piste école.",
             "Voir la piste école", "4 / 6");
 
         static GuideCue Descent(bool upgraded) => new GuideCue(GuideStage.FirstDescent, GuideAction.Lift,

@@ -38,7 +38,7 @@ namespace Snowlift
             // A real fresh profile is marked before its first positive simulation tick.
             if (GuideCareer && sim.Tick==0 && GuideOwner.GuideFlags==0)
                 GuideOwner.SetGuide(GuideEligible,0);
-            sim.LimitGuidePurchases = GuideEnabled;
+            sim.GuideAidEnabled = GuideEnabled && (GuideOwner.GuideFlags & GuideStarted)!=0;
         }
 
         GuideCue EvaluateWelcomeGuide()
@@ -60,7 +60,7 @@ namespace Snowlift
         {
             if (welcomeGuide==null) return;
             var fact=EvaluateWelcomeGuide();
-            sim.LimitGuidePurchases = fact.Visible;
+            sim.GuideAidEnabled = fact.Visible && (GuideOwner.GuideFlags & GuideStarted)!=0;
             if (!fact.Visible)
             {
                 walkCue=default;
@@ -68,6 +68,7 @@ namespace Snowlift
                 HideWelcomeGuide();
                 return;
             }
+            GuideOwner.RegisterGuideStop(walkCue.Action);
             // Finish each physical leg before presenting the next fact.
             if (!walkCue.Visible || walkCue.Action==GuideAction.Start || walkCue.Action==fact.Action ||
                 GuideOwner.GuideWalkReady) walkCue=fact;
@@ -90,6 +91,9 @@ namespace Snowlift
                 description="Les forfaits rapportent "+HudText.Cents(sim.FareCents(Facility.Tickets,StationLayout.GateIndex(0)))+" pièces.";
             else if (cue.Action==GuideAction.Office)
                 description="Voici l'office. Les chantiers sont indépendants.";
+            if (!walking && StationEntrance.GuideFacility(cue.Action) is Facility facility &&
+                sim.Offer(facility,UpgradeAxis.Fare,facility==Facility.Tickets ? StationLayout.GateIndex(0) : 0).GuideAidCents>0)
+                description="Je complète le prix d’un niveau ici si tu en as besoin.";
             if (!walking && WelcomeGuideFlow.ObservesMap(cue.Action)) button="Suivre Léa";
             if (fact.Action!=cue.Action && !walking && (cue.Action==GuideAction.Upgrade || cue.Action==GuideAction.Office))
                 button="Suivre Léa";
@@ -164,7 +168,8 @@ namespace Snowlift
 
         bool CanContinueFromStand(GuideAction action) => GuideOwner.GuideWalkReady &&
             (action==GuideAction.Lift || action==GuideAction.Upgrade &&
-                !sim.Offer(Facility.School,UpgradeAxis.Fare).CanBuy);
+                ((GuideOwner.GuideFlags & WelcomeGuideFlow.SchoolExplainedFlag)!=0 ||
+                !sim.Offer(Facility.School,UpgradeAxis.Fare).CanBuy));
 
         void WelcomeGuideAction()
         {
@@ -193,7 +198,11 @@ namespace Snowlift
                     GuideOwner.StopGuideFollow();
                     // Optional discovery only: normal service rows, no forced choice.
                     ShowService(Facility.School);
-                    if (Selected==Facility.School) host.FocusFacility(Facility.School);
+                    if (Selected==Facility.School)
+                    {
+                        GuideOwner.SetGuide(GuideOwner.GuideFlags|WelcomeGuideFlow.SchoolExplainedFlag,GuideOwner.GuideStartTick);
+                        host.FocusFacility(Facility.School);
+                    }
                     break;
                 case GuideAction.Office:
                     GuideOwner.StopGuideFollow(); GuideOwner.OpenOffice(); break;

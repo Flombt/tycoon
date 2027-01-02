@@ -81,7 +81,8 @@ namespace Snowlift
                 Require((uint)save.coinFraction < 100 && (uint)save.spentFraction < 100 &&
                     (uint)save.earnedFraction < 100 && save.increments?.Length == StationSave.AxisSlots &&
                     save.serviceRemainders?.Length == StationSave.AxisWidth, "Montants ou axes invalides");
-                Require((uint)save.guidePurchases <= 15, "Achats de la visite invalides");
+                Require((uint)save.guideAidStops <= 15 && (save.guideAidUsed & ~save.guideAidStops)==0,
+                    "Aides de la visite invalides");
                 foreach (int value in save.serviceRemainders)
                     Require((uint)value < TimeScale, "Durée résiduelle invalide");
                 if (previousEconomy) save = ConvertGuideEconomy(save);
