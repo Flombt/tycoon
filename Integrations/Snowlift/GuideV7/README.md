@@ -20,7 +20,7 @@ python -B appliquer.py PROJET_V6_MOBILE PROJET_V7_MOBILE --platform Mobile
 python -B appliquer.py PROJET_V7_MOBILE --platform Mobile --verify-installed
 ```
 
-Les entrées Unity `Snowlift.AndroidRelease.BuildGuideV7Apk` et `Snowlift.GuideV7IosExport.Build` vérifient le manifeste de la même copie avant assemblage. Android conserve l’identifiant candidat et configure le code 13007. L’export iPhone conserve son identifiant et configure `1.3.0` build 7. L’[APK Android Guide V7](../../../Ski-Tycoon.apk) distribué à la racine reprend le jeu sans boutons météo, la neige automatique et le renommage en fin de visite. La signature de test correspond à celle de la V6. La version iPhone distribuée correspond toujours à la V6.
+Les entrées Unity `Snowlift.AndroidRelease.BuildGuideV7Apk` et `Snowlift.GuideV7IosExport.Build` vérifient le manifeste de la même copie avant assemblage. Android conserve l’identifiant candidat et configure le code 13007. L’export iPhone conserve son identifiant et configure `1.3.0` build 7. L’[APK Android Guide V7](https://media.githubusercontent.com/media/Flombt/tycoon/main/Ski-Tycoon.apk) distribué à la racine reprend le jeu sans boutons météo, la neige automatique et le renommage en fin de visite. La signature de test correspond à celle de la V6. La version iPhone distribuée correspond toujours à la V6.
 
 ## Publier l’APK Android
 

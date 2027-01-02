@@ -1,0 +1,7 @@
+{
+  "titre": "Lier le téléchargement APK depuis le guide Ski Tycoon",
+  "controle": "La recette de références est exécutée sur la copie documentaire sans binaire LFS. Le lien du guide cible le téléchargement GitHub du fichier racine Ski-Tycoon.apk. Le binaire publié reste vérifié par SHA-256.",
+  "livrables": [
+    "Integrations/Snowlift/GuideV7/README.md"
+  ]
+}
