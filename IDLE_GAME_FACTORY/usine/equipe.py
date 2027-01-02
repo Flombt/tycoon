@@ -45,7 +45,7 @@ SOURCES = {
     "commerce-retour": "p/Core/GuestWallet.cs p/Core/ParkSession.Commerce.cs p/Park/Commerce/StoreServices.cs "
                        "t/Commerce/PlayCommerce.cs t/Commerce/installer.py t/Commerce/serveur/service.py t/Commerce/serveur/requirements.txt",
     "sauvegardes": "p/Core/ParkState.cs p/Core/RevisionStore.cs p/Runtime/SiteArchive.cs",
-    "interface-son": "p/Park/Mechanics/** p/Park/ParkHud*.cs p/Runtime/TycoonHud.cs "
+    "interface-son": "p/Park/Mechanics/** p/Park/ParkHud*.cs p/Runtime/TycoonHud.cs p/Runtime/Weather/** "
                      "p/Runtime/WorldGestures.cs p/Runtime/TycoonCamera.cs p/Park/Interface/** p/Park/Commerce/Trade*.cs "
                      "p/Park/Commerce/Resources/** v/UI/** MOBILE_TYCOON_FRAMEWORK/Assets/UI?Toolkit/**",
     "integration-unity": "u/premiere_minute.py u/assemblage.py u/unity.py u/paysage.py u/poste.py u/essai.py p/Park/ParkCatalog.cs p/Park/ParkGame.cs "

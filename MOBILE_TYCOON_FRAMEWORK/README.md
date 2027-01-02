@@ -20,6 +20,10 @@ Le chemin part du dossier `Packages` du jeu. Adapte-le si le projet Unity se tro
 
 Construis un `RoadPath` à partir d'au moins deux `Vector3` et d'un rayon de virage positif ou nul. `Position(distance)` interpole suivant la longueur parcourue et borne la distance aux extrémités. `Direction(distance)` échantillonne des deux côtés du point. Partage le même tracé entre la logique de déplacement et sa représentation visuelle.
 
+## Effets météo
+
+Le paquet fournit une [pluie d’eau et une pluie de météorites](Packages/com.flo.mobile-tycoon/Runtime/Weather/README.md), prêtes à insérer entre la vue du jeu et le HUD.
+
 ## Mémoire de production
 
 Lis le [retour d'expérience](RETOUR-EXPERIENCE.md) avant de reprendre une mécanique, un choix d'interface ou une méthode de validation.

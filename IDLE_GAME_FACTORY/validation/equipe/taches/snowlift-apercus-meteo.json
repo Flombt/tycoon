@@ -1,0 +1,18 @@
+{
+  "titre": "Deux effets météo réutilisables et aperçu dans Ski Tycoon",
+  "controle": "Contrôles Mono du calendrier et des aperçus. Lecteur Ski Tycoon Windows vérifié en 486 × 864, 390 × 844 et 360 × 640 avec texte agrandi. Le correctif d’essai a été appliqué à la base Guide V7 puis vérifié en sens inverse.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/usine/equipe.py",
+    "Integrations/Snowlift/ApercusMeteo/README.md",
+    "Integrations/Snowlift/ApercusMeteo/ReglagesWindows.patch",
+    "MOBILE_TYCOON_FRAMEWORK/README.md",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Runtime/Weather.meta",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Runtime/Weather/WeatherOverlay.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Runtime/Weather/WeatherOverlay.cs.meta",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Runtime/Weather/RainOverlay.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Runtime/Weather/RainOverlay.cs.meta",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Runtime/Weather/MeteorOverlay.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Runtime/Weather/MeteorOverlay.cs.meta",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Runtime/Weather/README.md"
+  ]
+}

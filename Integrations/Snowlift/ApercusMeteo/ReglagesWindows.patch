@@ -1,0 +1,142 @@
+--- a/Assets/Snowlift/UI/ValleyHud.Settings.cs
++++ b/Assets/Snowlift/UI/ValleyHud.Settings.cs
+@@ -85,6 +85,7 @@
+             Option(body, "son", HudSymbol.Audio, "Son", () => host.SoundEnabled,
+                 () => host.MusicEnabled = host.SoundEnabled = !host.SoundEnabled);
+             AddSnowfallSetting();
++            AddWeatherPreviewSettings();
+             if (!MaximumMode && host.Stage >= 17)
+             {
+                 if(host is StationEntrance station)
+--- a/Assets/Snowlift/UI/ValleyHud.Snowfall.cs
++++ b/Assets/Snowlift/UI/ValleyHud.Snowfall.cs
+@@ -33,6 +33,7 @@
+             const string stop = "Arrêter la simulation";
+             var button = Button(body, "simuler-neige", "secondary", simulate, () =>
+             {
++                weatherPreview.Clear();
+                 snowfallSchedule.TogglePreview(sim.Tick);
+                 Close();
+                 RefreshSnowfall();
+@@ -51,7 +52,8 @@
+
+         void RefreshSnowfall()
+         {
+-            bool visible = ShowSnowParticles && snowfallSchedule.ActiveAt(sim.Tick);
++            bool preview = RefreshWeatherPreview();
++            bool visible = !preview && ShowSnowParticles && snowfallSchedule.ActiveAt(sim.Tick);
+             if (visible && snowfallView == null)
+             {
+                 snowfallView = new SnowfallView();
+--- /dev/null
++++ b/Assets/Snowlift/UI/ValleyHud.WeatherPreview.cs
+@@ -0,0 +1,81 @@
++using MobileTycoon;
++
++namespace Snowlift
++{
++    internal enum WeatherPreview { None, Rain, Meteors }
++
++    internal sealed class WeatherPreviewSchedule
++    {
++        const int Duration = 5 * 60 * Balance.Hz;
++        WeatherPreview effect;
++        long start;
++
++        internal WeatherPreview At(long tick) =>
++            tick >= start && tick - start < Duration ? effect : WeatherPreview.None;
++
++        internal float SecondsAt(long tick) => (tick - start) / (float)Balance.Hz;
++
++        internal void Toggle(WeatherPreview next, long tick)
++        {
++            effect = At(tick) == next ? WeatherPreview.None : next;
++            start = tick;
++        }
++
++        internal void Clear() => effect = WeatherPreview.None;
++    }
++
++    public sealed partial class ValleyHud
++    {
++        readonly WeatherPreviewSchedule weatherPreview = new WeatherPreviewSchedule();
++        WeatherOverlay weatherView;
++        WeatherPreview displayedWeather;
++
++        void AddWeatherPreviewSettings()
++        {
++            AddWeatherPreviewButton(WeatherPreview.Rain, "simuler-pluie",
++                "Simuler la pluie", "Arrêter la pluie");
++            AddWeatherPreviewButton(WeatherPreview.Meteors, "simuler-meteorites",
++                "Simuler les météorites", "Arrêter les météorites");
++        }
++
++        void AddWeatherPreviewButton(WeatherPreview effect, string id, string simulate, string stop)
++        {
++            var button = Button(body, id, "secondary", simulate, () =>
++            {
++                snowfallSchedule.ClearPreview();
++                weatherPreview.Toggle(effect, sim.Tick);
++                Close();
++                RefreshSnowfall();
++            });
++            Icon(button.Face, HudSymbol.Sparkles, 21);
++            var label = Text(button.Face, simulate, "option-label");
++            void Sync()
++            {
++                string caption = weatherPreview.At(sim.Tick) == effect ? stop : simulate;
++                if (label.text != caption) label.text = button.tooltip = caption;
++                if (button.enabledSelf != ShowSnowParticles) button.SetEnabled(ShowSnowParticles);
++            }
++            Sync();
++            draw += Sync;
++        }
++
++        bool RefreshWeatherPreview()
++        {
++            var active = ShowSnowParticles ? weatherPreview.At(sim.Tick) : WeatherPreview.None;
++            if (active != displayedWeather)
++            {
++                weatherView?.RemoveFromHierarchy();
++                displayedWeather = active;
++                weatherView = active switch
++                {
++                    WeatherPreview.Rain => new RainOverlay(),
++                    WeatherPreview.Meteors => new MeteorOverlay(),
++                    _ => null
++                };
++                if (weatherView != null) root.Insert(0, weatherView);
++            }
++            weatherView?.SetTime(weatherPreview.SecondsAt(sim.Tick));
++            return active != WeatherPreview.None;
++        }
++    }
++}
+--- /dev/null
++++ b/Assets/Snowlift/UI/ValleyHud.WeatherPreview.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 353dbc852f8a41019b8e4de0b586c654
+--- a/Assets/Snowlift/UI/ValleyHud.cs
++++ b/Assets/Snowlift/UI/ValleyHud.cs
+@@ -257,7 +257,11 @@
+
+         void Bind()
+         {
+-            if (sim != host.Simulation) snowfallSchedule.ClearPreview();
++            if (sim != host.Simulation)
++            {
++                snowfallSchedule.ClearPreview();
++                weatherPreview.Clear();
++            }
+             if (sim != null)
+             {
+                 sim.Happened -= OnEvent;
+@@ -607,6 +611,7 @@
+             ReleaseReader();
+             apron?.RemoveFromHierarchy();
+             snowfallView?.RemoveFromHierarchy();
++            weatherView?.RemoveFromHierarchy();
+             screen.RemoveFromHierarchy();
+         }
+     }
