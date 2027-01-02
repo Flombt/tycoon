@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snow Life Tycoon · Revue des icônes</title>
+<style>
+  :root { color-scheme: light; font-family: "Segoe UI", system-ui, sans-serif; color: #17354a; background: #f5faff; }
+  body { margin: 0; border-top: 6px solid #1958c5; }
+  main { max-width: 1280px; margin: auto; padding: 28px clamp(16px, 5vw, 56px) 48px; }
+  h1 { font-size: clamp(32px, 6vw, 62px); line-height: 1.05; margin: 12px 0 24px; letter-spacing: -.045em; }
+  h2 { font-size: 23px; margin: 0 0 16px; }
+  a { color: #1958c5; font-weight: 650; }
+  nav, form { display: flex; flex-wrap: wrap; gap: 12px 22px; }
+  form { margin: 27px 0 20px; }
+  label { display: grid; gap: 5px; font-size: 14px; font-weight: 650; }
+  select { min-height: 44px; padding: 4px 10px; font: inherit; color: inherit; background: white; border: 1px solid #8da7bd; border-radius: 9px; }
+  :focus-visible { outline: 3px solid #1958c5; outline-offset: 3px; }
+  .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  figure { margin: 0; min-width: 0; padding: 12px 12px 16px; border: 1px solid #d5e4f0; border-radius: 16px; background: #fff; }
+  figcaption { margin-top: 12px; font-weight: 700; }
+  .frame { display: flex; overflow: auto; min-height: 215px; max-height: 68vh; background: #e7eff7; border-radius: 8px; }
+  .frame.dark { background: #101e34; }
+  .sample { display: block; flex: none; margin: auto; }
+  .sample[data-mask="circle"] { border-radius: 50%; }
+  .sample[data-mask="round"] { border-radius: 23.5%; }
+  .large { grid-template-columns: 1fr; }
+  .details { color: #435b72; margin: 12px 0 34px; }
+  .hud { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+  .hud article { max-width: 100%; padding: 12px; box-sizing: border-box; border-radius: 16px; background: #1958c5; }
+  .hud-panel { background: #fff9ec; border-radius: 12px; padding: 10px; }
+  .hud-panel ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+  .hud-panel li { display: flex; align-items: center; gap: 5px; min-height: 44px; font-size: 14px; }
+  .hud-panel img { width: 24px; height: 24px; }
+  .hud h3 { margin: 0 0 8px; color: #fff; font-size: 14px; }
+  .hud-panel strong { display: block; padding: 2px 0 5px; border-bottom: 2px solid #ffbb23; }
+  .hud-panel li.upgrade { margin-left: auto; padding: 0 10px; border-radius: 12px; color: #fff; background: #23684f; }
+  .hud-panel .upgrade img { filter: brightness(0) invert(1); }
+  @media (max-width: 640px) { .row { grid-template-columns: 1fr; } .frame { min-height: 150px; } }
+</style>
+<main>
+  <nav aria-label="Planches">
+    <a href="../Propositions.png">Propositions</a>
+    <a href="Tailles-et-masques.png">Tailles et masques</a>
+    <a href="Ecrans-accueil.png">Écrans d’accueil</a>
+    <a href="Pictogrammes.png">Bibliothèque</a>
+  </nav>
+  <h1>Revue des icônes</h1>
+  <form>
+    <label>Taille en pixels
+      <select id="size"><option>16</option><option>32</option><option>48</option><option>64</option>
+        <option selected>128</option><option>512</option><option>1024</option></select>
+    </label>
+    <label>Masque
+      <select id="mask"><option value="square">Carré export</option><option value="round" selected>Carré arrondi</option><option value="circle">Cercle</option></select>
+    </label>
+    <label>Fond
+      <select id="wall"><option value="light">Clair</option><option value="dark">Sombre</option></select>
+    </label>
+    <label>Apparence
+      <select id="look"><option value="default">Standard</option><option value="dark">Sombre</option>
+        <option value="monoLight">Monochrome clair</option><option value="monoDark">Monochrome sombre</option>
+        <option value="clear">Clair iOS simulé</option></select>
+    </label>
+  </form>
+  <div class="row" id="specimens">
+    <figure data-name="A-Signal"><div class="frame"><img class="sample" width="128" height="128" src="Tailles/A-Signal/128.png" alt="Signal"></div><figcaption>A · Signal</figcaption></figure>
+    <figure data-name="B-Fauteuil"><div class="frame"><img class="sample" width="128" height="128" src="Tailles/B-Fauteuil/128.png" alt="Fauteuil"></div><figcaption>B · Fauteuil</figcaption></figure>
+    <figure data-name="C-Crete"><div class="frame"><img class="sample" width="128" height="128" src="Tailles/C-Crete/128.png" alt="Crête"></div><figcaption>C · Crête</figcaption></figure>
+  </div>
+  <p class="details">Taille CSS à 100 % de zoom. À 512 et 1024 px, les aperçus défilent sans réduction. Les masques et les apparences sont simulés.</p>
+  <h2>Pictogrammes dans une fiche de gestion</h2>
+  <div class="hud" id="hud"></div>
+</main>
+<script>
+  const form = document.querySelector("form");
+  const specimens = document.querySelector("#specimens");
+  function drawIcons() {
+    const [size, mask, wall, look] = [...form.querySelectorAll("select")].map(select => select.value);
+    specimens.classList.toggle("large", Number(size) >= 512);
+    const variants = {monoLight: "Mono-clair", monoDark: "Mono-sombre", clear: "Clair-iOS-simule"};
+    for (const figure of specimens.children) {
+      const {name} = figure.dataset;
+      const frame = figure.querySelector(".frame");
+      const sample = figure.querySelector("img");
+      frame.classList.toggle("dark", wall === "dark");
+      sample.dataset.mask = mask;
+      sample.width = sample.height = Number(size);
+      if (variants[look]) sample.src = `Variantes/${name}/${variants[look]}.png`;
+      else if (look === "dark") sample.src = `../Exports/${name}/iOS/Apercu-sombre.png`;
+      else sample.src = `Tailles/${name}/${size}.png`;
+    }
+  }
+  form.addEventListener("change", drawIcons);
+  drawIcons();
+
+  const hud = document.querySelector("#hud");
+  const actions = [["piece", "4 172"], ["joyau", "26"], ["groupe", "Visiteurs"], ["duree", "45 s"], ["amelioration", "Améliorer"]];
+  for (const width of [360, 390, 486]) {
+    const article = document.createElement("article");
+    article.style.width = `${width}px`;
+    const heading = document.createElement("h3");
+    heading.textContent = `${width} px`;
+    const panel = document.createElement("div");
+    panel.className = "hud-panel";
+    const title = document.createElement("strong");
+    title.textContent = "Télésiège";
+    const list = document.createElement("ul");
+    for (const [file, label] of actions) {
+      const entry = document.createElement("li");
+      const icon = document.createElement("img");
+      icon.src = `../Pictogrammes/couleur/${file}.svg`;
+      icon.alt = {piece: "Pièces", joyau: "Joyaux"}[file] || "";
+      if (file === "amelioration") entry.className = "upgrade";
+      entry.append(icon, document.createTextNode(label));
+      list.append(entry);
+    }
+    panel.append(title, list);
+    article.append(heading, panel);
+    hud.append(article);
+  }
+</script>
+</html>

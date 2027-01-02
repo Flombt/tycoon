@@ -1,0 +1,10 @@
+A-Signal · Play RGBA sRGB 512² 15,412 octets · iOS 1024² · Android masque rond >99,4 % du signal alpha
+B-Fauteuil · Play RGBA sRGB 512² 109,045 octets · iOS 1024² · Android masque rond >99,4 % du signal alpha
+C-Crete · Play RGBA sRGB 512² 24,776 octets · iOS 1024² · Android masque rond >99,4 % du signal alpha
+#17354A sur #FFF9EC · 12.17:1
+#17354A sur #F5FAFF · 12.16:1
+#F5FAFF sur #1958C5 · 6.17:1
+#F5FAFF sur #10284F · 13.90:1
+#FF794D sur #1958C5 · 2.50:1
+#17354A sur #32DFDE · 7.75:1
+#17354A sur #FFBB23 · 7.53:1

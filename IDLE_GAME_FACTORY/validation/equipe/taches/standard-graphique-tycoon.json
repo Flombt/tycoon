@@ -1,0 +1,9 @@
+{
+  "titre": "Activer un standard graphique réutilisable dès le concept dans la fabrique Tycoon",
+  "controle": "Le skill de la fabrique référence le standard. La grille, les contrastes et les contrôles d’export sont appliqués par le dossier Snow Life Tycoon de la même révision. Les sources de dessin, 3D et vérification ont chacune un responsable dans le registre.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/standard-graphique.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md",
+    "IDLE_GAME_FACTORY/usine/equipe.py"
+  ]
+}

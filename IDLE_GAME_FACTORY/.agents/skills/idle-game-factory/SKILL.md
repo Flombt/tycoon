@@ -71,6 +71,7 @@ Boutique, retours, publicités et interface sont déjà dans le jeu fabriqué. L
 | Files, guichet, voitures, refus, équipe, livraison | [mobile-tycoon](../../../../MOBILE_TYCOON_FRAMEWORK/.agents/skills/mobile-tycoon/SKILL.md) et sa [production](../../../../MOBILE_TYCOON_FRAMEWORK/.agents/skills/mobile-tycoon/references/production.md) |
 | Modèle 3D qui n'existe pas dans l'atelier | [modeles.md](references/modeles.md) |
 | Direction artistique 2,5D, cadrage, petits personnages | [direction-visuelle](../../../../.claude/skills/direction-visuelle/SKILL.md) |
+| Identité, icône de lancement et pictogrammes | [Standard graphique](references/standard-graphique.md), à appliquer dès le concept ou la refonte |
 | Simulation Unity inhabituelle | [simulation-unity](../../../../.claude/skills/simulation-unity/SKILL.md) |
 | Bug ou manipulation répétée utile aux prochains jeux | [tycoon-capitalisation](../tycoon-capitalisation/SKILL.md) |
 | Écran à dessiner ou à comparer | [captures et contre-exemples de Snowlift](references/snowlift.md) |
