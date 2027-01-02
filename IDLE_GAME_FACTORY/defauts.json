@@ -2,6 +2,17 @@
   "mode_d_emploi": "Un défaut = ce que la personne a vu, sa cause, ce qui l'empêche de revenir et le contrôle qui le prouve. En ajouter un à chaque correction utile à plusieurs jeux.",
   "defauts": [
     {
+      "vu": "La visite de Léa pouvait attendre au télésiège sur l’étape 5/6 quand le joueur avait déjà dépensé son budget.",
+      "origine": "Ski Tycoon Guide V7, arrêt aux Mélèzes sur la première partie",
+      "cause": "Le dialogue du télésiège recentrait la caméra. Le passage à l’office attendait une descente ou le délai de secours.",
+      "prevention": "Donner une suite explicite à l’arrivée au stand et verrouiller les achats répétés dans le devis moteur lorsque le guide impose un plafond.",
+      "controle": "GuideStandChecks et GuideWalkReview : deux devis sur deux axes au même pas, débit unique, reprise du quota et arrivée à l’office à zéro pièce avant toute descente.",
+      "skill": "tycoon-premiere-minute",
+      "agent": "interface-son",
+      "source": "Integrations/Snowlift/GuideV7/Sources/UI/WelcomeGuideBindings.cs",
+      "repere": "CanContinueFromStand"
+    },
+    {
       "vu": "Le jeu installé proposait la visite guidée mais affichait encore les anciennes améliorations.",
       "origine": "Ski Tycoon Guide V6, comparaison des sources du projet et de la refonte alpine",
       "cause": "Le contrôle de la copie d’assemblage vérifiait le lot du guide sans vérifier le lot économique présent dans l’historique Git.",

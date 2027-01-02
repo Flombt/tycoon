@@ -377,6 +377,12 @@ namespace Snowlift
                 Action="Disponible";
                 BlockReason=BlockReason.Substring("Accessible ".Length);
             }
+            if (!Complete && !Building && offer.Reason == StationSimulation.GuidePurchaseLimitReason)
+            {
+                Action = "Disponible";
+                BlockReason = offer.Reason;
+                Price = "";
+            }
             if (Building)
             {
                 Caption = "Payé";

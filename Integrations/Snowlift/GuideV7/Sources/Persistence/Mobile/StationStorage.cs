@@ -252,7 +252,7 @@ namespace Snowlift
             currentPrefs=p;
             names[profile]=p.name;
             hints[profile]=p.hintSeen;
-            guideFlags[profile]=p.guideFlags & 15;
+            guideFlags[profile]=p.guideFlags & WelcomeGuideFlow.StoredFlags;
             guideStartTicks[profile]=Math.Max(0,p.guideStartTick);
             ReducedMotion=p.reduced;
             ParticlesEnabled=p.particles;

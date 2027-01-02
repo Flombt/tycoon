@@ -6,6 +6,8 @@ La V6 mobile vérifiait les sources du guide seulement. Sa copie d’assemblage 
 
 Les [chutes de neige](../Neige/README.md) et la [fiche Autos](../ArriveesAutos/README.md) sont comprises dans cet assemblage. Les réglages permettent de simuler la neige immédiatement. Dans la fiche Autos, « Arrivées » précède « Parking » et annonce `25,0 s → 24,5 s` dès l’ouverture.
 
+Pendant la visite de Léa, le parking, les guichets, la piste École et le télésiège des Mélèzes acceptent chacun une seule amélioration. Ce plafond suit la sauvegarde et se lève à la fin de la visite. À l’École, si le niveau est hors budget, le joueur peut poursuivre. À l’arrêt des Mélèzes, « Voir les projets » mène à l’office même à zéro pièce et avant la première descente.
+
 ## Préparer le projet
 
 Depuis ce dossier, utiliser Python 3.10+, Git et la copie V6 Windows ou la copie mobile qui a servi de base à l’APK V6. La copie mobile V7 sert aux deux cibles mobiles. Le script assemble le guide et l’économie, applique les correctifs Neige et Autos, puis vérifie la scène, les dépendances et les sources de la version complète.
@@ -27,5 +29,6 @@ Le schéma 20 importe une fois les deux profils et leurs fichiers de secours dan
 - Moteur Mono sur Windows · 15 contrôles de visite et de capital initial, 44 contrôles de chantiers et de catalogue, 162 lignes de devis et 1 000 niveaux des Mélèzes. Les essais alpins partagés vérifient aussi 23 633 achats, les doubles soumissions et les variantes des trois remontées.
 - Reprise · 10 contrôles sur des états de test, dont un chantier payé et un siège occupé. Le lecteur Unity a ouvert deux profils archivés et récupéré le secours d’une carrière en conservant la progression du guide. Une deuxième ouverture a retrouvé la migration enregistrée.
 - Lecteur Windows · visite complète à 486 × 864 et 360 × 640 avec reprise du suivi au toucher de Léa, fiche sans aide injectée, achat de 21 pièces, descente, office et fin de la visite.
+- Visite à solde nul · lancer la recette `GuideWalkReview` avec `-snowlift-guide-solde-zero oui`. Elle vérifie le passage à l’office à zéro pièce, la levée du quota à la fin de la visite et la reprise de son état dans l’archive.
 - Just Play · même lecteur Windows à 486 × 864 pour l’arrivée de Léa, le bouton de neige, son arrêt et la fiche Autos. Cinq tests de calendrier de neige et trois scénarios de cadence, d’ordre des cartes et de reprise complètent la recette.
 - Assemblage · le manifeste compare 91 entrées Windows et 96 entrées mobiles. La garde accepte la copie reconstituée et refuse une modification de Balance ou du parcours de Léa. Le code C# du jeu compile avec les symboles Windows, Android publics et iOS. La reconstruction des lecteurs mobiles et le test sur appareil restent à effectuer.

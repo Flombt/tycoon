@@ -7,6 +7,11 @@ using UnityEngine.UIElements;
 
 namespace Snowlift
 {
+    public sealed partial class StationSimulation
+    {
+        internal void EmptyGuideReviewWallet() => s.coinsCents=0;
+    }
+
     public sealed partial class StationEntrance
     {
         // Real-time integration recipe: a new disposable NORMAL bank, guide UI,
@@ -70,6 +75,7 @@ namespace Snowlift
             var root=GetComponent<UIDocument>().rootVisualElement;
             var brief=new WaitForSecondsRealtime(.55f);
             bool full=Arg("-snowlift-guide-full")=="oui";
+            bool emptyWallet=Arg("-snowlift-guide-solde-zero")=="oui";
             double deadline=Time.realtimeSinceStartupAsDouble+220;
             void Budget(string step)=>WalkAssert(Time.realtimeSinceStartupAsDouble<deadline,
                 "timeout "+step+" tick="+simulation.Tick+" actor="+GuideActorPosition+" walking="+GuideWalking+" following="+GuideFollowing);
@@ -239,6 +245,9 @@ namespace Snowlift
             WalkAssert(simulation.Upgraded&&simulation.Level(Facility.School,UpgradeAxis.Fare)==level+1&&
                 simulation.SpentCents==cost,"achat manuel unique");
             CheckPlainSheet("niveau après achat");
+            WalkAssert(!Ready("ameliorer") && simulation.Offer(Facility.School,UpgradeAxis.Fare).Reason==
+                StationSimulation.GuidePurchaseLimitReason,"deuxième achat bloqué sur la fiche pendant la visite");
+            Take("06b-Apres-la-visite");yield return brief;
             hud.Back();
             while(!hud.GuideVisible||!GuideActorVisible){Budget("retour terrain");yield return null;}
             ClearMap(cost,"retour terrain");
@@ -251,7 +260,10 @@ namespace Snowlift
             WalkAssert(ReducedMotion,"mouvements réduits activés");
             hud.Back();
             while(!hud.GuideVisible||!GuideActorVisible){Budget("réapparition guide réduit");yield return null;}
-            yield return brief;WalkAssert(!GuideWalking&&guideActor.ReviewWalkBlend<.001f,"pose fixe en mode réduit");
+            yield return brief;
+            while (GuideWalking || guideActor.ReviewWalkBlend>=.001f)
+            { Budget("pose fixe en mode réduit");yield return null; }
+            WalkAssert(ReducedMotion && GuideActorVisible,"pose fixe en mode réduit");
             while(!Ready("guide-repere")){Budget("repère réduit");yield return null;}
             Touch("guide-repere");
             WalkAssert(!focusing,"recentrage réduit immédiat");
@@ -265,9 +277,32 @@ namespace Snowlift
                 WalkAssert(!ReducedMotion,"animations restaurées");
                 hud.Back();
             }
-            while(!Cue("projets")||GuideWalking){Budget("arrivée office");yield return null;}
-            WalkAssert(simulation.Descents>0&&GuideActorVisible&&
-                WalkDistance(GuideActorPosition,WelcomeGuideRoute.Stop(GuideAction.Office))<.5f,"première descente réelle et arrivée office");
+            if (emptyWallet)
+            {
+                while(!Cue("Voir les projets") || guideStop!=GuideAction.Lift || !GuideWalkReady)
+                { Budget("arrêt au télésiège");yield return null; }
+                simulation.EmptyGuideReviewWallet();
+                hud.Refresh();
+                WalkAssert(simulation.CoinsCents==0 && simulation.Descents==0 &&
+                    !simulation.Offer(Facility.Turquoise,UpgradeAxis.Fare).CanBuy,
+                    "télésiège atteint à zéro pièce, avant la première descente");
+                Take("07b-Telesiege-solde-zero");
+                yield return new WaitForEndOfFrame();
+                simulation.EmptyGuideReviewWallet();
+                Touch("guide-action");
+                WalkAssert((GuideFlags&WelcomeGuideFlow.LiftVisitedFlag)!=0 && simulation.CoinsCents==0 &&
+                    simulation.Descents==0,"départ pour l’office sans achat ni descente");
+                var record=ValleyRecord.Capture(simulation,Options(),0);
+                record.revision=1;
+                record=ValleyFormat.Decode(ValleyFormat.Encode(record),false,out _);
+                WalkAssert((record.options.guideFlags&WelcomeGuideFlow.LiftVisitedFlag)!=0 &&
+                    record.state.guidePurchases==simulation.Export().guidePurchases,
+                    "suite de la visite et quota d'achat conservés par l’archive Unity");
+            }
+            while(!Cue("projets")||GuideWalking||guideStop!=GuideAction.Office)
+            { Budget("arrivée office");yield return null; }
+            WalkAssert((emptyWallet||simulation.Descents>0)&&GuideActorVisible&&
+                WalkDistance(GuideActorPosition,WelcomeGuideRoute.Stop(GuideAction.Office))<.5f,"arrivée physique à l’office");
             CheckChrome("projets");
             ClearMap(cost,"office terrain");Take("08-Office-terrain");yield return brief;
             Touch("guide-action");yield return brief;
@@ -280,7 +315,7 @@ namespace Snowlift
             while(!Cue("Continuer seul")){Budget("fin visite");yield return null;}
             yield return brief; CheckChrome("fin");
             Touch("guide-action");yield return brief;
-            WalkAssert((GuideFlags&2)!=0&&!hud.GuideVisible&&!GuideActorVisible&&!GuideFollowing,
+            WalkAssert((GuideFlags&2)!=0&&!hud.GuideVisible&&!GuideActorVisible&&!GuideFollowing&&!simulation.LimitGuidePurchases,
                 "fin naturelle persiste et retire Léa, commandes caméra et HUD");
             ClearMap(cost,"guide fini");Take("10-Fin");
             yield return brief;

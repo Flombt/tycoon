@@ -1,0 +1,21 @@
+{
+  "titre": "Permettre de terminer la visite de Léa à zéro pièce et limiter les achats par stand",
+  "controle": "GuideStandChecks : 17 contrôles du quota, du double achat, de la reprise, des profils et du passage sans fonds. GuideSim : 15 contrôles. Recettes Windows 486×864 et 360×640 : un seul débit de 21 pièces, bouton Voir les projets fonctionnel à 0 pièce et avant la première descente, sauvegarde Unity des achats et du passage, puis visite terminée. Assemblages vérifiés (91 entrées Windows, 96 mobiles) et code C# Windows, Android et iOS compilé.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/validation/premiere-partie/GUIDE-INTERACTIF.md",
+    "Integrations/Snowlift/GuideV7/README.md",
+    "Integrations/Snowlift/GuideV7/Sources/Persistence/Mobile/StationStorage.cs",
+    "Integrations/Snowlift/GuideV7/Sources/Persistence/StationStorage.cs",
+    "Integrations/Snowlift/GuideV7/Sources/Simulation/Mobile/Transactions.cs",
+    "Integrations/Snowlift/GuideV7/Sources/Simulation/Restore.cs",
+    "Integrations/Snowlift/GuideV7/Sources/Simulation/StationSave.cs",
+    "Integrations/Snowlift/GuideV7/Sources/Simulation/Transactions.cs",
+    "Integrations/Snowlift/GuideV7/Sources/UI/HudRowInfo.cs",
+    "Integrations/Snowlift/GuideV7/Sources/UI/WelcomeGuideBindings.cs",
+    "Integrations/Snowlift/GuideV7/Sources/UI/WelcomeGuideFlow.cs",
+    "Integrations/Snowlift/GuideV7/Tests/GuideStandChecks.cs",
+    "Integrations/Snowlift/GuideV7/Tests/GuideWalkReview.cs",
+    "Integrations/Snowlift/GuideV7/sources.json"
+  ]
+}
