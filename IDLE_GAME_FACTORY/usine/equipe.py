@@ -67,7 +67,7 @@ SOURCES = {
 }
 # Android release overlay: each source follows the specialist who owns its responsibility.
 PREFIXES["r"] = "Integrations/Snowlift/AndroidRelease"
-SOURCES["direction-artistique"] += " r/GenererIdentite.py"
+SOURCES["direction-artistique"] += " r/GenererIdentite.py f/validation/premiere-partie/composer_chargement.py"
 SOURCES["commerce-retour"] += " r/Overlay/Assets/Snowlift/Commerce/**"
 SOURCES["sauvegardes"] += " r/Overlay/Assets/Snowlift/Persistence/** r/Overlay/Assets/Plugins/Android/**"
 SOURCES["interface-son"] += " r/Overlay/Assets/Snowlift/UI/** r/Overlay/Assets/Snowlift/Presentation/**"

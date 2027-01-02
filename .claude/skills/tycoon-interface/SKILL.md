@@ -11,6 +11,10 @@ Ouvrir le [guide illustré](../../../IDLE_GAME_FACTORY/.agents/skills/idle-game-
 
 L'interface est déjà écrite et reprise par chaque jeu : `ParkHud.cs`, `ParkHud.Pages.cs` et le dossier `Interface/` de `MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park`. Adapter les noms de métiers, les unités et les verbes au thème, dans le concept. Ne pas refaire les écrans.
 
+## Chargement au premier lancement
+
+Pour chaque nouveau jeu et toute reprise du chargement, utiliser la [recette commune](../../../IDLE_GAME_FACTORY/validation/premiere-partie/CHARGEMENT.md). Cadrer une capture Unity du lieu réel, reprendre le titre et la palette du jeu, puis vérifier la transition vers la carte dans le lecteur.
+
 ## Règles des écrans
 
 1. Échelle selon la taille de l'écran, 360 × 480, dans la zone sûre. Carte dégagée. Pièce crème en haut à droite avec le solde. En bas, à 14 unités du bord : ticket jaune Gains ×2 à gauche, Carnet crème, destination turquoise, carré des réglages à droite. Le recentrage apparaît seulement après un déplacement.

@@ -1,0 +1,11 @@
+{
+  "titre": "Recette commune · chargement avec les graphismes du jeu",
+  "controle": "Composeur exécuté deux fois sur la capture Unity des Mélèzes. PNG RGB 540 × 960 identique à chaque sortie, vision du rendu et contrôle des couleurs des deux fondus. Cadre hors limites et écrasement de la capture refusés.",
+  "livrables": [
+    ".claude/skills/tycoon-interface/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md",
+    "IDLE_GAME_FACTORY/validation/premiere-partie/CHARGEMENT.md",
+    "IDLE_GAME_FACTORY/validation/premiere-partie/composer_chargement.py",
+    "MEMOIRE.md"
+  ]
+}
