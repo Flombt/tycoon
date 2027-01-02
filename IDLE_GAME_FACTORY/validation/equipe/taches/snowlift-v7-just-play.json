@@ -1,0 +1,14 @@
+{
+  "titre": "Réunir la neige et la fiche Autos dans Ski Tycoon Guide V7 Just Play",
+  "controle": "Même lecteur Windows 486×864 : accueil de Léa, aperçu neige, flocons mobiles, arrêt, puis Arrivées à 25 s avant Parking. Cinq scénarios de calendrier de neige, trois contrôles Autos et quinze contrôles de visite. Assemblages reproductibles et vérifiés sur 91 entrées Windows et 96 entrées mobiles.",
+  "livrables": [
+    "Integrations/Snowlift/README.md",
+    "Integrations/Snowlift/ArriveesAutos/README.md",
+    "Integrations/Snowlift/GuideV7/README.md",
+    "Integrations/Snowlift/GuideV7/Sources/Editor/GuideV7Inputs.cs",
+    "Integrations/Snowlift/GuideV7/appliquer.py",
+    "Integrations/Snowlift/GuideV7/sources.json",
+    "Integrations/Snowlift/Neige/README.md",
+    "Integrations/Snowlift/Neige/ReglagesMobile.patch"
+  ]
+}

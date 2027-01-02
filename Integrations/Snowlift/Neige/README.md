@@ -4,7 +4,9 @@ Sous Windows, la neige tombe de 20:00 à 25:00 de temps joué, puis de 50:00 à 
 
 Dans **Réglages**, **Simuler la neige** ouvre la carte et déclenche un aperçu de cinq minutes. Le même bouton permet de l’arrêter. Les chutes prévues gardent leurs créneaux. L’animation passe derrière l’interface et respecte les préférences de particules et de mouvements réduits.
 
-## Appliquer sur une copie du jeu
+Le correctif fait partie de l’[assemblage Guide V7](../GuideV7/README.md), qui l’applique avec la variante de réglages mobile et le contrôle des empreintes.
+
+## Appliquer sur une copie Économie 1.4.0
 
 Ouvrir une copie du projet privé Windows **Économie 1.4.0**, sur Unity 6000.2.13f1. Depuis la racine du projet Unity, indiquer le chemin vers [Station.patch](Station.patch).
 

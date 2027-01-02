@@ -155,6 +155,14 @@
       "before": "c6e67dc4d0d45f03858d15e2fb2f681983dbf6a636aa1bfbbc59dd29765ebab1",
       "after": "c6e67dc4d0d45f03858d15e2fb2f681983dbf6a636aa1bfbbc59dd29765ebab1"
     },
+    "Assets/Snowlift/Scenes/ValDesPins.unity": {
+      "before": "4dd028ab2c62a3f5b09cb5e38502b451b11ade51e19a721221bb066831f369b1",
+      "after": "4dd028ab2c62a3f5b09cb5e38502b451b11ade51e19a721221bb066831f369b1"
+    },
+    "Assets/Snowlift/Scenes/ValDesPins.unity.meta": {
+      "before": "0bc2ecd4bbbe182db9620cf944291a5d728904adf347668704576bd12457678f",
+      "after": "0bc2ecd4bbbe182db9620cf944291a5d728904adf347668704576bd12457678f"
+    },
     "Assets/Snowlift/Simulation/Activities.cs": {
       "before": "7ab706516759b365d919432a71da082a0dafad026e07370fdb5db3150c4f4d5b",
       "after": "61bb1cb3e9e40fa8d5956d57386115f7459334c2fb90ee05eb64ba9451f93307",
@@ -230,8 +238,9 @@
     },
     "Assets/Snowlift/Simulation/UpgradeEffects.cs": {
       "before": "cc3aa8fd2c25af30e856fc2c53d686f0e27341e19beca5370277be6003ad5db9",
-      "after": "ce0628426b1b1efdb04cc872a1ed553a566aa2bd693f14a0044ad4bd93f617eb",
-      "overlay": "../Economie/Overlay/Simulation/UpgradeEffects.cs"
+      "after": "3355dc22fb9b4eadf6cf049f1bdd22854f250ca0c9a8f9a008e91d7ef39a2736",
+      "overlay": "../Economie/Overlay/Simulation/UpgradeEffects.cs",
+      "before_patches": "ce0628426b1b1efdb04cc872a1ed553a566aa2bd693f14a0044ad4bd93f617eb"
     },
     "Assets/Snowlift/StationEntrance.cs": {
       "before": "52e0a61f9727971211a311c9cd3667b3695426a962923890f25f965850f4ee4f",
@@ -265,10 +274,25 @@
       "before": "85763f1ffc785712a863882719891c5ca7462ad0efc41f85382cfdf58ffeee91",
       "after": "85763f1ffc785712a863882719891c5ca7462ad0efc41f85382cfdf58ffeee91"
     },
+    "Assets/Snowlift/Tests/EditMode/SimLayoutTests.cs": {
+      "before": "59fb25f811eb9b567ad7da8bc8e5dd25c457fe30ee1da748034716132467f1be",
+      "before_patches": "59fb25f811eb9b567ad7da8bc8e5dd25c457fe30ee1da748034716132467f1be",
+      "after": "a7e263bce8191056ab5b9d7fed8223a785e31e37c3fd652e9f2e205087a77ecb"
+    },
     "Assets/Snowlift/Tests/EditMode/SimPurchases23Tests.cs": {
       "before": "69a0046ba197cd92a22d7285f18ad724ec17c270e6ad59d723226ac2173e5fd4",
       "after": "970db0af2d386b349619bb94f69d69ab6f9ad0a2952c9ebac88663df7e1e503d",
       "overlay": "../Economie/Overlay/Tests/EditMode/SimPurchases23Tests.cs"
+    },
+    "Assets/Snowlift/Tests/EditMode/SnowfallTests.cs": {
+      "before": null,
+      "before_patches": null,
+      "after": "c9ba7c1c7db6648ae1fb664b1e04370f9e4bd7f3864194adb403bec3e11d6e28"
+    },
+    "Assets/Snowlift/Tests/EditMode/SnowfallTests.cs.meta": {
+      "before": null,
+      "before_patches": null,
+      "after": "51d9621b0383981c3cd618be8c20ece6a00dbbbce5caf5deb97412a311883dc1"
     },
     "Assets/Snowlift/Tests/EditMode/SorbiersTests.cs": {
       "before": "3a45e8b3596a637d3357239fc3df7d00c0f9160a29a95b6e5b4fb1cef70db942",
@@ -313,8 +337,9 @@
     },
     "Assets/Snowlift/UI/HudServiceInfo.cs": {
       "before": "5f7e84abb7d38d1546b84ef744ef5cd4187d1a4f42e35240d8456651857e4b5b",
-      "after": "6be8da8b6a728480d49e658b4b9c83cfe13b388ebc8a185a3a9af2b851546e9b",
-      "overlay": "Sources/UI/HudServiceInfo.cs"
+      "after": "fafc99568f1221dcae10fa0a02fbcf56fa61963cacd2e7b6375f5ff196be6353",
+      "overlay": "Sources/UI/HudServiceInfo.cs",
+      "before_patches": "6be8da8b6a728480d49e658b4b9c83cfe13b388ebc8a185a3a9af2b851546e9b"
     },
     "Assets/Snowlift/UI/HudText.cs": {
       "before": "5acf1f165d2dda745c34dcf2f9874eb699cde61366731d086bd87a686cce9acb",
@@ -337,12 +362,23 @@
     },
     "Assets/Snowlift/UI/ValleyHud.Settings.cs": {
       "before": "44c8c9a3ac827fc69e4be27d95200e91367d05dd9a9865085dfd9d39880bc4c7",
-      "after": "44c8c9a3ac827fc69e4be27d95200e91367d05dd9a9865085dfd9d39880bc4c7"
+      "after": "54884a238d4db440ab01fed796bb5272d86090d022438142f774140be1fd01e5",
+      "before_patches": "44c8c9a3ac827fc69e4be27d95200e91367d05dd9a9865085dfd9d39880bc4c7"
     },
     "Assets/Snowlift/UI/ValleyHud.Sheets.cs": {
       "before": "c3f12cf426bde0faa80aa86cad62d8230cc113cc0b34405a2bbfc75e49c820f7",
       "after": "91d053ec18947e41f4d71fc24fc0628966930519c7537aa336f141a5c912fc97",
       "overlay": "Sources/UI/ValleyHud.Sheets.cs"
+    },
+    "Assets/Snowlift/UI/ValleyHud.Snowfall.cs": {
+      "before": null,
+      "before_patches": null,
+      "after": "ba519e3bcc3ddb816c102c31ec1f4818a486808e655bebd7d1a7dc1009a96923"
+    },
+    "Assets/Snowlift/UI/ValleyHud.Snowfall.cs.meta": {
+      "before": null,
+      "before_patches": null,
+      "after": "b213efd3c0ad6b73c8a799d77647cbdb15002b399fb1c2587c8ef2b8a7023b56"
     },
     "Assets/Snowlift/UI/ValleyHud.Sorbiers.cs": {
       "before": "408f6f20869022e5eb264f71fc78e10769773e72befdc337565031beaa335a2f",
@@ -351,7 +387,8 @@
     },
     "Assets/Snowlift/UI/ValleyHud.cs": {
       "before": "3769d1d88a4a87bcb04f62e63251a8ba9604212334f87889edb6f8d7681757b9",
-      "after": "3769d1d88a4a87bcb04f62e63251a8ba9604212334f87889edb6f8d7681757b9"
+      "after": "5e57209f6796b0f34c40c53f26d86d5eef7eebea7ee91dc033416e43b314d52c",
+      "before_patches": "3769d1d88a4a87bcb04f62e63251a8ba9604212334f87889edb6f8d7681757b9"
     },
     "Assets/Snowlift/UI/WelcomeGuideBindings.cs": {
       "before": "50d1c1770cd0ff50c8a51ebca70abe19c51842cf41ebc957d95ac26b02eefa7b",
@@ -372,14 +409,6 @@
     "Assets/Snowlift/UI/WelcomeGuidePanel.cs": {
       "before": "704ce5f4a03f3c4a7ff36d20013f663ded31577fb8f72d1693a05e93bb073380",
       "after": "704ce5f4a03f3c4a7ff36d20013f663ded31577fb8f72d1693a05e93bb073380"
-    },
-    "Assets/Snowlift/Scenes/ValDesPins.unity": {
-      "before": "4dd028ab2c62a3f5b09cb5e38502b451b11ade51e19a721221bb066831f369b1",
-      "after": "4dd028ab2c62a3f5b09cb5e38502b451b11ade51e19a721221bb066831f369b1"
-    },
-    "Assets/Snowlift/Scenes/ValDesPins.unity.meta": {
-      "before": "0bc2ecd4bbbe182db9620cf944291a5d728904adf347668704576bd12457678f",
-      "after": "0bc2ecd4bbbe182db9620cf944291a5d728904adf347668704576bd12457678f"
     },
     "Packages/manifest.json": {
       "before": "086402e6428fddd76f7e9131d0a47d33de8bb51006a9082bf47ecd7bc451f7be",
@@ -432,7 +461,7 @@
     },
     "Assets/Snowlift/Editor/GuideV7Inputs.cs": {
       "before": null,
-      "after": "915dde2d7a28870cbabc4dd7bdae94ed6416f16e826d4d8f3b0ae6b961679ae3",
+      "after": "b4215c722bdfaba0f07165d3446a814416260dbbd593adbafcc177b357127112",
       "overlay": "Sources/Editor/GuideV7Inputs.cs"
     },
     "Assets/Snowlift/Editor/GuideV7Inputs.cs.meta": {
@@ -571,6 +600,14 @@
       "before": "c6e67dc4d0d45f03858d15e2fb2f681983dbf6a636aa1bfbbc59dd29765ebab1",
       "after": "c6e67dc4d0d45f03858d15e2fb2f681983dbf6a636aa1bfbbc59dd29765ebab1"
     },
+    "Assets/Snowlift/Scenes/ValDesPins.unity": {
+      "before": "4dd028ab2c62a3f5b09cb5e38502b451b11ade51e19a721221bb066831f369b1",
+      "after": "4dd028ab2c62a3f5b09cb5e38502b451b11ade51e19a721221bb066831f369b1"
+    },
+    "Assets/Snowlift/Scenes/ValDesPins.unity.meta": {
+      "before": "0bc2ecd4bbbe182db9620cf944291a5d728904adf347668704576bd12457678f",
+      "after": "0bc2ecd4bbbe182db9620cf944291a5d728904adf347668704576bd12457678f"
+    },
     "Assets/Snowlift/Simulation/Activities.cs": {
       "before": "7ab706516759b365d919432a71da082a0dafad026e07370fdb5db3150c4f4d5b",
       "after": "61bb1cb3e9e40fa8d5956d57386115f7459334c2fb90ee05eb64ba9451f93307",
@@ -646,8 +683,9 @@
     },
     "Assets/Snowlift/Simulation/UpgradeEffects.cs": {
       "before": "cc3aa8fd2c25af30e856fc2c53d686f0e27341e19beca5370277be6003ad5db9",
-      "after": "ce0628426b1b1efdb04cc872a1ed553a566aa2bd693f14a0044ad4bd93f617eb",
-      "overlay": "../Economie/Overlay/Simulation/UpgradeEffects.cs"
+      "after": "3355dc22fb9b4eadf6cf049f1bdd22854f250ca0c9a8f9a008e91d7ef39a2736",
+      "overlay": "../Economie/Overlay/Simulation/UpgradeEffects.cs",
+      "before_patches": "ce0628426b1b1efdb04cc872a1ed553a566aa2bd693f14a0044ad4bd93f617eb"
     },
     "Assets/Snowlift/StationEntrance.cs": {
       "before": "ad2693dd332a9bfcfca1d0fc2b5ee08ece0844eca8a66930efc45a9a7acdadea",
@@ -681,10 +719,25 @@
       "before": "85763f1ffc785712a863882719891c5ca7462ad0efc41f85382cfdf58ffeee91",
       "after": "85763f1ffc785712a863882719891c5ca7462ad0efc41f85382cfdf58ffeee91"
     },
+    "Assets/Snowlift/Tests/EditMode/SimLayoutTests.cs": {
+      "before": "59fb25f811eb9b567ad7da8bc8e5dd25c457fe30ee1da748034716132467f1be",
+      "before_patches": "59fb25f811eb9b567ad7da8bc8e5dd25c457fe30ee1da748034716132467f1be",
+      "after": "a7e263bce8191056ab5b9d7fed8223a785e31e37c3fd652e9f2e205087a77ecb"
+    },
     "Assets/Snowlift/Tests/EditMode/SimPurchases23Tests.cs": {
       "before": "69a0046ba197cd92a22d7285f18ad724ec17c270e6ad59d723226ac2173e5fd4",
       "after": "970db0af2d386b349619bb94f69d69ab6f9ad0a2952c9ebac88663df7e1e503d",
       "overlay": "../Economie/Overlay/Tests/EditMode/SimPurchases23Tests.cs"
+    },
+    "Assets/Snowlift/Tests/EditMode/SnowfallTests.cs": {
+      "before": null,
+      "before_patches": null,
+      "after": "c9ba7c1c7db6648ae1fb664b1e04370f9e4bd7f3864194adb403bec3e11d6e28"
+    },
+    "Assets/Snowlift/Tests/EditMode/SnowfallTests.cs.meta": {
+      "before": null,
+      "before_patches": null,
+      "after": "51d9621b0383981c3cd618be8c20ece6a00dbbbce5caf5deb97412a311883dc1"
     },
     "Assets/Snowlift/Tests/EditMode/SorbiersTests.cs": {
       "before": "3a45e8b3596a637d3357239fc3df7d00c0f9160a29a95b6e5b4fb1cef70db942",
@@ -729,8 +782,9 @@
     },
     "Assets/Snowlift/UI/HudServiceInfo.cs": {
       "before": "5f7e84abb7d38d1546b84ef744ef5cd4187d1a4f42e35240d8456651857e4b5b",
-      "after": "6be8da8b6a728480d49e658b4b9c83cfe13b388ebc8a185a3a9af2b851546e9b",
-      "overlay": "Sources/UI/HudServiceInfo.cs"
+      "after": "fafc99568f1221dcae10fa0a02fbcf56fa61963cacd2e7b6375f5ff196be6353",
+      "overlay": "Sources/UI/HudServiceInfo.cs",
+      "before_patches": "6be8da8b6a728480d49e658b4b9c83cfe13b388ebc8a185a3a9af2b851546e9b"
     },
     "Assets/Snowlift/UI/HudText.cs": {
       "before": "5acf1f165d2dda745c34dcf2f9874eb699cde61366731d086bd87a686cce9acb",
@@ -753,12 +807,23 @@
     },
     "Assets/Snowlift/UI/ValleyHud.Settings.cs": {
       "before": "d31ada5d2625f07ca49b16c71ee92468646085c067ecd39cd2a0fd2728fff82b",
-      "after": "d31ada5d2625f07ca49b16c71ee92468646085c067ecd39cd2a0fd2728fff82b"
+      "after": "13ad3d146ffde89fc93a12454bb7381a5392edefef18a94c15e4c25a6e31076a",
+      "before_patches": "d31ada5d2625f07ca49b16c71ee92468646085c067ecd39cd2a0fd2728fff82b"
     },
     "Assets/Snowlift/UI/ValleyHud.Sheets.cs": {
       "before": "bbb14ff2de6fec4875dc781d98779f5c8ef77f9630d16d942d989b08f000ffb1",
       "after": "54f6e5634c06c2768697ecf97391918164f6d6894175d145c0020246c5eaf8c0",
       "overlay": "Sources/UI/Mobile/ValleyHud.Sheets.cs"
+    },
+    "Assets/Snowlift/UI/ValleyHud.Snowfall.cs": {
+      "before": null,
+      "before_patches": null,
+      "after": "ba519e3bcc3ddb816c102c31ec1f4818a486808e655bebd7d1a7dc1009a96923"
+    },
+    "Assets/Snowlift/UI/ValleyHud.Snowfall.cs.meta": {
+      "before": null,
+      "before_patches": null,
+      "after": "b213efd3c0ad6b73c8a799d77647cbdb15002b399fb1c2587c8ef2b8a7023b56"
     },
     "Assets/Snowlift/UI/ValleyHud.Sorbiers.cs": {
       "before": "408f6f20869022e5eb264f71fc78e10769773e72befdc337565031beaa335a2f",
@@ -767,7 +832,8 @@
     },
     "Assets/Snowlift/UI/ValleyHud.cs": {
       "before": "3cfede16d7ebd4b113e87dea72b68f8306918b6d1fa2dee670eb167a4f4ea6a2",
-      "after": "3cfede16d7ebd4b113e87dea72b68f8306918b6d1fa2dee670eb167a4f4ea6a2"
+      "after": "6642af3c86e6c00dcd282a8e7ff8831a111df5c631eff1083e7e663461bbeefb",
+      "before_patches": "3cfede16d7ebd4b113e87dea72b68f8306918b6d1fa2dee670eb167a4f4ea6a2"
     },
     "Assets/Snowlift/UI/WelcomeGuideBindings.cs": {
       "before": "50d1c1770cd0ff50c8a51ebca70abe19c51842cf41ebc957d95ac26b02eefa7b",
@@ -788,14 +854,6 @@
     "Assets/Snowlift/UI/WelcomeGuidePanel.cs": {
       "before": "704ce5f4a03f3c4a7ff36d20013f663ded31577fb8f72d1693a05e93bb073380",
       "after": "704ce5f4a03f3c4a7ff36d20013f663ded31577fb8f72d1693a05e93bb073380"
-    },
-    "Assets/Snowlift/Scenes/ValDesPins.unity": {
-      "before": "4dd028ab2c62a3f5b09cb5e38502b451b11ade51e19a721221bb066831f369b1",
-      "after": "4dd028ab2c62a3f5b09cb5e38502b451b11ade51e19a721221bb066831f369b1"
-    },
-    "Assets/Snowlift/Scenes/ValDesPins.unity.meta": {
-      "before": "0bc2ecd4bbbe182db9620cf944291a5d728904adf347668704576bd12457678f",
-      "after": "0bc2ecd4bbbe182db9620cf944291a5d728904adf347668704576bd12457678f"
     },
     "Packages/manifest.json": {
       "before": "2645cdd1f5b8d01eacd09a76d7f04dc45d7bb721ae029df6ea38b1e4845d9a23",

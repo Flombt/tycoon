@@ -4,10 +4,18 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import subprocess
 
 HERE = Path(__file__).resolve().parent
 SEAL = Path("SnowliftGuideV7.sha256")
 HEADER = "Snowlift Guide V7\n"
+AUTOS = ("../ArriveesAutos/Autos.patch", ())
+NEIGE = "../Neige/Station.patch"
+PATCHES = {
+    "Windows": (AUTOS, (NEIGE, ())),
+    "Mobile": (AUTOS, (NEIGE, ("--exclude=Assets/Snowlift/UI/ValleyHud.Settings.cs",)),
+               ("../Neige/ReglagesMobile.patch", ())),
+}
 
 
 def digest(path):
@@ -18,7 +26,7 @@ def digest(path):
 
 
 def verify(root, files, stage):
-    differences = [name for name, file in files.items() if digest(root / name) != file[stage]]
+    differences = [name for name, file in files.items() if digest(root / name) != file.get(stage, file["after"])]
     if differences:
         raise SystemExit("Projet Guide V7 incompatible · " + ", ".join(differences))
 
@@ -40,7 +48,7 @@ def main():
     files = json.loads((HERE / "sources.json").read_text(encoding="utf-8"))[args.platform]
     for name, file in files.items():
         overlay = file.get("overlay")
-        if overlay and digest(HERE / overlay) != file["after"]:
+        if overlay and digest(HERE / overlay) != file.get("before_patches", file["after"]):
             raise SystemExit("Source de l’intégration modifiée ou absente · " + name)
     if args.verify_installed:
         verify(root, files, "after")
@@ -66,6 +74,10 @@ def main():
         target = dest / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(HERE / file["overlay"], target)
+    verify(dest, files, "before_patches")
+    for patch, options in PATCHES[args.platform]:
+        command = ["git", "apply", "--ignore-space-change", *options, str(HERE / patch)]
+        subprocess.run(command, cwd=dest, check=True)
     verify(dest, files, "after")
     (dest / SEAL).write_text(seal_text(files), encoding="utf-8", newline="\n")
     print(f"Guide V7 · {args.platform} · {len(files)} entrées assemblées dans {dest}")

@@ -1,6 +1,6 @@
 # Snowlift Valley 1.3.0
 
-> **Guide V7** · [Visite de Léa et économie alpine réunies](GuideV7/README.md). Utiliser ce lot pour assembler un nouveau projet Guide V7 depuis la base Guide V6.
+> **Guide V7** · [Visite de Léa, économie alpine, neige et fiche Autos réunies](GuideV7/README.md). Utiliser ce lot pour assembler un nouveau projet Guide V7 depuis la base Guide V6.
 
 > **Guide V6** · [Tutoriel libre, office et tarifs de chantier](GuideV6/README.md). À intégrer après [V5](GuideV5/README.md), en préservant les travaux parallèles.
 

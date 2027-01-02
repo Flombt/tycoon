@@ -1,0 +1,10 @@
+--- a/Assets/Snowlift/UI/ValleyHud.Settings.cs
++++ b/Assets/Snowlift/UI/ValleyHud.Settings.cs
+@@ -89,6 +89,7 @@
+             if (MobilePresentation.Available) ShowMobileOptions();
+             else Option(body, "son", HudSymbol.Audio, "Son", () => host.SoundEnabled,
+                 () => host.MusicEnabled = host.SoundEnabled = !host.SoundEnabled);
++            AddSnowfallSetting();
+             if (TycoonNotifications.Supported && !MaximumMode)
+                 Option(body, "rappels", HudSymbol.Timer, "Rappels à 18 h 30", () => TycoonNotifications.Enabled,
+                     () => TycoonNotifications.SetEnabled(!TycoonNotifications.Enabled), updateWhileOpen: true);
