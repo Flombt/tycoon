@@ -1,0 +1,82 @@
+--- a/Assets/Snowlift/Simulation/UpgradeEffects.cs
++++ b/Assets/Snowlift/Simulation/UpgradeEffects.cs
+@@ -60,17 +60,13 @@
+         // Every generation (including barrier demand) and every rate preview uses the same base.
+         int ParkingArrivalDelay(int primary)
+         {
+-            if (!s.gradualCareer || s.arrived < 1 || s.arrived > 10) return balance.arrivalDelay;
++            if (!s.gradualCareer || s.arrived > 10) return balance.arrivalDelay;
+             int seconds = s.arrived switch
+             {
+-                1 => 5,
+-                2 => 27,
+-                3 => 29,
+-                4 or 5 or 6 => 31,
+-                7 => 30,
+                 8 => 12,
+                 9 => 8,
+-                _ => 5
++                10 => 5,
++                _ => 25
+             };
+             // A completed parking expansion halves the remaining startup surcharge on future
+             // arrivals. Speed upgrades still use the same historical rational multiplier below.
+--- a/Assets/Snowlift/UI/HudServiceInfo.cs
++++ b/Assets/Snowlift/UI/HudServiceInfo.cs
+@@ -31,6 +31,7 @@
+             if (Balance.IsActivity(f)) return ActivityState.Axes[index - 1];
+             if (Balance.IsTrail(f)) return index == 1 ? UpgradeAxis.Bumps : UpgradeAxis.Slalom;
+             if (index == 3 && f == Facility.Rental) return UpgradeAxis.Stock;
++            if (f == Facility.Parking) return index == 1 ? UpgradeAxis.Speed : UpgradeAxis.Primary;
+             return index == 1 ? UpgradeAxis.Primary : UpgradeAxis.Speed;
+         }
+
+--- a/Assets/Snowlift/Tests/EditMode/SimLayoutTests.cs
++++ b/Assets/Snowlift/Tests/EditMode/SimLayoutTests.cs
+@@ -15,7 +15,7 @@
+             Assert.Zero(game.Cars.Count);
+             Assert.Zero(game.Visitors.Count);
+             long[] starts = new long[8], parked = new long[8];
+-            int[] seconds = { 5, 27, 29, 31, 31, 31, 30, 12 };
++            int[] seconds = { 25, 25, 25, 25, 25, 25, 25, 12 };
+             int launched = 0, arrived = 0;
+             bool resumed = false;
+             while (arrived < 8 && game.Tick < 300*Balance.Hz)
+@@ -39,7 +39,7 @@
+                     var record=ValleyRecord.Capture(game,new ValleyPreferences(),0);
+                     record.revision=1;
+                     long deadline=record.state.nextArrival, tick=game.Tick;
+-                    Assert.AreEqual(14*Balance.Hz,deadline-tick);
++                    Assert.AreEqual(12*Balance.Hz,deadline-tick);
+                     game=StationSimulation.Restore(ValleyFormat.Decode(ValleyFormat.Encode(record),false,out _).state);
+                     Assert.IsTrue(game.Export().gradualCareer);
+                     Assert.AreEqual(deadline,game.Export().nextArrival);
+@@ -55,10 +55,27 @@
+             for(int i=0;i<8;i++) Assert.Greater(parked[i],starts[i]);
+             Assert.AreEqual(8,game.Parked);
+             Assert.That(game.Tick/(double)Balance.Hz,Is.InRange(225d,255d),"Parking initial rempli en environ quatre minutes");
+-            Assert.AreEqual(6d,game.Effect(Facility.Parking,UpgradeAxis.Speed,0,Balance.UpgradeLimit),.01);
++            Assert.AreEqual(8d,game.Effect(Facility.Parking,UpgradeAxis.Speed,0,AlpineEconomy.SpeedLimit),.01);
+             Assert.AreEqual(7.4f,game.ServiceSeconds(Facility.Parking,2),.01f);
+             Assert.AreEqual(5.1f,game.ServiceSeconds(Facility.Parking,3),.01f);
+             Debug.Log("SNOWLIFT_START starts="+string.Join(",",starts)+" parked="+string.Join(",",parked));
++        }
++
++        [Test]
++        public void AutosShowsArrivalsAboveCapacityFromTheFirstTick()
++        {
++            var game = StationSimulation.NewProfile(false);
++            const Facility parking = Facility.Parking;
++            Assert.AreEqual(UpgradeAxis.Fare, HudServiceInfo.AxisAt(parking, 0));
++            Assert.AreEqual(1, HudRowInfo.Index(game, parking, UpgradeAxis.Speed, 0));
++            Assert.AreEqual(2, HudRowInfo.Index(game, parking, UpgradeAxis.Primary, 0));
++
++            var arrivals = new HudRowInfo(game, parking, 1);
++            Assert.AreEqual("Arrivées", arrivals.Name);
++            Assert.AreEqual("25,0 s → 24,5 s", arrivals.Value);
++            var capacity = new HudRowInfo(game, parking, 2);
++            Assert.AreEqual("Parking", capacity.Name);
++            Assert.AreEqual("8 → 12 places", capacity.Value);
+         }
+
+         [Test]

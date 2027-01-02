@@ -6,6 +6,8 @@
 
 > **Guide final V5** · [Visite interactive, économie et sources de l'atelier](GuideV5/README.md). Intégrer après comparaison de la base cible ; préserver les correctifs parallèles.
 
+> **Accès → Autos** · [Cadence de départ à 25 s et ordre des cartes](ArriveesAutos/README.md), pour Windows Économie 1.4.0 et Guide V7.
+
 > **Nouvelle économie** · Appliquer [Économie](Economie/README.md) après Interface30 et les raccords du village. La [recette](Economie/README.md) couvre les 19 sites et les banques de développement v19.
 
 > **Étape précédente** · après HorsLigne puis OffresPremium, appliquer [Interface30](Interface30/README.md). Les anciennes quantités et commandes ci-dessous sont historiques ; les nouvelles offres sont de 30 visiteurs après achat et ouverture de l’arrêt, sans commande publique de 200 visiteurs.

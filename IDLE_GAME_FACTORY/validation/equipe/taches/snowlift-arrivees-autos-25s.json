@@ -1,0 +1,9 @@
+{
+  "titre": "Snowlift Valley : inverser Arrivées et Parking et régler la cadence de départ à 25 s",
+  "controle": "Lecteurs Windows Économie 1.4.0 et Guide V7 : trois contrôles ciblés passés par version, dont huit arrivées simulées et reprise sérialisée en cours d’attente. Ordre Arrivées puis Parking et valeur 25,0 s → 24,5 s vérifiés en portrait 486 × 864, 390 × 844 et 360 × 640.",
+  "livrables": [
+    "Integrations/Snowlift/ArriveesAutos/Autos.patch",
+    "Integrations/Snowlift/ArriveesAutos/README.md",
+    "Integrations/Snowlift/README.md"
+  ]
+}
