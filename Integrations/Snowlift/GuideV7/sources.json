@@ -1,5 +1,15 @@
 {
   "Windows": {
+    "Assets/Snowlift/Branding/LoadingScreen.png": {
+      "before": null,
+      "after": "45d798f5d27f47908ddd9efe93e7b3e7ef4eadb3d4c728ac41c4dc76352582a8",
+      "overlay": "Sources/Branding/LoadingScreen.png"
+    },
+    "Assets/Snowlift/Branding/LoadingScreen.png.meta": {
+      "before": null,
+      "after": "33ad9ae0aed73a9c1116fd68b21a2d0412ae93a798afb917e2114a0da14e6cf1",
+      "overlay": "Sources/Branding/LoadingScreen.png.meta"
+    },
     "Assets/Snowlift/Commerce/TradePanel.cs": {
       "before": "b4032ecc1499c7ed5bb02a04aeafbd08ad26a1211299bda8406791e9b8ecb9bc",
       "after": "b4032ecc1499c7ed5bb02a04aeafbd08ad26a1211299bda8406791e9b8ecb9bc"
@@ -35,6 +45,11 @@
       "before": "2530029e9ae49cc7d1f91e51c0e1df0653320365a3c049a70836008d5e414080",
       "after": "f9a89e6e1ae21aac5d75a80eb709370735da3327fed68694a37d9567f277740e",
       "overlay": "../Economie/Overlay/DomainLayout.cs"
+    },
+    "Assets/Snowlift/Editor/GuideV7LoadingScreen.cs": {
+      "before": null,
+      "after": "7a1cff6b9ecb4f8318a24a99e52fb9c5bc4ecd07c861efef1714da4aadc565ba",
+      "overlay": "Sources/Editor/GuideV7LoadingScreen.cs"
     },
     "Assets/Snowlift/Editor/LiftBuilder.cs": {
       "before": "993e80c45410326ebc5dee32bf70b9c58eae03927ce72f2011a1167c3135720a",
@@ -433,6 +448,16 @@
     }
   },
   "Mobile": {
+    "Assets/Snowlift/Branding/LoadingScreen.png": {
+      "before": null,
+      "after": "45d798f5d27f47908ddd9efe93e7b3e7ef4eadb3d4c728ac41c4dc76352582a8",
+      "overlay": "Sources/Branding/LoadingScreen.png"
+    },
+    "Assets/Snowlift/Branding/LoadingScreen.png.meta": {
+      "before": null,
+      "after": "33ad9ae0aed73a9c1116fd68b21a2d0412ae93a798afb917e2114a0da14e6cf1",
+      "overlay": "Sources/Branding/LoadingScreen.png.meta"
+    },
     "Assets/Snowlift/Commerce/TradePanel.cs": {
       "before": "b4032ecc1499c7ed5bb02a04aeafbd08ad26a1211299bda8406791e9b8ecb9bc",
       "after": "b4032ecc1499c7ed5bb02a04aeafbd08ad26a1211299bda8406791e9b8ecb9bc"
@@ -471,12 +496,12 @@
     },
     "Assets/Snowlift/Editor/AndroidRelease.cs": {
       "before": "c69a3e332f955fc99fde404de9d4d798c0c0de69afd5fcc25d7bec97b7958e00",
-      "after": "cfefd9d03e885c15fd064a578e53f475bacd032b19eb9846e240829a74f210d3",
+      "after": "dd5a2fa7e1dfc8a74fed7b4063cc7ffd661685771de48045fdb7f075999d8c3f",
       "overlay": "Sources/Editor/AndroidRelease.cs"
     },
     "Assets/Snowlift/Editor/GuideV7Inputs.cs": {
       "before": null,
-      "after": "9a79a9813ac3636f6ef8c47bbb6f63d5a828f55e6d08172beb8da9d83f8223bf",
+      "after": "1781cadc2d6f5c804a7af16234273fb0845d19fed34a5e65652f61c929cee008",
       "overlay": "Sources/Editor/GuideV7Inputs.cs"
     },
     "Assets/Snowlift/Editor/GuideV7Inputs.cs.meta": {
@@ -486,13 +511,18 @@
     },
     "Assets/Snowlift/Editor/GuideV7IosExport.cs": {
       "before": null,
-      "after": "9182590afda9d29ce03c4c055281bba95a12b5fe87bfeb773eccc89d3dffb49a",
+      "after": "9d093f6873072bbd05cc102acae2f709863dc6c3c476249c7c0647ced5d6ad04",
       "overlay": "Sources/Editor/GuideV7IosExport.cs"
     },
     "Assets/Snowlift/Editor/GuideV7IosExport.cs.meta": {
       "before": null,
       "after": "80a17170a35e8c2591ed6f9539fd5f5985a163273d812b0b2503219df0271d06",
       "overlay": "Sources/Editor/GuideV7IosExport.cs.meta"
+    },
+    "Assets/Snowlift/Editor/GuideV7LoadingScreen.cs": {
+      "before": null,
+      "after": "7a1cff6b9ecb4f8318a24a99e52fb9c5bc4ecd07c861efef1714da4aadc565ba",
+      "overlay": "Sources/Editor/GuideV7LoadingScreen.cs"
     },
     "Assets/Snowlift/Editor/LiftBuilder.cs": {
       "before": "993e80c45410326ebc5dee32bf70b9c58eae03927ce72f2011a1167c3135720a",

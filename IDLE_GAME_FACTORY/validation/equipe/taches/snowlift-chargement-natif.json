@@ -1,0 +1,15 @@
+{
+  "titre": "Intégrer l’écran de chargement approuvé de Ski Tycoon",
+  "controle": "PNG approuvé repris à l’identique. Assemblages V7 vérifiés (95 entrées Windows, 100 Mobile). Lecteur Unity Windows compilé et observé au démarrage en 486 × 864, 390 × 844 et 360 × 640. Titre, installation et libellé de chargement visibles avant l’accueil de Léa au tick zéro.",
+  "livrables": [
+    "Integrations/Snowlift/GuideV7/README.md",
+    "Integrations/Snowlift/GuideV7/Sources/Branding/LoadingScreen.png",
+    "Integrations/Snowlift/GuideV7/Sources/Branding/LoadingScreen.png.meta",
+    "Integrations/Snowlift/GuideV7/Sources/Editor/GuideV7LoadingScreen.cs",
+    "Integrations/Snowlift/GuideV7/Sources/Editor/GuideV7Inputs.cs",
+    "Integrations/Snowlift/GuideV7/Sources/Editor/AndroidRelease.cs",
+    "Integrations/Snowlift/GuideV7/Sources/Editor/GuideV7IosExport.cs",
+    "Integrations/Snowlift/GuideV7/appliquer.py",
+    "Integrations/Snowlift/GuideV7/sources.json"
+  ]
+}

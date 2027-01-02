@@ -34,6 +34,7 @@ namespace Snowlift
             PlayerSettings.iOS.buildNumber = "7";
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
 
+            GuideV7LoadingScreen.Apply();
             BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = scenes,

@@ -18,7 +18,9 @@ PATCHES = (AUTOS, NEIGE, RENOMMAGE, ("EconomieDebut.patch", ()))
 def digest(path):
     if not path.is_file():
         return None
-    content = path.read_bytes().removeprefix(b"\xef\xbb\xbf").replace(b"\r\n", b"\n")
+    content = path.read_bytes()
+    if path.suffix != ".png":
+        content = content.removeprefix(b"\xef\xbb\xbf").replace(b"\r\n", b"\n")
     return hashlib.sha256(content).hexdigest()
 
 
