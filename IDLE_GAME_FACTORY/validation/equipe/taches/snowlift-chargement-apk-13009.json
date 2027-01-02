@@ -1,0 +1,7 @@
+{
+  "titre": "Distribuer l’APK de Ski Tycoon avec le nouvel écran de chargement",
+  "controle": "Unity 6000.2.13f1, APK 13009, arm64, archive et alignement 16 Kio vérifiés. Même identifiant, signature, permissions et 189 images de ressources Android qu’en 13008. Texture du chargement extraite du lecteur Android et égale pixel par pixel au PNG approuvé.",
+  "livrables": [
+    "Ski-Tycoon.apk"
+  ]
+}
