@@ -1,0 +1,11 @@
+{
+  "titre": "Exiger une demande explicite pour compiler un APK ou une IPA",
+  "controle": "Mémoire et guides de compilation relus ensemble, ancienne exception Ski Tycoon retirée. Diff documentaire et objets Git contrôlés.",
+  "livrables": [
+    "AGENTS.md",
+    "MEMOIRE.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/telephone.md",
+    "Integrations/Snowlift/GuideV7/README.md"
+  ]
+}

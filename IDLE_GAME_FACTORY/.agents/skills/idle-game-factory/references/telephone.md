@@ -1,6 +1,6 @@
 # Version téléphone
 
-La chaîne habituelle produit le lecteur Windows. Flo demande de compiler et publier l’APK de Ski Tycoon après chaque mise à jour validée. Suivre la [procédure de diffusion de Ski Tycoon](../../../../../Integrations/Snowlift/GuideV7/README.md#publier-lapk-android). Pour les autres APK, les IPA et les essais sur appareil, une demande explicite est requise. Les contrôles hors ligne ci-dessous sont indépendants du matériel. La voie de diagnostic Android doit encore être éprouvée sur appareil.
+La chaîne habituelle produit le lecteur Windows. Compiler ou recompiler un APK Android ou une IPA iOS uniquement si Flo le demande explicitement pour la tâche en cours, y compris pour Ski Tycoon (Snowlift Valley). Une demande antérieure ne s’étend pas aux tâches suivantes. Pour une diffusion Android demandée de Ski Tycoon, suivre la [procédure de diffusion](../../../../../Integrations/Snowlift/GuideV7/README.md#publier-lapk-android). Un essai sur appareil requiert une demande explicite. Les contrôles hors ligne ci-dessous sont indépendants du matériel. La voie de diagnostic Android doit encore être éprouvée sur appareil.
 
 ## Vérifier le projet sans compilation
 

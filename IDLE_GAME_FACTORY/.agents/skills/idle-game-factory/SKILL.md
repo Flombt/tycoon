@@ -93,7 +93,7 @@ Boutique, retours, publicités et interface sont déjà dans le jeu fabriqué. L
 - `Site.json`, `Vue.json`, la scène et les maillages sont générés. Corriger la source, jamais le résultat.
 - Une correction utile à tous les jeux va dans l'usine ou le framework, avec un contrôle qui l'empêche de revenir et une ligne dans [defauts.json](../../../defauts.json). Une particularité reste dans le jeu.
 - Un essai lancé par un agent joue à faible volume et sur une partie à part : `python -m usine essayer <jeu>`, jamais `Jouer.cmd`. Ne pas créer un jeu de plus pour vérifier une correction.
-- Windows portrait 486 × 864. Ne compiler ni tester un APK sans demande explicite de la personne pour la tâche en cours.
+- Windows portrait 486 × 864. Compiler un APK ou une IPA uniquement sur demande explicite pour la tâche en cours. Un essai sur appareil exige une demande explicite.
 - Ne déclarer vérifié que ce que `etat` montre comme fait. Citer une référence du dépôt seulement après l’avoir ouverte. Le reste se dit « non vérifié ».
 - Aucune ressource extérieure par défaut. Sons et modèles sont calculés ici.
 - La fabrique, ses règles et ses contrôles vont sur `main` dès qu’ils sont validés. Un jeu fini ne va jamais sur `main` : sa propre branche, si la personne le demande, sans `Builds/Revue`.

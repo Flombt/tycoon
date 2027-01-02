@@ -6,7 +6,7 @@ Pour chaque nouveau jeu, appliquer par défaut le [mode Qualité](IDLE_GAME_FACT
 
 Au premier message de chaque nouvelle conversation, consulter la [mémoire du projet](MEMOIRE.md). Pour une création ou une reprise, suivre [CLAUDE.md](CLAUDE.md) et les skills utiles. Une demande de contexte seule ne lance aucun jeu.
 
-Pour chaque mise à jour validée de Ski Tycoon (Snowlift Valley), compiler et vérifier l’APK Android et remplacer le fichier racine Ski-Tycoon.apk sur main via Git LFS. Suivre la [procédure Guide V7](Integrations/Snowlift/GuideV7/README.md#publier-lapk-android).
+Compiler ou recompiler un APK Android ou une IPA iOS uniquement si Flo le demande explicitement pour la tâche en cours, y compris pour Ski Tycoon (Snowlift Valley). Une demande antérieure ne s’étend pas aux tâches suivantes. Pour une diffusion demandée de Ski Tycoon, suivre la [procédure Guide V7](Integrations/Snowlift/GuideV7/README.md#publier-lapk-android).
 
 ## Créer ou reprendre un jeu
 

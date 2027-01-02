@@ -34,7 +34,7 @@ Les entrées Unity `Snowlift.AndroidRelease.BuildGuideV7Apk` et `Snowlift.GuideV
 
 ## Publier l’APK Android
 
-Après chaque mise à jour validée de Ski Tycoon, compiler sur une copie Mobile assemblée et vérifiée. Le paquet distribué à la racine du dépôt utilise l’identifiant `com.flombt.snowliftvalley.candidate` et le certificat de test déjà utilisé. Prévoir un `versionCode` supérieur à celui de l’APK publié. Pour Guide V7, ce code est défini dans AndroidRelease.cs. Lors de sa prochaine augmentation, actualiser l’empreinte de cette source dans sources.json avant de réassembler la copie.
+Compiler un APK ou une IPA uniquement sur demande explicite de Flo pour la tâche en cours. Pour un APK demandé, utiliser une copie Mobile assemblée et vérifiée. Le paquet distribué à la racine du dépôt utilise l’identifiant `com.flombt.snowliftvalley.candidate` et le certificat de test déjà utilisé. Prévoir un `versionCode` supérieur à celui de l’APK publié. Pour Guide V7, ce code est défini dans AndroidRelease.cs. Lors de sa prochaine augmentation, actualiser l’empreinte de cette source dans sources.json avant de réassembler la copie.
 
 ```powershell
 Unity.exe -batchmode -quit -buildTarget Android -projectPath PROJET_V7_MOBILE -executeMethod Snowlift.AndroidRelease.BuildGuideV7Apk -snowApk NOUVEAU.apk -logFile Unity-Android.log
