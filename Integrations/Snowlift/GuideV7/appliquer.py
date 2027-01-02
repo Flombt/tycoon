@@ -12,7 +12,7 @@ HEADER = "Snowlift Guide V7\n"
 AUTOS = ("../ArriveesAutos/Autos.patch", ())
 NEIGE = ("../Neige/Station.patch", ("--exclude=Assets/Snowlift/UI/ValleyHud.Settings.cs",))
 RENOMMAGE = ("Renommage.patch", ())
-PATCHES = (AUTOS, NEIGE, RENOMMAGE)
+PATCHES = (AUTOS, NEIGE, RENOMMAGE, ("EconomieDebut.patch", ()))
 
 
 def digest(path):

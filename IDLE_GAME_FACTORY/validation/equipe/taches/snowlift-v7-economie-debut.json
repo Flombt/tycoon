@@ -1,0 +1,12 @@
+{
+  "titre": "Alléger les premiers investissements de Ski Tycoon",
+  "controle": "12 vérifications ciblées Mono, dont encaissement de 150 centimes, niveau 49/50, solde exact, double débit et reprise. Fiches contrôlées sur 162 lignes et 30 relevés, 10 contrôles de migration. Copie Windows relancée et manifestes Windows/Mobile vérifiés.",
+  "livrables": [
+    "Integrations/Snowlift/GuideV7/appliquer.py",
+    "Integrations/Snowlift/GuideV7/sources.json",
+    "Integrations/Snowlift/GuideV7/Sources/Editor/AndroidRelease.cs",
+    "Integrations/Snowlift/GuideV7/EconomieDebut.patch",
+    "Integrations/Snowlift/GuideV7/Tests/EarlyEconomyChecks.cs",
+    "Integrations/Snowlift/GuideV7/README.md"
+  ]
+}

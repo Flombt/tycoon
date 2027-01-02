@@ -51,7 +51,7 @@ namespace Snowlift
             string package = production ? Required("SNOWLIFT_ANDROID_PACKAGE").Trim() : CandidatePackage;
             if (production && (package.EndsWith(".candidate") || package.EndsWith(".essai")))
                 throw new InvalidOperationException("Choose a permanent application ID.");
-            int code = production ? int.Parse(Required("SNOWLIFT_ANDROID_VERSION_CODE")) : 13007;
+            int code = production ? int.Parse(Required("SNOWLIFT_ANDROID_VERSION_CODE")) : 13008;
             if (code < 1 || code > 2100000000) throw new ArgumentOutOfRangeException(nameof(code));
             string output = ValleyBuild.Arg(apk ? "-snowApk" : "-snowAab");
             if (string.IsNullOrEmpty(output))
@@ -73,7 +73,7 @@ namespace Snowlift
 
             ValleyBuild.Check();
             Configure(package, code);
-            if (apk) { EditorUserBuildSettings.buildAppBundle = false; PlayerSettings.bundleVersion = "1.3.0-guide-v7"; }
+            if (apk) { EditorUserBuildSettings.buildAppBundle = false; PlayerSettings.bundleVersion = "1.3.0-guide-v7.1"; }
             SnowliftBranding.Apply();
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             PlayerSettings.Android.useCustomKeystore = production;

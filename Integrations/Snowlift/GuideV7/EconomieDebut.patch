@@ -1,0 +1,57 @@
+--- a/Assets/Snowlift/Data/AlpineEconomy.cs
++++ b/Assets/Snowlift/Data/AlpineEconomy.cs
+@@ -61,7 +61,9 @@
+             if(axis==Fare)return Levels[(int)f,current];
+             if(axis==Primary && Balance.IsLift(f))
+                 return f==Facility.Violet ? (current==1?16800:96200)*100 :
+-                    Cents(SeatCost[current]*(f==Facility.Orange?2.45:1));
++                    Cents(f == Facility.Turquoise && current == 1 ? 1000 : SeatCost[current]*(f==Facility.Orange?2.45:1));
++            if (axis == Speed && f == Facility.Turquoise && current <= 3)
++                return (current == 1 ? 200 : current == 2 ? 275 : 350) * 100;
+             if(axis==Speed && Sites[(int)f].SpeedCost>0)
+                 return Cents(Sites[(int)f].SpeedCost*Math.Pow(1.134,current-1));
+             if(axis==Bumps || axis==Slalom)
+--- a/Assets/Snowlift/Data/Balance.cs
++++ b/Assets/Snowlift/Data/Balance.cs
+@@ -22,7 +22,7 @@
+         public int arrivalDelay = 84;
+         public const int ParkingLevels = 10;
+         public int[] parking = { 8, 12, 16, 24, 32, 40, 48, 56, 64, StationLayout.MaxSlots };
+-        public int[] parkingPrice = { 490, 1800, 6200, 15500, 35000, 71000, 139000, 243000, 398000 };
++        public int[] parkingPrice = { 400, 1600, 6200, 15500, 35000, 71000, 139000, 243000, 398000 };
+         public int[] parkingTicks = { 42, 48, 63, 63, 108, 78, 78, 78, 78 };
+         public const int BusStopTicks = 90;
+         public int busStopPrice = 3650;
+@@ -33,8 +33,8 @@
+         public int[] ticketPrice = { 740, 4100, 16800, 68000 };
+         public int[] restaurantPrice = { 2380, 9400, 34500 };
+         public int[] waiterPrice = { 890, 2590, 9200, 29500 };
+-        public int[] rentalPrice = { 610, 3700, 15900 };
+-        public int[] stockPrice = { 325, 1420, 5600, 19600 };
++        public int[] rentalPrice = { 500, 3300, 15900 };
++        public int[] stockPrice = { 275, 1250, 5600, 19600 };
+         public int[] skiStock = { 12, 16, 20, 26, 32 };
+         public int[] boardStock = { 0, 2, 4, 8, 12 };
+         public int boardExtraCents = 300;
+--- a/Assets/Snowlift/Simulation/UpgradeEffects.cs
++++ b/Assets/Snowlift/Simulation/UpgradeEffects.cs
+@@ -176,7 +176,7 @@
+                 Facility.Parking => 30 + plus,
+                 Facility.Tickets => balance.ticketIncome[0] * 100 + plus,
+                 Facility.Rental => balance.rentalIncome[primary - 1] * 100 + plus,
+-                Facility.Turquoise => 110 + plus,
++                Facility.Turquoise => 150 + plus,
+                 Facility.Orange => 840 + plus,
+                 Facility.Violet => 1670 + plus,
+                 _ => 0
+--- a/Assets/Snowlift/Tests/EditMode/SimPurchases23Tests.cs
++++ b/Assets/Snowlift/Tests/EditMode/SimPurchases23Tests.cs
+@@ -16,7 +16,7 @@
+             return S.Restore(save);
+         }
+
+-        [TestCase(0, 49000, 180000)]
++        [TestCase(0, 40000, 160000)]
+         [TestCase(1, 74000, 410000)]
+         public void E3DeuxNiveauxFinancesEtDeuxIdentifiantsPourLePremier(int service, int first, int next)
+         {

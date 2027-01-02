@@ -6,8 +6,9 @@
     },
     "Assets/Snowlift/Data/AlpineEconomy.cs": {
       "before": null,
-      "after": "e325035242d7aa711d1aba1673188fcaccbbbe7a2c413513ab89310bee09e2e8",
-      "overlay": "../Economie/Overlay/Data/AlpineEconomy.cs"
+      "after": "542352abf848ea3b4890bd2916037f70cdfbb533981911e042b5acdc4a9fe683",
+      "overlay": "../Economie/Overlay/Data/AlpineEconomy.cs",
+      "before_patches": "e325035242d7aa711d1aba1673188fcaccbbbe7a2c413513ab89310bee09e2e8"
     },
     "Assets/Snowlift/Data/AlpineEconomy.cs.meta": {
       "before": null,
@@ -16,8 +17,9 @@
     },
     "Assets/Snowlift/Data/Balance.cs": {
       "before": "c7137ae249d82bb7b56776c47a2a959e2708975d31e82f83f46c421be494453c",
-      "after": "ec3bdb571e3eb13db9e1e405dfeb1c5275137bbf3fccc57e062c3dcb1d13a043",
-      "overlay": "Sources/Data/Balance.cs"
+      "after": "b2357c854c39a7cfc0784504719cfc0e1d8c2bb40c6f4c6a80db4b4f4d3b16eb",
+      "overlay": "Sources/Data/Balance.cs",
+      "before_patches": "ec3bdb571e3eb13db9e1e405dfeb1c5275137bbf3fccc57e062c3dcb1d13a043"
     },
     "Assets/Snowlift/Data/ProgressionCurve.cs": {
       "before": null,
@@ -240,7 +242,7 @@
     },
     "Assets/Snowlift/Simulation/UpgradeEffects.cs": {
       "before": "cc3aa8fd2c25af30e856fc2c53d686f0e27341e19beca5370277be6003ad5db9",
-      "after": "3355dc22fb9b4eadf6cf049f1bdd22854f250ca0c9a8f9a008e91d7ef39a2736",
+      "after": "16d0d841cb9c3a9296ee728fffbb5a493b6d6d19718051396eed198f94b260f5",
       "overlay": "../Economie/Overlay/Simulation/UpgradeEffects.cs",
       "before_patches": "ce0628426b1b1efdb04cc872a1ed553a566aa2bd693f14a0044ad4bd93f617eb"
     },
@@ -283,8 +285,9 @@
     },
     "Assets/Snowlift/Tests/EditMode/SimPurchases23Tests.cs": {
       "before": "69a0046ba197cd92a22d7285f18ad724ec17c270e6ad59d723226ac2173e5fd4",
-      "after": "970db0af2d386b349619bb94f69d69ab6f9ad0a2952c9ebac88663df7e1e503d",
-      "overlay": "../Economie/Overlay/Tests/EditMode/SimPurchases23Tests.cs"
+      "after": "9c6bc16b7931a3d7abfa524cf07e2d71b09869e11f5d883518df0663ae774849",
+      "overlay": "../Economie/Overlay/Tests/EditMode/SimPurchases23Tests.cs",
+      "before_patches": "970db0af2d386b349619bb94f69d69ab6f9ad0a2952c9ebac88663df7e1e503d"
     },
     "Assets/Snowlift/Tests/EditMode/SnowfallTests.cs": {
       "before": null,
@@ -436,8 +439,9 @@
     },
     "Assets/Snowlift/Data/AlpineEconomy.cs": {
       "before": null,
-      "after": "e325035242d7aa711d1aba1673188fcaccbbbe7a2c413513ab89310bee09e2e8",
-      "overlay": "../Economie/Overlay/Data/AlpineEconomy.cs"
+      "after": "542352abf848ea3b4890bd2916037f70cdfbb533981911e042b5acdc4a9fe683",
+      "overlay": "../Economie/Overlay/Data/AlpineEconomy.cs",
+      "before_patches": "e325035242d7aa711d1aba1673188fcaccbbbe7a2c413513ab89310bee09e2e8"
     },
     "Assets/Snowlift/Data/AlpineEconomy.cs.meta": {
       "before": null,
@@ -446,8 +450,9 @@
     },
     "Assets/Snowlift/Data/Balance.cs": {
       "before": "c7137ae249d82bb7b56776c47a2a959e2708975d31e82f83f46c421be494453c",
-      "after": "ec3bdb571e3eb13db9e1e405dfeb1c5275137bbf3fccc57e062c3dcb1d13a043",
-      "overlay": "Sources/Data/Balance.cs"
+      "after": "b2357c854c39a7cfc0784504719cfc0e1d8c2bb40c6f4c6a80db4b4f4d3b16eb",
+      "overlay": "Sources/Data/Balance.cs",
+      "before_patches": "ec3bdb571e3eb13db9e1e405dfeb1c5275137bbf3fccc57e062c3dcb1d13a043"
     },
     "Assets/Snowlift/Data/ProgressionCurve.cs": {
       "before": null,
@@ -466,7 +471,7 @@
     },
     "Assets/Snowlift/Editor/AndroidRelease.cs": {
       "before": "c69a3e332f955fc99fde404de9d4d798c0c0de69afd5fcc25d7bec97b7958e00",
-      "after": "348fdfe14e1c5765592722ae63d851fca1d7bd208b5eedd37a2b73574a2731bd",
+      "after": "cfefd9d03e885c15fd064a578e53f475bacd032b19eb9846e240829a74f210d3",
       "overlay": "Sources/Editor/AndroidRelease.cs"
     },
     "Assets/Snowlift/Editor/GuideV7Inputs.cs": {
@@ -695,7 +700,7 @@
     },
     "Assets/Snowlift/Simulation/UpgradeEffects.cs": {
       "before": "cc3aa8fd2c25af30e856fc2c53d686f0e27341e19beca5370277be6003ad5db9",
-      "after": "3355dc22fb9b4eadf6cf049f1bdd22854f250ca0c9a8f9a008e91d7ef39a2736",
+      "after": "16d0d841cb9c3a9296ee728fffbb5a493b6d6d19718051396eed198f94b260f5",
       "overlay": "../Economie/Overlay/Simulation/UpgradeEffects.cs",
       "before_patches": "ce0628426b1b1efdb04cc872a1ed553a566aa2bd693f14a0044ad4bd93f617eb"
     },
@@ -738,8 +743,9 @@
     },
     "Assets/Snowlift/Tests/EditMode/SimPurchases23Tests.cs": {
       "before": "69a0046ba197cd92a22d7285f18ad724ec17c270e6ad59d723226ac2173e5fd4",
-      "after": "970db0af2d386b349619bb94f69d69ab6f9ad0a2952c9ebac88663df7e1e503d",
-      "overlay": "../Economie/Overlay/Tests/EditMode/SimPurchases23Tests.cs"
+      "after": "9c6bc16b7931a3d7abfa524cf07e2d71b09869e11f5d883518df0663ae774849",
+      "overlay": "../Economie/Overlay/Tests/EditMode/SimPurchases23Tests.cs",
+      "before_patches": "970db0af2d386b349619bb94f69d69ab6f9ad0a2952c9ebac88663df7e1e503d"
     },
     "Assets/Snowlift/Tests/EditMode/SnowfallTests.cs": {
       "before": null,

@@ -10,9 +10,13 @@ Pendant la visite, Léa peut compléter le prix d’un niveau au parking, aux gu
 
 En fin de visite, Léa rappelle que le nom de la station se change dans les réglages. « Nommer ma station » ouvre la fiche animée avec le nom actuel sélectionné. Le joueur peut garder le nom ou inscrire gratuitement sa première enseigne depuis la visite, même à zéro pièce.
 
+## Premiers investissements
+
+Aux Mélèzes, la troisième place coûte 1 000 pièces à partir du niveau 50, une montée rapporte 1,50 pièce au niveau 1 et les trois premières vitesses coûtent 200, 275 et 350 pièces. Le parking passe à 400 puis 1 600. Les deux premiers postes de location coûtent 500 et 3 300, et les premiers stocks 275 et 1 250.
+
 ## Préparer le projet
 
-Depuis ce dossier, utiliser Python 3.10+, Git et la copie V6 Windows ou la copie mobile qui a servi de base à l’APK V6. La copie mobile V7 sert aux deux cibles mobiles. Le script assemble le guide et l’économie, applique les correctifs Neige, Autos et Renommage, puis vérifie la scène, les dépendances et les sources de la version complète.
+Depuis ce dossier, utiliser Python 3.10+, Git et la copie V6 Windows ou la copie mobile qui a servi de base à l’APK V6. La copie mobile V7 sert aux deux cibles mobiles. Le script assemble le guide et l’économie, applique les correctifs Neige, Autos, Renommage et Économie de début, puis vérifie la scène, les dépendances et les sources de la version complète.
 
 ```powershell
 python -B appliquer.py PROJET_V6_WINDOWS PROJET_V7_WINDOWS --platform Windows
@@ -20,7 +24,7 @@ python -B appliquer.py PROJET_V6_MOBILE PROJET_V7_MOBILE --platform Mobile
 python -B appliquer.py PROJET_V7_MOBILE --platform Mobile --verify-installed
 ```
 
-Les entrées Unity `Snowlift.AndroidRelease.BuildGuideV7Apk` et `Snowlift.GuideV7IosExport.Build` vérifient le manifeste de la même copie avant assemblage. Android conserve l’identifiant candidat et configure le code 13007. L’export iPhone conserve son identifiant et configure `1.3.0` build 7. L’[APK Android Guide V7](https://media.githubusercontent.com/media/Flombt/tycoon/main/Ski-Tycoon.apk) distribué à la racine reprend le jeu sans boutons météo, la neige automatique et le renommage en fin de visite. La signature de test correspond à celle de la V6. La version iPhone distribuée correspond toujours à la V6.
+Les entrées Unity `Snowlift.AndroidRelease.BuildGuideV7Apk` et `Snowlift.GuideV7IosExport.Build` vérifient le manifeste de la même copie avant assemblage. Android conserve l’identifiant candidat et configure le code 13008. L’export iPhone conserve son identifiant et configure `1.3.0` build 7. L’[APK Android Guide V7](https://media.githubusercontent.com/media/Flombt/tycoon/main/Ski-Tycoon.apk) distribué à la racine reprend le jeu sans boutons météo, la neige automatique et le renommage en fin de visite. La signature de test correspond à celle de la V6. La version iPhone distribuée correspond toujours à la V6.
 
 ## Publier l’APK Android
 
