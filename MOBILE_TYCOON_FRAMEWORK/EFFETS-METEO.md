@@ -14,4 +14,4 @@ weather.SetTime(elapsedSeconds);
 
 Ici, root contient le HUD et couvre la zone de jeu. Appeler SetTime avec le temps de jeu en secondes pendant l’effet et RemoveFromHierarchy lors de son arrêt. Le calque s’adapte à la zone disponible et laisse passer les clics. Le jeu choisit le calendrier et la durée de l’effet.
 
-[Essai dans Ski Tycoon](../Integrations/Snowlift/ApercusMeteo/README.md)
+[Recette historique dans Ski Tycoon](../Integrations/Snowlift/ApercusMeteo/README.md)

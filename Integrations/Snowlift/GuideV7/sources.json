@@ -369,8 +369,7 @@
     },
     "Assets/Snowlift/UI/ValleyHud.Settings.cs": {
       "before": "44c8c9a3ac827fc69e4be27d95200e91367d05dd9a9865085dfd9d39880bc4c7",
-      "after": "54884a238d4db440ab01fed796bb5272d86090d022438142f774140be1fd01e5",
-      "before_patches": "44c8c9a3ac827fc69e4be27d95200e91367d05dd9a9865085dfd9d39880bc4c7"
+      "after": "44c8c9a3ac827fc69e4be27d95200e91367d05dd9a9865085dfd9d39880bc4c7"
     },
     "Assets/Snowlift/UI/ValleyHud.Sheets.cs": {
       "before": "c3f12cf426bde0faa80aa86cad62d8230cc113cc0b34405a2bbfc75e49c820f7",
@@ -825,8 +824,7 @@
     },
     "Assets/Snowlift/UI/ValleyHud.Settings.cs": {
       "before": "d31ada5d2625f07ca49b16c71ee92468646085c067ecd39cd2a0fd2728fff82b",
-      "after": "13ad3d146ffde89fc93a12454bb7381a5392edefef18a94c15e4c25a6e31076a",
-      "before_patches": "d31ada5d2625f07ca49b16c71ee92468646085c067ecd39cd2a0fd2728fff82b"
+      "after": "d31ada5d2625f07ca49b16c71ee92468646085c067ecd39cd2a0fd2728fff82b"
     },
     "Assets/Snowlift/UI/ValleyHud.Sheets.cs": {
       "before": "bbb14ff2de6fec4875dc781d98779f5c8ef77f9630d16d942d989b08f000ffb1",

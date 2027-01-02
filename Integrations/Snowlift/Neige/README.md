@@ -2,9 +2,9 @@
 
 Sous Windows, la neige tombe de 20:00 à 25:00 de temps joué, puis de 50:00 à 55:00, de 80:00 à 85:00 et ainsi de suite. Le calendrier suit le compteur sauvegardé du profil. Le temps passé hors jeu ne compte pas.
 
-Dans **Réglages**, **Simuler la neige** ouvre la carte et déclenche un aperçu de cinq minutes. Le même bouton permet de l’arrêter. Les chutes prévues gardent leurs créneaux. L’animation passe derrière l’interface et respecte les préférences de particules et de mouvements réduits.
+L’animation passe derrière l’interface et respecte les préférences de particules et de mouvements réduits. Le bouton **Simuler la neige** appartenait à la recette historique et a été retiré de Guide V7 avec les deux autres aperçus.
 
-Le correctif fait partie de l’[assemblage Guide V7](../GuideV7/README.md), qui l’applique avec la variante de réglages mobile et le contrôle des empreintes.
+Le correctif fait partie de l’[assemblage Guide V7](../GuideV7/README.md), qui applique les chutes automatiques et vérifie les empreintes des réglages Windows et mobiles.
 
 ## Appliquer sur une copie Économie 1.4.0
 

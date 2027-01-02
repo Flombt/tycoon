@@ -10,13 +10,9 @@ HERE = Path(__file__).resolve().parent
 SEAL = Path("SnowliftGuideV7.sha256")
 HEADER = "Snowlift Guide V7\n"
 AUTOS = ("../ArriveesAutos/Autos.patch", ())
-NEIGE = "../Neige/Station.patch"
+NEIGE = ("../Neige/Station.patch", ("--exclude=Assets/Snowlift/UI/ValleyHud.Settings.cs",))
 RENOMMAGE = ("Renommage.patch", ())
-PATCHES = {
-    "Windows": (AUTOS, (NEIGE, ()), RENOMMAGE),
-    "Mobile": (AUTOS, (NEIGE, ("--exclude=Assets/Snowlift/UI/ValleyHud.Settings.cs",)),
-               ("../Neige/ReglagesMobile.patch", ()), RENOMMAGE),
-}
+PATCHES = (AUTOS, NEIGE, RENOMMAGE)
 
 
 def digest(path):
@@ -76,7 +72,7 @@ def main():
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(HERE / file["overlay"], target)
     verify(dest, files, "before_patches")
-    for patch, options in PATCHES[args.platform]:
+    for patch, options in PATCHES:
         command = ["git", "apply", "--ignore-space-change", *options, str(HERE / patch)]
         subprocess.run(command, cwd=dest, check=True)
     verify(dest, files, "after")

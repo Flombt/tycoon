@@ -1,0 +1,12 @@
+{
+  "titre": "Retirer les trois boutons météo du jeu de ski",
+  "controle": "Lecteur Windows Guide V7 en 486 × 864 et 360 × 640 avec texte agrandi. Les réglages gardent Renommer et Son sans commande météo, et les calques de neige sont vérifiés aux débuts et fins des créneaux à 20, 50 et 80 minutes. Vérification des manifestes Windows et Mobile.",
+  "livrables": [
+    "Integrations/Snowlift/ApercusMeteo/README.md",
+    "Integrations/Snowlift/GuideV7/README.md",
+    "Integrations/Snowlift/GuideV7/appliquer.py",
+    "Integrations/Snowlift/GuideV7/sources.json",
+    "Integrations/Snowlift/Neige/README.md",
+    "MOBILE_TYCOON_FRAMEWORK/EFFETS-METEO.md"
+  ]
+}
