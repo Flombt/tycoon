@@ -374,8 +374,9 @@
     },
     "Assets/Snowlift/UI/ValleyHud.Sheets.cs": {
       "before": "c3f12cf426bde0faa80aa86cad62d8230cc113cc0b34405a2bbfc75e49c820f7",
-      "after": "91d053ec18947e41f4d71fc24fc0628966930519c7537aa336f141a5c912fc97",
-      "overlay": "Sources/UI/ValleyHud.Sheets.cs"
+      "after": "53488d699c2cf430e2802b8771c0c44a15ebd17459b551a5776284a31ea16c6b",
+      "overlay": "Sources/UI/ValleyHud.Sheets.cs",
+      "before_patches": "91d053ec18947e41f4d71fc24fc0628966930519c7537aa336f141a5c912fc97"
     },
     "Assets/Snowlift/UI/ValleyHud.Snowfall.cs": {
       "before": null,
@@ -399,7 +400,7 @@
     },
     "Assets/Snowlift/UI/WelcomeGuideBindings.cs": {
       "before": "50d1c1770cd0ff50c8a51ebca70abe19c51842cf41ebc957d95ac26b02eefa7b",
-      "after": "2c1843556b02b8593f067b5fe3f86929b72f7e492166394917a4cdd561197767",
+      "after": "757e63c5db529fd038b3da74041d8abf8c54bcf499b2ceb330601e851db4d274",
       "overlay": "Sources/UI/WelcomeGuideBindings.cs"
     },
     "Assets/Snowlift/UI/WelcomeGuideCharacter.cs": {
@@ -408,7 +409,7 @@
     },
     "Assets/Snowlift/UI/WelcomeGuideFlow.cs": {
       "before": "b3d33ee1091aed0afa1e4815fd8e34082bebbb7a2645bfaf1a2c2c0598843038",
-      "after": "f42a47202d970379d2caf7a854d0151722bfd2e3cb7bc1cebcc326bc6792442d",
+      "after": "4602bda38ac78badba6353d4ae877aeca9e2b2cc7aeb536e674c62a822f99f6c",
       "overlay": "Sources/UI/WelcomeGuideFlow.cs"
     },
     "Assets/Snowlift/UI/WelcomeGuideMap.cs": {
@@ -417,7 +418,8 @@
     },
     "Assets/Snowlift/UI/WelcomeGuidePanel.cs": {
       "before": "704ce5f4a03f3c4a7ff36d20013f663ded31577fb8f72d1693a05e93bb073380",
-      "after": "704ce5f4a03f3c4a7ff36d20013f663ded31577fb8f72d1693a05e93bb073380"
+      "after": "ce6195624716844b840c5e7bd5e3ac7c0c95949f3e0b2ac692b138d79451f451",
+      "before_patches": "704ce5f4a03f3c4a7ff36d20013f663ded31577fb8f72d1693a05e93bb073380"
     },
     "Packages/manifest.json": {
       "before": "086402e6428fddd76f7e9131d0a47d33de8bb51006a9082bf47ecd7bc451f7be",
@@ -828,8 +830,9 @@
     },
     "Assets/Snowlift/UI/ValleyHud.Sheets.cs": {
       "before": "bbb14ff2de6fec4875dc781d98779f5c8ef77f9630d16d942d989b08f000ffb1",
-      "after": "54f6e5634c06c2768697ecf97391918164f6d6894175d145c0020246c5eaf8c0",
-      "overlay": "Sources/UI/Mobile/ValleyHud.Sheets.cs"
+      "after": "6583e59cc960ce57694dcce02b7829ca5c4e225a5827adfc9758e4d0af05b5a7",
+      "overlay": "Sources/UI/Mobile/ValleyHud.Sheets.cs",
+      "before_patches": "54f6e5634c06c2768697ecf97391918164f6d6894175d145c0020246c5eaf8c0"
     },
     "Assets/Snowlift/UI/ValleyHud.Snowfall.cs": {
       "before": null,
@@ -853,7 +856,7 @@
     },
     "Assets/Snowlift/UI/WelcomeGuideBindings.cs": {
       "before": "50d1c1770cd0ff50c8a51ebca70abe19c51842cf41ebc957d95ac26b02eefa7b",
-      "after": "2c1843556b02b8593f067b5fe3f86929b72f7e492166394917a4cdd561197767",
+      "after": "757e63c5db529fd038b3da74041d8abf8c54bcf499b2ceb330601e851db4d274",
       "overlay": "Sources/UI/WelcomeGuideBindings.cs"
     },
     "Assets/Snowlift/UI/WelcomeGuideCharacter.cs": {
@@ -862,7 +865,7 @@
     },
     "Assets/Snowlift/UI/WelcomeGuideFlow.cs": {
       "before": "b3d33ee1091aed0afa1e4815fd8e34082bebbb7a2645bfaf1a2c2c0598843038",
-      "after": "f42a47202d970379d2caf7a854d0151722bfd2e3cb7bc1cebcc326bc6792442d",
+      "after": "4602bda38ac78badba6353d4ae877aeca9e2b2cc7aeb536e674c62a822f99f6c",
       "overlay": "Sources/UI/WelcomeGuideFlow.cs"
     },
     "Assets/Snowlift/UI/WelcomeGuideMap.cs": {
@@ -871,7 +874,8 @@
     },
     "Assets/Snowlift/UI/WelcomeGuidePanel.cs": {
       "before": "704ce5f4a03f3c4a7ff36d20013f663ded31577fb8f72d1693a05e93bb073380",
-      "after": "704ce5f4a03f3c4a7ff36d20013f663ded31577fb8f72d1693a05e93bb073380"
+      "after": "ce6195624716844b840c5e7bd5e3ac7c0c95949f3e0b2ac692b138d79451f451",
+      "before_patches": "704ce5f4a03f3c4a7ff36d20013f663ded31577fb8f72d1693a05e93bb073380"
     },
     "Packages/manifest.json": {
       "before": "2645cdd1f5b8d01eacd09a76d7f04dc45d7bb721ae029df6ea38b1e4845d9a23",

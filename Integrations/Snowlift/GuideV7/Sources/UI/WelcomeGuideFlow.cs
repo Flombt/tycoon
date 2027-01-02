@@ -51,8 +51,8 @@ namespace Snowlift
         // Simulation time, not wall-clock time: pausing, relaunching and slow
         // devices do not shorten the player's opportunity to discover the game.
         internal const int SchoolVisitedFlag = 32, LiftVisitedFlag = 16;
-        internal const int SchoolExplainedFlag = 64;
-        internal const int StoredFlags = 15 | SchoolVisitedFlag | LiftVisitedFlag | SchoolExplainedFlag;
+        internal const int SchoolExplainedFlag = 64, GuideRenameUsedFlag = 128;
+        internal const int StoredFlags = 15 | SchoolVisitedFlag | LiftVisitedFlag | SchoolExplainedFlag | GuideRenameUsedFlag;
         internal const long TickRate = 30;
         internal const long EndTick = 5 * 60 * TickRate;
         const long FirstSaleWait = 25 * TickRate;
@@ -113,7 +113,7 @@ namespace Snowlift
             "Voir les projets", "6 / 6");
 
         static GuideCue Complete() => new GuideCue(GuideStage.Complete, GuideAction.Finish,
-            "À toi de jouer !", "Le carnet te guidera pour agrandir ta station. Bonne saison !",
-            "Continuer seul", "6 / 6");
+            "Un nom pour ta station", "Tu peux renommer ta station dans les réglages. Choisis son nom dès maintenant !",
+            "Nommer ma station", "6 / 6");
     }
 }

@@ -1,0 +1,66 @@
+--- a/Assets/Snowlift/UI/ValleyHud.Sheets.cs
++++ b/Assets/Snowlift/UI/ValleyHud.Sheets.cs
+@@ -302,8 +302,12 @@
+
+         bool renameFromSettings;
+
+-        public void ShowName()
+-        {
++        public void ShowName() => ShowName(fromGuide: false);
++
++        void ShowName(bool fromGuide)
++        {
++            bool freeGuideRename = fromGuide &&
++                (GuideOwner.GuideFlags & WelcomeGuideFlow.GuideRenameUsedFlag) == 0;
+             renameFromSettings = page == Page.Settings;
+             Open(Page.Name, HudSymbol.Pencil, "NOM DE LA STATION", "Renommer");
+             var field = new TextField
+@@ -325,25 +329,28 @@
+             void Submit()
+             {
+                 if(submitted || panel!=sheet || !EditingName || !CanActivate(apply) ||
+-                    owner!=host.Simulation || !HudText.TryName(field.value,out string name,out _) ||
+-                    (name!=host.StationName && !owner.TryPayForSign()))return;
++                    owner!=host.Simulation || !HudText.TryName(field.value,out string name,out _))return;
++                bool changed = name != host.StationName;
++                if (changed && !freeGuideRename && !owner.TryPayForSign()) return;
+                 submitted=true;
+                 host.StationName=name;
++                if (changed && freeGuideRename) RememberGuideRename();
+                 field.Blur();
+                 Back();
+             }
+             apply=ActionButton("valider", "Valider", Submit, parent: actions);
+-            ActionButton("annuler", "Annuler", Back, true, actions);
++            ActionButton("annuler", fromGuide ? "Garder le nom" : "Annuler", Back, true, actions);
+             long previous=-1;
+             void Check()
+             {
+                 previous=owner.CoinsCents;
+                 bool valid=HudText.TryName(field.value,out string name,out string why);
+                 bool unchanged=name==host.StationName;
+-                bool funds=unchanged || owner.CanPayForSign;
++                bool funds=unchanged || freeGuideRename || owner.CanPayForSign;
+                 apply.Available=valid && funds && !submitted;
+                 bool signTooExpensive = !owner.Unlimited && !unchanged && previous < owner.SignPriceCents;
+-                validation.text=!valid ? why : owner.Unlimited ? "Gratuit · 1 à 18 caractères" :
++                validation.text=!valid ? why : freeGuideRename ? "Première enseigne offerte" :
++                    owner.Unlimited ? "Gratuit · 1 à 18 caractères" :
+                     !funds && !signTooExpensive ? "Caisse indisponible" :
+                     (unchanged ? "Nouveau nom · " : "Coût · ")+HudText.Cents(owner.SignPriceCents)+" pièces";
+                 validation.EnableInClassList("error", !valid || !funds && !signTooExpensive);
+--- a/Assets/Snowlift/UI/WelcomeGuidePanel.cs
++++ b/Assets/Snowlift/UI/WelcomeGuidePanel.cs
+@@ -245,11 +245,10 @@
+         }
+
+         internal void Present(string title,string text,string action,string step,
+-            bool largeText,bool reducedMotion,bool compact)
++            bool largeText,bool reducedMotion,bool compact,bool done)
+         {
+             title??="";text??="";action??="";step??="";
+             int next=Step(step);
+-            bool done=next==6 && string.Equals(action,"Continuer seul",StringComparison.Ordinal);
+             bool milestone=next!=currentStep || complete!=done;
+             double now=Time.unscaledTimeAsDouble;
+             ApplySize(largeText,reducedMotion,compact,next==1);

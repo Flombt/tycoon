@@ -1,0 +1,13 @@
+{
+  "titre": "Guide V7 · Léa propose de nommer la station",
+  "controle": "Guide Walk Windows en 486 × 864 pour conserver le nom et en 360 × 640 pour accepter le renommage à zéro pièce. Contrôle du prix en réglages et de la sauvegarde du nom et de la visite. Assemblages et manifestes Guide V7 Windows et Mobile vérifiés.",
+  "livrables": [
+    "Integrations/Snowlift/GuideV7/README.md",
+    "Integrations/Snowlift/GuideV7/Renommage.patch",
+    "Integrations/Snowlift/GuideV7/Sources/UI/WelcomeGuideBindings.cs",
+    "Integrations/Snowlift/GuideV7/Sources/UI/WelcomeGuideFlow.cs",
+    "Integrations/Snowlift/GuideV7/Tests/GuideWalkReview.cs",
+    "Integrations/Snowlift/GuideV7/appliquer.py",
+    "Integrations/Snowlift/GuideV7/sources.json"
+  ]
+}

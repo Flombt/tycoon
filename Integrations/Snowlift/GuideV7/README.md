@@ -8,9 +8,11 @@ Les [chutes de neige](../Neige/README.md) et la [fiche Autos](../ArriveesAutos/R
 
 Pendant la visite, Léa peut compléter le prix d’un niveau au parking, aux guichets, à la piste École et aux Mélèzes après être arrivée au stand. L’aide couvre la somme qui manque, une fois par bâtiment, et s’applique directement au devis choisi. Les achats payés entièrement avec les pièces du joueur restent disponibles et ne consomment pas l’aide. La sauvegarde conserve les aides ouvertes et utilisées. Aux Mélèzes, « Voir les projets » mène à l’office même à zéro pièce et avant la première descente.
 
+En fin de visite, Léa rappelle que le nom de la station se change dans les réglages. « Nommer ma station » ouvre la fiche animée avec le nom actuel sélectionné. Le joueur peut garder le nom ou inscrire gratuitement sa première enseigne depuis la visite, même à zéro pièce.
+
 ## Préparer le projet
 
-Depuis ce dossier, utiliser Python 3.10+, Git et la copie V6 Windows ou la copie mobile qui a servi de base à l’APK V6. La copie mobile V7 sert aux deux cibles mobiles. Le script assemble le guide et l’économie, applique les correctifs Neige et Autos, puis vérifie la scène, les dépendances et les sources de la version complète.
+Depuis ce dossier, utiliser Python 3.10+, Git et la copie V6 Windows ou la copie mobile qui a servi de base à l’APK V6. La copie mobile V7 sert aux deux cibles mobiles. Le script assemble le guide et l’économie, applique les correctifs Neige, Autos et Renommage, puis vérifie la scène, les dépendances et les sources de la version complète.
 
 ```powershell
 python -B appliquer.py PROJET_V6_WINDOWS PROJET_V7_WINDOWS --platform Windows
@@ -30,5 +32,6 @@ Le schéma 20 importe une fois les deux profils et leurs fichiers de secours dan
 - Reprise · 10 contrôles sur des états de test, dont un chantier payé et un siège occupé. Le lecteur Unity a ouvert deux profils archivés et récupéré le secours d’une carrière en conservant la progression du guide. Une deuxième ouverture a retrouvé la migration enregistrée.
 - Lecteur Windows · visite complète à 486 × 864 et 360 × 640 avec reprise du suivi au toucher de Léa, fiche sans aide injectée, achat de 21 pièces, descente, office et fin de la visite.
 - Visite à solde nul · lancer la recette `GuideWalkReview` avec `-snowlift-guide-solde-zero oui`. Elle vérifie deux achats personnels à l’École, le niveau aidé aux Mélèzes à zéro pièce, la reprise de l’aide utilisée dans l’archive et la fin de la visite avant toute descente. `GuideAidChecks` couvre aussi les devis simultanés, les variations du solde, le maintien et la séparation des profils.
+- Nom de la station · le parcours Windows vérifie « Garder le nom » en 486 × 864, puis le renommage à zéro pièce en 360 × 640. La recette vérifie le tarif du renommage depuis les réglages et la persistance du nom comme de la fin de visite.
 - Just Play · même lecteur Windows à 486 × 864 pour l’arrivée de Léa, le bouton de neige, son arrêt et la fiche Autos. Cinq tests de calendrier de neige et trois scénarios de cadence, d’ordre des cartes et de reprise complètent la recette.
 - Assemblage · le manifeste compare 92 entrées Windows et 97 entrées mobiles. La garde accepte la copie reconstituée et refuse une modification de Balance ou du parcours de Léa. Le code C# du jeu compile avec les symboles Windows, Android publics et iOS. La reconstruction des lecteurs mobiles et le test sur appareil restent à effectuer.

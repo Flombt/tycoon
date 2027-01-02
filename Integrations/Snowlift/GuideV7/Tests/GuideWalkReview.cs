@@ -336,13 +336,51 @@ namespace Snowlift
             CheckPlainSheet("office du tourisme");
             NoBuy(cost,"office");Take("09-Office");yield return brief;
             hud.Back();
-            while(!Cue("Continuer seul")){Budget("fin visite");yield return null;}
+            while(!Cue("Nommer ma station")){Budget("fin visite");yield return null;}
             yield return brief; CheckChrome("fin");
+            ClearMap(cost,"fin de la visite avant le nom");
+            string originalName=StationName;
+            Take("10-Fin-guide");yield return brief;
             Touch("guide-action");yield return brief;
+            var nameField=root.Q<TextField>("nom-station");
+            WalkAssert(hud.EditingName&&nameField!=null&&nameField.value==originalName&&Ready("valider")&&
+                Ready("annuler")&&Control("annuler").tooltip=="Garder le nom",
+                "la fin du guide ouvre le nom actuel et permet de le garder");
+            const string trialName="Val des Aurores";
+            if(emptyWallet)simulation.EmptyGuideReviewWallet();
+            nameField.value=trialName;
+            if(emptyWallet)
+                WalkAssert(simulation.CoinsCents==0&&Ready("valider"),"renommage de fin disponible à zéro pièce");
+            Take("11-Nommer-la-station");yield return brief;
+
+            if(emptyWallet)simulation.EmptyGuideReviewWallet();
+            Touch(emptyWallet?"valider":"annuler");
+            if(emptyWallet)WalkAssert(simulation.CoinsCents==0,"aucun débit du renommage de fin à zéro pièce");
+            yield return brief;
+            string expectedName=emptyWallet?trialName:originalName;
+            int renameUsed=emptyWallet?WelcomeGuideFlow.GuideRenameUsedFlag:0;
+            WalkAssert(StationName==expectedName&&(GuideFlags&WelcomeGuideFlow.GuideRenameUsedFlag)==renameUsed,
+                "le nom et la gratuité utilisée correspondent à la décision du joueur");
             WalkAssert((GuideFlags&2)!=0&&!hud.GuideVisible&&!GuideActorVisible&&!GuideFollowing&&!simulation.GuideAidEnabled,
                 "fin naturelle persiste et retire Léa, commandes caméra et HUD");
-            ClearMap(cost,"guide fini");Take("10-Fin");
+            var renameRecord=ValleyRecord.Capture(simulation,Options(),0);
+            renameRecord.revision=1;
+            renameRecord=ValleyFormat.Decode(ValleyFormat.Encode(renameRecord),false,out _);
+            WalkAssert(renameRecord.options.name==expectedName&&(renameRecord.options.guideFlags&2)!=0&&
+                (renameRecord.options.guideFlags&WelcomeGuideFlow.GuideRenameUsedFlag)==renameUsed,
+                "le nom et les drapeaux de fin du profil survivent à la sérialisation");
+            ClearMap(cost,"guide fini");Take("12-Guide-termine");
             yield return brief;
+            if(emptyWallet)
+            {
+                Touch("reglages");yield return brief;
+                Touch("renommer");yield return brief;
+                simulation.EmptyGuideReviewWallet();
+                root.Q<TextField>("nom-station").value="Val du Soleil";
+                WalkAssert(simulation.SignPriceCents>0&&!Ready("valider")&&StationName==expectedName,
+                    "un autre nom reste payant depuis les réglages");
+                NoBuy(cost,"renommage payant dans les réglages");
+            }
             Debug.Log($"GUIDE WALK REVIEW t{simulation.Tick} debit={simulation.SpentCents} niveau={level+1}");
         }
     }

@@ -11,10 +11,11 @@ SEAL = Path("SnowliftGuideV7.sha256")
 HEADER = "Snowlift Guide V7\n"
 AUTOS = ("../ArriveesAutos/Autos.patch", ())
 NEIGE = "../Neige/Station.patch"
+RENOMMAGE = ("Renommage.patch", ())
 PATCHES = {
-    "Windows": (AUTOS, (NEIGE, ())),
+    "Windows": (AUTOS, (NEIGE, ()), RENOMMAGE),
     "Mobile": (AUTOS, (NEIGE, ("--exclude=Assets/Snowlift/UI/ValleyHud.Settings.cs",)),
-               ("../Neige/ReglagesMobile.patch", ())),
+               ("../Neige/ReglagesMobile.patch", ()), RENOMMAGE),
 }
 
 

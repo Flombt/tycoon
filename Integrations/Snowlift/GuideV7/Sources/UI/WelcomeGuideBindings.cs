@@ -102,7 +102,7 @@ namespace Snowlift
             shownGuide=cue;
             GuideVisible=true;
             welcomeGuide.Present(cue.Title,description,button,cue.Progress,LargeText,
-                host.ReducedMotion,Screen.width<=390 || panelHeight<=660);
+                host.ReducedMotion,Screen.width<=390 || panelHeight<=660,cue.Action==GuideAction.Finish);
             RefreshGuideMap(cue);
             if (tracedGuide!=cue.Stage)
             {
@@ -129,6 +129,12 @@ namespace Snowlift
             HideWelcomeGuide();
         }
 
+        void RememberGuideRename()
+        {
+            var owner=GuideOwner;
+            owner.SetGuide(owner.GuideFlags|WelcomeGuideFlow.GuideRenameUsedFlag,owner.GuideStartTick);
+        }
+
         void ToggleGuide()
         {
             if (!GuideCanConfigure) return;
@@ -137,7 +143,8 @@ namespace Snowlift
                 GuideOwner.SetGuide(flags|GuideDismissed,GuideOwner.GuideStartTick);
             else
             {
-                GuideOwner.SetGuide(GuideEligible,sim.Tick);
+                int usedRename=flags&WelcomeGuideFlow.GuideRenameUsedFlag;
+                GuideOwner.SetGuide(GuideEligible|usedRename,sim.Tick);
                 welcomeGuide?.ResetPresentation();
             }
             tracedGuide=null;
@@ -206,7 +213,10 @@ namespace Snowlift
                     break;
                 case GuideAction.Office:
                     GuideOwner.StopGuideFollow(); GuideOwner.OpenOffice(); break;
-                case GuideAction.Finish: DismissWelcomeGuide(); break;
+                case GuideAction.Finish:
+                    DismissWelcomeGuide();
+                    ShowName(fromGuide:true);
+                    break;
             }
             RefreshWelcomeGuide();
         }
