@@ -1,0 +1,10 @@
+{
+  "titre": "Préparer des copies de rendus PNG sans textes ni données EXIF",
+  "controle": "11 tests réussis sous Windows avec et sans modules tiers. Vues portrait, paysage et carrées, palette, transparence, collision de noms et bloc corrompu. Deux rendus de 720 × 456 relus par le décodeur de la fabrique et Pillow, 605 octets retirés par copie, pixels et profil de couleur identiques. Les originaux restent intacts et le contrôle Git ne relève plus de chemin privé.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-capitalisation/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/comparaison.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_comparaison.py"
+  ]
+}

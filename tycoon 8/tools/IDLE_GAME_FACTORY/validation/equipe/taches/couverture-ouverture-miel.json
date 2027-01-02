@@ -1,0 +1,7 @@
+{
+  "titre": "Miel en vol · servir le premier billet en cinq secondes au guichet",
+  "controle": "Seule la durée du guichet au premier niveau passe de 8 à 5 s. Sans achat, les premières ventes de l’accueil, de l’envol et des gaufres interviennent respectivement à 46,567 s, 114,933 s et 129,667 s. Huit achats en moins de trois minutes, sept profils et épreuve de quarante minutes réussis. Aucun réglage de véhicule modifié.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/exemples/miel-en-vol.json"
+  ]
+}

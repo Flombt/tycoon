@@ -1,0 +1,27 @@
+{
+  "titre": "Relier les défauts de production à leurs responsables, aux contrôles et aux sources",
+  "controle": "75 ajouts et 6 anciennes fiches enrichies, aucun titre antérieur supprimé. Sources de chaque ajout présentes et 13 repères relus. Contrôle du kit, 264 tests avec les dépendances d’image et revue indépendante de la prévention sur les preuves Windows, Blender et Unity.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/concept.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/equipe.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/essais.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/modeles.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/premier-jeu.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/terrain.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-boutique/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-capitalisation/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-cycles/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-evenements/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-exploration/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-parking/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-premiere-minute/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/mecaniques/README.md",
+    "IDLE_GAME_FACTORY/validation/equipe/README.md",
+    "IDLE_GAME_FACTORY/validation/parkings/README.md",
+    "IDLE_GAME_FACTORY/validation/qa3d/README.md",
+    "IDLE_GAME_FACTORY/validation/unity/README.md"
+  ]
+}

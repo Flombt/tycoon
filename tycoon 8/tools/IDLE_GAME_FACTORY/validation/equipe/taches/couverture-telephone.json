@@ -1,0 +1,15 @@
+{
+  "titre": "Préparer hors ligne un dossier de diagnostic mobile distinct du jeu",
+  "controle": "Contrôler le projet généré et la copie fraîche. Comparer les empreintes avec Python et C#, rejeter une substitution et une configuration privée. Aucune compilation ou installation mobile.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/telephone.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/__main__.py",
+    "IDLE_GAME_FACTORY/usine/equipe.py",
+    "IDLE_GAME_FACTORY/usine/telephone.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_telephone.py",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Editor/ParkAuthoring.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Editor/ParkPhoneInputs.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Editor/ParkPhoneInputs.cs.meta"
+  ]
+}

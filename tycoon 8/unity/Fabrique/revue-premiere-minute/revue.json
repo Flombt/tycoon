@@ -1,0 +1,97 @@
+{
+    "verifie": [
+        "Ouverture · parc prêt et vide, première voiture puis premiers passagers",
+        "Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran",
+        "Vue haut droite · ouverture · 28 px à droite pour 100 px de montée",
+        "Simulation à la capture · 1 véhicule(s) en mouvement, 0 en activité",
+        "Mise en route · 3 visiteurs, 3 ensembles, 1 mécanisme(s)",
+        "Activité et service payants ouverts dès le départ",
+        "Premier pas · parc prêt, sans visiteur ni voiture garée",
+        "caddies · 13 passages en 180 s · 52 pièces · première vente à 40.4 s",
+        "primeurs · 11 passages en 180 s · 55 pièces · première vente à 74.7 s",
+        "boulangerie · 1 passage en 180 s · 4 pièces · première vente à 156.6 s",
+        "Prochaine attraction · Allées de l’épicerie",
+        "Point d’information visible et cliquable, fiche de l’entrée, retour au répertoire et solde intact",
+        "Repère d’agrandissement · Fruits et légumes · fiche ouverte sans débit",
+        "Premier achat accessible, payé par le HUD et appliqué en partie normale"
+    ],
+    "defauts": [],
+    "mesures": [
+        {
+            "nom": "premiere_voiture_s",
+            "valeur": 0.10000000149011612
+        },
+        {
+            "nom": "premiere_voiture_ecran_s",
+            "valeur": 2.7666666507720949
+        },
+        {
+            "nom": "premiere_voiture_vue_s",
+            "valeur": 3.5999999046325685
+        },
+        {
+            "nom": "premiere_voiture_marge_pct",
+            "valeur": 11.416259765625
+        },
+        {
+            "nom": "premiere_voiture_taille_px",
+            "valeur": 33.012237548828128
+        },
+        {
+            "nom": "premiers_visiteurs_s",
+            "valeur": 10.5
+        },
+        {
+            "nom": "haut_caddies",
+            "valeur": 0.6401377320289612
+        },
+        {
+            "nom": "haut_primeurs",
+            "valeur": 0.8514102697372437
+        },
+        {
+            "nom": "haut_boulangerie",
+            "valeur": 0.7648807764053345
+        },
+        {
+            "nom": "amorce_pas",
+            "valeur": 0.0
+        },
+        {
+            "nom": "premiere_vente_pas_caddies",
+            "valeur": 1211.0
+        },
+        {
+            "nom": "premiere_vente_pas_primeurs",
+            "valeur": 2242.0
+        },
+        {
+            "nom": "premiere_vente_pas_boulangerie",
+            "valeur": 4698.0
+        },
+        {
+            "nom": "transition du sol · durée max s",
+            "valeur": 0.0
+        },
+        {
+            "nom": "transition du sol · image la plus lente ms",
+            "valeur": 0.0
+        }
+    ],
+    "termine": true,
+    "masquee": false,
+    "premiereMinute": true,
+    "integrale": false,
+    "achat": {
+        "lieu": "Fruits et légumes",
+        "action": "Améliorer",
+        "prix": 4,
+        "avant": 4,
+        "apres": 0,
+        "apresEffet": 0,
+        "niveauAvant": 1,
+        "niveauApres": 2,
+        "secondes": 40.36666488647461,
+        "verifie": true
+    }
+}

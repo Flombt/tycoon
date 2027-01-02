@@ -1,0 +1,12 @@
+{
+  "titre": "Laisser respirer le ticket Gains ×2",
+  "controle": "La revue du jeu compare texte, icône et pointillé du ticket sur trois formats d'écran, en texte normal et agrandi, bonus actif ou non, et refuse un contact ou un texte décentré. Framework recompilé, contrôle et ticket pas encore exécutés dans une partie.",
+  "livrables": [
+    ".claude/skills/tycoon-interface/SKILL.md",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/Interface/Hud.uss",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/Interface/HudControl.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/Interface/HudDockArt.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkHud.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkReview.cs"
+  ]
+}

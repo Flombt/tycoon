@@ -1,0 +1,276 @@
+{
+ "mode_d_emploi": {
+  "ecriture": "Une phrase propre au jeu par case. Une case vide, trop courte ou recopiée est refusée.",
+  "references": "3 planches du niveau attendu et 2 autres images du dépôt. retenu : 6 mots au moins.",
+  "regles": "Pour chaque skill lu, ce que ce jeu en applique : 6 mots au moins.",
+  "evenement": "2 idées, une seule retenue. L'idée retenue reprend le titre de « evenement » du concept. raison : 6 mots au moins.",
+  "rappel": "jalon : une phrase. ouvre : identifiant d'un bâtiment du concept, « parc » ou « parking ».",
+  "parking": "8 mots au moins : le terrain, puis pourquoi ce plan. À écrire après « usine parkings choisir <jeu> ».",
+  "batiments": "Une entrée par bâtiment, ajoutée dès que le concept est accepté. silhouette et toit_facade : 5 mots. objets : 3 noms différents. mouvement : 3 mots.",
+  "paysage": "avant : ce qui paraissait pauvre. change : ce qui a été réglé. 8 mots au moins chacun.",
+  "suivi": "du et au : départ et arrivée. images : 2 au moins, « suivi/07 » ou « revue/1-vehicule ». constat : 6 mots au moins.",
+  "limites": "Ce qui est vérifié et ce qui ne l'est pas : 4 mots au moins. plaisir : dire si une personne neuve a joué."
+ },
+ "references": [
+  {
+   "image": ".agents/skills/idle-game-factory/references/captures/qualite/paysage.png",
+   "retenu": "Forêt dense en bosquets serrés, clairières nettes et gros rocher repère qui guide le regard."
+  },
+  {
+   "image": ".agents/skills/idle-game-factory/references/captures/qualite/parking.png",
+   "retenu": "Places rangées sans trou, flèches au sol, bordures plantées et kiosque-horloge près de l’entrée."
+  },
+  {
+   "image": ".agents/skills/idle-game-factory/references/captures/qualite/office.png",
+   "retenu": "Un vrai bâtiment au toit épais, enseigne OFFICE lisible et pastille d’information visible de loin."
+  },
+  {
+   "image": ".agents/skills/idle-game-factory/references/captures/via-ferrata/depart.jpg",
+   "retenu": "Au départ, peu de bâtiments mais un parvis clôturé complet et la route juste dessous."
+  },
+  {
+   "image": ".agents/skills/idle-game-factory/references/captures/via-ferrata/canyoning-niveau-5.jpg",
+   "retenu": "Au niveau cinq, un grand volume unique mêle relief, action des visiteurs et mobilier du métier."
+  }
+ ],
+ "regles": {
+  "tycoon-initiative": "Les rayons, le village et les prix sont choisis sans questionner, tout part du mot supermarché.",
+  "tycoon-premiere-minute": "Deux achats concurrents à deux billets : une place de plus aux légumes ou un second comptoir de caddies.",
+  "tycoon-accueil": "L’accueil des caddies est ouvert et vide, la première voiture arrive avant cinq secondes sur un parking fini.",
+  "tycoon-exploration": "Trois quartiers montent vers le haut à droite, avec château d’eau et collines comme repères lointains.",
+  "tycoon-cycles": "La ronde des caddies et la démo du chef partent à plein ou deux secondes après la dernière montée."
+ },
+ "evenement": [
+  {
+   "idee": "Camion du maraîcher",
+   "raison": "Il livre les cageots des étals et paie son emplacement du jour.",
+   "retenue": true
+  },
+  {
+   "idee": "Semaine anniversaire du magasin",
+   "raison": "Une fête sans véhicule resterait invisible sur la route et au parking.",
+   "retenue": false
+  }
+ ],
+ "rappel": {
+  "jalon": "Les gains d’absence suffisent pour ouvrir les allées de l’épicerie.",
+  "ouvre": "epicerie"
+ },
+ "parking": "Terrain plat de 52 × 32 m devant l’entrée : le grand mail de supermarché gare la première voiture en quinze secondes, contre trente et une avec la boucle en épis essayée d’abord.",
+ "batiments": {
+  "caddies": {
+   "silhouette": "Petite maison de brique basse avec son arche à droite",
+   "toit_facade": "Toit vert à pignon, auvent rayé rouge et crème en façade",
+   "objets": [
+    "caddies emboîtés",
+    "guichet",
+    "ardoise du jour"
+   ],
+   "mouvement": "les clients prennent un caddie"
+  },
+  "primeurs": {
+   "silhouette": "Étal double en pente sous deux parasols ronds",
+   "toit_facade": "Toiles rayées rouge et verte au-dessus des cageots inclinés",
+   "objets": [
+    "cageots de fruits",
+    "parasols",
+    "potager"
+   ],
+   "mouvement": "les clients se penchent sur les cageots"
+  },
+  "boulangerie": {
+   "silhouette": "Maisonnette trapue coiffée d’un croissant géant doré",
+   "toit_facade": "Toit orange à deux pans et auvent rayé jaune et blanc",
+   "objets": [
+    "croissant géant",
+    "paniers de baguettes",
+    "cheminée du four"
+   ],
+   "mouvement": "la file avance au comptoir"
+  },
+  "epicerie": {
+   "silhouette": "Rayon central bas devant un long mur garni",
+   "toit_facade": "Mur de brique à étagères coiffé d’un auvent vert rayé",
+   "objets": [
+    "gondole",
+    "caddies pleins",
+    "conserves"
+   ],
+   "mouvement": "les clients poussent leur caddie"
+  },
+  "cremerie": {
+   "silhouette": "Boutique à toit plat portant un énorme quartier de fromage",
+   "toit_facade": "Bordure crénelée jaune et ivoire au-dessus d’un auvent rayé",
+   "objets": [
+    "fromage à trous",
+    "bouteille de lait",
+    "meules empilées"
+   ],
+   "mouvement": "le crémier sert au comptoir"
+  },
+  "toilettes": {
+   "silhouette": "Bloc bas et allongé sous une pyramide de rouleaux",
+   "toit_facade": "Toit vert d’eau débordant et cabines ouvertes en façade",
+   "objets": [
+    "rouleaux géants",
+    "cabines",
+    "jardinières"
+   ],
+   "mouvement": "les clients entrent dans les cabines"
+  },
+  "surgeles": {
+   "silhouette": "Bacs blancs alignés sous une arche de glace",
+   "toit_facade": "Arche de neige à stalactites, sans toit ni mur",
+   "objets": [
+    "bacs givrés",
+    "glaçons",
+    "surgelés colorés"
+   ],
+   "mouvement": "les clients fouillent les bacs"
+  },
+  "poissonnerie": {
+   "silhouette": "Étal bleu dont le toit ondule sous un grand poisson",
+   "toit_facade": "Trois vagues turquoise et cobalt au-dessus de l’auvent rayé",
+   "objets": [
+    "poisson géant",
+    "glacière",
+    "paniers de la pêche"
+   ],
+   "mouvement": "le poissonnier sert la file"
+  },
+  "cafe": {
+   "silhouette": "Kiosque de bois coiffé d’une tasse fumante et de sacs de café",
+   "toit_facade": "Toit brun en bardeaux et auvent rayé framboise",
+   "objets": [
+    "tasse géante",
+    "sacs de café",
+    "torréfacteurs"
+   ],
+   "mouvement": "le barista sert les cafés"
+  },
+  "chef": {
+   "silhouette": "Cuisine ouverte sous une toque géante, face aux bancs",
+   "toit_facade": "Auvent sarcelle sur poteaux et mur de faïence en damier",
+   "objets": [
+    "poêle et œuf géants",
+    "toque",
+    "moulins à sel et poivre"
+   ],
+   "mouvement": "le public s’assoit en groupe"
+  },
+  "pause": {
+   "silhouette": "Terrasse ouverte sous de grandes rondelles d’agrumes",
+   "toit_facade": "Parasols orange, citron et pamplemousse, puis une pergola feuillue",
+   "objets": [
+    "parasols agrumes",
+    "fontaine à limonade",
+    "cageots empilés"
+   ],
+   "mouvement": "les clients se reposent"
+  },
+  "grand-rayon": {
+   "silhouette": "Rayonnage géant à deux étages ceinturé d’un tapis",
+   "toit_facade": "Étages orange ouverts sans toit, enseigne sombre au sommet",
+   "objets": [
+    "boîtes géantes",
+    "tapis roulant",
+    "caddies à passagers"
+   ],
+   "mouvement": "les caddies grimpent la rampe"
+  },
+  "ronde": {
+   "silhouette": "Plateau rond au ras du sol sous une toile pointue",
+   "toit_facade": "Chapiteau rayé rouge et crème coiffé d’un cabas garni",
+   "objets": [
+    "caddies poussés",
+    "colonnes de conserves",
+    "portique"
+   ],
+   "mouvement": "les clients tournent avec leur caddie"
+  },
+  "jouets": {
+   "silhouette": "Boutique à toit plat où trône un ours en peluche",
+   "toit_facade": "Bordure de cubes colorés et auvent rayé violet et jaune",
+   "objets": [
+    "ours géant",
+    "pile de cubes",
+    "fusée"
+   ],
+   "mouvement": "les vendeurs servent les familles"
+  }
+ },
+ "paysage": {
+  "avant": "La recette de départ semait les mêmes essences dans les huit secteurs, sans cultures ni repères. Aux premières vues larges, deux zones restaient nues (22/-124 et 18/44) et des falaises rouges avec un pont de singe fermaient le marché, hors sujet pour un supermarché.",
+  "change": "Une ceinture maraîchère : vergers roses et étang à l'ouest, boulaies et mare au nord-est, rochers repères au nord. Au sud, les champs orangés répétés ont laissé place à des vergers en fleurs alignés, des rangs de petits fruits, des haies et quelques labours ; les blés, invisibles de loin, ont été retirés. La sapinière du nord est mêlée de bouleaux et de feuillus. Entre les bâtiments, la pelouse est d'un vert uni, sans ombre d'arbre disparu. Les falaises sont remplacées par un cabas géant et une pyramide de conserves reliés par une guirlande. Chaque quartier a aussi son mobilier : cageots et cabas géant au marché, bancs rayés et citronniers au deuxième, caddies fleuris et bancs-tapis au troisième. Les parcelles des boutiques ont reçu de grands massifs fleuris ronds et un jardin propre à chaque métier, au contour arrondi et sans grille : potager mêlé, blé, foin et bidons de lait, courges, sable et tonneaux, caféiers, jouets, neige et sapins, aromates, lavande. Le mobilier des allées est décalé et parfois absent, pour ne plus former de file régulière. La clairière au nord du troisième quartier a reçu des bouleaux, des rochers et un pré fleuri, et les vergers en rangs sont moins nombreux."
+ },
+ "suivi": {
+  "visiteur": {
+   "du": "la voiture violette garée, image 02",
+   "au": "le retour vers le parking, images 25 à 28",
+   "images": [
+    "suivi/03",
+    "suivi/04",
+    "suivi/05",
+    "suivi/08",
+    "suivi/09",
+    "suivi/12",
+    "suivi/15",
+    "suivi/27"
+   ],
+   "constat": "La famille descend, prend le passage piéton, rejoint le guichet des caddies où le cadran tourne, paie, puis monte vers l'étal de légumes. Des clients reviennent ensuite au parking par le même passage. À ce zoom, une personne isolée ne se distingue pas toujours d'une autre."
+  },
+  "voiture": {
+   "du": "la route, image 01",
+   "au": "la route vers la gauche, image 26",
+   "images": [
+    "suivi/01",
+    "suivi/02",
+    "suivi/24",
+    "suivi/25",
+    "suivi/26"
+   ],
+   "constat": "La voiture violette entre dès l'ouverture et se gare dans une place tracée. Sa place est libérée à l'image 25, où une voiture violette longe l'allée, puis roule sur la route à l'image 26, sans toucher les voisines. Une voiture jaune fait de même aux images 31 et 32."
+  },
+  "navette": {
+   "du": "la route le long du parvis",
+   "au": "son arrêt à gauche du parvis",
+   "images": [
+    "revue/1-visite-navette",
+    "revue/5-route"
+   ],
+   "constat": "Elle existe à partir d'un parking amélioré : la partie filmée ne la montre donc pas. Vue à l'arrêt dans la revue, à distance du camion ; son trajet est contrôlé sur 245 positions à l'écran, sans collision, mais je ne l'ai pas suivi en continu."
+  },
+  "evenement": {
+   "du": "l'arrivée du camion, image 06",
+   "au": "la cour vide, image 21",
+   "images": [
+    "suivi/06",
+    "suivi/07",
+    "suivi/19",
+    "suivi/20",
+    "suivi/21",
+    "revue/1-evenement"
+   ],
+   "constat": "Le camion du maraîcher se gare dans sa cour et le bouton Prime s'affiche. Il manœuvre à l'image 20 et la cour est vide à l'image 21, bouton disparu. La revue suit son départ en entier, sans contact avec le mobilier du parvis."
+  },
+  "attraction": {
+   "du": "l'attente sous le portique",
+   "au": "le tour sur les caddies",
+   "images": [
+    "revue/3-ouverture-ronde",
+    "revue/6-file-courte-ronde-1",
+    "revue/6-plein-ronde-1",
+    "revue/6-cycle-ronde",
+    "revue/6-plein-ronde-5",
+    "revue/7-passagers"
+   ],
+   "constat": "Les clients attendent devant le portique, s'assoient dans les caddies et le cadran avance pendant le tour. Au niveau cinq, le manège a doublé de largeur et la file se range sur deux lignes. Au Grand Rayon, les clients montent le tapis assis dans leur caddie."
+  }
+ },
+ "limites": {
+  "rendu": "Images regardées sur Mac, au format 486 × 864. La version Windows n'a pas pu être ouverte ici.",
+  "son": "Sons fabriqués et mesurés par la chaîne, mais personne ne les a écoutés.",
+  "telephone": "Aucun téléphone ni tablette essayé, seulement des tailles d'écran simulées.",
+  "plaisir": "Aucune personne neuve n'a joué. Rythme jugé par sept joueurs simulés et trois minutes filmées."
+ }
+}

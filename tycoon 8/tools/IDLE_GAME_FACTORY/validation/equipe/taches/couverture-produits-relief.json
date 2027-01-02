@@ -1,0 +1,14 @@
+{
+  "titre": "Distinguer ce que vend chaque comptoir dès la conception et construire deux produits en relief",
+  "controle": "Le comparateur couvre les boissons, les couleurs après retouches et les objets par défaut. Les tests de finition Blender ont rouvert dix modèles à la hauteur minimale, contrôlé les faces et le dégagement du toit. Un kiosque étroit qui ratait le seuil de silhouette au dernier niveau le respecte avec deux lanternons. 53 tests de finition, concept et démarche ont réussi avant l’ajout de la lecture compacte.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/concept.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/modeles.md",
+    "IDLE_GAME_FACTORY/atelier/gabarits.py",
+    "IDLE_GAME_FACTORY/atelier/themes.py",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/conception.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_concept.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_finition.py"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "titre": "Publier le bilan de couverture, les 58 constats et les comparaisons illustrées",
+  "controle": "Grille de 58 opérations relue deux fois sur quatre autres concepts. 300 paires et 3 000 chiffres recoupés. 36 révisions associées à 50 fiches et 28 contrôles. PDF de 12 pages et 14 images aux pixels vérifiés dans le PDF et les deux HTML. Deux éditions HTML du bilan testées à six largeurs, recherche, filtres, agrandissement et CSV concordant. 433 tests Windows réussis sur la dernière révision technique.",
+  "livrables": [
+    "README.md",
+    "docs/experiences/miel-en-vol/FLUX.csv",
+    "docs/experiences/miel-en-vol/JOURNAL-SUITE.md",
+    "docs/experiences/miel-en-vol/PROGRES.md",
+    "docs/experiences/miel-en-vol/PROGRESSION.md",
+    "docs/experiences/miel-en-vol/RAPPORT.html",
+    "docs/experiences/miel-en-vol/RAPPORT.pdf",
+    "docs/experiences/miel-en-vol/README.md",
+    "docs/experiences/miel-en-vol/SUIVI.html",
+    "docs/experiences/miel-en-vol/SUIVI.md",
+    "docs/experiences/miel-en-vol/grille.json",
+    "docs/experiences/miel-en-vol/preuves/appuis-apres.png",
+    "docs/experiences/miel-en-vol/preuves/appuis-avant.png",
+    "docs/experiences/miel-en-vol/preuves/arrivee-apres.png",
+    "docs/experiences/miel-en-vol/preuves/arrivee-avant.png",
+    "docs/experiences/miel-en-vol/preuves/cabines-apres.png",
+    "docs/experiences/miel-en-vol/preuves/cabines-avant.png",
+    "docs/experiences/miel-en-vol/preuves/cadrans-apres.png",
+    "docs/experiences/miel-en-vol/preuves/cadrans-avant.png",
+    "docs/experiences/miel-en-vol/preuves/guichet-apres.png",
+    "docs/experiences/miel-en-vol/preuves/guichet-avant.png",
+    "docs/experiences/miel-en-vol/preuves/office-apres.png",
+    "docs/experiences/miel-en-vol/preuves/office-avant.png",
+    "docs/experiences/miel-en-vol/preuves/portique-apres.png",
+    "docs/experiences/miel-en-vol/preuves/portique-avant.png"
+  ]
+}

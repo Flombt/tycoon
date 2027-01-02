@@ -1,0 +1,13 @@
+{
+  "titre": "Conserver le refus d’un contrôle approfondi jusqu’à trente réussites",
+  "controle": "97 tests. Avec la copie du Verger, sept cas avant essai. Un visiteur restant ajouté au résultat réel du cas 28 force le refus et laisse intact le rapport court. Reprise réelle des trente cas, deux rapports concordants, fermeture maximale en 506 s. Les sept résultats de contrôle sont identiques avant et après. Aucun changement de rythme ou de trajet.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/essais.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/chaine.py",
+    "IDLE_GAME_FACTORY/usine/economie.py",
+    "IDLE_GAME_FACTORY/usine/preuves.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_acceleration.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_preuves.py"
+  ]
+}

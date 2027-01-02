@@ -1,0 +1,7 @@
+{
+  "titre": "Varier les gestes dans les nacelles du Verger",
+  "controle": "Dix niveaux de vol contrôlés sur la copie du Verger. Les positions et les accès sont identiques avant et après. Les poses joie et debout alternent. Deux dossiers 3D admis après lecture de 70 vues et de dix planches. Dans la revue 6, le premier et le dernier niveau de chaque nacelle rendent les deux poses. Sept critères visuels favorables après le refus de la cinquième série. La revue des sanitaires reste distincte.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/exemples/modeles/abeilles.py"
+  ]
+}

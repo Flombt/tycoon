@@ -1,0 +1,892 @@
+{
+  "levels": {
+    "1": {
+      "exceptions": [
+        {
+          "kind": "ground",
+          "object": "Structure.001",
+          "max_depth": 0.06,
+          "reason": "Cadre de terrasse. Les poutres de 16 cm sont centrées à 2 cm du sol dans kit.terrasse."
+        },
+        {
+          "kind": "walkable",
+          "object": "Structure.001",
+          "max_top": 0.1,
+          "reason": "Surface praticable. Limite à 10 cm pour le bord de terrasse, contrôle des pieds conservé."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "guichet",
+            "Structure.001"
+          ],
+          "box": [
+            [
+              -2.31,
+              -2,
+              0.06
+            ],
+            [
+              -1.45,
+              -1.5,
+              0.09
+            ]
+          ],
+          "reason": "Pied de caisse posé à 6 cm sur des lames à 9 cm, emboîtement de 3 cm."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Structure",
+            "Toiture"
+          ],
+          "box": [
+            [
+              -2.95,
+              -2.12,
+              2.45
+            ],
+            [
+              -0.41,
+              -1.98,
+              2.5
+            ]
+          ],
+          "reason": "Têtes des deux poteaux avant sous la toile inclinée."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Structure",
+            "Structure.001"
+          ],
+          "box": [
+            [
+              -2.95,
+              -2.12,
+              0
+            ],
+            [
+              -0.41,
+              -0.73,
+              0.09
+            ]
+          ],
+          "reason": "Poteaux traversant le plancher pour prendre appui sur le terrain."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "enseigne",
+            "Portail"
+          ],
+          "box": [
+            [
+              1.95,
+              -2.87,
+              2.67
+            ],
+            [
+              5.05,
+              -2.81,
+              2.7
+            ]
+          ],
+          "reason": "Bord haut de l’enseigne emboîté sur 3 cm dans la traverse du portail."
+        }
+      ],
+      "pivots": {
+        "guichet": [
+          -1.88,
+          -1.75,
+          0.06
+        ],
+        "enseigne": [
+          3.5,
+          -2.91,
+          2.42
+        ]
+      },
+      "open_materials": {
+        "enseigne": [
+          "VF ivoire"
+        ],
+        "Toiture": [
+          "VF creme",
+          "VF corail",
+          "VF turquoise"
+        ]
+      },
+      "shoulder_probe": {
+        "path": "sortie 1",
+        "segment": 1,
+        "joint_x": 0.227,
+        "joint_height": 0.945,
+        "shoulder_radius": 0.078,
+        "lateral_probe": -0.12
+      }
+    },
+    "2": {
+      "exceptions": [
+        {
+          "kind": "walkable",
+          "object": "Structure.003",
+          "max_top": 0.1,
+          "reason": "Terrasse du guichet, contrôle vertical des pieds maintenu."
+        },
+        {
+          "kind": "ground",
+          "object": "Structure.003",
+          "max_depth": 0.06,
+          "reason": "Ancrage du cadre de terrasse prévu par kit.terrasse."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Portail.001",
+            "Structure.003"
+          ],
+          "box": [
+            [
+              1.61,
+              -2.89,
+              -0.0
+            ],
+            [
+              5.24,
+              -2.61,
+              0.1
+            ]
+          ],
+          "reason": "Appui des montants à travers le plancher."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Portail.001",
+            "enseigne.001"
+          ],
+          "box": [
+            [
+              1.95,
+              -2.87,
+              2.503704
+            ],
+            [
+              5.05,
+              -2.81,
+              2.9
+            ]
+          ],
+          "reason": "Fixation de la plaque sur le portail."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Structure.002",
+            "Structure.003"
+          ],
+          "box": [
+            [
+              -3.88,
+              -2.18,
+              0.0
+            ],
+            [
+              0.55,
+              -0.52,
+              0.09
+            ]
+          ],
+          "reason": "Appui des montants à travers le plancher."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Structure.003",
+            "guichet.001"
+          ],
+          "box": [
+            [
+              -3.26,
+              -2.0,
+              0.06
+            ],
+            [
+              -2.4,
+              -1.5,
+              0.09
+            ]
+          ],
+          "reason": "Assise du guichet dans les lames."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Structure.003",
+            "guichet.002"
+          ],
+          "box": [
+            [
+              -1.36,
+              -2.0,
+              0.06
+            ],
+            [
+              -0.5,
+              -1.5,
+              0.09
+            ]
+          ],
+          "reason": "Assise du guichet dans les lames."
+        }
+      ],
+      "pivots": {
+        "guichet.001": [
+          -2.83,
+          -1.75,
+          0.06
+        ],
+        "guichet.002": [
+          -0.93,
+          -1.75,
+          0.06
+        ],
+        "enseigne.001": [
+          3.5,
+          -2.91,
+          2.62
+        ]
+      },
+      "open_materials": {
+        "enseigne.001": [
+          "VF ivoire"
+        ],
+        "Toiture.001": [
+          "VF creme",
+          "VF corail",
+          "VF turquoise"
+        ]
+      }
+    },
+    "3": {
+      "exceptions": [
+        {
+          "kind": "walkable",
+          "object": "Structure.005",
+          "max_top": 0.1,
+          "reason": "Terrasse du guichet, contrôle vertical des pieds maintenu."
+        },
+        {
+          "kind": "ground",
+          "object": "Structure.005",
+          "max_depth": 0.06,
+          "reason": "Ancrage du cadre de terrasse prévu par kit.terrasse."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Portail.002",
+            "Structure.005"
+          ],
+          "box": [
+            [
+              1.595,
+              -2.905,
+              0.0
+            ],
+            [
+              5.24,
+              -2.595,
+              0.1
+            ]
+          ],
+          "reason": "Appui des montants à travers le plancher."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Portail.002",
+            "enseigne.002"
+          ],
+          "box": [
+            [
+              1.95,
+              -2.87,
+              2.803704
+            ],
+            [
+              5.05,
+              -2.81,
+              3.2
+            ]
+          ],
+          "reason": "Fixation de la plaque sur le portail."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Structure.004",
+            "Structure.005"
+          ],
+          "box": [
+            [
+              -4.83,
+              -1.83,
+              0.0
+            ],
+            [
+              1.5,
+              -0.17,
+              0.09
+            ]
+          ],
+          "reason": "Appui des montants à travers le plancher."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Structure.005",
+            "guichet.003"
+          ],
+          "box": [
+            [
+              -4.21,
+              -1.65,
+              0.06
+            ],
+            [
+              -3.35,
+              -1.15,
+              0.09
+            ]
+          ],
+          "reason": "Assise du guichet dans les lames."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Structure.005",
+            "guichet.004"
+          ],
+          "box": [
+            [
+              -2.31,
+              -1.65,
+              0.06
+            ],
+            [
+              -1.45,
+              -1.15,
+              0.09
+            ]
+          ],
+          "reason": "Assise du guichet dans les lames."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Structure.005",
+            "guichet.005"
+          ],
+          "box": [
+            [
+              -0.41,
+              -1.65,
+              0.06
+            ],
+            [
+              0.45,
+              -1.15,
+              0.09
+            ]
+          ],
+          "reason": "Assise du guichet dans les lames."
+        }
+      ],
+      "pivots": {
+        "guichet.003": [
+          -3.78,
+          -1.4,
+          0.06
+        ],
+        "guichet.004": [
+          -1.88,
+          -1.4,
+          0.06
+        ],
+        "guichet.005": [
+          0.02,
+          -1.4,
+          0.06
+        ],
+        "enseigne.002": [
+          3.5,
+          -2.91,
+          2.92
+        ]
+      },
+      "open_materials": {
+        "enseigne.002": [
+          "VF ivoire"
+        ],
+        "Toiture.002": [
+          "VF creme",
+          "VF corail",
+          "VF turquoise"
+        ]
+      }
+    },
+    "4": {
+      "exceptions": [
+        {
+          "kind": "walkable",
+          "object": "Structure.007",
+          "max_top": 0.1,
+          "reason": "Terrasse du guichet, contrôle vertical des pieds maintenu."
+        },
+        {
+          "kind": "ground",
+          "object": "Structure.007",
+          "max_depth": 0.06,
+          "reason": "Ancrage du cadre de terrasse prévu par kit.terrasse."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Portail.003",
+            "Structure.007"
+          ],
+          "box": [
+            [
+              1.28,
+              -3.17,
+              0.0
+            ],
+            [
+              5.24,
+              -2.4,
+              0.1
+            ]
+          ],
+          "reason": "Appui des montants à travers le plancher."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Portail.003",
+            "enseigne.003"
+          ],
+          "box": [
+            [
+              2.0,
+              -2.92,
+              3.343814
+            ],
+            [
+              5.0,
+              -2.85,
+              3.61
+            ]
+          ],
+          "reason": "Fixation de la plaque sur le portail."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Structure.006",
+            "Structure.007"
+          ],
+          "box": [
+            [
+              -6.35,
+              -1.83,
+              0.0
+            ],
+            [
+              1.88,
+              -0.17,
+              0.09
+            ]
+          ],
+          "reason": "Appui des montants à travers le plancher."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Structure.007",
+            "Toiture.003"
+          ],
+          "box": [
+            [
+              -6.38,
+              0.02,
+              0.0
+            ],
+            [
+              1.88,
+              0.18,
+              0.09
+            ]
+          ],
+          "reason": "Appui des montants à travers le plancher."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Structure.007",
+            "guichet.006"
+          ],
+          "box": [
+            [
+              -5.73,
+              -1.65,
+              0.06
+            ],
+            [
+              -4.87,
+              -1.15,
+              0.09
+            ]
+          ],
+          "reason": "Assise du guichet dans les lames."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Structure.007",
+            "guichet.007"
+          ],
+          "box": [
+            [
+              -3.83,
+              -1.65,
+              0.06
+            ],
+            [
+              -2.97,
+              -1.15,
+              0.09
+            ]
+          ],
+          "reason": "Assise du guichet dans les lames."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Structure.007",
+            "guichet.008"
+          ],
+          "box": [
+            [
+              -1.93,
+              -1.65,
+              0.06
+            ],
+            [
+              -1.07,
+              -1.15,
+              0.09
+            ]
+          ],
+          "reason": "Assise du guichet dans les lames."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Structure.007",
+            "guichet.009"
+          ],
+          "box": [
+            [
+              -0.03,
+              -1.65,
+              0.06
+            ],
+            [
+              0.83,
+              -1.15,
+              0.09
+            ]
+          ],
+          "reason": "Assise du guichet dans les lames."
+        }
+      ],
+      "pivots": {
+        "guichet.006": [
+          -5.3,
+          -1.4,
+          0.06
+        ],
+        "guichet.007": [
+          -3.4,
+          -1.4,
+          0.06
+        ],
+        "guichet.008": [
+          -1.5,
+          -1.4,
+          0.06
+        ],
+        "guichet.009": [
+          0.4,
+          -1.4,
+          0.06
+        ],
+        "enseigne.003": [
+          3.5,
+          -2.95,
+          3.3
+        ]
+      },
+      "open_materials": {
+        "enseigne.003": [
+          "VF ivoire"
+        ],
+        "Toiture.003": [
+          "VF creme",
+          "VF corail",
+          "VF turquoise"
+        ]
+      }
+    },
+    "5": {
+      "exceptions": [
+        {
+          "kind": "walkable",
+          "object": "Structure.009",
+          "max_top": 0.1,
+          "reason": "Terrasse du guichet, contrôle vertical des pieds maintenu."
+        },
+        {
+          "kind": "ground",
+          "object": "Structure.009",
+          "max_depth": 0.06,
+          "reason": "Ancrage du cadre de terrasse prévu par kit.terrasse."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Portail.004",
+            "Structure.009"
+          ],
+          "box": [
+            [
+              1.28,
+              -3.17,
+              0.0
+            ],
+            [
+              5.24,
+              -2.4,
+              0.1
+            ]
+          ],
+          "reason": "Appui des montants à travers le plancher."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Portail.004",
+            "enseigne.004"
+          ],
+          "box": [
+            [
+              2.0,
+              -2.92,
+              3.493814
+            ],
+            [
+              5.0,
+              -2.85,
+              3.76
+            ]
+          ],
+          "reason": "Fixation de la plaque sur le portail."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Structure.008",
+            "Structure.009"
+          ],
+          "box": [
+            [
+              -6.8,
+              -1.83,
+              0.0
+            ],
+            [
+              1.88,
+              -0.17,
+              0.09
+            ]
+          ],
+          "reason": "Appui des montants à travers le plancher."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Structure.009",
+            "Toiture.004"
+          ],
+          "box": [
+            [
+              -6.83,
+              0.02,
+              0.0
+            ],
+            [
+              1.88,
+              0.18,
+              0.09
+            ]
+          ],
+          "reason": "Appui des montants à travers le plancher."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Structure.009",
+            "guichet.010"
+          ],
+          "box": [
+            [
+              -6.3097,
+              -1.65,
+              0.06
+            ],
+            [
+              -5.465,
+              -1.15,
+              0.09
+            ]
+          ],
+          "reason": "Assise du guichet dans les lames."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Structure.009",
+            "guichet.011"
+          ],
+          "box": [
+            [
+              -4.715,
+              -1.65,
+              0.06
+            ],
+            [
+              -3.855,
+              -1.15,
+              0.09
+            ]
+          ],
+          "reason": "Assise du guichet dans les lames."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Structure.009",
+            "guichet.012"
+          ],
+          "box": [
+            [
+              -3.105,
+              -1.65,
+              0.06
+            ],
+            [
+              -2.2681,
+              -1.15,
+              0.09
+            ]
+          ],
+          "reason": "Assise du guichet dans les lames."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Structure.009",
+            "guichet.013"
+          ],
+          "box": [
+            [
+              -1.495,
+              -1.65,
+              0.06
+            ],
+            [
+              -0.635,
+              -1.15,
+              0.09
+            ]
+          ],
+          "reason": "Assise du guichet dans les lames."
+        },
+        {
+          "kind": "joint",
+          "objects": [
+            "Structure.009",
+            "guichet.014"
+          ],
+          "box": [
+            [
+              0.1292,
+              -1.65,
+              0.06
+            ],
+            [
+              0.975,
+              -1.15,
+              0.09
+            ]
+          ],
+          "reason": "Assise du guichet dans les lames."
+        }
+      ],
+      "pivots": {
+        "guichet.010": [
+          -5.89,
+          -1.4,
+          0.06
+        ],
+        "guichet.011": [
+          -4.28,
+          -1.4,
+          0.06
+        ],
+        "guichet.012": [
+          -2.67,
+          -1.4,
+          0.06
+        ],
+        "guichet.013": [
+          -1.07,
+          -1.4,
+          0.06
+        ],
+        "guichet.014": [
+          0.55,
+          -1.4,
+          0.06
+        ],
+        "enseigne.004": [
+          3.5,
+          -2.95,
+          3.45
+        ]
+      },
+      "open_materials": {
+        "enseigne.004": [
+          "VF lueur"
+        ],
+        "Toiture.004": [
+          "VF creme",
+          "VF corail",
+          "VF turquoise"
+        ]
+      }
+    }
+  }
+}

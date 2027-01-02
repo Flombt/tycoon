@@ -1,0 +1,14 @@
+{
+  "titre": "Retirer les chemins personnels des modèles publiés",
+  "controle": "Objets, maillages, UV, matières et positions identiques dans Blender avant et après. La garde Git refuse un FBX ou un .blend compressé qui contient un dossier personnel. L’historique antérieur n’est pas réécrit.",
+  "livrables": [
+    "Integrations/Snowlift/Heliport/Alouette.blend",
+    "Integrations/Snowlift/Visiteurs/Blender/SV_Rider-04.fbx",
+    "Integrations/Snowlift/Visiteurs/Blender/Skieurs-ValDesPins-04.blend",
+    "Integrations/Snowlift/Visiteurs/sources.json",
+    "IDLE_GAME_FACTORY/usine/garde_git.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_git.py",
+    "IDLE_GAME_FACTORY/validation/equipe/GIT.md",
+    "IDLE_GAME_FACTORY/defauts.json"
+  ]
+}

@@ -1,0 +1,1523 @@
+{
+ "levels": {
+  "1": {
+   "exceptions": [
+    {
+     "kind": "seat",
+     "object": "Assise",
+     "max_top": 0.892,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.002",
+     "max_top": 0.057,
+     "reason": "Surface foulée par les visiteurs, haute de 6 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.001",
+     "max_top": 0.892,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Assise",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       -3.132,
+       2.398,
+       -0.002
+      ],
+      [
+       -0.768,
+       2.702,
+       0.057
+      ]
+     ],
+     "reason": "Assise est posé sur Sol.002, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Assise.001",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       0.768,
+       2.398,
+       -0.002
+      ],
+      [
+       3.132,
+       2.702,
+       0.057
+      ]
+     ],
+     "reason": "Assise.001 est posé sur Sol.002, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Bac fleuri",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       -3.602,
+       1.098,
+       -0.002
+      ],
+      [
+       -2.698,
+       1.502,
+       0.057
+      ]
+     ],
+     "reason": "Bac fleuri est posé sur Sol.002, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Bac fleuri.001",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       2.698,
+       1.098,
+       -0.002
+      ],
+      [
+       3.602,
+       1.502,
+       0.057
+      ]
+     ],
+     "reason": "Bac fleuri.001 est posé sur Sol.002, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fourneau géant",
+      "Plan de travail"
+     ],
+     "box": [
+      [
+       1.018,
+       5.2731,
+       1.4608
+      ],
+      [
+       1.8819,
+       5.5499,
+       1.8165
+      ]
+     ],
+     "reason": "Assemblage fixe de Fourneau géant et Plan de travail, épaisseur commune de 27.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin",
+      "Sol"
+     ],
+     "box": [
+      [
+       -8.2746,
+       -4.7684,
+       -0.002
+      ],
+      [
+       -5.7705,
+       4.027,
+       0.2513
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 24.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin.001",
+      "Sol.001"
+     ],
+     "box": [
+      [
+       5.8563,
+       -4.813,
+       -0.002
+      ],
+      [
+       8.293,
+       4.0905,
+       0.2328
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 23.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.002",
+      "Structure"
+     ],
+     "box": [
+      [
+       1.438,
+       -6.0653,
+       0.0241
+      ],
+      [
+       2.062,
+       -5.9347,
+       0.047
+      ]
+     ],
+     "reason": "Structure est posé sur Sol.002, emboîtement de 1.9 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture",
+      "Toque géante"
+     ],
+     "box": [
+      [
+       -0.374,
+       5.8523,
+       3.1734
+      ],
+      [
+       0.374,
+       6.5724,
+       3.617
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et Toque géante, épaisseur commune de 44.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture",
+      "enseigne"
+     ],
+     "box": [
+      [
+       -2.047,
+       5.23,
+       2.763
+      ],
+      [
+       2.047,
+       5.276,
+       3.0524
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et enseigne, épaisseur commune de 4.2 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "enseigne"
+   ],
+   "open_materials": {
+    "enseigne": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "2": {
+   "exceptions": [
+    {
+     "kind": "seat",
+     "object": "Assise.002",
+     "max_top": 0.892,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.005",
+     "max_top": 0.057,
+     "reason": "Surface foulée par les visiteurs, haute de 6 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.003",
+     "max_top": 0.892,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Assise.002",
+      "Sol.005"
+     ],
+     "box": [
+      [
+       -4.132,
+       1.898,
+       -0.002
+      ],
+      [
+       -0.768,
+       2.202,
+       0.057
+      ]
+     ],
+     "reason": "Assise.002 est posé sur Sol.005, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Assise.003",
+      "Sol.005"
+     ],
+     "box": [
+      [
+       0.768,
+       1.898,
+       -0.002
+      ],
+      [
+       4.132,
+       2.202,
+       0.057
+      ]
+     ],
+     "reason": "Assise.003 est posé sur Sol.005, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Bac fleuri.002",
+      "Sol.005"
+     ],
+     "box": [
+      [
+       -4.602,
+       0.598,
+       -0.002
+      ],
+      [
+       -3.698,
+       1.002,
+       0.057
+      ]
+     ],
+     "reason": "Bac fleuri.002 est posé sur Sol.005, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Bac fleuri.003",
+      "Sol.005"
+     ],
+     "box": [
+      [
+       3.698,
+       0.598,
+       -0.002
+      ],
+      [
+       4.602,
+       1.002,
+       0.057
+      ]
+     ],
+     "reason": "Bac fleuri.003 est posé sur Sol.005, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuillère géante",
+      "Toiture.001"
+     ],
+     "box": [
+      [
+       4.048,
+       5.9474,
+       3.528
+      ],
+      [
+       4.117,
+       6.0526,
+       3.7374
+      ]
+     ],
+     "reason": "Assemblage fixe de Cuillère géante et Toiture, épaisseur commune de 6.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fourchette géante",
+      "Toiture.001"
+     ],
+     "box": [
+      [
+       -4.117,
+       5.9346,
+       3.528
+      ],
+      [
+       -4.033,
+       6.0654,
+       3.902
+      ]
+     ],
+     "reason": "Assemblage fixe de Fourchette géante et Toiture, épaisseur commune de 8.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fourneau géant.001",
+      "Plan de travail.001"
+     ],
+     "box": [
+      [
+       1.5763,
+       4.9925,
+       1.5948
+      ],
+      [
+       2.1774,
+       5.2306,
+       1.832
+      ]
+     ],
+     "reason": "Assemblage fixe de Fourneau géant et Plan de travail, épaisseur commune de 23.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin.002",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       -8.266,
+       -4.9786,
+       -0.002
+      ],
+      [
+       -5.7233,
+       4.0383,
+       0.2494
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 24.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin.003",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       5.7466,
+       -4.9738,
+       -0.002
+      ],
+      [
+       8.2847,
+       3.9629,
+       0.2512
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 24.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Scène.001",
+      "Toiture.001"
+     ],
+     "box": [
+      [
+       -3.962,
+       5.392,
+       0.618
+      ],
+      [
+       3.962,
+       6.602,
+       3.502
+      ]
+     ],
+     "reason": "Assemblage fixe de Scène et Toiture, épaisseur commune de 120.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.005",
+      "Structure.001"
+     ],
+     "box": [
+      [
+       1.438,
+       -6.0653,
+       0.0241
+      ],
+      [
+       2.062,
+       -5.9347,
+       0.047
+      ]
+     ],
+     "reason": "Structure.001 est posé sur Sol.005, emboîtement de 1.9 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture.001",
+      "Toque géante.001"
+     ],
+     "box": [
+      [
+       -0.498,
+       5.6264,
+       4.138
+      ],
+      [
+       0.498,
+       6.2575,
+       4.567
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et Toque géante, épaisseur commune de 42.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture.001",
+      "enseigne.001"
+     ],
+     "box": [
+      [
+       -2.707,
+       4.9638,
+       3.323
+      ],
+      [
+       2.707,
+       5.066,
+       3.5197
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et enseigne, épaisseur commune de 9.8 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Toiture.001",
+    "enseigne.001"
+   ],
+   "open_materials": {
+    "Toiture.001": [
+     "VF corail2"
+    ],
+    "enseigne.001": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "3": {
+   "exceptions": [
+    {
+     "kind": "seat",
+     "object": "Assise.004",
+     "max_top": 0.892,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.008",
+     "max_top": 0.057,
+     "reason": "Surface foulée par les visiteurs, haute de 6 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.005",
+     "max_top": 0.892,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.006",
+     "max_top": 0.892,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.007",
+     "max_top": 0.892,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Assise.004",
+      "Sol.008"
+     ],
+     "box": [
+      [
+       -3.132,
+       1.498,
+       -0.002
+      ],
+      [
+       -0.768,
+       1.802,
+       0.057
+      ]
+     ],
+     "reason": "Assise.004 est posé sur Sol.008, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Assise.005",
+      "Sol.008"
+     ],
+     "box": [
+      [
+       0.768,
+       1.498,
+       -0.002
+      ],
+      [
+       3.132,
+       1.802,
+       0.057
+      ]
+     ],
+     "reason": "Assise.005 est posé sur Sol.008, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Assise.006",
+      "Sol.008"
+     ],
+     "box": [
+      [
+       -2.132,
+       -0.222,
+       -0.002
+      ],
+      [
+       -0.768,
+       0.082,
+       0.057
+      ]
+     ],
+     "reason": "Assise.006 est posé sur Sol.008, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Assise.007",
+      "Sol.008"
+     ],
+     "box": [
+      [
+       0.768,
+       -0.222,
+       -0.002
+      ],
+      [
+       2.132,
+       0.082,
+       0.057
+      ]
+     ],
+     "reason": "Assise.007 est posé sur Sol.008, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Bac fleuri.004",
+      "Sol.008"
+     ],
+     "box": [
+      [
+       -3.602,
+       -1.122,
+       -0.002
+      ],
+      [
+       -2.698,
+       -0.718,
+       0.057
+      ]
+     ],
+     "reason": "Bac fleuri.004 est posé sur Sol.008, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Bac fleuri.005",
+      "Sol.008"
+     ],
+     "box": [
+      [
+       2.698,
+       -1.122,
+       -0.002
+      ],
+      [
+       3.602,
+       -0.718,
+       0.057
+      ]
+     ],
+     "reason": "Bac fleuri.005 est posé sur Sol.008, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuillère géante.001",
+      "Toiture.002"
+     ],
+     "box": [
+      [
+       5.033,
+       5.9147,
+       4.228
+      ],
+      [
+       5.3687,
+       6.1109,
+       4.932
+      ]
+     ],
+     "reason": "Assemblage fixe de Cuillère géante et Toiture, épaisseur commune de 19.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fourchette géante.001",
+      "Toiture.002"
+     ],
+     "box": [
+      [
+       -5.3753,
+       5.9346,
+       4.228
+      ],
+      [
+       -5.0294,
+       6.0654,
+       4.902
+      ]
+     ],
+     "reason": "Assemblage fixe de Fourchette géante et Toiture, épaisseur commune de 12.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fourneau géant.002",
+      "Plan de travail.002"
+     ],
+     "box": [
+      [
+       1.9363,
+       4.7523,
+       1.6641
+      ],
+      [
+       2.2224,
+       4.9658,
+       1.832
+      ]
+     ],
+     "reason": "Assemblage fixe de Fourneau géant et Plan de travail, épaisseur commune de 16.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin.004",
+      "Sol.006"
+     ],
+     "box": [
+      [
+       -8.317,
+       -4.5183,
+       -0.002
+      ],
+      [
+       -6.7004,
+       5.6392,
+       0.2205
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 21.8 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin.005",
+      "Sol.007"
+     ],
+     "box": [
+      [
+       6.6625,
+       -4.837,
+       -0.002
+      ],
+      [
+       8.3001,
+       5.9699,
+       0.2496
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 24.8 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Scène.002",
+      "Toiture.002"
+     ],
+     "box": [
+      [
+       -4.952,
+       6.4778,
+       4.0625
+      ],
+      [
+       4.952,
+       6.602,
+       4.202
+      ]
+     ],
+     "reason": "Assemblage fixe de Scène et Toiture, épaisseur commune de 12.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.008",
+      "Structure.002"
+     ],
+     "box": [
+      [
+       -3.562,
+       -6.0653,
+       -0.002
+      ],
+      [
+       3.562,
+       -1.158,
+       0.047
+      ]
+     ],
+     "reason": "Structure.002 est posé sur Sol.008, emboîtement de 4.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture.002",
+      "Toque géante.002"
+     ],
+     "box": [
+      [
+       -0.622,
+       5.4498,
+       4.838
+      ],
+      [
+       0.622,
+       6.2389,
+       5.267
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et Toque géante, épaisseur commune de 42.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture.002",
+      "enseigne.002"
+     ],
+     "box": [
+      [
+       -2.867,
+       4.774,
+       3.983
+      ],
+      [
+       2.867,
+       4.898,
+       4.247
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et enseigne, épaisseur commune de 12.0 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Toiture.002",
+    "enseigne.002"
+   ],
+   "open_materials": {
+    "Toiture.002": [
+     "VF corail2"
+    ],
+    "enseigne.002": [
+     "VF lueur"
+    ]
+   }
+  },
+  "4": {
+   "exceptions": [
+    {
+     "kind": "seat",
+     "object": "Assise.008",
+     "max_top": 0.892,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.011",
+     "max_top": 0.057,
+     "reason": "Surface foulée par les visiteurs, haute de 6 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.009",
+     "max_top": 0.892,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.010",
+     "max_top": 0.892,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.011",
+     "max_top": 0.892,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Assise.008",
+      "Sol.011"
+     ],
+     "box": [
+      [
+       -4.132,
+       1.198,
+       -0.002
+      ],
+      [
+       -0.768,
+       1.502,
+       0.057
+      ]
+     ],
+     "reason": "Assise.008 est posé sur Sol.011, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Assise.009",
+      "Sol.011"
+     ],
+     "box": [
+      [
+       0.768,
+       1.198,
+       -0.002
+      ],
+      [
+       4.132,
+       1.502,
+       0.057
+      ]
+     ],
+     "reason": "Assise.009 est posé sur Sol.011, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Assise.010",
+      "Sol.011"
+     ],
+     "box": [
+      [
+       -2.132,
+       -0.522,
+       -0.002
+      ],
+      [
+       -0.768,
+       -0.218,
+       0.057
+      ]
+     ],
+     "reason": "Assise.010 est posé sur Sol.011, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Assise.011",
+      "Sol.011"
+     ],
+     "box": [
+      [
+       0.768,
+       -0.522,
+       -0.002
+      ],
+      [
+       2.132,
+       -0.218,
+       0.057
+      ]
+     ],
+     "reason": "Assise.011 est posé sur Sol.011, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Bac fleuri.006",
+      "Sol.011"
+     ],
+     "box": [
+      [
+       -4.602,
+       -1.422,
+       -0.002
+      ],
+      [
+       -3.698,
+       -1.018,
+       0.057
+      ]
+     ],
+     "reason": "Bac fleuri.006 est posé sur Sol.011, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Bac fleuri.007",
+      "Sol.011"
+     ],
+     "box": [
+      [
+       3.698,
+       -1.422,
+       -0.002
+      ],
+      [
+       4.602,
+       -1.018,
+       0.057
+      ]
+     ],
+     "reason": "Bac fleuri.007 est posé sur Sol.011, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuillère géante.002",
+      "Toiture.003"
+     ],
+     "box": [
+      [
+       6.033,
+       5.8748,
+       4.828
+      ],
+      [
+       6.3932,
+       6.1419,
+       5.8687
+      ]
+     ],
+     "reason": "Assemblage fixe de Cuillère géante et Toiture, épaisseur commune de 26.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fourchette géante.002",
+      "Toiture.003"
+     ],
+     "box": [
+      [
+       -6.3757,
+       5.9346,
+       4.828
+      ],
+      [
+       -6.0294,
+       6.0654,
+       5.867
+      ]
+     ],
+     "reason": "Assemblage fixe de Fourchette géante et Toiture, épaisseur commune de 12.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fourneau géant.003",
+      "Plan de travail.003"
+     ],
+     "box": [
+      [
+       2.3427,
+       4.5938,
+       1.7458
+      ],
+      [
+       2.5126,
+       4.7311,
+       1.832
+      ]
+     ],
+     "reason": "Assemblage fixe de Fourneau géant et Plan de travail, épaisseur commune de 8.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin.006",
+      "Sol.009"
+     ],
+     "box": [
+      [
+       -8.2744,
+       -4.9207,
+       -0.002
+      ],
+      [
+       -7.6863,
+       6.0632,
+       0.2191
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 21.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin.007",
+      "Sol.010"
+     ],
+     "box": [
+      [
+       7.6212,
+       -4.8773,
+       -0.002
+      ],
+      [
+       8.2609,
+       5.887,
+       0.2006
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 19.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Scène.003",
+      "Toiture.003"
+     ],
+     "box": [
+      [
+       -5.952,
+       6.4852,
+       4.6784
+      ],
+      [
+       5.952,
+       6.602,
+       4.802
+      ]
+     ],
+     "reason": "Assemblage fixe de Scène et Toiture, épaisseur commune de 11.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.011",
+      "Structure.003"
+     ],
+     "box": [
+      [
+       -4.562,
+       -6.0653,
+       -0.002
+      ],
+      [
+       4.562,
+       -1.458,
+       0.047
+      ]
+     ],
+     "reason": "Structure.003 est posé sur Sol.011, emboîtement de 4.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture.003",
+      "Toque géante.003"
+     ],
+     "box": [
+      [
+       -0.7336,
+       5.3568,
+       5.438
+      ],
+      [
+       0.7336,
+       6.2313,
+       5.867
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et Toque géante, épaisseur commune de 42.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture.003",
+      "enseigne.003"
+     ],
+     "box": [
+      [
+       -2.867,
+       4.6533,
+       4.543
+      ],
+      [
+       2.867,
+       4.772,
+       4.8641
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et enseigne, épaisseur commune de 11.5 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Toiture.003",
+    "enseigne.003"
+   ],
+   "open_materials": {
+    "Toiture.003": [
+     "VF corail2"
+    ],
+    "enseigne.003": [
+     "VF lueur"
+    ]
+   }
+  },
+  "5": {
+   "exceptions": [
+    {
+     "kind": "seat",
+     "object": "Assise.012",
+     "max_top": 0.892,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.012",
+     "max_top": 0.057,
+     "reason": "Surface foulée par les visiteurs, haute de 6 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.013",
+     "max_top": 0.892,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.014",
+     "max_top": 0.892,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "seat",
+     "object": "Assise.015",
+     "max_top": 0.892,
+     "reach": 0.8,
+     "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Assise.012",
+      "Sol.012"
+     ],
+     "box": [
+      [
+       -4.132,
+       0.898,
+       -0.002
+      ],
+      [
+       -0.768,
+       1.202,
+       0.057
+      ]
+     ],
+     "reason": "Assise.012 est posé sur Sol.012, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Assise.013",
+      "Sol.012"
+     ],
+     "box": [
+      [
+       0.768,
+       0.898,
+       -0.002
+      ],
+      [
+       4.132,
+       1.202,
+       0.057
+      ]
+     ],
+     "reason": "Assise.013 est posé sur Sol.012, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Assise.014",
+      "Sol.012"
+     ],
+     "box": [
+      [
+       -3.132,
+       -0.822,
+       -0.002
+      ],
+      [
+       -0.768,
+       -0.518,
+       0.057
+      ]
+     ],
+     "reason": "Assise.014 est posé sur Sol.012, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Assise.015",
+      "Sol.012"
+     ],
+     "box": [
+      [
+       0.768,
+       -0.822,
+       -0.002
+      ],
+      [
+       3.132,
+       -0.518,
+       0.057
+      ]
+     ],
+     "reason": "Assise.015 est posé sur Sol.012, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Bac fleuri.008",
+      "Sol.012"
+     ],
+     "box": [
+      [
+       -4.602,
+       -1.722,
+       -0.002
+      ],
+      [
+       -3.698,
+       -1.318,
+       0.057
+      ]
+     ],
+     "reason": "Bac fleuri.008 est posé sur Sol.012, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Bac fleuri.009",
+      "Sol.012"
+     ],
+     "box": [
+      [
+       3.698,
+       -1.722,
+       -0.002
+      ],
+      [
+       4.602,
+       -1.318,
+       0.057
+      ]
+     ],
+     "reason": "Bac fleuri.009 est posé sur Sol.012, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuillère géante.003",
+      "Toiture.004"
+     ],
+     "box": [
+      [
+       6.6687,
+       5.8621,
+       5.328
+      ],
+      [
+       7.019,
+       6.1465,
+       6.352
+      ]
+     ],
+     "reason": "Assemblage fixe de Cuillère géante et Toiture, épaisseur commune de 28.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Fourchette géante.003",
+      "Toiture.004"
+     ],
+     "box": [
+      [
+       -7.025,
+       5.9346,
+       5.328
+      ],
+      [
+       -6.6794,
+       6.0654,
+       6.2357
+      ]
+     ],
+     "reason": "Assemblage fixe de Fourchette géante et Toiture, épaisseur commune de 12.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Scène.004",
+      "Toiture.004"
+     ],
+     "box": [
+      [
+       -6.602,
+       6.4925,
+       5.1913
+      ],
+      [
+       6.602,
+       6.602,
+       5.302
+      ]
+     ],
+     "reason": "Assemblage fixe de Scène et Toiture, épaisseur commune de 10.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.012",
+      "Structure.004"
+     ],
+     "box": [
+      [
+       -4.562,
+       -6.0653,
+       -0.002
+      ],
+      [
+       4.562,
+       -1.758,
+       0.047
+      ]
+     ],
+     "reason": "Structure.004 est posé sur Sol.012, emboîtement de 4.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture.004",
+      "Toque géante.004"
+     ],
+     "box": [
+      [
+       -0.839,
+       5.2633,
+       5.938
+      ],
+      [
+       0.839,
+       6.2145,
+       6.367
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et Toque géante, épaisseur commune de 42.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture.004",
+      "enseigne.004"
+     ],
+     "box": [
+      [
+       -2.867,
+       4.5333,
+       5.003
+      ],
+      [
+       2.867,
+       4.646,
+       5.3788
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et enseigne, épaisseur commune de 10.9 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Toiture.004",
+    "enseigne.004"
+   ],
+   "open_materials": {
+    "Toiture.004": [
+     "VF corail2"
+    ],
+    "enseigne.004": [
+     "VF lueur"
+    ]
+   }
+  }
+ },
+ "regles": "3f0ca1e728fcb60f"
+}

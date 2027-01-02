@@ -1,0 +1,14 @@
+{
+  "titre": "Préparer l’APK Snowlift pour tester deux rappels sur téléphone",
+  "controle": "APK de développement signé et vérifié pour ARM64, ARMv7 et x86-64, dans un paquet distinct. Sur l’émulateur Android 15, autorisations accordées depuis les réglages et piste Rouge achetée. Android a publié les deux rappels vers 60 et 135 secondes après le départ. Les touchers ont ouvert la Noire puis les guichets et crédité l’absence avec zéro débit lié aux touchers. Les 22 tests du banc de rappels passent.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/usine/equipe.py",
+    "Integrations/Snowlift/Notifications/README.md",
+    "Integrations/Snowlift/Notifications/Telephone/EssaiTelephone.cs",
+    "Integrations/Snowlift/Notifications/Telephone/README.md",
+    "Integrations/Snowlift/Notifications/Telephone/SeedTelephoneCareer.cs",
+    "Integrations/Snowlift/Notifications/Telephone/StationReminders.cs",
+    "Integrations/Snowlift/Notifications/Telephone/TelephoneReminder.java",
+    "Integrations/Snowlift/Notifications/Telephone/preparer.py"
+  ]
+}

@@ -1,0 +1,12 @@
+/Library/
+/Temp/
+/Logs/
+/obj/
+/UserSettings/
+/Builds/
+/Validation/
+*.csproj
+*.sln
+# Refait par Unity : menu Mobile Tycoon > Parc > Assembler la scène (plus de 100 Mo)
+/Assets/Jeu/Scene/Maillages.asset
+/Assets/Jeu/Scene/Maillages.asset.meta

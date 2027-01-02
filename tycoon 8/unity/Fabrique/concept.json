@@ -1,0 +1,1064 @@
+{
+  "id": "grand-cabas",
+  "titre": "Le Grand Cabas",
+  "theme": "supermarché de village en plein air",
+  "univers": "À la lisière de la forêt, un petit supermarché installe ses rayons sous des halles de bois. Chaque amélioration ajoute une allée, un métier, puis un quartier, jusqu’au Grand Rayon où les caddies grimpent entre des boîtes géantes.",
+  "enseigne": "Le Grand Cabas",
+  "duree_h": 2.5,
+  "premier_choix": {
+    "capacite": "primeurs",
+    "guichet": "places",
+    "billets": 1
+  },
+  "evenement": {
+    "titre": "Camion du maraîcher",
+    "modele": "camion-primeurs",
+    "icone": "harvest",
+    "raison": "Le maraîcher livre ses cageots et paie son emplacement du jour."
+  },
+  "promenade": {
+    "frequence": 5,
+    "supplement_s": 80
+  },
+  "ambiance": {
+    "palette": "foret",
+    "paysage": "campagne",
+    "sol": "herbe",
+    "ciel": "#CDE9EC",
+    "office": {
+      "style": "grange",
+      "frise": "rayures",
+      "texte": "OFFICE"
+    },
+    "couleurs": {
+      "a": "corail2",
+      "b": "teal",
+      "c": "jaune",
+      "toit": "sapin",
+      "toitj": "sapin2",
+      "pave": "creme",
+      "embleme": "feuille"
+    },
+    "palette_retouches": {
+      "corail2": "#E2553A",
+      "teal": "#1E7A68",
+      "jaune": "#F8BE3C",
+      "sapin": "#2C5F4F",
+      "sapin2": "#3F7D68",
+      "creme": "#FFF2D8",
+      "nuit": "#24384A"
+    },
+    "decor": {
+      "arbre": [
+        "feuillu",
+        "sapin",
+        "feuillu-rond",
+        "pommier"
+      ],
+      "arbuste": [
+        "buisson",
+        "buisson-fleuri",
+        "herbes"
+      ],
+      "rocher": [
+        "rocher"
+      ],
+      "fleur": [
+        "massif"
+      ],
+      "banc": [
+        "banc"
+      ],
+      "lampe": [
+        "lampadaire"
+      ],
+      "poubelle": [
+        "tri"
+      ],
+      "objet": [
+        "cabas-cageots",
+        "cabas-rang",
+        "jardiniere",
+        "tonneau"
+      ],
+      "repere": [
+        "cabas-chateau-eau",
+        "butte"
+      ],
+      "lisiere": [
+        "feuillu",
+        "sapin",
+        "feuillu-rond",
+        "pin"
+      ]
+    },
+    "quartiers": [
+      {
+        "monument": [
+          "cabas-repere"
+        ],
+        "fleur": [
+          "massif",
+          "cabas-salades",
+          "buisson-fleuri",
+          "cabas-tomates"
+        ],
+        "banc": [
+          "cabas-banc-cageots"
+        ],
+        "arbre": [
+          "pommier",
+          "feuillu-rond"
+        ],
+        "objet": [
+          "cabas-cageots",
+          "tonneau"
+        ],
+        "rocher": [
+          "rocher"
+        ],
+        "arbuste": [
+          "buisson",
+          "buisson-fleuri",
+          "herbes",
+          "fougere",
+          "cabas-tomates"
+        ],
+        "parterre": [
+          "cabas-parterre-marche",
+          "cabas-parterre-rose"
+        ]
+      },
+      {
+        "fleur": [
+          "cabas-lavande",
+          "massif",
+          "cabas-aromates"
+        ],
+        "banc": [
+          "cabas-banc-raye"
+        ],
+        "arbre": [
+          "cabas-citronnier",
+          "feuillu"
+        ],
+        "objet": [
+          "jardiniere",
+          "tonneau"
+        ],
+        "rocher": [
+          "rocher"
+        ],
+        "arbuste": [
+          "buisson",
+          "herbes",
+          "fougere",
+          "cabas-lavande"
+        ],
+        "parterre": [
+          "cabas-parterre-lavande",
+          "cabas-parterre-rose"
+        ]
+      },
+      {
+        "fleur": [
+          "massif",
+          "buisson-fleuri",
+          "cabas-conserve-fleurie",
+          "massif",
+          "cabas-caddie-fleuri"
+        ],
+        "banc": [
+          "cabas-banc-tapis",
+          "banc"
+        ],
+        "arbre": [
+          "cabas-sucette",
+          "sapin"
+        ],
+        "objet": [
+          "cabas-rang",
+          "jardiniere",
+          "tonneau"
+        ],
+        "rocher": [
+          "rocher"
+        ],
+        "arbuste": [
+          "buisson",
+          "buisson-fleuri",
+          "herbes",
+          "fougere"
+        ],
+        "parterre": [
+          "cabas-parterre-jouets",
+          "cabas-parterre-rose"
+        ]
+      }
+    ],
+    "monde": {
+      "lisiere": "#6CA951"
+    }
+  },
+  "zones": [
+    {
+      "titre": "Le Marché frais",
+      "accroche": "Les étals du matin sentent le pain chaud.",
+      "nouveaute": "étals de saison, boulangerie et première allée à caddies"
+    },
+    {
+      "titre": "Les Halles gourmandes",
+      "accroche": "Du grand froid à la cuisine du chef.",
+      "nouveaute": "banquise des surgelés, démonstration de cuisine et bar à limonade"
+    },
+    {
+      "titre": "Le Grand Magasin",
+      "accroche": "Un rayon géant domine toute la forêt.",
+      "nouveaute": "attraction vedette sur tapis roulant, ronde des caddies et jouets"
+    }
+  ],
+  "parking": {
+    "titre": "Parking du Cabas",
+    "modele": "etendu/mail-droit",
+    "taille": "moyen",
+    "terrain": {
+      "relief": "plat",
+      "largeur": 52,
+      "profondeur": 32,
+      "visiteurs": 182
+    },
+    "premier_plante": true
+  },
+  "arrivees": {
+    "intervalle": [
+      9,
+      34
+    ]
+  },
+  "installations": [
+    {
+      "id": "caddies",
+      "ouvert": 1,
+      "titre": "Accueil caddies",
+      "action": "Louent un caddie",
+      "unite": "caddies",
+      "role": "entrance",
+      "zone": 0,
+      "mode": "guichet",
+      "emprise": [
+        15.6,
+        7
+      ],
+      "hauteur": 6.4,
+      "attrait": 3,
+      "prix": 4,
+      "decor3d": "cabas-caddies",
+      "personnel": "Hôtes",
+      "paliers": [
+        {
+          "nom": "Le premier comptoir",
+          "apport": "Un hôte prête les caddies",
+          "places": 1,
+          "duree": 4,
+          "file": 6
+        },
+        {
+          "nom": "Deux comptoirs",
+          "apport": "Deux familles servies à la fois",
+          "places": 2,
+          "duree": 4,
+          "file": 8
+        },
+        {
+          "nom": "Porche vitré",
+          "apport": "Trois comptoirs sous la verrière",
+          "places": 3,
+          "duree": 4,
+          "file": 10
+        },
+        {
+          "nom": "Galerie des caddies",
+          "apport": "Quatre comptoirs et un long rang de caddies",
+          "places": 4,
+          "duree": 4,
+          "file": 12
+        },
+        {
+          "nom": "Grande entrée du Cabas",
+          "apport": "Cinq comptoirs sous le cabas géant",
+          "places": 5,
+          "duree": 3.5,
+          "file": 14
+        }
+      ],
+      "metier": "hote"
+    },
+    {
+      "id": "primeurs",
+      "ouvert": 1,
+      "titre": "Fruits et légumes",
+      "action": "Choisissent leurs légumes",
+      "unite": "paniers",
+      "role": "activity",
+      "zone": 0,
+      "mode": "poste",
+      "emprise": [
+        15,
+        12
+      ],
+      "hauteur": 6.2,
+      "attrait": 5,
+      "prix": 5,
+      "decor3d": "cabas-primeurs",
+      "icone": "Fruit",
+      "personnel": "Primeurs",
+      "qualite": "Fraîcheur",
+      "paliers": [
+        {
+          "nom": "Deux étals du matin",
+          "apport": "Quatre places devant les cageots",
+          "places": 4,
+          "duree": 12,
+          "file": 6
+        },
+        {
+          "nom": "Étal en épi",
+          "apport": "Six places et la balance",
+          "places": 6,
+          "duree": 12,
+          "file": 8
+        },
+        {
+          "nom": "Halle rayée",
+          "apport": "Neuf places à l’ombre",
+          "places": 9,
+          "duree": 13,
+          "file": 11
+        },
+        {
+          "nom": "Double allée",
+          "apport": "Douze places sur deux allées",
+          "places": 12,
+          "duree": 13,
+          "file": 14
+        },
+        {
+          "nom": "Grande halle aux primeurs",
+          "apport": "Seize places sous la charpente",
+          "places": 16,
+          "duree": 14,
+          "file": 18
+        }
+      ],
+      "metier": "primeur"
+    },
+    {
+      "id": "boulangerie",
+      "ouvert": 1,
+      "titre": "Boulangerie",
+      "action": "Achètent du pain chaud",
+      "unite": "pains",
+      "role": "food",
+      "zone": 0,
+      "mode": "guichet",
+      "emprise": [
+        8.6,
+        6.6
+      ],
+      "hauteur": 5.6,
+      "attrait": 3,
+      "prix": 4,
+      "decor3d": "cabas-echoppe",
+      "personnel": "Boulangers",
+      "qualite": "Cuisson",
+      "paliers": [
+        {
+          "nom": "Première fournée",
+          "apport": "Un vendeur et des baguettes",
+          "places": 1,
+          "duree": 7,
+          "file": 5
+        },
+        {
+          "nom": "Deux vendeurs",
+          "apport": "Deux clients servis à la fois",
+          "places": 2,
+          "duree": 7,
+          "file": 8
+        },
+        {
+          "nom": "Four à pierre",
+          "apport": "Trois comptoirs",
+          "places": 3,
+          "duree": 6.5,
+          "file": 10
+        },
+        {
+          "nom": "Fournil du coin",
+          "apport": "Quatre comptoirs et un clocheton",
+          "places": 4,
+          "duree": 6,
+          "file": 13
+        },
+        {
+          "nom": "Maison du pain",
+          "apport": "Cinq comptoirs et la tourelle",
+          "places": 5,
+          "duree": 6,
+          "file": 16
+        }
+      ],
+      "metier": "boulanger"
+    },
+    {
+      "id": "epicerie",
+      "titre": "Allées de l’épicerie",
+      "action": "Remplissent leur caddie",
+      "unite": "caddies pleins",
+      "role": "activity",
+      "zone": 0,
+      "mode": "circuit",
+      "emprise": [
+        16,
+        12
+      ],
+      "hauteur": 5.4,
+      "attrait": 5,
+      "prix": 6,
+      "decor3d": "cabas-epicerie",
+      "monture": "caddie-pousse",
+      "icone": "Cart",
+      "personnel": "Employés",
+      "qualite": "Choix",
+      "paliers": [
+        {
+          "nom": "Première allée",
+          "apport": "Trois caddies dans l’allée",
+          "places": 3,
+          "duree": 24,
+          "file": 5,
+          "intervalle": 7
+        },
+        {
+          "nom": "Allée en boucle",
+          "apport": "Quatre caddies et un rayon de plus",
+          "places": 4,
+          "duree": 24,
+          "file": 8,
+          "intervalle": 5.6
+        },
+        {
+          "nom": "Rayons hauts",
+          "apport": "Six caddies entre les rayons",
+          "places": 6,
+          "duree": 24,
+          "file": 11,
+          "intervalle": 4.2
+        },
+        {
+          "nom": "Tête de gondole",
+          "apport": "Sept caddies et la pyramide de conserves",
+          "places": 7,
+          "duree": 24,
+          "file": 14,
+          "intervalle": 3.5
+        },
+        {
+          "nom": "Épicerie fine",
+          "apport": "Neuf caddies sous la verrière",
+          "places": 9,
+          "duree": 24,
+          "file": 18,
+          "intervalle": 2.8
+        }
+      ],
+      "metier": "vendeur"
+    },
+    {
+      "id": "cremerie",
+      "titre": "Crèmerie",
+      "action": "Goûtent les fromages",
+      "unite": "fromages",
+      "role": "food",
+      "zone": 0,
+      "mode": "guichet",
+      "emprise": [
+        8,
+        6.4
+      ],
+      "hauteur": 5.4,
+      "attrait": 3,
+      "prix": 6,
+      "decor3d": "cabas-echoppe",
+      "personnel": "Crémiers",
+      "qualite": "Affinage",
+      "paliers": [
+        {
+          "nom": "Le petit pot de lait",
+          "apport": "Un crémier au comptoir",
+          "places": 1,
+          "duree": 7,
+          "file": 5
+        },
+        {
+          "nom": "Plateau de fromages",
+          "apport": "Deux clients servis à la fois",
+          "places": 2,
+          "duree": 7,
+          "file": 7
+        },
+        {
+          "nom": "Cave fraîche",
+          "apport": "Trois comptoirs",
+          "places": 3,
+          "duree": 6.5,
+          "file": 9
+        },
+        {
+          "nom": "Crèmerie du village",
+          "apport": "Quatre comptoirs",
+          "places": 4,
+          "duree": 6,
+          "file": 12
+        },
+        {
+          "nom": "Maison du fromage",
+          "apport": "Cinq comptoirs et la tourelle",
+          "places": 5,
+          "duree": 6,
+          "file": 15
+        }
+      ],
+      "metier": "cremier"
+    },
+    {
+      "id": "toilettes",
+      "titre": "Toilettes",
+      "action": "Font une pause",
+      "unite": "passages",
+      "role": "toilet",
+      "zone": 0,
+      "mode": "poste",
+      "emprise": [
+        8,
+        6
+      ],
+      "hauteur": 4,
+      "attrait": 1,
+      "prix": 1,
+      "decor3d": "cabas-sanitaires",
+      "personnel": "Entretien",
+      "paliers": [
+        {
+          "nom": "Deux cabines",
+          "apport": "Deux cabines propres",
+          "places": 2,
+          "duree": 14,
+          "file": 4
+        },
+        {
+          "nom": "Trois cabines",
+          "apport": "Une cabine de plus",
+          "places": 3,
+          "duree": 14,
+          "file": 6
+        },
+        {
+          "nom": "Bloc carrelé",
+          "apport": "Quatre cabines",
+          "places": 4,
+          "duree": 13,
+          "file": 8
+        },
+        {
+          "nom": "Espace familles",
+          "apport": "Six cabines",
+          "places": 6,
+          "duree": 13,
+          "file": 10
+        },
+        {
+          "nom": "Grand confort",
+          "apport": "Huit cabines",
+          "places": 8,
+          "duree": 12,
+          "file": 12
+        }
+      ]
+    },
+    {
+      "id": "surgeles",
+      "titre": "Le Grand Froid",
+      "action": "Fouillent les bacs givrés",
+      "unite": "surgelés",
+      "role": "activity",
+      "zone": 1,
+      "mode": "poste",
+      "emprise": [
+        14,
+        11
+      ],
+      "hauteur": 6.6,
+      "attrait": 5.5,
+      "prix": 10,
+      "decor3d": "cabas-froid",
+      "icone": "Sparkles",
+      "personnel": "Frigoristes",
+      "qualite": "Fraîcheur",
+      "paliers": [
+        {
+          "nom": "Deux bacs givrés",
+          "apport": "Quatre places devant les bacs",
+          "places": 4,
+          "duree": 26,
+          "file": 6
+        },
+        {
+          "nom": "Banquise",
+          "apport": "Six places et un ours en glace",
+          "places": 6,
+          "duree": 26,
+          "file": 9
+        },
+        {
+          "nom": "Petit igloo",
+          "apport": "Huit places devant l’igloo",
+          "places": 8,
+          "duree": 26,
+          "file": 11
+        },
+        {
+          "nom": "Grand igloo",
+          "apport": "Dix places et des stalactites",
+          "places": 10,
+          "duree": 26,
+          "file": 14
+        },
+        {
+          "nom": "Palais de glace",
+          "apport": "Douze places sous le dôme",
+          "places": 12,
+          "duree": 26,
+          "file": 18
+        }
+      ]
+    },
+    {
+      "id": "poissonnerie",
+      "titre": "Poissonnerie",
+      "action": "Choisissent un poisson",
+      "unite": "poissons",
+      "role": "shop",
+      "zone": 1,
+      "mode": "guichet",
+      "emprise": [
+        9,
+        6.8
+      ],
+      "hauteur": 5.6,
+      "attrait": 3,
+      "prix": 9,
+      "decor3d": "cabas-echoppe",
+      "personnel": "Poissonniers",
+      "qualite": "Marée",
+      "paliers": [
+        {
+          "nom": "L’étal du port",
+          "apport": "Un poissonnier",
+          "places": 1,
+          "duree": 8,
+          "file": 4
+        },
+        {
+          "nom": "Glace pilée",
+          "apport": "Deux clients servis à la fois",
+          "places": 2,
+          "duree": 8,
+          "file": 6
+        },
+        {
+          "nom": "Criée du matin",
+          "apport": "Trois comptoirs",
+          "places": 3,
+          "duree": 7.5,
+          "file": 8
+        },
+        {
+          "nom": "Halle à marée",
+          "apport": "Quatre comptoirs",
+          "places": 4,
+          "duree": 7,
+          "file": 11
+        },
+        {
+          "nom": "Grande poissonnerie",
+          "apport": "Cinq comptoirs et la tourelle",
+          "places": 5,
+          "duree": 7,
+          "file": 14
+        }
+      ],
+      "metier": "poissonnier"
+    },
+    {
+      "id": "cafe",
+      "titre": "Café du marché",
+      "action": "Boivent un café",
+      "unite": "cafés",
+      "role": "drink",
+      "zone": 1,
+      "mode": "poste",
+      "emprise": [
+        7.6,
+        6.2
+      ],
+      "hauteur": 5,
+      "attrait": 2,
+      "prix": 5,
+      "decor3d": "cabas-echoppe",
+      "totem": "tasse",
+      "personnel": "Baristas",
+      "qualite": "Arôme",
+      "paliers": [
+        {
+          "nom": "Le percolateur",
+          "apport": "Une place au comptoir",
+          "places": 1,
+          "duree": 26,
+          "file": 4
+        },
+        {
+          "nom": "Deux baristas",
+          "apport": "Deux cafés au comptoir",
+          "places": 2,
+          "duree": 26,
+          "file": 7
+        },
+        {
+          "nom": "Torréfaction",
+          "apport": "Trois places au comptoir",
+          "places": 3,
+          "duree": 26,
+          "file": 9
+        },
+        {
+          "nom": "Comptoir en zinc",
+          "apport": "Quatre places au zinc",
+          "places": 4,
+          "duree": 26,
+          "file": 12
+        },
+        {
+          "nom": "Grand café",
+          "apport": "Cinq places et la tourelle",
+          "places": 5,
+          "duree": 26,
+          "file": 15
+        }
+      ],
+      "metier": "barista"
+    },
+    {
+      "id": "chef",
+      "titre": "La démo du chef",
+      "action": "Regardent le chef",
+      "unite": "démonstrations",
+      "role": "activity",
+      "zone": 1,
+      "mode": "groupe",
+      "emprise": [
+        17,
+        13.5
+      ],
+      "hauteur": 8.6,
+      "attrait": 8,
+      "prix": 12,
+      "decor3d": "cabas-chef",
+      "icone": "Meal",
+      "personnel": "Commis",
+      "qualite": "Recettes",
+      "paliers": [
+        {
+          "nom": "Le réchaud",
+          "apport": "Six places sur les bancs",
+          "places": 6,
+          "duree": 36,
+          "file": 10
+        },
+        {
+          "nom": "Cuisine ouverte",
+          "apport": "Huit places",
+          "places": 8,
+          "duree": 36,
+          "file": 14
+        },
+        {
+          "nom": "Table du chef",
+          "apport": "Dix places",
+          "places": 10,
+          "duree": 36,
+          "file": 18
+        },
+        {
+          "nom": "Plateau de télévision",
+          "apport": "Douze places",
+          "places": 12,
+          "duree": 36,
+          "file": 22
+        },
+        {
+          "nom": "Grand théâtre du goût",
+          "apport": "Quatorze places sous les projecteurs",
+          "places": 14,
+          "duree": 36,
+          "file": 24
+        }
+      ],
+      "ecart_rangs": 1.2,
+      "metier": "cuisinier"
+    },
+    {
+      "id": "pause",
+      "titre": "Bar à limonade",
+      "action": "Sirotent une limonade",
+      "unite": "limonades",
+      "role": "drink",
+      "zone": 1,
+      "mode": "poste",
+      "emprise": [
+        10.4,
+        8.6
+      ],
+      "hauteur": 3.8,
+      "attrait": 2,
+      "prix": 3,
+      "decor3d": "cabas-pause",
+      "personnel": "Limonadiers",
+      "qualite": "Fraîcheur",
+      "paliers": [
+        {
+          "nom": "Deux bancs à l’ombre",
+          "apport": "Deux places assises",
+          "places": 2,
+          "duree": 32,
+          "file": 3
+        },
+        {
+          "nom": "Parasols d’agrumes",
+          "apport": "Trois places",
+          "places": 3,
+          "duree": 32,
+          "file": 5
+        },
+        {
+          "nom": "Jardin citronné",
+          "apport": "Quatre places",
+          "places": 4,
+          "duree": 32,
+          "file": 7
+        },
+        {
+          "nom": "Grande fontaine",
+          "apport": "Cinq places autour de la fontaine",
+          "places": 5,
+          "duree": 32,
+          "file": 9
+        },
+        {
+          "nom": "Pergola aux limonades",
+          "apport": "Six places sous la pergola",
+          "places": 6,
+          "duree": 32,
+          "file": 12
+        }
+      ],
+      "metier": "barista",
+      "son": "calme"
+    },
+    {
+      "id": "grand-rayon",
+      "vedette": true,
+      "titre": "Le Grand Rayon",
+      "action": "Grimpent le rayon géant",
+      "unite": "ascensions",
+      "role": "activity",
+      "zone": 2,
+      "mode": "circuit",
+      "emprise": [
+        22,
+        17
+      ],
+      "hauteur": 13.5,
+      "attrait": 10.5,
+      "prix": 18,
+      "decor3d": "cabas-grand-rayon",
+      "monture": "caddie",
+      "icone": "Trophy",
+      "personnel": "Chefs rayon",
+      "qualite": "Sensations",
+      "paliers": [
+        {
+          "nom": "Premier étage",
+          "apport": "Quatre caddies sur le tapis",
+          "places": 4,
+          "duree": 26,
+          "file": 8,
+          "intervalle": 6.5
+        },
+        {
+          "nom": "Deuxième étage",
+          "apport": "Cinq caddies, un étage de plus",
+          "places": 5,
+          "duree": 26,
+          "file": 11,
+          "intervalle": 5.2
+        },
+        {
+          "nom": "Tapis panoramique",
+          "apport": "Six caddies au-dessus des allées",
+          "places": 6,
+          "duree": 27,
+          "file": 14,
+          "intervalle": 4.5
+        },
+        {
+          "nom": "Cascade de boîtes",
+          "apport": "Huit caddies autour de la pyramide",
+          "places": 8,
+          "duree": 28,
+          "file": 18,
+          "intervalle": 3.5
+        },
+        {
+          "nom": "Le Cabas géant",
+          "apport": "Dix caddies au sommet du rayon",
+          "places": 10,
+          "duree": 28,
+          "file": 24,
+          "intervalle": 2.8
+        }
+      ]
+    },
+    {
+      "id": "ronde",
+      "titre": "La ronde des caddies",
+      "action": "Tournent avec leur caddie",
+      "unite": "tours",
+      "role": "activity",
+      "zone": 2,
+      "mode": "groupe",
+      "emprise": [
+        14,
+        14
+      ],
+      "hauteur": 7.5,
+      "attrait": 8.5,
+      "prix": 14,
+      "decor3d": "cabas-ronde",
+      "icone": "Wheel",
+      "personnel": "Forains",
+      "qualite": "Musique",
+      "paliers": [
+        {
+          "nom": "Petit tour",
+          "apport": "Cinq caddies",
+          "places": 5,
+          "duree": 28,
+          "file": 8
+        },
+        {
+          "nom": "Ronde à six",
+          "apport": "Six caddies",
+          "places": 6,
+          "duree": 28,
+          "file": 10
+        },
+        {
+          "nom": "Double ronde",
+          "apport": "Sept caddies",
+          "places": 7,
+          "duree": 28,
+          "file": 12
+        },
+        {
+          "nom": "Ronde des lampions",
+          "apport": "Huit caddies",
+          "places": 8,
+          "duree": 28,
+          "file": 14
+        },
+        {
+          "nom": "Grand carrousel",
+          "apport": "Neuf caddies",
+          "places": 9,
+          "duree": 28,
+          "file": 16
+        }
+      ],
+      "ecart_rangs": 1.7
+    },
+    {
+      "id": "jouets",
+      "titre": "Rayon jouets",
+      "action": "Choisissent un jouet",
+      "unite": "jouets",
+      "role": "shop",
+      "zone": 2,
+      "mode": "guichet",
+      "emprise": [
+        9,
+        7
+      ],
+      "hauteur": 5.8,
+      "attrait": 3,
+      "prix": 12,
+      "decor3d": "cabas-echoppe",
+      "personnel": "Vendeurs",
+      "qualite": "Jouets",
+      "paliers": [
+        {
+          "nom": "La malle à jouets",
+          "apport": "Un vendeur",
+          "places": 1,
+          "duree": 8,
+          "file": 4
+        },
+        {
+          "nom": "Deux vendeurs",
+          "apport": "Deux clients servis à la fois",
+          "places": 2,
+          "duree": 8,
+          "file": 6
+        },
+        {
+          "nom": "Atelier des toupies",
+          "apport": "Trois comptoirs",
+          "places": 3,
+          "duree": 7.5,
+          "file": 8
+        },
+        {
+          "nom": "Magasin des rêves",
+          "apport": "Quatre comptoirs",
+          "places": 4,
+          "duree": 7,
+          "file": 11
+        },
+        {
+          "nom": "Château des jouets",
+          "apport": "Cinq comptoirs et la tourelle",
+          "places": 5,
+          "duree": 7,
+          "file": 14
+        }
+      ],
+      "metier": "vendeur"
+    }
+  ],
+  "sons": {
+    "volumes": {
+      "musique": 0.68,
+      "ambiance": 0.15
+    }
+  }
+}

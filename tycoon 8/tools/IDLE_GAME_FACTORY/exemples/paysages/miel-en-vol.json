@@ -1,0 +1,1907 @@
+{
+ "schema": 1,
+ "nom": "Montgolfières du Miel · les vergers du Coteau",
+ "graine": 949027827,
+ "maille": 11.5,
+ "variation": 0.075,
+ "etendueSousBois": 36,
+ "palette": [
+  {
+   "role": "feuillage",
+   "tons": [
+    "#70B359"
+   ]
+  },
+  {
+   "role": "feuillage2",
+   "tons": [
+    "#419555"
+   ]
+  },
+  {
+   "role": "feuillage3",
+   "tons": [
+    "#A1D457"
+   ]
+  },
+  {
+   "role": "plumet",
+   "tons": [
+    "#D68764",
+    "#EEA172",
+    "#FFBB92",
+    "#FFE3B4"
+   ]
+  },
+  {
+   "role": "tronc",
+   "tons": [
+    "#A16737"
+   ]
+  },
+  {
+   "role": "tronc_clair",
+   "tons": [
+    "#F4EBC9"
+   ]
+  },
+  {
+   "role": "marque",
+   "tons": [
+    "#76462D"
+   ]
+  },
+  {
+   "role": "roche",
+   "tons": [
+    "#BDA57B"
+   ]
+  },
+  {
+   "role": "cassure",
+   "tons": [
+    "#E8CD97"
+   ]
+  },
+  {
+   "role": "mousse",
+   "tons": [
+    "#92A755"
+   ]
+  },
+  {
+   "role": "herbe",
+   "tons": [
+    "#9CB94C"
+   ]
+  },
+  {
+   "role": "couvre_sol",
+   "tons": [
+    "#F7D781"
+   ]
+  },
+  {
+   "role": "fleur",
+   "tons": [
+    "#D78868",
+    "#F7A285",
+    "#FFCCAE",
+    "#FFF2CF"
+   ]
+  },
+  {
+   "role": "palme",
+   "tons": [
+    "#6FA84C"
+   ]
+  },
+  {
+   "role": "succulente",
+   "tons": [
+    "#7E9C6A"
+   ]
+  },
+  {
+   "role": "bois_mort",
+   "tons": [
+    "#A58A70"
+   ]
+  }
+ ],
+ "sol": {
+  "prairie": "#B7D465",
+  "lande": "#D8C26B",
+  "sousBois": 0.19,
+  "lisiere": 1.75
+ },
+ "degagements": {
+  "arbre": 1.5,
+  "rocher": 1.2,
+  "buisson": 0.7,
+  "sol": 0.35,
+  "route": 1.4
+ },
+ "recettes": [
+  {
+   "id": "verger",
+   "rayonMin": 3.9,
+   "rayonMax": 6.3,
+   "allonge": 1.75,
+   "espace": 1.27,
+   "semis": 0.065,
+   "coeur": [
+    {
+     "m": "feuillu-a",
+     "poids": 3,
+     "taille": 0.86
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 2,
+     "taille": 0.82
+    },
+    {
+     "m": "olivier-a",
+     "poids": 1
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "olivier-a",
+     "poids": 2
+    },
+    {
+     "m": "feuillu-a",
+     "poids": 1,
+     "taille": 0.73
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.5,
+     "taille": 0.77
+    }
+   ],
+   "tapis": [
+    {
+     "m": "laurier-a",
+     "poids": 1,
+     "taille": 0.76
+    },
+    {
+     "m": "graminee-b",
+     "poids": 2,
+     "taille": 0.75
+    },
+    {
+     "m": "graminee-a",
+     "poids": 1,
+     "taille": 0.8
+    }
+   ],
+   "roches": [],
+   "rochesMin": 0,
+   "rochesMax": 0
+  },
+  {
+   "id": "haie-fleurie",
+   "rayonMin": 2.5,
+   "rayonMax": 4.2,
+   "allonge": 2.9,
+   "espace": 1.14,
+   "semis": 0.095,
+   "coeur": [
+    {
+     "m": "feuillu-c",
+     "poids": 1,
+     "taille": 0.78
+    },
+    {
+     "m": "olivier-a",
+     "poids": 2,
+     "taille": 0.95
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "laurier-a",
+     "poids": 2,
+     "taille": 0.87
+    },
+    {
+     "m": "buisson-b",
+     "poids": 1,
+     "taille": 0.77
+    }
+   ],
+   "tapis": [
+    {
+     "m": "graminee-b",
+     "poids": 2,
+     "taille": 0.72
+    },
+    {
+     "m": "tapis-b",
+     "poids": 1,
+     "taille": 0.43
+    }
+   ],
+   "roches": [],
+   "rochesMin": 0,
+   "rochesMax": 0
+  },
+  {
+   "id": "prairie",
+   "rayonMin": 3.5,
+   "rayonMax": 5.8,
+   "allonge": 1.65,
+   "espace": 1,
+   "semis": 0.135,
+   "coeur": [],
+   "lisiere": [],
+   "tapis": [
+    {
+     "m": "graminee-a",
+     "poids": 1.5,
+     "taille": 0.73
+    },
+    {
+     "m": "graminee-b",
+     "poids": 2,
+     "taille": 0.7
+    },
+    {
+     "m": "laurier-a",
+     "poids": 1,
+     "taille": 0.64
+    },
+    {
+     "m": "buisson-a",
+     "poids": 0.8,
+     "taille": 0.68
+    },
+    {
+     "m": "tapis-b",
+     "poids": 0.6,
+     "taille": 0.4
+    }
+   ],
+   "roches": [],
+   "rochesMin": 0,
+   "rochesMax": 0
+  },
+  {
+   "id": "boulaie",
+   "rayonMin": 4.4,
+   "rayonMax": 6.9,
+   "allonge": 1.55,
+   "espace": 1.09,
+   "semis": 0.08,
+   "coeur": [
+    {
+     "m": "bouleau-b",
+     "poids": 2
+    },
+    {
+     "m": "bouleau-a",
+     "poids": 1.6
+    },
+    {
+     "m": "feuillu-b",
+     "poids": 1,
+     "taille": 0.9
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "bouleau-a",
+     "poids": 1,
+     "taille": 0.84
+    },
+    {
+     "m": "feuillu-a",
+     "poids": 2,
+     "taille": 0.83
+    },
+    {
+     "m": "laurier-a",
+     "poids": 1
+    }
+   ],
+   "tapis": [
+    {
+     "m": "fougere-a",
+     "poids": 1.4
+    },
+    {
+     "m": "laurier-a",
+     "poids": 1.6,
+     "taille": 0.86
+    },
+    {
+     "m": "graminee-a",
+     "poids": 1.8,
+     "taille": 0.75
+    }
+   ],
+   "roches": [],
+   "rochesMin": 0,
+   "rochesMax": 0
+  },
+  {
+   "id": "bouquet-abricot",
+   "rayonMin": 2.8,
+   "rayonMax": 4.4,
+   "allonge": 1.55,
+   "espace": 1.23,
+   "semis": 0.09,
+   "rare": true,
+   "coeur": [
+    {
+     "m": "tamaris-a",
+     "poids": 2
+    },
+    {
+     "m": "feuillu-a",
+     "poids": 1,
+     "taille": 0.8
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "laurier-a",
+     "poids": 1.5
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1
+    },
+    {
+     "m": "tamaris-a",
+     "poids": 0.55,
+     "taille": 0.78
+    }
+   ],
+   "tapis": [
+    {
+     "m": "graminee-b",
+     "poids": 2,
+     "taille": 0.8
+    },
+    {
+     "m": "tapis-b",
+     "poids": 1,
+     "taille": 0.44
+    }
+   ],
+   "roches": [],
+   "rochesMin": 0,
+   "rochesMax": 0
+  },
+  {
+   "id": "rideau-de-cypres",
+   "rayonMin": 2.8,
+   "rayonMax": 4.9,
+   "allonge": 3.8,
+   "espace": 1.42,
+   "semis": 0.065,
+   "coeur": [
+    {
+     "m": "cypres-a",
+     "poids": 1.8
+    },
+    {
+     "m": "cypres-b",
+     "poids": 2
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "cypres-c",
+     "poids": 1.5
+    },
+    {
+     "m": "olivier-a",
+     "poids": 1.4
+    },
+    {
+     "m": "feuillu-b",
+     "poids": 0.75,
+     "taille": 0.85
+    }
+   ],
+   "tapis": [
+    {
+     "m": "graminee-b",
+     "poids": 2
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1
+    }
+   ],
+   "roches": [
+    {
+     "m": "bloc-b",
+     "poids": 1,
+     "taille": 0.65
+    }
+   ],
+   "rochesMin": 0,
+   "rochesMax": 1
+  },
+  {
+   "id": "talus-calcaire",
+   "rayonMin": 3.4,
+   "rayonMax": 5.9,
+   "allonge": 2.3,
+   "espace": 1.2,
+   "semis": 0.085,
+   "coeur": [
+    {
+     "m": "olivier-b",
+     "poids": 3
+    },
+    {
+     "m": "olivier-a",
+     "poids": 1
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "olivier-b",
+     "poids": 1,
+     "taille": 0.75
+    },
+    {
+     "m": "buisson-b",
+     "poids": 1.2,
+     "taille": 0.85
+    }
+   ],
+   "tapis": [
+    {
+     "m": "graminee-a",
+     "poids": 1.7
+    },
+    {
+     "m": "graminee-b",
+     "poids": 1.6
+    },
+    {
+     "m": "fougere-a",
+     "poids": 0.7
+    }
+   ],
+   "roches": [
+    {
+     "m": "dalle-b",
+     "poids": 1.2,
+     "taille": 0.85
+    },
+    {
+     "m": "bloc-b",
+     "poids": 1.3
+    },
+    {
+     "m": "eboulis-a",
+     "poids": 0.85
+    }
+   ],
+   "rochesMin": 1,
+   "rochesMax": 3
+  },
+  {
+   "id": "haut-bois",
+   "rayonMin": 5.2,
+   "rayonMax": 8.8,
+   "allonge": 1.42,
+   "espace": 0.95,
+   "semis": 0.055,
+   "coeur": [
+    {
+     "m": "feuillu-a",
+     "poids": 2
+    },
+    {
+     "m": "feuillu-b",
+     "poids": 2
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.2
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "feuillu-c",
+     "poids": 2
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 1.5
+    },
+    {
+     "m": "feuillu-a",
+     "poids": 1,
+     "taille": 0.83
+    }
+   ],
+   "tapis": [
+    {
+     "m": "buisson-a",
+     "poids": 1.5
+    },
+    {
+     "m": "buisson-b",
+     "poids": 1
+    },
+    {
+     "m": "fougere-a",
+     "poids": 1.8
+    }
+   ],
+   "roches": [
+    {
+     "m": "bloc-b",
+     "poids": 1
+    },
+    {
+     "m": "dalle-b",
+     "poids": 1
+    }
+   ],
+   "rochesMin": 0,
+   "rochesMax": 1
+  },
+  {
+   "id": "repere",
+   "rayonMin": 6.5,
+   "rayonMax": 8.5,
+   "reperes": 3,
+   "coeur": [
+    {
+     "m": "massif-c",
+     "poids": 1.0
+    }
+   ],
+   "roches": [
+    {
+     "m": "bloc-a",
+     "poids": 2.0
+    },
+    {
+     "m": "bloc-c",
+     "poids": 2.0
+    },
+    {
+     "m": "bloc-b",
+     "poids": 1.0
+    }
+   ],
+   "rochesMin": 3,
+   "rochesMax": 6,
+   "lisiere": [
+    {
+     "m": "feuillu-d",
+     "poids": 1.0
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1.0
+    }
+   ],
+   "tapis": [
+    {
+     "m": "fleurs-a",
+     "poids": 1.0
+    },
+    {
+     "m": "graminee-b",
+     "poids": 1.0
+    }
+   ],
+   "semis": 0.06,
+   "allonge": 1.25,
+   "espace": 0.8,
+   "presDe": 7,
+   "loinDe": 70,
+   "ecart": 46
+  },
+  {
+   "id": "labour",
+   "rayonMin": 10,
+   "rayonMax": 15,
+   "culture": [
+    {
+     "m": "rang-a",
+     "poids": 2.0
+    },
+    {
+     "m": "rang-b",
+     "poids": 2.0
+    },
+    {
+     "m": "rang-c",
+     "poids": 1.0
+    }
+   ],
+   "rangs": 1.32,
+   "allonge": 1.5,
+   "rare": true
+  },
+  {
+   "id": "moisson",
+   "rayonMin": 8,
+   "rayonMax": 12,
+   "culture": [
+    {
+     "m": "graminee-a",
+     "poids": 2.0,
+     "taille": 0.9
+    },
+    {
+     "m": "graminee-b",
+     "poids": 2.0,
+     "taille": 1.2
+    }
+   ],
+   "rangs": 0.95,
+   "allonge": 1.5,
+   "rare": true,
+   "troncon": 1.0
+  }
+ ],
+ "secteurs": [
+  {
+   "id": "arrivee",
+   "nom": "Pré des Pommiers",
+   "x": 0,
+   "z": -41,
+   "portee": 26,
+   "angle": 28,
+   "couverture": 0.76,
+   "recettes": [
+    {
+     "m": "prairie",
+     "poids": 2.2
+    },
+    {
+     "m": "haie-fleurie",
+     "poids": 1.6
+    },
+    {
+     "m": "verger",
+     "poids": 1.6
+    }
+   ],
+   "isole": 0.33,
+   "isoles": [
+    {
+     "m": "olivier-a",
+     "poids": 1.2
+    },
+    {
+     "m": "feuillu-a",
+     "poids": 1.6,
+     "taille": 0.78
+    },
+    {
+     "m": "laurier-a",
+     "poids": 2.3,
+     "taille": 0.85
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1.2
+    }
+   ],
+   "densiteRaccord": 0.33,
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 3,
+     "taille": 0.66
+    },
+    {
+     "m": "graminee-a",
+     "poids": 2,
+     "taille": 0.72
+    },
+    {
+     "m": "laurier-a",
+     "poids": 0.7,
+     "taille": 0.62
+    }
+   ],
+   "prairie": 0.74,
+   "lande": 0.07,
+   "tailleMin": 0.79,
+   "tailleMax": 1.02,
+   "foret": 0.1,
+   "bois": [
+    {
+     "m": "feuillu-a",
+     "poids": 3.0
+    },
+    {
+     "m": "feuillu-e",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-b",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.4
+    },
+    {
+     "m": "bouleau-a",
+     "poids": 0.7
+    }
+   ],
+   "oree": [
+    {
+     "m": "feuillu-d",
+     "poids": 2.0
+    },
+    {
+     "m": "fruitier-b",
+     "poids": 1.0
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.0,
+     "taille": 0.8
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 2.0
+    },
+    {
+     "m": "laurier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 1.0
+    }
+   ]
+  },
+  {
+   "id": "verger",
+   "nom": "Vergers de la nacelle",
+   "x": -7,
+   "z": 9,
+   "portee": 26,
+   "angle": -32,
+   "couverture": 0.96,
+   "recettes": [
+    {
+     "m": "verger",
+     "poids": 5.5
+    },
+    {
+     "m": "haie-fleurie",
+     "poids": 1.1
+    },
+    {
+     "m": "prairie",
+     "poids": 0.7
+    }
+   ],
+   "isole": 0.38,
+   "isoles": [
+    {
+     "m": "feuillu-a",
+     "poids": 2,
+     "taille": 0.82
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.6,
+     "taille": 0.78
+    },
+    {
+     "m": "olivier-a",
+     "poids": 1.5
+    },
+    {
+     "m": "laurier-a",
+     "poids": 1,
+     "taille": 0.76
+    }
+   ],
+   "densiteRaccord": 0.38,
+   "raccord": [
+    {
+     "m": "laurier-a",
+     "poids": 1,
+     "taille": 0.68
+    },
+    {
+     "m": "graminee-b",
+     "poids": 2.8,
+     "taille": 0.67
+    },
+    {
+     "m": "graminee-a",
+     "poids": 1.6,
+     "taille": 0.66
+    },
+    {
+     "m": "tapis-b",
+     "poids": 0.5,
+     "taille": 0.39
+    }
+   ],
+   "prairie": 0.69,
+   "lande": 0.06,
+   "tailleMin": 0.84,
+   "tailleMax": 1.08,
+   "foret": 0.08,
+   "bois": [
+    {
+     "m": "feuillu-a",
+     "poids": 3.0
+    },
+    {
+     "m": "feuillu-e",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-b",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.4
+    },
+    {
+     "m": "bouleau-a",
+     "poids": 0.7
+    }
+   ],
+   "oree": [
+    {
+     "m": "feuillu-d",
+     "poids": 2.0
+    },
+    {
+     "m": "fruitier-b",
+     "poids": 1.0
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.0,
+     "taille": 0.8
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 2.0
+    },
+    {
+     "m": "laurier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 1.0
+    }
+   ]
+  },
+  {
+   "id": "ruchers",
+   "nom": "Haies des Ruchers",
+   "x": -24,
+   "z": 47,
+   "portee": 25,
+   "angle": 24,
+   "couverture": 0.96,
+   "recettes": [
+    {
+     "m": "haie-fleurie",
+     "poids": 2.6
+    },
+    {
+     "m": "boulaie",
+     "poids": 2.9
+    },
+    {
+     "m": "bouquet-abricot",
+     "poids": 1.8
+    },
+    {
+     "m": "verger",
+     "poids": 1
+    }
+   ],
+   "isole": 0.34,
+   "isoles": [
+    {
+     "m": "bouleau-a",
+     "poids": 1.6
+    },
+    {
+     "m": "laurier-a",
+     "poids": 2.4
+    },
+    {
+     "m": "feuillu-b",
+     "poids": 1.4,
+     "taille": 0.83
+    }
+   ],
+   "densiteRaccord": 0.53,
+   "raccord": [
+    {
+     "m": "laurier-a",
+     "poids": 1.4,
+     "taille": 0.71
+    },
+    {
+     "m": "graminee-b",
+     "poids": 2,
+     "taille": 0.76
+    },
+    {
+     "m": "tapis-b",
+     "poids": 0.9,
+     "taille": 0.45
+    },
+    {
+     "m": "fougere-a",
+     "poids": 1.1,
+     "taille": 0.67
+    }
+   ],
+   "prairie": 0.5,
+   "lande": 0.21,
+   "tailleMin": 0.85,
+   "tailleMax": 1.12,
+   "foret": 0.14,
+   "bois": [
+    {
+     "m": "feuillu-a",
+     "poids": 3.0
+    },
+    {
+     "m": "feuillu-e",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-b",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.4
+    },
+    {
+     "m": "bouleau-a",
+     "poids": 0.7
+    }
+   ],
+   "oree": [
+    {
+     "m": "feuillu-d",
+     "poids": 2.0
+    },
+    {
+     "m": "fruitier-b",
+     "poids": 1.0
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.0,
+     "taille": 0.8
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 2.0
+    },
+    {
+     "m": "laurier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 1.0
+    }
+   ]
+  },
+  {
+   "id": "coteau",
+   "nom": "Cyprès du Coteau",
+   "x": 22,
+   "z": 76,
+   "portee": 27,
+   "angle": -16,
+   "couverture": 0.94,
+   "recettes": [
+    {
+     "m": "rideau-de-cypres",
+     "poids": 3.2
+    },
+    {
+     "m": "talus-calcaire",
+     "poids": 2.4
+    },
+    {
+     "m": "boulaie",
+     "poids": 1.1
+    },
+    {
+     "m": "moisson",
+     "poids": 1.2
+    },
+    {
+     "m": "labour",
+     "poids": 0.9
+    }
+   ],
+   "isole": 0.31,
+   "isoles": [
+    {
+     "m": "cypres-b",
+     "poids": 1
+    },
+    {
+     "m": "cypres-c",
+     "poids": 1.2
+    },
+    {
+     "m": "olivier-b",
+     "poids": 1.6
+    },
+    {
+     "m": "bloc-b",
+     "poids": 0.9
+    }
+   ],
+   "densiteRaccord": 0.42,
+   "raccord": [
+    {
+     "m": "graminee-a",
+     "poids": 2.6
+    },
+    {
+     "m": "buisson-b",
+     "poids": 1,
+     "taille": 0.59
+    },
+    {
+     "m": "graminee-b",
+     "poids": 1.3,
+     "taille": 0.8
+    },
+    {
+     "m": "eboulis-a",
+     "poids": 0.8,
+     "taille": 0.62
+    }
+   ],
+   "prairie": 0.4,
+   "lande": 0.51,
+   "tailleMin": 0.89,
+   "tailleMax": 1.15,
+   "foret": 0.3,
+   "bois": [
+    {
+     "m": "feuillu-a",
+     "poids": 3.0
+    },
+    {
+     "m": "feuillu-e",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-b",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.4
+    },
+    {
+     "m": "bouleau-a",
+     "poids": 0.7
+    }
+   ],
+   "oree": [
+    {
+     "m": "feuillu-d",
+     "poids": 2.0
+    },
+    {
+     "m": "fruitier-b",
+     "poids": 1.0
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.0,
+     "taille": 0.8
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 2.0
+    },
+    {
+     "m": "laurier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 1.0
+    }
+   ]
+  },
+  {
+   "id": "bocage",
+   "nom": "Bocage du couchant",
+   "x": -66,
+   "z": 8,
+   "portee": 32,
+   "angle": -38,
+   "couverture": 0.95,
+   "recettes": [
+    {
+     "m": "haut-bois",
+     "poids": 3.4
+    },
+    {
+     "m": "boulaie",
+     "poids": 1.6
+    },
+    {
+     "m": "haie-fleurie",
+     "poids": 1.2
+    }
+   ],
+   "isole": 0.34,
+   "isoles": [
+    {
+     "m": "feuillu-b",
+     "poids": 2
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 1.3
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.4
+    }
+   ],
+   "densiteRaccord": 0.4,
+   "raccord": [
+    {
+     "m": "fougere-a",
+     "poids": 2
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1
+    }
+   ],
+   "prairie": 0.27,
+   "lande": 0.1,
+   "tailleMin": 0.97,
+   "tailleMax": 1.27,
+   "foret": 0.46,
+   "bois": [
+    {
+     "m": "feuillu-a",
+     "poids": 3.0
+    },
+    {
+     "m": "feuillu-e",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-b",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.4
+    },
+    {
+     "m": "bouleau-a",
+     "poids": 0.7
+    }
+   ],
+   "oree": [
+    {
+     "m": "feuillu-d",
+     "poids": 2.0
+    },
+    {
+     "m": "fruitier-b",
+     "poids": 1.0
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.0,
+     "taille": 0.8
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 2.0
+    },
+    {
+     "m": "laurier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 1.0
+    }
+   ]
+  },
+  {
+   "id": "olivaie",
+   "nom": "Olivaie des collines",
+   "x": 57,
+   "z": 13,
+   "portee": 31,
+   "angle": 32,
+   "couverture": 0.96,
+   "recettes": [
+    {
+     "m": "talus-calcaire",
+     "poids": 2.6
+    },
+    {
+     "m": "verger",
+     "poids": 2.2
+    },
+    {
+     "m": "haie-fleurie",
+     "poids": 1.2
+    },
+    {
+     "m": "bouquet-abricot",
+     "poids": 0.65
+    }
+   ],
+   "isole": 0.37,
+   "isoles": [
+    {
+     "m": "olivier-b",
+     "poids": 1.7
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.4
+    },
+    {
+     "m": "bloc-b",
+     "poids": 0.7
+    },
+    {
+     "m": "laurier-a",
+     "poids": 1.1
+    }
+   ],
+   "densiteRaccord": 0.4,
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2
+    },
+    {
+     "m": "laurier-a",
+     "poids": 1,
+     "taille": 0.8
+    }
+   ],
+   "prairie": 0.49,
+   "lande": 0.38,
+   "tailleMin": 0.9,
+   "tailleMax": 1.13,
+   "foret": 0.2,
+   "bois": [
+    {
+     "m": "feuillu-a",
+     "poids": 3.0
+    },
+    {
+     "m": "feuillu-e",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-b",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.4
+    },
+    {
+     "m": "bouleau-a",
+     "poids": 0.7
+    }
+   ],
+   "oree": [
+    {
+     "m": "feuillu-d",
+     "poids": 2.0
+    },
+    {
+     "m": "fruitier-b",
+     "poids": 1.0
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.0,
+     "taille": 0.8
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 2.0
+    },
+    {
+     "m": "laurier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 1.0
+    }
+   ]
+  },
+  {
+   "id": "cretes",
+   "nom": "Crêtes boisées du nord",
+   "x": -9,
+   "z": 179,
+   "portee": 65,
+   "angle": -17,
+   "couverture": 0.95,
+   "recettes": [
+    {
+     "m": "haut-bois",
+     "poids": 4.3
+    },
+    {
+     "m": "boulaie",
+     "poids": 1.7
+    },
+    {
+     "m": "rideau-de-cypres",
+     "poids": 1
+    }
+   ],
+   "isole": 0.28,
+   "isoles": [
+    {
+     "m": "feuillu-b",
+     "poids": 2
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 1.4
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.6
+    }
+   ],
+   "densiteRaccord": 0,
+   "raccord": [],
+   "prairie": 0.25,
+   "lande": 0.12,
+   "tailleMin": 1.02,
+   "tailleMax": 1.38,
+   "foret": 0.62,
+   "bois": [
+    {
+     "m": "feuillu-a",
+     "poids": 3.0
+    },
+    {
+     "m": "feuillu-e",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-b",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.4
+    },
+    {
+     "m": "bouleau-a",
+     "poids": 0.7
+    }
+   ],
+   "oree": [
+    {
+     "m": "feuillu-d",
+     "poids": 2.0
+    },
+    {
+     "m": "fruitier-b",
+     "poids": 1.0
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.0,
+     "taille": 0.8
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 2.0
+    },
+    {
+     "m": "laurier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 1.0
+    }
+   ]
+  },
+  {
+   "id": "plaine",
+   "nom": "Plaine dorée du sud",
+   "x": 2,
+   "z": -153,
+   "portee": 65,
+   "angle": 21,
+   "couverture": 0.93,
+   "recettes": [
+    {
+     "m": "verger",
+     "poids": 2.5
+    },
+    {
+     "m": "talus-calcaire",
+     "poids": 2.2
+    },
+    {
+     "m": "rideau-de-cypres",
+     "poids": 1.5
+    },
+    {
+     "m": "moisson",
+     "poids": 1.2
+    },
+    {
+     "m": "labour",
+     "poids": 0.9
+    }
+   ],
+   "isole": 0.37,
+   "isoles": [
+    {
+     "m": "feuillu-a",
+     "poids": 1.4
+    },
+    {
+     "m": "olivier-b",
+     "poids": 1.2
+    },
+    {
+     "m": "cypres-c",
+     "poids": 1.3
+    },
+    {
+     "m": "bloc-b",
+     "poids": 0.8
+    }
+   ],
+   "densiteRaccord": 0,
+   "raccord": [],
+   "prairie": 0.43,
+   "lande": 0.57,
+   "tailleMin": 0.97,
+   "tailleMax": 1.24,
+   "foret": 0.36,
+   "bois": [
+    {
+     "m": "feuillu-a",
+     "poids": 3.0
+    },
+    {
+     "m": "feuillu-e",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-b",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.4
+    },
+    {
+     "m": "bouleau-a",
+     "poids": 0.7
+    }
+   ],
+   "oree": [
+    {
+     "m": "feuillu-d",
+     "poids": 2.0
+    },
+    {
+     "m": "fruitier-b",
+     "poids": 1.0
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.0,
+     "taille": 0.8
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 2.0
+    },
+    {
+     "m": "laurier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 1.0
+    }
+   ]
+  }
+ ],
+ "nappes": [
+  {
+   "id": "pre-des-trefles",
+   "forme": "prairie",
+   "x": -52,
+   "z": 30,
+   "largeur": 22,
+   "profondeur": 9,
+   "angle": -37
+  },
+  {
+   "id": "pre-des-luzernes",
+   "forme": "prairie",
+   "x": 52,
+   "z": 48,
+   "largeur": 27,
+   "profondeur": 12,
+   "angle": 26
+  },
+  {
+   "id": "pre-des-vents",
+   "forme": "prairie",
+   "x": 7,
+   "z": 114,
+   "largeur": 26,
+   "profondeur": 13,
+   "angle": -8
+  }
+ ],
+ "reliefs": [
+  {
+   "x": -67,
+   "z": 16,
+   "largeur": 65,
+   "profondeur": 39,
+   "hauteur": 4.2,
+   "angle": -28
+  },
+  {
+   "x": -79,
+   "z": 69,
+   "largeur": 76,
+   "profondeur": 46,
+   "hauteur": 6.4,
+   "angle": 18
+  },
+  {
+   "x": 62,
+   "z": 36,
+   "largeur": 52,
+   "profondeur": 34,
+   "hauteur": 3.3,
+   "angle": -38
+  },
+  {
+   "x": 62,
+   "z": 89,
+   "largeur": 61,
+   "profondeur": 48,
+   "hauteur": 6.5,
+   "angle": 31
+  },
+  {
+   "x": 26,
+   "z": 127,
+   "largeur": 84,
+   "profondeur": 52,
+   "hauteur": 6,
+   "angle": -22
+  },
+  {
+   "x": -40,
+   "z": 163,
+   "largeur": 128,
+   "profondeur": 74,
+   "hauteur": 9,
+   "angle": 16
+  },
+  {
+   "x": 75,
+   "z": 199,
+   "largeur": 124,
+   "profondeur": 84,
+   "hauteur": 10,
+   "angle": -31
+  },
+  {
+   "x": -42,
+   "z": -127,
+   "largeur": 99,
+   "profondeur": 61,
+   "hauteur": 4.8,
+   "angle": -12
+  },
+  {
+   "x": 45,
+   "z": -172,
+   "largeur": 108,
+   "profondeur": 62,
+   "hauteur": 5.4,
+   "angle": 24
+  }
+ ],
+ "vues": [
+  {
+   "id": "envol-du-ballon",
+   "x": -4.35,
+   "z": 17.41,
+   "versX": -1.55,
+   "versZ": 31.41,
+   "largeur": 5.4
+  },
+  {
+   "id": "prairie-de-l-arrivee",
+   "x": -0.45,
+   "z": -26.6,
+   "versX": -4.25,
+   "versZ": -45.6,
+   "largeur": 7.8
+  },
+  {
+   "id": "regard-sur-les-cypres",
+   "x": 35,
+   "z": 89,
+   "versX": 44,
+   "versZ": 102,
+   "largeur": 6
+  }
+ ],
+ "poses": [
+  {
+   "id": "verger-bas",
+   "m": "feuillu-a",
+   "x": -12.8,
+   "z": -2.8,
+   "r": 31,
+   "s": 0.77
+  },
+  {
+   "id": "verger-gauche",
+   "m": "olivier-a",
+   "x": -16.6,
+   "z": -0.6,
+   "r": 112,
+   "s": 1.03
+  },
+  {
+   "id": "verger-haut",
+   "m": "feuillu-c",
+   "x": -14.4,
+   "z": 3.8,
+   "r": 216,
+   "s": 0.71
+  },
+  {
+   "id": "verger-fleurs",
+   "m": "laurier-a",
+   "x": -14.8,
+   "z": -3.85,
+   "r": 78,
+   "s": 0.75
+  },
+  {
+   "id": "verger-bord",
+   "m": "laurier-a",
+   "x": -16,
+   "z": 4.4,
+   "r": 186,
+   "s": 0.81
+  },
+  {
+   "id": "pommeraie-ouest",
+   "m": "feuillu-a",
+   "x": -19.1,
+   "z": 10.7,
+   "r": 140,
+   "s": 0.9
+  },
+  {
+   "id": "pommeraie-centre",
+   "m": "olivier-a",
+   "x": -16.2,
+   "z": 14.4,
+   "r": 201,
+   "s": 0.95
+  },
+  {
+   "id": "pommeraie-nord",
+   "m": "feuillu-c",
+   "x": -18.2,
+   "z": 18.75,
+   "r": 58,
+   "s": 0.81
+  },
+  {
+   "id": "envol-fleurs",
+   "m": "laurier-a",
+   "x": -15.8,
+   "z": 17.1,
+   "r": 42,
+   "s": 0.74
+  },
+  {
+   "id": "pre-ouest",
+   "m": "feuillu-a",
+   "x": -14.4,
+   "z": -44.5,
+   "r": 73,
+   "s": 0.93
+  },
+  {
+   "id": "pre-est",
+   "m": "feuillu-c",
+   "x": 13.5,
+   "z": -35.7,
+   "r": 301,
+   "s": 0.89
+  },
+  {
+   "id": "haie-du-pre",
+   "recette": "haie-fleurie",
+   "secteur": "arrivee",
+   "x": 16.3,
+   "z": -43.1,
+   "r": 32,
+   "rayon": 3.4,
+   "graine": 51
+  },
+  {
+   "id": "ruchers-en-fleurs",
+   "recette": "bouquet-abricot",
+   "secteur": "ruchers",
+   "x": -43.5,
+   "z": 46,
+   "r": -7,
+   "rayon": 4.2,
+   "graine": 34
+  },
+  {
+   "id": "bouleaux-de-la-haie",
+   "recette": "boulaie",
+   "secteur": "ruchers",
+   "x": -36,
+   "z": 66.4,
+   "r": 34,
+   "rayon": 6.1,
+   "graine": 79
+  },
+  {
+   "id": "cypres-du-col",
+   "recette": "rideau-de-cypres",
+   "secteur": "coteau",
+   "x": 46,
+   "z": 105,
+   "r": -16,
+   "rayon": 4.2,
+   "graine": 26
+  },
+  {
+   "id": "terrasse-de-pierres",
+   "recette": "talus-calcaire",
+   "secteur": "coteau",
+   "x": 53.5,
+   "z": 78,
+   "r": 33,
+   "rayon": 5.1,
+   "graine": 64
+  }
+ ],
+ "masse": 34,
+ "serre": 0.6
+}

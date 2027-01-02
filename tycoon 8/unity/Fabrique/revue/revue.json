@@ -1,0 +1,1175 @@
+{
+    "verifie": [
+        "Ouverture · parc prêt et vide, première voiture puis premiers passagers",
+        "Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran",
+        "Vue haut droite · ouverture · 28 px à droite pour 100 px de montée",
+        "Simulation à la capture · 1 véhicule(s) en mouvement, 3 en activité",
+        "Mise en route · 12 visiteurs, 3 ensembles, 1 mécanisme(s)",
+        "Activité et service payants ouverts dès le départ",
+        "Premier pas · parc prêt, sans visiteur ni voiture garée",
+        "caddies · 13 passages en 180 s · 52 pièces · première vente à 40.4 s",
+        "primeurs · 11 passages en 180 s · 55 pièces · première vente à 74.7 s",
+        "boulangerie · 1 passage en 180 s · 4 pièces · première vente à 156.6 s",
+        "Prochaine attraction · Allées de l’épicerie",
+        "Point d’information visible et cliquable, fiche de l’entrée, retour au répertoire et solde intact",
+        "Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran",
+        "Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran",
+        "Véhicules · cinq témoins de séparation à l’écran",
+        "Ouverture de la boutique au pointeur et retour à la carte",
+        "Vidéo interrompue sans consommation de l’offre",
+        "Demi-tour du véhicule de visite sans toucher le mobilier du parvis",
+        "Navette régulière sans contact avec le mobilier du parvis, la visite ni le car en mouvement",
+        "Offre identique par le bouton et par le véhicule avec un car à quai",
+        "Gains normaux conservés sans pub",
+        "Le déplacement de la caméra n’ouvre et n’achète rien",
+        "Recentrage",
+        "Vue haut droite · après déplacement · 28 px à droite pour 100 px de montée",
+        "Vue haut droite · dézoom · 28 px à droite pour 100 px de montée",
+        "Vue haut droite · dézoom · 28 px à droite pour 100 px de montée",
+        "Zoom dans les deux sens · molette 1 et 120",
+        "Toucher un bâtiment ouvre sa fiche",
+        "Défiler sur un bouton d’achat n’achète rien",
+        "Un appui achète un seul niveau",
+        "Un devis déjà payé est refusé",
+        "Toucher en dehors ferme la fiche",
+        "Chacun marche sur un chemin dessiné, au départ",
+        "Le terrain s’agrandit avec chaque bâtiment ; avant l’achat, la forêt ne montre rien",
+        "Chacun marche sur un chemin dessiné, après une ouverture",
+        "molette réglages · 486×864 · aller et retour sans zoom ni achat",
+        "molette réglages · 486×864 texte agrandi · aller et retour sans zoom ni achat",
+        "molette réglages · 390×844 · aller et retour sans zoom ni achat",
+        "molette réglages · 390×844 texte agrandi · aller et retour sans zoom ni achat",
+        "molette réglages · 360×640 · aller et retour sans zoom ni achat",
+        "molette réglages · 360×640 texte agrandi · aller et retour sans zoom ni achat",
+        "54 fiches lues sur 3 formats, texte normal et agrandi",
+        "Zone sûre avec encoche et barre du bas",
+        "Travaux · installation · attente à 99 % puis niveau 2 / 5",
+        "Travaux · parking · attente à 99 % puis niveau 3 / 10",
+        "Deux profils indépendants, partie reprise avec ses visiteurs",
+        "Tout au maximum depuis les réglages, sans toucher aux sauvegardes, puis retour à la partie",
+        "Échec du disque simulé, joyaux et identifiant de commande annulés ensemble",
+        "Réinitialisation annulée si la sauvegarde ne peut pas être écrite",
+        "Sauvegarde rétablie dès la libération du dossier",
+        "Sauvegarde écrite et relue",
+        "Sans argent, rien ne s’achète, et le bouton montre seulement le prix",
+        "Suivre un visiteur, puis reprendre la main en glissant",
+        "Renommer et réinitialiser demandent une confirmation, le retour fonctionne",
+        "Passagers en mouvement · La démo du chef",
+        "Passagers en mouvement · La ronde des caddies",
+        "Tous les niveaux construits jusqu’au dernier dans le vrai lecteur",
+        "Chacun marche sur un chemin dessiné, parc complet",
+        "Attraction vedette · Le Grand Rayon",
+        "Vue haut droite · panorama · 28 px à droite pour 100 px de montée",
+        "Passagers en mouvement · La démo du chef",
+        "Passagers en mouvement · La ronde des caddies",
+        "6-file-courte-ronde-1 · 3 embarqués sur 5 places physiques",
+        "Fluidité mesurée sur ce PC avec le parc complet"
+    ],
+    "defauts": [],
+    "mesures": [
+        {
+            "nom": "premiere_voiture_s",
+            "valeur": 0.10000000149011612
+        },
+        {
+            "nom": "premiere_voiture_ecran_s",
+            "valeur": 2.7666666507720949
+        },
+        {
+            "nom": "premiere_voiture_vue_s",
+            "valeur": 3.5999999046325685
+        },
+        {
+            "nom": "premiere_voiture_marge_pct",
+            "valeur": 11.581743240356446
+        },
+        {
+            "nom": "premiere_voiture_taille_px",
+            "valeur": 33.012237548828128
+        },
+        {
+            "nom": "premiers_visiteurs_s",
+            "valeur": 10.5
+        },
+        {
+            "nom": "cas géométriques de passage",
+            "valeur": 24.0
+        },
+        {
+            "nom": "paysage_accueil_x",
+            "valeur": 2.6423442363739015
+        },
+        {
+            "nom": "paysage_accueil_z",
+            "valeur": -3.2687315940856935
+        },
+        {
+            "nom": "paysage_accueil_largeur",
+            "valeur": 38.15734100341797
+        },
+        {
+            "nom": "paysage_accueil_elements",
+            "valeur": 15490.0
+        },
+        {
+            "nom": "paysage_accueil_visibles",
+            "valeur": 12729.0
+        },
+        {
+            "nom": "haut_caddies",
+            "valeur": 0.6401377320289612
+        },
+        {
+            "nom": "haut_primeurs",
+            "valeur": 0.8514102697372437
+        },
+        {
+            "nom": "haut_boulangerie",
+            "valeur": 0.7648807764053345
+        },
+        {
+            "nom": "amorce_pas",
+            "valeur": 0.0
+        },
+        {
+            "nom": "premiere_vente_pas_caddies",
+            "valeur": 1211.0
+        },
+        {
+            "nom": "premiere_vente_pas_primeurs",
+            "valeur": 2242.0
+        },
+        {
+            "nom": "premiere_vente_pas_boulangerie",
+            "valeur": 4698.0
+        },
+        {
+            "nom": "lumiere_initiale",
+            "valeur": 1.0399999618530274
+        },
+        {
+            "nom": "lumiere_douce",
+            "valeur": 0.8319999575614929
+        },
+        {
+            "nom": "lumiere_forte",
+            "valeur": 1.2480000257492066
+        },
+        {
+            "nom": "portrait_390_844_x",
+            "valeur": 2.691370964050293
+        },
+        {
+            "nom": "portrait_390_844_z",
+            "valeur": -3.5097055435180666
+        },
+        {
+            "nom": "portrait_390_844_largeur",
+            "valeur": 38.15734100341797
+        },
+        {
+            "nom": "portrait_390_844_haut_caddies",
+            "valeur": 0.61726313829422
+        },
+        {
+            "nom": "portrait_390_844_haut_primeurs",
+            "valeur": 0.7908204197883606
+        },
+        {
+            "nom": "portrait_390_844_haut_boulangerie",
+            "valeur": 0.7197377681732178
+        },
+        {
+            "nom": "portrait_360_640_x",
+            "valeur": 2.6423442363739015
+        },
+        {
+            "nom": "portrait_360_640_z",
+            "valeur": -3.2687315940856935
+        },
+        {
+            "nom": "portrait_360_640_largeur",
+            "valeur": 38.15734100341797
+        },
+        {
+            "nom": "portrait_360_640_haut_caddies",
+            "valeur": 0.6401376724243164
+        },
+        {
+            "nom": "portrait_360_640_haut_primeurs",
+            "valeur": 0.8514102697372437
+        },
+        {
+            "nom": "portrait_360_640_haut_boulangerie",
+            "valeur": 0.7648807764053345
+        },
+        {
+            "nom": "visite_navette_niveau",
+            "valeur": 2.0
+        },
+        {
+            "nom": "visite_navette_pas",
+            "valeur": 1320.0
+        },
+        {
+            "nom": "visite_navette_positions",
+            "valeur": 245.0
+        },
+        {
+            "nom": "visite_navette_recouvrements",
+            "valeur": 0.0
+        },
+        {
+            "nom": "visite_navette_ecart_px",
+            "valeur": 199.8204803466797
+        },
+        {
+            "nom": "visite_arrivee_images",
+            "valeur": 258.0
+        },
+        {
+            "nom": "visite_depart_images",
+            "valeur": 621.0
+        },
+        {
+            "nom": "visite_recouvrements",
+            "valeur": 153.0
+        },
+        {
+            "nom": "visite_cadrages",
+            "valeur": 7.0
+        },
+        {
+            "nom": "visite_ecart_px",
+            "valeur": 0.7398929595947266
+        },
+        {
+            "nom": "Largeur après un cran 1",
+            "valeur": 31.87169075012207
+        },
+        {
+            "nom": "Largeur après un cran 120",
+            "valeur": 31.87169075012207
+        },
+        {
+            "nom": "commandes_texte_486_normal",
+            "valeur": 15.0
+        },
+        {
+            "nom": "molette réglages · 486×864 · avant",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 486×864 · aller",
+            "valeur": 72.0
+        },
+        {
+            "nom": "molette réglages · 486×864 · retour",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 486×864 · dérive caméra m",
+            "valeur": 0.0
+        },
+        {
+            "nom": "commandes_texte_486_agrandi",
+            "valeur": 18.0
+        },
+        {
+            "nom": "molette réglages · 486×864 texte agrandi · avant",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 486×864 texte agrandi · aller",
+            "valeur": 72.0
+        },
+        {
+            "nom": "molette réglages · 486×864 texte agrandi · retour",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 486×864 texte agrandi · dérive caméra m",
+            "valeur": 0.0
+        },
+        {
+            "nom": "commandes_texte_390_normal",
+            "valeur": 15.0
+        },
+        {
+            "nom": "molette réglages · 390×844 · avant",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 390×844 · aller",
+            "valeur": 72.0
+        },
+        {
+            "nom": "molette réglages · 390×844 · retour",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 390×844 · dérive caméra m",
+            "valeur": 0.0
+        },
+        {
+            "nom": "commandes_texte_390_agrandi",
+            "valeur": 18.0
+        },
+        {
+            "nom": "molette réglages · 390×844 texte agrandi · avant",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 390×844 texte agrandi · aller",
+            "valeur": 72.0
+        },
+        {
+            "nom": "molette réglages · 390×844 texte agrandi · retour",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 390×844 texte agrandi · dérive caméra m",
+            "valeur": 0.0
+        },
+        {
+            "nom": "commandes_texte_360_normal",
+            "valeur": 15.0
+        },
+        {
+            "nom": "molette réglages · 360×640 · avant",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 360×640 · aller",
+            "valeur": 72.0
+        },
+        {
+            "nom": "molette réglages · 360×640 · retour",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 360×640 · dérive caméra m",
+            "valeur": 0.0
+        },
+        {
+            "nom": "commandes_texte_360_agrandi",
+            "valeur": 18.0
+        },
+        {
+            "nom": "molette réglages · 360×640 texte agrandi · avant",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 360×640 texte agrandi · aller",
+            "valeur": 72.0
+        },
+        {
+            "nom": "molette réglages · 360×640 texte agrandi · retour",
+            "valeur": 0.0
+        },
+        {
+            "nom": "molette réglages · 360×640 texte agrandi · dérive caméra m",
+            "valeur": 0.0
+        },
+        {
+            "nom": "fiches contrôlées",
+            "valeur": 54.0
+        },
+        {
+            "nom": "commandes_formats",
+            "valeur": 6.0
+        },
+        {
+            "nom": "commandes_cibles",
+            "valeur": 458.0
+        },
+        {
+            "nom": "commandes_points",
+            "valeur": 2290.0
+        },
+        {
+            "nom": "commandes_defilement",
+            "valeur": 120.0
+        },
+        {
+            "nom": "commandes_libelles",
+            "valeur": 1263.0
+        },
+        {
+            "nom": "commandes_agrandis",
+            "valeur": 628.0
+        },
+        {
+            "nom": "travaux_installation_niveau",
+            "valeur": 1.0
+        },
+        {
+            "nom": "travaux_installation_limite",
+            "valeur": 5.0
+        },
+        {
+            "nom": "travaux_installation_cycle",
+            "valeur": 1.0
+        },
+        {
+            "nom": "travaux_installation_attente_pct",
+            "valeur": 99.0
+        },
+        {
+            "nom": "travaux_installation_sortie_pct",
+            "valeur": 99.0
+        },
+        {
+            "nom": "travaux_installation_pas",
+            "valeur": 1511.0
+        },
+        {
+            "nom": "travaux_installation_fin_pct",
+            "valeur": 40.0
+        },
+        {
+            "nom": "travaux_parking_niveau",
+            "valeur": 2.0
+        },
+        {
+            "nom": "travaux_parking_limite",
+            "valeur": 10.0
+        },
+        {
+            "nom": "travaux_parking_navette",
+            "valeur": 1.0
+        },
+        {
+            "nom": "travaux_parking_attente_pct",
+            "valeur": 99.0
+        },
+        {
+            "nom": "travaux_parking_pas",
+            "valeur": 272.0
+        },
+        {
+            "nom": "travaux_parking_fin_pct",
+            "valeur": 30.000001907348634
+        },
+        {
+            "nom": "ouverture tout au maximum ms",
+            "valeur": 1399.0
+        },
+        {
+            "nom": "fermeture de fiche · attente max ms",
+            "valeur": 125.6561279296875
+        },
+        {
+            "nom": "fermeture de fiche · images",
+            "valeur": 15.0
+        },
+        {
+            "nom": "3-ouverture-chef · passagers",
+            "valeur": 1.0
+        },
+        {
+            "nom": "3-ouverture-ronde · passagers",
+            "valeur": 1.0
+        },
+        {
+            "nom": "visiteurs du parc complet",
+            "valeur": 110.0
+        },
+        {
+            "nom": "parking_vue_N1_pas",
+            "valeur": 1800.0
+        },
+        {
+            "nom": "parking_vue_N1_pas_proches",
+            "valeur": 1019.0
+        },
+        {
+            "nom": "parking_vue_N1_minimum_mm",
+            "valeur": 89.99974822998047
+        },
+        {
+            "nom": "parking_vue_N1_capture_mm",
+            "valeur": 1303.0010986328125
+        },
+        {
+            "nom": "parking_vue_N2_pas",
+            "valeur": 1800.0
+        },
+        {
+            "nom": "parking_vue_N2_pas_proches",
+            "valeur": 1307.0
+        },
+        {
+            "nom": "parking_vue_N2_minimum_mm",
+            "valeur": 89.99974822998047
+        },
+        {
+            "nom": "parking_vue_N2_capture_mm",
+            "valeur": 9000.0
+        },
+        {
+            "nom": "parking_vue_N3_pas",
+            "valeur": 1800.0
+        },
+        {
+            "nom": "parking_vue_N3_pas_proches",
+            "valeur": 1785.0
+        },
+        {
+            "nom": "parking_vue_N3_minimum_mm",
+            "valeur": 114.9996109008789
+        },
+        {
+            "nom": "parking_vue_N3_capture_mm",
+            "valeur": 1105.5189208984375
+        },
+        {
+            "nom": "parking_vue_N4_pas",
+            "valeur": 1800.0
+        },
+        {
+            "nom": "parking_vue_N4_pas_proches",
+            "valeur": 1799.0
+        },
+        {
+            "nom": "parking_vue_N4_minimum_mm",
+            "valeur": 90.00165557861328
+        },
+        {
+            "nom": "parking_vue_N4_capture_mm",
+            "valeur": 519.999755859375
+        },
+        {
+            "nom": "parking_vue_N5_pas",
+            "valeur": 1800.0
+        },
+        {
+            "nom": "parking_vue_N5_pas_proches",
+            "valeur": 1800.0
+        },
+        {
+            "nom": "parking_vue_N5_minimum_mm",
+            "valeur": 89.99974822998047
+        },
+        {
+            "nom": "parking_vue_N5_capture_mm",
+            "valeur": 546.1512451171875
+        },
+        {
+            "nom": "parking_vue_N6_pas",
+            "valeur": 1800.0
+        },
+        {
+            "nom": "parking_vue_N6_pas_proches",
+            "valeur": 1800.0
+        },
+        {
+            "nom": "parking_vue_N6_minimum_mm",
+            "valeur": 89.99974822998047
+        },
+        {
+            "nom": "parking_vue_N6_capture_mm",
+            "valeur": 159.3376007080078
+        },
+        {
+            "nom": "parking_vue_N7_pas",
+            "valeur": 1800.0
+        },
+        {
+            "nom": "parking_vue_N7_pas_proches",
+            "valeur": 1800.0
+        },
+        {
+            "nom": "parking_vue_N7_minimum_mm",
+            "valeur": 89.99974822998047
+        },
+        {
+            "nom": "parking_vue_N7_capture_mm",
+            "valeur": 1070.0008544921875
+        },
+        {
+            "nom": "parking_vue_N8_pas",
+            "valeur": 1800.0
+        },
+        {
+            "nom": "parking_vue_N8_pas_proches",
+            "valeur": 1800.0
+        },
+        {
+            "nom": "parking_vue_N8_minimum_mm",
+            "valeur": 89.99784088134766
+        },
+        {
+            "nom": "parking_vue_N8_capture_mm",
+            "valeur": 539.999755859375
+        },
+        {
+            "nom": "parking_vue_N9_pas",
+            "valeur": 1800.0
+        },
+        {
+            "nom": "parking_vue_N9_pas_proches",
+            "valeur": 1800.0
+        },
+        {
+            "nom": "parking_vue_N9_minimum_mm",
+            "valeur": 89.99784088134766
+        },
+        {
+            "nom": "parking_vue_N9_capture_mm",
+            "valeur": 591.8787841796875
+        },
+        {
+            "nom": "parking_vue_N10_pas",
+            "valeur": 1800.0
+        },
+        {
+            "nom": "parking_vue_N10_pas_proches",
+            "valeur": 1800.0
+        },
+        {
+            "nom": "parking_vue_N10_minimum_mm",
+            "valeur": 89.99784088134766
+        },
+        {
+            "nom": "parking_vue_N10_capture_mm",
+            "valeur": 1090.000244140625
+        },
+        {
+            "nom": "équipe caddies · en place",
+            "valeur": 11.0
+        },
+        {
+            "nom": "équipe caddies · travail animé",
+            "valeur": 11.0
+        },
+        {
+            "nom": "équipe caddies · gestes distincts",
+            "valeur": 5.0
+        },
+        {
+            "nom": "équipe primeurs · en place",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe primeurs · travail animé",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe primeurs · gestes distincts",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe boulangerie · en place",
+            "valeur": 5.0
+        },
+        {
+            "nom": "équipe boulangerie · travail animé",
+            "valeur": 5.0
+        },
+        {
+            "nom": "équipe boulangerie · gestes distincts",
+            "valeur": 5.0
+        },
+        {
+            "nom": "équipe epicerie · en place",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe epicerie · travail animé",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe epicerie · gestes distincts",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe cremerie · en place",
+            "valeur": 5.0
+        },
+        {
+            "nom": "équipe cremerie · travail animé",
+            "valeur": 5.0
+        },
+        {
+            "nom": "équipe cremerie · gestes distincts",
+            "valeur": 5.0
+        },
+        {
+            "nom": "équipe surgeles · en place",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe surgeles · travail animé",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe surgeles · gestes distincts",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe poissonnerie · en place",
+            "valeur": 5.0
+        },
+        {
+            "nom": "équipe poissonnerie · travail animé",
+            "valeur": 5.0
+        },
+        {
+            "nom": "équipe poissonnerie · gestes distincts",
+            "valeur": 5.0
+        },
+        {
+            "nom": "équipe cafe · en place",
+            "valeur": 5.0
+        },
+        {
+            "nom": "équipe cafe · travail animé",
+            "valeur": 5.0
+        },
+        {
+            "nom": "équipe cafe · gestes distincts",
+            "valeur": 5.0
+        },
+        {
+            "nom": "équipe chef · en place",
+            "valeur": 2.0
+        },
+        {
+            "nom": "équipe chef · travail animé",
+            "valeur": 2.0
+        },
+        {
+            "nom": "équipe chef · gestes distincts",
+            "valeur": 2.0
+        },
+        {
+            "nom": "équipe pause · en place",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe pause · travail animé",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe pause · gestes distincts",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe grand-rayon · en place",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe grand-rayon · travail animé",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe grand-rayon · gestes distincts",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe ronde · en place",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe ronde · travail animé",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe ronde · gestes distincts",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe jouets · en place",
+            "valeur": 5.0
+        },
+        {
+            "nom": "équipe jouets · travail animé",
+            "valeur": 5.0
+        },
+        {
+            "nom": "équipe jouets · gestes distincts",
+            "valeur": 5.0
+        },
+        {
+            "nom": "équipe caddies · mode réduit",
+            "valeur": 11.0
+        },
+        {
+            "nom": "équipe primeurs · mode réduit",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe boulangerie · mode réduit",
+            "valeur": 5.0
+        },
+        {
+            "nom": "équipe epicerie · mode réduit",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe cremerie · mode réduit",
+            "valeur": 5.0
+        },
+        {
+            "nom": "équipe surgeles · mode réduit",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe poissonnerie · mode réduit",
+            "valeur": 5.0
+        },
+        {
+            "nom": "équipe cafe · mode réduit",
+            "valeur": 5.0
+        },
+        {
+            "nom": "équipe chef · mode réduit",
+            "valeur": 2.0
+        },
+        {
+            "nom": "équipe pause · mode réduit",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe grand-rayon · mode réduit",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe ronde · mode réduit",
+            "valeur": 1.0
+        },
+        {
+            "nom": "équipe jouets · mode réduit",
+            "valeur": 5.0
+        },
+        {
+            "nom": "paysage_parc_x",
+            "valeur": 0.0
+        },
+        {
+            "nom": "paysage_parc_z",
+            "valeur": 74.0
+        },
+        {
+            "nom": "paysage_parc_largeur",
+            "valeur": 101.01599884033203
+        },
+        {
+            "nom": "paysage_parc_elements",
+            "valeur": 15490.0
+        },
+        {
+            "nom": "paysage_parc_visibles",
+            "valeur": 11939.0
+        },
+        {
+            "nom": "quartier_1_batiments",
+            "valeur": 6.0
+        },
+        {
+            "nom": "quartier_1_cadres",
+            "valeur": 6.0
+        },
+        {
+            "nom": "quartier_1_masques",
+            "valeur": 0.0
+        },
+        {
+            "nom": "quartier_1_largeur",
+            "valeur": 52.10052490234375
+        },
+        {
+            "nom": "quartier_1_marge_px",
+            "valeur": 7.46246337890625
+        },
+        {
+            "nom": "quartier_1_debord_px",
+            "valeur": 0.0
+        },
+        {
+            "nom": "quartier_2_batiments",
+            "valeur": 5.0
+        },
+        {
+            "nom": "quartier_2_cadres",
+            "valeur": 5.0
+        },
+        {
+            "nom": "quartier_2_masques",
+            "valeur": 0.0
+        },
+        {
+            "nom": "quartier_2_largeur",
+            "valeur": 38.138736724853519
+        },
+        {
+            "nom": "quartier_2_marge_px",
+            "valeur": 10.194310188293457
+        },
+        {
+            "nom": "quartier_2_debord_px",
+            "valeur": 0.0
+        },
+        {
+            "nom": "quartier_3_batiments",
+            "valeur": 3.0
+        },
+        {
+            "nom": "quartier_3_cadres",
+            "valeur": 3.0
+        },
+        {
+            "nom": "quartier_3_masques",
+            "valeur": 0.0
+        },
+        {
+            "nom": "quartier_3_largeur",
+            "valeur": 32.158836364746097
+        },
+        {
+            "nom": "quartier_3_marge_px",
+            "valeur": 12.08990478515625
+        },
+        {
+            "nom": "quartier_3_debord_px",
+            "valeur": 0.0
+        },
+        {
+            "nom": "masques du guichet · cadrans",
+            "valeur": 1.0
+        },
+        {
+            "nom": "masques du guichet · poste 1",
+            "valeur": 0.0
+        },
+        {
+            "nom": "masques du guichet · poste 2",
+            "valeur": 0.0
+        },
+        {
+            "nom": "masques du guichet · poste 3",
+            "valeur": 0.0
+        },
+        {
+            "nom": "masques du guichet · poste 4",
+            "valeur": 0.0
+        },
+        {
+            "nom": "masques du guichet · poste 5",
+            "valeur": 0.0
+        },
+        {
+            "nom": "masques du guichet · poste 6",
+            "valeur": 0.0
+        },
+        {
+            "nom": "masques du guichet · poste 7",
+            "valeur": 0.0
+        },
+        {
+            "nom": "masques du guichet · poste 8",
+            "valeur": 0.0
+        },
+        {
+            "nom": "masques du guichet · poste 9",
+            "valeur": 0.0
+        },
+        {
+            "nom": "masques du guichet · poste 10",
+            "valeur": 0.0
+        },
+        {
+            "nom": "masques du guichet · poste 11",
+            "valeur": 0.0
+        },
+        {
+            "nom": "masques du guichet · repères",
+            "valeur": 44.0
+        },
+        {
+            "nom": "masques du guichet · postes signalés",
+            "valeur": 0.0
+        },
+        {
+            "nom": "6-cycle · passagers",
+            "valeur": 3.0
+        },
+        {
+            "nom": "6-cycle-ronde · passagers",
+            "valeur": 5.0
+        },
+        {
+            "nom": "6-cabines-toilettes-1 · stores fermés",
+            "valeur": 2.0
+        },
+        {
+            "nom": "6-cabines-toilettes-1 · stores ouverts",
+            "valeur": 2.0
+        },
+        {
+            "nom": "6-cabines-toilettes-5 · stores fermés",
+            "valeur": 8.0
+        },
+        {
+            "nom": "6-cabines-toilettes-5 · stores ouverts",
+            "valeur": 8.0
+        },
+        {
+            "nom": "6-plein-ronde-1 · capacité",
+            "valeur": 5.0
+        },
+        {
+            "nom": "6-plein-ronde-1 · embarqués",
+            "valeur": 5.0
+        },
+        {
+            "nom": "6-plein-ronde-1 · attendus",
+            "valeur": 5.0
+        },
+        {
+            "nom": "6-plein-ronde-1 · gestes animés",
+            "valeur": 5.0
+        },
+        {
+            "nom": "6-plein-ronde-1 · poses distinctes",
+            "valeur": 1.0
+        },
+        {
+            "nom": "6-plein-ronde-1 · positions rendues",
+            "valeur": 20.0
+        },
+        {
+            "nom": "6-plein-ronde-1 · dérive mm",
+            "valeur": 0.0032777353189885618
+        },
+        {
+            "nom": "6-file-courte-ronde-1 · capacité",
+            "valeur": 5.0
+        },
+        {
+            "nom": "6-file-courte-ronde-1 · embarqués",
+            "valeur": 3.0
+        },
+        {
+            "nom": "6-file-courte-ronde-1 · attendus",
+            "valeur": 3.0
+        },
+        {
+            "nom": "6-file-courte-ronde-1 · gestes animés",
+            "valeur": 3.0
+        },
+        {
+            "nom": "6-file-courte-ronde-1 · poses distinctes",
+            "valeur": 1.0
+        },
+        {
+            "nom": "6-file-courte-ronde-1 · positions rendues",
+            "valeur": 12.0
+        },
+        {
+            "nom": "6-file-courte-ronde-1 · dérive mm",
+            "valeur": 0.0032777353189885618
+        },
+        {
+            "nom": "6-plein-ronde-5 · capacité",
+            "valeur": 9.0
+        },
+        {
+            "nom": "6-plein-ronde-5 · embarqués",
+            "valeur": 9.0
+        },
+        {
+            "nom": "6-plein-ronde-5 · attendus",
+            "valeur": 9.0
+        },
+        {
+            "nom": "6-plein-ronde-5 · gestes animés",
+            "valeur": 9.0
+        },
+        {
+            "nom": "6-plein-ronde-5 · poses distinctes",
+            "valeur": 1.0
+        },
+        {
+            "nom": "6-plein-ronde-5 · positions rendues",
+            "valeur": 36.0
+        },
+        {
+            "nom": "6-plein-ronde-5 · dérive mm",
+            "valeur": 0.006881175097078085
+        },
+        {
+            "nom": "allées contrôlées sous le relief",
+            "valeur": 20.0
+        },
+        {
+            "nom": "couples pièce fixe hors relief et allée",
+            "valeur": 94.0
+        },
+        {
+            "nom": "couples rotation et allée",
+            "valeur": 20.0
+        },
+        {
+            "nom": "images de croissance contrôlées",
+            "valeur": 434.0
+        },
+        {
+            "nom": "image moyenne ms · vue proche",
+            "valeur": 1.18515944480896
+        },
+        {
+            "nom": "image 95e centile ms · vue proche",
+            "valeur": 1.3020408153533936
+        },
+        {
+            "nom": "image moyenne ms · vue large",
+            "valeur": 1.3358302116394044
+        },
+        {
+            "nom": "image 95e centile ms · vue large",
+            "valeur": 1.4145407676696778
+        },
+        {
+            "nom": "mémoire Mo",
+            "valeur": 314.03125
+        },
+        {
+            "nom": "lots de foule",
+            "valeur": 64.0
+        },
+        {
+            "nom": "sons joués",
+            "valeur": 55.0
+        },
+        {
+            "nom": "rendu hors écran",
+            "valeur": 0.0
+        },
+        {
+            "nom": "transition du sol · durée max s",
+            "valeur": 1.3612518310546876
+        },
+        {
+            "nom": "transition du sol · image la plus lente ms",
+            "valeur": 83.39616394042969
+        }
+    ],
+    "termine": true,
+    "masquee": false,
+    "premiereMinute": false,
+    "integrale": true,
+    "achat": {
+        "lieu": "",
+        "action": "",
+        "prix": 0,
+        "avant": 0,
+        "apres": 0,
+        "apresEffet": 0,
+        "niveauAvant": 0,
+        "niveauApres": 0,
+        "secondes": 0.0,
+        "verifie": false
+    }
+}

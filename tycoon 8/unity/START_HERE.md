@@ -1,0 +1,358 @@
+# Le Grand Cabas
+
+À la lisière de la forêt, un petit supermarché installe ses rayons sous des halles de bois. Chaque amélioration ajoute une allée, un métier, puis un quartier, jusqu’au Grand Rayon où les caddies grimpent entre des boîtes géantes.
+
+- Jouer : double-clic sur `Jouer.cmd` (Windows, portrait 486 × 864).
+- Modifier : changer `Fabrique/concept.json`, puis lancer `python -m usine produire "tycoon 8/unity"` depuis `IDLE_GAME_FACTORY`. Seules les étapes concernées sont refaites.
+- Modèles éditables : `Fabrique/Blender/*.blend`. Un modèle propre à ce jeu s'écrit dans `Fabrique/modeles/*.py`.
+- `Site.json`, `Vue.json`, la scène et les maillages sont générés : ne pas les corriger à la main.
+- Sauvegardes : dossier de l'application, deux profils séparés (partie et essai).
+
+## Vérifié dans le jeu compilé
+
+- Ouverture · parc prêt et vide, première voiture puis premiers passagers
+- Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran
+- Vue haut droite · ouverture · 28 px à droite pour 100 px de montée
+- Simulation à la capture · 1 véhicule(s) en mouvement, 3 en activité
+- Mise en route · 12 visiteurs, 3 ensembles, 1 mécanisme(s)
+- Activité et service payants ouverts dès le départ
+- Premier pas · parc prêt, sans visiteur ni voiture garée
+- caddies · 13 passages en 180 s · 52 pièces · première vente à 40.4 s
+- primeurs · 11 passages en 180 s · 55 pièces · première vente à 74.7 s
+- boulangerie · 1 passage en 180 s · 4 pièces · première vente à 156.6 s
+- Prochaine attraction · Allées de l’épicerie
+- Point d’information visible et cliquable, fiche de l’entrée, retour au répertoire et solde intact
+- Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran
+- Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran
+- Véhicules · cinq témoins de séparation à l’écran
+- Ouverture de la boutique au pointeur et retour à la carte
+- Vidéo interrompue sans consommation de l’offre
+- Demi-tour du véhicule de visite sans toucher le mobilier du parvis
+- Navette régulière sans contact avec le mobilier du parvis, la visite ni le car en mouvement
+- Offre identique par le bouton et par le véhicule avec un car à quai
+- Gains normaux conservés sans pub
+- Le déplacement de la caméra n’ouvre et n’achète rien
+- Recentrage
+- Vue haut droite · après déplacement · 28 px à droite pour 100 px de montée
+- Vue haut droite · dézoom · 28 px à droite pour 100 px de montée
+- Vue haut droite · dézoom · 28 px à droite pour 100 px de montée
+- Zoom dans les deux sens · molette 1 et 120
+- Toucher un bâtiment ouvre sa fiche
+- Défiler sur un bouton d’achat n’achète rien
+- Un appui achète un seul niveau
+- Un devis déjà payé est refusé
+- Toucher en dehors ferme la fiche
+- Chacun marche sur un chemin dessiné, au départ
+- Le terrain s’agrandit avec chaque bâtiment ; avant l’achat, la forêt ne montre rien
+- Chacun marche sur un chemin dessiné, après une ouverture
+- molette réglages · 486×864 · aller et retour sans zoom ni achat
+- molette réglages · 486×864 texte agrandi · aller et retour sans zoom ni achat
+- molette réglages · 390×844 · aller et retour sans zoom ni achat
+- molette réglages · 390×844 texte agrandi · aller et retour sans zoom ni achat
+- molette réglages · 360×640 · aller et retour sans zoom ni achat
+- molette réglages · 360×640 texte agrandi · aller et retour sans zoom ni achat
+- 54 fiches lues sur 3 formats, texte normal et agrandi
+- Zone sûre avec encoche et barre du bas
+- Travaux · installation · attente à 99 % puis niveau 2 / 5
+- Travaux · parking · attente à 99 % puis niveau 3 / 10
+- Deux profils indépendants, partie reprise avec ses visiteurs
+- Tout au maximum depuis les réglages, sans toucher aux sauvegardes, puis retour à la partie
+- Échec du disque simulé, joyaux et identifiant de commande annulés ensemble
+- Réinitialisation annulée si la sauvegarde ne peut pas être écrite
+- Sauvegarde rétablie dès la libération du dossier
+- Sauvegarde écrite et relue
+- Sans argent, rien ne s’achète, et le bouton montre seulement le prix
+- Suivre un visiteur, puis reprendre la main en glissant
+- Renommer et réinitialiser demandent une confirmation, le retour fonctionne
+- Passagers en mouvement · La démo du chef
+- Passagers en mouvement · La ronde des caddies
+- Tous les niveaux construits jusqu’au dernier dans le vrai lecteur
+- Chacun marche sur un chemin dessiné, parc complet
+- Attraction vedette · Le Grand Rayon
+- Vue haut droite · panorama · 28 px à droite pour 100 px de montée
+- Passagers en mouvement · La démo du chef
+- Passagers en mouvement · La ronde des caddies
+- 6-file-courte-ronde-1 · 3 embarqués sur 5 places physiques
+- Fluidité mesurée sur ce PC avec le parc complet
+- premiere_voiture_s : 0.1
+- premiere_voiture_ecran_s : 2.8
+- premiere_voiture_vue_s : 3.6
+- premiere_voiture_marge_pct : 11.6
+- premiere_voiture_taille_px : 33.0
+- premiers_visiteurs_s : 10.5
+- cas géométriques de passage : 24.0
+- paysage_accueil_x : 2.6
+- paysage_accueil_z : -3.3
+- paysage_accueil_largeur : 38.2
+- paysage_accueil_elements : 15490.0
+- paysage_accueil_visibles : 12729.0
+- haut_caddies : 0.6
+- haut_primeurs : 0.9
+- haut_boulangerie : 0.8
+- amorce_pas : 0.0
+- premiere_vente_pas_caddies : 1211.0
+- premiere_vente_pas_primeurs : 2242.0
+- premiere_vente_pas_boulangerie : 4698.0
+- lumiere_initiale : 1.0
+- lumiere_douce : 0.8
+- lumiere_forte : 1.2
+- portrait_390_844_x : 2.7
+- portrait_390_844_z : -3.5
+- portrait_390_844_largeur : 38.2
+- portrait_390_844_haut_caddies : 0.6
+- portrait_390_844_haut_primeurs : 0.8
+- portrait_390_844_haut_boulangerie : 0.7
+- portrait_360_640_x : 2.6
+- portrait_360_640_z : -3.3
+- portrait_360_640_largeur : 38.2
+- portrait_360_640_haut_caddies : 0.6
+- portrait_360_640_haut_primeurs : 0.9
+- portrait_360_640_haut_boulangerie : 0.8
+- visite_navette_niveau : 2.0
+- visite_navette_pas : 1320.0
+- visite_navette_positions : 245.0
+- visite_navette_recouvrements : 0.0
+- visite_navette_ecart_px : 199.8
+- visite_arrivee_images : 258.0
+- visite_depart_images : 621.0
+- visite_recouvrements : 153.0
+- visite_cadrages : 7.0
+- visite_ecart_px : 0.7
+- Largeur après un cran 1 : 31.9
+- Largeur après un cran 120 : 31.9
+- commandes_texte_486_normal : 15.0
+- molette réglages · 486×864 · avant : 0.0
+- molette réglages · 486×864 · aller : 72.0
+- molette réglages · 486×864 · retour : 0.0
+- molette réglages · 486×864 · dérive caméra m : 0.0
+- commandes_texte_486_agrandi : 18.0
+- molette réglages · 486×864 texte agrandi · avant : 0.0
+- molette réglages · 486×864 texte agrandi · aller : 72.0
+- molette réglages · 486×864 texte agrandi · retour : 0.0
+- molette réglages · 486×864 texte agrandi · dérive caméra m : 0.0
+- commandes_texte_390_normal : 15.0
+- molette réglages · 390×844 · avant : 0.0
+- molette réglages · 390×844 · aller : 72.0
+- molette réglages · 390×844 · retour : 0.0
+- molette réglages · 390×844 · dérive caméra m : 0.0
+- commandes_texte_390_agrandi : 18.0
+- molette réglages · 390×844 texte agrandi · avant : 0.0
+- molette réglages · 390×844 texte agrandi · aller : 72.0
+- molette réglages · 390×844 texte agrandi · retour : 0.0
+- molette réglages · 390×844 texte agrandi · dérive caméra m : 0.0
+- commandes_texte_360_normal : 15.0
+- molette réglages · 360×640 · avant : 0.0
+- molette réglages · 360×640 · aller : 72.0
+- molette réglages · 360×640 · retour : 0.0
+- molette réglages · 360×640 · dérive caméra m : 0.0
+- commandes_texte_360_agrandi : 18.0
+- molette réglages · 360×640 texte agrandi · avant : 0.0
+- molette réglages · 360×640 texte agrandi · aller : 72.0
+- molette réglages · 360×640 texte agrandi · retour : 0.0
+- molette réglages · 360×640 texte agrandi · dérive caméra m : 0.0
+- fiches contrôlées : 54.0
+- commandes_formats : 6.0
+- commandes_cibles : 458.0
+- commandes_points : 2290.0
+- commandes_defilement : 120.0
+- commandes_libelles : 1263.0
+- commandes_agrandis : 628.0
+- travaux_installation_niveau : 1.0
+- travaux_installation_limite : 5.0
+- travaux_installation_cycle : 1.0
+- travaux_installation_attente_pct : 99.0
+- travaux_installation_sortie_pct : 99.0
+- travaux_installation_pas : 1511.0
+- travaux_installation_fin_pct : 40.0
+- travaux_parking_niveau : 2.0
+- travaux_parking_limite : 10.0
+- travaux_parking_navette : 1.0
+- travaux_parking_attente_pct : 99.0
+- travaux_parking_pas : 272.0
+- travaux_parking_fin_pct : 30.0
+- ouverture tout au maximum ms : 1399.0
+- fermeture de fiche · attente max ms : 125.7
+- fermeture de fiche · images : 15.0
+- 3-ouverture-chef · passagers : 1.0
+- 3-ouverture-ronde · passagers : 1.0
+- visiteurs du parc complet : 110.0
+- parking_vue_N1_pas : 1800.0
+- parking_vue_N1_pas_proches : 1019.0
+- parking_vue_N1_minimum_mm : 90.0
+- parking_vue_N1_capture_mm : 1303.0
+- parking_vue_N2_pas : 1800.0
+- parking_vue_N2_pas_proches : 1307.0
+- parking_vue_N2_minimum_mm : 90.0
+- parking_vue_N2_capture_mm : 9000.0
+- parking_vue_N3_pas : 1800.0
+- parking_vue_N3_pas_proches : 1785.0
+- parking_vue_N3_minimum_mm : 115.0
+- parking_vue_N3_capture_mm : 1105.5
+- parking_vue_N4_pas : 1800.0
+- parking_vue_N4_pas_proches : 1799.0
+- parking_vue_N4_minimum_mm : 90.0
+- parking_vue_N4_capture_mm : 520.0
+- parking_vue_N5_pas : 1800.0
+- parking_vue_N5_pas_proches : 1800.0
+- parking_vue_N5_minimum_mm : 90.0
+- parking_vue_N5_capture_mm : 546.2
+- parking_vue_N6_pas : 1800.0
+- parking_vue_N6_pas_proches : 1800.0
+- parking_vue_N6_minimum_mm : 90.0
+- parking_vue_N6_capture_mm : 159.3
+- parking_vue_N7_pas : 1800.0
+- parking_vue_N7_pas_proches : 1800.0
+- parking_vue_N7_minimum_mm : 90.0
+- parking_vue_N7_capture_mm : 1070.0
+- parking_vue_N8_pas : 1800.0
+- parking_vue_N8_pas_proches : 1800.0
+- parking_vue_N8_minimum_mm : 90.0
+- parking_vue_N8_capture_mm : 540.0
+- parking_vue_N9_pas : 1800.0
+- parking_vue_N9_pas_proches : 1800.0
+- parking_vue_N9_minimum_mm : 90.0
+- parking_vue_N9_capture_mm : 591.9
+- parking_vue_N10_pas : 1800.0
+- parking_vue_N10_pas_proches : 1800.0
+- parking_vue_N10_minimum_mm : 90.0
+- parking_vue_N10_capture_mm : 1090.0
+- équipe caddies · en place : 11.0
+- équipe caddies · travail animé : 11.0
+- équipe caddies · gestes distincts : 5.0
+- équipe primeurs · en place : 1.0
+- équipe primeurs · travail animé : 1.0
+- équipe primeurs · gestes distincts : 1.0
+- équipe boulangerie · en place : 5.0
+- équipe boulangerie · travail animé : 5.0
+- équipe boulangerie · gestes distincts : 5.0
+- équipe epicerie · en place : 1.0
+- équipe epicerie · travail animé : 1.0
+- équipe epicerie · gestes distincts : 1.0
+- équipe cremerie · en place : 5.0
+- équipe cremerie · travail animé : 5.0
+- équipe cremerie · gestes distincts : 5.0
+- équipe surgeles · en place : 1.0
+- équipe surgeles · travail animé : 1.0
+- équipe surgeles · gestes distincts : 1.0
+- équipe poissonnerie · en place : 5.0
+- équipe poissonnerie · travail animé : 5.0
+- équipe poissonnerie · gestes distincts : 5.0
+- équipe cafe · en place : 5.0
+- équipe cafe · travail animé : 5.0
+- équipe cafe · gestes distincts : 5.0
+- équipe chef · en place : 2.0
+- équipe chef · travail animé : 2.0
+- équipe chef · gestes distincts : 2.0
+- équipe pause · en place : 1.0
+- équipe pause · travail animé : 1.0
+- équipe pause · gestes distincts : 1.0
+- équipe grand-rayon · en place : 1.0
+- équipe grand-rayon · travail animé : 1.0
+- équipe grand-rayon · gestes distincts : 1.0
+- équipe ronde · en place : 1.0
+- équipe ronde · travail animé : 1.0
+- équipe ronde · gestes distincts : 1.0
+- équipe jouets · en place : 5.0
+- équipe jouets · travail animé : 5.0
+- équipe jouets · gestes distincts : 5.0
+- équipe caddies · mode réduit : 11.0
+- équipe primeurs · mode réduit : 1.0
+- équipe boulangerie · mode réduit : 5.0
+- équipe epicerie · mode réduit : 1.0
+- équipe cremerie · mode réduit : 5.0
+- équipe surgeles · mode réduit : 1.0
+- équipe poissonnerie · mode réduit : 5.0
+- équipe cafe · mode réduit : 5.0
+- équipe chef · mode réduit : 2.0
+- équipe pause · mode réduit : 1.0
+- équipe grand-rayon · mode réduit : 1.0
+- équipe ronde · mode réduit : 1.0
+- équipe jouets · mode réduit : 5.0
+- paysage_parc_x : 0.0
+- paysage_parc_z : 74.0
+- paysage_parc_largeur : 101.0
+- paysage_parc_elements : 15490.0
+- paysage_parc_visibles : 11939.0
+- quartier_1_batiments : 6.0
+- quartier_1_cadres : 6.0
+- quartier_1_masques : 0.0
+- quartier_1_largeur : 52.1
+- quartier_1_marge_px : 7.5
+- quartier_1_debord_px : 0.0
+- quartier_2_batiments : 5.0
+- quartier_2_cadres : 5.0
+- quartier_2_masques : 0.0
+- quartier_2_largeur : 38.1
+- quartier_2_marge_px : 10.2
+- quartier_2_debord_px : 0.0
+- quartier_3_batiments : 3.0
+- quartier_3_cadres : 3.0
+- quartier_3_masques : 0.0
+- quartier_3_largeur : 32.2
+- quartier_3_marge_px : 12.1
+- quartier_3_debord_px : 0.0
+- masques du guichet · cadrans : 1.0
+- masques du guichet · poste 1 : 0.0
+- masques du guichet · poste 2 : 0.0
+- masques du guichet · poste 3 : 0.0
+- masques du guichet · poste 4 : 0.0
+- masques du guichet · poste 5 : 0.0
+- masques du guichet · poste 6 : 0.0
+- masques du guichet · poste 7 : 0.0
+- masques du guichet · poste 8 : 0.0
+- masques du guichet · poste 9 : 0.0
+- masques du guichet · poste 10 : 0.0
+- masques du guichet · poste 11 : 0.0
+- masques du guichet · repères : 44.0
+- masques du guichet · postes signalés : 0.0
+- 6-cycle · passagers : 3.0
+- 6-cycle-ronde · passagers : 5.0
+- 6-cabines-toilettes-1 · stores fermés : 2.0
+- 6-cabines-toilettes-1 · stores ouverts : 2.0
+- 6-cabines-toilettes-5 · stores fermés : 8.0
+- 6-cabines-toilettes-5 · stores ouverts : 8.0
+- 6-plein-ronde-1 · capacité : 5.0
+- 6-plein-ronde-1 · embarqués : 5.0
+- 6-plein-ronde-1 · attendus : 5.0
+- 6-plein-ronde-1 · gestes animés : 5.0
+- 6-plein-ronde-1 · poses distinctes : 1.0
+- 6-plein-ronde-1 · positions rendues : 20.0
+- 6-plein-ronde-1 · dérive mm : 0.0
+- 6-file-courte-ronde-1 · capacité : 5.0
+- 6-file-courte-ronde-1 · embarqués : 3.0
+- 6-file-courte-ronde-1 · attendus : 3.0
+- 6-file-courte-ronde-1 · gestes animés : 3.0
+- 6-file-courte-ronde-1 · poses distinctes : 1.0
+- 6-file-courte-ronde-1 · positions rendues : 12.0
+- 6-file-courte-ronde-1 · dérive mm : 0.0
+- 6-plein-ronde-5 · capacité : 9.0
+- 6-plein-ronde-5 · embarqués : 9.0
+- 6-plein-ronde-5 · attendus : 9.0
+- 6-plein-ronde-5 · gestes animés : 9.0
+- 6-plein-ronde-5 · poses distinctes : 1.0
+- 6-plein-ronde-5 · positions rendues : 36.0
+- 6-plein-ronde-5 · dérive mm : 0.0
+- allées contrôlées sous le relief : 20.0
+- couples pièce fixe hors relief et allée : 94.0
+- couples rotation et allée : 20.0
+- images de croissance contrôlées : 434.0
+- image moyenne ms · vue proche : 1.2
+- image 95e centile ms · vue proche : 1.3
+- image moyenne ms · vue large : 1.3
+- image 95e centile ms · vue large : 1.4
+- mémoire Mo : 314.0
+- lots de foule : 64.0
+- sons joués : 55.0
+- rendu hors écran : 0.0
+- transition du sol · durée max s : 1.4
+- transition du sol · image la plus lente ms : 83.4
+
+Progression complète calculée : 2.75 h pour un joueur actif.
+
+## Non vérifié
+
+- rendu : Images regardées sur Mac, au format 486 × 864. La version Windows n'a pas pu être ouverte ici.
+- son : Sons fabriqués et mesurés par la chaîne, mais personne ne les a écoutés.
+- telephone : Aucun téléphone ni tablette essayé, seulement des tailles d'écran simulées.
+- plaisir : Aucune personne neuve n'a joué. Rythme jugé par sept joueurs simulés et trois minutes filmées.
+- Aucun APK sans demande explicite.

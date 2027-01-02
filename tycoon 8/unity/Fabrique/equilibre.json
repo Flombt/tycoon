@@ -1,0 +1,5341 @@
+{
+ "tours": 4,
+ "defauts": [],
+ "duree_h": 2.75,
+ "premier_achat_s": 42,
+ "achats_3min": 11,
+ "zones_min": [
+  0,
+  23.5,
+  73
+ ],
+ "revenus": [
+  127.0909090909091,
+  1229
+ ],
+ "attente_max_s": 129,
+ "occupation": {
+  "_marche": 0.47,
+  "_file": 0.1,
+  "caddies": 0.18,
+  "primeurs": 0.25,
+  "boulangerie": 0.09,
+  "epicerie": 0.3,
+  "cremerie": 0.13,
+  "toilettes": 0.08,
+  "surgeles": 0.27,
+  "poissonnerie": 0.11,
+  "cafe": 0.34,
+  "chef": 0.21,
+  "pause": 0.1,
+  "grand-rayon": 0.28,
+  "ronde": 0.26,
+  "jouets": 0.1
+ },
+ "note": 3.75,
+ "profils": {
+  "actif": 164.8,
+  "rentable": 136.9,
+  "batisseur": 169.4,
+  "obstine": 163.7,
+  "distrait": 179.3,
+  "maladroit": 166.8,
+  "absent": 37.8
+ },
+ "objectif_h": 2.5,
+ "tour_retenu": 4,
+ "tentatives": [
+  {
+   "tour": 1,
+   "cible_h": 2.5,
+   "courbe": 1.1,
+   "pente": 1.0,
+   "elan": 1.0,
+   "duree_actif_min": 166.07,
+   "defauts": [
+    "grand-rayon : occupé à 14% seulement en fin de partie"
+   ],
+   "changements": {},
+   "diagnostics": [
+    {
+     "regle": "occupation",
+     "profil": "actif",
+     "mesure": 14.0,
+     "unite": "%",
+     "conforme": false,
+     "installation": "grand-rayon",
+     "motif": "grand-rayon : occupé à 14% seulement en fin de partie",
+     "seuil": 22.0,
+     "ecart": -8.0,
+     "charge": {
+      "places": 10,
+      "services": 17,
+      "somme_actifs": 347,
+      "releves": 240,
+      "duree_s": 480,
+      "moyenne": 1.445833,
+      "cible": 2.2,
+      "ecart": -0.754167
+     },
+     "comparaison_profils": {
+      "profils": 7,
+      "avec_service": 7,
+      "brut": {
+       "sous_minimum": 7,
+       "dans_cible": 0,
+       "au_dessus": 0
+      },
+      "arrondi": {
+       "sous_minimum": 7,
+       "dans_cible": 0,
+       "au_dessus": 0
+      },
+      "effets_arrondi": {}
+     },
+     "suivant": {
+      "mesure": 20.0,
+      "conforme": false
+     },
+     "piste": "Pour « grand-rayon », tous les profils comparables restent sous le minimum avant arrondi. Examiner la fréquentation, la durée et les places offertes."
+    }
+   ],
+   "attentes_10min": {
+    "actif": {
+     "duree_s": 65,
+     "origine": {
+      "debut_s": 193,
+      "raison": "Solde insuffisant",
+      "cible": "toilettes",
+      "prix": 40,
+      "solde": 3,
+      "revenu_min": 66,
+      "enFile": 0
+     }
+    },
+    "rentable": {
+     "duree_s": 40,
+     "origine": {
+      "debut_s": 1,
+      "raison": "Solde insuffisant",
+      "cible": "caddies",
+      "prix": 4,
+      "solde": 0,
+      "revenu_min": 0,
+      "enFile": 0
+     }
+    },
+    "batisseur": {
+     "duree_s": 63,
+     "origine": {
+      "debut_s": 196,
+      "raison": "Solde insuffisant",
+      "cible": "toilettes",
+      "prix": 40,
+      "solde": 5,
+      "revenu_min": 65,
+      "enFile": 0
+     }
+    },
+    "obstine": {
+     "duree_s": 65,
+     "origine": {
+      "debut_s": 193,
+      "raison": "Solde insuffisant",
+      "cible": "toilettes",
+      "prix": 40,
+      "solde": 3,
+      "revenu_min": 66,
+      "enFile": 0
+     }
+    },
+    "distrait": {
+     "duree_s": 40,
+     "origine": {
+      "debut_s": 1,
+      "raison": "Solde insuffisant",
+      "cible": "caddies",
+      "prix": 4,
+      "solde": 0,
+      "revenu_min": 0,
+      "enFile": 0
+     }
+    },
+    "maladroit": {
+     "duree_s": 55,
+     "origine": {
+      "debut_s": 201,
+      "raison": "Solde insuffisant",
+      "cible": "toilettes",
+      "prix": 40,
+      "solde": 7,
+      "revenu_min": 64,
+      "enFile": 0
+     }
+    },
+    "absent": {
+     "duree_s": 52,
+     "origine": {
+      "debut_s": 511,
+      "raison": "Solde insuffisant",
+      "cible": "surgeles",
+      "prix": 210,
+      "solde": 0,
+      "revenu_min": 181,
+      "enFile": 6
+     }
+    }
+   },
+   "decision": "écarté",
+   "explication": "Essai 1 écarté. grand-rayon : occupé à 14% seulement en fin de partie · seuil 22 % · écart -8 points · essai suivant 20 %. grand-rayon · 17 services terminés en 8 min. Sur 240 relevés, la charge moyenne est de 1.44583 sur 10 places pour un minimum de 2.2 (écart -0.754167). Profils comparables avec au moins un service terminé · 7/7. Dans la cible avant arrondi · 0/7. Après arrondi · 0/7. Seul le taux arrondi du profil actif décide. Pour « grand-rayon », tous les profils comparables restent sous le minimum avant arrondi. Examiner la fréquentation, la durée et les places offertes."
+  },
+  {
+   "tour": 2,
+   "cible_h": 2.5,
+   "courbe": 1.1,
+   "pente": 1.0,
+   "elan": 1.0,
+   "duree_actif_min": 169.33,
+   "defauts": [
+    "grand-rayon : occupé à 20% seulement en fin de partie",
+    "ronde : occupé à 14% seulement en fin de partie"
+   ],
+   "changements": {
+    "attraits.grand-rayon": [
+     1.14,
+     1.3
+    ]
+   },
+   "diagnostics": [
+    {
+     "regle": "occupation",
+     "profil": "actif",
+     "mesure": 20.0,
+     "unite": "%",
+     "conforme": false,
+     "installation": "grand-rayon",
+     "motif": "grand-rayon : occupé à 20% seulement en fin de partie",
+     "seuil": 22.0,
+     "ecart": -2.0,
+     "charge": {
+      "places": 10,
+      "services": 24,
+      "somme_actifs": 477,
+      "releves": 240,
+      "duree_s": 480,
+      "moyenne": 1.9875,
+      "cible": 2.2,
+      "ecart": -0.2125
+     },
+     "comparaison_profils": {
+      "profils": 7,
+      "avec_service": 7,
+      "brut": {
+       "sous_minimum": 2,
+       "dans_cible": 5,
+       "au_dessus": 0
+      },
+      "arrondi": {
+       "sous_minimum": 2,
+       "dans_cible": 5,
+       "au_dessus": 0
+      },
+      "effets_arrondi": {}
+     },
+     "suivant": {
+      "mesure": 28.0,
+      "conforme": true
+     }
+    },
+    {
+     "regle": "occupation",
+     "profil": "actif",
+     "mesure": 14.0,
+     "unite": "%",
+     "conforme": false,
+     "installation": "ronde",
+     "motif": "ronde : occupé à 14% seulement en fin de partie",
+     "seuil": 15.4,
+     "ecart": -1.4,
+     "charge": {
+      "places": 9,
+      "services": 17,
+      "somme_actifs": 292,
+      "releves": 240,
+      "duree_s": 480,
+      "moyenne": 1.216667,
+      "cible": 1.386,
+      "ecart": -0.169333
+     },
+     "comparaison_profils": {
+      "profils": 7,
+      "avec_service": 7,
+      "brut": {
+       "sous_minimum": 4,
+       "dans_cible": 3,
+       "au_dessus": 0
+      },
+      "arrondi": {
+       "sous_minimum": 4,
+       "dans_cible": 3,
+       "au_dessus": 0
+      },
+      "effets_arrondi": {}
+     },
+     "suivant": {
+      "mesure": 13.0,
+      "conforme": false
+     },
+     "piste": "Comparer durée, capacité et fréquentation de ronde au dernier niveau."
+    }
+   ],
+   "attentes_10min": {
+    "actif": {
+     "duree_s": 65,
+     "origine": {
+      "debut_s": 193,
+      "raison": "Solde insuffisant",
+      "cible": "toilettes",
+      "prix": 40,
+      "solde": 3,
+      "revenu_min": 66,
+      "enFile": 0
+     }
+    },
+    "rentable": {
+     "duree_s": 40,
+     "origine": {
+      "debut_s": 1,
+      "raison": "Solde insuffisant",
+      "cible": "caddies",
+      "prix": 4,
+      "solde": 0,
+      "revenu_min": 0,
+      "enFile": 0
+     }
+    },
+    "batisseur": {
+     "duree_s": 63,
+     "origine": {
+      "debut_s": 196,
+      "raison": "Solde insuffisant",
+      "cible": "toilettes",
+      "prix": 40,
+      "solde": 5,
+      "revenu_min": 65,
+      "enFile": 0
+     }
+    },
+    "obstine": {
+     "duree_s": 65,
+     "origine": {
+      "debut_s": 193,
+      "raison": "Solde insuffisant",
+      "cible": "toilettes",
+      "prix": 40,
+      "solde": 3,
+      "revenu_min": 66,
+      "enFile": 0
+     }
+    },
+    "distrait": {
+     "duree_s": 40,
+     "origine": {
+      "debut_s": 1,
+      "raison": "Solde insuffisant",
+      "cible": "caddies",
+      "prix": 4,
+      "solde": 0,
+      "revenu_min": 0,
+      "enFile": 0
+     }
+    },
+    "maladroit": {
+     "duree_s": 55,
+     "origine": {
+      "debut_s": 201,
+      "raison": "Solde insuffisant",
+      "cible": "toilettes",
+      "prix": 40,
+      "solde": 7,
+      "revenu_min": 64,
+      "enFile": 0
+     }
+    },
+    "absent": {
+     "duree_s": 52,
+     "origine": {
+      "debut_s": 511,
+      "raison": "Solde insuffisant",
+      "cible": "surgeles",
+      "prix": 210,
+      "solde": 0,
+      "revenu_min": 181,
+      "enFile": 6
+     }
+    }
+   },
+   "decision": "écarté",
+   "explication": "Essai 2 écarté. grand-rayon : occupé à 20% seulement en fin de partie · seuil 22 % · écart -2 points · essai suivant 28 %. grand-rayon · 24 services terminés en 8 min. Sur 240 relevés, la charge moyenne est de 1.9875 sur 10 places pour un minimum de 2.2 (écart -0.2125). Profils comparables avec au moins un service terminé · 7/7. Dans la cible avant arrondi · 5/7. Après arrondi · 5/7. Seul le taux arrondi du profil actif décide. ronde : occupé à 14% seulement en fin de partie · seuil 15.4 % · écart -1.4 points · essai suivant 13 %. ronde · 17 services terminés en 8 min. Sur 240 relevés, la charge moyenne est de 1.21667 sur 9 places pour un minimum de 1.386 (écart -0.169333). Profils comparables avec au moins un service terminé · 7/7. Dans la cible avant arrondi · 3/7. Après arrondi · 3/7. Seul le taux arrondi du profil actif décide. Comparer durée, capacité et fréquentation de ronde au dernier niveau. Réglages modifiés depuis le précédent essai · attraits.grand-rayon de 1.14 à 1.3."
+  },
+  {
+   "tour": 3,
+   "cible_h": 2.5,
+   "courbe": 1.1,
+   "pente": 1.0,
+   "elan": 1.0,
+   "duree_actif_min": 167.4,
+   "defauts": [
+    "surgeles : occupé à 19% seulement en fin de partie",
+    "ronde : occupé à 13% seulement en fin de partie"
+   ],
+   "changements": {
+    "attraits.grand-rayon": [
+     1.3,
+     1.48
+    ],
+    "attraits.ronde": [
+     1.14,
+     1.3
+    ]
+   },
+   "diagnostics": [
+    {
+     "regle": "occupation",
+     "profil": "actif",
+     "mesure": 19.0,
+     "unite": "%",
+     "conforme": false,
+     "installation": "surgeles",
+     "motif": "surgeles : occupé à 19% seulement en fin de partie",
+     "seuil": 22.0,
+     "ecart": -3.0,
+     "charge": {
+      "places": 12,
+      "services": 21,
+      "somme_actifs": 534,
+      "releves": 240,
+      "duree_s": 480,
+      "moyenne": 2.225,
+      "cible": 2.64,
+      "ecart": -0.415
+     },
+     "comparaison_profils": {
+      "profils": 7,
+      "avec_service": 7,
+      "brut": {
+       "sous_minimum": 4,
+       "dans_cible": 3,
+       "au_dessus": 0
+      },
+      "arrondi": {
+       "sous_minimum": 4,
+       "dans_cible": 3,
+       "au_dessus": 0
+      },
+      "effets_arrondi": {}
+     },
+     "suivant": {
+      "mesure": 27.0,
+      "conforme": true
+     }
+    },
+    {
+     "regle": "occupation",
+     "profil": "actif",
+     "mesure": 13.0,
+     "unite": "%",
+     "conforme": false,
+     "installation": "ronde",
+     "motif": "ronde : occupé à 13% seulement en fin de partie",
+     "seuil": 15.4,
+     "ecart": -2.4,
+     "charge": {
+      "places": 9,
+      "services": 16,
+      "somme_actifs": 289,
+      "releves": 240,
+      "duree_s": 480,
+      "moyenne": 1.204167,
+      "cible": 1.386,
+      "ecart": -0.181833
+     },
+     "comparaison_profils": {
+      "profils": 7,
+      "avec_service": 7,
+      "brut": {
+       "sous_minimum": 2,
+       "dans_cible": 5,
+       "au_dessus": 0
+      },
+      "arrondi": {
+       "sous_minimum": 2,
+       "dans_cible": 5,
+       "au_dessus": 0
+      },
+      "effets_arrondi": {}
+     },
+     "suivant": {
+      "mesure": 26.0,
+      "conforme": true
+     }
+    }
+   ],
+   "attentes_10min": {
+    "actif": {
+     "duree_s": 65,
+     "origine": {
+      "debut_s": 193,
+      "raison": "Solde insuffisant",
+      "cible": "toilettes",
+      "prix": 40,
+      "solde": 3,
+      "revenu_min": 66,
+      "enFile": 0
+     }
+    },
+    "rentable": {
+     "duree_s": 40,
+     "origine": {
+      "debut_s": 1,
+      "raison": "Solde insuffisant",
+      "cible": "caddies",
+      "prix": 4,
+      "solde": 0,
+      "revenu_min": 0,
+      "enFile": 0
+     }
+    },
+    "batisseur": {
+     "duree_s": 63,
+     "origine": {
+      "debut_s": 196,
+      "raison": "Solde insuffisant",
+      "cible": "toilettes",
+      "prix": 40,
+      "solde": 5,
+      "revenu_min": 65,
+      "enFile": 0
+     }
+    },
+    "obstine": {
+     "duree_s": 65,
+     "origine": {
+      "debut_s": 193,
+      "raison": "Solde insuffisant",
+      "cible": "toilettes",
+      "prix": 40,
+      "solde": 3,
+      "revenu_min": 66,
+      "enFile": 0
+     }
+    },
+    "distrait": {
+     "duree_s": 40,
+     "origine": {
+      "debut_s": 1,
+      "raison": "Solde insuffisant",
+      "cible": "caddies",
+      "prix": 4,
+      "solde": 0,
+      "revenu_min": 0,
+      "enFile": 0
+     }
+    },
+    "maladroit": {
+     "duree_s": 55,
+     "origine": {
+      "debut_s": 201,
+      "raison": "Solde insuffisant",
+      "cible": "toilettes",
+      "prix": 40,
+      "solde": 7,
+      "revenu_min": 64,
+      "enFile": 0
+     }
+    },
+    "absent": {
+     "duree_s": 52,
+     "origine": {
+      "debut_s": 511,
+      "raison": "Solde insuffisant",
+      "cible": "surgeles",
+      "prix": 210,
+      "solde": 0,
+      "revenu_min": 181,
+      "enFile": 6
+     }
+    }
+   },
+   "decision": "écarté",
+   "explication": "Essai 3 écarté. surgeles : occupé à 19% seulement en fin de partie · seuil 22 % · écart -3 points · essai suivant 27 %. surgeles · 21 services terminés en 8 min. Sur 240 relevés, la charge moyenne est de 2.225 sur 12 places pour un minimum de 2.64 (écart -0.415). Profils comparables avec au moins un service terminé · 7/7. Dans la cible avant arrondi · 3/7. Après arrondi · 3/7. Seul le taux arrondi du profil actif décide. ronde : occupé à 13% seulement en fin de partie · seuil 15.4 % · écart -2.4 points · essai suivant 26 %. ronde · 16 services terminés en 8 min. Sur 240 relevés, la charge moyenne est de 1.20417 sur 9 places pour un minimum de 1.386 (écart -0.181833). Profils comparables avec au moins un service terminé · 7/7. Dans la cible avant arrondi · 5/7. Après arrondi · 5/7. Seul le taux arrondi du profil actif décide. Réglages modifiés depuis le précédent essai · attraits.grand-rayon de 1.3 à 1.48, attraits.ronde de 1.14 à 1.3."
+  },
+  {
+   "tour": 4,
+   "cible_h": 2.5,
+   "courbe": 1.1,
+   "pente": 1.0,
+   "elan": 1.0,
+   "duree_actif_min": 164.8,
+   "defauts": [],
+   "changements": {
+    "attraits.surgeles": [
+     1.14,
+     1.3
+    ],
+    "attraits.ronde": [
+     1.3,
+     1.48
+    ]
+   },
+   "diagnostics": [],
+   "attentes_10min": {
+    "actif": {
+     "duree_s": 65,
+     "origine": {
+      "debut_s": 193,
+      "raison": "Solde insuffisant",
+      "cible": "toilettes",
+      "prix": 40,
+      "solde": 3,
+      "revenu_min": 66,
+      "enFile": 0
+     }
+    },
+    "rentable": {
+     "duree_s": 40,
+     "origine": {
+      "debut_s": 1,
+      "raison": "Solde insuffisant",
+      "cible": "caddies",
+      "prix": 4,
+      "solde": 0,
+      "revenu_min": 0,
+      "enFile": 0
+     }
+    },
+    "batisseur": {
+     "duree_s": 63,
+     "origine": {
+      "debut_s": 196,
+      "raison": "Solde insuffisant",
+      "cible": "toilettes",
+      "prix": 40,
+      "solde": 5,
+      "revenu_min": 65,
+      "enFile": 0
+     }
+    },
+    "obstine": {
+     "duree_s": 65,
+     "origine": {
+      "debut_s": 193,
+      "raison": "Solde insuffisant",
+      "cible": "toilettes",
+      "prix": 40,
+      "solde": 3,
+      "revenu_min": 66,
+      "enFile": 0
+     }
+    },
+    "distrait": {
+     "duree_s": 40,
+     "origine": {
+      "debut_s": 1,
+      "raison": "Solde insuffisant",
+      "cible": "caddies",
+      "prix": 4,
+      "solde": 0,
+      "revenu_min": 0,
+      "enFile": 0
+     }
+    },
+    "maladroit": {
+     "duree_s": 55,
+     "origine": {
+      "debut_s": 201,
+      "raison": "Solde insuffisant",
+      "cible": "toilettes",
+      "prix": 40,
+      "solde": 7,
+      "revenu_min": 64,
+      "enFile": 0
+     }
+    },
+    "absent": {
+     "duree_s": 48,
+     "origine": {
+      "debut_s": 193,
+      "raison": "Solde insuffisant",
+      "cible": "toilettes",
+      "prix": 40,
+      "solde": 3,
+      "revenu_min": 66,
+      "enFile": 0
+     }
+    }
+   },
+   "decision": "accepté",
+   "explication": "Essai 4 accepté. Les sept profils et la première minute respectent les règles du banc. Réglages modifiés depuis le précédent essai · attraits.surgeles de 1.14 à 1.3, attraits.ronde de 1.3 à 1.48."
+  }
+ ],
+ "journal_tarification": [
+  {
+   "t": 0,
+   "quoi": "Level",
+   "qui": 3,
+   "cran": 0,
+   "prix": 50,
+   "revenu": 0
+  },
+  {
+   "t": 0.13,
+   "quoi": "Level",
+   "qui": 4,
+   "cran": 0,
+   "prix": 70,
+   "revenu": 0
+  },
+  {
+   "t": 0.26,
+   "quoi": "Level",
+   "qui": 5,
+   "cran": 0,
+   "prix": 16,
+   "revenu": 0
+  },
+  {
+   "t": 0.87,
+   "quoi": "Speed",
+   "qui": 0,
+   "cran": 0,
+   "prix": 12,
+   "revenu": 14
+  },
+  {
+   "t": 1.28,
+   "quoi": "Speed",
+   "qui": 1,
+   "cran": 0,
+   "prix": 16,
+   "revenu": 22
+  },
+  {
+   "t": 1.65,
+   "quoi": "Speed",
+   "qui": 2,
+   "cran": 0,
+   "prix": 13,
+   "revenu": 25
+  },
+  {
+   "t": 2.2,
+   "quoi": "Speed",
+   "qui": 3,
+   "cran": 0,
+   "prix": 19,
+   "revenu": 32
+  },
+  {
+   "t": 2.61,
+   "quoi": "Speed",
+   "qui": 4,
+   "cran": 0,
+   "prix": 18,
+   "revenu": 40
+  },
+  {
+   "t": 2.77,
+   "quoi": "Speed",
+   "qui": 5,
+   "cran": 0,
+   "prix": 10,
+   "revenu": 41
+  },
+  {
+   "t": 2.94,
+   "quoi": "Fare",
+   "qui": 0,
+   "cran": 0,
+   "prix": 13,
+   "revenu": 46
+  },
+  {
+   "t": 3.16,
+   "quoi": "Fare",
+   "qui": 1,
+   "cran": 0,
+   "prix": 16,
+   "revenu": 49
+  },
+  {
+   "t": 3.35,
+   "quoi": "Fare",
+   "qui": 2,
+   "cran": 0,
+   "prix": 16,
+   "revenu": 57
+  },
+  {
+   "t": 3.54,
+   "quoi": "Level",
+   "qui": 0,
+   "cran": 1,
+   "prix": 16,
+   "revenu": 58
+  },
+  {
+   "t": 3.76,
+   "quoi": "Fare",
+   "qui": 3,
+   "cran": 0,
+   "prix": 18,
+   "revenu": 63
+  },
+  {
+   "t": 3.96,
+   "quoi": "Fare",
+   "qui": 4,
+   "cran": 0,
+   "prix": 18,
+   "revenu": 71
+  },
+  {
+   "t": 4.44,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 1,
+   "prix": 40,
+   "revenu": 82
+  },
+  {
+   "t": 4.76,
+   "quoi": "Fare",
+   "qui": 5,
+   "cran": 0,
+   "prix": 9,
+   "revenu": 74
+  },
+  {
+   "t": 4.98,
+   "quoi": "Level",
+   "qui": 1,
+   "cran": 1,
+   "prix": 20,
+   "revenu": 77
+  },
+  {
+   "t": 5.23,
+   "quoi": "Level",
+   "qui": 2,
+   "cran": 1,
+   "prix": 30,
+   "revenu": 69
+  },
+  {
+   "t": 5.91,
+   "quoi": "Level",
+   "qui": 3,
+   "cran": 1,
+   "prix": 60,
+   "revenu": 75
+  },
+  {
+   "t": 6.6,
+   "quoi": "Level",
+   "qui": 4,
+   "cran": 1,
+   "prix": 85,
+   "revenu": 97
+  },
+  {
+   "t": 6.85,
+   "quoi": "Level",
+   "qui": 5,
+   "cran": 1,
+   "prix": 40,
+   "revenu": 106
+  },
+  {
+   "t": 7.1,
+   "quoi": "Speed",
+   "qui": 0,
+   "cran": 1,
+   "prix": 60,
+   "revenu": 128
+  },
+  {
+   "t": 7.36,
+   "quoi": "Speed",
+   "qui": 1,
+   "cran": 1,
+   "prix": 55,
+   "revenu": 149
+  },
+  {
+   "t": 7.63,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 2,
+   "prix": 150,
+   "revenu": 145
+  },
+  {
+   "t": 7.9,
+   "quoi": "Speed",
+   "qui": 2,
+   "cran": 1,
+   "prix": 90,
+   "revenu": 178
+  },
+  {
+   "t": 8.19,
+   "quoi": "Speed",
+   "qui": 3,
+   "cran": 1,
+   "prix": 30,
+   "revenu": 180
+  },
+  {
+   "t": 8.47,
+   "quoi": "Speed",
+   "qui": 4,
+   "cran": 1,
+   "prix": 70,
+   "revenu": 195
+  },
+  {
+   "t": 8.77,
+   "quoi": "Speed",
+   "qui": 5,
+   "cran": 1,
+   "prix": 60,
+   "revenu": 200
+  },
+  {
+   "t": 9.07,
+   "quoi": "Fare",
+   "qui": 0,
+   "cran": 1,
+   "prix": 60,
+   "revenu": 196
+  },
+  {
+   "t": 9.38,
+   "quoi": "Fare",
+   "qui": 1,
+   "cran": 1,
+   "prix": 60,
+   "revenu": 200
+  },
+  {
+   "t": 9.69,
+   "quoi": "Fare",
+   "qui": 2,
+   "cran": 1,
+   "prix": 110,
+   "revenu": 232
+  },
+  {
+   "t": 10.02,
+   "quoi": "Level",
+   "qui": 0,
+   "cran": 2,
+   "prix": 60,
+   "revenu": 227
+  },
+  {
+   "t": 10.34,
+   "quoi": "Fare",
+   "qui": 3,
+   "cran": 1,
+   "prix": 100,
+   "revenu": 240
+  },
+  {
+   "t": 10.68,
+   "quoi": "Fare",
+   "qui": 4,
+   "cran": 1,
+   "prix": 95,
+   "revenu": 256
+  },
+  {
+   "t": 11.02,
+   "quoi": "Fare",
+   "qui": 5,
+   "cran": 1,
+   "prix": 110,
+   "revenu": 283
+  },
+  {
+   "t": 11.63,
+   "quoi": "Zone",
+   "qui": 1,
+   "cran": 1,
+   "prix": 180,
+   "revenu": 285
+  },
+  {
+   "t": 11.98,
+   "quoi": "Level",
+   "qui": 1,
+   "cran": 2,
+   "prix": 190,
+   "revenu": 301
+  },
+  {
+   "t": 12.35,
+   "quoi": "Level",
+   "qui": 2,
+   "cran": 2,
+   "prix": 100,
+   "revenu": 300
+  },
+  {
+   "t": 12.72,
+   "quoi": "Level",
+   "qui": 3,
+   "cran": 2,
+   "prix": 95,
+   "revenu": 281
+  },
+  {
+   "t": 13.09,
+   "quoi": "Level",
+   "qui": 4,
+   "cran": 2,
+   "prix": 150,
+   "revenu": 316
+  },
+  {
+   "t": 13.48,
+   "quoi": "Level",
+   "qui": 5,
+   "cran": 2,
+   "prix": 75,
+   "revenu": 298
+  },
+  {
+   "t": 13.87,
+   "quoi": "Level",
+   "qui": 6,
+   "cran": 0,
+   "prix": 130,
+   "revenu": 287
+  },
+  {
+   "t": 14.27,
+   "quoi": "Level",
+   "qui": 7,
+   "cran": 0,
+   "prix": 100,
+   "revenu": 291
+  },
+  {
+   "t": 14.67,
+   "quoi": "Level",
+   "qui": 8,
+   "cran": 0,
+   "prix": 110,
+   "revenu": 285
+  },
+  {
+   "t": 15.08,
+   "quoi": "Level",
+   "qui": 9,
+   "cran": 0,
+   "prix": 85,
+   "revenu": 258
+  },
+  {
+   "t": 15.5,
+   "quoi": "Level",
+   "qui": 10,
+   "cran": 0,
+   "prix": 80,
+   "revenu": 237
+  },
+  {
+   "t": 16.15,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 3,
+   "prix": 180,
+   "revenu": 234
+  },
+  {
+   "t": 16.59,
+   "quoi": "Speed",
+   "qui": 0,
+   "cran": 2,
+   "prix": 80,
+   "revenu": 223
+  },
+  {
+   "t": 17.03,
+   "quoi": "Speed",
+   "qui": 1,
+   "cran": 2,
+   "prix": 170,
+   "revenu": 235
+  },
+  {
+   "t": 17.48,
+   "quoi": "Speed",
+   "qui": 2,
+   "cran": 2,
+   "prix": 120,
+   "revenu": 250
+  },
+  {
+   "t": 17.93,
+   "quoi": "Speed",
+   "qui": 3,
+   "cran": 2,
+   "prix": 120,
+   "revenu": 241
+  },
+  {
+   "t": 18.39,
+   "quoi": "Speed",
+   "qui": 4,
+   "cran": 2,
+   "prix": 100,
+   "revenu": 257
+  },
+  {
+   "t": 18.86,
+   "quoi": "Speed",
+   "qui": 5,
+   "cran": 2,
+   "prix": 150,
+   "revenu": 282
+  },
+  {
+   "t": 19.34,
+   "quoi": "Speed",
+   "qui": 6,
+   "cran": 0,
+   "prix": 200,
+   "revenu": 308
+  },
+  {
+   "t": 19.82,
+   "quoi": "Speed",
+   "qui": 7,
+   "cran": 0,
+   "prix": 190,
+   "revenu": 336
+  },
+  {
+   "t": 20.31,
+   "quoi": "Speed",
+   "qui": 8,
+   "cran": 0,
+   "prix": 180,
+   "revenu": 363
+  },
+  {
+   "t": 20.81,
+   "quoi": "Speed",
+   "qui": 9,
+   "cran": 0,
+   "prix": 170,
+   "revenu": 377
+  },
+  {
+   "t": 21.31,
+   "quoi": "Speed",
+   "qui": 10,
+   "cran": 0,
+   "prix": 160,
+   "revenu": 353
+  },
+  {
+   "t": 21.83,
+   "quoi": "Fare",
+   "qui": 0,
+   "cran": 2,
+   "prix": 160,
+   "revenu": 331
+  },
+  {
+   "t": 22.35,
+   "quoi": "Fare",
+   "qui": 1,
+   "cran": 2,
+   "prix": 220,
+   "revenu": 339
+  },
+  {
+   "t": 22.87,
+   "quoi": "Fare",
+   "qui": 2,
+   "cran": 2,
+   "prix": 170,
+   "revenu": 334
+  },
+  {
+   "t": 23.41,
+   "quoi": "Level",
+   "qui": 0,
+   "cran": 3,
+   "prix": 170,
+   "revenu": 349
+  },
+  {
+   "t": 23.95,
+   "quoi": "Fare",
+   "qui": 3,
+   "cran": 2,
+   "prix": 300,
+   "revenu": 414
+  },
+  {
+   "t": 24.5,
+   "quoi": "Fare",
+   "qui": 4,
+   "cran": 2,
+   "prix": 200,
+   "revenu": 411
+  },
+  {
+   "t": 25.05,
+   "quoi": "Fare",
+   "qui": 5,
+   "cran": 2,
+   "prix": 220,
+   "revenu": 451
+  },
+  {
+   "t": 25.62,
+   "quoi": "Fare",
+   "qui": 6,
+   "cran": 0,
+   "prix": 300,
+   "revenu": 463
+  },
+  {
+   "t": 26.19,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 4,
+   "prix": 250,
+   "revenu": 464
+  },
+  {
+   "t": 26.76,
+   "quoi": "Fare",
+   "qui": 7,
+   "cran": 0,
+   "prix": 310,
+   "revenu": 489
+  },
+  {
+   "t": 27.35,
+   "quoi": "Fare",
+   "qui": 8,
+   "cran": 0,
+   "prix": 300,
+   "revenu": 508
+  },
+  {
+   "t": 27.94,
+   "quoi": "Fare",
+   "qui": 9,
+   "cran": 0,
+   "prix": 350,
+   "revenu": 519
+  },
+  {
+   "t": 28.54,
+   "quoi": "Fare",
+   "qui": 10,
+   "cran": 0,
+   "prix": 290,
+   "revenu": 518
+  },
+  {
+   "t": 29.15,
+   "quoi": "Level",
+   "qui": 1,
+   "cran": 3,
+   "prix": 320,
+   "revenu": 547
+  },
+  {
+   "t": 29.77,
+   "quoi": "Level",
+   "qui": 2,
+   "cran": 3,
+   "prix": 270,
+   "revenu": 485
+  },
+  {
+   "t": 30.39,
+   "quoi": "Level",
+   "qui": 3,
+   "cran": 3,
+   "prix": 320,
+   "revenu": 514
+  },
+  {
+   "t": 31.02,
+   "quoi": "Level",
+   "qui": 4,
+   "cran": 3,
+   "prix": 430,
+   "revenu": 540
+  },
+  {
+   "t": 31.66,
+   "quoi": "Level",
+   "qui": 5,
+   "cran": 3,
+   "prix": 400,
+   "revenu": 598
+  },
+  {
+   "t": 32.3,
+   "quoi": "Level",
+   "qui": 6,
+   "cran": 1,
+   "prix": 370,
+   "revenu": 630
+  },
+  {
+   "t": 32.95,
+   "quoi": "Level",
+   "qui": 7,
+   "cran": 1,
+   "prix": 440,
+   "revenu": 621
+  },
+  {
+   "t": 33.61,
+   "quoi": "Level",
+   "qui": 8,
+   "cran": 1,
+   "prix": 400,
+   "revenu": 613
+  },
+  {
+   "t": 34.28,
+   "quoi": "Level",
+   "qui": 9,
+   "cran": 1,
+   "prix": 500,
+   "revenu": 700
+  },
+  {
+   "t": 34.95,
+   "quoi": "Level",
+   "qui": 10,
+   "cran": 1,
+   "prix": 380,
+   "revenu": 656
+  },
+  {
+   "t": 35.64,
+   "quoi": "Speed",
+   "qui": 0,
+   "cran": 3,
+   "prix": 500,
+   "revenu": 690
+  },
+  {
+   "t": 36.33,
+   "quoi": "Speed",
+   "qui": 1,
+   "cran": 3,
+   "prix": 470,
+   "revenu": 657
+  },
+  {
+   "t": 37.02,
+   "quoi": "Speed",
+   "qui": 2,
+   "cran": 3,
+   "prix": 410,
+   "revenu": 654
+  },
+  {
+   "t": 37.73,
+   "quoi": "Speed",
+   "qui": 3,
+   "cran": 3,
+   "prix": 470,
+   "revenu": 642
+  },
+  {
+   "t": 38.44,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 5,
+   "prix": 500,
+   "revenu": 684
+  },
+  {
+   "t": 39.16,
+   "quoi": "Speed",
+   "qui": 4,
+   "cran": 3,
+   "prix": 380,
+   "revenu": 615
+  },
+  {
+   "t": 39.89,
+   "quoi": "Speed",
+   "qui": 5,
+   "cran": 3,
+   "prix": 470,
+   "revenu": 656
+  },
+  {
+   "t": 40.62,
+   "quoi": "Speed",
+   "qui": 6,
+   "cran": 1,
+   "prix": 330,
+   "revenu": 518
+  },
+  {
+   "t": 41.36,
+   "quoi": "Speed",
+   "qui": 7,
+   "cran": 1,
+   "prix": 600,
+   "revenu": 660
+  },
+  {
+   "t": 42.11,
+   "quoi": "Speed",
+   "qui": 8,
+   "cran": 1,
+   "prix": 500,
+   "revenu": 681
+  },
+  {
+   "t": 42.87,
+   "quoi": "Speed",
+   "qui": 9,
+   "cran": 1,
+   "prix": 550,
+   "revenu": 701
+  },
+  {
+   "t": 43.63,
+   "quoi": "Speed",
+   "qui": 10,
+   "cran": 1,
+   "prix": 500,
+   "revenu": 663
+  },
+  {
+   "t": 44.41,
+   "quoi": "Fare",
+   "qui": 0,
+   "cran": 3,
+   "prix": 600,
+   "revenu": 712
+  },
+  {
+   "t": 45.19,
+   "quoi": "Fare",
+   "qui": 1,
+   "cran": 3,
+   "prix": 500,
+   "revenu": 677
+  },
+  {
+   "t": 45.97,
+   "quoi": "Fare",
+   "qui": 2,
+   "cran": 3,
+   "prix": 420,
+   "revenu": 641
+  },
+  {
+   "t": 46.77,
+   "quoi": "Level",
+   "qui": 0,
+   "cran": 4,
+   "prix": 440,
+   "revenu": 587
+  },
+  {
+   "t": 47.57,
+   "quoi": "Fare",
+   "qui": 3,
+   "cran": 3,
+   "prix": 410,
+   "revenu": 530
+  },
+  {
+   "t": 48.38,
+   "quoi": "Fare",
+   "qui": 4,
+   "cran": 3,
+   "prix": 550,
+   "revenu": 610
+  },
+  {
+   "t": 49.2,
+   "quoi": "Fare",
+   "qui": 5,
+   "cran": 3,
+   "prix": 500,
+   "revenu": 639
+  },
+  {
+   "t": 50.03,
+   "quoi": "Fare",
+   "qui": 6,
+   "cran": 1,
+   "prix": 470,
+   "revenu": 635
+  },
+  {
+   "t": 50.86,
+   "quoi": "Fare",
+   "qui": 7,
+   "cran": 1,
+   "prix": 480,
+   "revenu": 562
+  },
+  {
+   "t": 51.7,
+   "quoi": "Fare",
+   "qui": 8,
+   "cran": 1,
+   "prix": 650,
+   "revenu": 682
+  },
+  {
+   "t": 52.55,
+   "quoi": "Fare",
+   "qui": 9,
+   "cran": 1,
+   "prix": 650,
+   "revenu": 734
+  },
+  {
+   "t": 53.41,
+   "quoi": "Zone",
+   "qui": 2,
+   "cran": 2,
+   "prix": 800,
+   "revenu": 843
+  },
+  {
+   "t": 54.27,
+   "quoi": "Fare",
+   "qui": 10,
+   "cran": 1,
+   "prix": 850,
+   "revenu": 795
+  },
+  {
+   "t": 55.14,
+   "quoi": "Level",
+   "qui": 1,
+   "cran": 4,
+   "prix": 550,
+   "revenu": 694
+  },
+  {
+   "t": 56.02,
+   "quoi": "Level",
+   "qui": 2,
+   "cran": 4,
+   "prix": 800,
+   "revenu": 784
+  },
+  {
+   "t": 56.91,
+   "quoi": "Level",
+   "qui": 3,
+   "cran": 4,
+   "prix": 800,
+   "revenu": 893
+  },
+  {
+   "t": 57.8,
+   "quoi": "Level",
+   "qui": 4,
+   "cran": 4,
+   "prix": 550,
+   "revenu": 763
+  },
+  {
+   "t": 58.71,
+   "quoi": "Level",
+   "qui": 5,
+   "cran": 4,
+   "prix": 550,
+   "revenu": 590
+  },
+  {
+   "t": 59.62,
+   "quoi": "Level",
+   "qui": 6,
+   "cran": 2,
+   "prix": 600,
+   "revenu": 633
+  },
+  {
+   "t": 60.54,
+   "quoi": "Level",
+   "qui": 7,
+   "cran": 2,
+   "prix": 800,
+   "revenu": 764
+  },
+  {
+   "t": 61.46,
+   "quoi": "Level",
+   "qui": 8,
+   "cran": 2,
+   "prix": 650,
+   "revenu": 816
+  },
+  {
+   "t": 62.39,
+   "quoi": "Level",
+   "qui": 9,
+   "cran": 2,
+   "prix": 700,
+   "revenu": 729
+  },
+  {
+   "t": 63.34,
+   "quoi": "Level",
+   "qui": 10,
+   "cran": 2,
+   "prix": 800,
+   "revenu": 822
+  },
+  {
+   "t": 64.28,
+   "quoi": "Level",
+   "qui": 11,
+   "cran": 0,
+   "prix": 900,
+   "revenu": 918
+  },
+  {
+   "t": 65.24,
+   "quoi": "Level",
+   "qui": 12,
+   "cran": 0,
+   "prix": 1400,
+   "revenu": 908
+  },
+  {
+   "t": 66.2,
+   "quoi": "Level",
+   "qui": 13,
+   "cran": 0,
+   "prix": 700,
+   "revenu": 787
+  },
+  {
+   "t": 67.18,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 6,
+   "prix": 950,
+   "revenu": 717
+  },
+  {
+   "t": 68.16,
+   "quoi": "Speed",
+   "qui": 6,
+   "cran": 2,
+   "prix": 700,
+   "revenu": 738
+  },
+  {
+   "t": 69.28,
+   "quoi": "Speed",
+   "qui": 7,
+   "cran": 2,
+   "prix": 750,
+   "revenu": 646
+  },
+  {
+   "t": 70.28,
+   "quoi": "Speed",
+   "qui": 8,
+   "cran": 2,
+   "prix": 700,
+   "revenu": 635
+  },
+  {
+   "t": 71.28,
+   "quoi": "Speed",
+   "qui": 9,
+   "cran": 2,
+   "prix": 800,
+   "revenu": 757
+  },
+  {
+   "t": 72.29,
+   "quoi": "Speed",
+   "qui": 10,
+   "cran": 2,
+   "prix": 900,
+   "revenu": 876
+  },
+  {
+   "t": 73.31,
+   "quoi": "Speed",
+   "qui": 11,
+   "cran": 0,
+   "prix": 850,
+   "revenu": 865
+  },
+  {
+   "t": 74.34,
+   "quoi": "Speed",
+   "qui": 12,
+   "cran": 0,
+   "prix": 1000,
+   "revenu": 902
+  },
+  {
+   "t": 75.37,
+   "quoi": "Speed",
+   "qui": 13,
+   "cran": 0,
+   "prix": 950,
+   "revenu": 963
+  },
+  {
+   "t": 76.42,
+   "quoi": "Fare",
+   "qui": 6,
+   "cran": 2,
+   "prix": 850,
+   "revenu": 902
+  },
+  {
+   "t": 77.47,
+   "quoi": "Fare",
+   "qui": 7,
+   "cran": 2,
+   "prix": 850,
+   "revenu": 836
+  },
+  {
+   "t": 78.53,
+   "quoi": "Fare",
+   "qui": 8,
+   "cran": 2,
+   "prix": 1000,
+   "revenu": 884
+  },
+  {
+   "t": 79.88,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 7,
+   "prix": 1200,
+   "revenu": 885
+  },
+  {
+   "t": 80.95,
+   "quoi": "Fare",
+   "qui": 9,
+   "cran": 2,
+   "prix": 800,
+   "revenu": 789
+  },
+  {
+   "t": 82.13,
+   "quoi": "Fare",
+   "qui": 10,
+   "cran": 2,
+   "prix": 1100,
+   "revenu": 857
+  },
+  {
+   "t": 83.22,
+   "quoi": "Fare",
+   "qui": 11,
+   "cran": 0,
+   "prix": 850,
+   "revenu": 812
+  },
+  {
+   "t": 84.31,
+   "quoi": "Fare",
+   "qui": 12,
+   "cran": 0,
+   "prix": 1000,
+   "revenu": 843
+  },
+  {
+   "t": 85.42,
+   "quoi": "Fare",
+   "qui": 13,
+   "cran": 0,
+   "prix": 1000,
+   "revenu": 985
+  },
+  {
+   "t": 86.53,
+   "quoi": "Level",
+   "qui": 6,
+   "cran": 3,
+   "prix": 1200,
+   "revenu": 946
+  },
+  {
+   "t": 87.65,
+   "quoi": "Level",
+   "qui": 7,
+   "cran": 3,
+   "prix": 1200,
+   "revenu": 1058
+  },
+  {
+   "t": 88.78,
+   "quoi": "Level",
+   "qui": 8,
+   "cran": 3,
+   "prix": 1500,
+   "revenu": 1251
+  },
+  {
+   "t": 89.92,
+   "quoi": "Level",
+   "qui": 9,
+   "cran": 3,
+   "prix": 1200,
+   "revenu": 1181
+  },
+  {
+   "t": 91.06,
+   "quoi": "Level",
+   "qui": 10,
+   "cran": 3,
+   "prix": 1200,
+   "revenu": 1058
+  },
+  {
+   "t": 92.22,
+   "quoi": "Level",
+   "qui": 11,
+   "cran": 1,
+   "prix": 1400,
+   "revenu": 1178
+  },
+  {
+   "t": 94.09,
+   "quoi": "Level",
+   "qui": 12,
+   "cran": 1,
+   "prix": 1700,
+   "revenu": 895
+  },
+  {
+   "t": 95.26,
+   "quoi": "Level",
+   "qui": 13,
+   "cran": 1,
+   "prix": 1000,
+   "revenu": 937
+  },
+  {
+   "t": 96.62,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 8,
+   "prix": 1500,
+   "revenu": 1093
+  },
+  {
+   "t": 97.81,
+   "quoi": "Speed",
+   "qui": 6,
+   "cran": 3,
+   "prix": 1200,
+   "revenu": 987
+  },
+  {
+   "t": 99,
+   "quoi": "Speed",
+   "qui": 7,
+   "cran": 3,
+   "prix": 1400,
+   "revenu": 1066
+  },
+  {
+   "t": 100.2,
+   "quoi": "Speed",
+   "qui": 8,
+   "cran": 3,
+   "prix": 1400,
+   "revenu": 1199
+  },
+  {
+   "t": 101.41,
+   "quoi": "Speed",
+   "qui": 9,
+   "cran": 3,
+   "prix": 1200,
+   "revenu": 1004
+  },
+  {
+   "t": 102.62,
+   "quoi": "Speed",
+   "qui": 10,
+   "cran": 3,
+   "prix": 1400,
+   "revenu": 998
+  },
+  {
+   "t": 103.85,
+   "quoi": "Speed",
+   "qui": 11,
+   "cran": 1,
+   "prix": 1400,
+   "revenu": 1117
+  },
+  {
+   "t": 105.08,
+   "quoi": "Speed",
+   "qui": 12,
+   "cran": 1,
+   "prix": 1200,
+   "revenu": 1023
+  },
+  {
+   "t": 106.32,
+   "quoi": "Speed",
+   "qui": 13,
+   "cran": 1,
+   "prix": 1600,
+   "revenu": 1154
+  },
+  {
+   "t": 107.57,
+   "quoi": "Fare",
+   "qui": 6,
+   "cran": 3,
+   "prix": 1300,
+   "revenu": 1142
+  },
+  {
+   "t": 108.82,
+   "quoi": "Fare",
+   "qui": 7,
+   "cran": 3,
+   "prix": 1700,
+   "revenu": 1281
+  },
+  {
+   "t": 110.09,
+   "quoi": "Fare",
+   "qui": 8,
+   "cran": 3,
+   "prix": 1700,
+   "revenu": 1355
+  },
+  {
+   "t": 111.36,
+   "quoi": "Fare",
+   "qui": 9,
+   "cran": 3,
+   "prix": 1500,
+   "revenu": 1219
+  },
+  {
+   "t": 112.64,
+   "quoi": "Fare",
+   "qui": 10,
+   "cran": 3,
+   "prix": 1500,
+   "revenu": 1140
+  },
+  {
+   "t": 113.93,
+   "quoi": "Fare",
+   "qui": 11,
+   "cran": 1,
+   "prix": 1500,
+   "revenu": 1198
+  },
+  {
+   "t": 115.22,
+   "quoi": "Fare",
+   "qui": 12,
+   "cran": 1,
+   "prix": 1400,
+   "revenu": 1076
+  },
+  {
+   "t": 116.53,
+   "quoi": "Fare",
+   "qui": 13,
+   "cran": 1,
+   "prix": 1300,
+   "revenu": 1056
+  },
+  {
+   "t": 117.84,
+   "quoi": "Level",
+   "qui": 6,
+   "cran": 4,
+   "prix": 1700,
+   "revenu": 1261
+  },
+  {
+   "t": 119.16,
+   "quoi": "Level",
+   "qui": 7,
+   "cran": 4,
+   "prix": 1700,
+   "revenu": 1222
+  },
+  {
+   "t": 120.49,
+   "quoi": "Level",
+   "qui": 8,
+   "cran": 4,
+   "prix": 1900,
+   "revenu": 1367
+  },
+  {
+   "t": 121.82,
+   "quoi": "Level",
+   "qui": 9,
+   "cran": 4,
+   "prix": 1700,
+   "revenu": 1342
+  },
+  {
+   "t": 123.17,
+   "quoi": "Level",
+   "qui": 10,
+   "cran": 4,
+   "prix": 1900,
+   "revenu": 1301
+  },
+  {
+   "t": 124.52,
+   "quoi": "Level",
+   "qui": 11,
+   "cran": 2,
+   "prix": 1900,
+   "revenu": 1218
+  },
+  {
+   "t": 126.01,
+   "quoi": "Level",
+   "qui": 12,
+   "cran": 2,
+   "prix": 2100,
+   "revenu": 1461
+  },
+  {
+   "t": 127.38,
+   "quoi": "Level",
+   "qui": 13,
+   "cran": 2,
+   "prix": 1500,
+   "revenu": 1193
+  },
+  {
+   "t": 128.75,
+   "quoi": "Parking",
+   "qui": 0,
+   "cran": 9,
+   "prix": 1800,
+   "revenu": 1274
+  },
+  {
+   "t": 130.2,
+   "quoi": "Speed",
+   "qui": 11,
+   "cran": 2,
+   "prix": 1700,
+   "revenu": 1138
+  },
+  {
+   "t": 131.6,
+   "quoi": "Speed",
+   "qui": 12,
+   "cran": 2,
+   "prix": 1500,
+   "revenu": 1064
+  },
+  {
+   "t": 133.04,
+   "quoi": "Speed",
+   "qui": 13,
+   "cran": 2,
+   "prix": 1900,
+   "revenu": 1212
+  },
+  {
+   "t": 134.44,
+   "quoi": "Fare",
+   "qui": 11,
+   "cran": 2,
+   "prix": 1800,
+   "revenu": 1382
+  },
+  {
+   "t": 135.86,
+   "quoi": "Fare",
+   "qui": 12,
+   "cran": 2,
+   "prix": 1900,
+   "revenu": 1532
+  },
+  {
+   "t": 137.29,
+   "quoi": "Fare",
+   "qui": 13,
+   "cran": 2,
+   "prix": 2000,
+   "revenu": 1379
+  },
+  {
+   "t": 138.78,
+   "quoi": "Level",
+   "qui": 11,
+   "cran": 3,
+   "prix": 2300,
+   "revenu": 1433
+  },
+  {
+   "t": 140.7,
+   "quoi": "Level",
+   "qui": 12,
+   "cran": 3,
+   "prix": 2500,
+   "revenu": 1319
+  },
+  {
+   "t": 142.15,
+   "quoi": "Level",
+   "qui": 13,
+   "cran": 3,
+   "prix": 1900,
+   "revenu": 1463
+  },
+  {
+   "t": 143.6,
+   "quoi": "Speed",
+   "qui": 11,
+   "cran": 3,
+   "prix": 2400,
+   "revenu": 1528
+  },
+  {
+   "t": 145.07,
+   "quoi": "Speed",
+   "qui": 12,
+   "cran": 3,
+   "prix": 2300,
+   "revenu": 1594
+  },
+  {
+   "t": 146.54,
+   "quoi": "Speed",
+   "qui": 13,
+   "cran": 3,
+   "prix": 2300,
+   "revenu": 1600
+  },
+  {
+   "t": 148.08,
+   "quoi": "Fare",
+   "qui": 11,
+   "cran": 3,
+   "prix": 2200,
+   "revenu": 1458
+  },
+  {
+   "t": 149.8,
+   "quoi": "Fare",
+   "qui": 12,
+   "cran": 3,
+   "prix": 2300,
+   "revenu": 1362
+  },
+  {
+   "t": 151.99,
+   "quoi": "Fare",
+   "qui": 13,
+   "cran": 3,
+   "prix": 2400,
+   "revenu": 1157
+  },
+  {
+   "t": 154,
+   "quoi": "Level",
+   "qui": 11,
+   "cran": 4,
+   "prix": 2800,
+   "revenu": 1444
+  },
+  {
+   "t": 155.74,
+   "quoi": "Level",
+   "qui": 12,
+   "cran": 4,
+   "prix": 3000,
+   "revenu": 1465
+  },
+  {
+   "t": 157.27,
+   "quoi": "Level",
+   "qui": 13,
+   "cran": 4,
+   "prix": 2300,
+   "revenu": 1456
+  }
+ ],
+ "calibration": {
+  "issue": "validé",
+  "explication": "Essai 4 sur 4 · validé. Les sept profils et la première minute respectent les règles du banc. Profil actif de 166.07 à 164.8 min (-1.27 min).",
+  "ecart_duree_actif_min": -1.27,
+  "effets_choix": [
+   {
+    "duree_s": 60,
+    "cible": "caddies",
+    "type": "Level",
+    "debit": 4,
+    "ecart_solde": -3,
+    "ecart_attente_s": 5.733,
+    "explication": "caddies (niveau) à 60 s · -3 pièces et +5.733 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 60,
+    "cible": "primeurs",
+    "type": "Level",
+    "debit": 4,
+    "ecart_solde": -4,
+    "ecart_attente_s": 0,
+    "explication": "primeurs (niveau) à 60 s · -4 pièces et +0 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 180,
+    "cible": "caddies",
+    "type": "Level",
+    "debit": 4,
+    "ecart_solde": 27,
+    "ecart_attente_s": 26.566,
+    "explication": "caddies (niveau) à 180 s · +27 pièces et +26.566 secondes-personnes en file face au témoin sans achat."
+   },
+   {
+    "duree_s": 180,
+    "cible": "primeurs",
+    "type": "Level",
+    "debit": 4,
+    "ecart_solde": 9,
+    "ecart_attente_s": -8.967,
+    "explication": "primeurs (niveau) à 180 s · +9 pièces et -8.967 secondes-personnes en file face au témoin sans achat."
+   }
+  ],
+  "occupation": [
+   {
+    "passage": 1,
+    "changements": {},
+    "hors_cible": {
+     "primeurs": {
+      "mesure": 0.21,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "boulangerie": {
+      "mesure": 0.04,
+      "bornes": [
+       0.0625,
+       0.97
+      ]
+     },
+     "cremerie": {
+      "mesure": 0.04,
+      "bornes": [
+       0.0625,
+       0.97
+      ]
+     },
+     "toilettes": {
+      "mesure": 0.05,
+      "bornes": [
+       0.0625,
+       0.97
+      ]
+     },
+     "surgeles": {
+      "mesure": 0.03,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "cafe": {
+      "mesure": 0,
+      "bornes": [
+       0.0625,
+       0.97
+      ]
+     },
+     "chef": {
+      "mesure": 0.08,
+      "bornes": [
+       0.1925,
+       0.95
+      ]
+     },
+     "pause": {
+      "mesure": 0.03,
+      "bornes": [
+       0.0625,
+       0.97
+      ]
+     },
+     "grand-rayon": {
+      "mesure": 0,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "ronde": {
+      "mesure": 0.04,
+      "bornes": [
+       0.1925,
+       0.95
+      ]
+     },
+     "jouets": {
+      "mesure": 0.02,
+      "bornes": [
+       0.0625,
+       0.97
+      ]
+     }
+    }
+   },
+   {
+    "passage": 2,
+    "changements": {
+     "durees.primeurs": [
+      1,
+      1.71
+     ],
+     "durees.boulangerie": [
+      1,
+      1.9
+     ],
+     "durees.cremerie": [
+      1,
+      1.9
+     ],
+     "durees.toilettes": [
+      1,
+      1.9
+     ],
+     "durees.surgeles": [
+      1,
+      1.9
+     ],
+     "durees.cafe": [
+      1,
+      1.9
+     ],
+     "durees.chef": [
+      1,
+      1.9
+     ],
+     "durees.pause": [
+      1,
+      1.9
+     ],
+     "durees.grand-rayon": [
+      1,
+      1.9
+     ],
+     "durees.ronde": [
+      1,
+      1.9
+     ],
+     "durees.jouets": [
+      1,
+      1.9
+     ]
+    },
+    "hors_cible": {
+     "epicerie": {
+      "mesure": 0.27,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "surgeles": {
+      "mesure": 0.11,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "chef": {
+      "mesure": 0.05,
+      "bornes": [
+       0.1925,
+       0.95
+      ]
+     },
+     "pause": {
+      "mesure": 0,
+      "bornes": [
+       0.0625,
+       0.97
+      ]
+     },
+     "grand-rayon": {
+      "mesure": 0.01,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "ronde": {
+      "mesure": 0.02,
+      "bornes": [
+       0.1925,
+       0.95
+      ]
+     },
+     "jouets": {
+      "mesure": 0.02,
+      "bornes": [
+       0.0625,
+       0.97
+      ]
+     }
+    }
+   },
+   {
+    "passage": 3,
+    "changements": {
+     "durees.surgeles": [
+      1.9,
+      3.61
+     ],
+     "durees.chef": [
+      1.9,
+      3.61
+     ],
+     "durees.pause": [
+      1.9,
+      3.61
+     ],
+     "durees.grand-rayon": [
+      1.9,
+      3.61
+     ],
+     "durees.ronde": [
+      1.9,
+      3.61
+     ],
+     "durees.jouets": [
+      1.9,
+      3.61
+     ],
+     "durees.epicerie": [
+      1,
+      1.33
+     ]
+    },
+    "hors_cible": {
+     "cremerie": {
+      "mesure": 0.06,
+      "bornes": [
+       0.0625,
+       0.97
+      ]
+     },
+     "surgeles": {
+      "mesure": 0.15,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "cafe": {
+      "mesure": 0.04,
+      "bornes": [
+       0.0625,
+       0.97
+      ]
+     },
+     "chef": {
+      "mesure": 0.05,
+      "bornes": [
+       0.1925,
+       0.95
+      ]
+     },
+     "pause": {
+      "mesure": 0,
+      "bornes": [
+       0.0625,
+       0.97
+      ]
+     },
+     "grand-rayon": {
+      "mesure": 0,
+      "bornes": [
+       0.275,
+       0.95
+      ]
+     },
+     "ronde": {
+      "mesure": 0.02,
+      "bornes": [
+       0.1925,
+       0.95
+      ]
+     },
+     "jouets": {
+      "mesure": 0.02,
+      "bornes": [
+       0.0625,
+       0.97
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "premiere_minute": {
+  "duree_s": 60,
+  "amorce_s": 0,
+  "pas_par_seconde": 30,
+  "decision_s": 40.367,
+  "soldeAvant": 4,
+  "recettesAvant": 4,
+  "sansAchat": {
+   "cible": null,
+   "type": null,
+   "prix": 0,
+   "debit": 0,
+   "niveauAvant": null,
+   "niveauApres": null,
+   "premiereRecette_s": 40.367,
+   "recettes": 12,
+   "ventes": 3,
+   "primesDepuisChoix": 0,
+   "solde": 12,
+   "ecartRecettes": 0,
+   "ecartSolde": 0,
+   "secondesPersonnesEnFileDepuisChoix": 51,
+   "installations": {
+    "caddies": {
+     "premiereVente_s": 40.367,
+     "places": 1,
+     "picEnServiceDepuisChoix": 1,
+     "ventes": 3,
+     "chantier": false,
+     "tarif": 4,
+     "debitTheoriqueParMin": 10.1,
+     "travaux_s": 0,
+     "secondesPersonnesEnFileDepuisChoix": 40.533,
+     "ventesApresTravaux": null
+    },
+    "primeurs": {
+     "premiereVente_s": null,
+     "places": 4,
+     "picEnServiceDepuisChoix": 0,
+     "ventes": 0,
+     "chantier": false,
+     "tarif": 5,
+     "debitTheoriqueParMin": 13.3,
+     "travaux_s": 0,
+     "secondesPersonnesEnFileDepuisChoix": 10.467,
+     "ventesApresTravaux": null
+    },
+    "boulangerie": {
+     "premiereVente_s": null,
+     "places": 1,
+     "picEnServiceDepuisChoix": 0,
+     "ventes": 0,
+     "chantier": false,
+     "tarif": 4,
+     "debitTheoriqueParMin": 6.5,
+     "travaux_s": 0,
+     "secondesPersonnesEnFileDepuisChoix": 0,
+     "ventesApresTravaux": null
+    }
+   }
+  },
+  "choix": [
+   {
+    "cible": "caddies",
+    "type": "Level",
+    "prix": 4,
+    "debit": 4,
+    "niveauAvant": 1,
+    "niveauApres": 2,
+    "premiereRecette_s": 40.367,
+    "recettes": 13,
+    "ventes": 3,
+    "primesDepuisChoix": 0,
+    "solde": 9,
+    "ecartRecettes": 1,
+    "ecartSolde": -3,
+    "secondesPersonnesEnFileDepuisChoix": 56.733,
+    "installations": {
+     "caddies": {
+      "premiereVente_s": 40.367,
+      "places": 2,
+      "picEnServiceDepuisChoix": 2,
+      "ventes": 3,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 20,
+      "travaux_s": 12.867,
+      "secondesPersonnesEnFileDepuisChoix": 46.267,
+      "ventesApresTravaux": 1
+     },
+     "primeurs": {
+      "premiereVente_s": null,
+      "places": 4,
+      "picEnServiceDepuisChoix": 0,
+      "ventes": 0,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 13.3,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 10.467,
+      "ventesApresTravaux": null
+     },
+     "boulangerie": {
+      "premiereVente_s": null,
+      "places": 1,
+      "picEnServiceDepuisChoix": 0,
+      "ventes": 0,
+      "chantier": false,
+      "tarif": 4,
+      "debitTheoriqueParMin": 6.5,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 0,
+      "ventesApresTravaux": null
+     }
+    }
+   },
+   {
+    "cible": "primeurs",
+    "type": "Level",
+    "prix": 4,
+    "debit": 4,
+    "niveauAvant": 1,
+    "niveauApres": 2,
+    "premiereRecette_s": 40.367,
+    "recettes": 12,
+    "ventes": 3,
+    "primesDepuisChoix": 0,
+    "solde": 8,
+    "ecartRecettes": 0,
+    "ecartSolde": -4,
+    "secondesPersonnesEnFileDepuisChoix": 51,
+    "installations": {
+     "caddies": {
+      "premiereVente_s": 40.367,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 3,
+      "chantier": false,
+      "tarif": 4,
+      "debitTheoriqueParMin": 10.1,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 40.533,
+      "ventesApresTravaux": null
+     },
+     "primeurs": {
+      "premiereVente_s": null,
+      "places": 6,
+      "picEnServiceDepuisChoix": 0,
+      "ventes": 0,
+      "chantier": false,
+      "tarif": 6,
+      "debitTheoriqueParMin": 17.7,
+      "travaux_s": 4.5,
+      "secondesPersonnesEnFileDepuisChoix": 10.467,
+      "ventesApresTravaux": 0
+     },
+     "boulangerie": {
+      "premiereVente_s": null,
+      "places": 1,
+      "picEnServiceDepuisChoix": 0,
+      "ventes": 0,
+      "chantier": false,
+      "tarif": 4,
+      "debitTheoriqueParMin": 6.5,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 0,
+      "ventesApresTravaux": null
+     }
+    }
+   }
+  ],
+  "suite": {
+   "duree_s": 180,
+   "sansAchat": {
+    "cible": null,
+    "type": null,
+    "prix": 0,
+    "debit": 0,
+    "niveauAvant": null,
+    "niveauApres": null,
+    "premiereRecette_s": 40.367,
+    "recettes": 111,
+    "ventes": 25,
+    "primesDepuisChoix": 0,
+    "solde": 111,
+    "ecartRecettes": 0,
+    "ecartSolde": 0,
+    "secondesPersonnesEnFileDepuisChoix": 232.567,
+    "installations": {
+     "caddies": {
+      "premiereVente_s": 40.367,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 13,
+      "chantier": false,
+      "tarif": 4,
+      "debitTheoriqueParMin": 10.1,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 121.767,
+      "ventesApresTravaux": null
+     },
+     "primeurs": {
+      "premiereVente_s": 74.733,
+      "places": 4,
+      "picEnServiceDepuisChoix": 3,
+      "ventes": 11,
+      "chantier": false,
+      "tarif": 5,
+      "debitTheoriqueParMin": 13.3,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 94.267,
+      "ventesApresTravaux": null
+     },
+     "boulangerie": {
+      "premiereVente_s": 156.6,
+      "places": 1,
+      "picEnServiceDepuisChoix": 1,
+      "ventes": 1,
+      "chantier": false,
+      "tarif": 4,
+      "debitTheoriqueParMin": 6.5,
+      "travaux_s": 0,
+      "secondesPersonnesEnFileDepuisChoix": 16.533,
+      "ventesApresTravaux": null
+     }
+    }
+   },
+   "choix": [
+    {
+     "cible": "caddies",
+     "type": "Level",
+     "prix": 4,
+     "debit": 4,
+     "niveauAvant": 1,
+     "niveauApres": 2,
+     "premiereRecette_s": 40.367,
+     "recettes": 142,
+     "ventes": 29,
+     "primesDepuisChoix": 0,
+     "solde": 138,
+     "ecartRecettes": 31,
+     "ecartSolde": 27,
+     "secondesPersonnesEnFileDepuisChoix": 259.133,
+     "installations": {
+      "caddies": {
+       "premiereVente_s": 40.367,
+       "places": 2,
+       "picEnServiceDepuisChoix": 2,
+       "ventes": 16,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 20,
+       "travaux_s": 12.867,
+       "secondesPersonnesEnFileDepuisChoix": 127.1,
+       "ventesApresTravaux": 14
+      },
+      "primeurs": {
+       "premiereVente_s": 74.733,
+       "places": 4,
+       "picEnServiceDepuisChoix": 3,
+       "ventes": 12,
+       "chantier": false,
+       "tarif": 5,
+       "debitTheoriqueParMin": 13.3,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 114,
+       "ventesApresTravaux": null
+      },
+      "boulangerie": {
+       "premiereVente_s": 156.4,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 1,
+       "chantier": false,
+       "tarif": 4,
+       "debitTheoriqueParMin": 6.5,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 18.033,
+       "ventesApresTravaux": null
+      }
+     }
+    },
+    {
+     "cible": "primeurs",
+     "type": "Level",
+     "prix": 4,
+     "debit": 4,
+     "niveauAvant": 1,
+     "niveauApres": 2,
+     "premiereRecette_s": 40.367,
+     "recettes": 124,
+     "ventes": 25,
+     "primesDepuisChoix": 0,
+     "solde": 120,
+     "ecartRecettes": 13,
+     "ecartSolde": 9,
+     "secondesPersonnesEnFileDepuisChoix": 223.6,
+     "installations": {
+      "caddies": {
+       "premiereVente_s": 40.367,
+       "places": 1,
+       "picEnServiceDepuisChoix": 1,
+       "ventes": 13,
+       "chantier": false,
+       "tarif": 4,
+       "debitTheoriqueParMin": 10.1,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 113.6,
+       "ventesApresTravaux": null
+      },
+      "primeurs": {
+       "premiereVente_s": 76.467,
+       "places": 6,
+       "picEnServiceDepuisChoix": 3,
+       "ventes": 12,
+       "chantier": false,
+       "tarif": 6,
+       "debitTheoriqueParMin": 17.7,
+       "travaux_s": 4.5,
+       "secondesPersonnesEnFileDepuisChoix": 98.8,
+       "ventesApresTravaux": 12
+      },
+      "boulangerie": {
+       "premiereVente_s": null,
+       "places": 1,
+       "picEnServiceDepuisChoix": 0,
+       "ventes": 0,
+       "chantier": false,
+       "tarif": 4,
+       "debitTheoriqueParMin": 6.5,
+       "travaux_s": 0,
+       "secondesPersonnesEnFileDepuisChoix": 11.2,
+       "ventesApresTravaux": null
+      }
+     }
+    }
+   ]
+  },
+  "defauts": []
+ },
+ "profils_chronometres": [
+  "actif",
+  "rentable",
+  "batisseur",
+  "obstine",
+  "maladroit"
+ ],
+ "profils_surete": [
+  "distrait",
+  "absent"
+ ],
+ "profil_le_plus_lent": "distrait",
+ "profil_attente_max": "obstine",
+ "mesures_par_profil": {
+  "actif": {
+   "profil": "actif",
+   "premier": 42,
+   "fin": 164.8,
+   "secheresse": 114,
+   "secheresse10": 65,
+   "revenuFin": 1229,
+   "revenu10": 127.0909090909091,
+   "pic": 1639.6363636363637,
+   "note": 3.75,
+   "gainAbsence": 0,
+   "achats": 190,
+   "achats3": 11,
+   "perdus": 13,
+   "complet": 21,
+   "visiteursMax": 111,
+   "chevauchements": 402,
+   "marche": 576325,
+   "zones": [
+    0,
+    23.5,
+    73
+   ],
+   "usage": {
+    "_marche": 0.47,
+    "_file": 0.1,
+    "caddies": 0.18,
+    "primeurs": 0.25,
+    "boulangerie": 0.09,
+    "epicerie": 0.3,
+    "cremerie": 0.13,
+    "toilettes": 0.08,
+    "surgeles": 0.27,
+    "poissonnerie": 0.11,
+    "cafe": 0.34,
+    "chef": 0.21,
+    "pause": 0.1,
+    "grand-rayon": 0.28,
+    "ronde": 0.26,
+    "jouets": 0.1
+   },
+   "sondageOccupation": {
+    "prechauffage_s": 600,
+    "duree_s": 480,
+    "releves": 240,
+    "services": 467,
+    "somme_actifs": 5743,
+    "installations": {
+     "caddies": {
+      "places": 5,
+      "services": 91,
+      "somme_actifs": 217
+     },
+     "primeurs": {
+      "places": 16,
+      "services": 80,
+      "somme_actifs": 943
+     },
+     "boulangerie": {
+      "places": 5,
+      "services": 22,
+      "somme_actifs": 110
+     },
+     "epicerie": {
+      "places": 9,
+      "services": 54,
+      "somme_actifs": 643
+     },
+     "cremerie": {
+      "places": 5,
+      "services": 19,
+      "somme_actifs": 162
+     },
+     "toilettes": {
+      "places": 8,
+      "services": 16,
+      "somme_actifs": 163
+     },
+     "surgeles": {
+      "places": 12,
+      "services": 30,
+      "somme_actifs": 784
+     },
+     "poissonnerie": {
+      "places": 5,
+      "services": 41,
+      "somme_actifs": 132
+     },
+     "cafe": {
+      "places": 5,
+      "services": 12,
+      "somme_actifs": 402
+     },
+     "chef": {
+      "places": 14,
+      "services": 24,
+      "somme_actifs": 704
+     },
+     "pause": {
+      "places": 6,
+      "services": 6,
+      "somme_actifs": 138
+     },
+     "grand-rayon": {
+      "places": 10,
+      "services": 32,
+      "somme_actifs": 670
+     },
+     "ronde": {
+      "places": 9,
+      "services": 28,
+      "somme_actifs": 557
+     },
+     "jouets": {
+      "places": 5,
+      "services": 12,
+      "somme_actifs": 118
+     }
+    }
+   },
+   "erreurs": [],
+   "secheresseA": 111.17,
+   "courbe": [
+    [
+     5,
+     59,
+     25,
+     9
+    ],
+    [
+     10,
+     127,
+     21,
+     23
+    ],
+    [
+     15,
+     213,
+     66,
+     25
+    ],
+    [
+     20,
+     181,
+     22,
+     20
+    ],
+    [
+     25,
+     344,
+     153,
+     40
+    ],
+    [
+     30,
+     411,
+     101,
+     46
+    ],
+    [
+     35,
+     492,
+     68,
+     54
+    ],
+    [
+     40,
+     475,
+     405,
+     47
+    ],
+    [
+     45,
+     645,
+     152,
+     71
+    ],
+    [
+     50,
+     649,
+     384,
+     63
+    ],
+    [
+     55,
+     718,
+     385,
+     60
+    ],
+    [
+     60,
+     785,
+     168,
+     67
+    ],
+    [
+     65,
+     786,
+     586,
+     57
+    ],
+    [
+     70,
+     821,
+     425,
+     62
+    ],
+    [
+     75,
+     772,
+     251,
+     51
+    ],
+    [
+     80,
+     795,
+     436,
+     63
+    ],
+    [
+     85,
+     745,
+     725,
+     60
+    ],
+    [
+     90,
+     943,
+     669,
+     71
+    ],
+    [
+     95,
+     1133,
+     301,
+     78
+    ],
+    [
+     100,
+     962,
+     993,
+     69
+    ],
+    [
+     105,
+     1227,
+     117,
+     89
+    ],
+    [
+     110,
+     885,
+     584,
+     58
+    ],
+    [
+     115,
+     947,
+     584,
+     74
+    ],
+    [
+     120,
+     1198,
+     244,
+     79
+    ],
+    [
+     125,
+     1175,
+     1422,
+     82
+    ],
+    [
+     130,
+     1206,
+     721,
+     90
+    ],
+    [
+     135,
+     1559,
+     1414,
+     103
+    ],
+    [
+     140,
+     1235,
+     447,
+     90
+    ],
+    [
+     145,
+     1327,
+     1876,
+     104
+    ],
+    [
+     150,
+     1454,
+     337,
+     88
+    ],
+    [
+     155,
+     1471,
+     222,
+     90
+    ],
+    [
+     160,
+     1367,
+     1983,
+     96
+    ]
+   ],
+   "pas_s": 2,
+   "entreAchatsMax_s": 116,
+   "saisonPossible_min": 145.52,
+   "absences": 0,
+   "tempsHorsJeu_s": 0,
+   "premierAchat": {
+    "instant_s": 42,
+    "cible": "caddies",
+    "type": "Level",
+    "niveauAvant": 1,
+    "prix": 4,
+    "avant": 4,
+    "apres": 0
+   },
+   "attenteMax": {
+    "debut_s": 6557,
+    "raison": "Solde insuffisant",
+    "cible": "ronde",
+    "prix": 1400,
+    "solde": 19,
+    "revenu_min": 913,
+    "enFile": 6
+   },
+   "attenteMax10": {
+    "debut_s": 193,
+    "raison": "Solde insuffisant",
+    "cible": "toilettes",
+    "prix": 40,
+    "solde": 3,
+    "revenu_min": 66,
+    "enFile": 0
+   },
+   "dernierAchat": {
+    "instant_s": 9838,
+    "cible": "ronde",
+    "type": "Level",
+    "niveauAvant": 4,
+    "prix": 3000,
+    "avant": 3050,
+    "apres": 50
+   },
+   "etatFinal": {
+    "tempsActif_s": 9888,
+    "zones": 3,
+    "parking": 10,
+    "ouverts": 14,
+    "ventes": 7840,
+    "recettes": 140617,
+    "solde": 1190,
+    "perdus": 13,
+    "complet": 21,
+    "objectifs": 13,
+    "tousAchats": true
+   }
+  },
+  "rentable": {
+   "profil": "rentable",
+   "premier": 42,
+   "fin": 136.9,
+   "secheresse": 80,
+   "secheresse10": 40,
+   "revenuFin": 1228,
+   "revenu10": 240.54545454545456,
+   "pic": 1802.6315789473686,
+   "note": 3.81,
+   "gainAbsence": 0,
+   "achats": 190,
+   "achats3": 7,
+   "perdus": 10,
+   "complet": 0,
+   "visiteursMax": 115,
+   "chevauchements": 280,
+   "marche": 553791,
+   "zones": [
+    0,
+    9,
+    24.6
+   ],
+   "usage": {
+    "_marche": 0.46,
+    "_file": 0.1,
+    "caddies": 0.18,
+    "primeurs": 0.21,
+    "boulangerie": 0.07,
+    "epicerie": 0.31,
+    "cremerie": 0.13,
+    "toilettes": 0.11,
+    "surgeles": 0.23,
+    "poissonnerie": 0.1,
+    "cafe": 0.16,
+    "chef": 0.23,
+    "pause": 0.11,
+    "grand-rayon": 0.3,
+    "ronde": 0.25,
+    "jouets": 0.1
+   },
+   "sondageOccupation": {
+    "prechauffage_s": 600,
+    "duree_s": 480,
+    "releves": 240,
+    "services": 449,
+    "somme_actifs": 5429,
+    "installations": {
+     "caddies": {
+      "places": 5,
+      "services": 92,
+      "somme_actifs": 219
+     },
+     "primeurs": {
+      "places": 16,
+      "services": 69,
+      "somme_actifs": 819
+     },
+     "boulangerie": {
+      "places": 5,
+      "services": 17,
+      "somme_actifs": 85
+     },
+     "epicerie": {
+      "places": 9,
+      "services": 56,
+      "somme_actifs": 678
+     },
+     "cremerie": {
+      "places": 5,
+      "services": 19,
+      "somme_actifs": 160
+     },
+     "toilettes": {
+      "places": 8,
+      "services": 22,
+      "somme_actifs": 204
+     },
+     "surgeles": {
+      "places": 12,
+      "services": 27,
+      "somme_actifs": 663
+     },
+     "poissonnerie": {
+      "places": 5,
+      "services": 36,
+      "somme_actifs": 123
+     },
+     "cafe": {
+      "places": 5,
+      "services": 7,
+      "somme_actifs": 191
+     },
+     "chef": {
+      "places": 14,
+      "services": 26,
+      "somme_actifs": 763
+     },
+     "pause": {
+      "places": 6,
+      "services": 5,
+      "somme_actifs": 155
+     },
+     "grand-rayon": {
+      "places": 10,
+      "services": 35,
+      "somme_actifs": 710
+     },
+     "ronde": {
+      "places": 9,
+      "services": 26,
+      "somme_actifs": 542
+     },
+     "jouets": {
+      "places": 5,
+      "services": 12,
+      "somme_actifs": 117
+     }
+    }
+   },
+   "erreurs": [],
+   "secheresseA": 93.7,
+   "courbe": [
+    [
+     5,
+     75,
+     7,
+     17
+    ],
+    [
+     10,
+     241,
+     34,
+     38
+    ],
+    [
+     15,
+     327,
+     95,
+     50
+    ],
+    [
+     20,
+     443,
+     127,
+     55
+    ],
+    [
+     25,
+     499,
+     108,
+     63
+    ],
+    [
+     30,
+     525,
+     191,
+     57
+    ],
+    [
+     35,
+     673,
+     359,
+     72
+    ],
+    [
+     40,
+     789,
+     1103,
+     74
+    ],
+    [
+     45,
+     867,
+     350,
+     76
+    ],
+    [
+     50,
+     801,
+     79,
+     77
+    ],
+    [
+     55,
+     1017,
+     403,
+     75
+    ],
+    [
+     60,
+     1061,
+     73,
+     88
+    ],
+    [
+     65,
+     1043,
+     1053,
+     95
+    ],
+    [
+     70,
+     1471,
+     129,
+     104
+    ],
+    [
+     75,
+     1302,
+     1070,
+     98
+    ],
+    [
+     80,
+     1259,
+     982,
+     103
+    ],
+    [
+     85,
+     1556,
+     2229,
+     96
+    ],
+    [
+     90,
+     1220,
+     834,
+     88
+    ],
+    [
+     95,
+     1189,
+     548,
+     83
+    ],
+    [
+     100,
+     1528,
+     583,
+     99
+    ],
+    [
+     105,
+     1396,
+     39,
+     94
+    ],
+    [
+     110,
+     1556,
+     1874,
+     102
+    ],
+    [
+     115,
+     1623,
+     1724,
+     111
+    ],
+    [
+     120,
+     1559,
+     989,
+     99
+    ],
+    [
+     125,
+     1518,
+     1253,
+     89
+    ],
+    [
+     130,
+     1340,
+     149,
+     94
+    ],
+    [
+     135,
+     1352,
+     171,
+     85
+    ]
+   ],
+   "pas_s": 2,
+   "entreAchatsMax_s": 118,
+   "saisonPossible_min": 107.72,
+   "absences": 0,
+   "tempsHorsJeu_s": 0,
+   "premierAchat": {
+    "instant_s": 42,
+    "cible": "caddies",
+    "type": "Level",
+    "niveauAvant": 1,
+    "prix": 4,
+    "avant": 4,
+    "apres": 0
+   },
+   "attenteMax": {
+    "debut_s": 5543,
+    "raison": "Solde insuffisant",
+    "cible": "surgeles",
+    "prix": 1200,
+    "solde": 7,
+    "revenu_min": 1319,
+    "enFile": 7
+   },
+   "attenteMax10": {
+    "debut_s": 1,
+    "raison": "Solde insuffisant",
+    "cible": "caddies",
+    "prix": 4,
+    "solde": 0,
+    "revenu_min": 0,
+    "enFile": 0
+   },
+   "dernierAchat": {
+    "instant_s": 8214,
+    "cible": "pause",
+    "type": "Fare",
+    "niveauAvant": 4,
+    "prix": 1500,
+    "avant": 1507,
+    "apres": 7
+   },
+   "etatFinal": {
+    "tempsActif_s": 8214,
+    "zones": 3,
+    "parking": 10,
+    "ouverts": 14,
+    "ventes": 7567,
+    "recettes": 139434,
+    "solde": 7,
+    "perdus": 9,
+    "complet": 0,
+    "objectifs": 13,
+    "tousAchats": true
+   }
+  },
+  "batisseur": {
+   "profil": "batisseur",
+   "premier": 42,
+   "fin": 169.45,
+   "secheresse": 113,
+   "secheresse10": 63,
+   "revenuFin": 1259,
+   "revenu10": 118.90909090909092,
+   "pic": 1777.0909090909092,
+   "note": 3.83,
+   "gainAbsence": 0,
+   "achats": 190,
+   "achats3": 11,
+   "perdus": 14,
+   "complet": 50,
+   "visiteursMax": 112,
+   "chevauchements": 271,
+   "marche": 513562,
+   "zones": [
+    0,
+    23.15,
+    70.45
+   ],
+   "usage": {
+    "_marche": 0.47,
+    "_file": 0.1,
+    "caddies": 0.17,
+    "primeurs": 0.24,
+    "boulangerie": 0.1,
+    "epicerie": 0.27,
+    "cremerie": 0.12,
+    "toilettes": 0.1,
+    "surgeles": 0.28,
+    "poissonnerie": 0.09,
+    "cafe": 0.2,
+    "chef": 0.19,
+    "pause": 0.04,
+    "grand-rayon": 0.28,
+    "ronde": 0.24,
+    "jouets": 0.12
+   },
+   "sondageOccupation": {
+    "prechauffage_s": 600,
+    "duree_s": 480,
+    "releves": 240,
+    "services": 437,
+    "somme_actifs": 5346,
+    "installations": {
+     "caddies": {
+      "places": 5,
+      "services": 85,
+      "somme_actifs": 200
+     },
+     "primeurs": {
+      "places": 16,
+      "services": 73,
+      "somme_actifs": 910
+     },
+     "boulangerie": {
+      "places": 5,
+      "services": 23,
+      "somme_actifs": 118
+     },
+     "epicerie": {
+      "places": 9,
+      "services": 49,
+      "somme_actifs": 585
+     },
+     "cremerie": {
+      "places": 5,
+      "services": 18,
+      "somme_actifs": 146
+     },
+     "toilettes": {
+      "places": 8,
+      "services": 20,
+      "somme_actifs": 191
+     },
+     "surgeles": {
+      "places": 12,
+      "services": 31,
+      "somme_actifs": 798
+     },
+     "poissonnerie": {
+      "places": 5,
+      "services": 31,
+      "somme_actifs": 106
+     },
+     "cafe": {
+      "places": 5,
+      "services": 8,
+      "somme_actifs": 245
+     },
+     "chef": {
+      "places": 14,
+      "services": 23,
+      "somme_actifs": 648
+     },
+     "pause": {
+      "places": 6,
+      "services": 2,
+      "somme_actifs": 60
+     },
+     "grand-rayon": {
+      "places": 10,
+      "services": 32,
+      "somme_actifs": 676
+     },
+     "ronde": {
+      "places": 9,
+      "services": 27,
+      "somme_actifs": 518
+     },
+     "jouets": {
+      "places": 5,
+      "services": 15,
+      "somme_actifs": 145
+     }
+    }
+   },
+   "erreurs": [],
+   "secheresseA": 155.38,
+   "courbe": [
+    [
+     5,
+     59,
+     20,
+     9
+    ],
+    [
+     10,
+     119,
+     21,
+     17
+    ],
+    [
+     15,
+     185,
+     71,
+     23
+    ],
+    [
+     20,
+     160,
+     98,
+     20
+    ],
+    [
+     25,
+     319,
+     89,
+     39
+    ],
+    [
+     30,
+     293,
+     87,
+     41
+    ],
+    [
+     35,
+     412,
+     222,
+     46
+    ],
+    [
+     40,
+     522,
+     158,
+     56
+    ],
+    [
+     45,
+     497,
+     404,
+     45
+    ],
+    [
+     50,
+     493,
+     473,
+     48
+    ],
+    [
+     55,
+     625,
+     215,
+     57
+    ],
+    [
+     60,
+     707,
+     444,
+     56
+    ],
+    [
+     65,
+     794,
+     629,
+     63
+    ],
+    [
+     70,
+     738,
+     477,
+     54
+    ],
+    [
+     75,
+     695,
+     138,
+     60
+    ],
+    [
+     80,
+     895,
+     90,
+     71
+    ],
+    [
+     85,
+     810,
+     246,
+     69
+    ],
+    [
+     90,
+     679,
+     954,
+     48
+    ],
+    [
+     95,
+     807,
+     462,
+     64
+    ],
+    [
+     100,
+     961,
+     446,
+     69
+    ],
+    [
+     105,
+     857,
+     1060,
+     73
+    ],
+    [
+     110,
+     1202,
+     1134,
+     92
+    ],
+    [
+     115,
+     1086,
+     835,
+     76
+    ],
+    [
+     120,
+     1033,
+     406,
+     81
+    ],
+    [
+     125,
+     1091,
+     1062,
+     83
+    ],
+    [
+     130,
+     1361,
+     1211,
+     112
+    ],
+    [
+     135,
+     1473,
+     1572,
+     91
+    ],
+    [
+     140,
+     1375,
+     949,
+     93
+    ],
+    [
+     145,
+     1450,
+     582,
+     100
+    ],
+    [
+     150,
+     1309,
+     1434,
+     91
+    ],
+    [
+     155,
+     1263,
+     1785,
+     99
+    ],
+    [
+     160,
+     1482,
+     1951,
+     103
+    ],
+    [
+     165,
+     1608,
+     2473,
+     100
+    ]
+   ],
+   "pas_s": 3,
+   "entreAchatsMax_s": 114,
+   "saisonPossible_min": 150.6,
+   "absences": 0,
+   "tempsHorsJeu_s": 0,
+   "premierAchat": {
+    "instant_s": 42,
+    "cible": "caddies",
+    "type": "Level",
+    "niveauAvant": 1,
+    "prix": 4,
+    "avant": 4,
+    "apres": 0
+   },
+   "attenteMax": {
+    "debut_s": 9211,
+    "raison": "Solde insuffisant",
+    "cible": "ronde",
+    "prix": 2300,
+    "solde": 23,
+    "revenu_min": 1540,
+    "enFile": 6
+   },
+   "attenteMax10": {
+    "debut_s": 196,
+    "raison": "Solde insuffisant",
+    "cible": "toilettes",
+    "prix": 40,
+    "solde": 5,
+    "revenu_min": 65,
+    "enFile": 0
+   },
+   "dernierAchat": {
+    "instant_s": 10116,
+    "cible": "ronde",
+    "type": "Level",
+    "niveauAvant": 4,
+    "prix": 3000,
+    "avant": 3057,
+    "apres": 57
+   },
+   "etatFinal": {
+    "tempsActif_s": 10167,
+    "zones": 3,
+    "parking": 10,
+    "ouverts": 14,
+    "ventes": 7852,
+    "recettes": 140948,
+    "solde": 1521,
+    "perdus": 9,
+    "complet": 50,
+    "objectifs": 13,
+    "tousAchats": true
+   }
+  },
+  "obstine": {
+   "profil": "obstine",
+   "premier": 42,
+   "fin": 163.7,
+   "secheresse": 129,
+   "secheresse10": 65,
+   "revenuFin": 1271,
+   "revenu10": 172.36363636363637,
+   "pic": 1906.725663716814,
+   "note": 3.81,
+   "gainAbsence": 0,
+   "achats": 190,
+   "achats3": 11,
+   "perdus": 11,
+   "complet": 16,
+   "visiteursMax": 118,
+   "chevauchements": 371,
+   "marche": 583633,
+   "zones": [
+    0,
+    24.05,
+    73.5
+   ],
+   "usage": {
+    "_marche": 0.44,
+    "_file": 0.11,
+    "caddies": 0.2,
+    "primeurs": 0.26,
+    "boulangerie": 0.07,
+    "epicerie": 0.29,
+    "cremerie": 0.15,
+    "toilettes": 0.1,
+    "surgeles": 0.25,
+    "poissonnerie": 0.1,
+    "cafe": 0.39,
+    "chef": 0.21,
+    "pause": 0.09,
+    "grand-rayon": 0.25,
+    "ronde": 0.25,
+    "jouets": 0.07
+   },
+   "sondageOccupation": {
+    "prechauffage_s": 600,
+    "duree_s": 480,
+    "releves": 240,
+    "services": 457,
+    "somme_actifs": 5716,
+    "installations": {
+     "caddies": {
+      "places": 5,
+      "services": 97,
+      "somme_actifs": 234
+     },
+     "primeurs": {
+      "places": 16,
+      "services": 82,
+      "somme_actifs": 1016
+     },
+     "boulangerie": {
+      "places": 5,
+      "services": 17,
+      "somme_actifs": 84
+     },
+     "epicerie": {
+      "places": 9,
+      "services": 52,
+      "somme_actifs": 628
+     },
+     "cremerie": {
+      "places": 5,
+      "services": 23,
+      "somme_actifs": 184
+     },
+     "toilettes": {
+      "places": 8,
+      "services": 20,
+      "somme_actifs": 193
+     },
+     "surgeles": {
+      "places": 12,
+      "services": 27,
+      "somme_actifs": 711
+     },
+     "poissonnerie": {
+      "places": 5,
+      "services": 37,
+      "somme_actifs": 125
+     },
+     "cafe": {
+      "places": 5,
+      "services": 12,
+      "somme_actifs": 462
+     },
+     "chef": {
+      "places": 14,
+      "services": 22,
+      "somme_actifs": 700
+     },
+     "pause": {
+      "places": 6,
+      "services": 5,
+      "somme_actifs": 134
+     },
+     "grand-rayon": {
+      "places": 10,
+      "services": 27,
+      "somme_actifs": 608
+     },
+     "ronde": {
+      "places": 9,
+      "services": 28,
+      "somme_actifs": 549
+     },
+     "jouets": {
+      "places": 5,
+      "services": 8,
+      "somme_actifs": 88
+     }
+    }
+   },
+   "erreurs": [],
+   "secheresseA": 160.75,
+   "courbe": [
+    [
+     5,
+     59,
+     10,
+     9
+    ],
+    [
+     10,
+     172,
+     22,
+     24
+    ],
+    [
+     15,
+     172,
+     55,
+     20
+    ],
+    [
+     20,
+     198,
+     154,
+     20
+    ],
+    [
+     25,
+     335,
+     107,
+     31
+    ],
+    [
+     30,
+     341,
+     151,
+     43
+    ],
+    [
+     35,
+     439,
+     237,
+     53
+    ],
+    [
+     40,
+     601,
+     46,
+     58
+    ],
+    [
+     45,
+     583,
+     482,
+     55
+    ],
+    [
+     50,
+     689,
+     358,
+     61
+    ],
+    [
+     55,
+     662,
+     435,
+     48
+    ],
+    [
+     60,
+     687,
+     590,
+     64
+    ],
+    [
+     65,
+     898,
+     477,
+     68
+    ],
+    [
+     70,
+     887,
+     337,
+     67
+    ],
+    [
+     75,
+     719,
+     661,
+     57
+    ],
+    [
+     80,
+     971,
+     291,
+     64
+    ],
+    [
+     85,
+     700,
+     400,
+     60
+    ],
+    [
+     90,
+     958,
+     129,
+     69
+    ],
+    [
+     95,
+     998,
+     238,
+     78
+    ],
+    [
+     100,
+     1035,
+     88,
+     70
+    ],
+    [
+     105,
+     1166,
+     1475,
+     76
+    ],
+    [
+     110,
+     899,
+     691,
+     74
+    ],
+    [
+     115,
+     1219,
+     579,
+     84
+    ],
+    [
+     120,
+     1175,
+     551,
+     88
+    ],
+    [
+     125,
+     1261,
+     277,
+     83
+    ],
+    [
+     130,
+     1112,
+     866,
+     87
+    ],
+    [
+     135,
+     1683,
+     1157,
+     104
+    ],
+    [
+     140,
+     1458,
+     929,
+     100
+    ],
+    [
+     145,
+     1475,
+     1959,
+     98
+    ],
+    [
+     150,
+     1360,
+     2201,
+     104
+    ],
+    [
+     155,
+     1820,
+     1258,
+     112
+    ],
+    [
+     160,
+     1342,
+     1522,
+     98
+    ]
+   ],
+   "pas_s": 3,
+   "entreAchatsMax_s": 132,
+   "saisonPossible_min": 145.98,
+   "absences": 0,
+   "tempsHorsJeu_s": 0,
+   "premierAchat": {
+    "instant_s": 42,
+    "cible": "caddies",
+    "type": "Level",
+    "niveauAvant": 1,
+    "prix": 4,
+    "avant": 4,
+    "apres": 0
+   },
+   "attenteMax": {
+    "debut_s": 9517,
+    "raison": "Solde insuffisant",
+    "cible": "grand-rayon",
+    "prix": 2800,
+    "solde": 33,
+    "revenu_min": 1704,
+    "enFile": 8
+   },
+   "attenteMax10": {
+    "debut_s": 193,
+    "raison": "Solde insuffisant",
+    "cible": "toilettes",
+    "prix": 40,
+    "solde": 3,
+    "revenu_min": 66,
+    "enFile": 0
+   },
+   "dernierAchat": {
+    "instant_s": 9765,
+    "cible": "ronde",
+    "type": "Level",
+    "niveauAvant": 4,
+    "prix": 3000,
+    "avant": 3102,
+    "apres": 102
+   },
+   "etatFinal": {
+    "tempsActif_s": 9822,
+    "zones": 3,
+    "parking": 10,
+    "ouverts": 14,
+    "ventes": 7871,
+    "recettes": 140670,
+    "solde": 1243,
+    "perdus": 10,
+    "complet": 16,
+    "objectifs": 13,
+    "tousAchats": true
+   }
+  },
+  "distrait": {
+   "profil": "distrait",
+   "premier": 80,
+   "fin": 179.33333333333334,
+   "secheresse": 114,
+   "secheresse10": 40,
+   "revenuFin": 1556,
+   "revenu10": 99.27272727272728,
+   "pic": 1871.8918918918919,
+   "note": 3.83,
+   "gainAbsence": 0,
+   "achats": 190,
+   "achats3": 3,
+   "perdus": 1,
+   "complet": 105,
+   "visiteursMax": 115,
+   "chevauchements": 304,
+   "marche": 484965,
+   "zones": [
+    0,
+    8.67,
+    85.33
+   ],
+   "usage": {
+    "_marche": 0.45,
+    "_file": 0.1,
+    "caddies": 0.2,
+    "primeurs": 0.3,
+    "boulangerie": 0.08,
+    "epicerie": 0.31,
+    "cremerie": 0.14,
+    "toilettes": 0.09,
+    "surgeles": 0.23,
+    "poissonnerie": 0.11,
+    "cafe": 0.28,
+    "chef": 0.2,
+    "pause": 0.16,
+    "grand-rayon": 0.25,
+    "ronde": 0.22,
+    "jouets": 0.11
+   },
+   "sondageOccupation": {
+    "prechauffage_s": 600,
+    "duree_s": 480,
+    "releves": 240,
+    "services": 472,
+    "somme_actifs": 5720,
+    "installations": {
+     "caddies": {
+      "places": 5,
+      "services": 101,
+      "somme_actifs": 240
+     },
+     "primeurs": {
+      "places": 16,
+      "services": 90,
+      "somme_actifs": 1143
+     },
+     "boulangerie": {
+      "places": 5,
+      "services": 21,
+      "somme_actifs": 97
+     },
+     "epicerie": {
+      "places": 9,
+      "services": 53,
+      "somme_actifs": 660
+     },
+     "cremerie": {
+      "places": 5,
+      "services": 19,
+      "somme_actifs": 165
+     },
+     "toilettes": {
+      "places": 8,
+      "services": 17,
+      "somme_actifs": 164
+     },
+     "surgeles": {
+      "places": 12,
+      "services": 26,
+      "somme_actifs": 659
+     },
+     "poissonnerie": {
+      "places": 5,
+      "services": 38,
+      "somme_actifs": 130
+     },
+     "cafe": {
+      "places": 5,
+      "services": 10,
+      "somme_actifs": 341
+     },
+     "chef": {
+      "places": 14,
+      "services": 22,
+      "somme_actifs": 681
+     },
+     "pause": {
+      "places": 6,
+      "services": 8,
+      "somme_actifs": 230
+     },
+     "grand-rayon": {
+      "places": 10,
+      "services": 29,
+      "somme_actifs": 593
+     },
+     "ronde": {
+      "places": 9,
+      "services": 26,
+      "somme_actifs": 484
+     },
+     "jouets": {
+      "places": 5,
+      "services": 12,
+      "somme_actifs": 133
+     }
+    }
+   },
+   "erreurs": [],
+   "secheresseA": 178.57,
+   "courbe": [
+    [
+     5,
+     61,
+     82,
+     11
+    ],
+    [
+     10,
+     99,
+     129,
+     16
+    ],
+    [
+     15,
+     88,
+     157,
+     18
+    ],
+    [
+     20,
+     154,
+     426,
+     24
+    ],
+    [
+     25,
+     159,
+     207,
+     27
+    ],
+    [
+     30,
+     173,
+     276,
+     21
+    ],
+    [
+     35,
+     190,
+     201,
+     25
+    ],
+    [
+     40,
+     191,
+     130,
+     25
+    ],
+    [
+     45,
+     200,
+     118,
+     20
+    ],
+    [
+     50,
+     400,
+     344,
+     40
+    ],
+    [
+     55,
+     537,
+     145,
+     59
+    ],
+    [
+     60,
+     508,
+     351,
+     45
+    ],
+    [
+     65,
+     597,
+     387,
+     60
+    ],
+    [
+     70,
+     650,
+     328,
+     57
+    ],
+    [
+     75,
+     629,
+     594,
+     61
+    ],
+    [
+     80,
+     941,
+     668,
+     75
+    ],
+    [
+     85,
+     793,
+     769,
+     67
+    ],
+    [
+     90,
+     760,
+     1090,
+     61
+    ],
+    [
+     95,
+     1033,
+     559,
+     75
+    ],
+    [
+     100,
+     970,
+     899,
+     70
+    ],
+    [
+     105,
+     963,
+     389,
+     70
+    ],
+    [
+     110,
+     1084,
+     1575,
+     83
+    ],
+    [
+     115,
+     901,
+     885,
+     73
+    ],
+    [
+     120,
+     913,
+     633,
+     66
+    ],
+    [
+     125,
+     1240,
+     861,
+     81
+    ],
+    [
+     130,
+     1073,
+     2045,
+     74
+    ],
+    [
+     135,
+     1130,
+     790,
+     74
+    ],
+    [
+     140,
+     1052,
+     1464,
+     79
+    ],
+    [
+     145,
+     1141,
+     2128,
+     76
+    ],
+    [
+     150,
+     1203,
+     2022,
+     95
+    ],
+    [
+     155,
+     1582,
+     1923,
+     111
+    ],
+    [
+     160,
+     1487,
+     1610,
+     96
+    ],
+    [
+     165,
+     1384,
+     777,
+     94
+    ],
+    [
+     170,
+     1421,
+     2135,
+     99
+    ],
+    [
+     175,
+     1755,
+     740,
+     106
+    ]
+   ],
+   "pas_s": 40,
+   "entreAchatsMax_s": 120,
+   "saisonPossible_min": 160.77,
+   "absences": 0,
+   "tempsHorsJeu_s": 0,
+   "premierAchat": {
+    "instant_s": 80,
+    "cible": "primeurs",
+    "type": "Level",
+    "niveauAvant": 1,
+    "prix": 4,
+    "avant": 33,
+    "apres": 29
+   },
+   "attenteMax": {
+    "debut_s": 10601,
+    "raison": "Solde insuffisant",
+    "cible": "grand-rayon",
+    "prix": 2800,
+    "solde": 111,
+    "revenu_min": 1439,
+    "enFile": 11
+   },
+   "attenteMax10": {
+    "debut_s": 1,
+    "raison": "Solde insuffisant",
+    "cible": "caddies",
+    "prix": 4,
+    "solde": 0,
+    "revenu_min": 0,
+    "enFile": 0
+   },
+   "dernierAchat": {
+    "instant_s": 10720,
+    "cible": "grand-rayon",
+    "type": "Level",
+    "niveauAvant": 4,
+    "prix": 2800,
+    "avant": 2882,
+    "apres": 82
+   },
+   "etatFinal": {
+    "tempsActif_s": 10760,
+    "zones": 3,
+    "parking": 10,
+    "ouverts": 14,
+    "ventes": 7955,
+    "recettes": 141241,
+    "solde": 1814,
+    "perdus": 0,
+    "complet": 105,
+    "objectifs": 13,
+    "tousAchats": true
+   }
+  },
+  "maladroit": {
+   "profil": "maladroit",
+   "premier": 48,
+   "fin": 166.8,
+   "secheresse": 116,
+   "secheresse10": 55,
+   "revenuFin": 1604,
+   "revenu10": 133.0909090909091,
+   "pic": 1678.9473684210527,
+   "note": 3.81,
+   "gainAbsence": 0,
+   "achats": 190,
+   "achats3": 10,
+   "perdus": 8,
+   "complet": 6,
+   "visiteursMax": 106,
+   "chevauchements": 289,
+   "marche": 547924,
+   "zones": [
+    0,
+    24.4,
+    79.2
+   ],
+   "usage": {
+    "_marche": 0.44,
+    "_file": 0.1,
+    "caddies": 0.22,
+    "primeurs": 0.3,
+    "boulangerie": 0.12,
+    "epicerie": 0.34,
+    "cremerie": 0.1,
+    "toilettes": 0.07,
+    "surgeles": 0.31,
+    "poissonnerie": 0.12,
+    "cafe": 0.43,
+    "chef": 0.26,
+    "pause": 0.14,
+    "grand-rayon": 0.28,
+    "ronde": 0.26,
+    "jouets": 0.12
+   },
+   "sondageOccupation": {
+    "prechauffage_s": 600,
+    "duree_s": 480,
+    "releves": 240,
+    "services": 514,
+    "somme_actifs": 6565,
+    "installations": {
+     "caddies": {
+      "places": 5,
+      "services": 113,
+      "somme_actifs": 262
+     },
+     "primeurs": {
+      "places": 16,
+      "services": 91,
+      "somme_actifs": 1155
+     },
+     "boulangerie": {
+      "places": 5,
+      "services": 28,
+      "somme_actifs": 141
+     },
+     "epicerie": {
+      "places": 9,
+      "services": 59,
+      "somme_actifs": 729
+     },
+     "cremerie": {
+      "places": 5,
+      "services": 14,
+      "somme_actifs": 123
+     },
+     "toilettes": {
+      "places": 8,
+      "services": 14,
+      "somme_actifs": 137
+     },
+     "surgeles": {
+      "places": 12,
+      "services": 34,
+      "somme_actifs": 897
+     },
+     "poissonnerie": {
+      "places": 5,
+      "services": 42,
+      "somme_actifs": 139
+     },
+     "cafe": {
+      "places": 5,
+      "services": 15,
+      "somme_actifs": 517
+     },
+     "chef": {
+      "places": 14,
+      "services": 26,
+      "somme_actifs": 882
+     },
+     "pause": {
+      "places": 6,
+      "services": 7,
+      "somme_actifs": 207
+     },
+     "grand-rayon": {
+      "places": 10,
+      "services": 30,
+      "somme_actifs": 683
+     },
+     "ronde": {
+      "places": 9,
+      "services": 27,
+      "somme_actifs": 554
+     },
+     "jouets": {
+      "places": 5,
+      "services": 14,
+      "somme_actifs": 139
+     }
+    }
+   },
+   "erreurs": [],
+   "secheresseA": 165.93,
+   "courbe": [
+    [
+     5,
+     73,
+     42,
+     11
+    ],
+    [
+     10,
+     133,
+     62,
+     21
+    ],
+    [
+     15,
+     198,
+     29,
+     26
+    ],
+    [
+     20,
+     160,
+     133,
+     19
+    ],
+    [
+     25,
+     297,
+     71,
+     28
+    ],
+    [
+     30,
+     286,
+     77,
+     39
+    ],
+    [
+     35,
+     434,
+     183,
+     48
+    ],
+    [
+     40,
+     576,
+     259,
+     61
+    ],
+    [
+     45,
+     693,
+     116,
+     63
+    ],
+    [
+     50,
+     533,
+     99,
+     47
+    ],
+    [
+     55,
+     667,
+     451,
+     62
+    ],
+    [
+     60,
+     814,
+     161,
+     62
+    ],
+    [
+     65,
+     738,
+     91,
+     57
+    ],
+    [
+     70,
+     892,
+     723,
+     70
+    ],
+    [
+     75,
+     767,
+     592,
+     62
+    ],
+    [
+     80,
+     933,
+     288,
+     68
+    ],
+    [
+     85,
+     1083,
+     248,
+     85
+    ],
+    [
+     90,
+     1009,
+     490,
+     73
+    ],
+    [
+     95,
+     983,
+     265,
+     82
+    ],
+    [
+     100,
+     916,
+     49,
+     67
+    ],
+    [
+     105,
+     1011,
+     1005,
+     81
+    ],
+    [
+     110,
+     845,
+     1120,
+     66
+    ],
+    [
+     115,
+     898,
+     519,
+     69
+    ],
+    [
+     120,
+     1197,
+     1471,
+     78
+    ],
+    [
+     125,
+     1167,
+     860,
+     80
+    ],
+    [
+     130,
+     999,
+     1351,
+     79
+    ],
+    [
+     135,
+     1427,
+     1053,
+     102
+    ],
+    [
+     140,
+     1129,
+     1971,
+     72
+    ],
+    [
+     145,
+     1426,
+     739,
+     105
+    ],
+    [
+     150,
+     1468,
+     2047,
+     102
+    ],
+    [
+     155,
+     1301,
+     2233,
+     99
+    ],
+    [
+     160,
+     1439,
+     2179,
+     91
+    ],
+    [
+     165,
+     1383,
+     1404,
+     87
+    ]
+   ],
+   "pas_s": 8,
+   "entreAchatsMax_s": 120,
+   "saisonPossible_min": 147.87,
+   "absences": 0,
+   "tempsHorsJeu_s": 0,
+   "premierAchat": {
+    "instant_s": 48,
+    "cible": "primeurs",
+    "type": "Level",
+    "niveauAvant": 1,
+    "prix": 4,
+    "avant": 8,
+    "apres": 4
+   },
+   "attenteMax": {
+    "debut_s": 9841,
+    "raison": "Solde insuffisant",
+    "cible": "grand-rayon",
+    "prix": 2800,
+    "solde": 114,
+    "revenu_min": 1623,
+    "enFile": 4
+   },
+   "attenteMax10": {
+    "debut_s": 201,
+    "raison": "Solde insuffisant",
+    "cible": "toilettes",
+    "prix": 40,
+    "solde": 7,
+    "revenu_min": 64,
+    "enFile": 0
+   },
+   "dernierAchat": {
+    "instant_s": 9960,
+    "cible": "grand-rayon",
+    "type": "Level",
+    "niveauAvant": 4,
+    "prix": 2800,
+    "avant": 2856,
+    "apres": 56
+   },
+   "etatFinal": {
+    "tempsActif_s": 10008,
+    "zones": 3,
+    "parking": 10,
+    "ouverts": 14,
+    "ventes": 7968,
+    "recettes": 140882,
+    "solde": 1455,
+    "perdus": 8,
+    "complet": 6,
+    "objectifs": 13,
+    "tousAchats": true
+   }
+  },
+  "absent": {
+   "profil": "absent",
+   "premier": 42,
+   "fin": 37.8,
+   "secheresse": 90,
+   "secheresse10": 48,
+   "revenuFin": 1748,
+   "revenu10": 256.3636363636364,
+   "pic": 1775.4545454545455,
+   "note": 3.82,
+   "gainAbsence": 18,
+   "achats": 190,
+   "achats3": 11,
+   "perdus": 0,
+   "complet": 0,
+   "visiteursMax": 115,
+   "chevauchements": 125,
+   "marche": 148724,
+   "zones": [
+    0,
+    8.05,
+    20
+   ],
+   "usage": {
+    "_marche": 0.45,
+    "_file": 0.1,
+    "caddies": 0.21,
+    "primeurs": 0.29,
+    "boulangerie": 0.09,
+    "epicerie": 0.29,
+    "cremerie": 0.06,
+    "toilettes": 0.07,
+    "surgeles": 0.27,
+    "poissonnerie": 0.12,
+    "cafe": 0.3,
+    "chef": 0.18,
+    "pause": 0.07,
+    "grand-rayon": 0.3,
+    "ronde": 0.24,
+    "jouets": 0.11
+   },
+   "sondageOccupation": {
+    "prechauffage_s": 600,
+    "duree_s": 480,
+    "releves": 240,
+    "services": 473,
+    "somme_actifs": 5665,
+    "installations": {
+     "caddies": {
+      "places": 5,
+      "services": 105,
+      "somme_actifs": 247
+     },
+     "primeurs": {
+      "places": 16,
+      "services": 91,
+      "somme_actifs": 1113
+     },
+     "boulangerie": {
+      "places": 5,
+      "services": 21,
+      "somme_actifs": 103
+     },
+     "epicerie": {
+      "places": 9,
+      "services": 52,
+      "somme_actifs": 637
+     },
+     "cremerie": {
+      "places": 5,
+      "services": 7,
+      "somme_actifs": 68
+     },
+     "toilettes": {
+      "places": 8,
+      "services": 15,
+      "somme_actifs": 143
+     },
+     "surgeles": {
+      "places": 12,
+      "services": 31,
+      "somme_actifs": 786
+     },
+     "poissonnerie": {
+      "places": 5,
+      "services": 41,
+      "somme_actifs": 139
+     },
+     "cafe": {
+      "places": 5,
+      "services": 11,
+      "somme_actifs": 354
+     },
+     "chef": {
+      "places": 14,
+      "services": 21,
+      "somme_actifs": 603
+     },
+     "pause": {
+      "places": 6,
+      "services": 3,
+      "somme_actifs": 103
+     },
+     "grand-rayon": {
+      "places": 10,
+      "services": 35,
+      "somme_actifs": 714
+     },
+     "ronde": {
+      "places": 9,
+      "services": 28,
+      "somme_actifs": 528
+     },
+     "jouets": {
+      "places": 5,
+      "services": 12,
+      "somme_actifs": 127
+     }
+    }
+   },
+   "erreurs": [],
+   "secheresseA": 30.65,
+   "courbe": [
+    [
+     5,
+     71,
+     64,
+     14
+    ],
+    [
+     10,
+     256,
+     146,
+     34
+    ],
+    [
+     15,
+     685,
+     429,
+     62
+    ],
+    [
+     20,
+     879,
+     285,
+     68
+    ],
+    [
+     25,
+     973,
+     610,
+     71
+    ],
+    [
+     30,
+     1133,
+     910,
+     85
+    ],
+    [
+     35,
+     1700,
+     777,
+     107
+    ]
+   ],
+   "pas_s": 3,
+   "entreAchatsMax_s": 93,
+   "saisonPossible_min": 33.33,
+   "absences": 9,
+   "tempsHorsJeu_s": 48600,
+   "premierAchat": {
+    "instant_s": 42,
+    "cible": "caddies",
+    "type": "Level",
+    "niveauAvant": 1,
+    "prix": 4,
+    "avant": 4,
+    "apres": 0
+   },
+   "attenteMax": {
+    "debut_s": 1750,
+    "raison": "Solde insuffisant",
+    "cible": "grand-rayon",
+    "prix": 1700,
+    "solde": 2,
+    "revenu_min": 1191,
+    "enFile": 12
+   },
+   "attenteMax10": {
+    "debut_s": 193,
+    "raison": "Solde insuffisant",
+    "cible": "toilettes",
+    "prix": 40,
+    "solde": 3,
+    "revenu_min": 66,
+    "enFile": 0
+   },
+   "dernierAchat": {
+    "instant_s": 2205,
+    "cible": "ronde",
+    "type": "Level",
+    "niveauAvant": 4,
+    "prix": 3000,
+    "avant": 17279,
+    "apres": 14279
+   },
+   "etatFinal": {
+    "tempsActif_s": 2268,
+    "zones": 3,
+    "parking": 10,
+    "ouverts": 14,
+    "ventes": 1622,
+    "recettes": 28933,
+    "solde": 15911,
+    "perdus": 0,
+    "complet": 0,
+    "objectifs": 13,
+    "tousAchats": true
+   }
+  }
+ },
+ "unites": {
+  "fin": "minutes actives jusqu’à tous les achats, -1 si inachevé",
+  "zones": "minutes actives",
+  "journal_tarification": "simulation avant réglage du premier choix et des améliorations initiales, prix définitifs dans prix.json",
+  "premiere_minute": "même ouverture que le joueur à 60 et 180 s, première vente par métier, un achat au plus, attente cumulée en secondes-personnes depuis le choix",
+  "premier": "secondes actives",
+  "secheresse": "secondes sans offre accessible",
+  "secheresseA": "fin de l’attente en minutes actives",
+  "gainAbsence": "minutes de recettes",
+  "usage": "fractions mesurées pendant 8 min après 10 min de stabilisation",
+  "courbe": [
+   "minute active",
+   "pièces/min",
+   "solde",
+   "visiteurs dans le parc"
+  ]
+ }
+}

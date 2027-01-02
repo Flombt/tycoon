@@ -1,0 +1,690 @@
+diff --git a/Assets/Snowlift/Editor/RiderBuilder.cs b/Assets/Snowlift/Editor/RiderBuilder.cs
+index 4e5166c..99ff7a5 100644
+--- a/Assets/Snowlift/Editor/RiderBuilder.cs
++++ b/Assets/Snowlift/Editor/RiderBuilder.cs
+@@ -94,6 +94,20 @@ namespace Snowlift
+                 pixels[row+16]=ColorOf(Skin[j%Skin.Length]);
+                 pixels[row+17]=Color.Lerp(ColorOf(Skin[j%Skin.Length]),ColorOf("AB412D"),.5f);
+                 pixels[row+26]=colors[(j+3)%n].color;
++                // Deux tenues sur un seul maillage. Rangs pairs : doudoune unie, pantalon
++                // sombre, bottes claires. Rangs impairs : combinaison de la couleur de la
++                // veste, épaules crème, bottes sombres. Le rang suit déjà le visiteur.
++                bool suit=j%2==1;
++                Color cream=ColorOf("FFF4DC");
++                pixels[row+28]=suit?cream:coat;
++                pixels[row+30]=suit?cream:pixels[row+1];
++                pixels[row+31]=ColorOf(suit?"22324A":"F3EFE6");
++                if(suit)
++                {
++                    pixels[row+5]=Color.Lerp(coat,ColorOf("1D3560"),.42f);
++                    pixels[row+6]=Color.Lerp(coat,ColorOf("2C3D53"),.14f);
++                    pixels[row+7]=cream;
++                }
+             }
+             tex.SetPixels32(pixels);
+             tex.Apply(false);
+diff --git a/Assets/Snowlift/Presentation/LessonView.cs b/Assets/Snowlift/Presentation/LessonView.cs
+index 0f086ea..e5eb7cd 100644
+--- a/Assets/Snowlift/Presentation/LessonView.cs
++++ b/Assets/Snowlift/Presentation/LessonView.cs
+@@ -24,6 +24,7 @@ namespace Snowlift
+             row[1]=Color.Lerp(row[0],new Color32(24,26,62,255),.39f);
+             row[2]=Color.Lerp(row[0],new Color32(255,249,220,255),.62f);
+             row[3]=Color.white;
++            row[28]=row[0];row[30]=row[1];
+             coachColors=new Texture2D(texture.width,1,TextureFormat.RGBA32,false){filterMode=FilterMode.Point};
+             coachColors.SetPixels(row);
+             coachColors.Apply(false,true);
+diff --git b/Assets/Snowlift/Presentation/RiderGait.cs b/Assets/Snowlift/Presentation/RiderGait.cs
+new file mode 100644
+index 0000000..fd81360
+--- /dev/null
++++ b/Assets/Snowlift/Presentation/RiderGait.cs
+@@ -0,0 +1,265 @@
++using UnityEngine;
++
++namespace Snowlift
++{
++    // Marche à plat. La simulation donne la position et le cap, chaque pied garde
++    // son empreinte au sol jusqu'à son propre lever. La cadence suit la distance
++    // parcourue, les pas d'arrêt et de placement suivent le temps de jeu.
++    internal sealed class RiderGait
++    {
++        internal struct Foot
++        {
++            // Résultat dans le repère du visiteur : cheville et orientation de la botte.
++            internal Vector3 local;
++            internal Quaternion shoe;
++            internal float twist;
++            // Empreinte à plat sous la cheville, en coordonnées monde.
++            internal Vector2 spot,from,aim;
++            internal float stay;
++            internal float yaw,fromYaw,aimYaw,pitch,fromPitch,strike,swing;
++            internal bool down,lifted,set;
++        }
++        internal const float Ankle=.106f,Rest=.106f;
++        // Part d'appui dans le cycle, part de l'appui devant le bassin.
++        const float Duty=.58f,Ahead=.43f;
++        // Déroulé de la semelle : pivots du talon et de l'avant-pied.
++        const float Heel=-.09f,Ball=.13f,HeelOff=30,HeelStrike=-15;
++        const float PlacingStep=.24f,MaxLag=.08f,MaxStep=.31f,Settle=.88f,Hz=Balance.Hz;
++        internal readonly Foot[] feet=new Foot[2];
++        Vector2 at;
++        float heading,phase,pace,span;
++        Vector2 lastSpeed,push,lag;
++        int quiet,last;
++        bool ready,going;
++
++        // Élan entre l'arrêt et l'allure normale.
++        internal float Flow=>Mathf.Clamp01(pace/1.25f);
++        // Retard puis dépassement du bassin quand la simulation part ou s'arrête d'un coup.
++        internal float Drift{get;private set;}
++        // Même retenue de côté : au virage, le bassin quitte l'ancienne direction en douceur.
++        internal float Swerve{get;private set;}
++        internal float Turn{get;private set;}
++        internal float Sway{get;private set;}
++        // Pied gauche devant : +1. Pied droit devant : -1.
++        internal float Split{get;private set;}
++        internal bool Ready=>ready;
++
++        internal void Reset()
++        {
++            ready=going=false;
++            phase=pace=span=0;
++            lastSpeed=push=lag=default;
++            quiet=last=0;
++            Drift=Swerve=Turn=Sway=Split=0;
++            feet[0]=feet[1]=default;
++        }
++
++        static float Side(int i)=>i==0?-1:1;
++        static float Length(float speed)=>Mathf.Clamp(.50f+.32f*speed,.62f,1.12f);
++        float Cycle(int i)=>Mathf.Repeat(phase+i*.5f,1);
++        static float Smooth(float t){t=Mathf.Clamp01(t);return t*t*(3-2*t);}
++        Vector2 Forward=>new Vector2(Mathf.Sin(heading*Mathf.Deg2Rad),Mathf.Cos(heading*Mathf.Deg2Rad));
++        Vector2 Right=>new Vector2(Mathf.Cos(heading*Mathf.Deg2Rad),-Mathf.Sin(heading*Mathf.Deg2Rad));
++        Vector2 Place(float x,float z)=>at+Right*x+Forward*z;
++        float Along(int i)=>Vector2.Dot(feet[i].spot-at,Forward);
++        float Across(int i)=>Vector2.Dot(feet[i].spot-at,Right);
++
++        // Première image, reprise d'une partie ou saut de position : reprendre le cycle
++        // à la distance déjà parcourue. Un visiteur immobile retrouve ses deux appuis.
++        void Seed(Vector2 p,float yaw,float cycle,float speed)
++        {
++            Reset();
++            ready=true;at=p;heading=yaw;phase=cycle;
++            pace=speed;
++            lastSpeed=Forward*speed;
++            going=speed>.015f;
++            float full=span=Length(speed);
++            for(int i=0;i<2;i++)
++            {
++                ref var f=ref feet[i];
++                float t=Cycle(i);
++                f.yaw=f.fromYaw=yaw+Side(i)*(going?2:4);
++                f.down=!going || t<Duty;
++                if(f.down){f.spot=Place(Side(i)*Rest,going?Ahead*Duty*full-t*full:0);continue;}
++                f.lifted=true;
++                f.swing=(t-Duty)/(1-Duty);
++                f.fromPitch=HeelOff;
++                f.from=Place(Side(i)*Rest,-Duty*(1-Ahead)*full-(t-Duty)*full);
++                Swing(i,full);
++            }
++        }
++
++        internal void Walk(Vector3 root,float yaw,int ticks,float cycle,float speed)
++        {
++            var goal=new Vector2(root.x,root.z);
++            if(!ready || (goal-at).magnitude>.2f*Mathf.Max(1,ticks)+.05f)Seed(goal,yaw,cycle,speed);
++            else
++            {
++                int n=Mathf.Clamp(ticks,0,18);
++                Vector2 start=at;
++                float cap=heading,turn=Mathf.DeltaAngle(heading,yaw);
++                for(int k=1;k<=n;k++)Tick(Vector2.Lerp(start,goal,k/(float)n),cap+turn*k/n);
++            }
++            for(int i=0;i<2;i++)Compose(i);
++            Split=Mathf.Clamp((feet[0].local.z-feet[1].local.z)/.5f,-1,1);
++        }
++
++        void Tick(Vector2 p,float yaw)
++        {
++            const float dt=1/Hz;
++            var travel=p-at;
++            float moved=travel.magnitude,speed=moved*Hz;
++            float turned=Mathf.DeltaAngle(heading,yaw);
++            at=p;heading=yaw;
++            bool walk=moved>.0004f;
++            quiet=walk?0:quiet+1;
++            pace=Mathf.Lerp(pace,speed,.35f);
++            Turn=Mathf.Lerp(Turn,turned*Hz,.3f);
++            Inertia(travel*Hz);
++
++            if(walk && !going)Depart();
++            // Pas plus courts et plus vifs tant que le corps pivote.
++            float tight=Mathf.Clamp01((Mathf.Max(Mathf.Abs(Turn),Mathf.Abs(turned)*Hz)-90)/200);
++            float full=Length(Mathf.Max(speed,pace))*(1-.45f*tight),step=0;
++            if(walk)
++            {
++                // Le premier pas et les reprises raccourcissent la foulée : le pied
++                // d'appui se lève avant de dépasser la portée de la jambe.
++                span=full;
++                for(int i=0;i<2;i++)
++                {
++                    float t=Cycle(i);
++                    if(!feet[i].down || t>=Duty)continue;
++                    float room=Along(i)+Duty*(1-Ahead)*full;
++                    span=Mathf.Min(span,room/Mathf.Max(.04f,Duty-t));
++                }
++                span=Mathf.Clamp(span,.45f,full);
++                step=moved/span;
++                // Un appui resté loin sur le côté attend son lever : presser l'autre pied.
++                for(int i=0;i<2;i++)
++                    if(feet[i].down && !feet[1-i].down)step*=1+1.2f*Mathf.Clamp01((Mathf.Abs(Across(i))-.19f)/.12f);
++                phase=Mathf.Repeat(phase+step,1);
++            }
++            else if(going && quiet>2 && feet[0].down && feet[1].down)going=false;
++
++            for(int i=0;i<2;i++)
++            {
++                ref var f=ref feet[i];
++                ref var other=ref feet[1-i];
++                float t=Cycle(i);
++                if(f.down)
++                {
++                    if(t<Duty)f.lifted=false;
++                    bool lift=false;
++                    if(going && walk && other.down && !f.lifted)
++                    {
++                        lift=t>=Duty;
++                        // Au virage serré, ne pas laisser les jambes se croiser.
++                        if(!lift && (Crossed(i) && Along(i)<=Along(1-i)+.02f || Across(i)*Side(i)>.24f))
++                        {
++                            lift=true;
++                            phase=Mathf.Repeat(phase+Duty-t,1);
++                        }
++                    }
++                    else if(!going && other.down && quiet>3)
++                    {
++                        float off=Offset(i);
++                        lift=off>1 && off>=Offset(1-i);
++                    }
++                    if(lift)
++                    {
++                        f.down=f.set=false;f.lifted=true;f.swing=0;last=i;
++                        // À l'arrêt, garder un léger décalage naturel au lieu de reculer.
++                        f.stay=going?0:Mathf.Clamp(Along(i),-.02f,.07f);
++                        f.from=f.spot;f.fromYaw=f.yaw;f.fromPitch=f.pitch;
++                        if(!going)quiet=0;
++                    }
++                }
++                if(f.down)
++                {
++                    f.strike*=.42f;
++                    if(f.strike>-.6f)f.strike=0;
++                    f.pitch=f.strike+HeelOff*Smooth((-Along(i)-.12f)/.24f);
++                    continue;
++                }
++                f.swing+=walk?step/(1-Duty):dt/PlacingStep;
++                Swing(i,full);
++                if(f.swing<1)continue;
++                f.down=true;f.strike=f.pitch;f.swing=0;
++            }
++            float carry=(feet[0].down?0:1)-(feet[1].down?0:1);
++            Sway=Mathf.Lerp(Sway,carry*(.35f+.65f*Flow),.28f);
++        }
++
++        // Position, cap et inclinaison du pied en l'air.
++        void Swing(int i,float full)
++        {
++            ref var f=ref feet[i];
++            // Le trajet au sol finit avant la descente : la semelle se pose sans traîner.
++            float flow=Flow,u=Mathf.Clamp01(f.swing),e=Smooth(u/Settle);
++            // Empreinte visée là où le bassin sera à la fin du balancé. Elle suit un arrêt
++            // ou un virage soudain, puis se fige avant la descente.
++            if(!f.set)
++            {
++                float reach=(Ahead*Duty*full+(1-u)*(1-Duty)*span)*flow;
++                f.aim=Place(Side(i)*Mathf.Lerp(Rest,.1f,flow),reach+f.stay*(1-flow));
++                f.aimYaw=heading+Side(i)*Mathf.Lerp(4,2,flow);
++                f.spot=Vector2.Lerp(f.from,f.aim,e);
++                if(e>.5f)f.spot=at+Vector2.ClampMagnitude(f.spot-at,MaxStep);
++                f.set=u>=Settle;
++            }
++            f.yaw=f.fromYaw+Mathf.DeltaAngle(f.fromYaw,f.aimYaw)*e;
++            f.pitch=Mathf.Lerp(f.fromPitch,HeelStrike*flow,Smooth(u*1.12f));
++        }
++
++        void Depart()
++        {
++            going=true;
++            int lead=!feet[0].down?0:!feet[1].down?1:-1;
++            float at0=Duty+.0001f;
++            if(lead>=0)at0+=feet[lead].swing*(1-Duty)*.999f;
++            else
++            {
++                float gap=Along(0)-Along(1);
++                lead=Mathf.Abs(gap)>.02f?(gap<0?0:1):1-last;
++                feet[lead].lifted=false;
++            }
++            phase=Mathf.Repeat(at0-lead*.5f,1);
++            feet[1-lead].lifted=false;
++        }
++
++        bool Crossed(int i)=>Across(i)*Side(i)<.012f || Mathf.Abs(Mathf.DeltaAngle(heading,feet[i].yaw))>58;
++
++        // Écart à une station debout naturelle, 1 à la limite du confort.
++        float Offset(int i)=>Mathf.Max(Mathf.Abs(Across(i)-Side(i)*Rest)/.05f,
++            Mathf.Max(Along(i)>0?Along(i)/.13f:-Along(i)/.075f,Mathf.Abs(Mathf.DeltaAngle(heading+Side(i)*4,feet[i].yaw))/20));
++
++        // Ressort amorti critique. La racine reste sur la simulation, seul le bassin
++        // adoucit de quelques centimètres un départ ou un arrêt instantané.
++        void Inertia(Vector2 speed)
++        {
++            const float w=14,h=.5f/Hz;
++            push-=speed-lastSpeed;
++            lastSpeed=speed;
++            for(int k=0;k<2;k++)
++            {
++                push+=(-w*w*lag-2*w*push)*h;
++                lag=Vector2.ClampMagnitude(lag+push*h,MaxLag);
++            }
++            Drift=Vector2.Dot(lag,Forward);
++            Swerve=Vector2.Dot(lag,Right);
++        }
++
++        void Compose(int i)
++        {
++            ref var f=ref feet[i];
++            f.twist=Mathf.DeltaAngle(heading,f.yaw);
++            float pivot=f.pitch>0?Ball:Heel;
++            var turn=Quaternion.Euler(0,f.twist,0);
++            var sole=Quaternion.Euler(f.pitch,0,0)*new Vector3(0,Ankle,-pivot)+new Vector3(0,0,pivot);
++            f.local=new Vector3(Across(i),0,Along(i))+turn*sole;
++            if(!f.down)f.local.y+=Mathf.Sin(Mathf.PI*f.swing)*Mathf.Lerp(.042f,.066f,Flow);
++            f.shoe=turn*Quaternion.Euler(f.pitch,0,0);
++        }
++    }
++}
+diff --git b/Assets/Snowlift/Presentation/RiderGait.cs.meta b/Assets/Snowlift/Presentation/RiderGait.cs.meta
+new file mode 100644
+index 0000000..cd4eb93
+--- /dev/null
++++ b/Assets/Snowlift/Presentation/RiderGait.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 84d272a2d76a4486b2fd02c082a1be21
+diff --git a/Assets/Snowlift/Presentation/RiderMotion.cs b/Assets/Snowlift/Presentation/RiderMotion.cs
+index 3f4e7a8..eaae18f 100644
+--- a/Assets/Snowlift/Presentation/RiderMotion.cs
++++ b/Assets/Snowlift/Presentation/RiderMotion.cs
+@@ -29,6 +29,9 @@ namespace Snowlift
+             {
+                 airborne=false;
+                 leftFoot=rightFoot=default;
++                gait.Reset();
++                gaze=0;
++                seamLeft=seamRight=default;flat=false;
+                 stride=edge=equip=0; placed=false; lastTick=-1;
+                 rig.ResetPose(v.Coat);
+                 Root.name="Visiteur "+v.Id;
+@@ -147,6 +150,24 @@ namespace Snowlift
+                     local.y=Ankle+level-root.position.y+.133f*lift*blend;
+                     shoe=Quaternion.Euler(lift*8,0,0);
+                 }
++                internal void Take(in RiderGait.Foot foot)
++                {
++                    local=foot.local;shoe=foot.shoe;
++                    known=support=walking=false;
++                }
++                internal void Seam(ref Vector3 seam,Vector3 before,bool changed,float keep)
++                {
++                    seam=changed?before-local:seam*keep;
++                    if(seam.sqrMagnitude<1e-6f)seam=default;
++                    local+=seam;
++                }
++                // Hauteur maximale du bassin pour une hanche tournée et avancée.
++                internal float ReachLimit(Vector3 socket)
++                {
++                    float dx=local.x-socket.x,dz=local.z-socket.z;
++                    const float length=LegA+LegB-.001f;
++                    return local.y-socket.y+Mathf.Sqrt(Mathf.Max(.12f,length*length-dx*dx-dz*dz));
++                }
+                 internal float ReachLimit(int i,float lateral)
+                 {
+                     float dx=local.x-((i==0?-.106f:.106f)+lateral);
+@@ -155,6 +176,10 @@ namespace Snowlift
+                 }
+             }
+             StepPose leftFoot,rightFoot;
++            readonly RiderGait gait=new RiderGait();
++            // Raccord des pieds entre la marche à plat, les escaliers et les fixations.
++            Vector3 seamLeft,seamRight;
++            bool flat;
+ 
+             // Retour des bottes par cinématique inverse. Le genou se plie dans
+             // le plan de la chaussure et reste en avant à la marche comme au siège.
+@@ -179,6 +204,18 @@ namespace Snowlift
+                 shin.localRotation=Quaternion.Inverse(thighRot)*shinRot;
+                 rig.Boot(i).localRotation=Quaternion.Inverse(shinRot)*shoe;
+             }
++            // Le regard rejoint l'allée suivante avant les épaules.
++            static float Gaze(Guest v,float yaw)
++            {
++                int k=v.waypoint;
++                if(v.Speed<.015f || k+1>=v.route.Length)return 0;
++                var ahead=v.route[k]-v.Position;ahead.y=0;
++                var next=v.route[k+1]-v.route[k];next.y=0;
++                if(next.sqrMagnitude<.09f)return 0;
++                float side=Mathf.Clamp(Mathf.DeltaAngle(yaw,Mathf.Atan2(next.x,next.z)*Mathf.Rad2Deg),-70,70);
++                return side*.5f*Smooth(1-(ahead.magnitude-.15f)/1.05f);
++            }
++            float gaze;
+             static void Show(Transform item,bool wanted)
+             {
+                 if(item.gameObject.activeSelf!=wanted)item.gameObject.SetActive(wanted);
+@@ -313,6 +350,7 @@ namespace Snowlift
+             {
+                 TookOff=false;
+                 if(placed && tick==lastTick)return;
++                int ticks=placed?(int)System.Math.Min(18,System.Math.Max(0,tick-lastTick)):0;
+                 if(v.State!=State.Activity || v.rideStage!=StationSimulation.RideStage.Down)airborne=false;
+                 lastTick=tick;
+                 bool lesson=v.State==State.Lesson;
+@@ -422,7 +460,7 @@ namespace Snowlift
+                 // tick, even when a long frame spans both the stop and the first push.
+                 if(v.State==State.ToSlope && v.Lift!=2 && v.trailAt>0 && tick-v.trailAt<=13)
+                     facing=Quaternion.RotateTowards(Quaternion.identity,facing,Mathf.Max(0,tick-v.trailAt)*550f/Balance.Hz);
+-                else if(placed && (sit<=0 || v.AtTable) && !glide) facing=Quaternion.RotateTowards(Root.rotation,facing,dt*550);
++                else if(placed && (sit<=0 || v.AtTable) && !glide) facing=Quaternion.RotateTowards(Root.rotation,facing,dt*(onSnow || cabin || v.AtTable?550:400));
+                 var trick=new SnowTrick(v,mounds);
+                 float tuck=trick.Tuck(v.SlopeDistance);
+                 bool flying=trick.Air(v.SlopeDistance);
+@@ -446,6 +484,7 @@ namespace Snowlift
+                 flex=Mathf.Lerp(flex,1.36f,tuck)+.93f*trick.Landing(v.SlopeDistance);
+                 float goal=onSnow?0:(1-sit)*Mathf.Clamp01(v.Speed/1.1f);
+                 stride=placed?Mathf.MoveTowards(stride,goal,dt*7):goal;
++                bool known=placed;
+                 equip=approach?dress:placed && !glide && sit<=0?Mathf.MoveTowards(equip,onSnow?1:0,dt*2.35f):onSnow?1:0;
+                 placed=true;
+                 float wear=Smooth(equip);
+@@ -471,7 +510,14 @@ namespace Snowlift
+                 var gate=v.State==State.LiftQueue && lifts?lifts.ReaderFor(v):null;
+                 Vector3 reader=default;
+                 float scan=gate==null?0:gate.Scan(v,out reader);
+-                float swing=Mathf.Cos(pace*Mathf.PI*2)*stride;
++                bool level=!onSnow && !contact && !stairs && !gardenStairs;
++                bool changed=known && level!=flat;
++                flat=level;
++                Vector3 beforeLeft=leftFoot.local,beforeRight=rightFoot.local;
++                if(level)gait.Walk(Root.position,Root.eulerAngles.y,ticks,pace,v.Speed);
++                else gait.Reset();
++                // Pied gauche devant à +1. Le bras opposé accompagne la jambe.
++                float swing=level?gait.Split:Mathf.Cos(pace*Mathf.PI*2)*stride;
+                 float step=Mathf.Abs(Mathf.Sin(pace*Mathf.PI*2));
+                 float time=tick/30f;
+                 float idle=reduced?0:(1-stride)*(1-wear)*(1-sit);
+@@ -483,13 +529,24 @@ namespace Snowlift
+                     v.State==State.Inside?release:0;
+                 float stance=board?wear*(1-sit):0;
+                 float bending=4*wear*(1-wear);
+-                float height=Mathf.Lerp(.587f+.0035f*breath,.563f+.025f*step,stride);
++                float height=level?.587f+.0035f*breath-.020f*Mathf.Abs(swing):Mathf.Lerp(.587f+.0035f*breath,.563f+.025f*step,stride);
++                float body=(1-wear)*(1-sit);
+                 height=Mathf.Lerp(height,.622f-.109f*flex-.018f*Mathf.Abs(lean),wear)-bending*.041f;
+                 height=Mathf.Lerp(height,v.AtTable?.516f:.549f,sit)-.024f*fold;
+                 float forward=Mathf.Lerp(-.024f*wear-.052f*flex,.067f,sit)+.026f*push;
+                 float lateral=-lean*.101f+breath*.009f+Mathf.Sin(time*1.52f+v.Id*1.34f)*.017f*idle;
+-                leftFoot.Sample(Root,0,pace,stride,dt,v.Speed>.015f,onSnow);
+-                rightFoot.Sample(Root,1,pace,stride,dt,v.Speed>.015f,onSnow);
++                if(level)
++                {
++                    leftFoot.Take(gait.feet[0]);
++                    rightFoot.Take(gait.feet[1]);
++                    lateral+=(.017f*gait.Sway+gait.Swerve)*body;
++                    forward+=gait.Drift*body;
++                }
++                else
++                {
++                    leftFoot.Sample(Root,0,pace,stride,dt,v.Speed>.015f,onSnow);
++                    rightFoot.Sample(Root,1,pace,stride,dt,v.Speed>.015f,onSnow);
++                }
+                 if(stairs)
+                 {
+                     leftFoot.Stair(Root,0,pace,stride);
+@@ -501,16 +558,30 @@ namespace Snowlift
+                     leftFoot.GardenTread(Root,0,pace,stride,garden,v.attraction);
+                     rightFoot.GardenTread(Root,1,pace,stride,garden,v.attraction);
+                 }
+-                if(!onSnow && wear==0 && !cabin)
+-                    height=Mathf.Min(height,Mathf.Min(leftFoot.ReachLimit(0,lateral),rightFoot.ReachLimit(1,lateral)));
++                float keep=Mathf.Pow(.55f,ticks);
++                leftFoot.Seam(ref seamLeft,beforeLeft,changed,keep);
++                rightFoot.Seam(ref seamRight,beforeRight,changed,keep);
+                 float yaw=stance*71;
+-                rig.Hip.SetLocalPositionAndRotation(new Vector3(lateral,height,forward),Quaternion.Euler(0,yaw,0));
+-                var jacket=Quaternion.Euler(4+flex*18+15*bending+sit*(v.AtTable?5+4*bite:-10)+handing*19+breath*1.6f+9*fold+13*poised+10*push,
+-                    yaw*.6f-lean*8+swing*5,lean*15+glance*1.42f);
++                var pelvis=Quaternion.Euler(0,yaw+(level?5.5f*swing*body:0),0);
++                if(level && wear==0 && !cabin)
++                {
++                    var shift=new Vector3(lateral,0,forward);
++                    height=Mathf.Min(height,Mathf.Min(leftFoot.ReachLimit(shift+pelvis*rig.Thigh(0).localPosition),
++                        rightFoot.ReachLimit(shift+pelvis*rig.Thigh(1).localPosition)));
++                }
++                else if(!onSnow && wear==0 && !cabin)
++                    height=Mathf.Min(height,Mathf.Min(leftFoot.ReachLimit(0,lateral),rightFoot.ReachLimit(1,lateral)));
++                rig.Hip.SetLocalPositionAndRotation(new Vector3(lateral,height,forward),pelvis);
++                // Le buste engage le départ, retient l'arrêt et s'incline dans le virage.
++                float engage=level?(2.4f*gait.Flow-90*gait.Drift)*body:0;
++                float bank=level?-5.5f*Mathf.Clamp(gait.Turn/300,-1,1)*gait.Flow*body:0;
++                gaze=level?Mathf.Lerp(Gaze(v,Root.eulerAngles.y)*body,gaze,Mathf.Pow(.72f,ticks)):0;
++                var jacket=Quaternion.Euler(4+engage+flex*18+15*bending+sit*(v.AtTable?5+4*bite:-10)+handing*19+breath*1.6f+9*fold+13*poised+10*push,
++                    yaw*.6f-lean*8-swing*7,lean*15+glance*1.42f+bank);
+                 if(glide)jacket=Quaternion.AngleAxis(lean*21f,Vector3.forward)*
+                     Quaternion.AngleAxis(5+flex*17f,Vector3.right)*Quaternion.AngleAxis(yaw*.60f-lean*8,Vector3.up);
+                 rig.Chest.localRotation=Quaternion.Inverse(rig.Hip.localRotation)*jacket;
+-                rig.Head.localRotation=Quaternion.Euler(-flex*12+sit*(v.AtTable?15-12*bite:6)-bending*2+5*handing+8*paying+9*scan-6*fold-6*poised-8*push,-yaw*.48f+glance*(16-14*paying)-lean*11-21*paying-19*scan+13*handing,-lean*5);
++                rig.Head.localRotation=Quaternion.Euler(-.7f*engage-flex*12+sit*(v.AtTable?15-12*bite:6)-bending*2+5*handing+8*paying+9*scan-6*fold-6*poised-8*push,-yaw*.48f+glance*(16-14*paying)-lean*11-21*paying-19*scan+13*handing+7*swing*body+gaze,-lean*5-.7f*bank);
+                 if(shade.activeSelf!=(sit<.055f))shade.SetActive(sit<.055f);
+                 float deckY=Mathf.Lerp(.003f,.227f,sit)-.037f*poised*sit;
+                 float roll=lean*(board?16f:11f)*(1-tuck);
+@@ -560,7 +631,8 @@ namespace Snowlift
+                         foot=Vector3.Lerp(foot,new Vector3(s*.105f,.173f,.365f),sit);
+                         shoe=Quaternion.Slerp(shoe,Quaternion.Euler(8,s*4,0),sit);
+                     }
+-                    Leg(i,Vector3.Lerp(foot,bind,wear),Quaternion.Slerp(shoe,target,wear),yaw);
++                    float knee=level?gait.feet[i].twist*.5f*body:0;
++                    Leg(i,Vector3.Lerp(foot,bind,wear),Quaternion.Slerp(shoe,target,wear),yaw+knee);
+                     var ski=rig.Ski(i);
+                     Show(ski,equipment==GearKind.Skis);
+                     if(equipment==GearKind.Skis)
+@@ -685,9 +757,9 @@ namespace Snowlift
+                       float handover,float pay,float bend,bool board,float breath)
+             {
+                 int s=i==0?-1:1;
+-                float high=glide?-16+s*lean*17:swing*23*s+breath*1.6f;
+-                float elbow=glide?-51:-18;
+-                float side=glide?(board?50:29)+s*lean*18:10;
++                float high=glide?-16+s*lean*17:-swing*25*s+breath*1.6f;
++                float elbow=glide?-51:-20-13*Mathf.Max(0,swing*s);
++                float side=glide?(board?50:29)+s*lean*18:13;
+                 if(i==1)
+                 {
+                     high=Mathf.Lerp(high,-9-handover*36-bend*23,hold);
+diff --git b/Assets/Snowlift/Tests/PlayMode/GaitPlay.cs b/Assets/Snowlift/Tests/PlayMode/GaitPlay.cs
+new file mode 100644
+index 0000000..4227b83
+--- /dev/null
++++ b/Assets/Snowlift/Tests/PlayMode/GaitPlay.cs
+@@ -0,0 +1,162 @@
++#if UNITY_EDITOR
++using System.Collections;
++using System.Collections.Generic;
++using System.Linq;
++using NUnit.Framework;
++using UnityEngine;
++using UnityEngine.SceneManagement;
++using UnityEngine.TestTools;
++using State=Snowlift.StationSimulation.VisitState;
++
++namespace Snowlift.Tests
++{
++    public sealed class GaitPlay
++    {
++        static readonly Vector3 Heel=new Vector3(0,-.106f,-.09f),Ball=new Vector3(0,-.106f,.115f);
++        static bool Flat(State s)=>s is State.WalkingToGate or State.Queueing or State.Paying or State.Inside;
++
++        // La même partie est jouée deux fois. La seconde ne dispose que de vues déjà
++        // utilisées, rangées au milieu d'un pas ou d'une descente.
++        [UnityTest,Timeout(300000)]
++        public IEnumerator VueRecycleeMemeTenueMemePoseEtAppuisFixes()
++        {
++            yield return SceneManager.LoadSceneAsync("ValDesPins");
++            yield return null;
++            var game=Object.FindFirstObjectByType<StationEntrance>();
++            game.enabled=false;game.DetachTestStorage();
++            var actors=game.transform.Find("Voitures et visiteurs");
++            var poses=new Dictionary<(long,int),Vector3[]>();
++            var firstLooks=new Dictionary<int,Quaternion>();
++            var owners=new Dictionary<RiderRig,int>();
++            var outfits=new HashSet<bool>();
++            int compared=0,reused=0,stances=0;
++            float gap=0,slide=0,arms=0,stretch=0;
++            string where="",wide="";
++            for(int round=0;round<2;round++)
++            {
++                var sim=new StationSimulation(420,true,true);
++                game.SetTestStation(sim);
++                var slip=new Dictionary<(int,int),float>();
++                var soles=new Dictionary<(int,int),Vector3[]>();
++                var seen=new HashSet<int>();
++                while(sim.Tick<1100)
++                {
++                    game.Advance(1d/30);
++                    foreach(var v in sim.Visitors)
++                    {
++                        if(!v.Visible)continue;
++                        var rig=actors.Find("Visiteur "+v.Id).GetComponent<RiderRig>();
++                        if(seen.Add(v.Id))
++                        {
++                            var look=rig.Head.localRotation;
++                            if(round==0)firstLooks[v.Id]=look;
++                            else
++                            {
++                                Assert.Greater(Mathf.Abs(Quaternion.Dot(firstLooks[v.Id],look)),.999999f,
++                                    $"Le visiteur {v.Id} reprend le regard d’une vue recyclée");
++                                if(owners.TryGetValue(rig,out int coat) && coat!=v.Coat)reused++;
++                            }
++                        }
++                        owners[rig]=v.Coat;
++                        Assert.AreEqual("Tenue"+v.Coat,rig.Person.sharedMaterial.name.Replace(" ",""));
++                        outfits.Add(v.Coat%2==1);
++                        if(sim.Tick%5==0)
++                        {
++                            var now=rig.Person.bones.Select(b=>b.position).ToArray();
++                            if(round==0)poses[(sim.Tick,v.Id)]=now;
++                            else
++                            {
++                                var old=poses[(sim.Tick,v.Id)];
++                                for(int i=0;i<now.Length;i++)gap=Mathf.Max(gap,Vector3.Distance(now[i],old[i]));
++                                compared++;
++                            }
++                        }
++                        if(round==1)continue;
++                        for(int i=0;i<2;i++)
++                        {
++                            var key=(v.Id,i);
++                            var points=new[]{rig.Boot(i).TransformPoint(Heel),rig.Boot(i).TransformPoint(Ball)};
++                            float moved=0;int touching=0;
++                            if(Flat(v.State) && soles.TryGetValue(key,out var before))
++                                for(int k=0;k<2;k++)
++                                    if(Mathf.Abs(points[k].y-v.Position.y)<.008f && Mathf.Abs(before[k].y-v.Position.y)<.008f)
++                                    {
++                                        var d=points[k]-before[k];d.y=0;
++                                        moved+=d.magnitude;touching++;
++                                    }
++                            soles[key]=points;
++                            if(!Flat(v.State))soles.Remove(key);
++                            var step=(points[0]+points[1])*.5f-rig.Hip.position;step.y=0;
++                            if(Flat(v.State) && step.magnitude>stretch){stretch=step.magnitude;wide=$"visiteur {v.Id}, pied {i}, tick {sim.Tick}, {v.State}";}
++                            if(touching==0){slip.Remove(key);continue;}
++                            if(!slip.TryGetValue(key,out float sum))stances++;
++                            slip[key]=sum+moved/touching;
++                            if(slip[key]>slide){slide=slip[key];where=$"visiteur {v.Id}, pied {i}, tick {sim.Tick}, {v.State}";}
++                        }
++                        if(v.State==State.WalkingToGate && v.Gear==GearKind.None && v.Speed>1)
++                        {
++                            var root=rig.transform;
++                            float leg=root.InverseTransformPoint(rig.Boot(0).position).z-root.InverseTransformPoint(rig.Boot(1).position).z;
++                            float arm=root.InverseTransformPoint(rig.Hand(0).position).z-root.InverseTransformPoint(rig.Hand(1).position).z;
++                            arms+=leg*arm;
++                        }
++                    }
++                    if(sim.Tick%240==0)yield return null;
++                }
++            }
++            Debug.Log($"SNOWLIFT APPUIS {stances} appuis, glissement maxi {slide*100:F2} cm ({where}), écart pied-bassin maxi {stretch*100:F1} cm ({wide}). {compared} poses recyclées, {reused} changements de tenue, écart {gap:F7} m. Bras et jambes {arms:F2}.");
++            Assert.AreEqual(2,outfits.Count,"Les deux tenues doivent être présentes");
++            Assert.Greater(compared,400);Assert.Greater(reused,0);
++            Assert.Less(gap,.0001f,"Une vue recyclée garde une trace de son ancien visiteur");
++            Assert.Greater(stances,100);
++            Assert.Less(slide,.02f,"Un pied glisse pendant son appui");
++            Assert.Less(stretch,.40f,"Une jambe s'étire dans un virage ou un arrêt");
++            Assert.Less(arms,0,"Le bras et la jambe du même côté avancent ensemble");
++        }
++
++        // Le passage entre l'escalier du parking et le sol plat ne fait pas sauter la botte.
++        [UnityTest,Timeout(300000)]
++        public IEnumerator RaccordEscalierEtSolPlatSansSaut()
++        {
++            yield return SceneManager.LoadSceneAsync("ValDesPins");
++            yield return null;
++            var game=Object.FindFirstObjectByType<StationEntrance>();
++            game.enabled=false;game.DetachTestStorage();
++            var state=new StationSimulation(420,true,true).Export();
++            state.active[0]=state.levels[0]=GarageLayout.Level;
++            var sim=StationSimulation.Restore(state);
++            game.SetTestStation(sim);
++            var actors=game.transform.Find("Voitures et visiteurs");
++            var last=new Dictionary<int,(bool on,Vector3 a,Vector3 b)>();
++            var since=new Dictionary<int,int>();
++            int seams=0;float jump=0;
++            while(sim.Tick<4200)
++            {
++                game.Advance(1d/30);
++                foreach(var v in sim.Visitors)
++                {
++                    if(!v.Visible || v.State is not (State.WalkingToGate or State.Returning)){last.Remove(v.Id);continue;}
++                    var rig=actors.Find("Visiteur "+v.Id).GetComponent<RiderRig>();
++                    bool on=GarageLayout.OnSteps(v.Position);
++                    var a=rig.transform.InverseTransformPoint(rig.Boot(0).position);
++                    var b=rig.transform.InverseTransformPoint(rig.Boot(1).position);
++                    if(last.TryGetValue(v.Id,out var p))
++                    {
++                        if(p.on!=on){since[v.Id]=0;seams++;}
++                        if(since.TryGetValue(v.Id,out int n) && n<4)
++                        {
++                            jump=Mathf.Max(jump,Mathf.Max(Vector3.Distance(a,p.a),Vector3.Distance(b,p.b)));
++                            since[v.Id]=n+1;
++                        }
++                    }
++                    last[v.Id]=(on,a,b);
++                }
++                if(sim.Tick%240==0)yield return null;
++            }
++            Debug.Log($"SNOWLIFT RACCORDS {seams} passages, botte {jump*100:F1} cm par pas au plus.");
++            Assert.Greater(seams,2);
++            Assert.Less(jump,.28f,"La botte saute au bord de l'escalier");
++        }
++    }
++}
++#endif
+diff --git b/Assets/Snowlift/Tests/PlayMode/GaitPlay.cs.meta b/Assets/Snowlift/Tests/PlayMode/GaitPlay.cs.meta
+new file mode 100644
+index 0000000..83e0ea2
+--- /dev/null
++++ b/Assets/Snowlift/Tests/PlayMode/GaitPlay.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: ad835ad56a1945b98d4480b0bf13b150

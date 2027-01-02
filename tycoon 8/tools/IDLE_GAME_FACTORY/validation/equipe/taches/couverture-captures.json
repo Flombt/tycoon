@@ -1,0 +1,12 @@
+{
+  "titre": "Reconnaître les copies de captures PNG après réencodage",
+  "controle": "Opération 54. Huit essais de comparaison et 21 de preuves sous Python isolé. Les mêmes pixels sont refusés après recompression, changement de filtres et de palette. Un canal modifié sur un pixel reste distinct. Concordance avec le décodage de référence sur 63 vues du verger et 43 références portrait. Le contrôle participe à la clé de revue.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/essais.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/chaine.py",
+    "IDLE_GAME_FACTORY/usine/comparaison.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_comparaison.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_preuves.py"
+  ]
+}

@@ -1,0 +1,424 @@
+{
+  "schema": 1,
+  "couverture": {
+    "direction": {
+      "avant": "partiel",
+      "apres": "partiel",
+      "limites": "La palette et les essais de cadrage sont vérifiables. Un lecteur indépendant tranche encore la lisibilité des formes, l’accord avec le thème et la force du premier écran.",
+      "operations": [
+        {
+          "nom": "Partager les teintes du sol et des objets entre maquette et export",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. test_palettes sur les thèmes fournis et les couleurs personnalisées. La lumière du moteur reste distincte."
+        },
+        {
+          "nom": "Comparer l’accueil à une intention visuelle",
+          "avant": "partiel",
+          "apres": "partiel",
+          "preuve": "Le tableau de direction rapproche les images à échelle égale, localise les écarts de lumière et de couleur sur 84 zones et ouvre les cinq écarts principaux. La silhouette, l’attrait et l’accord avec l’intention restent à juger."
+        },
+        {
+          "nom": "Stabiliser les sons lors d’une reconstruction",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Onze WAV identiques au rejeu public avec les mêmes paramètres et contrôle de reprise sur fichier altéré."
+        },
+        {
+          "nom": "Refléter les essences du paysage dans les maquettes",
+          "avant": "partiel",
+          "apres": "complet",
+          "preuve": "Les essences et leurs pondérations accompagnent la maquette. La projection rejoue 6 678 bases à l’ouverture puis au parc ouvert. Respectivement 174 et 1 290 plantes à l’écran, aucun masque sur l’office au témoin. Le premier brouillon reste une prévision."
+        }
+      ]
+    },
+    "carte": {
+      "avant": "partiel",
+      "apres": "partiel",
+      "limites": "Le planificateur et les cadrages écartent les compositions techniquement invalides. Le choix du parcours et des points forts du paysage reste artistique.",
+      "operations": [
+        {
+          "nom": "Générer le plan et ses accès à partir du concept",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Carte, fiches et Site sont reproductibles sur la recette du verger."
+        },
+        {
+          "nom": "Écarter le point d’information des bords de l’accueil",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Maquettes de la ferme et de la fête puis garde de la marge initiale. Contrôle du plan à la définition de travail."
+        },
+        {
+          "nom": "Choisir la composition des quartiers et points de vue",
+          "avant": "partiel",
+          "apres": "partiel",
+          "preuve": "Trois vues de quartier sont composées automatiquement. Au témoin, les 5, 3 et 2 bâtiments des trois quartiers sont cadrés sans centre masqué. Le choix du parcours, du relief et de la composition attend une direction artistique."
+        },
+        {
+          "nom": "Figer la variante de parking choisie",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Le catalogue initial accepte déjà un modèle et une taille. La recette isolée du verger emploie les deux. Son transport est évalué dans la rubrique livraison."
+        },
+        {
+          "nom": "Installer une composition avec les références du catalogue",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. La recette facultative reste associée à sa source après renommage. Groupes, secteurs et modèles inconnus refusés avant l’export."
+        },
+        {
+          "nom": "Comparer les segments du plan, ceux ouverts et ceux des itinéraires engagés",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "En plus du réseau engagé, le banc distingue les arêtes effectivement terminées. Sur la recette de promenade facultative du Verger, 4 boucles théoriques et 2 parcourues entièrement. Les autres voies ne sont pas déclarées visitées."
+        },
+        {
+          "nom": "Distinguer le revêtement inclus dans le parking du revêtement par défaut",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Indicateur facultatif dans le plan, neuf variantes végétalisées, 72 témoins et lecture des deux premiers niveaux."
+        }
+      ]
+    },
+    "circulation": {
+      "avant": "partiel",
+      "apres": "partiel",
+      "limites": "Les passages et fermetures sont testés sur des plans, mouvements et profils définis. Deux des quatre boucles du témoin ont été terminées en quarante minutes avec la promenade facultative. Ce résultat ne vaut pas pour toutes les cartes.",
+      "operations": [
+        {
+          "nom": "Contrôler la disposition et les quatre rotations des bâtiments",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Sur les copies du verger, 144 000 couples orientés et 1 125 placements réels. La liste des voisins manquants bloque l’admission."
+        },
+        {
+          "nom": "Tester les descentes et retours de navettes jusqu’au niveau 10",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Contrôle de chaque niveau de navette dans la charge et des fermetures dans la matrice de circulation. Les 300 scénarios approfondis se vident. Ils comprennent les 70 cas ciblés. Le cas 28 altéré force désormais trente réussites avant livraison."
+        },
+        {
+          "nom": "Contrôler les appuis de parking plat ou en étage dans Unity",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Dix niveaux du verger et 27 autres cas Unity. Témoins de mur et de sol pour chaque palier, hors cabines."
+        },
+        {
+          "nom": "Éviter les proximités prolongées en sortie de groupe",
+          "avant": "partiel",
+          "apres": "complet",
+          "preuve": "Interpolation entre les pas dans le plan et filtre vertical. 4 504 866 segments sur cinq sites, 45 paliers. Pire proximité à 0,473415 s sous la limite de 0,5 s. Le témoin intermédiaire de 21,715 ms est détecté. Hors contacts fins des membres."
+        },
+        {
+          "nom": "Distinguer une marche sèche d’une pente immergée",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Essai de trajet réel dans Blender, puis même bassin aux cinq paliers sous la limite de durée de proximité."
+        },
+        {
+          "nom": "Contrôler les décors créés par le lecteur le long des voies",
+          "avant": "partiel",
+          "apres": "complet",
+          "preuve": "Le sol visible et le gabarit d’allée utilisent la même bande. Contrôle des faces fixes entre le sol et deux mètres et de l’enveloppe de rotation. Vingt-quatre témoins. Le portique qui barrait une allée est repositionné dans sa parcelle."
+        }
+      ]
+    },
+    "modeles": {
+      "avant": "partiel",
+      "apres": "partiel",
+      "limites": "Les formes, contacts et niveaux des familles prises en charge sont contrôlés. Les éléments originaux nécessitent une conception et l’examen des rendus, même si les mesures géométriques passent.",
+      "operations": [
+        {
+          "nom": "Obtenir un diagnostic Blender autonome réutilisable avant admission",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Commande mesurer, contrôle des 50 niveaux et détection d’un pivot décalé dans une copie."
+        },
+        {
+          "nom": "Comparer la géométrie des FBX régénérés",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. 103 paires de FBX réimportées puis un niveau remplacé et un fichier manquant détectés."
+        },
+        {
+          "nom": "Créer un décor spécifique, cinq variantes et leur palette",
+          "avant": "partiel",
+          "apres": "partiel",
+          "preuve": "Deux produits en volume et des formes personnalisables se déclinent sur cinq niveaux. Les stores suivent chacun des 157 postes vérifiés dans six bâtiments. Les panneaux épousent la pente et les montants évitent les axes de visée. Sur les panneaux de guichet déclarés, les cadrans sont pris en compte et la reprise tient compte de l’angle de caméra. Les vitrages sont testés sur les sept styles d’office et 180 points sont dégagés sur les caisses du Verger. Les formes propres au thème et leur lecture nécessitent encore un auteur et un juge."
+        },
+        {
+          "nom": "Réparer uniquement les exports et textures modifiés",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Altération à taille et date constantes sur copie. Le groupe défectueux est reconstruit. Les modèles inchangés sont réutilisés."
+        },
+        {
+          "nom": "Transporter les imports locaux des exemples",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Modules frères à plat, imports Python statiques seulement. Alias, cycles, transitivité et fichiers non concernés."
+        },
+        {
+          "nom": "Distinguer deux paliers consécutifs sur les circuits partagés",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Témoin terrestre reproduit à 11 %, rivière inchangée et les deux tests réussis après correction au seuil de 12 %."
+        }
+      ]
+    },
+    "camera": {
+      "avant": "partiel",
+      "apres": "partiel",
+      "limites": "Les sommets et les vues du lecteur sont mesurés. Une ambiance, un contre-jour ou la densité idéale des arbres ne se déduisent pas d’une médiane de luminosité.",
+      "operations": [
+        {
+          "nom": "Prévoir la hauteur d’une attraction à course verticale au départ",
+          "avant": "partiel",
+          "apres": "complet",
+          "preuve": "Le volume en mouvement est projeté avant export, puis comparé dans le lecteur sur trois formats. Neuf projections réelles concordent à 0,001 pixel près. Une dérive artificielle de 1 pixel est refusée. Le ballon monte à 166,46 pixels sur le témoin 486 × 864."
+        },
+        {
+          "nom": "Documenter les limites latérales de la caméra dans le lecteur",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Les huit coins aux états initial et ouvert, les panoramas et les deux extrémités ont été capturés et relus. La qualité de leur composition reste un jugement visuel."
+        },
+        {
+          "nom": "Choisir l’éclairage et la densité de végétation",
+          "avant": "partiel",
+          "apres": "partiel",
+          "preuve": "Le lecteur compare trois expositions et la densité par zone. Médianes de luminance de 145, 172 et 199 sur 255. La lisibilité et l’atmosphère voulue restent un arbitrage artistique."
+        }
+      ]
+    },
+    "interface": {
+      "avant": "partiel",
+      "apres": "partiel",
+      "limites": "Trois dimensions portrait et deux tailles de texte sont éprouvées dans le lecteur Windows. La prise en main, les zones masquées par un téléphone et les choix de hiérarchie attendent une validation réelle.",
+      "operations": [
+        {
+          "nom": "Vérifier les boutons, textes agrandis et tailles portrait",
+          "avant": "partiel",
+          "apres": "complet",
+          "preuve": "Dans le lecteur Windows, le contrôle touche cinq points par commande, vérifie le défilement, les libellés, leur taille et le réglage de texte agrandi dans trois formats portrait. Revue 3 du Verger, 440 observations, 2 200 points, 96 défilements et 1 185 libellés. La série 15 confirme la lecture de 54 fiches. L’écran tactile réel relève des contrôles mobiles. Au guichet, quatre repères sur vingt étaient masqués. La série 17 conserve les deux cadrans et dégage les vingt repères. Une seconde lecture indépendante confirme les gestes."
+        },
+        {
+          "nom": "Ouvrir une fiche après fermeture animée de la précédente",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Le lecteur attend que le bouton et la carte soient disponibles. Reprise de la séquence interrompue, puis vérification des 54 fiches."
+        },
+        {
+          "nom": "Reporter la fin des travaux à la libération effective",
+          "avant": "partiel",
+          "apres": "complet",
+          "preuve": "Deux scènes contrôlées dans le lecteur, dernier visiteur et navette encore en service. Les travaux attendent à 99 %, puis le niveau, la jauge et le bouton concordent après libération. Les états différés sont aussi testés au banc."
+        },
+        {
+          "nom": "Faire défiler un panneau sans déplacer le fond ni déclencher d’achat",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Mesure de déplacement réel sur six configurations du lecteur Windows à la molette simulée. La validation tactile sur téléphone conserve son contrôle distinct."
+        }
+      ]
+    },
+    "economie": {
+      "avant": "partiel",
+      "apres": "partiel",
+      "limites": "Les sept profils vérifient des objectifs chiffrés sur le parc actualisé. Les essais ne prédisent ni le plaisir ni la progression avec des arrivées modifiées. Les cinq anciennes recettes exigent un rééquilibrage avant toute réédition.",
+      "operations": [
+        {
+          "nom": "Fixer deux dépenses concurrentes à partir du billet lorsque premier_choix est renseigné",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Essais sur un, deux et trois billets. Même prix, capacité accrue et option sans achat contrôlés."
+        },
+        {
+          "nom": "Comparer les décisions de la première minute quand premier_choix est défini",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Deux décisions et un parcours sans achat partent du même état. Comparaison des ventes, files et soldes à 60 et 180 s. Le concepteur choisit les deux améliorations."
+        },
+        {
+          "nom": "Vérifier l’achèvement gratuit des profils",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Sept profils simulés, dont cinq chronométrés et deux de sûreté."
+        },
+        {
+          "nom": "Expliquer les essais de calibration",
+          "avant": "partiel",
+          "apres": "complet",
+          "preuve": "Chaque diagnostic précise l’action limitante, ses effets et le motif d’arrêt. Rejeu initial de 35 profils sur cinq jeux, neuf essais de prix identiques. S’ajoutent le test des premières ventes sans achat, la recherche d’un prix de départ et les services réellement terminés derrière les taux arrondis. La comparaison des profils distingue présence, service et seuil atteint après arrondi, en conservant la décision du profil actif."
+        },
+        {
+          "nom": "Conserver un bonus actif lors du changement de saison",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. 1 800 pas restants, rechargement, expiration et devis périmé."
+        },
+        {
+          "nom": "Respecter un service explicitement gratuit",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. La recette reste à zéro, sans hausse tarifaire. Deux exemples comptabilisent les prestations gratuites au banc."
+        }
+      ]
+    },
+    "animation": {
+      "avant": "partiel",
+      "apres": "partiel",
+      "limites": "Les poses, ancrages et phases envoyés au rendu sont vérifiés sur les scénarios décrits. Les passages entre les membres articulés et la crédibilité des gestes restent à examiner à l’écran.",
+      "operations": [
+        {
+          "nom": "Faire monter et redescendre une plateforme et son groupe",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Deux nacelles, une rotation, une file raccourcie. La revue vérifie les quatre positions par personne et la progression de la pose envoyée au dessin. Une phase d’animation correcte ne prouve pas l’absence de contacts entre les membres."
+        },
+        {
+          "nom": "Observer le premier et le dernier niveau en charge",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Six cycles aux niveaux extrêmes et une file courte. Sur les 47 embarquements de la revue 8, chacun présente le mouvement demandé. Les six groupes pleins sont inclus dans la lecture indépendante."
+        },
+        {
+          "nom": "Concilier la visite spéciale et la navette",
+          "avant": "partiel",
+          "apres": "complet",
+          "preuve": "Projections de la visite et du car dans sept cadrages. La navette régulière est aussi observée en présence de la visite sur 1 800 positions, dont 261 visibles. Le point de contrôle porte sur les cadrages et parcours testés."
+        },
+        {
+          "nom": "Contrôler les rotations des poses importées",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Quinze trajets à la billetterie dans Unity après correction du contrôle. Le journal ne présente plus les rotations invalides de l’outil de mesure."
+        }
+      ]
+    },
+    "performance": {
+      "avant": "partiel",
+      "apres": "partiel",
+      "limites": "Les contrôles Windows et le lecteur de traces sont reproductibles. Ni la chauffe ni la fluidité d’un téléphone ne peuvent être conclues à partir de ces mesures.",
+      "operations": [
+        {
+          "nom": "Compter les triangles proches, lointains et mobiles",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Sur les 50 niveaux, concordance des 115 maillages dont 15 animés."
+        },
+        {
+          "nom": "Mesurer le temps d’image et la mémoire du lecteur PC",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Mesure en vue proche et large via la revue Windows hors écran sur ce poste. Les mesures de rendu excluent la présentation et la chauffe en usage prolongé."
+        },
+        {
+          "nom": "Caractériser la chauffe et la fluidité sur téléphone",
+          "avant": "absent",
+          "apres": "partiel",
+          "preuve": "Collecte instrumentée isolée et lecture hors ligne de la chauffe et des temps d’image. Le lecteur de traces a été éprouvé sur 22 500 intervalles synthétiques. Aucune mesure sur téléphone, aucune conclusion thermique ou matérielle."
+        },
+        {
+          "nom": "Refuser un rapport privé d’une mesure de charge obligatoire",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Retraits successifs des sept mesures du lecteur. Sept rapports incomplets refusés, rapport réel et compteurs nuls admis. Le 95e centile doit respecter le seuil du moteur."
+        }
+      ]
+    },
+    "livraison": {
+      "avant": "partiel",
+      "apres": "partiel",
+      "limites": "L’audit, les reprises et la vérification des fichiers sont rejouables. Restent la lecture indépendante de l’image, la relecture des textes publics et la chaîne de distribution mobile sur un appareil autorisé.",
+      "operations": [
+        {
+          "nom": "Reconstituer un exemple isolé depuis les sources",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Le catalogue installe le concept et ses seuls modules spécifiques. Un dossier déjà utilisé est refusé."
+        },
+        {
+          "nom": "Reprendre après coupure sans accepter des sorties altérées",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "La reprise relit les sorties et refuse désormais aussi un contrôle approfondi interrompu ou défavorable. Essai sur les données du Verger avec une anomalie ajoutée au cas 28, trente scénarios réussis à la reprise puis sept résultats initiaux inchangés."
+        },
+        {
+          "nom": "Distinguer une revue abrégée de la revue intégrale",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. La chaîne et la relecture rejettent le rapport isolé, absent ou sans mesures exploitables."
+        },
+        {
+          "nom": "Présenter les tentatives par étape et les constats par domaine",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. La commande audit valide la structure et produit deux lectures complémentaires. Le rédacteur relie un incident à ses causes et choisit sa preuve."
+        },
+        {
+          "nom": "Distribuer sur un appareil mobile",
+          "avant": "partiel",
+          "apres": "partiel",
+          "preuve": "La préparation vérifie les paramètres et peut produire une copie de diagnostic isolée. 547 fichiers comparés côté Python et C#. Une icône dédiée et la cible d’API restent à régler. Aucune compilation, signature, installation ou utilisation mobile réalisée."
+        },
+        {
+          "nom": "Relire un journal coupé au milieu d’un caractère",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Deux étapes préservées et ligne incomplète localisée lors de la reprise."
+        },
+        {
+          "nom": "Contrôler un index sous un dossier Windows profond",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Témoin d’index de 1 077 fichiers et essai de nettoyage, sans modifier la configuration du poste."
+        },
+        {
+          "nom": "Filtrer le bilan hors ligne par sujet et par état",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. HTML et Markdown issus de la même source. Essai interactif hors ligne sur 30 constats fictifs. Recherche, domaine, statut et réinitialisation de 1 à 30 résultats."
+        },
+        {
+          "nom": "Avertir quand une référence Markdown directe d’un guide change",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Tests à date identique et fichier retiré. La commande skills nomme la fiche. Liens Markdown relatifs directs, hors services distants."
+        },
+        {
+          "nom": "Repérer les copies d’une capture sous différents noms",
+          "avant": "partiel",
+          "apres": "complet",
+          "preuve": "Empreinte des pixels RGBA décodés sur les PNG portrait pris en charge. 63 captures et 43 références portrait relues, 8 recompressions et 72 variantes. Une image réellement retouchée peut être distincte, même si elle reste très semblable."
+        },
+        {
+          "nom": "Réexécuter la revue Windows sans conserver le premier plan",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Captures GPU et gestes dans le lecteur hors écran. Revue complète après trois pertes de premier plan. La mesure de présentation reste distincte."
+        },
+        {
+          "nom": "Contrôler le fichier et le repère d’une fiche de prévention",
+          "avant": "complet",
+          "apres": "complet",
+          "preuve": "Témoin du premier bilan. Fichier réel, propriétaire et mot entier si le repère est indiqué. Son rapport avec le symptôme reste à confirmer par un lecteur."
+        },
+        {
+          "nom": "Réutiliser les calculs avec un paquet antérieur",
+          "avant": "partiel",
+          "apres": "complet",
+          "preuve": "Commandes de calcul rejouées sur cinq sites et quatre versions, 80 réussites. L’amorce reconnue de d4f514e concorde avec le moteur historique. Le diagnostic de charge séparé préserve le refus d’une épreuve complète si les sondes manquent. Un chargeur inconnu reste signalé comme approximatif."
+        },
+        {
+          "nom": "Préparer une publication sans le journal brut",
+          "avant": "partiel",
+          "apres": "complet",
+          "preuve": "La commande produit un bilan chiffré sans texte libre, titre, chemin ou journal. Avec partage, les copies Markdown et HTML filtrées et la grille réutilisable attendent une relecture. Le nouveau projet reprend les questions et niveaux précédents sans hériter des validations."
+        }
+      ]
+    }
+  },
+  "observations": []
+}

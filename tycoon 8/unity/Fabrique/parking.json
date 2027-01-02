@@ -1,0 +1,15 @@
+{
+ "modele": "etendu/mail-droit",
+ "taille": "moyen",
+ "raisons": [
+  "demandé dans le concept"
+ ],
+ "ensuite": [],
+ "style": {
+  "graine": 33476,
+  "essence": "feuillu",
+  "matiere": "pierre",
+  "couleurs": "cab",
+  "abri": "panneau"
+ }
+}

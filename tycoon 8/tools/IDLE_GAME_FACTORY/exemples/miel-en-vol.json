@@ -1,0 +1,728 @@
+{
+  "id": "miel-en-vol",
+  "titre": "Montgolfières du Miel",
+  "theme": "Aérostation dans un verger de pommiers",
+  "enseigne": "Miel en vol",
+  "univers": "À la floraison, les apiculteurs ouvrent les portes de leur verger. Sous les ballons de toile safran, les visiteurs goûtent le miel avant de rejoindre le grand dirigeable du coteau.",
+  "duree_h": 2.5,
+  "premier_choix": {
+    "capacite": "envol",
+    "guichet": "places",
+    "billets": 1
+  },
+  "evenement": {
+    "titre": "Le convoi des ruches",
+    "modele": "miellerie",
+    "icone": "harvest",
+    "raison": "Les apiculteurs apportent les premiers pots de la récolte au pied des ballons."
+  },
+  "sons": {
+    "tempo": 96,
+    "tonique": 60,
+    "gamme": "lydien",
+    "instrument": "guitare",
+    "fond": "oiseaux"
+  },
+  "ambiance": {
+    "palette": "ferme",
+    "sol": "herbe",
+    "ciel": "#B8E4EF",
+    "monde": {
+      "sol": "#9BCD74",
+      "bord": "#72AC60",
+      "chemin": "#F7DFB4",
+      "bordure": "#CFA676",
+      "route": "#536470",
+      "eau": "#45C7D0",
+      "ciel": "#B8E4EF",
+      "soleil": "#FFF0D2",
+      "ombre": "#8694B6",
+      "lisiere": "#6BA75F"
+    },
+    "couleurs": {
+      "a": "or_",
+      "b": "teal",
+      "c": "framboise",
+      "toit": "teal",
+      "toitj": "turquoise",
+      "embleme": "soleil"
+    },
+    "palette_retouches": {
+      "or_": "#FFB323",
+      "jaune": "#FFDA61",
+      "creme": "#FFF2CF",
+      "teal": "#146563",
+      "turquoise": "#24AC9D",
+      "framboise": "#D94761",
+      "nuit": "#26374B",
+      "feuille": "#70B359",
+      "feuille2": "#419555",
+      "feuille3": "#A1D457",
+      "bois": "#B16731",
+      "sombre": "#683D2D"
+    },
+    "decor": {
+      "arbre": [
+        "pommier",
+        "feuillu",
+        "pommier-rose",
+        "feuillu-rond"
+      ],
+      "arbuste": [
+        "buisson-fleuri",
+        "herbes",
+        "hibiscus"
+      ],
+      "rocher": [
+        "rocher"
+      ],
+      "fleur": [
+        "massif",
+        "massif",
+        "lavande"
+      ],
+      "banc": [
+        "banc"
+      ],
+      "lampe": [
+        "lampadaire"
+      ],
+      "poubelle": [
+        "poubelle"
+      ],
+      "objet": [
+        "jardiniere",
+        "ruche",
+        "manche-air",
+        "tonneau"
+      ],
+      "lisiere": [
+        "feuillu",
+        "pommier-rose",
+        "feuillu-rond",
+        "pommier"
+      ]
+    }
+  },
+  "zones": [
+    {
+      "titre": "Le Verger",
+      "accroche": "Un baptême de l’air entre les pommiers.",
+      "nouveaute": "Les visiteurs décollent en groupe et goûtent la récolte."
+    },
+    {
+      "titre": "Les Ruchers",
+      "accroche": "Le pollen voyage de fleur en fleur.",
+      "nouveaute": "Premier manège tournant, atelier de découverte et boutique de la récolte."
+    },
+    {
+      "titre": "Le Coteau",
+      "accroche": "Un dernier vol au-dessus des cimes.",
+      "nouveaute": "Promenade à bord du dirigeable et pause sous les grands parasols."
+    }
+  ],
+  "parking": {
+    "titre": "Parking des Pommiers",
+    "terrain": {
+      "relief": "plat",
+      "largeur": 56,
+      "profondeur": 39,
+      "visiteurs": 126
+    },
+    "modele": "vegetalise/verger",
+    "taille": "compact"
+  },
+  "installations": [
+    {
+      "id": "accueil",
+      "titre": "Billetterie",
+      "action": "Prennent un billet",
+      "unite": "entrées",
+      "zone": 0,
+      "role": "entrance",
+      "mode": "guichet",
+      "emprise": [
+        11,
+        6
+      ],
+      "hauteur": 6.9,
+      "attrait": 3,
+      "prix": 6,
+      "decor3d": "miel-accueil",
+      "personnel": "Caissiers",
+      "qualite": "Billet",
+      "ouvert": 1,
+      "paliers": [
+        {
+          "nom": "Le Chalet",
+          "apport": "Guichets ouverts en même temps · 1",
+          "places": 1,
+          "duree": 5,
+          "file": 8
+        },
+        {
+          "nom": "Double comptoir",
+          "apport": "Guichets ouverts en même temps · 2",
+          "places": 2,
+          "duree": 4,
+          "file": 10
+        },
+        {
+          "nom": "Halle des billets",
+          "apport": "Guichets ouverts en même temps · 3",
+          "places": 3,
+          "duree": 3.8,
+          "file": 14
+        },
+        {
+          "nom": "Auvent des pilotes",
+          "apport": "Guichets ouverts en même temps · 4",
+          "places": 4,
+          "duree": 3.6,
+          "file": 18
+        },
+        {
+          "nom": "Gare du verger",
+          "apport": "Guichets ouverts en même temps · 5",
+          "places": 5,
+          "duree": 3.4,
+          "file": 22
+        }
+      ]
+    },
+    {
+      "id": "envol",
+      "titre": "Ballon du verger",
+      "action": "Décollent au-dessus des pommiers",
+      "unite": "vols",
+      "zone": 0,
+      "role": "activity",
+      "mode": "groupe",
+      "emprise": [
+        11,
+        10
+      ],
+      "hauteur": 14.8,
+      "attrait": 5,
+      "prix": 12,
+      "decor3d": "miel-envol",
+      "icone": "Balloon",
+      "personnel": "Pilotes",
+      "qualite": "Panorama",
+      "ouvert": 1,
+      "mouvement": "elevation",
+      "paliers": [
+        {
+          "nom": "Le Bourdon",
+          "apport": "Passagers par ascension · 2",
+          "places": 2,
+          "duree": 14,
+          "file": 10,
+          "intervalle": 5
+        },
+        {
+          "nom": "Toile safran",
+          "apport": "Passagers par ascension · 4",
+          "places": 4,
+          "duree": 13,
+          "file": 13,
+          "intervalle": 5
+        },
+        {
+          "nom": "Corolle rayée",
+          "apport": "Passagers par ascension · 6",
+          "places": 6,
+          "duree": 14,
+          "file": 16,
+          "intervalle": 5
+        },
+        {
+          "nom": "Coupole du matin",
+          "apport": "Passagers par ascension · 8",
+          "places": 8,
+          "duree": 15,
+          "file": 20,
+          "intervalle": 5
+        },
+        {
+          "nom": "La Reine des airs",
+          "apport": "Passagers par ascension · 10",
+          "places": 10,
+          "duree": 16,
+          "file": 24,
+          "intervalle": 5
+        }
+      ]
+    },
+    {
+      "id": "gaufres",
+      "ouvert": 1,
+      "titre": "Gaufres au miel",
+      "action": "Dégustent une gaufre",
+      "unite": "gaufres",
+      "zone": 0,
+      "role": "food",
+      "mode": "guichet",
+      "emprise": [
+        9,
+        6.6
+      ],
+      "hauteur": 6.6,
+      "attrait": 3.6,
+      "prix": 7,
+      "decor3d": "miel-gaufres",
+      "personnel": "Pâtissiers",
+      "qualite": "Garniture",
+      "paliers": [
+        {
+          "nom": "Le Goûter",
+          "apport": "Gaufriers en service · 1",
+          "places": 1,
+          "duree": 6,
+          "file": 5
+        },
+        {
+          "nom": "Tuiles dorées",
+          "apport": "Gaufriers en service · 2",
+          "places": 2,
+          "duree": 6,
+          "file": 7
+        },
+        {
+          "nom": "Gaufrier double",
+          "apport": "Gaufriers en service · 3",
+          "places": 3,
+          "duree": 6,
+          "file": 9
+        },
+        {
+          "nom": "Fourneaux du verger",
+          "apport": "Gaufriers en service · 4",
+          "places": 4,
+          "duree": 6,
+          "file": 12
+        },
+        {
+          "nom": "Maison de la gaufre",
+          "apport": "Gaufriers en service · 5",
+          "places": 5,
+          "duree": 6,
+          "file": 16
+        }
+      ]
+    },
+    {
+      "id": "pomme",
+      "titre": "Pressoir à jus",
+      "action": "Boivent un jus de pomme",
+      "unite": "verres",
+      "zone": 0,
+      "role": "drink",
+      "mode": "guichet",
+      "emprise": [
+        8.8,
+        6.4
+      ],
+      "hauteur": 6.6,
+      "attrait": 3,
+      "prix": 5,
+      "decor3d": "miel-pomme",
+      "personnel": "Serveurs",
+      "qualite": "Récolte",
+      "paliers": [
+        {
+          "nom": "La Cueillette",
+          "apport": "Verres servis ensemble · 1",
+          "places": 1,
+          "duree": 4.5,
+          "file": 5
+        },
+        {
+          "nom": "Pommes douces",
+          "apport": "Verres servis ensemble · 2",
+          "places": 2,
+          "duree": 4.5,
+          "file": 7
+        },
+        {
+          "nom": "Jus pétillant",
+          "apport": "Verres servis ensemble · 3",
+          "places": 3,
+          "duree": 4.5,
+          "file": 9
+        },
+        {
+          "nom": "Cuvée des coteaux",
+          "apport": "Verres servis ensemble · 4",
+          "places": 4,
+          "duree": 4.5,
+          "file": 12
+        },
+        {
+          "nom": "Grand pressoir",
+          "apport": "Verres servis ensemble · 5",
+          "places": 5,
+          "duree": 4.5,
+          "file": 16
+        }
+      ]
+    },
+    {
+      "id": "cabines",
+      "titre": "Toilettes",
+      "action": "Utilisent une cabine",
+      "unite": "visites",
+      "zone": 0,
+      "role": "toilet",
+      "mode": "poste",
+      "emprise": [
+        9.5,
+        6.2
+      ],
+      "hauteur": 5.7,
+      "attrait": 2,
+      "prix": 1,
+      "decor3d": "miel-cabines",
+      "personnel": "Entretien",
+      "qualite": "Confort",
+      "paliers": [
+        {
+          "nom": "Le Pavillon",
+          "apport": "Cabines accessibles · 1",
+          "places": 1,
+          "duree": 6,
+          "file": 5
+        },
+        {
+          "nom": "Cabines jumelles",
+          "apport": "Cabines accessibles · 2",
+          "places": 2,
+          "duree": 6,
+          "file": 7
+        },
+        {
+          "nom": "Préau fleuri",
+          "apport": "Cabines accessibles · 3",
+          "places": 3,
+          "duree": 6,
+          "file": 9
+        },
+        {
+          "nom": "Galerie des fleurs",
+          "apport": "Cabines accessibles · 4",
+          "places": 4,
+          "duree": 6,
+          "file": 12
+        },
+        {
+          "nom": "Halle de fraîcheur",
+          "apport": "Cabines accessibles · 5",
+          "places": 5,
+          "duree": 6,
+          "file": 16
+        }
+      ]
+    },
+    {
+      "id": "ronde",
+      "titre": "Ronde des abeilles",
+      "action": "Tournent autour de la ruche",
+      "unite": "tours",
+      "zone": 1,
+      "role": "activity",
+      "mode": "groupe",
+      "emprise": [
+        12,
+        12
+      ],
+      "hauteur": 9.5,
+      "attrait": 4.8,
+      "prix": 16,
+      "decor3d": "miel-ronde",
+      "icone": "Wheel",
+      "personnel": "Opérateurs",
+      "qualite": "Décor",
+      "paliers": [
+        {
+          "nom": "Petite ruche",
+          "apport": "Places sur la ronde · 4",
+          "places": 4,
+          "duree": 16,
+          "file": 10,
+          "intervalle": 5
+        },
+        {
+          "nom": "Ronde ailée",
+          "apport": "Places sur la ronde · 6",
+          "places": 6,
+          "duree": 16,
+          "file": 13,
+          "intervalle": 5
+        },
+        {
+          "nom": "Manège aux fleurs",
+          "apport": "Places sur la ronde · 8",
+          "places": 8,
+          "duree": 16,
+          "file": 16,
+          "intervalle": 5
+        },
+        {
+          "nom": "Carrousel de cire",
+          "apport": "Places sur la ronde · 10",
+          "places": 10,
+          "duree": 16,
+          "file": 20,
+          "intervalle": 5
+        },
+        {
+          "nom": "La Grande Colonie",
+          "apport": "Places sur la ronde · 12",
+          "places": 12,
+          "duree": 16,
+          "file": 24,
+          "intervalle": 5
+        }
+      ]
+    },
+    {
+      "id": "pollen",
+      "titre": "Atelier du pollen",
+      "action": "Récoltent le pollen des fleurs",
+      "unite": "cueillettes",
+      "zone": 1,
+      "role": "activity",
+      "mode": "poste",
+      "emprise": [
+        10.6,
+        8
+      ],
+      "hauteur": 7,
+      "attrait": 4.2,
+      "prix": 12,
+      "decor3d": "miel-pollen",
+      "icone": "Flower",
+      "personnel": "Jardiniers",
+      "qualite": "Variétés",
+      "paliers": [
+        {
+          "nom": "La Pâquerette",
+          "apport": "Fleurs à butiner · 2",
+          "places": 2,
+          "duree": 15,
+          "file": 8
+        },
+        {
+          "nom": "Corolle du jour",
+          "apport": "Fleurs à butiner · 4",
+          "places": 4,
+          "duree": 15,
+          "file": 10
+        },
+        {
+          "nom": "Les Butineuses",
+          "apport": "Fleurs à butiner · 6",
+          "places": 6,
+          "duree": 15,
+          "file": 14
+        },
+        {
+          "nom": "Fleurs en fête",
+          "apport": "Fleurs à butiner · 8",
+          "places": 8,
+          "duree": 15,
+          "file": 18
+        },
+        {
+          "nom": "Le Jardin suspendu",
+          "apport": "Fleurs à butiner · 10",
+          "places": 10,
+          "duree": 15,
+          "file": 22
+        }
+      ]
+    },
+    {
+      "id": "comptoir",
+      "titre": "La Miellerie",
+      "action": "Emportent un pot de miel",
+      "unite": "pots",
+      "zone": 1,
+      "role": "shop",
+      "mode": "guichet",
+      "emprise": [
+        9,
+        6.6
+      ],
+      "hauteur": 6.8,
+      "attrait": 3.4,
+      "prix": 9,
+      "decor3d": "miel-comptoir",
+      "personnel": "Apiculteurs",
+      "qualite": "Miel",
+      "paliers": [
+        {
+          "nom": "Le Petit Pot",
+          "apport": "Pots préparés à la fois · 1",
+          "places": 1,
+          "duree": 6,
+          "file": 5
+        },
+        {
+          "nom": "Rayon de cire",
+          "apport": "Pots préparés à la fois · 2",
+          "places": 2,
+          "duree": 6,
+          "file": 7
+        },
+        {
+          "nom": "Paniers tressés",
+          "apport": "Pots préparés à la fois · 3",
+          "places": 3,
+          "duree": 6,
+          "file": 9
+        },
+        {
+          "nom": "Cave du rucher",
+          "apport": "Pots préparés à la fois · 4",
+          "places": 4,
+          "duree": 6,
+          "file": 12
+        },
+        {
+          "nom": "Marché des miels",
+          "apport": "Pots préparés à la fois · 5",
+          "places": 5,
+          "duree": 6,
+          "file": 16
+        }
+      ]
+    },
+    {
+      "id": "terrasse",
+      "titre": "Terrasse des cimes",
+      "action": "Admirent le verger",
+      "unite": "pauses",
+      "zone": 2,
+      "role": "rest",
+      "mode": "poste",
+      "emprise": [
+        11,
+        8
+      ],
+      "hauteur": 6.8,
+      "attrait": 3,
+      "prix": 4,
+      "decor3d": "miel-terrasse",
+      "personnel": "Hôtes",
+      "qualite": "Confort",
+      "paliers": [
+        {
+          "nom": "Vue sur les ruches",
+          "apport": "Paires de jumelles · 2",
+          "places": 2,
+          "duree": 20,
+          "file": 8
+        },
+        {
+          "nom": "Balcon coloré",
+          "apport": "Paires de jumelles · 4",
+          "places": 4,
+          "duree": 20,
+          "file": 10
+        },
+        {
+          "nom": "Ombrelles du soir",
+          "apport": "Paires de jumelles · 6",
+          "places": 6,
+          "duree": 20,
+          "file": 14
+        },
+        {
+          "nom": "Jardin d’altitude",
+          "apport": "Paires de jumelles · 8",
+          "places": 8,
+          "duree": 20,
+          "file": 18
+        },
+        {
+          "nom": "Balcon des cimes",
+          "apport": "Paires de jumelles · 10",
+          "places": 10,
+          "duree": 20,
+          "file": 22
+        }
+      ]
+    },
+    {
+      "id": "zeppelin",
+      "titre": "Dirigeable royal",
+      "action": "Survolent les ruchers",
+      "unite": "croisières",
+      "zone": 2,
+      "role": "activity",
+      "mode": "groupe",
+      "emprise": [
+        16,
+        11
+      ],
+      "hauteur": 15.5,
+      "attrait": 5.4,
+      "prix": 28,
+      "decor3d": "miel-zeppelin",
+      "icone": "Airship",
+      "personnel": "Pilotes",
+      "qualite": "Itinéraire",
+      "vedette": true,
+      "mouvement": "elevation",
+      "paliers": [
+        {
+          "nom": "La Libellule",
+          "apport": "Places à bord · 4",
+          "places": 4,
+          "duree": 18,
+          "file": 10,
+          "intervalle": 5
+        },
+        {
+          "nom": "Courrier du ciel",
+          "apport": "Places à bord · 6",
+          "places": 6,
+          "duree": 19,
+          "file": 13,
+          "intervalle": 5
+        },
+        {
+          "nom": "Navire des vents",
+          "apport": "Places à bord · 8",
+          "places": 8,
+          "duree": 20,
+          "file": 16,
+          "intervalle": 5
+        },
+        {
+          "nom": "Palais volant",
+          "apport": "Places à bord · 10",
+          "places": 10,
+          "duree": 21,
+          "file": 20,
+          "intervalle": 5
+        },
+        {
+          "nom": "Le Royal",
+          "apport": "Places à bord · 12",
+          "places": 12,
+          "duree": 22,
+          "file": 24,
+          "intervalle": 5
+        }
+      ]
+    }
+  ],
+  "arrivees": {
+    "intervalle": [
+      9,
+      34
+    ]
+  }
+}

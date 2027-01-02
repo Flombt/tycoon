@@ -1,0 +1,10 @@
+{
+  "titre": "Conserver le panneau du parking planté et orienter les flèches dans le sens des véhicules",
+  "controle": "Le panneau P passe de l’îlot isolé du premier niveau au massif permanent face au portail des trois plans végétalisés. Comparaison des voies et du sens des flèches, projection du panneau, maintien des places et contrôle des accès. Captures relues après correction sur Miel en vol. Le lampadaire est dégagé de la porte de l’office. Aucun changement de trajet ou de cadence.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/validation/equipe/test_parkings.py",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkArrival.cs"
+  ]
+}

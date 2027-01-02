@@ -1,0 +1,21 @@
+{
+  "titre": "Cycle complet des familles, première image vide et renouvellement du parking",
+  "controle": "Banc .NET compilé. Karting de référence : cycle-visiteurs, circuler (30 minutes × 6 états × 5 graines), eprouver, zéro défaut ; station spatiale cycle-visiteurs zéro défaut. Première voiture à 1,77 s, médiane moyenne des cycles voiture N1 110,78 s, parking plein 14 % du temps contre 99 % dans le rapport ancien. Épreuve de sortie de file et reprise. Unity visuel non exécuté.",
+  "livrables": [
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSession.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSession.Visitors.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkState.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSession.Traffic.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkGame.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkAudience.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkWorld.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkReview.cs",
+    "IDLE_GAME_FACTORY/banc/Flux.cs",
+    "IDLE_GAME_FACTORY/banc/Banc.cs",
+    "IDLE_GAME_FACTORY/banc/Epreuves.cs",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/deplacements.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "MEMOIRE.md"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "titre": "Distinguer les traces mobiles des estimations et des mesures sur ordinateur",
+  "controle": "Vérifier sur traces synthétiques la durée, la charge, les deux fenêtres, l’état inconnu, les arrêts thermiques et les séries impossibles. Vérifier le typage dans l’éditeur Windows sans attester un appareil.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/telephone.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/__main__.py",
+    "IDLE_GAME_FACTORY/usine/equipe.py",
+    "IDLE_GAME_FACTORY/usine/telephone.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_telephone.py",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkGame.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkPhoneProbe.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkPhoneProbe.cs.meta"
+  ]
+}

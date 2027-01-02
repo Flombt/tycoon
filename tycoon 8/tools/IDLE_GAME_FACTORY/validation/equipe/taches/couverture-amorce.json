@@ -1,0 +1,12 @@
+{
+  "titre": "Tester les achats initiaux sans relancer les sept profils pour chaque prix",
+  "controle": "Les 44 contrôles de calibrage, de reprise rapide et de compilation de banc passent. Le sondage de trois minutes emploie la partie ordinaire. Les prix identiques ne sont pas rejoués. Vérification des sept profils et des deux choix après sondage, et détection d’une vente absente au témoin à trois minutes. Les durées de transport restent intactes.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-premiere-minute/SKILL.md",
+    "IDLE_GAME_FACTORY/banc/Banc.cs",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/economie.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_banc_compile.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_scelles.py"
+  ]
+}

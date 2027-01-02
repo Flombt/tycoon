@@ -1,0 +1,1435 @@
+{
+ "schema": 1,
+ "nom": "Départ · Bocage",
+ "graine": 5231,
+ "maille": 12,
+ "masse": 34,
+ "serre": 0.6,
+ "variation": 0.15,
+ "etendueSousBois": 42,
+ "palette": [
+  {
+   "role": "feuillage",
+   "tons": [
+    "#6FA845"
+   ]
+  },
+  {
+   "role": "feuillage2",
+   "tons": [
+    "#3F8450"
+   ]
+  },
+  {
+   "role": "feuillage3",
+   "tons": [
+    "#9DBE5A"
+   ]
+  },
+  {
+   "role": "palme",
+   "tons": [
+    "#6FA84C"
+   ]
+  },
+  {
+   "role": "plumet",
+   "tons": [
+    "#F6CBD6"
+   ]
+  },
+  {
+   "role": "tronc",
+   "tons": [
+    "#8A6248"
+   ]
+  },
+  {
+   "role": "tronc_clair",
+   "tons": [
+    "#EFE9DC"
+   ]
+  },
+  {
+   "role": "marque",
+   "tons": [
+    "#4E4640"
+   ]
+  },
+  {
+   "role": "roche",
+   "tons": [
+    "#A8A79F"
+   ]
+  },
+  {
+   "role": "cassure",
+   "tons": [
+    "#CDCBC0"
+   ]
+  },
+  {
+   "role": "mousse",
+   "tons": [
+    "#7FA653"
+   ]
+  },
+  {
+   "role": "herbe",
+   "tons": [
+    "#E2C766"
+   ]
+  },
+  {
+   "role": "couvre_sol",
+   "tons": [
+    "#E3B84A"
+   ]
+  },
+  {
+   "role": "fleur",
+   "tons": [
+    "#F4CE4B"
+   ]
+  },
+  {
+   "role": "succulente",
+   "tons": [
+    "#7E9C6A"
+   ]
+  },
+  {
+   "role": "bois_mort",
+   "tons": [
+    "#A58A70"
+   ]
+  }
+ ],
+ "sol": {
+  "prairie": "#87B557",
+  "lande": "#C8CA7F",
+  "nappe": "#5DB4CB",
+  "nappe2": "#3E90AE",
+  "rive": "#D9D3AE",
+  "sousBois": 0.34,
+  "lisiere": 2.2
+ },
+ "recettes": [
+  {
+   "id": "repere",
+   "rayonMin": 6.5,
+   "rayonMax": 8.5,
+   "reperes": 3,
+   "coeur": [
+    {
+     "m": "massif-c",
+     "poids": 1.0
+    }
+   ],
+   "roches": [
+    {
+     "m": "bloc-a",
+     "poids": 2.0
+    },
+    {
+     "m": "bloc-c",
+     "poids": 2.0
+    },
+    {
+     "m": "bloc-b",
+     "poids": 1.0
+    }
+   ],
+   "rochesMin": 3,
+   "rochesMax": 6,
+   "lisiere": [
+    {
+     "m": "feuillu-d",
+     "poids": 1.0
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1.0
+    }
+   ],
+   "tapis": [
+    {
+     "m": "fleurs-a",
+     "poids": 1.0
+    },
+    {
+     "m": "graminee-b",
+     "poids": 1.0
+    }
+   ],
+   "semis": 0.06,
+   "allonge": 1.25,
+   "espace": 0.8,
+   "presDe": 7,
+   "loinDe": 70,
+   "ecart": 46
+  },
+  {
+   "id": "labour",
+   "rayonMin": 10,
+   "rayonMax": 15,
+   "culture": [
+    {
+     "m": "rang-a",
+     "poids": 2.0
+    },
+    {
+     "m": "rang-b",
+     "poids": 2.0
+    },
+    {
+     "m": "rang-c",
+     "poids": 1.0
+    }
+   ],
+   "rangs": 1.32,
+   "allonge": 1.5,
+   "rare": true
+  },
+  {
+   "id": "moisson",
+   "rayonMin": 8,
+   "rayonMax": 12,
+   "culture": [
+    {
+     "m": "graminee-a",
+     "poids": 2.0,
+     "taille": 0.9
+    },
+    {
+     "m": "graminee-b",
+     "poids": 2.0,
+     "taille": 1.2
+    }
+   ],
+   "rangs": 0.95,
+   "allonge": 1.5,
+   "rare": true,
+   "troncon": 1.0
+  },
+  {
+   "id": "verger",
+   "rayonMin": 3.5,
+   "rayonMax": 6.5,
+   "coeur": [
+    {
+     "m": "fruitier-a",
+     "poids": 3.0
+    },
+    {
+     "m": "fruitier-b",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-d",
+     "poids": 1.0
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "fruitier-b",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 1.0
+    }
+   ],
+   "tapis": [
+    {
+     "m": "fleurs-a",
+     "poids": 3.0
+    },
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    }
+   ],
+   "semis": 0.12,
+   "espace": 1.05,
+   "allonge": 1.5
+  },
+  {
+   "id": "haie",
+   "rayonMin": 3,
+   "rayonMax": 6,
+   "coeur": [
+    {
+     "m": "feuillu-c",
+     "poids": 2.0,
+     "taille": 0.85
+    },
+    {
+     "m": "feuillu-d",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-b",
+     "poids": 1.0,
+     "taille": 0.8
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "buisson-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 2.0
+    },
+    {
+     "m": "laurier-a",
+     "poids": 1.0
+    }
+   ],
+   "tapis": [
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "fleurs-a",
+     "poids": 2.0
+    }
+   ],
+   "semis": 0.12,
+   "espace": 0.74,
+   "allonge": 3.4
+  },
+  {
+   "id": "pre-fleuri",
+   "rayonMin": 3.5,
+   "rayonMax": 7,
+   "tapis": [
+    {
+     "m": "fleurs-a",
+     "poids": 4.0
+    },
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "graminee-a",
+     "poids": 1.0
+    }
+   ],
+   "semis": 0.2,
+   "allonge": 1.9
+  }
+ ],
+ "secteurs": [
+  {
+   "id": "entree",
+   "nom": "Entree",
+   "x": 0,
+   "z": -50,
+   "portee": 26,
+   "foret": 0.1,
+   "prairie": 0.6,
+   "lande": 0.12,
+   "angle": 0,
+   "couverture": 0.9,
+   "isole": 0.42,
+   "tailleMin": 0.86,
+   "tailleMax": 1.16,
+   "densiteRaccord": 0.55,
+   "bois": [
+    {
+     "m": "feuillu-a",
+     "poids": 3.0
+    },
+    {
+     "m": "feuillu-e",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-b",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.4
+    },
+    {
+     "m": "bouleau-a",
+     "poids": 0.7
+    }
+   ],
+   "oree": [
+    {
+     "m": "feuillu-d",
+     "poids": 2.0
+    },
+    {
+     "m": "fruitier-b",
+     "poids": 1.0
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.0,
+     "taille": 0.8
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 2.0
+    },
+    {
+     "m": "laurier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 1.0
+    }
+   ],
+   "recettes": [
+    {
+     "m": "labour",
+     "poids": 1.6
+    },
+    {
+     "m": "moisson",
+     "poids": 1.2
+    },
+    {
+     "m": "verger",
+     "poids": 1.6
+    },
+    {
+     "m": "haie",
+     "poids": 2.0
+    },
+    {
+     "m": "pre-fleuri",
+     "poids": 1.6
+    }
+   ],
+   "isoles": [
+    {
+     "m": "feuillu-e",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-d",
+     "poids": 1.4
+    },
+    {
+     "m": "fruitier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1.4
+    },
+    {
+     "m": "bloc-c",
+     "poids": 0.5
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "fleurs-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 0.8
+    }
+   ]
+  },
+  {
+   "id": "ouest",
+   "nom": "Ouest",
+   "x": -56,
+   "z": 22,
+   "portee": 38,
+   "foret": 0.2,
+   "prairie": 0.34,
+   "lande": 0.12,
+   "angle": 14,
+   "couverture": 0.9,
+   "isole": 0.42,
+   "tailleMin": 0.86,
+   "tailleMax": 1.16,
+   "densiteRaccord": 0.55,
+   "bois": [
+    {
+     "m": "feuillu-a",
+     "poids": 3.0
+    },
+    {
+     "m": "feuillu-e",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-b",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.4
+    },
+    {
+     "m": "bouleau-a",
+     "poids": 0.7
+    }
+   ],
+   "oree": [
+    {
+     "m": "feuillu-d",
+     "poids": 2.0
+    },
+    {
+     "m": "fruitier-b",
+     "poids": 1.0
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.0,
+     "taille": 0.8
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 2.0
+    },
+    {
+     "m": "laurier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 1.0
+    }
+   ],
+   "recettes": [
+    {
+     "m": "labour",
+     "poids": 1.6
+    },
+    {
+     "m": "moisson",
+     "poids": 1.2
+    },
+    {
+     "m": "verger",
+     "poids": 1.6
+    },
+    {
+     "m": "haie",
+     "poids": 2.0
+    },
+    {
+     "m": "pre-fleuri",
+     "poids": 1.6
+    }
+   ],
+   "isoles": [
+    {
+     "m": "feuillu-e",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-d",
+     "poids": 1.4
+    },
+    {
+     "m": "fruitier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1.4
+    },
+    {
+     "m": "bloc-c",
+     "poids": 0.5
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "fleurs-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 0.8
+    }
+   ]
+  },
+  {
+   "id": "coeur",
+   "nom": "Coeur",
+   "x": 3,
+   "z": 56,
+   "portee": 24,
+   "foret": 0.08,
+   "prairie": 0.55,
+   "lande": 0.12,
+   "angle": 0,
+   "couverture": 0.9,
+   "isole": 0.42,
+   "tailleMin": 0.86,
+   "tailleMax": 1.16,
+   "densiteRaccord": 0.55,
+   "bois": [
+    {
+     "m": "feuillu-a",
+     "poids": 3.0
+    },
+    {
+     "m": "feuillu-e",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-b",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.4
+    },
+    {
+     "m": "bouleau-a",
+     "poids": 0.7
+    }
+   ],
+   "oree": [
+    {
+     "m": "feuillu-d",
+     "poids": 2.0
+    },
+    {
+     "m": "fruitier-b",
+     "poids": 1.0
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.0,
+     "taille": 0.8
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 2.0
+    },
+    {
+     "m": "laurier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 1.0
+    }
+   ],
+   "recettes": [
+    {
+     "m": "verger",
+     "poids": 2.0
+    },
+    {
+     "m": "haie",
+     "poids": 2.0
+    },
+    {
+     "m": "pre-fleuri",
+     "poids": 2.0
+    },
+    {
+     "m": "labour",
+     "poids": 0.8
+    }
+   ],
+   "isoles": [
+    {
+     "m": "feuillu-e",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-d",
+     "poids": 1.4
+    },
+    {
+     "m": "fruitier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1.4
+    },
+    {
+     "m": "bloc-c",
+     "poids": 0.5
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "fleurs-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 0.8
+    }
+   ]
+  },
+  {
+   "id": "est",
+   "nom": "Est",
+   "x": 62,
+   "z": 28,
+   "portee": 38,
+   "foret": 0.2,
+   "prairie": 0.42,
+   "lande": 0.14,
+   "angle": -8,
+   "couverture": 0.9,
+   "isole": 0.42,
+   "tailleMin": 0.86,
+   "tailleMax": 1.16,
+   "densiteRaccord": 0.55,
+   "bois": [
+    {
+     "m": "feuillu-a",
+     "poids": 3.0
+    },
+    {
+     "m": "feuillu-e",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-b",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.4
+    },
+    {
+     "m": "bouleau-a",
+     "poids": 0.7
+    }
+   ],
+   "oree": [
+    {
+     "m": "feuillu-d",
+     "poids": 2.0
+    },
+    {
+     "m": "fruitier-b",
+     "poids": 1.0
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.0,
+     "taille": 0.8
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 2.0
+    },
+    {
+     "m": "laurier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 1.0
+    }
+   ],
+   "recettes": [
+    {
+     "m": "labour",
+     "poids": 1.6
+    },
+    {
+     "m": "moisson",
+     "poids": 1.2
+    },
+    {
+     "m": "verger",
+     "poids": 1.6
+    },
+    {
+     "m": "haie",
+     "poids": 2.0
+    },
+    {
+     "m": "pre-fleuri",
+     "poids": 1.6
+    }
+   ],
+   "isoles": [
+    {
+     "m": "feuillu-e",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-d",
+     "poids": 1.4
+    },
+    {
+     "m": "fruitier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1.4
+    },
+    {
+     "m": "bloc-c",
+     "poids": 0.5
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "fleurs-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 0.8
+    }
+   ]
+  },
+  {
+   "id": "nord-ouest",
+   "nom": "Nord ouest",
+   "x": -52,
+   "z": 98,
+   "portee": 36,
+   "foret": 0.55,
+   "prairie": 0.22,
+   "lande": 0.1,
+   "angle": 18,
+   "couverture": 0.9,
+   "isole": 0.42,
+   "tailleMin": 0.86,
+   "tailleMax": 1.16,
+   "densiteRaccord": 0.55,
+   "bois": [
+    {
+     "m": "feuillu-a",
+     "poids": 3.0
+    },
+    {
+     "m": "feuillu-e",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-b",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.4
+    },
+    {
+     "m": "bouleau-a",
+     "poids": 0.7
+    }
+   ],
+   "oree": [
+    {
+     "m": "feuillu-d",
+     "poids": 2.0
+    },
+    {
+     "m": "fruitier-b",
+     "poids": 1.0
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.0,
+     "taille": 0.8
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 2.0
+    },
+    {
+     "m": "laurier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 1.0
+    }
+   ],
+   "recettes": [
+    {
+     "m": "labour",
+     "poids": 1.6
+    },
+    {
+     "m": "moisson",
+     "poids": 1.2
+    },
+    {
+     "m": "verger",
+     "poids": 1.6
+    },
+    {
+     "m": "haie",
+     "poids": 2.0
+    },
+    {
+     "m": "pre-fleuri",
+     "poids": 1.6
+    }
+   ],
+   "isoles": [
+    {
+     "m": "feuillu-e",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-d",
+     "poids": 1.4
+    },
+    {
+     "m": "fruitier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1.4
+    },
+    {
+     "m": "bloc-c",
+     "poids": 0.5
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "fleurs-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 0.8
+    }
+   ]
+  },
+  {
+   "id": "nord",
+   "nom": "Nord",
+   "x": 26,
+   "z": 138,
+   "portee": 36,
+   "foret": 0.34,
+   "prairie": 0.32,
+   "lande": 0.22,
+   "angle": -12,
+   "couverture": 0.9,
+   "isole": 0.42,
+   "tailleMin": 0.86,
+   "tailleMax": 1.16,
+   "densiteRaccord": 0.55,
+   "bois": [
+    {
+     "m": "feuillu-a",
+     "poids": 3.0
+    },
+    {
+     "m": "feuillu-e",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-b",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.4
+    },
+    {
+     "m": "bouleau-a",
+     "poids": 0.7
+    }
+   ],
+   "oree": [
+    {
+     "m": "feuillu-d",
+     "poids": 2.0
+    },
+    {
+     "m": "fruitier-b",
+     "poids": 1.0
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.0,
+     "taille": 0.8
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 2.0
+    },
+    {
+     "m": "laurier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 1.0
+    }
+   ],
+   "recettes": [
+    {
+     "m": "labour",
+     "poids": 1.6
+    },
+    {
+     "m": "moisson",
+     "poids": 1.2
+    },
+    {
+     "m": "verger",
+     "poids": 1.6
+    },
+    {
+     "m": "haie",
+     "poids": 2.0
+    },
+    {
+     "m": "pre-fleuri",
+     "poids": 1.6
+    }
+   ],
+   "isoles": [
+    {
+     "m": "feuillu-e",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-d",
+     "poids": 1.4
+    },
+    {
+     "m": "fruitier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1.4
+    },
+    {
+     "m": "bloc-c",
+     "poids": 0.5
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "fleurs-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 0.8
+    }
+   ]
+  },
+  {
+   "id": "arriere",
+   "nom": "Arriere",
+   "x": 0,
+   "z": 214,
+   "portee": 72,
+   "foret": 0.62,
+   "prairie": 0.24,
+   "lande": 0.14,
+   "angle": 6,
+   "couverture": 0.9,
+   "isole": 0.42,
+   "tailleMin": 0.86,
+   "tailleMax": 1.16,
+   "densiteRaccord": 0.55,
+   "bois": [
+    {
+     "m": "feuillu-a",
+     "poids": 3.0
+    },
+    {
+     "m": "feuillu-e",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-b",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.4
+    },
+    {
+     "m": "bouleau-a",
+     "poids": 0.7
+    }
+   ],
+   "oree": [
+    {
+     "m": "feuillu-d",
+     "poids": 2.0
+    },
+    {
+     "m": "fruitier-b",
+     "poids": 1.0
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.0,
+     "taille": 0.8
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 2.0
+    },
+    {
+     "m": "laurier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 1.0
+    }
+   ],
+   "recettes": [
+    {
+     "m": "labour",
+     "poids": 1.6
+    },
+    {
+     "m": "moisson",
+     "poids": 1.2
+    },
+    {
+     "m": "verger",
+     "poids": 1.6
+    },
+    {
+     "m": "haie",
+     "poids": 2.0
+    },
+    {
+     "m": "pre-fleuri",
+     "poids": 1.6
+    }
+   ],
+   "isoles": [
+    {
+     "m": "feuillu-e",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-d",
+     "poids": 1.4
+    },
+    {
+     "m": "fruitier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1.4
+    },
+    {
+     "m": "bloc-c",
+     "poids": 0.5
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "fleurs-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 0.8
+    }
+   ]
+  },
+  {
+   "id": "vallee",
+   "nom": "Vallee",
+   "x": -4,
+   "z": -150,
+   "portee": 74,
+   "foret": 0.36,
+   "prairie": 0.4,
+   "lande": 0.12,
+   "angle": -6,
+   "couverture": 0.9,
+   "isole": 0.42,
+   "tailleMin": 0.86,
+   "tailleMax": 1.16,
+   "densiteRaccord": 0.55,
+   "bois": [
+    {
+     "m": "feuillu-a",
+     "poids": 3.0
+    },
+    {
+     "m": "feuillu-e",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-b",
+     "poids": 2.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.4
+    },
+    {
+     "m": "bouleau-a",
+     "poids": 0.7
+    }
+   ],
+   "oree": [
+    {
+     "m": "feuillu-d",
+     "poids": 2.0
+    },
+    {
+     "m": "fruitier-b",
+     "poids": 1.0
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-c",
+     "poids": 1.0,
+     "taille": 0.8
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 2.0
+    },
+    {
+     "m": "laurier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 1.0
+    }
+   ],
+   "recettes": [
+    {
+     "m": "labour",
+     "poids": 1.6
+    },
+    {
+     "m": "moisson",
+     "poids": 1.2
+    },
+    {
+     "m": "verger",
+     "poids": 1.6
+    },
+    {
+     "m": "haie",
+     "poids": 2.0
+    },
+    {
+     "m": "pre-fleuri",
+     "poids": 1.6
+    }
+   ],
+   "isoles": [
+    {
+     "m": "feuillu-e",
+     "poids": 1.0
+    },
+    {
+     "m": "feuillu-d",
+     "poids": 1.4
+    },
+    {
+     "m": "fruitier-a",
+     "poids": 1.0
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1.4
+    },
+    {
+     "m": "bloc-c",
+     "poids": 0.5
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "fleurs-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-c",
+     "poids": 0.8
+    }
+   ]
+  }
+ ],
+ "nappes": [],
+ "reliefs": [
+  {
+   "x": -76,
+   "z": 96,
+   "largeur": 56,
+   "profondeur": 84,
+   "hauteur": 8,
+   "angle": 12
+  },
+  {
+   "x": 52,
+   "z": 166,
+   "largeur": 74,
+   "profondeur": 46,
+   "hauteur": 9,
+   "angle": -10
+  },
+  {
+   "x": -14,
+   "z": 206,
+   "largeur": 96,
+   "profondeur": 46,
+   "hauteur": 9,
+   "angle": 0
+  },
+  {
+   "x": 94,
+   "z": 34,
+   "largeur": 52,
+   "profondeur": 70,
+   "hauteur": 6,
+   "angle": 10
+  },
+  {
+   "x": -84,
+   "z": -40,
+   "largeur": 46,
+   "profondeur": 60,
+   "hauteur": 5,
+   "angle": 0
+  }
+ ],
+ "poses": [],
+ "vues": [],
+ "retouches": []
+}

@@ -1,0 +1,28 @@
+{
+  "titre": "Production rapide et qualité artistique par défaut",
+  "controle": "7 tests accélération, 5 tests reprise, 29 tests scellés, 13 tests QA3D, 5 tests amorçage et 4 tests cohérence réussis ; banc C# compilé sans erreur ; vrai banc sur Site d'exemple non équilibré : sondage 120+180 s, 7 cas ciblés / 30 approfondis, refus conservés. Comparaison Git locale bloquée par environnement MSYS, aucune production complète Blender/Unity ni durée globale mesurée.",
+  "livrables": [
+    "AGENTS.md",
+    "CLAUDE.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/decisions.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/essais.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/premier-jeu.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/production-rapide.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md",
+    "IDLE_GAME_FACTORY/banc/Banc.cs",
+    "IDLE_GAME_FACTORY/banc/Flux.cs",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/__main__.py",
+    "IDLE_GAME_FACTORY/usine/carte.py",
+    "IDLE_GAME_FACTORY/usine/chaine.py",
+    "IDLE_GAME_FACTORY/usine/economie.py",
+    "IDLE_GAME_FACTORY/usine/qa3d/__main__.py",
+    "IDLE_GAME_FACTORY/usine/qa3d/dossier.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_acceleration.py",
+    "IDLE_GAME_FACTORY/validation/qa3d/README.md",
+    "MEMOIRE.md",
+    "README.md",
+    "docs/prompt.js"
+  ]
+}

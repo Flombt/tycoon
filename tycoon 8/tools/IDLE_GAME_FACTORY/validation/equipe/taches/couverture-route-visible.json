@@ -1,0 +1,13 @@
+{
+  "titre": "Cadrer la voiture sur la route, la descente et l’attraction vedette",
+  "controle": "Sur Miel en vol, la capture à heure fixe donnait une route vide. En revue Unity la voiture est créée à 0,133 s, cadrée sur la route à 3,3 s avec une marge de 10,90 % et un petit côté projeté de 30,38 px. Les passagers descendent dès 11,7 s. La vedette est dégagée du bouton Prime. Revue sans défaut, 96 captures et 173 mesures. Les 56 tests de preuves et de parking passent, dont les bornes et les dossiers altérés.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/preuves.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_preuves.py",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkReview.Opening.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkReview.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkWorld.cs"
+  ]
+}

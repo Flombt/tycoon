@@ -1,0 +1,10 @@
+{
+  "titre": "Distinguer occupation brute, service terminé et arrondi sur les profils comparables",
+  "controle": "Rejouer les quatorze relevés de l’ancienne recette aquatique, garder les six et cinq motifs de refus et vérifier la borne arrondie sans toucher aux prix, aux trajets ou à la simulation.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-premiere-minute/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/economie.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_scelles.py"
+  ]
+}

@@ -1,0 +1,509 @@
+{"etape": "concept", "statut": "en cours", "date": "2027-01-01T15:00:18.251757+01:00", "cle": "cd707a4078ace001"}
+{"etape": "concept", "statut": "faite", "date": "2027-01-01T15:00:18.257143+01:00", "cle": "b7691f4ad9da7a88", "secondes": 0.0}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T15:00:18.258179+01:00", "cle": "9146655d03457e69"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T15:00:21.994516+01:00", "cle": "9146655d03457e69", "secondes": 3.7}
+{"etape": "concept", "statut": "en cours", "date": "2027-01-01T15:00:28.702321+01:00", "cle": "879ad38af6b10946"}
+{"etape": "concept", "statut": "faite", "date": "2027-01-01T15:00:28.707906+01:00", "cle": "27cf1536a3b73365", "secondes": 0.0}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T15:00:28.709206+01:00", "cle": "fe1780b2be91b873"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T15:00:31.907478+01:00", "cle": "fe1780b2be91b873", "secondes": 3.2}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T15:00:36.664650+01:00", "cle": "aad02344cb39012a"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T15:00:39.934264+01:00", "cle": "aad02344cb39012a", "secondes": 3.3}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T15:08:50.078320+01:00", "cle": "9619c03f2fda4ae1"}
+{"etape": "modeles", "statut": "à corriger", "date": "2027-01-01T15:10:02.825691+01:00", "cle": "9619c03f2fda4ae1", "secondes": 72.8, "titre": "Modèles à corriger", "defauts": ["pause N4 : dépasse de son emprise de 0.5 m"]}
+{"etape": "concept", "statut": "en cours", "date": "2027-01-01T15:10:13.267326+01:00", "cle": "43056e4b806723bc"}
+{"etape": "concept", "statut": "faite", "date": "2027-01-01T15:10:13.277043+01:00", "cle": "ad3fd3c65562cd83", "secondes": 0.0}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T15:10:13.280349+01:00", "cle": "a4b3e806954f7c0a"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T15:10:17.713928+01:00", "cle": "a4b3e806954f7c0a", "secondes": 4.4}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T15:10:18.068829+01:00", "cle": "7efa72c76224ad05"}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T15:10:18.616240+01:00", "cle": "badf15652047056b"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T15:10:23.569527+01:00", "cle": "7efa72c76224ad05", "secondes": 5.5}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-01T15:10:35.886270+01:00", "cle": "badf15652047056b", "secondes": 17.8}
+{"etape": "concept", "statut": "en cours", "date": "2027-01-01T15:20:20.566156+01:00", "cle": "b9a57f411fb2f5da"}
+{"etape": "concept", "statut": "à corriger", "date": "2027-01-01T15:20:20.571695+01:00", "cle": "b9a57f411fb2f5da", "secondes": 0.0, "titre": "Concept à corriger", "defauts": ["boulangerie · motif réservé au kiosque ou à la boutique à cinq niveaux de guichet", "cremerie · motif réservé au kiosque ou à la boutique à cinq niveaux de guichet", "poissonnerie · motif réservé au kiosque ou à la boutique à cinq niveaux de guichet", "jouets · motif réservé au kiosque ou à la boutique à cinq niveaux de guichet"]}
+{"etape": "concept", "statut": "en cours", "date": "2027-01-01T15:20:47.530859+01:00", "cle": "9ce61b02658c97d3"}
+{"etape": "concept", "statut": "faite", "date": "2027-01-01T15:20:47.535845+01:00", "cle": "9ce61b02658c97d3", "secondes": 0.0}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T15:20:47.538605+01:00", "cle": "a618ec1f05205172"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T15:20:51.164452+01:00", "cle": "a618ec1f05205172", "secondes": 3.6}
+{"etape": "concept", "statut": "en cours", "date": "2027-01-01T15:26:00.492804+01:00", "cle": "c86984675c13d046"}
+{"etape": "concept", "statut": "faite", "date": "2027-01-01T15:26:00.498248+01:00", "cle": "c86984675c13d046", "secondes": 0.0}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T15:26:00.501160+01:00", "cle": "3ff069c6e4231d58"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T15:26:04.638698+01:00", "cle": "3ff069c6e4231d58", "secondes": 4.1}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T15:27:05.641830+01:00", "cle": "a207fd834775daf1"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T15:27:09.853093+01:00", "cle": "a207fd834775daf1", "secondes": 4.2}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T15:28:44.924272+01:00", "cle": "556bde2c6e3aa453"}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-01T15:29:39.087548+01:00", "cle": "556bde2c6e3aa453", "secondes": 54.3}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T15:34:14.246118+01:00", "cle": "86e15ace9ae43c74"}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-01T15:34:27.481537+01:00", "cle": "86e15ace9ae43c74", "secondes": 13.3}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T15:37:26.670550+01:00", "cle": "4006ad1101e0fe5b"}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-01T15:37:50.606019+01:00", "cle": "4006ad1101e0fe5b", "secondes": 24.8}
+{"etape": "concept", "statut": "en cours", "date": "2027-01-01T15:46:40.953347+01:00", "cle": "14cedcca843c7123"}
+{"etape": "concept", "statut": "faite", "date": "2027-01-01T15:46:40.959415+01:00", "cle": "14cedcca843c7123", "secondes": 0.0}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T15:46:40.962264+01:00", "cle": "10681afaf27b5765"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T15:46:45.301595+01:00", "cle": "10681afaf27b5765", "secondes": 4.3}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T15:48:46.523873+01:00", "cle": "bb7a090b218ecae5"}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T15:48:48.339557+01:00", "cle": "ec64fef658d328a3"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T15:48:49.979496+01:00", "cle": "bb7a090b218ecae5", "secondes": 3.5}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-01T15:48:50.126680+01:00", "cle": "ec64fef658d328a3", "secondes": 3.6}
+{"etape": "concept", "statut": "en cours", "date": "2027-01-01T16:02:54.501673+01:00", "cle": "48b2a14c7abc4667"}
+{"etape": "concept", "statut": "faite", "date": "2027-01-01T16:02:54.505611+01:00", "cle": "48b2a14c7abc4667", "secondes": 0.0}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T16:02:54.604430+01:00", "cle": "00fdadf4dde1c864"}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T16:02:57.323218+01:00", "cle": "8c55558f050bcd5a"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T16:02:58.800600+01:00", "cle": "00fdadf4dde1c864", "secondes": 4.2}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-01T16:03:23.675464+01:00", "cle": "8c55558f050bcd5a", "secondes": 28.4}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T16:03:45.663294+01:00", "cle": "2481c72baa6a49a3"}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T16:03:48.258357+01:00", "cle": "4c1d505616f8fb57"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T16:03:50.420218+01:00", "cle": "2481c72baa6a49a3", "secondes": 4.8}
+{"etape": "modeles", "statut": "à corriger", "date": "2027-01-01T16:04:09.108874+01:00", "cle": "4c1d505616f8fb57", "secondes": 22.9, "titre": "Modèles à corriger", "defauts": ["pause N5 : silhouette presque identique au niveau précédent (11% changé)"]}
+{"etape": "sons", "statut": "en cours", "date": "2027-01-01T16:06:02.369905+01:00", "cle": "ac89a49abedf6710"}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T16:06:02.406515+01:00", "cle": "e1549c7d913ee191"}
+{"etape": "sons", "statut": "faite", "date": "2027-01-01T16:06:03.088711+01:00", "cle": "ac89a49abedf6710", "secondes": 0.8}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-01T16:06:10.205182+01:00", "cle": "e1549c7d913ee191", "secondes": 7.9}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-01T16:06:10.221964+01:00", "cle": "c6a53dcfbff03a62"}
+{"etape": "economie", "statut": "à corriger", "date": "2027-01-01T16:06:35.531702+01:00", "cle": "c6a53dcfbff03a62", "secondes": 25.3, "titre": "Économie non validée après 5 essai(s)", "defauts": ["satisfaction finale de 3.53 étoiles", "pause : occupé à 4% seulement en fin de partie"]}
+{"etape": "concept", "statut": "en cours", "date": "2027-01-01T16:13:31.754373+01:00", "cle": "f3506e286a8d8a85"}
+{"etape": "concept", "statut": "faite", "date": "2027-01-01T16:13:31.759489+01:00", "cle": "f3506e286a8d8a85", "secondes": 0.0}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T16:13:31.762389+01:00", "cle": "92ecd7da6fb203b9"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T16:13:35.852383+01:00", "cle": "92ecd7da6fb203b9", "secondes": 4.1}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T16:14:09.033898+01:00", "cle": "ad0c52f221e06010"}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T16:14:09.952156+01:00", "cle": "c87725ac6848bf45"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T16:14:13.338946+01:00", "cle": "ad0c52f221e06010", "secondes": 4.3}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-01T16:14:21.021453+01:00", "cle": "c87725ac6848bf45", "secondes": 11.5}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-01T16:14:21.037246+01:00", "cle": "90bc49f5e7c52a1e"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-01T16:14:36.561954+01:00", "cle": "90bc49f5e7c52a1e", "secondes": 15.5}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-01T16:14:36.564772+01:00", "cle": "3b4298838446dc04"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-01T16:14:51.426744+01:00", "cle": "3b4298838446dc04", "secondes": 14.9}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T16:19:17.086348+01:00", "cle": "d969837313fd9bae"}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-01T16:19:40.990346+01:00", "cle": "d969837313fd9bae", "secondes": 23.9}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T16:23:51.401636+01:00", "cle": "038dced914c0076e"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-01T16:24:22.911609+01:00", "cle": "595635b0fcfb516e", "secondes": 31.5}
+{"etape": "concept", "statut": "en cours", "date": "2027-01-01T16:26:51.183933+01:00", "cle": "0cf6ddc43dcd1e6d"}
+{"etape": "concept", "statut": "faite", "date": "2027-01-01T16:26:51.188435+01:00", "cle": "0cf6ddc43dcd1e6d", "secondes": 0.0}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T16:26:51.290374+01:00", "cle": "b468c2c8626503c6"}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T16:26:53.581014+01:00", "cle": "23bdf0027b845bc5"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T16:26:54.612704+01:00", "cle": "b468c2c8626503c6", "secondes": 3.3}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-01T16:27:22.635460+01:00", "cle": "23bdf0027b845bc5", "secondes": 30.8}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-01T16:27:22.659890+01:00", "cle": "744d87768bea42a9"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-01T16:27:42.040218+01:00", "cle": "744d87768bea42a9", "secondes": 19.4}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-01T16:27:42.044352+01:00", "cle": "5419c87f2fd51a5d"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-01T16:27:54.522044+01:00", "cle": "5419c87f2fd51a5d", "secondes": 12.5}
+{"etape": "concept", "statut": "en cours", "date": "2027-01-01T16:28:14.430129+01:00", "cle": "f3506e286a8d8a85"}
+{"etape": "concept", "statut": "faite", "date": "2027-01-01T16:28:14.434527+01:00", "cle": "f3506e286a8d8a85", "secondes": 0.0}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T16:28:14.549389+01:00", "cle": "92ecd7da6fb203b9"}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T16:28:17.747112+01:00", "cle": "d969837313fd9bae"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T16:28:18.415916+01:00", "cle": "92ecd7da6fb203b9", "secondes": 3.9}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-01T16:28:58.118964+01:00", "cle": "d969837313fd9bae", "secondes": 42.9}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-01T16:28:58.151376+01:00", "cle": "b9e7e96ba1b92cbc"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-01T16:29:12.991336+01:00", "cle": "b9e7e96ba1b92cbc", "secondes": 14.9}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-01T16:29:12.996434+01:00", "cle": "b66edb966a65c283"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-01T16:29:28.514686+01:00", "cle": "b66edb966a65c283", "secondes": 15.5}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T16:29:34.641198+01:00", "cle": "ad0c52f221e06010"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T16:29:38.326058+01:00", "cle": "ad0c52f221e06010", "secondes": 3.7}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-01T16:29:38.354277+01:00", "cle": "90bc49f5e7c52a1e"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-01T16:29:53.543536+01:00", "cle": "90bc49f5e7c52a1e", "secondes": 15.2}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-01T16:29:53.548002+01:00", "cle": "3b4298838446dc04"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-01T16:30:06.852971+01:00", "cle": "3b4298838446dc04", "secondes": 13.3}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T16:30:07.347169+01:00", "cle": "d0daa4bf9fe50c3e"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-01T16:30:15.008160+01:00", "cle": "d0daa4bf9fe50c3e", "secondes": 7.7}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-01T16:48:48.580072+01:00", "cle": "4c3c709206c9c213"}
+{"etape": "paysage", "statut": "à corriger", "date": "2027-01-01T16:48:58.383981+01:00", "cle": "4c3c709206c9c213", "secondes": 9.8, "titre": "Paysage à reprendre", "defauts": ["Scénario de paysage en échec", "départ · rien à moins de 16 m autour de 22 / -124", "avant grand-rayon · rien à moins de 16 m autour de 18 / 44", "après grand-rayon · rien à moins de 16 m autour de 18 / 44"]}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T16:57:18.707700+01:00", "cle": "226fe1eb065e6758"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-01T16:57:27.900071+01:00", "cle": "3a502a12822f5f45", "secondes": 9.2}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T16:57:50.356651+01:00", "cle": "1a3c23f21b98d6b0"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-01T16:57:56.100835+01:00", "cle": "1a3c23f21b98d6b0", "secondes": 5.8}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-01T17:02:14.210171+01:00", "cle": "227c67bcacb104f9"}
+{"etape": "paysage", "statut": "à corriger", "date": "2027-01-01T17:02:23.443298+01:00", "cle": "227c67bcacb104f9", "secondes": 9.2, "titre": "Paysage à reprendre", "defauts": ["Scénario de paysage en échec", "avant grand-rayon · rien à moins de 16 m autour de 18 / 44", "après grand-rayon · rien à moins de 16 m autour de 18 / 44"]}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-01T17:08:03.072834+01:00", "cle": "f1ab531c7ea7e07e"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-01T17:08:14.453868+01:00", "cle": "f1ab531c7ea7e07e", "secondes": 11.4}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-01T17:08:14.457842+01:00", "cle": "498f6f310e081340"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-01T17:08:29.928734+01:00", "cle": "498f6f310e081340", "secondes": 15.5}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T17:08:30.598942+01:00", "cle": "7dfb2a83013be0cf"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-01T17:08:40.172403+01:00", "cle": "e8374ab9e3da99b5", "secondes": 9.6}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-01T17:48:08.516788+01:00", "cle": "437d2c301a6009f4"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-01T17:48:17.502835+01:00", "cle": "437d2c301a6009f4", "secondes": 9.0}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-01T17:48:17.505576+01:00", "cle": "2b9cb96563b7f886"}
+{"etape": "revue", "statut": "à corriger", "date": "2027-01-01T17:51:51.908024+01:00", "cle": "2b9cb96563b7f886", "secondes": 214.4, "titre": "Revue du jeu compilé", "defauts": ["Le sol ou les plantes restent en transition"]}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T17:52:36.559876+01:00", "cle": "184a7fd6a228df35"}
+{"etape": "compilation", "statut": "à corriger", "date": "2027-01-01T17:52:39.428640+01:00", "cle": "184a7fd6a228df35", "secondes": 2.9, "titre": "Unity a refusé la compilation (code 1, journal tycoon 8/unity/Fabrique/unity-revue.log)", "defauts": ["Packages/com.flo.mobile-tycoon/Park/ParkReview.cs(2397,1): error CS1022: Type or namespace definition, or end-of-file expected"]}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T17:53:20.701830+01:00", "cle": "cef3322a5112e1b6"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-01T17:53:29.591911+01:00", "cle": "59ef6256f1b41fb2", "secondes": 8.9}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-01T18:29:16.485398+01:00", "cle": "fb56393e0099f739"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-01T18:29:25.430234+01:00", "cle": "fb56393e0099f739", "secondes": 8.9}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-01T18:29:25.433157+01:00", "cle": "b3fbd2fa5878f440"}
+{"etape": "revue", "statut": "à corriger", "date": "2027-01-01T18:35:39.979689+01:00", "cle": "b3fbd2fa5878f440", "secondes": 374.5, "titre": "Revue partielle ou sans mesures", "defauts": ["Recompiler le lecteur de revue et rejouer le parcours complet."]}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-01T18:35:42.161141+01:00", "cle": "b3fbd2fa5878f440"}
+{"etape": "revue", "statut": "à corriger", "date": "2027-01-01T18:38:56.700930+01:00", "cle": "b3fbd2fa5878f440", "secondes": 194.5, "titre": "Revue partielle ou sans mesures", "defauts": ["Recompiler le lecteur de revue et rejouer le parcours complet."]}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T18:42:38.313273+01:00", "cle": "102f1cf5e51f1c45"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-01T18:42:47.157327+01:00", "cle": "7e474193b5e32353", "secondes": 8.9}
+{"etape": "concept", "statut": "en cours", "date": "2027-01-01T18:43:24.751161+01:00", "cle": "845f63d6d2f9278f"}
+{"etape": "concept", "statut": "faite", "date": "2027-01-01T18:43:24.755175+01:00", "cle": "845f63d6d2f9278f", "secondes": 0.0}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T18:43:24.849588+01:00", "cle": "506a9403511fec98"}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T18:43:27.112453+01:00", "cle": "c6bf7377f22dcddc"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T18:43:28.152553+01:00", "cle": "506a9403511fec98", "secondes": 3.3}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-01T18:43:54.575154+01:00", "cle": "c6bf7377f22dcddc", "secondes": 29.2}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-01T18:43:54.596107+01:00", "cle": "b15c53b75d16aa69"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-01T18:44:02.827585+01:00", "cle": "b15c53b75d16aa69", "secondes": 8.2}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-01T18:44:02.831581+01:00", "cle": "07ac5c6d36f62ca1"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-01T18:44:14.009053+01:00", "cle": "07ac5c6d36f62ca1", "secondes": 11.2}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T18:44:14.578092+01:00", "cle": "de36da8726c259dd"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-01T18:44:23.707878+01:00", "cle": "fc838683b33b0961", "secondes": 9.1}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T18:46:33.413437+01:00", "cle": "f046b34b68937f3c"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T18:46:36.664564+01:00", "cle": "f046b34b68937f3c", "secondes": 3.3}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-01T18:46:36.685443+01:00", "cle": "f9b6bfb3b4273675"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-01T18:46:44.660901+01:00", "cle": "f9b6bfb3b4273675", "secondes": 8.0}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-01T18:46:44.664543+01:00", "cle": "027aa91888cbde41"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-01T18:46:56.202180+01:00", "cle": "027aa91888cbde41", "secondes": 11.5}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T18:46:56.884265+01:00", "cle": "f6246a5430ad1222"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-01T18:47:04.209990+01:00", "cle": "f6246a5430ad1222", "secondes": 7.3}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-01T18:47:04.211636+01:00", "cle": "3a04a0cddf6400e4"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-01T18:47:13.625130+01:00", "cle": "3a04a0cddf6400e4", "secondes": 9.4}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-01T18:47:13.629355+01:00", "cle": "d33d22dc324196d7"}
+{"etape": "revue", "statut": "faite", "date": "2027-01-01T18:50:40.048989+01:00", "cle": "d33d22dc324196d7", "secondes": 206.4}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T19:45:55.549483+01:00", "cle": "147bf3842a0458cb"}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-01T19:45:55.750620+01:00", "cle": "147bf3842a0458cb", "secondes": 0.3}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-01T19:45:55.779034+01:00", "cle": "6f94571b8e292e8b"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-01T19:46:10.302771+01:00", "cle": "6f94571b8e292e8b", "secondes": 14.5}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-01T19:46:10.307508+01:00", "cle": "087d27d2302abca8"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-01T19:46:22.320001+01:00", "cle": "087d27d2302abca8", "secondes": 12.0}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T19:49:49.642226+01:00", "cle": "5cb75c876c495af2"}
+{"etape": "compilation", "statut": "à corriger", "date": "2027-01-01T19:49:54.745008+01:00", "cle": "5cb75c876c495af2", "secondes": 5.1, "titre": "Unity a refusé la compilation (code 1, journal tycoon 8/unity/Fabrique/unity-revue.log)", "defauts": ["executeMethod method MobileTycoon.Park.ParkAuthoring.Produce threw exception."]}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T19:50:45.427084+01:00", "cle": "cc798894828a42c0"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-01T19:50:53.396407+01:00", "cle": "cc798894828a42c0", "secondes": 8.0}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-01T19:58:43.958491+01:00", "cle": "cb63bb8c637d25c4"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-01T19:58:53.197117+01:00", "cle": "cb63bb8c637d25c4", "secondes": 9.2}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-01T19:58:55.288420+01:00", "cle": "c742997ec6dcf3c2"}
+{"etape": "revue", "statut": "faite", "date": "2027-01-01T20:02:44.654771+01:00", "cle": "c742997ec6dcf3c2", "secondes": 229.4}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T20:03:00.626174+01:00", "cle": "61a19d84c75c943c"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-01T20:03:11.490013+01:00", "cle": "7a0c718cf3a835f7", "secondes": 10.9}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-01T20:03:21.494814+01:00", "cle": "6865e8994f1df642"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-01T20:03:31.710888+01:00", "cle": "6865e8994f1df642", "secondes": 10.2}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-01T20:03:33.798794+01:00", "cle": "20eee26b6e36b67b"}
+{"etape": "revue", "statut": "faite", "date": "2027-01-01T20:10:47.827560+01:00", "cle": "20eee26b6e36b67b", "secondes": 434.0}
+{"etape": "concept", "statut": "en cours", "date": "2027-01-01T20:28:33.751562+01:00", "cle": "bc96c3813a7670b9"}
+{"etape": "concept", "statut": "faite", "date": "2027-01-01T20:28:33.757016+01:00", "cle": "bc96c3813a7670b9", "secondes": 0.0}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T20:28:33.882005+01:00", "cle": "a43cff0a1566d8b7"}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T20:28:36.723127+01:00", "cle": "33c04817a984d7b7"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T20:28:37.542037+01:00", "cle": "a43cff0a1566d8b7", "secondes": 3.7}
+{"etape": "modeles", "statut": "à corriger", "date": "2027-01-01T20:29:32.142055+01:00", "cle": "33c04817a984d7b7", "secondes": 57.7, "titre": "Registre Blender incomplet", "defauts": ["Vérifier les modèles et les textures avant la simulation."]}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T20:42:35.053393+01:00", "cle": "1798e2fd570eead2"}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T20:42:35.107080+01:00", "cle": "8821354c8d592f63"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T20:42:39.391637+01:00", "cle": "1798e2fd570eead2", "secondes": 4.3}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-01T20:43:45.973024+01:00", "cle": "8821354c8d592f63", "secondes": 71.0}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-01T20:43:45.999178+01:00", "cle": "82543b603a56a430"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-01T20:43:54.219737+01:00", "cle": "82543b603a56a430", "secondes": 8.2}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-01T20:43:54.224131+01:00", "cle": "0785fa160a90214a"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-01T20:44:07.586145+01:00", "cle": "0785fa160a90214a", "secondes": 13.4}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T20:45:51.402940+01:00", "cle": "cefcfc6a07416261"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-01T20:46:01.828496+01:00", "cle": "76a4fd1bfb3966f8", "secondes": 10.4}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-01T20:46:17.741689+01:00", "cle": "42fb3183ab6862f1"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-01T20:46:27.773774+01:00", "cle": "42fb3183ab6862f1", "secondes": 10.0}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-01T20:46:30.384253+01:00", "cle": "c91970f7e9e147d7"}
+{"etape": "revue", "statut": "faite", "date": "2027-01-01T20:50:01.544398+01:00", "cle": "c91970f7e9e147d7", "secondes": 211.2}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T20:53:50.192852+01:00", "cle": "61d6a030c843deee"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T20:53:54.421977+01:00", "cle": "61d6a030c843deee", "secondes": 4.2}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-01T20:53:54.446757+01:00", "cle": "55bbc9cdaae9e8e6"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-01T20:54:04.637655+01:00", "cle": "55bbc9cdaae9e8e6", "secondes": 10.2}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-01T20:54:04.642188+01:00", "cle": "64c3963a1ec9989f"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-01T20:54:16.825249+01:00", "cle": "64c3963a1ec9989f", "secondes": 12.2}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T20:54:17.501952+01:00", "cle": "72bfc8ce7c8926bd"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-01T20:54:26.086621+01:00", "cle": "fcf4536e9ff97161", "secondes": 8.6}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-01T20:54:43.765063+01:00", "cle": "88e0e37f3bdfe5fe"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-01T20:54:53.891206+01:00", "cle": "88e0e37f3bdfe5fe", "secondes": 10.1}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-01T20:55:05.869400+01:00", "cle": "4a957e832ba86910"}
+{"etape": "revue", "statut": "à corriger", "date": "2027-01-01T20:59:10.237232+01:00", "cle": "4a957e832ba86910", "secondes": 244.4, "titre": "Revue du jeu compilé", "defauts": ["486×864 · carte · bouton journal · « Carnet » touche l’icône (0.7 px)", "486×864 · carte · bouton facilities · « Parc » touche l’icône (0.7 px)", "486×864 · ticket inactif · bouton journal · « Carnet » touche l’icône (0.7 px)", "486×864 · ticket inactif · bouton facilities · « Parc » touche l’icône (0.7 px)", "486×864 · ticket actif · bouton journal · « Carnet » touche l’icône (0.7 px)", "486×864 · ticket actif · bouton facilities · « Parc » touche l’icône (0.7 px)", "486×864 · carte déplacée · bouton journal · « Carnet » touche l’icône (0.7 px)", "486×864 · carte déplacée · bouton facilities · « Parc » touche l’icône (0.7 px)", "390×844 · carte · bouton journal · « Carnet » touche l’icône (0.9 px)", "390×844 · carte · bouton facilities · « Parc » touche l’icône (0.9 px)", "390×844 · ticket inactif · bouton journal · « Carnet » touche l’icône (0.9 px)", "390×844 · ticket inactif · bouton facilities · « Parc » touche l’icône (0.9 px)", "390×844 · ticket actif · bouton journal · « Carnet » touche l’icône (0.9 px)", "390×844 · ticket actif · bouton facilities · « Parc » touche l’icône (0.9 px)", "390×844 · carte déplacée · bouton journal · « Carnet » touche l’icône (0.9 px)", "390×844 · carte déplacée · bouton facilities · « Parc » touche l’icône (0.9 px)", "360×640 · carte · bouton journal · « Carnet » touche l’icône (1.0 px)", "360×640 · carte · bouton facilities · « Parc » touche l’icône (1.0 px)", "360×640 · ticket inactif · bouton journal · « Carnet » touche l’icône (1.0 px)", "360×640 · ticket inactif · bouton facilities · « Parc » touche l’icône (1.0 px)", "360×640 · ticket actif · bouton journal · « Carnet » touche l’icône (1.0 px)", "360×640 · ticket actif · bouton facilities · « Parc » touche l’icône (1.0 px)", "360×640 · carte déplacée · bouton journal · « Carnet » touche l’icône (1.0 px)", "360×640 · carte déplacée · bouton facilities · « Parc » touche l’icône (1.0 px)"]}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-01T20:59:12.407830+01:00", "cle": "4a957e832ba86910"}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T21:07:24.161694+01:00", "cle": "7b0bfe858befcf79"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-01T21:07:30.792797+01:00", "cle": "c05e9233d07ceef8", "secondes": 6.6}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-01T21:07:32.963425+01:00", "cle": "a3a26b0a7d0dd539"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-01T21:07:42.400963+01:00", "cle": "a3a26b0a7d0dd539", "secondes": 9.4}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-01T21:07:44.506962+01:00", "cle": "447b3669e2ecbd67"}
+{"etape": "revue", "statut": "faite", "date": "2027-01-01T21:11:10.909035+01:00", "cle": "447b3669e2ecbd67", "secondes": 206.4}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T21:16:18.514664+01:00", "cle": "95429eef04ded850"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-01T21:16:26.616545+01:00", "cle": "8e521d0979971240", "secondes": 8.1}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-01T21:16:28.727023+01:00", "cle": "3c58fc2900cff6cd"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-01T21:16:38.245862+01:00", "cle": "3c58fc2900cff6cd", "secondes": 9.5}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-01T21:16:40.313304+01:00", "cle": "187b0a2b57ca5439"}
+{"etape": "revue", "statut": "faite", "date": "2027-01-01T21:20:06.841675+01:00", "cle": "187b0a2b57ca5439", "secondes": 206.5}
+{"etape": "concept", "statut": "en cours", "date": "2027-01-01T21:33:16.955560+01:00", "cle": "8fd8088a38ec3801"}
+{"etape": "concept", "statut": "faite", "date": "2027-01-01T21:33:16.963771+01:00", "cle": "8fd8088a38ec3801", "secondes": 0.0}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T21:33:17.188195+01:00", "cle": "35430ebee5bdd67b"}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T21:33:17.651620+01:00", "cle": "ecf9d7189ba337bd"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T21:33:22.523038+01:00", "cle": "35430ebee5bdd67b", "secondes": 5.4}
+{"etape": "modeles", "statut": "à corriger", "date": "2027-01-01T21:34:23.549842+01:00", "cle": "ecf9d7189ba337bd", "secondes": 66.3, "titre": "Modèles à corriger", "defauts": ["caddies N3 : monte à 7.5 m pour 6.4 prévus"]}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T21:34:42.519592+01:00", "cle": "104c85e2b3891698"}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T21:34:42.850720+01:00", "cle": "3b62d1c58099ee6d"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T21:34:49.530163+01:00", "cle": "104c85e2b3891698", "secondes": 7.1}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-01T21:35:16.012374+01:00", "cle": "3b62d1c58099ee6d", "secondes": 33.5}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-01T21:35:16.062264+01:00", "cle": "2067caad550fdefd"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-01T21:35:30.112747+01:00", "cle": "2067caad550fdefd", "secondes": 14.1}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-01T21:35:30.118053+01:00", "cle": "0a9fb12514d9869b"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-01T21:35:42.181983+01:00", "cle": "0a9fb12514d9869b", "secondes": 12.1}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T21:40:43.912574+01:00", "cle": "bed1fa35cb1cdf34"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-01T21:40:55.595107+01:00", "cle": "ec9b0a1c3a855d56", "secondes": 11.7}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-01T21:42:36.143010+01:00", "cle": "23e1a59ebf946b5b"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-01T21:42:45.197896+01:00", "cle": "23e1a59ebf946b5b", "secondes": 9.1}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T21:43:04.653812+01:00", "cle": "95de00f2294b54ac"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-01T21:43:10.637898+01:00", "cle": "95de00f2294b54ac", "secondes": 6.0}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-01T21:43:12.777127+01:00", "cle": "540fa546d041de99"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-01T21:43:22.122898+01:00", "cle": "540fa546d041de99", "secondes": 9.3}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-01T21:43:24.203059+01:00", "cle": "e16a9cb420ad1478"}
+{"etape": "revue", "statut": "faite", "date": "2027-01-01T21:47:14.201123+01:00", "cle": "e16a9cb420ad1478", "secondes": 230.0}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T21:51:50.648123+01:00", "cle": "ff5a15e3994afccc"}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-01T21:52:58.711106+01:00", "cle": "ff5a15e3994afccc", "secondes": 68.1}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T21:56:59.816410+01:00", "cle": "c40be4f5e162ab2e"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-01T21:57:10.668167+01:00", "cle": "6f2680e9a91b44db", "secondes": 10.9}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-01T21:57:12.948402+01:00", "cle": "74b759472c7094e9"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-01T21:57:22.987111+01:00", "cle": "74b759472c7094e9", "secondes": 10.0}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-01T21:57:25.130616+01:00", "cle": "1a786c16cf08aaab"}
+{"etape": "revue", "statut": "faite", "date": "2027-01-01T22:00:54.436289+01:00", "cle": "1a786c16cf08aaab", "secondes": 209.3}
+{"etape": "concept", "statut": "en cours", "date": "2027-01-01T22:20:03.312469+01:00", "cle": "8fe8e975ee24a166"}
+{"etape": "concept", "statut": "faite", "date": "2027-01-01T22:20:03.317997+01:00", "cle": "bde0579f963065a7", "secondes": 0.0}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T22:20:03.434374+01:00", "cle": "e392af1f85989bff"}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T22:20:05.676440+01:00", "cle": "d1aa90f9f1f36b51"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T22:20:07.019317+01:00", "cle": "e392af1f85989bff", "secondes": 3.6}
+{"etape": "modeles", "statut": "à corriger", "date": "2027-01-01T22:21:12.461537+01:00", "cle": "d1aa90f9f1f36b51", "secondes": 68.4, "titre": "Modèles à corriger", "defauts": ["parking N3 : silhouette presque identique au niveau précédent (5.1%)", "pause N3 : silhouette presque identique au niveau précédent (6% changé)", "pause N5 : silhouette presque identique au niveau précédent (9% changé)"]}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T22:21:49.052903+01:00", "cle": "fe23067bf2157b32"}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T22:21:50.036844+01:00", "cle": "99c7f7db168ee10e"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T22:21:52.776419+01:00", "cle": "fe23067bf2157b32", "secondes": 3.7}
+{"etape": "modeles", "statut": "à corriger", "date": "2027-01-01T22:22:05.806615+01:00", "cle": "99c7f7db168ee10e", "secondes": 16.8, "titre": "Modèles à corriger", "defauts": ["pause N3 : silhouette presque identique au niveau précédent (10% changé)", "pause N5 : silhouette presque identique au niveau précédent (10% changé)"]}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T22:22:43.834999+01:00", "cle": "42bac174ce790b98"}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T22:22:44.652029+01:00", "cle": "aa722f9ee7e313ce"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T22:22:47.451702+01:00", "cle": "42bac174ce790b98", "secondes": 3.6}
+{"etape": "modeles", "statut": "à corriger", "date": "2027-01-01T22:23:00.124248+01:00", "cle": "aa722f9ee7e313ce", "secondes": 16.3, "titre": "Modèles à corriger", "defauts": ["pause N5 : silhouette presque identique au niveau précédent (11% changé)"]}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T22:23:06.302103+01:00", "cle": "94fc6d58652a07dc"}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-01T22:23:18.546335+01:00", "cle": "94fc6d58652a07dc", "secondes": 12.3}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-01T22:23:18.572278+01:00", "cle": "e4ca3e5a32747ece"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-01T22:23:35.397868+01:00", "cle": "e4ca3e5a32747ece", "secondes": 16.8}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-01T22:23:35.402538+01:00", "cle": "ad39c310ea445707"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-01T22:23:48.161064+01:00", "cle": "ad39c310ea445707", "secondes": 12.8}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T22:29:17.615216+01:00", "cle": "41f9cb5fc0f64798"}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-01T22:29:30.132416+01:00", "cle": "41f9cb5fc0f64798", "secondes": 12.6}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T22:31:51.784650+01:00", "cle": "fd95c4a4bc8b7957"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-01T22:32:02.929440+01:00", "cle": "d349a65d143e8ce1", "secondes": 11.2}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-01T22:32:50.029022+01:00", "cle": "11e00a346b5649db"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-01T22:33:00.071017+01:00", "cle": "11e00a346b5649db", "secondes": 10.0}
+{"etape": "concept", "statut": "en cours", "date": "2027-01-01T22:36:22.651632+01:00", "cle": "eb8d30985fa3a8bd"}
+{"etape": "concept", "statut": "faite", "date": "2027-01-01T22:36:22.656851+01:00", "cle": "eb8d30985fa3a8bd", "secondes": 0.0}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T22:36:22.788068+01:00", "cle": "f3c12686d916384e"}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T22:36:24.994056+01:00", "cle": "8e75169e92551e13"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T22:36:26.565002+01:00", "cle": "f3c12686d916384e", "secondes": 3.8}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-01T22:37:37.499060+01:00", "cle": "8e75169e92551e13", "secondes": 74.1}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-01T22:37:37.525060+01:00", "cle": "b43c69f009a35743"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-01T22:37:55.259311+01:00", "cle": "b43c69f009a35743", "secondes": 17.7}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-01T22:37:55.263746+01:00", "cle": "183462030acc7439"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-01T22:38:07.788097+01:00", "cle": "183462030acc7439", "secondes": 12.5}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T22:38:23.533943+01:00", "cle": "01d0f3978dc158e6"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T22:38:27.195209+01:00", "cle": "01d0f3978dc158e6", "secondes": 3.7}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-01T22:38:27.216020+01:00", "cle": "275c08967139dda3"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-01T22:38:44.542479+01:00", "cle": "275c08967139dda3", "secondes": 17.3}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-01T22:38:44.546468+01:00", "cle": "77d2a8cb76e4727e"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-01T22:38:56.873026+01:00", "cle": "77d2a8cb76e4727e", "secondes": 12.3}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T22:44:14.572163+01:00", "cle": "44ce50c2646931f0"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-01T22:44:24.062935+01:00", "cle": "44ce50c2646931f0", "secondes": 9.5}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-01T22:44:25.986288+01:00", "cle": "0cc99556e2b61af9"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-01T22:44:36.456234+01:00", "cle": "0cc99556e2b61af9", "secondes": 10.5}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-01T22:44:46.322918+01:00", "cle": "f6704ba125d178d6"}
+{"etape": "revue", "statut": "à corriger", "date": "2027-01-01T22:55:24.174544+01:00", "cle": "f6704ba125d178d6", "secondes": 637.9, "titre": "La revue a perdu le premier plan trois fois", "defauts": ["Laisser la fenêtre du jeu devant pendant environ une minute et demie, puis relancer la même commande."]}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-01T22:55:25.940768+01:00", "cle": "f6704ba125d178d6"}
+{"etape": "revue", "statut": "faite", "date": "2027-01-01T22:58:55.198638+01:00", "cle": "f6704ba125d178d6", "secondes": 209.3}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T23:03:12.187925+01:00", "cle": "d1f577c58ee4f4fb"}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-01T23:03:19.476971+01:00", "cle": "d1f577c58ee4f4fb", "secondes": 7.4}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-01T23:03:19.503304+01:00", "cle": "49d83bbb844e58e4"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-01T23:03:29.295594+01:00", "cle": "49d83bbb844e58e4", "secondes": 9.8}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-01T23:03:29.300009+01:00", "cle": "be781e4d926be49d"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-01T23:03:41.520219+01:00", "cle": "be781e4d926be49d", "secondes": 12.2}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T23:04:34.452460+01:00", "cle": "7b4cb797a799a43b"}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-01T23:04:40.901991+01:00", "cle": "7b4cb797a799a43b", "secondes": 6.5}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-01T23:04:40.924841+01:00", "cle": "cd270122b1f33347"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-01T23:04:58.718888+01:00", "cle": "cd270122b1f33347", "secondes": 17.8}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-01T23:04:58.723267+01:00", "cle": "75155f22a763ebfb"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-01T23:05:10.882329+01:00", "cle": "75155f22a763ebfb", "secondes": 12.2}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T23:05:54.799469+01:00", "cle": "9f5a7af6b4bb577d"}
+{"etape": "compilation", "statut": "à corriger", "date": "2027-01-01T23:05:58.267606+01:00", "cle": "9f5a7af6b4bb577d", "secondes": 3.5, "titre": "Unity a refusé la compilation (code 1, journal tycoon 8/unity/Fabrique/unity-revue.log)", "defauts": ["Packages/com.flo.mobile-tycoon/Park/ParkReview.cs(2074,26): error CS0136: A local or parameter named 'f' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter", "Packages/com.flo.mobile-tycoon/Park/ParkReview.cs(2084,25): error CS0136: A local or parameter named 'f' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter"]}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T23:06:14.890198+01:00", "cle": "76218511e403f6c8"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-01T23:06:24.463955+01:00", "cle": "6348d87f936e74f8", "secondes": 9.6}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-01T23:10:42.434811+01:00", "cle": "b03b77c50e7e502b"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-01T23:10:52.527932+01:00", "cle": "b03b77c50e7e502b", "secondes": 10.1}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-01T23:10:54.301884+01:00", "cle": "74d92c07b5943bcd"}
+{"etape": "revue", "statut": "faite", "date": "2027-01-01T23:14:27.388737+01:00", "cle": "74d92c07b5943bcd", "secondes": 213.1}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-01T23:18:38.249477+01:00", "cle": "ba4d5a573b28b956"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-01T23:18:48.375032+01:00", "cle": "96bb4179880dd2bf", "secondes": 10.1}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-01T23:18:50.440088+01:00", "cle": "62cf7766cb4620c9"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-01T23:19:01.063846+01:00", "cle": "62cf7766cb4620c9", "secondes": 10.6}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-01T23:19:02.985345+01:00", "cle": "a8d390abc55f9f10"}
+{"etape": "revue", "statut": "faite", "date": "2027-01-01T23:22:33.267671+01:00", "cle": "a8d390abc55f9f10", "secondes": 210.3}
+{"etape": "concept", "statut": "en cours", "date": "2027-01-01T23:36:09.058988+01:00", "cle": "3134db0c0faec7b8"}
+{"etape": "concept", "statut": "faite", "date": "2027-01-01T23:36:09.064277+01:00", "cle": "3134db0c0faec7b8", "secondes": 0.0}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T23:36:09.234206+01:00", "cle": "79c41b8216e240e3"}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T23:36:11.397416+01:00", "cle": "dbca4fde8f708f0d"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T23:36:13.136303+01:00", "cle": "79c41b8216e240e3", "secondes": 3.9}
+{"etape": "modeles", "statut": "à corriger", "date": "2027-01-01T23:37:26.953475+01:00", "cle": "dbca4fde8f708f0d", "secondes": 77.1, "titre": "Modèles à corriger", "defauts": ["caddies N3 : monte à 7.5 m pour 6.4 prévus", "personnages, ronde, grand-rayon, pause, jouets · Blender a quitté avec le code 1", "", "FBX export starting... 'tycoon 8/unity/Assets/Jeu/Modeles/ville-18.fbx.part'", "export finished in 0.0088 sec.", "", "Error: script failed, file: 'tycoon 8/tools/IDLE_GAME_FACTORY/atelier/batir.py', exiting.", "Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:21)", "", "Blender quit"]}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-01T23:47:23.013015+01:00", "cle": "a624eecd9526aa02"}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-01T23:47:24.643274+01:00", "cle": "2613cefd93805f36"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-01T23:47:27.019311+01:00", "cle": "a624eecd9526aa02", "secondes": 4.0}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-01T23:48:53.311422+01:00", "cle": "2613cefd93805f36", "secondes": 90.4}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-01T23:48:53.339528+01:00", "cle": "238a438236d9efa0"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-01T23:49:07.239245+01:00", "cle": "238a438236d9efa0", "secondes": 13.9}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-01T23:49:07.244253+01:00", "cle": "b7524f835c049f85"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-01T23:49:20.873231+01:00", "cle": "b7524f835c049f85", "secondes": 13.6}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-02T00:04:15.883572+01:00", "cle": "9212391d8026b22d"}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-02T00:05:33.215910+01:00", "cle": "9212391d8026b22d", "secondes": 77.4}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-02T00:11:54.201786+01:00", "cle": "7e55c2fd100e2c11"}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-02T00:13:06.830138+01:00", "cle": "7e55c2fd100e2c11", "secondes": 72.7}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-02T00:13:06.855759+01:00", "cle": "1a5cebd01ce5a3b1"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-02T00:13:21.611339+01:00", "cle": "1a5cebd01ce5a3b1", "secondes": 14.8}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-02T00:13:21.616290+01:00", "cle": "3f5df02c81833e18"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-02T00:13:34.130808+01:00", "cle": "3f5df02c81833e18", "secondes": 12.5}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-02T00:18:48.816857+01:00", "cle": "9e08d7be28711d42"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-02T00:18:58.869032+01:00", "cle": "9e08d7be28711d42", "secondes": 10.1}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-02T00:20:49.231766+01:00", "cle": "a96aaedc754b5efd"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-02T00:20:59.357093+01:00", "cle": "a96aaedc754b5efd", "secondes": 10.1}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-02T00:21:01.161400+01:00", "cle": "e0c526b9c5f8da70"}
+{"etape": "revue", "statut": "faite", "date": "2027-01-02T00:24:34.501147+01:00", "cle": "e0c526b9c5f8da70", "secondes": 213.3}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-02T00:34:49.535509+01:00", "cle": "e743b90b7d35d6fc"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-02T00:34:59.714944+01:00", "cle": "7631d3e732ff92e4", "secondes": 10.2}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-02T00:35:01.624410+01:00", "cle": "7df0a6476165a2f4"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-02T00:35:12.079028+01:00", "cle": "7df0a6476165a2f4", "secondes": 10.5}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-02T00:35:13.856221+01:00", "cle": "51431e0ccf52567a"}
+{"etape": "revue", "statut": "faite", "date": "2027-01-02T00:38:45.239934+01:00", "cle": "51431e0ccf52567a", "secondes": 211.4}
+{"etape": "livraison", "statut": "en cours", "date": "2027-01-02T00:46:56.404974+01:00", "cle": "c889e758faedc72c"}
+{"etape": "livraison", "statut": "faite", "date": "2027-01-02T00:47:13.217788+01:00", "cle": "c889e758faedc72c", "secondes": 16.8}
+{"etape": "concept", "statut": "en cours", "date": "2027-01-02T11:14:03.816944+01:00", "cle": "1002fcbe715e86fc"}
+{"etape": "concept", "statut": "faite", "date": "2027-01-02T11:14:03.821703+01:00", "cle": "1002fcbe715e86fc", "secondes": 0.0}
+{"etape": "sons", "statut": "en cours", "date": "2027-01-02T11:14:03.980647+01:00", "cle": "bdc4a944861ae098"}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-02T11:14:03.988806+01:00", "cle": "5d20141db71af2de"}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-02T11:14:06.738260+01:00", "cle": "a5cc25c51711f8f6"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-02T11:14:07.984174+01:00", "cle": "5d20141db71af2de", "secondes": 4.0}
+{"etape": "sons", "statut": "faite", "date": "2027-01-02T11:14:08.407339+01:00", "cle": "bdc4a944861ae098", "secondes": 4.5}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-02T11:14:21.541972+01:00", "cle": "a5cc25c51711f8f6", "secondes": 16.8}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-02T11:14:21.566225+01:00", "cle": "afa1a5a74277f41f"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-02T11:14:36.086310+01:00", "cle": "afa1a5a74277f41f", "secondes": 14.5}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-02T11:14:36.090550+01:00", "cle": "dcb9779833089bfd"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-02T11:14:48.697294+01:00", "cle": "dcb9779833089bfd", "secondes": 12.6}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-02T11:14:49.453242+01:00", "cle": "975533c8a654b9a5"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-02T11:15:01.061245+01:00", "cle": "0a075357a67e51e3", "secondes": 11.6}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-02T11:15:34.043353+01:00", "cle": "9cef2517cebc0a6f"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-02T11:15:38.006379+01:00", "cle": "9cef2517cebc0a6f", "secondes": 4.0}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-02T11:15:38.028139+01:00", "cle": "c0374e6e7fb71009"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-02T11:15:52.048364+01:00", "cle": "c0374e6e7fb71009", "secondes": 14.0}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-02T11:15:52.053113+01:00", "cle": "9a0bbc1e102df449"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-02T11:16:05.499952+01:00", "cle": "9a0bbc1e102df449", "secondes": 13.4}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-02T11:16:06.259405+01:00", "cle": "e00869827008ad81"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-02T11:16:14.220159+01:00", "cle": "e00869827008ad81", "secondes": 8.0}
+{"etape": "concept", "statut": "en cours", "date": "2027-01-02T11:16:52.105139+01:00", "cle": "8027a3f82d2c09f6"}
+{"etape": "concept", "statut": "faite", "date": "2027-01-02T11:16:52.109960+01:00", "cle": "8027a3f82d2c09f6", "secondes": 0.0}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-02T11:16:52.246386+01:00", "cle": "5d20141db71af2de"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-02T11:16:56.166082+01:00", "cle": "5d20141db71af2de", "secondes": 3.9}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-02T11:16:56.189906+01:00", "cle": "cb249d5e4f9f613c"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-02T11:17:11.449222+01:00", "cle": "cb249d5e4f9f613c", "secondes": 15.3}
+{"etape": "carte", "statut": "en cours", "date": "2027-01-02T11:17:16.283625+01:00", "cle": "9cef2517cebc0a6f"}
+{"etape": "carte", "statut": "faite", "date": "2027-01-02T11:17:20.065238+01:00", "cle": "9cef2517cebc0a6f", "secondes": 3.8}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-02T11:17:20.087506+01:00", "cle": "d0c0a2b85ca983fa"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-02T11:17:35.961068+01:00", "cle": "d0c0a2b85ca983fa", "secondes": 15.9}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-02T11:17:35.965896+01:00", "cle": "b9cf31f9ed29d92e"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-02T11:17:51.186244+01:00", "cle": "b9cf31f9ed29d92e", "secondes": 15.2}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-02T11:17:51.980067+01:00", "cle": "08e85755e78a5bb3"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-02T11:17:59.637555+01:00", "cle": "08e85755e78a5bb3", "secondes": 7.7}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-02T11:18:01.481208+01:00", "cle": "a20cb6b586725498"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-02T11:18:11.678707+01:00", "cle": "a20cb6b586725498", "secondes": 10.2}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-02T11:18:13.409533+01:00", "cle": "e5513778e91c0b2b"}
+{"etape": "revue", "statut": "faite", "date": "2027-01-02T11:21:45.188867+01:00", "cle": "e5513778e91c0b2b", "secondes": 211.8}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-02T11:30:32.072836+01:00", "cle": "f4cf448d250f8433"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-02T11:30:49.165515+01:00", "cle": "f4cf448d250f8433", "secondes": 17.1}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-02T11:30:49.170645+01:00", "cle": "824ac2b63b70bf54"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-02T11:31:04.075693+01:00", "cle": "824ac2b63b70bf54", "secondes": 14.9}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-02T11:31:04.953437+01:00", "cle": "b975312846ca677b"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-02T11:31:16.764253+01:00", "cle": "4b0b8a79b70c6f47", "secondes": 11.8}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-02T11:33:28.993937+01:00", "cle": "5750ed1e45a0ecc0"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-02T11:33:40.297605+01:00", "cle": "5750ed1e45a0ecc0", "secondes": 11.3}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-02T11:33:42.708260+01:00", "cle": "8d93a7aa1bdc2da1"}
+{"etape": "revue", "statut": "à corriger", "date": "2027-01-02T11:37:53.424946+01:00", "cle": "8d93a7aa1bdc2da1", "secondes": 250.7, "titre": "Revue du jeu compilé", "defauts": ["Le véhicule de visite traverse le car · arrivée"]}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-02T11:37:57.048064+01:00", "cle": "8d93a7aa1bdc2da1"}
+{"etape": "revue", "statut": "à corriger", "date": "2027-01-02T11:46:12.093379+01:00", "cle": "8d93a7aa1bdc2da1", "secondes": 495.0, "titre": "Revue du jeu compilé", "defauts": ["Le véhicule de visite traverse le car · arrivée", "360×640 texte agrandi · suivi · texte coupé « Vers Accueil caddies » (179 pour 167)"]}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-02T11:48:55.994055+01:00", "cle": "1369f54452b94202"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-02T11:49:06.415307+01:00", "cle": "c598cc01f80b73bd", "secondes": 10.4}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-02T12:43:55.475537+01:00", "cle": "1b729edc7293e254"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-02T12:44:05.333671+01:00", "cle": "1b729edc7293e254", "secondes": 9.9}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-02T12:44:06.992983+01:00", "cle": "d3ceb2bc3ff9b87f"}
+{"etape": "revue", "statut": "faite", "date": "2027-01-02T12:47:43.077242+01:00", "cle": "d3ceb2bc3ff9b87f", "secondes": 216.1}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-02T12:56:28.184304+01:00", "cle": "e15a9845af19b9dd"}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-02T12:56:47.504858+01:00", "cle": "e15a9845af19b9dd", "secondes": 19.4}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-02T13:01:14.308453+01:00", "cle": "39f041c0fce70871"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-02T13:01:24.237968+01:00", "cle": "1dffc8be0674922f", "secondes": 9.9}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-02T14:05:15.088897+01:00", "cle": "25bc2a34a8adfce7"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-02T14:05:24.890693+01:00", "cle": "25bc2a34a8adfce7", "secondes": 9.8}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-02T14:05:26.546270+01:00", "cle": "3dae91f2fd7366c8"}
+{"etape": "revue", "statut": "faite", "date": "2027-01-02T14:09:06.354284+01:00", "cle": "3dae91f2fd7366c8", "secondes": 219.8}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-02T14:19:07.429550+01:00", "cle": "7df295adf8e96731"}
+{"etape": "economie", "statut": "à corriger", "date": "2027-01-02T14:19:27.110002+01:00", "cle": "7df295adf8e96731", "secondes": 19.7, "titre": "Économie non validée après 4 essai(s)", "defauts": ["grand-rayon : occupé à 14% seulement en fin de partie"]}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-02T14:19:37.744754+01:00", "cle": "5823a0ff4249963a"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-02T14:19:51.401479+01:00", "cle": "5823a0ff4249963a", "secondes": 13.7}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-02T14:19:51.887102+01:00", "cle": "b0002311eeaefd3c"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-02T14:20:03.119934+01:00", "cle": "b0002311eeaefd3c", "secondes": 11.2}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-02T14:20:03.600632+01:00", "cle": "ae17325e08af372b"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-02T14:20:14.735838+01:00", "cle": "ae17325e08af372b", "secondes": 11.1}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-02T14:20:21.097020+01:00", "cle": "b0002311eeaefd3c"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-02T14:20:31.490285+01:00", "cle": "b0002311eeaefd3c", "secondes": 10.4}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-02T14:20:31.494308+01:00", "cle": "bf54d1d95c4380ef"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-02T14:20:44.695581+01:00", "cle": "bf54d1d95c4380ef", "secondes": 13.2}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-02T14:20:53.794747+01:00", "cle": "658d2d2f74865789"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-02T14:21:04.665825+01:00", "cle": "1729403419769560", "secondes": 10.9}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-02T15:09:02.205468+01:00", "cle": "67d8edce7329d6e2"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-02T15:09:12.028049+01:00", "cle": "67d8edce7329d6e2", "secondes": 9.8}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-02T15:09:13.680032+01:00", "cle": "c103bd310e8a496b"}
+{"etape": "revue", "statut": "faite", "date": "2027-01-02T15:12:53.269926+01:00", "cle": "c103bd310e8a496b", "secondes": 219.6}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-02T15:24:38.612542+01:00", "cle": "1c1c4dc348b7206e"}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-02T15:25:55.922495+01:00", "cle": "1c1c4dc348b7206e", "secondes": 77.4}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-02T15:25:55.947060+01:00", "cle": "6478f41e3983d2a1"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-02T15:26:07.579761+01:00", "cle": "6478f41e3983d2a1", "secondes": 11.6}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-02T15:26:07.584371+01:00", "cle": "f47571fd3cdea162"}
+{"etape": "epreuves", "statut": "à corriger", "date": "2027-01-02T15:26:17.355472+01:00", "cle": "f47571fd3cdea162", "secondes": 9.8, "titre": "Simulation à corriger", "defauts": ["un visiteur saute de 0.59 m d'une image à l'autre (Queue caddies)"]}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-02T15:26:36.877685+01:00", "cle": "3162492514fff071"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-02T15:26:47.441597+01:00", "cle": "3162492514fff071", "secondes": 10.6}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-02T15:26:47.444324+01:00", "cle": "56271d5625408fcd"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-02T15:27:00.866007+01:00", "cle": "56271d5625408fcd", "secondes": 13.4}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-02T15:30:25.625485+01:00", "cle": "20844932f78dfaec"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-02T15:30:37.856100+01:00", "cle": "543c55d7173aa0bb", "secondes": 12.2}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-02T15:48:23.626951+01:00", "cle": "1218740c7dd745a7"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-02T15:48:33.442769+01:00", "cle": "1218740c7dd745a7", "secondes": 9.8}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-02T15:48:35.118715+01:00", "cle": "4d33ffa0f859630f"}
+{"etape": "revue", "statut": "faite", "date": "2027-01-02T15:52:15.740423+01:00", "cle": "4d33ffa0f859630f", "secondes": 220.6}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-02T15:58:01.632662+01:00", "cle": "4c95dae0397decc4"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-02T15:58:12.988751+01:00", "cle": "4c95dae0397decc4", "secondes": 11.4}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-02T15:58:12.993734+01:00", "cle": "b6cdbc18aebb20f2"}
+{"etape": "epreuves", "statut": "à corriger", "date": "2027-01-02T15:58:23.659927+01:00", "cle": "b6cdbc18aebb20f2", "secondes": 10.7, "titre": "Simulation à corriger", "defauts": ["un visiteur saute de 0.50 m d'une image à l'autre (Shuttle )"]}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-02T15:58:33.930030+01:00", "cle": "de59c4076a7023cb"}
+{"etape": "economie", "statut": "à corriger", "date": "2027-01-02T15:58:34.952020+01:00", "cle": "de59c4076a7023cb", "secondes": 1.0, "titre": "Le moteur ne compile pas", "defauts": ["tycoon 8/tools/MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSession.Visitors.cs(561,16): error CS0111: Le type 'ParkSession' définit déjà un membre appelé 'OnPath' avec les mêmes types de paramètre [tycoon 8/tools/IDLE_GAME_FACTORY/banc/banc.csproj]"]}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-02T15:58:40.018586+01:00", "cle": "054cdc493081865a"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-02T15:58:51.100225+01:00", "cle": "054cdc493081865a", "secondes": 11.1}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-02T15:58:51.103431+01:00", "cle": "83f73cac6eb91cb6"}
+{"etape": "epreuves", "statut": "à corriger", "date": "2027-01-02T15:59:01.441131+01:00", "cle": "83f73cac6eb91cb6", "secondes": 10.3, "titre": "Simulation à corriger", "defauts": ["un visiteur saute de 0.13 m d'une image à l'autre (Walk surgeles)"]}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-02T15:59:12.638321+01:00", "cle": "1d71d4728cf1c748"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-02T15:59:24.257385+01:00", "cle": "1d71d4728cf1c748", "secondes": 11.6}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-02T15:59:24.260304+01:00", "cle": "1711707fcc1ca8e5"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-02T15:59:37.557859+01:00", "cle": "1711707fcc1ca8e5", "secondes": 13.3}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-02T15:59:47.895245+01:00", "cle": "54e9ef82518e9f3b"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-02T15:59:57.694885+01:00", "cle": "361b451d8dca6b27", "secondes": 9.8}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-02T16:09:37.371182+01:00", "cle": "d744230d28e57616"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-02T16:09:47.213524+01:00", "cle": "d744230d28e57616", "secondes": 9.8}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-02T16:09:48.873634+01:00", "cle": "83a16ac7428f5e7a"}
+{"etape": "revue", "statut": "faite", "date": "2027-01-02T16:13:29.816968+01:00", "cle": "83a16ac7428f5e7a", "secondes": 220.9}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-02T16:18:46.318607+01:00", "cle": "a118465045269754"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-02T16:18:56.479988+01:00", "cle": "75f026c848d8135f", "secondes": 10.2}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-02T16:27:07.762986+01:00", "cle": "ecba135de482406b"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-02T16:27:17.523179+01:00", "cle": "ecba135de482406b", "secondes": 9.8}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-02T16:27:19.169448+01:00", "cle": "fab5223cae97362a"}
+{"etape": "revue", "statut": "faite", "date": "2027-01-02T16:31:00.460210+01:00", "cle": "fab5223cae97362a", "secondes": 221.3}
+{"etape": "modeles", "statut": "en cours", "date": "2027-01-02T16:39:56.283657+01:00", "cle": "18f03afdc456d0ba"}
+{"etape": "modeles", "statut": "faite", "date": "2027-01-02T16:41:14.198206+01:00", "cle": "18f03afdc456d0ba", "secondes": 78.0}
+{"etape": "economie", "statut": "en cours", "date": "2027-01-02T16:41:14.220248+01:00", "cle": "cb2ada26fc28e44c"}
+{"etape": "economie", "statut": "faite", "date": "2027-01-02T16:41:35.243002+01:00", "cle": "cb2ada26fc28e44c", "secondes": 21.0}
+{"etape": "epreuves", "statut": "en cours", "date": "2027-01-02T16:41:35.247132+01:00", "cle": "cb2c9bc7e39b8c44"}
+{"etape": "epreuves", "statut": "faite", "date": "2027-01-02T16:41:48.840189+01:00", "cle": "cb2c9bc7e39b8c44", "secondes": 13.6}
+{"etape": "compilation", "statut": "en cours", "date": "2027-01-02T16:43:28.715761+01:00", "cle": "604698f16a653e51"}
+{"etape": "compilation", "statut": "faite", "date": "2027-01-02T16:43:41.542626+01:00", "cle": "f0bbec653cc20aeb", "secondes": 12.8}
+{"etape": "paysage", "statut": "en cours", "date": "2027-01-02T16:43:43.270016+01:00", "cle": "b4d961928fced9d4"}
+{"etape": "paysage", "statut": "faite", "date": "2027-01-02T16:43:53.627432+01:00", "cle": "b4d961928fced9d4", "secondes": 10.4}
+{"etape": "revue", "statut": "en cours", "date": "2027-01-02T16:43:55.359883+01:00", "cle": "48a62bd15b65a0d4"}
+{"etape": "revue", "statut": "faite", "date": "2027-01-02T16:47:37.677961+01:00", "cle": "48a62bd15b65a0d4", "secondes": 222.3}
+{"etape": "livraison", "statut": "en cours", "date": "2027-01-02T16:55:13.515599+01:00", "cle": "553a1ad1a164a5b2"}
+{"etape": "livraison", "statut": "faite", "date": "2027-01-02T16:55:26.489301+01:00", "cle": "553a1ad1a164a5b2", "secondes": 13.0}

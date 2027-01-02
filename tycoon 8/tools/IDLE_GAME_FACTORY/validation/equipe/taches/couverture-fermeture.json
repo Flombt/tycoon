@@ -1,0 +1,16 @@
+{
+  "titre": "Attendre les passagers et vérifier chaque scénario de fermeture du parc",
+  "controle": "Distinguer 7 et 30 cas, y compris après un échec au changement de moteur. Sur cinq parcs avec et sans promenade, les 70 cas ciblés concordent avec les contrôles approfondis, les 300 fermetures ne laissent aucun visiteur ni voiture. Isoler du registre actif l’essai sur les étapes de la production.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/essais.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md",
+    "IDLE_GAME_FACTORY/banc/Epreuves.cs",
+    "IDLE_GAME_FACTORY/banc/Flux.cs",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/economie.py",
+    "IDLE_GAME_FACTORY/usine/preuves.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_acceleration.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_demarche.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_preuves.py"
+  ]
+}

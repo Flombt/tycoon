@@ -1,0 +1,4 @@
+interface:
+  display_name: "Initiative de conception"
+  short_description: "Améliorer un tycoon au-delà du premier exemple"
+  default_prompt: "Utilise $tycoon-initiative. Transforme la demande en résultat jouable, choisis les améliorations utiles et vérifie les choix avec des essais concrets."

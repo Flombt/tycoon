@@ -1,0 +1,23 @@
+{
+  "mpfb": {
+    "nom": "MPFB2",
+    "version": "2.0.18",
+    "depot": "https://github.com/makehumancommunity/mpfb2",
+    "archive": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+    "sha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad"
+  },
+  "nd": {
+    "nom": "ND",
+    "version": "2.2.1",
+    "depot": "https://github.com/hugemenace/nd",
+    "archive": "https://github.com/hugemenace/nd/releases/download/v2.2.1/nd-2.2.1.zip",
+    "sha256": "c830740928ceb780bfd168a2957d7994a63c230c23b7b31912a75a7f685b4783"
+  },
+  "ucupaint": {
+    "nom": "Ucupaint",
+    "version": "3.0.2",
+    "depot": "https://github.com/ucupumar/ucupaint",
+    "archive": "https://github.com/ucupumar/ucupaint/releases/download/3.0.2/ucupaint-no-auto-update-3.0.2.zip",
+    "sha256": "0f3d42b857c364a9d5559b9a3a9dc7b371cb11db9ef141ba3fabf957d9c68eb2"
+  }
+}

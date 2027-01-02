@@ -1,0 +1,1418 @@
+{
+ "levels": {
+  "1": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.004",
+     "max_top": 0.057,
+     "reason": "Surface foulée par les visiteurs, haute de 6 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin",
+      "Sol"
+     ],
+     "box": [
+      [
+       -7.2163,
+       -4.1236,
+       -0.01
+      ],
+      [
+       -4.3328,
+       5.5641,
+       0.1814
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 18.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin.001",
+      "Sol.001"
+     ],
+     "box": [
+      [
+       4.4887,
+       -4.1803,
+       -0.01
+      ],
+      [
+       7.281,
+       5.5127,
+       0.2512
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 25.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Parasol du marché",
+      "Étal"
+     ],
+     "box": [
+      [
+       -1.152,
+       -1.652,
+       1.018
+      ],
+      [
+       1.152,
+       -1.548,
+       1.0942
+      ]
+     ],
+     "reason": "Assemblage fixe de Parasol du marché et Étal, épaisseur commune de 7.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Potager",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       -3.2791,
+       1.8366,
+       0.118
+      ],
+      [
+       2.6843,
+       5.5416,
+       0.222
+      ]
+     ],
+     "reason": "Assemblage fixe de Potager et Sol, épaisseur commune de 10.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Réserve de cageots",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       -3.532,
+       0.408,
+       0.0626
+      ],
+      [
+       -2.868,
+       0.992,
+       0.107
+      ]
+     ],
+     "reason": "Assemblage fixe de Réserve de cageots et Sol, épaisseur commune de 4.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.004",
+      "Structure"
+     ],
+     "box": [
+      [
+       2.988,
+       -5.3178,
+       0.0241
+      ],
+      [
+       3.3745,
+       -5.1822,
+       0.057
+      ]
+     ],
+     "reason": "Structure est posé sur Sol.004, emboîtement de 2.9 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.004",
+      "Étal"
+     ],
+     "box": [
+      [
+       -1.8057,
+       -2.572,
+       -0.002
+      ],
+      [
+       1.7983,
+       -0.628,
+       0.057
+      ]
+     ],
+     "reason": "Étal est posé sur Sol.004, emboîtement de 5.5 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "Parasol du marché"
+   ],
+   "open_materials": {
+    "Parasol du marché": [
+     "VF a_c",
+     "VF b_c",
+     "VF corail2",
+     "VF creme",
+     "VF pave_c",
+     "VF teal"
+    ]
+   }
+  },
+  "2": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.009",
+     "max_top": 0.057,
+     "reason": "Surface foulée par les visiteurs, haute de 6 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Auvent",
+      "Carotte d’enseigne"
+     ],
+     "box": [
+      [
+       -0.1454,
+       -1.6707,
+       3.0578
+      ],
+      [
+       0.1454,
+       -1.473,
+       3.272
+      ]
+     ],
+     "reason": "Assemblage fixe de Auvent et Carotte d’enseigne, épaisseur commune de 19.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Auvent",
+      "Halle"
+     ],
+     "box": [
+      [
+       -3.182,
+       -1.677,
+       3.0413
+      ],
+      [
+       3.182,
+       -1.528,
+       3.152
+      ]
+     ],
+     "reason": "Assemblage fixe de Auvent et Halle, épaisseur commune de 10.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Carotte d’enseigne",
+      "Halle"
+     ],
+     "box": [
+      [
+       -0.0961,
+       -1.672,
+       3.018
+      ],
+      [
+       0.0961,
+       -1.528,
+       3.152
+      ]
+     ],
+     "reason": "Assemblage fixe de Carotte d’enseigne et Halle, épaisseur commune de 13.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Halle",
+      "Sol.009"
+     ],
+     "box": [
+      [
+       -3.057,
+       -1.677,
+       0.048
+      ],
+      [
+       3.057,
+       -1.523,
+       0.057
+      ]
+     ],
+     "reason": "Halle est posé sur Sol.009, emboîtement de 0.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin.002",
+      "Sol.005"
+     ],
+     "box": [
+      [
+       -7.1439,
+       -3.8727,
+       -0.01
+      ],
+      [
+       -5.3446,
+       4.8285,
+       0.2399
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 24.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin.003",
+      "Sol.006"
+     ],
+     "box": [
+      [
+       5.3914,
+       -3.9544,
+       -0.01
+      ],
+      [
+       7.212,
+       5.4079,
+       0.2492
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 25.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Potager.001",
+      "Sol.007"
+     ],
+     "box": [
+      [
+       -4.2791,
+       1.8366,
+       0.118
+      ],
+      [
+       3.5443,
+       5.5416,
+       0.222
+      ]
+     ],
+     "reason": "Assemblage fixe de Potager et Sol, épaisseur commune de 10.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Réserve de cageots.001",
+      "Sol.008"
+     ],
+     "box": [
+      [
+       -4.532,
+       0.408,
+       0.0639
+      ],
+      [
+       4.532,
+       1.042,
+       0.107
+      ]
+     ],
+     "reason": "Assemblage fixe de Réserve de cageots et Sol, épaisseur commune de 3.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.009",
+      "Structure.001"
+     ],
+     "box": [
+      [
+       3.988,
+       -5.3178,
+       0.0241
+      ],
+      [
+       4.3745,
+       -5.1822,
+       0.057
+      ]
+     ],
+     "reason": "Structure.001 est posé sur Sol.009, emboîtement de 2.9 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.009",
+      "jardiniere"
+     ],
+     "box": [
+      [
+       -3.3095,
+       -5.5445,
+       0.043
+      ],
+      [
+       -2.1905,
+       -5.173,
+       0.057
+      ]
+     ],
+     "reason": "jardiniere est posé sur Sol.009, emboîtement de 1.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.009",
+      "Étal.001"
+     ],
+     "box": [
+      [
+       -2.8057,
+       -2.572,
+       -0.002
+      ],
+      [
+       2.7983,
+       -0.628,
+       0.057
+      ]
+     ],
+     "reason": "Étal.001 est posé sur Sol.009, emboîtement de 5.5 cm en hauteur."
+    }
+   ],
+   "nappes": [],
+   "open_materials": {}
+  },
+  "3": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.014",
+     "max_top": 0.057,
+     "reason": "Surface foulée par les visiteurs, haute de 6 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Auvent.001",
+      "Halle.001"
+     ],
+     "box": [
+      [
+       -4.382,
+       -1.677,
+       3.3913
+      ],
+      [
+       4.382,
+       -1.528,
+       3.502
+      ]
+     ],
+     "reason": "Assemblage fixe de Auvent et Halle, épaisseur commune de 10.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Auvent.001",
+      "Légumes d’enseigne"
+     ],
+     "box": [
+      [
+       -1.5913,
+       -1.637,
+       3.4792
+      ],
+      [
+       0.4036,
+       -1.473,
+       3.622
+      ]
+     ],
+     "reason": "Assemblage fixe de Auvent et Légumes d’enseigne, épaisseur commune de 13.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Auvent.001",
+      "Structure.002"
+     ],
+     "box": [
+      [
+       -1.882,
+       -2.242,
+       2.8095
+      ],
+      [
+       1.882,
+       -2.198,
+       2.937
+      ]
+     ],
+     "reason": "Assemblage fixe de Auvent et Structure, épaisseur commune de 4.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Auvent.001",
+      "enseigne"
+     ],
+     "box": [
+      [
+       -2.259,
+       -2.274,
+       3.0815
+      ],
+      [
+       2.259,
+       -2.258,
+       3.1185
+      ]
+     ],
+     "reason": "Assemblage fixe de Auvent et enseigne, épaisseur commune de 1.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Halle.001",
+      "Légumes d’enseigne"
+     ],
+     "box": [
+      [
+       -1.533,
+       -1.672,
+       3.4792
+      ],
+      [
+       0.1287,
+       -1.528,
+       3.502
+      ]
+     ],
+     "reason": "Assemblage fixe de Halle et Légumes d’enseigne, épaisseur commune de 1.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Halle.001",
+      "Sol.014"
+     ],
+     "box": [
+      [
+       -4.257,
+       -1.6672,
+       0.048
+      ],
+      [
+       4.257,
+       -1.523,
+       0.057
+      ]
+     ],
+     "reason": "Halle.001 est posé sur Sol.014, emboîtement de 0.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Halle.001",
+      "Étal.002"
+     ],
+     "box": [
+      [
+       -0.077,
+       -1.677,
+       0.048
+      ],
+      [
+       0.077,
+       -1.523,
+       1.1651
+      ]
+     ],
+     "reason": "Assemblage fixe de Halle et Étal, épaisseur commune de 15.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin.004",
+      "Sol.010"
+     ],
+     "box": [
+      [
+       -7.2631,
+       -3.9437,
+       -0.01
+      ],
+      [
+       -6.5523,
+       4.8958,
+       0.2281
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 23.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin.005",
+      "Sol.011"
+     ],
+     "box": [
+      [
+       6.5515,
+       -3.5186,
+       -0.01
+      ],
+      [
+       7.3187,
+       5.3818,
+       0.052
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 5.8 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Potager.002",
+      "Sol.012"
+     ],
+     "box": [
+      [
+       -5.4791,
+       1.8366,
+       0.118
+      ],
+      [
+       4.8243,
+       5.5416,
+       0.222
+      ]
+     ],
+     "reason": "Assemblage fixe de Potager et Sol, épaisseur commune de 10.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Réserve de cageots.002",
+      "Sol.013"
+     ],
+     "box": [
+      [
+       -5.732,
+       0.408,
+       0.0632
+      ],
+      [
+       5.732,
+       1.042,
+       0.107
+      ]
+     ],
+     "reason": "Assemblage fixe de Réserve de cageots et Sol, épaisseur commune de 4.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.014",
+      "Structure.002"
+     ],
+     "box": [
+      [
+       5.188,
+       -5.3178,
+       0.0241
+      ],
+      [
+       5.5745,
+       -5.1822,
+       0.057
+      ]
+     ],
+     "reason": "Structure.002 est posé sur Sol.014, emboîtement de 2.9 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.014",
+      "Étal.002"
+     ],
+     "box": [
+      [
+       -4.0053,
+       -2.572,
+       -0.002
+      ],
+      [
+       3.9734,
+       -0.628,
+       0.057
+      ]
+     ],
+     "reason": "Étal.002 est posé sur Sol.014, emboîtement de 5.5 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "enseigne"
+   ],
+   "open_materials": {
+    "enseigne": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "4": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.018",
+     "max_top": 0.057,
+     "reason": "Surface foulée par les visiteurs, haute de 6 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Auvent.002",
+      "Halle.002"
+     ],
+     "box": [
+      [
+       -4.082,
+       -2.077,
+       3.5413
+      ],
+      [
+       4.082,
+       -1.928,
+       3.652
+      ]
+     ],
+     "reason": "Assemblage fixe de Auvent et Halle, épaisseur commune de 10.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Auvent.002",
+      "Structure.003"
+     ],
+     "box": [
+      [
+       -1.75,
+       -2.642,
+       2.908
+      ],
+      [
+       1.75,
+       -2.598,
+       3.087
+      ]
+     ],
+     "reason": "Assemblage fixe de Auvent et Structure, épaisseur commune de 4.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Auvent.002",
+      "enseigne.001"
+     ],
+     "box": [
+      [
+       -2.259,
+       -2.674,
+       3.2315
+      ],
+      [
+       2.259,
+       -2.658,
+       3.2685
+      ]
+     ],
+     "reason": "Assemblage fixe de Auvent et enseigne, épaisseur commune de 1.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Auvent.003",
+      "Halle.003"
+     ],
+     "box": [
+      [
+       -4.082,
+       2.723,
+       3.8413
+      ],
+      [
+       4.082,
+       2.872,
+       3.952
+      ]
+     ],
+     "reason": "Assemblage fixe de Auvent et Halle, épaisseur commune de 10.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Auvent.003",
+      "Légumes d’enseigne.001"
+     ],
+     "box": [
+      [
+       -1.5993,
+       2.763,
+       3.9295
+      ],
+      [
+       1.5993,
+       2.927,
+       4.072
+      ]
+     ],
+     "reason": "Assemblage fixe de Auvent et Légumes d’enseigne, épaisseur commune de 13.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Auvent.003",
+      "Structure.003"
+     ],
+     "box": [
+      [
+       -1.75,
+       2.158,
+       3.208
+      ],
+      [
+       1.75,
+       2.202,
+       3.387
+      ]
+     ],
+     "reason": "Assemblage fixe de Auvent et Structure, épaisseur commune de 4.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Halle.002",
+      "Sol.018"
+     ],
+     "box": [
+      [
+       -3.957,
+       -2.077,
+       0.048
+      ],
+      [
+       3.957,
+       -1.923,
+       0.057
+      ]
+     ],
+     "reason": "Halle.002 est posé sur Sol.018, emboîtement de 0.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Halle.002",
+      "Étal.003"
+     ],
+     "box": [
+      [
+       -0.077,
+       -2.077,
+       0.048
+      ],
+      [
+       0.077,
+       -1.923,
+       1.1651
+      ]
+     ],
+     "reason": "Assemblage fixe de Halle et Étal, épaisseur commune de 15.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Halle.003",
+      "Légumes d’enseigne.001"
+     ],
+     "box": [
+      [
+       -0.127,
+       2.728,
+       3.9295
+      ],
+      [
+       0.127,
+       2.872,
+       3.952
+      ]
+     ],
+     "reason": "Assemblage fixe de Halle et Légumes d’enseigne, épaisseur commune de 1.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Halle.003",
+      "Sol.018"
+     ],
+     "box": [
+      [
+       -3.957,
+       2.723,
+       0.048
+      ],
+      [
+       3.957,
+       2.877,
+       0.057
+      ]
+     ],
+     "reason": "Halle.003 est posé sur Sol.018, emboîtement de 0.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Halle.003",
+      "Étal.004"
+     ],
+     "box": [
+      [
+       -0.077,
+       2.723,
+       0.048
+      ],
+      [
+       0.077,
+       2.877,
+       1.1651
+      ]
+     ],
+     "reason": "Assemblage fixe de Halle et Étal, épaisseur commune de 15.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin.006",
+      "Sol.015"
+     ],
+     "box": [
+      [
+       -7.2081,
+       -4.1086,
+       -0.01
+      ],
+      [
+       -6.2506,
+       5.4351,
+       0.2356
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 24.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin.007",
+      "Sol.016"
+     ],
+     "box": [
+      [
+       6.2441,
+       -4.1288,
+       -0.01
+      ],
+      [
+       7.2444,
+       5.0538,
+       0.23
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 23.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Réserve de cageots.003",
+      "Sol.017"
+     ],
+     "box": [
+      [
+       -5.432,
+       4.188,
+       0.0626
+      ],
+      [
+       5.432,
+       5.442,
+       0.107
+      ]
+     ],
+     "reason": "Assemblage fixe de Réserve de cageots et Sol, épaisseur commune de 4.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.018",
+      "Structure.003"
+     ],
+     "box": [
+      [
+       4.897,
+       -5.3178,
+       0.0241
+      ],
+      [
+       5.2745,
+       -5.1822,
+       0.057
+      ]
+     ],
+     "reason": "Structure.003 est posé sur Sol.018, emboîtement de 2.9 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.018",
+      "Étal.003"
+     ],
+     "box": [
+      [
+       -3.7057,
+       -2.972,
+       -0.002
+      ],
+      [
+       3.6983,
+       -1.028,
+       0.057
+      ]
+     ],
+     "reason": "Étal.003 est posé sur Sol.018, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.018",
+      "Étal.004"
+     ],
+     "box": [
+      [
+       -3.7053,
+       1.828,
+       -0.002
+      ],
+      [
+       3.6987,
+       3.772,
+       0.057
+      ]
+     ],
+     "reason": "Étal.004 est posé sur Sol.018, emboîtement de 5.5 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "enseigne.001"
+   ],
+   "open_materials": {
+    "enseigne.001": [
+     "VF lueur"
+    ]
+   }
+  },
+  "5": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.020",
+     "max_top": 0.057,
+     "reason": "Surface foulée par les visiteurs, haute de 6 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Auvent.004",
+      "Halle.004"
+     ],
+     "box": [
+      [
+       -5.182,
+       -2.077,
+       3.6913
+      ],
+      [
+       5.182,
+       -1.928,
+       3.802
+      ]
+     ],
+     "reason": "Assemblage fixe de Auvent et Halle, épaisseur commune de 10.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Auvent.004",
+      "Structure.004"
+     ],
+     "box": [
+      [
+       -2.234,
+       -2.642,
+       3.0602
+      ],
+      [
+       2.234,
+       -2.598,
+       3.237
+      ]
+     ],
+     "reason": "Assemblage fixe de Auvent et Structure, épaisseur commune de 4.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Auvent.004",
+      "enseigne.002"
+     ],
+     "box": [
+      [
+       -2.659,
+       -2.674,
+       3.3815
+      ],
+      [
+       2.659,
+       -2.658,
+       3.4185
+      ]
+     ],
+     "reason": "Assemblage fixe de Auvent et enseigne, épaisseur commune de 1.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Auvent.005",
+      "Charpente"
+     ],
+     "box": [
+      [
+       -5.285,
+       2.708,
+       3.9813
+      ],
+      [
+       5.282,
+       2.892,
+       4.222
+      ]
+     ],
+     "reason": "Assemblage fixe de Auvent et Charpente, épaisseur commune de 18.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Auvent.005",
+      "Halle.005"
+     ],
+     "box": [
+      [
+       -5.182,
+       2.723,
+       3.9913
+      ],
+      [
+       5.182,
+       2.872,
+       4.102
+      ]
+     ],
+     "reason": "Assemblage fixe de Auvent et Halle, épaisseur commune de 10.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Auvent.005",
+      "Structure.004"
+     ],
+     "box": [
+      [
+       -2.234,
+       2.158,
+       3.3602
+      ],
+      [
+       2.234,
+       2.202,
+       3.537
+      ]
+     ],
+     "reason": "Assemblage fixe de Auvent et Structure, épaisseur commune de 4.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Carottes géantes",
+      "Charpente"
+     ],
+     "box": [
+      [
+       -2.6837,
+       3.5866,
+       5.198
+      ],
+      [
+       2.6679,
+       3.7448,
+       5.4034
+      ]
+     ],
+     "reason": "Assemblage fixe de Carottes géantes et Charpente, épaisseur commune de 15.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Charpente",
+      "Halle.005"
+     ],
+     "box": [
+      [
+       -5.182,
+       2.728,
+       3.898
+      ],
+      [
+       5.182,
+       2.872,
+       4.102
+      ]
+     ],
+     "reason": "Assemblage fixe de Charpente et Halle, épaisseur commune de 14.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Charpente",
+      "Sol.020"
+     ],
+     "box": [
+      [
+       -5.342,
+       2.708,
+       0.048
+      ],
+      [
+       5.342,
+       5.7616,
+       0.057
+      ]
+     ],
+     "reason": "Charpente est posé sur Sol.020, emboîtement de 0.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Charpente",
+      "Tomate géante"
+     ],
+     "box": [
+      [
+       -0.622,
+       3.5458,
+       5.278
+      ],
+      [
+       0.622,
+       4.2565,
+       5.702
+      ]
+     ],
+     "reason": "Assemblage fixe de Charpente et Tomate géante, épaisseur commune de 42.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Halle.004",
+      "Sol.020"
+     ],
+     "box": [
+      [
+       -5.057,
+       -2.077,
+       0.048
+      ],
+      [
+       5.057,
+       -1.923,
+       0.057
+      ]
+     ],
+     "reason": "Halle.004 est posé sur Sol.020, emboîtement de 0.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Halle.004",
+      "Étal.005"
+     ],
+     "box": [
+      [
+       -0.077,
+       -2.077,
+       0.048
+      ],
+      [
+       0.077,
+       -1.923,
+       1.1651
+      ]
+     ],
+     "reason": "Assemblage fixe de Halle et Étal, épaisseur commune de 15.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Halle.005",
+      "Sol.020"
+     ],
+     "box": [
+      [
+       -5.057,
+       2.723,
+       0.048
+      ],
+      [
+       5.057,
+       2.877,
+       0.057
+      ]
+     ],
+     "reason": "Halle.005 est posé sur Sol.020, emboîtement de 0.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Halle.005",
+      "Étal.006"
+     ],
+     "box": [
+      [
+       -0.077,
+       2.723,
+       0.048
+      ],
+      [
+       0.077,
+       2.877,
+       1.1651
+      ]
+     ],
+     "reason": "Assemblage fixe de Halle et Étal, épaisseur commune de 15.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Réserve de cageots.004",
+      "Sol.019"
+     ],
+     "box": [
+      [
+       -6.532,
+       4.438,
+       0.0632
+      ],
+      [
+       6.532,
+       5.692,
+       0.107
+      ]
+     ],
+     "reason": "Assemblage fixe de Réserve de cageots et Sol, épaisseur commune de 4.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.020",
+      "Structure.004"
+     ],
+     "box": [
+      [
+       5.988,
+       -5.3178,
+       0.0241
+      ],
+      [
+       6.3745,
+       -5.1822,
+       0.057
+      ]
+     ],
+     "reason": "Structure.004 est posé sur Sol.020, emboîtement de 2.9 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.020",
+      "Étal.005"
+     ],
+     "box": [
+      [
+       -4.8053,
+       -2.972,
+       -0.002
+      ],
+      [
+       4.7987,
+       -1.028,
+       0.057
+      ]
+     ],
+     "reason": "Étal.005 est posé sur Sol.020, emboîtement de 5.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.020",
+      "Étal.006"
+     ],
+     "box": [
+      [
+       -4.8053,
+       1.828,
+       -0.002
+      ],
+      [
+       4.7987,
+       3.772,
+       0.057
+      ]
+     ],
+     "reason": "Étal.006 est posé sur Sol.020, emboîtement de 5.5 cm en hauteur."
+    }
+   ],
+   "nappes": [
+    "Charpente",
+    "enseigne.002"
+   ],
+   "open_materials": {
+    "Charpente": [
+     "VF corail2"
+    ],
+    "enseigne.002": [
+     "VF lueur"
+    ]
+   }
+  }
+ },
+ "regles": "3f0ca1e728fcb60f"
+}

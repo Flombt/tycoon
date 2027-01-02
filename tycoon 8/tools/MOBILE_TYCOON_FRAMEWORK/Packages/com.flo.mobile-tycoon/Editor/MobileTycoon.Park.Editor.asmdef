@@ -1,0 +1,6 @@
+{
+  "name": "MobileTycoon.Park.Editor",
+  "rootNamespace": "MobileTycoon.Park",
+  "references": ["MobileTycoon", "MobileTycoon.Core", "MobileTycoon.Park", "Unity.InputSystem"],
+  "includePlatforms": ["Editor"]
+}

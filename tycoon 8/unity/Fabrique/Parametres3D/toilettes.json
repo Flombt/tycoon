@@ -1,0 +1,765 @@
+{
+ "levels": {
+  "1": {
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin",
+      "Sol"
+     ],
+     "box": [
+      [
+       -3.5776,
+       -0.8082,
+       -0.002
+      ],
+      [
+       -2.5123,
+       2.1206,
+       0.2333
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 23.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin.001",
+      "Sol.001"
+     ],
+     "box": [
+      [
+       2.5341,
+       -0.8398,
+       -0.002
+      ],
+      [
+       3.5408,
+       2.659,
+       0.1686
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 16.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin.002",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       -1.1572,
+       2.4409,
+       0.003
+      ],
+      [
+       0.8844,
+       2.7411,
+       0.1259
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 11.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       -1.232,
+       -0.159,
+       -0.0068
+      ],
+      [
+       1.232,
+       -0.024,
+       0.0199
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon et Sol, épaisseur commune de 2.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       -1.372,
+       -0.1687,
+       -0.0068
+      ],
+      [
+       1.372,
+       1.832,
+       0.01
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon et Sol, épaisseur commune de 1.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon",
+      "Toiture"
+     ],
+     "box": [
+      [
+       1.228,
+       -0.168,
+       2.318
+      ],
+      [
+       1.372,
+       -0.024,
+       2.3271
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon et Toiture, épaisseur commune de 0.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Rouleaux géants",
+      "Toiture"
+     ],
+     "box": [
+      [
+       -0.6164,
+       0.6088,
+       2.4903
+      ],
+      [
+       0.6164,
+       0.8912,
+       2.522
+      ]
+     ],
+     "reason": "Assemblage fixe de Rouleaux géants et Toiture, épaisseur commune de 2.8 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.003",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       -1.232,
+       -0.159,
+       -0.0071
+      ],
+      [
+       1.232,
+       1.832,
+       0.01
+      ]
+     ],
+     "reason": "Assemblage fixe de Sol et Sol, épaisseur commune de 1.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture",
+      "enseigne"
+     ],
+     "box": [
+      [
+       -0.717,
+       -0.302,
+       2.318
+      ],
+      [
+       0.717,
+       -0.238,
+       2.722
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et enseigne, épaisseur commune de 6.0 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "enseigne"
+   ],
+   "open_materials": {
+    "enseigne": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "2": {
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin.003",
+      "Sol.005"
+     ],
+     "box": [
+      [
+       -3.6298,
+       -0.9511,
+       0.0038
+      ],
+      [
+       -3.2212,
+       2.443,
+       0.1931
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 18.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin.004",
+      "Sol.006"
+     ],
+     "box": [
+      [
+       3.1325,
+       -0.9555,
+       0.0037
+      ],
+      [
+       3.6836,
+       2.5434,
+       0.1931
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 18.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin.005",
+      "Sol.007"
+     ],
+     "box": [
+      [
+       -1.6781,
+       2.4494,
+       0.003
+      ],
+      [
+       1.5818,
+       2.7461,
+       0.1259
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 11.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon.001",
+      "Sol.009"
+     ],
+     "box": [
+      [
+       -2.022,
+       -0.1687,
+       -0.0071
+      ],
+      [
+       2.022,
+       1.832,
+       0.01
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon et Sol, épaisseur commune de 1.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon.001",
+      "Toiture.001"
+     ],
+     "box": [
+      [
+       -2.022,
+       -0.1683,
+       2.378
+      ],
+      [
+       2.022,
+       2.052,
+       2.3874
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon et Toiture, épaisseur commune de 0.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Rouleaux géants.001",
+      "Toiture.001"
+     ],
+     "box": [
+      [
+       -1.1736,
+       0.6125,
+       2.551
+      ],
+      [
+       1.1736,
+       0.8875,
+       2.582
+      ]
+     ],
+     "reason": "Assemblage fixe de Rouleaux géants et Toiture, épaisseur commune de 2.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.008",
+      "Sol.009"
+     ],
+     "box": [
+      [
+       -1.882,
+       -0.159,
+       -0.002
+      ],
+      [
+       1.882,
+       1.832,
+       0.01
+      ]
+     ],
+     "reason": "Assemblage fixe de Sol et Sol, épaisseur commune de 0.8 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture.001",
+      "enseigne.001"
+     ],
+     "box": [
+      [
+       -1.367,
+       -0.3063,
+       2.378
+      ],
+      [
+       1.367,
+       -0.238,
+       2.782
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et enseigne, épaisseur commune de 6.4 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "enseigne.001"
+   ],
+   "open_materials": {
+    "enseigne.001": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "3": {
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin.006",
+      "Sol.010"
+     ],
+     "box": [
+      [
+       -2.2386,
+       2.4172,
+       0.003
+      ],
+      [
+       2.0489,
+       2.7572,
+       0.1259
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 11.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon.002",
+      "Sol.012"
+     ],
+     "box": [
+      [
+       -2.672,
+       -0.169,
+       -0.0064
+      ],
+      [
+       2.672,
+       1.832,
+       0.01
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon et Sol, épaisseur commune de 1.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon.002",
+      "Toiture.002"
+     ],
+     "box": [
+      [
+       -2.672,
+       -0.1683,
+       2.438
+      ],
+      [
+       2.672,
+       2.052,
+       2.4474
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon et Toiture, épaisseur commune de 0.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Rouleaux géants.002",
+      "Toiture.002"
+     ],
+     "box": [
+      [
+       -1.0928,
+       0.6149,
+       2.6115
+      ],
+      [
+       1.0928,
+       0.8851,
+       2.642
+      ]
+     ],
+     "reason": "Assemblage fixe de Rouleaux géants et Toiture, épaisseur commune de 2.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.011",
+      "Sol.012"
+     ],
+     "box": [
+      [
+       -2.532,
+       -0.159,
+       -0.006
+      ],
+      [
+       2.532,
+       1.832,
+       0.01
+      ]
+     ],
+     "reason": "Assemblage fixe de Sol et Sol, épaisseur commune de 1.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture.002",
+      "enseigne.002"
+     ],
+     "box": [
+      [
+       -1.367,
+       -0.3063,
+       2.438
+      ],
+      [
+       1.367,
+       -0.238,
+       2.842
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et enseigne, épaisseur commune de 6.4 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "enseigne.002"
+   ],
+   "open_materials": {
+    "enseigne.002": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "4": {
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin.007",
+      "Sol.013"
+     ],
+     "box": [
+      [
+       -3.2769,
+       2.4107,
+       0.003
+      ],
+      [
+       2.8948,
+       2.754,
+       0.1259
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 11.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon.003",
+      "Sol.015"
+     ],
+     "box": [
+      [
+       -3.722,
+       -0.169,
+       -0.0068
+      ],
+      [
+       3.722,
+       1.832,
+       0.01
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon et Sol, épaisseur commune de 1.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon.003",
+      "Toiture.003"
+     ],
+     "box": [
+      [
+       -3.722,
+       -0.169,
+       2.498
+      ],
+      [
+       3.722,
+       2.052,
+       2.5074
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon et Toiture, épaisseur commune de 0.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Rouleaux géants.003",
+      "Toiture.003"
+     ],
+     "box": [
+      [
+       -1.7884,
+       0.6125,
+       2.671
+      ],
+      [
+       1.7884,
+       0.8875,
+       2.702
+      ]
+     ],
+     "reason": "Assemblage fixe de Rouleaux géants et Toiture, épaisseur commune de 2.7 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.014",
+      "Sol.015"
+     ],
+     "box": [
+      [
+       -3.582,
+       -0.159,
+       -0.0063
+      ],
+      [
+       3.582,
+       1.832,
+       0.01
+      ]
+     ],
+     "reason": "Assemblage fixe de Sol et Sol, épaisseur commune de 1.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture.003",
+      "enseigne.003"
+     ],
+     "box": [
+      [
+       -1.367,
+       -0.3063,
+       2.498
+      ],
+      [
+       1.367,
+       -0.238,
+       2.902
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et enseigne, épaisseur commune de 6.4 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "enseigne.003"
+   ],
+   "open_materials": {
+    "enseigne.003": [
+     "VF lueur"
+    ]
+   }
+  },
+  "5": {
+   "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin.008",
+      "Sol.016"
+     ],
+     "box": [
+      [
+       -3.3076,
+       2.4349,
+       0.003
+      ],
+      [
+       3.2106,
+       2.7406,
+       0.1259
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin et Sol, épaisseur commune de 11.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon.004",
+      "Sol.018"
+     ],
+     "box": [
+      [
+       -3.722,
+       -0.169,
+       -0.0074
+      ],
+      [
+       3.722,
+       1.832,
+       0.01
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon et Sol, épaisseur commune de 1.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Pavillon.004",
+      "Toiture.004"
+     ],
+     "box": [
+      [
+       -2.8095,
+       -0.1683,
+       2.558
+      ],
+      [
+       2.8095,
+       -0.0237,
+       2.5674
+      ]
+     ],
+     "reason": "Assemblage fixe de Pavillon et Toiture, épaisseur commune de 0.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Rouleaux géants.004",
+      "Toiture.004"
+     ],
+     "box": [
+      [
+       -2.9442,
+       0.6191,
+       2.7324
+      ],
+      [
+       2.9442,
+       0.8809,
+       2.762
+      ]
+     ],
+     "reason": "Assemblage fixe de Rouleaux géants et Toiture, épaisseur commune de 2.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.017",
+      "Sol.018"
+     ],
+     "box": [
+      [
+       -3.582,
+       -0.159,
+       -0.006
+      ],
+      [
+       3.582,
+       1.832,
+       0.01
+      ]
+     ],
+     "reason": "Assemblage fixe de Sol et Sol, épaisseur commune de 1.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture.004",
+      "enseigne.004"
+     ],
+     "box": [
+      [
+       -1.367,
+       -0.3063,
+       2.558
+      ],
+      [
+       1.367,
+       -0.238,
+       2.962
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et enseigne, épaisseur commune de 6.4 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "enseigne.004"
+   ],
+   "open_materials": {
+    "enseigne.004": [
+     "VF lueur"
+    ]
+   }
+  }
+ },
+ "regles": "3f0ca1e728fcb60f"
+}

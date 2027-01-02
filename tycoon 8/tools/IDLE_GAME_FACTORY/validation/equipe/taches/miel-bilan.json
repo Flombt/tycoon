@@ -1,0 +1,18 @@
+{
+  "titre": "Documenter les 134 constats et les preuves de fabrication du verger",
+  "controle": "Comparaison de 58 opérations sur dix domaines, 134 identifiants concordants dans les éditions HTML et Markdown, 265 renvois vers 84 sources et sept illustrations relues. 269 tests de l’équipe avec Pillow, 266 et trois sauts sans Pillow, neuf tests des références et 940 mesures sur cinq parcs. Revue Windows et dossier de livraison validés, limites de mesure sur téléphone explicitées.",
+  "livrables": [
+    "README.md",
+    "docs/experiences/miel-en-vol/README.md",
+    "docs/experiences/miel-en-vol/JOURNAL.md",
+    "docs/experiences/miel-en-vol/PREUVES.md",
+    "docs/experiences/miel-en-vol/AUDIT.md",
+    "docs/experiences/miel-en-vol/preuves/sol-avant.png",
+    "docs/experiences/miel-en-vol/preuves/sol-apres.png",
+    "docs/experiences/miel-en-vol/preuves/sol-niveau-2.png",
+    "docs/experiences/miel-en-vol/preuves/fiche-avant.png",
+    "docs/experiences/miel-en-vol/preuves/fiche-apres.png",
+    "docs/experiences/miel-en-vol/preuves/groupe-3.png",
+    "docs/experiences/miel-en-vol/preuves/groupe-4.png"
+  ]
+}

@@ -1,0 +1,835 @@
+{
+ "levels": {
+  "1": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol",
+     "max_top": 0.037,
+     "reason": "Surface foulée par les visiteurs, haute de 4 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin en couronne",
+      "Sol.001"
+     ],
+     "box": [
+      [
+       -4.8382,
+       1.3389,
+       0.088
+      ],
+      [
+       4.9265,
+       4.9531,
+       0.162
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin en couronne et Sol, épaisseur commune de 7.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portique",
+      "conserve"
+     ],
+     "box": [
+      [
+       -3.922,
+       -6.7802,
+       2.348
+      ],
+      [
+       -3.458,
+       -6.5791,
+       2.438
+      ]
+     ],
+     "reason": "Assemblage fixe de Portique et conserve, épaisseur commune de 8.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portique",
+      "conserve.001"
+     ],
+     "box": [
+      [
+       3.458,
+       -6.7802,
+       2.348
+      ],
+      [
+       3.922,
+       -6.5791,
+       2.438
+      ]
+     ],
+     "reason": "Assemblage fixe de Portique et conserve, épaisseur commune de 8.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portique",
+      "enseigne"
+     ],
+     "box": [
+      [
+       -2.167,
+       -6.7405,
+       2.4775
+      ],
+      [
+       2.167,
+       -6.6341,
+       2.8247
+      ]
+     ],
+     "reason": "Assemblage fixe de Portique et enseigne, épaisseur commune de 10.2 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Sol",
+    "enseigne"
+   ],
+   "open_materials": {
+    "Sol": [
+     "VF creme",
+     "VF ivoire"
+    ],
+    "enseigne": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "2": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.002",
+     "max_top": 0.037,
+     "reason": "Surface foulée par les visiteurs, haute de 4 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin en couronne.001",
+      "Sol.003"
+     ],
+     "box": [
+      [
+       -5.2583,
+       1.4769,
+       0.088
+      ],
+      [
+       5.3533,
+       5.3827,
+       0.162
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin en couronne et Sol, épaisseur commune de 7.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portique.001",
+      "conserve.002"
+     ],
+     "box": [
+      [
+       -4.122,
+       -6.7788,
+       2.398
+      ],
+      [
+       -3.658,
+       -6.5805,
+       2.484
+      ]
+     ],
+     "reason": "Assemblage fixe de Portique et conserve, épaisseur commune de 8.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portique.001",
+      "conserve.003"
+     ],
+     "box": [
+      [
+       3.658,
+       -6.7788,
+       2.398
+      ],
+      [
+       4.122,
+       -6.5805,
+       2.484
+      ]
+     ],
+     "reason": "Assemblage fixe de Portique et conserve, épaisseur commune de 8.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portique.001",
+      "enseigne.001"
+     ],
+     "box": [
+      [
+       -2.167,
+       -6.7405,
+       2.5471
+      ],
+      [
+       2.167,
+       -6.6341,
+       2.8834
+      ]
+     ],
+     "reason": "Assemblage fixe de Portique et enseigne, épaisseur commune de 10.2 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Sol.002",
+    "enseigne.001"
+   ],
+   "open_materials": {
+    "Sol.002": [
+     "VF creme",
+     "VF ivoire"
+    ],
+    "enseigne.001": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "3": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.004",
+     "max_top": 0.037,
+     "reason": "Surface foulée par les visiteurs, haute de 4 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin en couronne.002",
+      "Sol.005"
+     ],
+     "box": [
+      [
+       -5.6784,
+       1.615,
+       0.088
+      ],
+      [
+       5.7802,
+       5.8123,
+       0.162
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin en couronne et Sol, épaisseur commune de 7.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portique.002",
+      "conserve.004"
+     ],
+     "box": [
+      [
+       -4.322,
+       -6.7775,
+       2.448
+      ],
+      [
+       -3.858,
+       -6.5819,
+       2.5305
+      ]
+     ],
+     "reason": "Assemblage fixe de Portique et conserve, épaisseur commune de 7.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portique.002",
+      "conserve.005"
+     ],
+     "box": [
+      [
+       3.858,
+       -6.7775,
+       2.448
+      ],
+      [
+       4.322,
+       -6.5819,
+       2.5305
+      ]
+     ],
+     "reason": "Assemblage fixe de Portique et conserve, épaisseur commune de 7.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portique.002",
+      "enseigne.002"
+     ],
+     "box": [
+      [
+       -2.167,
+       -6.7405,
+       2.6149
+      ],
+      [
+       2.167,
+       -6.6341,
+       2.94
+      ]
+     ],
+     "reason": "Assemblage fixe de Portique et enseigne, épaisseur commune de 10.2 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Mobile plateau.002",
+    "Sol.004",
+    "enseigne.002"
+   ],
+   "open_materials": {
+    "Mobile plateau.002": [
+     "VF corail2",
+     "VF creme"
+    ],
+    "Sol.004": [
+     "VF creme",
+     "VF ivoire"
+    ],
+    "enseigne.002": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "4": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.006",
+     "max_top": 0.037,
+     "reason": "Surface foulée par les visiteurs, haute de 4 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin en couronne.003",
+      "Sol.007"
+     ],
+     "box": [
+      [
+       -6.0519,
+       1.7387,
+       0.088
+      ],
+      [
+       6.1596,
+       6.1942,
+       0.162
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin en couronne et Sol, épaisseur commune de 7.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portique.003",
+      "conserve.006"
+     ],
+     "box": [
+      [
+       -4.522,
+       -6.7763,
+       2.498
+      ],
+      [
+       -4.058,
+       -6.5831,
+       2.5773
+      ]
+     ],
+     "reason": "Assemblage fixe de Portique et conserve, épaisseur commune de 7.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portique.003",
+      "conserve.007"
+     ],
+     "box": [
+      [
+       4.058,
+       -6.7763,
+       2.498
+      ],
+      [
+       4.522,
+       -6.5831,
+       2.5773
+      ]
+     ],
+     "reason": "Assemblage fixe de Portique et conserve, épaisseur commune de 7.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portique.003",
+      "enseigne.003"
+     ],
+     "box": [
+      [
+       -2.167,
+       -6.7405,
+       2.6803
+      ],
+      [
+       2.167,
+       -6.6341,
+       2.9947
+      ]
+     ],
+     "reason": "Assemblage fixe de Portique et enseigne, épaisseur commune de 10.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "conserve.008",
+      "conserve.009"
+     ],
+     "box": [
+      [
+       -6.772,
+       5.868,
+       0.848
+      ],
+      [
+       -5.868,
+       6.772,
+       0.865
+      ]
+     ],
+     "reason": "Assemblage fixe de conserve et conserve, épaisseur commune de 1.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "conserve.009",
+      "conserve.010"
+     ],
+     "box": [
+      [
+       -6.702,
+       5.938,
+       1.695
+      ],
+      [
+       -5.938,
+       6.702,
+       1.719
+      ]
+     ],
+     "reason": "Assemblage fixe de conserve et conserve, épaisseur commune de 2.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "conserve.011",
+      "conserve.012"
+     ],
+     "box": [
+      [
+       5.868,
+       5.868,
+       0.848
+      ],
+      [
+       6.772,
+       6.772,
+       0.865
+      ]
+     ],
+     "reason": "Assemblage fixe de conserve et conserve, épaisseur commune de 1.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "conserve.012",
+      "conserve.013"
+     ],
+     "box": [
+      [
+       5.938,
+       5.938,
+       1.695
+      ],
+      [
+       6.702,
+       6.702,
+       1.719
+      ]
+     ],
+     "reason": "Assemblage fixe de conserve et conserve, épaisseur commune de 2.0 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Mobile plateau.003",
+    "Sol.006",
+    "enseigne.003"
+   ],
+   "open_materials": {
+    "Mobile plateau.003": [
+     "VF corail2",
+     "VF creme"
+    ],
+    "Sol.006": [
+     "VF creme",
+     "VF ivoire"
+    ],
+    "enseigne.003": [
+     "VF lueur"
+    ]
+   }
+  },
+  "5": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.008",
+     "max_top": 0.037,
+     "reason": "Surface foulée par les visiteurs, haute de 4 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Jardin en couronne.004",
+      "Sol.009"
+     ],
+     "box": [
+      [
+       -6.1901,
+       1.8343,
+       0.088
+      ],
+      [
+       6.3,
+       6.3355,
+       0.162
+      ]
+     ],
+     "reason": "Assemblage fixe de Jardin en couronne et Sol, épaisseur commune de 7.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portique.004",
+      "Structure"
+     ],
+     "box": [
+      [
+       -4.6277,
+       -6.6839,
+       2.5272
+      ],
+      [
+       4.6223,
+       -6.578,
+       2.5641
+      ]
+     ],
+     "reason": "Assemblage fixe de Portique et Structure, épaisseur commune de 3.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portique.004",
+      "conserve.014"
+     ],
+     "box": [
+      [
+       -4.722,
+       -6.7752,
+       2.548
+      ],
+      [
+       -4.258,
+       -6.5842,
+       2.6263
+      ]
+     ],
+     "reason": "Assemblage fixe de Portique et conserve, épaisseur commune de 7.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portique.004",
+      "conserve.015"
+     ],
+     "box": [
+      [
+       4.258,
+       -6.7752,
+       2.548
+      ],
+      [
+       4.722,
+       -6.5842,
+       2.6263
+      ]
+     ],
+     "reason": "Assemblage fixe de Portique et conserve, épaisseur commune de 7.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Portique.004",
+      "enseigne.004"
+     ],
+     "box": [
+      [
+       -2.167,
+       -6.7405,
+       2.7416
+      ],
+      [
+       2.167,
+       -6.6341,
+       3.0482
+      ]
+     ],
+     "reason": "Assemblage fixe de Portique et enseigne, épaisseur commune de 10.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure",
+      "conserve.014"
+     ],
+     "box": [
+      [
+       -4.6159,
+       -6.6838,
+       2.548
+      ],
+      [
+       -4.5911,
+       -6.5354,
+       2.5641
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et conserve, épaisseur commune de 1.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure",
+      "conserve.015"
+     ],
+     "box": [
+      [
+       4.5841,
+       -6.6829,
+       2.548
+      ],
+      [
+       4.6277,
+       -6.5373,
+       2.5641
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et conserve, épaisseur commune de 1.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure",
+      "conserve.019"
+     ],
+     "box": [
+      [
+       -6.3359,
+       6.0223,
+       3.2268
+      ],
+      [
+       -6.2724,
+       6.3253,
+       3.3139
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et conserve, épaisseur commune de 6.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure",
+      "conserve.023"
+     ],
+     "box": [
+      [
+       6.2655,
+       6.0236,
+       3.2266
+      ],
+      [
+       6.3293,
+       6.3238,
+       3.3139
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et conserve, épaisseur commune de 6.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "conserve.016",
+      "conserve.017"
+     ],
+     "box": [
+      [
+       -6.772,
+       5.868,
+       0.848
+      ],
+      [
+       -5.868,
+       6.772,
+       0.865
+      ]
+     ],
+     "reason": "Assemblage fixe de conserve et conserve, épaisseur commune de 1.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "conserve.017",
+      "conserve.018"
+     ],
+     "box": [
+      [
+       -6.702,
+       5.938,
+       1.695
+      ],
+      [
+       -5.938,
+       6.702,
+       1.719
+      ]
+     ],
+     "reason": "Assemblage fixe de conserve et conserve, épaisseur commune de 2.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "conserve.018",
+      "conserve.019"
+     ],
+     "box": [
+      [
+       -6.632,
+       6.008,
+       2.545
+      ],
+      [
+       -6.008,
+       6.632,
+       2.569
+      ]
+     ],
+     "reason": "Assemblage fixe de conserve et conserve, épaisseur commune de 2.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "conserve.020",
+      "conserve.021"
+     ],
+     "box": [
+      [
+       5.868,
+       5.868,
+       0.848
+      ],
+      [
+       6.772,
+       6.772,
+       0.865
+      ]
+     ],
+     "reason": "Assemblage fixe de conserve et conserve, épaisseur commune de 1.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "conserve.021",
+      "conserve.022"
+     ],
+     "box": [
+      [
+       5.938,
+       5.938,
+       1.695
+      ],
+      [
+       6.702,
+       6.702,
+       1.719
+      ]
+     ],
+     "reason": "Assemblage fixe de conserve et conserve, épaisseur commune de 2.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "conserve.022",
+      "conserve.023"
+     ],
+     "box": [
+      [
+       6.008,
+       6.008,
+       2.545
+      ],
+      [
+       6.632,
+       6.632,
+       2.569
+      ]
+     ],
+     "reason": "Assemblage fixe de conserve et conserve, épaisseur commune de 2.0 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Mobile plateau.004",
+    "Sol.008",
+    "enseigne.004"
+   ],
+   "open_materials": {
+    "Mobile plateau.004": [
+     "VF corail2",
+     "VF creme"
+    ],
+    "Sol.008": [
+     "VF creme",
+     "VF ivoire"
+    ],
+    "enseigne.004": [
+     "VF lueur"
+    ]
+   }
+  }
+ },
+ "regles": "3f0ca1e728fcb60f"
+}

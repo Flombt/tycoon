@@ -1,0 +1,438 @@
+{
+ "depart": 0,
+ "installations": {
+  "caddies": {
+   "niveaux": [
+    0,
+    4,
+    60,
+    170,
+    440
+   ],
+   "vitesse": [
+    12,
+    60,
+    80,
+    500
+   ],
+   "tarif": [
+    13,
+    60,
+    160,
+    600
+   ]
+  },
+  "primeurs": {
+   "niveaux": [
+    0,
+    4,
+    190,
+    320,
+    550
+   ],
+   "vitesse": [
+    16,
+    55,
+    170,
+    470
+   ],
+   "tarif": [
+    16,
+    60,
+    220,
+    500
+   ]
+  },
+  "boulangerie": {
+   "niveaux": [
+    0,
+    30,
+    100,
+    270,
+    800
+   ],
+   "vitesse": [
+    13,
+    90,
+    120,
+    410
+   ],
+   "tarif": [
+    16,
+    110,
+    170,
+    420
+   ]
+  },
+  "epicerie": {
+   "niveaux": [
+    50,
+    60,
+    95,
+    320,
+    800
+   ],
+   "vitesse": [
+    19,
+    30,
+    120,
+    470
+   ],
+   "tarif": [
+    18,
+    100,
+    300,
+    410
+   ]
+  },
+  "cremerie": {
+   "niveaux": [
+    70,
+    85,
+    150,
+    430,
+    550
+   ],
+   "vitesse": [
+    18,
+    70,
+    100,
+    380
+   ],
+   "tarif": [
+    18,
+    95,
+    200,
+    550
+   ]
+  },
+  "toilettes": {
+   "niveaux": [
+    16,
+    40,
+    75,
+    400,
+    550
+   ],
+   "vitesse": [
+    10,
+    60,
+    150,
+    470
+   ],
+   "tarif": [
+    9,
+    110,
+    220,
+    500
+   ]
+  },
+  "surgeles": {
+   "niveaux": [
+    130,
+    370,
+    600,
+    1200,
+    1700
+   ],
+   "vitesse": [
+    200,
+    330,
+    700,
+    1200
+   ],
+   "tarif": [
+    300,
+    470,
+    850,
+    1300
+   ]
+  },
+  "poissonnerie": {
+   "niveaux": [
+    100,
+    440,
+    800,
+    1200,
+    1700
+   ],
+   "vitesse": [
+    190,
+    600,
+    750,
+    1400
+   ],
+   "tarif": [
+    310,
+    480,
+    850,
+    1700
+   ]
+  },
+  "cafe": {
+   "niveaux": [
+    110,
+    400,
+    650,
+    1500,
+    1900
+   ],
+   "vitesse": [
+    180,
+    500,
+    700,
+    1400
+   ],
+   "tarif": [
+    300,
+    650,
+    1000,
+    1700
+   ]
+  },
+  "chef": {
+   "niveaux": [
+    85,
+    500,
+    700,
+    1200,
+    1700
+   ],
+   "vitesse": [
+    170,
+    550,
+    800,
+    1200
+   ],
+   "tarif": [
+    350,
+    650,
+    800,
+    1500
+   ]
+  },
+  "pause": {
+   "niveaux": [
+    80,
+    380,
+    800,
+    1200,
+    1900
+   ],
+   "vitesse": [
+    160,
+    500,
+    900,
+    1400
+   ],
+   "tarif": [
+    290,
+    850,
+    1100,
+    1500
+   ]
+  },
+  "grand-rayon": {
+   "niveaux": [
+    900,
+    1400,
+    1900,
+    2300,
+    2800
+   ],
+   "vitesse": [
+    850,
+    1400,
+    1700,
+    2400
+   ],
+   "tarif": [
+    850,
+    1500,
+    1800,
+    2200
+   ]
+  },
+  "ronde": {
+   "niveaux": [
+    1400,
+    1700,
+    2100,
+    2500,
+    3000
+   ],
+   "vitesse": [
+    1000,
+    1200,
+    1500,
+    2300
+   ],
+   "tarif": [
+    1000,
+    1400,
+    1900,
+    2300
+   ]
+  },
+  "jouets": {
+   "niveaux": [
+    700,
+    1000,
+    1500,
+    1900,
+    2300
+   ],
+   "vitesse": [
+    950,
+    1600,
+    1900,
+    2300
+   ],
+   "tarif": [
+    1000,
+    1300,
+    2000,
+    2400
+   ]
+  }
+ },
+ "parking": [
+  0,
+  40,
+  150,
+  180,
+  250,
+  500,
+  950,
+  1200,
+  1500,
+  1800
+ ],
+ "zones": [
+  0,
+  180,
+  800
+ ],
+ "ouvertures": [
+  0,
+  5,
+  10
+ ],
+ "objectifs": [
+  {
+   "label": "Construire · Allées de l’épicerie",
+   "kind": "level",
+   "target": "epicerie",
+   "count": 1,
+   "reward": 10
+  },
+  {
+   "label": "Construire · Crèmerie",
+   "kind": "level",
+   "target": "cremerie",
+   "count": 1,
+   "reward": 10
+  },
+  {
+   "label": "Fruits et légumes · niveau 2",
+   "kind": "level",
+   "target": "primeurs",
+   "count": 2,
+   "reward": 20
+  },
+  {
+   "label": "Accueillir 100 passages",
+   "kind": "served",
+   "target": "",
+   "count": 100,
+   "reward": 45
+  },
+  {
+   "label": "Accueil caddies · niveau 2",
+   "kind": "level",
+   "target": "caddies",
+   "count": 2,
+   "reward": 40
+  },
+  {
+   "label": "Agrandir le parking",
+   "kind": "parking",
+   "target": "",
+   "count": 2,
+   "reward": 40
+  },
+  {
+   "label": "Ouvrir · Les Halles gourmandes",
+   "kind": "zone",
+   "target": "",
+   "count": 2,
+   "reward": 85
+  },
+  {
+   "label": "Accueillir 400 passages",
+   "kind": "served",
+   "target": "",
+   "count": 400,
+   "reward": 65
+  },
+  {
+   "label": "Ouvrir · Le Grand Magasin",
+   "kind": "zone",
+   "target": "",
+   "count": 3,
+   "reward": 250
+  },
+  {
+   "label": "Construire · Le Grand Rayon",
+   "kind": "level",
+   "target": "grand-rayon",
+   "count": 1,
+   "reward": 280
+  },
+  {
+   "label": "Accueillir 1500 passages",
+   "kind": "served",
+   "target": "",
+   "count": 1500,
+   "reward": 280
+  },
+  {
+   "label": "Tout ouvrir",
+   "kind": "open",
+   "target": "",
+   "count": 14,
+   "reward": 230
+  },
+  {
+   "label": "Le Grand Rayon · niveau 5",
+   "kind": "level",
+   "target": "grand-rayon",
+   "count": 5,
+   "reward": 440
+  }
+ ],
+ "duree": 2.62,
+ "durees": {
+  "primeurs": 1.71,
+  "boulangerie": 1.9,
+  "cremerie": 3.61,
+  "toilettes": 1.9,
+  "surgeles": 3.61,
+  "cafe": 3.61,
+  "chef": 3.61,
+  "pause": 3.61,
+  "grand-rayon": 3.61,
+  "ronde": 3.61,
+  "jouets": 3.61,
+  "epicerie": 1.33
+ },
+ "attraits": {
+  "surgeles": 1.3,
+  "chef": 1.14,
+  "pause": 1.14,
+  "grand-rayon": 1.48,
+  "ronde": 1.48,
+  "jouets": 1.14
+ },
+ "pente": 1.0
+}

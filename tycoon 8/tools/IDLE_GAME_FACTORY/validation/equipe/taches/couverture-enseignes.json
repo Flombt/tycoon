@@ -1,0 +1,15 @@
+{
+  "titre": "Décliner un contour de façade sur cinq paliers de commerce",
+  "controle": "Dix niveaux Blender rouverts et 180 choix de recettes, palettes et teintes. Contrôler le relief, les appuis, les places et la distance projetée au nom. Refuser les motifs dégénérés avant et après arrondi.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/concept.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/modeles.md",
+    "IDLE_GAME_FACTORY/atelier/gabarits.py",
+    "IDLE_GAME_FACTORY/atelier/traces.py",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/chaine.py",
+    "IDLE_GAME_FACTORY/usine/conception.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_concept.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_finition.py"
+  ]
+}

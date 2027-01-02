@@ -1,0 +1,76 @@
+{
+ "sons": [
+  {
+   "cle": "musique",
+   "volume": 0.68,
+   "repos": 0,
+   "voix": 1
+  },
+  {
+   "cle": "ambiance",
+   "volume": 0.15,
+   "repos": 0,
+   "voix": 1
+  },
+  {
+   "cle": "lieu-eau",
+   "volume": 0.34,
+   "repos": 0,
+   "voix": 1
+  },
+  {
+   "cle": "lieu-activite",
+   "volume": 0.26,
+   "repos": 0,
+   "voix": 1
+  },
+  {
+   "cle": "lieu-repas",
+   "volume": 0.22,
+   "repos": 0,
+   "voix": 1
+  },
+  {
+   "cle": "lieu-calme",
+   "volume": 0.12,
+   "repos": 0,
+   "voix": 1
+  },
+  {
+   "cle": "lieu-caisse",
+   "volume": 0.14,
+   "repos": 0,
+   "voix": 1
+  },
+  {
+   "cle": "clic",
+   "volume": 0.34,
+   "repos": 0.06,
+   "voix": 1
+  },
+  {
+   "cle": "achat",
+   "volume": 0.46,
+   "repos": 0.1,
+   "voix": 2
+  },
+  {
+   "cle": "refus",
+   "volume": 0.3,
+   "repos": 0.25,
+   "voix": 1
+  },
+  {
+   "cle": "ouverture",
+   "volume": 0.55,
+   "repos": 0.4,
+   "voix": 1
+  },
+  {
+   "cle": "objectif",
+   "volume": 0.5,
+   "repos": 0.6,
+   "voix": 1
+  }
+ ]
+}

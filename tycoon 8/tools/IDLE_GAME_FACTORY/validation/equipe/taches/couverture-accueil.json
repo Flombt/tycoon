@@ -1,0 +1,19 @@
+{
+  "titre": "Vérifier le personnel, les enseignes et le marquage dès le premier niveau",
+  "controle": "76 tests de preuves et de lecture, 14 de parking et un essai Blender de quatre enseignes et dix montants. Vérifier les matrices et les gestes de 25 employés du parc complet dans les deux modes. Sur 52 vues du témoin, faire relire le nom, les rangées et le personnel sans annoncer les produits.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/modeles.md",
+    "IDLE_GAME_FACTORY/atelier/gabarits.py",
+    "IDLE_GAME_FACTORY/atelier/parkings3d.py",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/preuves.py",
+    "IDLE_GAME_FACTORY/usine/regard.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_demarche.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_finition.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_parkings.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_preuves.py",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkCrowd.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkReview.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkWorld.cs"
+  ]
+}
