@@ -1,0 +1,8 @@
+{
+  "titre": "Snowlift Valley · chute de neige périodique et aperçu",
+  "controle": "Cinq essais C# sous Mono sur les bornes du calendrier et l’aperçu. Lecteur Windows instrumenté vérifié en 486 × 864, 390 × 844 et 360 × 640. Correctif réappliqué aux sources de départ et comparé aux six fichiers validés.",
+  "livrables": [
+    "Integrations/Snowlift/Neige/README.md",
+    "Integrations/Snowlift/Neige/Station.patch"
+  ]
+}

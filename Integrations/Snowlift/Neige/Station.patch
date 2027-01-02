@@ -1,0 +1,266 @@
+--- a/Assets/Snowlift/UI/ValleyHud.cs
++++ b/Assets/Snowlift/UI/ValleyHud.cs
+@@ -256,6 +256,7 @@
+
+         void Bind()
+         {
++            if (sim != host.Simulation) snowfallSchedule.ClearPreview();
+             if (sim != null)
+             {
+                 sim.Happened -= OnEvent;
+@@ -331,6 +332,7 @@
+         {
+             if (sim == host.Simulation) ObserveGroomers();
+             if (sim != host.Simulation) { Close(true); Bind(); }
++            RefreshSnowfall();
+             minute.Sync();
+             if (!wasComplete && sim.Complete)
+             {
+@@ -601,6 +603,7 @@
+             if (sim != null) sim.Happened -= OnEvent;
+             ReleaseReader();
+             apron?.RemoveFromHierarchy();
++            snowfallView?.RemoveFromHierarchy();
+             screen.RemoveFromHierarchy();
+         }
+     }
+--- a/Assets/Snowlift/UI/ValleyHud.Settings.cs
++++ b/Assets/Snowlift/UI/ValleyHud.Settings.cs
+@@ -84,6 +84,7 @@
+                     () => ToggleMaximum(owner));
+             Option(body, "son", HudSymbol.Audio, "Son", () => host.SoundEnabled,
+                 () => host.MusicEnabled = host.SoundEnabled = !host.SoundEnabled);
++            AddSnowfallSetting();
+             if (!MaximumMode && host.Stage >= 17)
+             {
+                 if(host is StationEntrance station)
+--- /dev/null
++++ b/Assets/Snowlift/UI/ValleyHud.Snowfall.cs
+@@ -0,0 +1,164 @@
++using UnityEngine;
++using UnityEngine.UIElements;
++
++namespace Snowlift
++{
++    internal sealed class SnowfallSchedule
++    {
++        const int TicksPerMinute = 60 * Balance.Hz;
++        const int First = 20 * TicksPerMinute;
++        const int Interval = 30 * TicksPerMinute;
++        const int Duration = 5 * TicksPerMinute;
++        long? previewStart;
++
++        internal static bool ScheduledAt(long tick) =>
++            tick >= First && (tick - First) % Interval < Duration;
++
++        internal bool PreviewAt(long tick) => previewStart is long start && tick >= start && tick - start < Duration;
++        internal bool ActiveAt(long tick) => ScheduledAt(tick) || PreviewAt(tick);
++        internal void TogglePreview(long tick) => previewStart = PreviewAt(tick) ? null : tick;
++        internal void ClearPreview() => previewStart = null;
++    }
++
++    public sealed partial class ValleyHud
++    {
++        readonly SnowfallSchedule snowfallSchedule = new SnowfallSchedule();
++        SnowfallView snowfallView;
++
++        bool ShowSnowParticles => host.ParticlesEnabled && !host.ReducedMotion;
++
++        void AddSnowfallSetting()
++        {
++            const string simulate = "Simuler la neige";
++            const string stop = "Arrêter la simulation";
++            var button = Button(body, "simuler-neige", "secondary", simulate, () =>
++            {
++                snowfallSchedule.TogglePreview(sim.Tick);
++                Close();
++                RefreshSnowfall();
++            });
++            Icon(button.Face, HudSymbol.Sparkles, 21);
++            var label = Text(button.Face, simulate, "option-label");
++            void Sync()
++            {
++                string caption = snowfallSchedule.PreviewAt(sim.Tick) ? stop : simulate;
++                if (label.text != caption) label.text = button.tooltip = caption;
++                if (button.enabledSelf != ShowSnowParticles) button.SetEnabled(ShowSnowParticles);
++            }
++            Sync();
++            draw += Sync;
++        }
++
++        void RefreshSnowfall()
++        {
++            bool visible = ShowSnowParticles && snowfallSchedule.ActiveAt(sim.Tick);
++            if (visible && snowfallView == null)
++            {
++                snowfallView = new SnowfallView();
++                root.Insert(0, snowfallView);
++            }
++            if (snowfallView == null) return;
++            Visible(snowfallView, visible);
++            if (visible) snowfallView.Animate(sim.Tick);
++            else snowfallView.ResetAnimation();
++        }
++    }
++
++    // Le calque couvre la vue de jeu à tous les zooms. Le HUD passe devant les flocons.
++    internal sealed class SnowfallView : VisualElement
++    {
++        const int Count = 136;
++        const int Sides = 6;
++        const int VerticesPerFlake = 1 + 2 * Sides;
++        static readonly Vector2[] Ring = {
++            new Vector2(0, -1), new Vector2(.866f, -.5f), new Vector2(.866f, .5f),
++            new Vector2(0, 1), new Vector2(-.866f, .5f), new Vector2(-.866f, -.5f)
++        };
++
++        readonly struct Flake
++        {
++            internal readonly float X, Y, Speed, Size, Phase;
++            internal readonly byte Alpha;
++
++            internal Flake(System.Random random)
++            {
++                X = (float)random.NextDouble();
++                Y = (float)random.NextDouble();
++                Speed = Mathf.Lerp(.065f, .15f, (float)random.NextDouble());
++                Size = Mathf.Lerp(.9f, 2.45f, (float)random.NextDouble());
++                Phase = (float)random.NextDouble() * 2 * Mathf.PI;
++                Alpha = (byte)random.Next(150, 231);
++            }
++        }
++
++        readonly Flake[] flakes = new Flake[Count];
++        long startTick, drawnTick = -1;
++
++        internal SnowfallView()
++        {
++            name = "chute-de-neige";
++            pickingMode = PickingMode.Ignore;
++            style.position = Position.Absolute;
++            style.left = style.right = style.top = style.bottom = 0;
++            var random = new System.Random(271);
++            for (int i = 0; i < flakes.Length; i++) flakes[i] = new Flake(random);
++            generateVisualContent += DrawSnow;
++        }
++
++        internal void Animate(long tick)
++        {
++            if (drawnTick == tick) return;
++            if (drawnTick < 0 || drawnTick > tick) startTick = tick;
++            drawnTick = tick;
++            MarkDirtyRepaint();
++        }
++
++        internal void ResetAnimation() => drawnTick = -1;
++
++        void DrawSnow(MeshGenerationContext context)
++        {
++            float width = contentRect.width, height = contentRect.height;
++            if (width <= 0 || height <= 0) return;
++            float seconds = (drawnTick - startTick) / (float)Balance.Hz;
++            var mesh = context.Allocate(Count * VerticesPerFlake, Count * Sides * 9);
++            for (int i = 0; i < flakes.Length; i++)
++            {
++                var flake = flakes[i];
++                float x = Mathf.Repeat(flake.X + seconds * flake.Speed * .38f +
++                    .024f * Mathf.Sin(seconds * 1.65f + flake.Phase), 1f) * (width + 8) - 4;
++                float y = Mathf.Repeat(flake.Y + seconds * flake.Speed, 1f) * (height + 8) - 4;
++                var center = new Vector2(x, y);
++                var white = new Color32(255, 255, 255, flake.Alpha);
++                var blue = new Color32(83, 125, 161, (byte)(flake.Alpha / 4));
++                mesh.SetNextVertex(VertexAt(center, white));
++                foreach (var direction in Ring)
++                    mesh.SetNextVertex(VertexAt(center + direction * flake.Size * .68f, white));
++                foreach (var direction in Ring)
++                    mesh.SetNextVertex(VertexAt(center + direction * flake.Size, blue));
++
++                int first = i * VerticesPerFlake;
++                for (int side = 0; side < Sides; side++)
++                {
++                    int inner = first + 1 + side;
++                    int next = first + 1 + (side + 1) % Sides;
++                    Triangle(mesh, first, inner, next);
++                    Triangle(mesh, inner, inner + Sides, next + Sides);
++                    Triangle(mesh, inner, next + Sides, next);
++                }
++            }
++        }
++
++        static Vertex VertexAt(Vector2 point, Color32 color) => new Vertex
++        {
++            position = new Vector3(point.x, point.y, Vertex.nearZ),
++            tint = color
++        };
++
++        static void Triangle(MeshWriteData mesh, int a, int b, int c)
++        {
++            mesh.SetNextIndex((ushort)a);
++            mesh.SetNextIndex((ushort)b);
++            mesh.SetNextIndex((ushort)c);
++        }
++    }
++}
+--- /dev/null
++++ b/Assets/Snowlift/UI/ValleyHud.Snowfall.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 895c3a035eea48ae98aa443579e2fe38
+--- /dev/null
++++ b/Assets/Snowlift/Tests/EditMode/SnowfallTests.cs
+@@ -0,0 +1,50 @@
++using NUnit.Framework;
++
++namespace Snowlift.Tests
++{
++    public sealed class SnowfallTests
++    {
++        const long Minute = 60L * Balance.Hz;
++
++        [TestCase(20)]
++        [TestCase(50)]
++        [TestCase(80)]
++        public void ScheduledWindowsLastFiveMinutes(int startMinute)
++        {
++            long start = startMinute * Minute;
++            long end = start + 5 * Minute;
++            Assert.IsFalse(SnowfallSchedule.ScheduledAt(start - 1));
++            Assert.IsTrue(SnowfallSchedule.ScheduledAt(start));
++            Assert.IsTrue(SnowfallSchedule.ScheduledAt(end - 1));
++            Assert.IsFalse(SnowfallSchedule.ScheduledAt(end));
++        }
++
++        [Test]
++        public void PreviewExpiresAndDoesNotMoveTheScheduledWindows()
++        {
++            var schedule = new SnowfallSchedule();
++            schedule.TogglePreview(18 * Minute);
++            Assert.IsTrue(schedule.ActiveAt(18 * Minute));
++            Assert.IsTrue(schedule.PreviewAt(23 * Minute - 1));
++            Assert.IsFalse(schedule.PreviewAt(23 * Minute));
++            Assert.IsTrue(schedule.ActiveAt(23 * Minute));
++            Assert.IsFalse(schedule.ActiveAt(25 * Minute));
++            Assert.IsTrue(schedule.ActiveAt(50 * Minute));
++        }
++
++        [Test]
++        public void StoppingOrClearingThePreviewPreservesScheduledSnow()
++        {
++            var schedule = new SnowfallSchedule();
++            schedule.TogglePreview(20 * Minute);
++            schedule.TogglePreview(21 * Minute);
++            Assert.IsFalse(schedule.PreviewAt(21 * Minute));
++            Assert.IsTrue(schedule.ActiveAt(21 * Minute));
++
++            schedule.TogglePreview(28 * Minute);
++            schedule.ClearPreview();
++            Assert.IsFalse(schedule.ActiveAt(28 * Minute));
++            Assert.IsTrue(schedule.ActiveAt(50 * Minute));
++        }
++    }
++}
+--- /dev/null
++++ b/Assets/Snowlift/Tests/EditMode/SnowfallTests.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 4d4750b9a109444db1b0e521fe54e665
