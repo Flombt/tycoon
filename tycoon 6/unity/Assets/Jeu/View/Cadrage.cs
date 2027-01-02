@@ -21,12 +21,15 @@ namespace Trone
     public static class Cadrage
     {
         public const double HAUT = 66, BAS = 84;
+        // Où se posent les cadrans d'un atelier : au-dessus de la machine, jamais devant ceux qui y travaillent. (le long du tapis, hauteur, vers le fond)
+        public static (double u, double y, double w) Chantier(Facility spec, int n) => n == 0 ? (0, 6.6, 5) : spec.lane == "B" ? (0, 5, 2) : (0, 4.9, 10);      // l'atelier royal tourne le dos à la route : son cadran passe côté tapis
+        public static (double u, double y, double w) Cycle(Facility spec, int n) => spec.hidden ? (0, 4.6 + n * 0.62, 5) : (0, 4 + n * 0.3, 9.9);
         public static Emprise Atelier(Facility spec, Frame frame, int n, bool travaux)
         {
             var b = new Emprise(); var v = Models.Atelier(spec, Math.Max(1, n)).v; double c = frame.oz, s = frame.ox; void Pose(double u, double y, double w, double m) { var q = frame.World(u, w); b.Ajouter(q.x - frame.x, y, q.z - frame.z, m); }
             for (int k = 0; k < v.Count; k += 10) b.Ajouter(v[k] * c + v[k + 2] * s, v[k + 1], -v[k] * s + v[k + 2] * c);
-            if (spec.batch) Pose(0, spec.hidden ? 4.6 + n * 0.62 : 3, 5, 1);                       // le cadran, au plus haut
-            if (travaux) Pose(0, 3.6, n > 0 ? 9.4 : 5, 1.2);
+            if (spec.batch) { var q = Cycle(spec, n); Pose(q.u, q.y, q.w, 1); }                       // le cadran, au plus haut
+            if (travaux) { var q = Chantier(spec, n); Pose(q.u, q.y, q.w, 1.2); }
             if (spec.role == "gate") foreach (double x in new[] { 3.4, 13 }) foreach (double z in new[] { 0, 7.6 }) foreach (double y in new[] { 0, 1.8 }) b.Ajouter(x - frame.x, y, z - frame.z);      // le stock et ses porteurs
             return b;
         }

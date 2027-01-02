@@ -53,7 +53,7 @@ namespace Trone
             souris = InputSystem.AddDevice<Mouse>("SourisEssai"); clavier = InputSystem.AddDevice<Keyboard>("ClavierEssai"); souris.MakeCurrent(); clavier.MakeCurrent();
             Surveiller(); yield return Attendre(0.4f); float debut = Time.realtimeSinceStartup;
             notes.Add($"Fenêtre {Screen.width} × {Screen.height} pixels, densité {j.Dpr}, {SystemInfo.graphicsDeviceName} ({SystemInfo.graphicsDeviceType}), couleurs {QualitySettings.activeColorSpace}, police du système {Polices.Systeme}");
-            IEnumerator quoi = A("-poses") ? Poses() : A("-suite") ? Suite() : A("-veille") ? Guet() : A("-intensif") ? Intensif() : A("-sauver") ? Sauvegardes() : A("-rejeu") ? Rejeu() : A("-enchaine") ? Enchaine() : A("-fenetres") ? Fenetres() : A("-appuis") ? Appuis() : Scenario();
+            IEnumerator quoi = A("-poses") ? Poses() : A("-marges") ? Marges() : A("-suite") ? Suite() : A("-veille") ? Guet() : A("-intensif") ? Intensif() : A("-sauver") ? Sauvegardes() : A("-rejeu") ? Rejeu() : A("-enchaine") ? Enchaine() : A("-fenetres") ? Fenetres() : A("-appuis") ? Appuis() : Scenario();
             while (true) { bool encore; try { encore = quoi.MoveNext(); } catch (Exception e) { Debug.LogException(e); break; } if (!encore) break; yield return quoi.Current; }
             Verifier("aucune erreur dans le journal", erreurs == 0, $"{erreurs}"); notes.Add($"     images sans le focus de macOS : {horsFocus}, {passages} changement(s)"); notes.Add($"{echecs} échec(s), {Time.realtimeSinceStartup - debut:F0} s"); File.WriteAllLines(Path.Combine(dossier, "resultats.txt"), notes); fini = true; Application.Quit(echecs == 0 ? 0 : 1);
         }

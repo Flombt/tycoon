@@ -29,6 +29,8 @@ Chaque exécution de `usine audit` produit aussi `Fabrique/AUDIT-chiffres.md`. U
 
 Chaque observation peut indiquer dans `sources` la liste des fichiers du kit concernés, avec leur chemin depuis la racine du dépôt. La fiche de prévention se concentre sur le correctif commun. L’audit peut également citer un témoin, un outil de mesure ou la recette d’exemple qui expose le problème.
 
+Pour citer aussi la méthode, `sources` accepte le guide `IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md`, les guides du kit et les fiches de son dossier `references` auxquels il renvoie directement. Recopier le chemin exact depuis la racine du dépôt. Les dossiers personnels, les notes non liées et les renvois en cascade restent exclus. Une référence ne vaut pas preuve de lecture ni d’exécution.
+
 Avec `python -B -m usine audit "<jeu>" --partage`, relire `Fabrique/AUDIT-partage.md`. Cette édition exclut les tentatives de production et le journal brut. Elle refuse une source absente, extérieure au kit ou propre à un projet privé, ainsi que les chemins de profil Windows détectés par le garde Git. Le texte libre et le titre du jeu nécessitent une relecture humaine. Après cette relecture, copier la synthèse retenue dans `docs/experiences/<jeu>/AUDIT.md` où ses liens relatifs prennent effet. Vérifier les liens sur la révision destinée au dépôt. L’outil ne publie aucun fichier.
 
 Le brouillon détaillé signale la rubrique qui contient une adresse de contact, un chemin local reconnaissable ou un lien libre. Conserver les liens au code dans `sources`. En cas de refus, la dernière édition reste intacte et date de la précédente exécution réussie. Corriger la rubrique et relancer la commande avant tout partage. Les noms de personnes, données commerciales et autres renseignements contextuels nécessitent toujours une relecture du brouillon détaillé.
@@ -53,3 +55,21 @@ Pour chaque défaut, renseigner dans le registre `vu`, `origine`, `cause`, `prev
 Exécuter le plus petit cas qui échouait puis son témoin valide. Pour un rendu, examiner la capture à la caméra du jeu. Faire relire les preuves par `qa-capitalisation` avant livraison. Depuis `IDLE_GAME_FACTORY`, vérifier `python -B -m usine equipe --mission capitalisation`, puis le contrôle ciblé concerné. Le test du registre vérifie les références. Il ne prouve pas le comportement dans le jeu.
 
 Garder le kit réutilisable sans chemins privés, sauvegardes ni ressources propres au jeu. Respecter les autorisations de publication de la tâche en cours.
+
+La commande `python -B -m usine audit "<jeu>" --partage` produit aussi `Fabrique/AUDIT-partage.html`, une version autonome avec recherche et impression, et `Fabrique/AUDIT-grille.json`, une référence sans constats ni journal. Le HTML reprend les constats et les chemins vérifiés. La grille ne retient que les domaines, niveaux, limites, questions et preuves. Relire ces textes avant de les transmettre. Les fichiers `AUDIT.md`, `AUDIT.html`, `audit.json` et le journal complet restent locaux. Un échec de préparation laisse les anciens brouillons en place, il faut obtenir une réussite avant de les republier.
+
+## Préparer une vue à partager
+
+Avant d’intégrer un rendu PNG à un dossier public, utiliser `python -B -m usine.comparaison partager-png "rendu.png" "diffusion/vue.png"` depuis la fabrique. Choisir un répertoire existant et un nom neuf. Les textes, données EXIF et blocs privés sont retirés de la copie. Le lecteur vérifie les pixels avant et après sans réencoder le rendu. Le contrôle accepte aussi les vues carrées et de profil. La preuve du jeu en portrait reste soumise au format vertical.
+
+Relire ce qui apparaît à l’écran et le profil couleur conservé. Une copie sans champs descriptifs ne garantit pas l’absence de données personnelles. Composer aussi le HTML et le PDF depuis ces copies, puis appliquer le [contrôle Git](../../../validation/equipe/GIT.md) à l’ensemble.
+
+## Comparer deux bilans de production
+
+Conserver la grille précédente dans un fichier distinct. Avec `python -B -m usine audit "<jeu>" --reference "<ancien-audit.json>"`, la fabrique lit ce bilan sans le modifier. Pour les relectures régulières, placer la référence dans `Fabrique/audit-reference.json`. La commande ordinaire la détecte automatiquement.
+
+Pour repartir du dernier projet, utiliser comme référence son fichier `AUDIT-grille.json` relu. Conserver cette copie hors des sorties du nouveau projet afin de ne pas l’écraser. Le rapport du nouveau jeu doit montrer ses résultats propres même quand la méthode reste identique.
+
+Si les notes sont absentes ou correspondent exactement à la trame vierge, le premier passage reprend uniquement les noms d’opérations et les niveaux de départ. Chaque opération reste non évaluée jusqu’à la revue. Les notes déjà saisies restent intactes. Revoir les états et les preuves dans `Fabrique/audit.json`. Une évolution demande une nouvelle preuve, à vérifier sur le fond.
+
+`Fabrique/AUDIT-progression.md` donne les trois relevés, les progrès et reculs par domaine et la matrice des transitions sans texte libre. Les opérations sont rapprochées par domaine et par nom, indépendamment de l’ordre, des espaces ou de la casse. Une opération ajoutée, manquante, en double, renommée ou déplacée empêche la comparaison, tout comme une rupture entre les niveaux de référence et de départ. Si le périmètre a réellement changé, établir une nouvelle grille et conserver la précédente séparément.

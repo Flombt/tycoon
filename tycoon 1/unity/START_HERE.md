@@ -2,7 +2,7 @@
 
 Double-cliquer sur `Jouer.command`, ou ouvrir `Builds/Mac/Tycoon.app`. Rien à installer pour jouer.
 
-C'est le jeu web du dossier parent : mêmes règles, prix, modèles et sons. Le paysage, l'accueil et la liste de l'usine sont propres à Unity (voir plus bas). Il a sa propre sauvegarde, dans `~/Library/Application Support/Tycoon/Car Factory/`. La partie commencée dans le navigateur n'est pas reprise.
+C'est le jeu web du dossier parent : mêmes règles, prix, modèles et sons. Le paysage est le même depuis le 1er janvier 2027 ; l'accueil et la liste de l'usine sont propres à Unity (voir plus bas). Il a sa propre sauvegarde, dans `~/Library/Application Support/Tycoon/Car Factory/`. La partie commencée dans le navigateur n'est pas reprise.
 
 | Geste | Effet |
 |---|---|
@@ -60,32 +60,38 @@ open -n -W Builds/Mac/Tycoon.app --args -screen-fullscreen 0 -screen-width 972 -
 
 Choisir un dossier hors du Bureau : après une compilation, macOS peut bloquer le jeu tant que l'accès au Bureau n'est pas autorisé. Jouer normalement n'est pas concerné.
 
+Ajouter `-cour` pour jouer seulement cinq parties entières en accéléré et vérifier que personne ne traverse le décor de la cour.
+
 Ajouter `-mesure` pour chronométrer seulement l'affichage de l'usine maximale (images par seconde, processeur, carte graphique).
 
-Ne pas toucher à la souris pendant l'essai : sans le premier plan, Unity ignore les clics. La session doit être déverrouillée et le Mac éveillé : sinon l'essai s'arrête seul au bout de 30 s et l'écrit dans `resultats.txt`. La taille est en pixels : 972 × 1728 donne 486 × 864 points sur un écran Retina.
+Ne pas se servir du Mac pendant l'essai : sans le premier plan, Unity ignore les clics. `resultats.txt` note chaque « PREMIER PLAN PERDU » ; les échecs d'un tel essai ne prouvent rien, il faut le refaire. La session doit être déverrouillée et le Mac éveillé : sinon l'essai s'arrête seul au bout de 30 s et l'écrit dans `resultats.txt`. La taille est en pixels : 972 × 1728 donne 486 × 864 points sur un écran Retina.
 
 ## Ce qui diffère du web
 
 - La fenêtre s'ouvre en 486 × 864 points au premier lancement, puis garde la taille choisie.
 - Sous 342 points de large, l'interface rétrécit pour garder tous ses boutons à l'écran (essayé à 320 et 243 points) ; les boutons y gardent 40 points à 320. La carte de départ y est un peu plus petite : 7,5 points par mètre, contre 8,6 à 360 points.
-- Paysage : collines, champs, ferme, éoliennes, étang et dix sortes d'arbres en bosquets autour de l'usine ; îlots plantés et stocks dans la cour, là où rien ne passe.
+- Paysage : même composition des deux côtés (`Scenery.cs`, `js/view/scenery.js`). Seuls les panneaux à prix des parcelles et du prochain terrain restent propres à Unity ; sur le web, la parcelle est un décor.
 - La pastille « Prochaine étape » annonce la station, le terrain ou le millésime qui suit, avec son prix ou sa condition. La parcelle et le panneau du terrain se touchent aussi sur la carte.
 - La flèche du début donne le prix du premier achat, et ce qu'il apporte quand la place le permet.
 - La liste de l'usine montre d'abord ce qui est ouvert, puis tout ce qui viendra.
 - Pas de description pour les lecteurs d'écran, qu'Unity ne transmet pas à macOS.
 - « Stockage bloqué par le navigateur » devient « Dossier de sauvegarde inaccessible », et « onglet » devient « fenêtre ».
 
-## Vérifié le 31 décembre 2026
+## Vérifié le 1er janvier 2027
 
-Révision du dépôt suivie : `3509947`.
+Révision du dépôt suivie : `74f8ed7`.
 
-- Règles : 259 contrôles réussis des deux côtés, dont quatre tirages au niveau maximal sans blocage, aucun client superposé, l'attente des travaux, le bonus gardé au millésime, et deux parties d'avant les mises à jour. Économie et prix identiques au web, usine complète en 155 à 159 minutes.
-- Fidélité : les 29 empreintes sont identiques à celles du web.
-- Jeu compilé, avec une souris et un clavier simulés, à 486 × 864, 390 × 844, 360 × 640 et 320 × 640 points : bâtiments ouverts entiers au départ, chaque bâtiment et le parc entiers au-dessus de leur fiche, chantiers, achat, glisser, zoom, pages et fenêtres, vente, vitrine au maximum, texte agrandi, quitter et reprendre. Aucune erreur au journal.
-- Aux quatre tailles, sur toutes les images de l'essai : chaque bouton fait au moins 40 points et reste dans l'écran. Sur les fiches au maximum, et sur la piste d'essai en texte agrandi : nombres dans leurs cases, mots du dessous alignés.
+- Règles : 310 contrôles réussis des deux côtés, dont l'ouverture à vide, la remise des clés, trente minutes d'arrivées à cinq stades avec deux tirages, l'ordre des places du parc et trois parties d'avant les mises à jour. Économie et prix identiques au web, usine complète en 155 à 160 minutes. Les 29 empreintes sont identiques.
+- Partie neuve : rien de simulé en cachette, première tôle en 1,5 s, premier client en 0,5 s, première vente vers 28 s sans achat.
+- Remise des clés : huit voitures suivies par essai ; la portière s'ouvre pour le client et se referme avant le départ, et elle se voit sur trois captures agrandies.
+- Jeu compilé, avec une souris et un clavier simulés, à 486 × 864, 390 × 844, 360 × 640 et 320 × 640 points : scénario complet sans échec ni erreur au journal, puis quitter et reprendre.
+- Textes des boutons, normal et agrandi, gains actifs ou non : au moins 3,5 points entre un texte et son pictogramme, 5 points jusqu'au bord. Boutons de 40 points au moins.
+- Enseignes lisibles à la vue de départ : le nom de l'usine fait 8,3 points de haut à 486, 6,1 à 360.
+- Usine au maximum : 97 personnes sur 99 bougent, douze gestes, deux voisins jamais dans la même posture ; une au plus change de pose avec « Mouvements réduits ».
+- Fluidité, usine au maximum : 120 images par seconde aux quatre tailles, 120 étant le plafond de l'écran, avec 885 000 triangles contre 761 000 avant.
 - Une sauvegarde Unity d'avant la mise à jour s'ouvre avec les mêmes niveaux et ses pièces, puis continue.
-- Fluidité, usine au maximum : 119 à 120 images par seconde aux quatre tailles, 120 étant le plafond de l'écran.
-- Images d'avant et d'après dans `Validation/mise-a-jour-2026-12-31/` ; celles du 30 décembre dans `Validation/mise-a-jour/`.
+- Cour : cinq parties entières avec achats dans le jeu compilé, 1,1 million de positions de voitures et de clients, aucun contact avec le décor. À l'ouverture d'un atelier, le trajet des voitures déjà parties reste libre jusqu'à leur passage ; sans cela, le même contrôle compte 201 contacts.
+- Images d'avant et d'après dans `Validation/mise-a-jour-2027-01-01/`.
 
 Vérifié le 30 décembre et non rejoué depuis : les sons identiques au web, et `Jouer.command` qui ouvre le jeu, l'enregistre et le rouvre.
 

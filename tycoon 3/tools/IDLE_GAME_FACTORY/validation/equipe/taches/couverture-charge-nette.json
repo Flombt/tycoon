@@ -1,0 +1,12 @@
+{
+  "titre": "Distinguer occupation mesurée, occupation arrondie et services terminés",
+  "controle": "Sur le parc aquatique, 14 profils rejoués avec et sans détour donnent les mêmes résultats hors nouveaux compteurs, y compris les refus. Avec un taux arrondi à 0 %, les transats et les bains totalisent respectivement 1 et 11 présences sur 240 relevés sans promenade. Aucun service terminé pendant la fenêtre. Les tests simulent aussi une fin de service malgré 0 %. Les 47 tests ciblés sur le banc, les preuves économiques et la production accélérée passent.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-premiere-minute/SKILL.md",
+    "IDLE_GAME_FACTORY/banc/Banc.cs",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/economie.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_banc_compile.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_scelles.py"
+  ]
+}

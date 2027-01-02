@@ -15,11 +15,12 @@ from allege import leger
 ARG = sys.argv[sys.argv.index('--') + 1:]; OPT = dict(a.split('=', 1) for a in ARG if '=' in a); JEU = ARG[0].replace('\\', '/'); FAB = JEU + '/Fabrique'
 sys.path.append(ICI + '/..')
 from usine import parkings as BIB
-from usine.carte import TAILLES
+from usine.carte import OFFICE, TAILLES
+from usine.commun import CAMERA
 CONCEPT = BIB.verser(json.load(open(FAB + '/concept.json', encoding='utf-8-sig')), FAB); SORTIE = JEU + '/Assets/Jeu/Modeles'; BLEND = FAB + '/Blender'; FICHES = FAB + '/fiches'
 if 'modele' in OPT: CONCEPT['parking'] = dict(CONCEPT['parking'], modele=OPT['modele'], taille=OPT.get('taille', 'moyen')); CONCEPT['parking'].pop('choix', None)
-sc = bpy.context.scene; s = G.s; TEINTES = themes.couleurs(CONCEPT['ambiance']); s.C = TEINTES; s.titre = CONCEPT.get('enseigne', CONCEPT['titre'].upper())[:24]
-vf.COUL.update(themes.retouches(CONCEPT['ambiance'])); COUL, NOMS, LUM, lin = vf.COUL, vf.NOMS, vf.LUM, vf.lin
+sc = bpy.context.scene; s = G.s; TEINTES = themes.couleurs(CONCEPT['ambiance']); s.C = TEINTES; s.C['ambiance_'] = CONCEPT['ambiance']; s.titre = CONCEPT.get('enseigne', CONCEPT['titre'].upper())[:24]
+vf.COUL.update(themes.retouches(CONCEPT['ambiance'])); vf.NUANCES.update({TEINTES[r]: r for r in reversed(vf.ROLES_NUANCES)}); COUL, NOMS, LUM, lin = vf.COUL, vf.NOMS, vf.LUM, vf.lin
 if os.path.isdir(FAB + '/modeles'):     # modèles propres au jeu, même contrat que le catalogue
     import importlib; sys.dont_write_bytecode = True
     sys.path.insert(1, FAB + '/modeles')      # un modèle du jeu peut en importer un autre
@@ -161,6 +162,11 @@ def caler(L, B, assis, leve=False):
 def controler(i, n, q, col, R_, inconnues):
     d = []; l, p = i['emprise']; k = q['places']; P = G.PLACES; B, qui = surface(col); voies = q.get('voies', 1)
     if len(P) != k: d.append(f'{len(P)} places modelées pour {k} prévues')
+    for o in col.objects:
+        if o.type == 'MESH' and o.name.split('.')[0] == G.ENSEIGNE_CAISSE:
+            masques = G.cadrans_masquants((o.matrix_world @ v.co for v in o.data.vertices), P, CAMERA)
+            if masques:
+                d.append(f'enseigne dans la zone des cadrans de caisse aux postes {masques}')
     if i['mode'] == 'circuit' and len({x['lane'] for x in P}) != voies: d.append(f"{len({x['lane'] for x in P})} voies pour {voies} prévues")
     if inconnues: d.append('couleurs absentes de la palette : ' + ', '.join(inconnues))
     veg = (*themes.PLANTES, 'drapeau'); bati = [o for o in col.objects if o.type == 'MESH' and o.name.split('.')[0] not in veg]
@@ -207,6 +213,7 @@ def controler(i, n, q, col, R_, inconnues):
     # La silhouette comporte la nacelle et le toit du manège. Le sol de marche
     # calculé plus haut continue d'ignorer ces volumes mobiles.
     Bt, qui = surface(col, eau=True, mobiles=True)
+    d.extend(G.verifier_lecture(Bt, qui, vf.ANCS[0], CAMERA))
     eau = {o.name for o in col.objects if o.type == 'MESH' and any(m.name[3:6] == 'eau' for m in o.data.materials)}
     H = np.zeros((int(p * 2), int(l * 2), 2))
     for y in range(H.shape[0]):
@@ -219,12 +226,15 @@ def construire(i, n):
     col = bpy.data.collections.new(f"{i['id']} N{n}"); sc.collection.children.link(col); vf.COLL[0] = col; vf.ANCS[:] = [[]]; random.seed(n); G.PLACES.clear(); G.MOBILES.clear(); q = i['paliers'][n - 1]; nb = len(i['paliers'])
     s.C = themes.nuancer(TEINTES, themes.teinte(CONCEPT, i)); s.i = i; s.l, s.p = i['emprise']; s.F, s.h, s.k, s.v = -s.p / 2, i['hauteur'], q['places'], q.get('voies', 1); s.n = n; f = G.GABARITS[i['decor3d']]
     g = n if nb == 5 else max(1, min(5, round(1 + (n - 1) * 4 / max(1, nb - 1))))
+    vf.FIGES = 0; finition.BOUCHES.clear()
     with vf.part('Structure'): f(g)
     bpy.context.view_layer.update()
     # La finition peut déplacer un module entier pour libérer un passage. Reporter
     # seulement sa translation, en conservant tout écart d'origine déjà présent.
     avant = {o.name: o.matrix_world.translation.copy() for o in col.objects if 'usine_origine' in o}
     bilan = finition.finir(col, i['emprise'], G.PLACES)
+    bpy.context.view_layer.update(); ecarts.poser(col); bpy.context.view_layer.update()
+    ecarts.separer(col)
     bpy.context.view_layer.update()
     for o in col.objects:
         if o.name in avant and 'usine_origine' in o:
@@ -272,10 +282,14 @@ def batiment(i):
             change = float(((np.abs(H - avant)[..., 0] > .22) | (H[..., 1] != avant[..., 1])).mean())
             if change < .12: defauts.append(f'N{n} : silhouette presque identique au niveau précédent ({change:.0%} changé)')
         avant = H; plat = lambda L: [c for a in L for c in U(a)]
-        emp = []
+        emp, pub = [], []
         for a in vf.ANCS[0]:
             e = dict(at=U(a['p']), cap=round(a['cap']) % 360, pose=a.get('pose', 'travail'))
             if a.get('t') == 'employe' and all(math.dist(e['at'], b['at']) > .3 for b in emp): emp.append(e)
+            if a.get('t') == 'public' and all(math.dist(e['at'], b['at']) > .3 for b in pub): pub.append(dict(at=e['at'], cap=e['cap']))
+        voiles = [round(a, 1) for a in finition.BOUCHES if a > .5]
+        if voiles: defauts.append(f"N{n} : une peau ouverte a été bouchée par une voile de {max(voiles)} m². Modeler le dessus, le dessous et les bords d'un seul tenant (voir goulotte)")
+        if vf.FIGES: defauts.append(f"N{n} : {vf.FIGES} personnage(s) figé(s) dans le modèle. Poser anc('public', (x, y, sol), cap) ou anc('employe', …) : le jeu les anime")
         tour = np.concatenate([np.array([v.co for v in o.data.vertices]) + (np.array(next(m['pivot'] for m in G.MOBILES if a == '_Mobile_' + m['nom'])) if a.startswith('_Mobile_') else 0) for a, o in R_.items() if a != '_LOD1'])
         volume = [[round(float(v), 3) for v in U(tour.min(0))], [round(float(v), 3) for v in U(tour.max(0))]]     # tout ce qui est exporté, végétation comprise : comparé à l'import
         mobiles = []
@@ -287,13 +301,15 @@ def batiment(i):
             coords = np.array([v.co for v in piece.data.vertices]) + np.array(m['pivot'])
             mobiles.append(dict(nom=m['nom'], sorte=m['sorte'], pivot=U(m['pivot']), vitesse=m['vitesse'],
                                 volume=[U(coords.min(0)), U(coords.max(0))]))
-        fiche['niveaux'][n] = dict(triangles=tri, boite=boite, volume=volume, employes=emp, mobiles=mobiles,
+        fiche['niveaux'][n] = dict(triangles=tri, boite=boite, volume=volume, employes=emp, publics=pub, mobiles=mobiles,
                                    places=[dict(lane=x['lane'], mode=x['mode'], pose=x['pose'], prop=x['prop'], cap=round(x['cap']) % 360, access=plat(x['access']), ride=plat(x['ride']), leave=plat(x['leave'])) for x in G.PLACES])
+        if any(o.type == 'MESH' and o.name.split('.')[0] == G.ENSEIGNE_CAISSE for o in col.objects):
+            fiche['niveaux'][n]['enseigneGuichet'] = True
         formes[str(n)] = pieces + signature(R_.values()) + hashlib.sha256(repr(G.MOBILES).encode()).hexdigest()[:16]
         # une forme identique garde son fichier : la revue 3D déjà faite reste valable
         if 'sans-export' not in ARG and (formes[str(n)] != ancienne.get(str(n)) or not os.path.exists(f'{SORTIE}/{nom}.fbx')): exporter(nom, list(R_.values()))
         for o in R_.values(): bpy.data.objects.remove(o)
-        dx = (n - niveaux[0]) * (larg + 2.5); cols.append((col, dx, list(G.PLACES) if 'vue' in OPT else []))
+        dx = list(niveaux).index(n) * (larg + 2.5); cols.append((col, dx, list(G.PLACES) if 'vue' in OPT else []))
         for o in col.objects: o.matrix_world = Matrix.Translation((dx, 0, 0)) @ o.matrix_world
     if 'sans-export' not in ARG and 'n' in OPT and os.path.exists(f"{FICHES}/{i['id']}.json"):     # construction partielle : les autres niveaux restent en place
         fiche['niveaux'] = {**json.load(open(f"{FICHES}/{i['id']}.json", encoding='utf-8'))['niveaux'], **{str(k): v for k, v in fiche['niveaux'].items()}}
@@ -324,7 +340,7 @@ def parking():
     else:
         import grand_parking as P
         faire, relire, w, e, sud, L_, P_ = P.niveau, P.verifier, -17, 17.5, -5, 40, 22
-    niveaux = [int(x) for x in OPT['n'].split(',')] if 'n' in OPT else range(1, 11); fiche = dict(id='parking', modele=choix.ref, taille=choix.taille, niveaux={}); defauts = P.T.controler() if not neuf and 'n' not in OPT else []; tout = {}; cols = []; avant = None; s.i = {}
+    niveaux = [int(x) for x in OPT['n'].split(',')] if 'n' in OPT else range(1, 11); fiche = dict(id='parking', modele=choix.ref, taille=choix.taille, niveaux={}); defauts = P.T.controler() if not neuf and 'n' not in OPT else []; tout = {}; nouveau = {}; cols = []; avant = None; s.i = {}
     for n in niveaux:
         col = bpy.data.collections.new(f'parking N{n}'); sc.collection.children.link(col); vf.COLL[0] = col; vf.ANCS[:] = [[]]; random.seed(n); G.MOBILES.clear(); s.n = n
         try:
@@ -333,10 +349,14 @@ def parking():
             import traceback; t = traceback.extract_tb(x.__traceback__); defauts.append(f'N{n} : {type(x).__name__} {x} ({", ".join(str(q.lineno) for q in t[-3:])})'); continue
         bpy.context.view_layer.update(); objs = [o for o in col.objects if o.type == 'MESH']; R_, inconnues = fusion(objs, f'parking_{n}', G.MOBILES); tri = {a[1:]: len(o.data.polygons) for a, o in R_.items()}; tout[n] = tri
         if inconnues: defauts.append(f'N{n} : couleurs absentes de la palette : ' + ', '.join(inconnues))
-        if tri.get('LOD0', 0) > 70000 or tri.get('LOD1', 0) > 32000: defauts.append(f'N{n} : trop de triangles {tri}')
+        if tri.get('LOD0', 0) > 70000 or tri.get('LOD1', 0) > 32000:
+            lourds = {}
+            for o in objs: k_ = o.name.split('.')[0]; lourds[k_] = lourds.get(k_, 0) + sum(len(p.vertices) - 2 for p in o.data.polygons)
+            defauts.append(f'N{n} : trop de triangles {tri}. Les plus lourds : ' + ', '.join(f'{a} {b}' for a, b in sorted(lourds.items(), key=lambda q: -q[1])[:5]))
         B, qui = surface(col); defauts += [f'N{n} : {x}' for x in relire(n, B, qui)]
         H = [(h[0].z, qui[h[2]].split('.')[0]) if h[0] else (0, '') for x in np.arange(w, e, .5) for y in np.arange(sud, 5.1, .5) for h in (B.ray_cast(V((x, y, 40)), V((0, 0, -1))),)]
         change = 1. if avant is None else sum(abs(a[0] - b[0]) > .12 or a[1] != b[1] for a, b in zip(H, avant)) / max(1, sum(not {a[1], b[1]} <= {'', 'Sol jardin', 'Eau', 'Reflets'} for a, b in zip(H, avant)))     # part de la surface bâtie, pelouse et bassin à part
+        nouveau[n] = round(change * 100, 1)
         if change < .06: defauts.append(f'N{n} : silhouette presque identique au niveau précédent ({change:.1%})')
         avant = H; pts = np.concatenate([np.array([v.co for v in o.data.vertices]) for a, o in R_.items() if a != '_LOD1']); emp = []
         if neuf and (pts[:, 0].min() < w - .6 or pts[:, 0].max() > e + .6 or pts[:, 1].min() < sud - .6): defauts.append(f'N{n} : dépasse du terrain réservé {pts.min(0).round(1).tolist()} {pts.max(0).round(1).tolist()}')
@@ -361,16 +381,17 @@ def parking():
                 if k % 4 != 3:
                     communs.voiture(('corail', 'bleu', 'ivoire', 'jaune', 'turquoise', 'violet')[k % 6], k % 3, at=(x + dx, y + dy, z), yaw=cap)
             trous = [(a + dx, b + dx, c + dy, d + dy) for a, b, c, d in choix.fosses(n)]; q, r = choix.ouest_est(n) if neuf else (-19, 19); fond = choix.sud(n) if neuf else -5
-            vue(OPT['vue'] + f'/{OPT.get("nom", "parking")}_{n:02}.png', dx + (q + r) / 2, max(38 if not neuf else 26, r - q + 3), 13 - fond - 5 if neuf else 13, 5, dy + (fond + 7) / 2 + (2 if neuf else 0), trous)
-    print('RESULTAT ' + json.dumps(dict(id='parking', defauts=defauts, triangles=tout), ensure_ascii=False), flush=True)
+            vue(OPT['vue'] + f'/{OPT.get("nom", "parking")}_{n:02}.png', dx + (q + r) / 2, max(38 if not neuf else 26, r - q + 3), 13 - fond - 5 if neuf else 13, 5, dy + (fond + 7) / 2 + (2 if neuf else 0), trous, 1.31 if neuf else 0)
+    print('RESULTAT ' + json.dumps(dict(id='parking', defauts=defauts, triangles=tout, nouveau=nouveau), ensure_ascii=False), flush=True)
 
 
-def vue(chemin, cx, large, prof, haut, cy=0, trous=()):
+def vue(chemin, cx, large, prof, haut, cy=0, trous=(), rapport=0):
+    if rapport: large = max(large, (prof * .72 + haut * .7 + 1.5) / (1 / rapport - .15))      # même format pour toutes les vues, sans rien couper
     F = [(-300, 300, -300, 300)]     # le sol, percé là où le modèle descend
     for a, b, c, d in trous: F = [q for w, e, s_, n in F for q in ([(w, e, s_, n)] if a >= e or b <= w or c >= n or d <= s_ else [(w, a, s_, n), (b, e, s_, n), (max(w, a), min(e, b), s_, c), (max(w, a), min(e, b), d, n)])]
     g = bpy.data.meshes.new('sol'); g.from_pydata([p for w, e, s_, n in F for p in ((w, s_, -.02), (e, s_, -.02), (e, n, -.02), (w, n, -.02))], [], [tuple(range(4 * k, 4 * k + 4)) for k in range(len(F))]); m = bpy.data.materials.new('sol'); m.use_nodes = True; next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED').inputs['Base Color'].default_value = (*lin(s.C['monde']['sol']), 1); g.materials.append(m); so = bpy.data.objects.new('sol', g); sc.collection.objects.link(so)
     l = bpy.data.lights.new('s', 'SUN'); l.energy = 2.6; l.angle = .05; o = bpy.data.objects.new('s', l); sc.collection.objects.link(o); o.rotation_euler = (math.radians(41), 0, math.radians(55)); w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; n = next(x for x in w.node_tree.nodes if x.type == 'BACKGROUND'); n.inputs[0].default_value = (.55, .60, .70, 1)
-    A, h = math.radians(46), math.radians(-11.5); c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; c.ortho_scale = large * 1.02; c.clip_end = 700; o2 = bpy.data.objects.new('c', c); sc.collection.objects.link(o2); o2.rotation_euler = (math.pi / 2 - A, 0, -h); W_ = int(OPT.get('px', 1500)); H_ = int(W_ * (prof * .72 + haut * .7 + 1.5) / large + large * .15 * W_ / large)
+    A, h = map(math.radians, CAMERA); c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; c.ortho_scale = large * 1.02; c.clip_end = 700; o2 = bpy.data.objects.new('c', c); sc.collection.objects.link(o2); o2.rotation_euler = (math.pi / 2 - A, 0, -h); W_ = int(OPT.get('px', 1500)); H_ = int(W_ / rapport) if rapport else int(W_ * (prof * .72 + haut * .7 + 1.5) / large + large * .15 * W_ / large)
     o2.location = V((cx, cy, haut * .35)) - V((math.sin(h) * math.cos(A), math.cos(h) * math.cos(A), -math.sin(A))) * 300; sc.camera = o2; r = sc.render; r.engine = 'CYCLES'; sc.cycles.samples = 20; sc.cycles.use_denoising = True; r.resolution_x, r.resolution_y = W_, min(H_, 1100); sc.view_settings.view_transform = 'Standard'; r.image_settings.file_format = 'PNG'; r.filepath = chemin
     for m in bpy.data.materials:
         if m.name.startswith('VF eau'):
@@ -394,8 +415,9 @@ def communs_():
     L.update({f"bien-{b['id']}": (lambda b=b: communs.bien(b)) for b in CONCEPT.get('biens', [])})      # ce que les visiteurs emportent
     x = 0
     for k, f in L.items():
-        col = bpy.data.collections.new(k); sc.collection.children.link(col); vf.COLL[0] = col; vf.ANCS[:] = [[]]; G.MOBILES.clear()
+        col = bpy.data.collections.new(k); sc.collection.children.link(col); vf.COLL[0] = col; vf.ANCS[:] = [[]]; G.MOBILES.clear(); vf.FIGES = 0
         with vf.part(k): f()
+        if vf.FIGES: absents.append(f'{k} : {vf.FIGES} personnage(s) figé(s) dans le décor')
         bpy.context.view_layer.update(); R_, inc = fusion([o for o in col.objects if o.type == 'MESH'], k, G.MOBILES); tri[k] = {a[1:]: len(o.data.polygons) for a, o in R_.items()}
         if k == 'escale':
             points = np.array([o.matrix_world @ v.co for o in col.objects if o.type == 'MESH' for v in o.data.vertices])
@@ -405,6 +427,13 @@ def communs_():
             if tri[k].get("LOD0", 0) > 16000:
                 raise ValueError(f"Alléger le véhicule {tri[k]}")
         if inc: absents.append(f'{k} : couleurs {inc}')
+        if any(a.get('t') == 'lecture' for a in vf.ANCS[0]):
+            defauts = G.verifier_lecture(*surface(col, eau=True, mobiles=True), vf.ANCS[0], CAMERA)
+            absents.extend(f"{k} · {d}" for d in defauts)
+        if k == 'point-information':      # jamais améliorable : il doit être fini dès l'ouverture, et tenir dans l'emprise réservée
+            P = np.array([o.matrix_world @ v.co for o in col.objects if o.type == 'MESH' for v in o.data.vertices]); bas, haut = P.min(0), P.max(0); mats = {m.name for o in col.objects if o.type == 'MESH' for m in o.data.materials if m}
+            if np.any(np.maximum(-bas[:2], haut[:2]) > np.array(OFFICE[:2]) / 2 + .75) or haut[2] > OFFICE[2] + .6: absents.append(f"l'office sort de son emprise : {bas.round(2)} à {haut.round(2)}")
+            if haut[2] < 3.2 or min(haut[:2] - bas[:2]) < 4 or tri[k].get('LOD0', 0) < 1200: absents.append(f"l'office n'est pas un vrai bâtiment : {(haut - bas).round(1)} m, {tri[k].get('LOD0', 0)} triangles. Écrire murs, porte, fenêtres et toit en volume (atelier/offices.py)")
         if k in CONCEPT['ambiance'].get('decor', {}).get('repere', []):      # la carte et la forêt réservent ce rayon
             large = max((math.hypot(*(o.matrix_world @ v.co)[:2]) for o in col.objects if o.type == 'MESH' for v in o.data.vertices), default=0)
             if large > TAILLES['repere'][0] + .3: absents.append(f"{k} : rayon de {large:.1f} m, {TAILLES['repere'][0]:.0f} m au plus")
@@ -422,9 +451,8 @@ def personnages():
     from kit import JOINTS, POSES, membre
     from bpy_extras.io_utils import axis_conversion
     C_ = Matrix.Rotation(-math.pi / 2, 4, 'X'); G_ = axis_conversion(to_forward='Z', to_up='Y').to_4x4(); tri = {}; os.makedirs(SORTIE, exist_ok=True); bain = any(i.get('tenue') == 'maillot' for i in CONCEPT['installations']); x = 0
-    L = [(f'ville-{i + 1}', lambda j, h=h: membre(j, h[0], h[1], h[2], None, h[3], False, None)) for i, h in enumerate(communs.HABITANTS)]
-    L += [(f'parc-{i + 1}', (lambda j, h=h, i=i: communs.membre_leger(j, (h[0], 'bleu', 'corail', 'turquoise', 'orange', 'framboise')[i], h[2], h[3], i in (0, 3, 5))) if bain else (lambda j, h=h, i=i: membre(j, h[0], h[1], h[2], s.C['a'] if i % 2 else s.C['b'], h[3], False, s.C['c']))) for i, h in enumerate(communs.HABITANTS)]
-    L += [('employe', lambda j: membre(j, 'ivoire', 'nuit', 'peau', None, 'brun', False, s.C['a']))]
+    import habitants
+    L = habitants.garde_robe(s.C, bain)
     for nom, f in L:
         E_ = {}; n_ = 0
         for j, (par, o) in JOINTS.items():

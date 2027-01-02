@@ -37,7 +37,7 @@ namespace MobileTycoon.Park
 
         internal bool GateFitted { get; private set; }
 
-        internal ParkPanorama(ParkSpec s, Func<ParkShapes,string,Transform,GameObject> builder, bool composedLandscape, DecorSpec[] decor)
+        internal ParkPanorama(ParkSpec s, Func<ParkShapes,string,Transform,GameObject> builder, bool composedLandscape, DecorSpec[] decor, StageSpec[] stages)
         {
             spec=s; make=builder;
             gate=Array.FindIndex(s.facilities,f=>f.role=="entrance");
@@ -93,7 +93,9 @@ namespace MobileTycoon.Park
             landmark=Finish("Relief · "+style,ride,1);
             group.SetParent(landmark.transform,false);
             group=null;
-            GateFitted = Gate(s.facilities[gate], decor);
+            bool signedEntrance = stages != null && Array.Exists(stages,
+                stage => stage.level == 1 && stage.id == s.facilities[gate].id && stage.counterSign);
+            GateFitted = Gate(s.facilities[gate], decor, signedEntrance);
             if (GateFitted) Finish("Portique et enseigne",gate,0);
             if (service>=0)
             {
@@ -351,11 +353,29 @@ namespace MobileTycoon.Park
             return false;
         }
 
-        bool Gate(FacilitySpec f, DecorSpec[] decor)
+        // Keep both supports on one line. If a wider office pinches the exit,
+        // try moving the whole arch towards the park, within the entrance plot.
+        internal static bool GateLine(ParkSpec plan, FacilitySpec entrance, DecorSpec[] decor,
+                                      out float z, out float left, out float lw, out float right, out float rw)
         {
-            float z=f.z+1.32f;
-            if (!GatePost(spec, f, decor, z, -1, out float left, out float lw) ||
-                !GatePost(spec, f, decor, z, 1, out float right, out float rw)) return false;
+            const float original = 1.32f, roofHalfDepth = 1.21f;
+            z = entrance.z + original;
+            left = lw = right = rw = 0;
+            for (int step = 0; step <= 24; step++)
+            {
+                float offset = original + step * .02f;
+                if (step > 0 && offset + roofHalfDepth > entrance.depth * .5f) break;
+                z = entrance.z + offset;
+                if (GatePost(plan, entrance, decor, z, -1, out left, out lw) &&
+                    GatePost(plan, entrance, decor, z, 1, out right, out rw)) return true;
+            }
+            return false;
+        }
+
+        bool Gate(FacilitySpec f, DecorSpec[] decor, bool signedEntrance)
+        {
+            if (!GateLine(spec, f, decor, out float z, out float left, out float lw, out float right, out float rw))
+                return false;
             float x=(left+right)*.5f, span=(right-left)*.5f+.28f;
             float top=style==Style.Rock?4.65f:3.98f;
             foreach(int side in new[]{-1,1})
@@ -365,6 +385,16 @@ namespace MobileTycoon.Park
                 Post(u,0,z,size,.72f,Steel);
                 Post(u,.72f,z,Mathf.Min(.97f,size),.18f,Chalk);
                 Post(u,top-.58f,z,.98f,.54f,Gold);
+                // A named booth already spans the entrance. Keep its two
+                // checked side posts, but no second roof or flag over its text.
+                if (signedEntrance)
+                {
+                    Post(u,top-.04f,z,.84f,.14f,Steel);
+                    Ball(u,top+.51f,z,.43f,Milk);
+                    Post(u,top+.88f,z,.44f,.14f,Gold);
+                    Ball(u,top+1.1f,z,.11f,trim);
+                    continue;
+                }
                 Rod(V(u,top-1.6f,z),V(u-side*1.6f,top,z),.25f,Steel);
                 if (style!=Style.Space) Flag(u,top,z,2.4f,side==1?trim:Gold);
                 else
@@ -374,6 +404,7 @@ namespace MobileTycoon.Park
                     Ball(u,top+2.25f,z,.2f,Red);
                 }
             }
+            if (signedEntrance) return true;
             if(style==Style.Race || style==Style.Space)
             {
                 Box(x,top-.14f,z,2*span+.3f,.21f,1.54f,Night);
@@ -689,52 +720,118 @@ namespace MobileTycoon.Park
             });
         }
 
+        // The public sits in ParkAudience, alive. Only the building is modelled here:
+        // stepped terraces, bucket seats, an aisle, a cantilever roof and the control tower.
+        internal ParkCrowd.StandSpec Stand { get; private set; }
+
         void Grandstand(float x,float z,float edge)
         {
             float back=edge+1.55f;
+            var seats=new List<Vector4>();
             for(int j=0;j<4;j++)
             {
                 float h=.85f+j*.78f,w=back+j*1.14f;
-                Box(x,0,w,14.4f,h,1.22f,Steel);
-                Box(x,h,w,14.6f,.13f,1.18f,j%2==0?0xc1dbdf:0x8597ae);
+                Box(x,0,w,14.4f,h,1.22f,j%2==0?0x4b6076:0x43566a);
+                Box(x,h,w,14.6f,.13f,1.18f,0xcbd6d6);
+                Box(x,h+.02f,w-.6f,14.62f,.13f,.08f,Gold);
                 for(int i=-7;i<=7;i++)
                 {
                     if(i==0) continue;
-                    float u=x+i*.93f;
-                    int shirt=(i+j+15)%3==0?Gold:i%3==0?0x078a9b:Red;
-                    Box(u,h+.14f,w,.65f,.29f,.58f,shirt);
-                    Box(u,h+.14f,w+.28f,.65f,.64f,.11f,shirt);
-                    if((i*3+j+24)%5>1)
-                    {
-                        Box(u,h+.39f,w-.16f,.48f,.65f,.37f,i%2==0?Night:Milk);
-                        Ball(u,h+1.26f,w-.15f,.28f,i%3==0?0xbc794c:0xedb487);
-                        Box(u,h+1.38f,w-.21f,.54f,.21f,.59f,shirt);
-                    }
+                    float u=x+i*.93f+(i<0?-.12f:.12f);
+                    int d=Mathf.Abs(i)+j*2;
+                    int shell=d%6==0?Milk:d%6==3?Gold:Red;
+                    int shade=shell==Milk?0xdcd6c4:shell==Gold?0xd99a1f:0xbf3026;
+                    Box(u,h+.13f,w+.14f,.16f,.17f,.3f,Night);
+                    Beam(V(u,h+.34f,w-.2f),V(u,h+.30f,w+.32f),.68f,.1f,shell);
+                    Beam(V(u,h+.32f,w+.31f),V(u,h+.86f,w+.45f),.66f,.09f,shell);
+                    Box(u-.33f,h+.34f,w+.06f,.06f,.13f,.44f,shade);
+                    Box(u+.33f,h+.34f,w+.06f,.06f,.13f,.44f,shade);
+                    Box(u,h+.8f,w+.46f,.3f,.09f,.1f,shade);
+                    seats.Add(new Vector4(u,h+.13f,w+.1f,180));
                 }
+                // Aisle: two lower steps between terraces, then the rail of the row.
+                if(j>0) { Box(x,h-.39f,w-.78f,1.02f,.13f,.36f,Chalk); Box(x,h-.65f,w-.9f,1.02f,.13f,.3f,Chalk); }
+                for(int s=-1;s<=1;s+=2) Post(x+s*.6f,h+.13f,w-.5f,.07f,.62f,Gold);
             }
+            for(int s=-1;s<=1;s+=2) Rod(V(x+s*.6f,1.72f,back-.5f),V(x+s*.6f,4.06f,back+2.92f),.07f,Gold);
+            for(int k=0;k<3;k++) Box(x,0,back-.77f-.27f*(2-k),1.15f,.24f*(k+1),.27f,Chalk);
+            // Front wall: sponsor panels, checked hem and hand rail.
+            for(int k=0;k<8;k++)
+            {
+                float u=x+(k<4?-7.15f:.78f)+(k%4)*1.6f+.8f;
+                int ink=k%4==0?Red:k%4==1?Milk:k%4==2?Gold:Sea;
+                Box(u,.2f,back-.64f,1.5f,.52f,.07f,ink);
+                Box(u-.32f,.36f,back-.69f,.34f,.2f,.04f,ink==Milk?Red:Milk);
+                Box(u+.22f,.40f,back-.69f,.6f,.11f,.04f,ink==Milk?Night:Milk);
+            }
+            for(int s=-1;s<=1;s+=2)
+            {
+                Rod(V(x+s*.75f,1.62f,back-.55f),V(x+s*7.2f,1.62f,back-.55f),.07f,Milk);
+                for(int k=0;k<5;k++) Post(x+s*(.75f+k*1.61f),.98f,back-.55f,.07f,.64f,Milk);
+                // Side walls close the terraces.
+                for(int j=0;j<4;j++) Box(x+s*7.27f,0,back+j*1.14f,.16f,1.5f+j*.78f,1.2f,j%2==0?Milk:0xe9e2d0);
+            }
+            // Cantilever roof: back masts, raking struts, ribs, then plates in two tones rising to the front.
+            for(int k=0;k<4;k++)
+            {
+                float u=x-6.9f+k*4.6f;
+                Post(u,0,back+4.15f,.34f,6.5f,Night);
+                Rod(V(u,4.1f,back+4.1f),V(u,6.35f,back+1.5f),.18f,Steel);
+                Beam(V(u,6.42f,back+4.6f),V(u,7.02f,back+.62f),.2f,.26f,Steel);
+                Box(u,0,back+4.15f,.62f,.34f,.62f,Chalk);
+            }
+            for(int k=0;k<16;k++)
+            {
+                float u=x-7.5f+k+.0f;
+                Beam(V(u,6.60f,back+4.86f),V(u,7.24f,back+.42f),.97f,.13f,k%4<2?Red:0xf4604f);
+                Beam(V(u,6.72f,back+4.0f),V(u,6.82f,back+3.3f),.6f,.13f,k%4<2?0xc9352b:0xd8483c);
+            }
+            Box(x,6.92f,back+.38f,16.16f,.36f,.12f,Milk);
+            for(int k=0;k<27;k++) for(int j=0;j<2;j++)
+                if((j+k)%2==0) Box(x-7.8f+k*.6f,6.92f+j*.18f,back+.31f,.6f,.18f,.05f,Night);
+            for(int k=0;k<9;k++) Box(x-7.2f+k*1.8f,6.78f,back+.72f,.5f,.1f,.16f,0xffe9a8);
             for (int j=-1;j<=1;j+=2)
             {
-                Post(x+6.85f*j,0,back+3.99f,.35f,6.83f,Night);
-                Rod(V(x+6.85f*j,4.55f,back+3.99f),V(x+6.85f*j,6.66f,back+1.82f),.18f,Steel);
-                Flag(x+j*6.86f,6.82f,back+3.84f,2.4f,j<0?Red:Gold);
-                float lamp=x+7.61f*j;
+                Flag(x+j*7.7f,6.78f,back+3.84f,2.2f,j<0?Red:Gold);
+                float lamp=x+7.75f*j+(j>0?-.0f:0);
                 Post(lamp,0,z+.32f,.21f,6.65f,Night);
-                Box(lamp,6.3f,z+.32f,2,1.16f,.35f,Steel);
-                for(int i=-1;i<=1;i++) Box(lamp+i*.58f,6.52f,z+.11f,.48f,.72f,.13f,Milk);
+                Box(lamp,0,z+.32f,.56f,.42f,.56f,Chalk);
+                Box(lamp,6.3f,z+.32f,2.1f,.12f,.3f,Steel);
+                Box(lamp,7.1f,z+.32f,2.1f,.12f,.3f,Steel);
+                for(int i=-1;i<=1;i++) for(int k=0;k<2;k++)
+                {
+                    Box(lamp+i*.62f,6.44f+k*.8f,z+.2f,.52f,.5f,.3f,Night);
+                    Box(lamp+i*.62f,6.49f+k*.8f,z+.03f,.42f,.4f,.05f,0xffefb8);
+                }
             }
-            Box(x,6.65f,back+3.45f,15.2f,.34f,3.54f,Red);
-            for(int k=-12;k<=12;k++) for(int j=0;j<2;j++)
-                Box(x+k*.6f,7,back+2.32f+j*.61f,.61f,.075f,.62f,(j+k)%2==0?Night:Milk);
+            // Control tower: base with its door, glazed room on a balcony, clock and antenna.
             float tower=x+9.1f;
-            Box(tower,0,back,2.55f,5.63f,3,Milk);
-            Box(tower,4.52f,back,3.56f,2.18f,3.74f,Night);
-            for(int j=-1;j<=1;j++) Box(tower+j*1.05f,4.84f,back-1.89f,.92f,1.52f,.06f,Sky);
-            Box(tower,6.7f,back,3.86f,.36f,4.03f,Red);
-            Post(tower,7.06f,back,.18f,2.1f,Steel);
-            Spin(V(tower,9.1f,back),Vector3.up,49,()=>{
+            Box(tower,0,back,2.55f,4.1f,3,Milk);
+            for(int k=0;k<3;k++) Box(tower,.9f+k*1.1f,back,2.6f,.14f,3.05f,0xe2dac6);
+            Box(tower,0,back-1.42f,1.16f,2.16f,.24f,Red);
+            Box(tower,0,back-1.56f,.9f,1.96f,.06f,Night);
+            Box(tower,2.2f,back-1.72f,1.5f,.12f,.62f,Red);
+            for(int s=-1;s<=1;s+=2) Box(tower+s*.82f,2.7f,back-1.53f,.52f,.8f,.06f,Sky);
+            Box(tower,4.1f,back-.1f,3.7f,.24f,4.3f,Steel);
+            for(int k=0;k<=6;k++) Post(tower-1.75f+k*.583f,4.34f,back-2.16f,.06f,.62f,Milk);
+            Rod(V(tower-1.78f,4.98f,back-2.16f),V(tower+1.78f,4.98f,back-2.16f),.08f,Gold);
+            for(int s=-1;s<=1;s+=2) { Rod(V(tower+s*1.78f,4.98f,back-2.16f),V(tower+s*1.78f,4.98f,back+1.9f),.08f,Gold); for(int k=1;k<5;k++) Post(tower+s*1.78f,4.34f,back-2.16f+k*.95f,.06f,.62f,Milk); }
+            Box(tower,4.34f,back+.1f,2.95f,.5f,3.1f,Night);
+            Box(tower,4.84f,back+.1f,2.85f,1.3f,3,0x8fd7ec);
+            for(int s=-1;s<=1;s+=2) for(int k=-1;k<=1;k+=2) Box(tower+s*1.42f,4.84f,back+.1f+k*1.5f,.16f,1.3f,.16f,Milk);
+            for(int k=-1;k<=1;k+=2) Box(tower+k*.48f,4.84f,back-1.42f,.1f,1.3f,.08f,Milk);
+            Beam(V(tower,6.2f,back+2.1f),V(tower,6.44f,back-2.0f),3.7f,.2f,Red);
+            Beam(V(tower,6.36f,back+1.5f),V(tower,6.54f,back-1.4f),2.6f,.12f,0xf4604f);
+            Box(tower,6.24f,back-2.04f,3.74f,.3f,.1f,Milk);
+            for(int k=0;k<6;k++) if(k%2==0) Box(tower-1.55f+k*.62f,6.24f,back-2.1f,.62f,.3f,.05f,Night);
+            Post(tower+.9f,6.5f,back+.8f,.12f,1.5f,Steel);
+            Post(tower-.6f,6.5f,back,.18f,1.9f,Steel);
+            Spin(V(tower-.6f,8.5f,back),Vector3.up,49,()=>{
                 Box(0,0,0,1.27f,.19f,.17f,Steel);
                 Ball(-.67f,.06f,0,.26f,Gold); Ball(.67f,.06f,0,.26f,Gold);
             });
+            Stand=new ParkCrowd.StandSpec { ride=ride, seats=seats.ToArray(), path=true, aisle=x,
+                door=V(tower,0,back-1.35f), foot=V(x,0,back-1.62f) };
         }
 
         void Grove(FacilitySpec f)

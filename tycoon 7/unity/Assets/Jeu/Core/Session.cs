@@ -28,6 +28,8 @@ namespace ClesEnMain
         static void Gabarit(string t, out double r, out double nez) { if (t == "car") { r = 1.2; nez = 3.8; } else if (t == "camion") { r = 1.05; nez = 1.9; } else if (t == "tele") { r = 1.05; nez = 1.5; } else { r = .9; nez = 1.2; } }
         const double MAILLE = .9, JEU = .15, FAMILLE = .6;
         const int PATIENCE_AUTO = 12 * HZ, PATIENCE_PIED = 20 * HZ;   // au-delà, on passe avant ceux qui ne sont pas encore engagés
+        public static int Patience(Client c) => 95 + c.air % 31;            // secondes de file acceptées : propres à chaque famille, fixées à son arrivée
+        const int PORTE = 18; const double ENTREE = -50;                    // pas pour fermer la portière ; d'où arrive la toute première voiture
         public static long Ticks(double s) => (long)Math.Max(1, Js.Round(s * HZ));
         static double[] Inverse(double[] p) { var r = new double[p.Length]; for (int i = 0; i < p.Length; i += 2) { r[i] = p[p.Length - 2 - i]; r[i + 1] = p[p.Length - 1 - i]; } return r; }
         static List<double> Liste(params double[] p) => new List<double>(p);
@@ -41,7 +43,7 @@ namespace ClesEnMain
         {
             e = etat ?? Neuf();
             if (graine != 0) e.graine = graine;
-            if (etat != null) Verifier(); else Chauffer();
+            if (etat != null) Verifier(); else Preparer();
         }
         Session(Etat complet, bool _) { e = complet; illimite = vitrine = true; }
 
@@ -56,31 +58,21 @@ namespace ClesEnMain
             e.bureaux.Add(new Bureau()); e.signatures.Add(0);
             return e;
         }
-        static List<EtatUnite> Unites(int n) { var r = new List<EtatUnite>(); while (r.Count < n) r.Add(new EtatUnite()); return r; }
+        public static List<EtatUnite> Unites(int n) { var r = new List<EtatUnite>(); while (r.Count < n) r.Add(new EtatUnite()); return r; }
 
-        // Une ville ouvre avec ses premiers clients déjà en route.
-        void Chauffer()
+        // Une ville neuve ouvre prête et vide : la conseillère est à son bureau, personne n'est encore arrivé.
+        void Preparer()
         {
-            int but = e.quartiers > 1 ? 150 : Site.chauffe;
-            Embaucher(); muet = true;
-            for (int i = but * HZ; i > 0; i--) Pas();
-            if (!vitrine) for (int i = 600 * HZ; i > 0 && !Vivante; i--) Pas();
-            muet = false;
-            if (!vitrine) { e.pieces = Site.depart; e.gagne = 0; e.ventes = e.visites = e.perdus = e.complets = e.objectif = 0; e.note = .5; }
-            Array.Clear(e.revenus, 0, e.revenus.Length);
-            foreach (var l in e.lieux) { l.ventes = 0; l.recettes = 0; }
+            Embaucher(); Flotte();
+            var a = e.agents[0]; a.ph = "bureau"; a.bureau = 0; a.x = BureauX(0); a.z = BureauZ; e.bureaux[0].agent = a.id;
         }
-
-        // La première image montre une activité commencée et un véhicule qui roule devant l'agence, pour deux secondes au moins.
-        public bool Vivante
+        // La vitrine « tout au maximum » montre au contraire une ville déjà pleine de monde.
+        void Peupler()
         {
-            get
-            {
-                long t = e.tic; bool a = false;
-                foreach (var c in e.clients) if ((c.ph == "bureau" || c.ph == "visite" || c.ph == "signe") && t - c.depuis > 15 && c.jusqua - t > 2 * HZ) { a = true; break; }
-                if (a) foreach (var v in e.vehicules) if (v.ph == "route" && v.pret == 0 && v.v > 2.5 && Math.Abs(v.x) < 13 && Math.Abs(v.x + v.dx * v.v * 1.5) < 13 && v.z > 8 && v.z < 30) return true;
-                return false;
-            }
+            Embaucher(); muet = true;
+            for (int i = 150 * HZ; i > 0; i--) Pas();
+            muet = false; Array.Clear(e.revenus, 0, e.revenus.Length);
+            foreach (var l in e.lieux) { l.ventes = 0; l.recettes = 0; }
         }
 
         // Tout construit, pour regarder la fin du jeu. Jamais enregistré.
@@ -99,7 +91,7 @@ namespace ClesEnMain
             while (e.bureaux.Count < 5) e.bureaux.Add(new Bureau());
             while (e.signatures.Count < 5) e.signatures.Add(0);
             var r = new Session(e, true);
-            r.Flotte(); r.Chauffer();
+            r.Flotte(); r.Peupler();
             return r;
         }
 
@@ -190,8 +182,8 @@ namespace ClesEnMain
                 e.passage = e.tic + (libre ? Ticks(5 + Hasard() * 11) : HZ);
             }
             if (e.tic < e.prochaine) return;
-            e.prochaine = e.tic + Ticks(60 / Demande * (.65 + .7 * Hasard()));
-            int place = PlaceLibre();
+            int place = PlaceLibre(); bool presque = Garees() >= Site.parking.places[e.parking - 1] * .8;      // presque plein : on vient moins souvent
+            e.prochaine = e.tic + Ticks(60 / Demande * (.65 + .7 * Hasard()) * (presque ? 1.25 : 1));
             if (place < 0) { e.complets++; return; }
             // Un autocar arrêté passe d'abord : les familles en voiture patientent tant qu'il n'a pas vidé ses places.
             if (Attendus() >= (e.car == null || !e.car.arrive ? AttenteMax : e.car.reste > 0 ? FileMax : AttenteCar)) return;
@@ -199,12 +191,15 @@ namespace ClesEnMain
             if (!EntreeLibre(t)) { e.prochaine = e.tic + 12; return; }
             var v = NouveauVehicule("client", new Leg(t, 0));
             v.place = place;
+            if (e.tic < HZ) { while (v.x < ENTREE) { v.s++; Poser(v); } v.v = 8.5; }      // la toute première voiture entre aussitôt à l'écran
         }
+        public int Garees() { int n = 0; foreach (var v in e.vehicules) if (v.t == "client" && v.place >= 0) n++; return n; }
         // Personne n'apparaît sur un véhicule qui vient d'entrer.
         bool EntreeLibre(Trajet t) { foreach (var v in e.vehicules) if (v.ph == "route" && (v.x - t.p[0]) * (v.x - t.p[0]) + (v.z - t.p[1]) * (v.z - t.p[1]) < 200) return false; return true; }
-        int PlaceLibre()
+        // Le parking se remplit par rangées continues, depuis l'entrée. Le numéro d'une place ne change jamais : une voiture garée ne bouge pas.
+        public int PlaceLibre()
         {
-            for (int i = 0; i < Site.parking.places[e.parking - 1]; i++)
+            foreach (int i in Layout.Rangees(Site.parking.places[e.parking - 1]))
             {
                 bool pris = false;
                 foreach (var v in e.vehicules) if (v.t == "client" && v.place == i) { pris = true; break; }
@@ -392,7 +387,7 @@ namespace ClesEnMain
                 Zone z = null; for (int j = 0; j < nz; j++) if (zones[j].v == v) { z = zones[j]; break; }
                 if (v.pret != 0)
                 {
-                    if (!Partir(v, z)) continue;
+                    if (v.t != "camion" && v.t != "tele" && e.tic - v.pret < PORTE || !Partir(v, z)) continue;
                     v.pret = 0; if (v.t == "client") v.liberer = e.tic + 90;
                     if (z == null) z = Neuve(zones, nz++);
                     Reserver(v, z);
@@ -477,10 +472,24 @@ namespace ClesEnMain
             else if (v.t == "car") { e.car.arrive = true; e.car.suivant = e.tic + 15; }
             else if (v.t == "tele") Dire("tele");
         }
+        // Portière d'un véhicule garé : ouverte tant que quelqu'un en descend ou y monte, fermée avant de rouler.
+        public bool Portiere(Vehicule v)
+        {
+            if (v.ph == "route" || v.ph == "parti") return false;
+            foreach (var c in e.clients)
+            {
+                if (c.pts == null) continue;
+                bool sort = c.s < 2.4, monte = Layout.Longueur(c.pts) - c.s < 2.4;
+                if (v.t == "client") { if (c.auto == v.id && (c.ph == "venir" && sort || c.ph == "reprise" && monte)) return true; }
+                else if (v.t == "car") { if (c.place == -2 && (c.ph == "venir" && sort || c.ph == "reprise" && monte)) return true; }
+                else if (c.voiture == v.id && (c.ph == "approche" && sort || (c.ph == "versVoiture" || c.ph == "retourVoiture") && monte)) return true;
+            }
+            return false;
+        }
         // Du trottoir à la porte, et retour.
         static List<double> Vers(List<double> p, Unite u) { foreach (var q in u.via) p.Puis(q); return p.Puis(u.porte); }
         static List<double> Sortie(Unite u) { var p = Liste(u.porte); for (int i = u.via.Length - 1; i >= 0; i--) p.Puis(u.via[i]); return p.Puis(u.trottoir); }
-        void Flotte()
+        public void Flotte()
         {
             int n = e.lieux[GARAGE].niveau > 0 ? Site.lieux[GARAGE].niveaux[e.lieux[GARAGE].niveau - 1].voitures : 0;
             for (int k = e.vehicules.Count(v => v.t == "agence"); k < n; k++)
@@ -510,7 +519,7 @@ namespace ClesEnMain
                     double but = Rang(c) * ECART;
                     if (c.s > but) c.s = Math.Max(but, c.s - PAS * .8);
                     Layout.Situer(c.ph == "file" ? FILE_AGENCE : FILE_NOTAIRE, c.s, out var o); c.x = o.x; c.z = o.z;
-                    if (c.ph == "file" && e.tic - c.depuis > Ticks(110)) Decevoir(c);
+                    if (c.ph == "file" && e.tic - c.depuis > Ticks(Patience(c))) Decevoir(c);
                     return true;
                 }
                 case "bureau": if (e.tic >= c.jusqua) PartirVisiter(c); return true;
@@ -733,7 +742,7 @@ namespace ClesEnMain
         }
 
         // ---------------------------------------------------------------- équipe
-        void Embaucher() { while (e.agents.Count < e.equipe) e.agents.Add(new Agent { id = e.numero++, air = (int)Math.Floor(Hasard() * 1e6) }); }
+        public void Embaucher() { while (e.agents.Count < e.equipe) e.agents.Add(new Agent { id = e.numero++, air = (int)Math.Floor(Hasard() * 1e6) }); }
         void AvancerAgent(Agent a)
         {
             if (a.pts != null)
@@ -939,9 +948,9 @@ namespace ClesEnMain
             var g = e; var p = g.portefeuille; long reste = Math.Max(0, g.boost - g.tic);
             p.@base = p.absence = p.typique = 0; Wallet.Refermer(p);
             e = Neuf(); e.graine = g.graine; e.ville = g.ville + 1;
-            Chauffer();
+            Preparer();
             e.ventes = g.ventes; e.gagne = g.gagne; e.objectif = g.objectif; e.nom = g.nom; e.portefeuille = p; e.vu = g.vu; e.visites = g.visites;
-            if (reste > 0) e.boost = e.tic + reste;       // la mise en place de la foule n'use pas les gains ×2
+            if (reste > 0) e.boost = e.tic + reste;
             Dire("ville");
             return true;
         }

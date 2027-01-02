@@ -52,6 +52,7 @@ namespace Usine
             Move(); MarkDirtyRepaint();
         }
 
+        public readonly List<(Rect box, bool shop)> dials = new List<(Rect, bool)>();      // lu par l'épreuve
         static Color Rgba(int r, int gr, int b, float a = 1) => new Color(r / 255f, gr / 255f, b / 255f, a);
         static readonly Color Ink = Rgba(0x17, 0x35, 0x4a), Cream = Rgba(255, 249, 236), Shadow = Rgba(19, 45, 65, .44f), Soft = Rgba(19, 45, 65, .3f), Rim = Rgba(255, 251, 232), Deep = Rgba(16, 54, 71), Gold = Rgba(255, 194, 61), Hub = Rgba(252, 251, 237);
 
@@ -115,6 +116,7 @@ namespace Usine
             if (g == null) return;
             long begun = System.Diagnostics.Stopwatch.GetTimestamp(); m = context; c = context.painter2D; float k = (float)camera.Scale, W = (float)camera.width, H = (float)camera.height; var site = g.site;
             bool Seen(Vector2 p) => p.x > -40 && p.y > -40 && p.x < W + 40 && p.y < H + 40;
+            dials.Clear();
             // Premier geste : montrer où toucher, et ce qu'on y gagne. Placé d'abord, il garde sa place.
             if (hint)
             {
@@ -179,7 +181,7 @@ namespace Usine
                         else { var v = g.taken[i][q]; if (v == null || v.phase != CarPhase.Work) continue; since = v.since; until = v.until; }
                         if (g.Tick >= until) continue;
                         var p = shop ? camera.Project(g.layout.Desk(q).x - .1, 1.5, -13.75) : camera.Project(f.x - f.dir * 3.05, .9, f.z + q * site.bay + .9); if (shop) p.y -= r + 1;
-                        if (Free(p.x, p.y, 2 * r, 2 * r)) { Take(p.x, p.y, 2 * r, 2 * r); Dial(p.x, p.y, r, (g.Tick + t - since) / Math.Max(1, until - since)); }
+                        if (Free(p.x, p.y, 2 * r, 2 * r)) { Take(p.x, p.y, 2 * r, 2 * r); dials.Add((new Rect(p.x - r, p.y - r, 2 * r, 2 * r), shop)); Dial(p.x, p.y, r, (g.Tick + t - since) / Math.Max(1, until - since)); }
                     }
                 }
                 foreach (var v in g.state.clients)

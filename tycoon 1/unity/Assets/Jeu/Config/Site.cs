@@ -34,7 +34,6 @@ namespace Usine
         public string id = "car-factory", title = "Car Factory";
         public long startingCoins = 60;
         public double offlineLimitSeconds = 7200, offlineRate = .2;
-        public int warmSeconds = 75;
         public double carSpeed = 4, pitch = 3, grid = 2.75, walkSpeed = 1.75, bay = 2.6;
         public int incomePercent = 50, pricePercent = 7;                         // millésime
         public double arrivalSeconds = 9.2, appealGain = .115, patience = 75;

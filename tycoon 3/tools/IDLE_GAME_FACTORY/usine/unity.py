@@ -141,7 +141,7 @@ def amorcer_paysage(concept, dossier):
         return
     from atelier.themes import couleurs
     monde = couleurs(concept["ambiance"])["monde"]
-    conf = kit_paysage().depart(concept["ambiance"].get("palette"), bool(monde.get("dalle")), monde["lisiere"])
+    conf = kit_paysage().depart(concept["ambiance"].get("palette"), bool(monde.get("dalle")), monde["lisiere"], concept["ambiance"].get("paysage"))
     if conf is None:
         dire("  aucun paysage composé pour cette ambiance, le jeu garde son décor simple")
     else:
@@ -244,6 +244,64 @@ def verifier_rotation(i, n, niveau):
     return erreurs
 
 
+def verifier_stores(i, n, niveau):
+    """Un store par cabine, placé sur l'accès et la sortie, jamais au-dessus de l'occupant."""
+    erreurs = []
+    lieux = niveau.get("places", [])
+    cabines = {j for j, p in enumerate(lieux) if p.get("mode") == "cabine"}
+    stores = [m for m in niveau.get("mobiles", ()) if m.get("sorte") == "store"]
+    if i.get("decor3d") == "cabines" and (not cabines or len(cabines) != len(lieux)):
+        erreurs.append(f"{i['id']} N{n} · chaque cabine doit déclarer sa place")
+    noms = {f"store_{j}" for j in cabines}
+    if not noms and not stores:
+        return erreurs
+    # Avant l'assemblage, seul le concept porte le mode. Le lecteur ne ferme
+    # les stores que pour les services individuels.
+    if i.get("mode") == "groupe" or i.get("batch"):
+        erreurs.append(f"{i['id']} N{n} · cabine incompatible avec le mode groupe, utiliser le mode poste")
+    if (len(stores) != len(cabines) or any(not isinstance(m.get("nom"), str) for m in stores)
+            or {m["nom"] for m in stores} != noms):
+        return erreurs + [f"{i['id']} N{n} · un store numéroté par place de cabine attendu"]
+
+    def points(tab):
+        if not isinstance(tab, list) or not tab or len(tab) % 3 or not all(
+                type(x) in (float, int) and math.isfinite(x) for x in tab):
+            raise ValueError
+        return [tab[j:j+3] for j in range(0, len(tab), 3)]
+
+    for m in stores:
+        j = int(m["nom"][6:])
+        p = lieux[j]
+        try:
+            pivot, = points(m["pivot"])
+            (bas,), (haut,) = map(points, m["volume"])
+            poste, = points(p["ride"])
+            # Une baie alignée sur x ou z. L'autre axe est la profondeur de la toile.
+            largeur, axe = sorted((0, 2), key=lambda k: haut[k] - bas[k], reverse=True)
+            if (not .59 <= haut[largeur] - bas[largeur] <= 3.01
+                    or not .01 <= haut[axe] - bas[axe] <= .15 or not .04 <= haut[1] - bas[1] <= .3
+                    or abs(haut[1] - pivot[1]) > .001 or bas[1] - poste[1] < 1.6
+                    or any(abs(pivot[k] - (haut[k] + bas[k]) / 2) > .011 for k in (0, 2))
+                    or abs(pivot[axe] - poste[axe]) < .3):
+                raise ValueError
+
+            def franchit(trajet):
+                for a, b in zip(trajet, trajet[1:]):
+                    if a[axe] == b[axe]:
+                        continue
+                    t = (pivot[axe] - a[axe]) / (b[axe] - a[axe])
+                    x = a[largeur] + t * (b[largeur] - a[largeur])
+                    y = a[1] + t * (b[1] - a[1])
+                    if 0 <= t <= 1 and bas[largeur] + .22 <= x <= haut[largeur] - .22 and y + 1.6 <= bas[1]:
+                        return True
+                return False
+            if not (franchit(points(p["access"]) + [poste]) and franchit([poste] + points(p["leave"]))):
+                raise ValueError
+        except (KeyError, ValueError, TypeError, IndexError):
+            erreurs.append(f"{i['id']} N{n} · store de la place {j + 1} mal dimensionné ou hors de son passage")
+    return erreurs
+
+
 def verifier_mouvements(concept, dossier):
     erreurs = []
     for i in concept["installations"]:
@@ -251,6 +309,7 @@ def verifier_mouvements(concept, dossier):
         for n, niveau in fiche["niveaux"].items():
             erreurs.extend(verifier_elevation(i, n, niveau))
             erreurs.extend(verifier_rotation(i, n, niveau))
+            erreurs.extend(verifier_stores(i, n, niveau))
     if erreurs:
         raise Refus("Trajectoires désynchronisées", erreurs)
 
@@ -267,9 +326,11 @@ def vue(concept, carte, dossier):
     for i in concept["installations"]:
         f = lire(fiches / f"{i['id']}.json")
         for n, q in f["niveaux"].items():
-            etapes.append(dict(id=i["id"], level=int(n), boite=[v for p in q["volume"] for v in p], employes=q["employes"],
+            etapes.append(dict(id=i["id"], level=int(n), boite=[v for p in q["volume"] for v in p], employes=q["employes"], publics=q.get("publics", []),
                                mobiles=[dict(nom=m["nom"], sorte=m["sorte"], vitesse=m["vitesse"],
                                              volume=[v for p in m.get("volume", ()) for v in p]) for m in q["mobiles"]]))
+            if q.get("enseigneGuichet") is True:
+                etapes[-1]["counterSign"] = True
             pivots += [dict(modele=f"{i['id']}_{n}", nom=m["nom"], x=m["pivot"][0], y=m["pivot"][1], z=m["pivot"][2]) for m in q["mobiles"]]
         vues.append(dict(id=i["id"], icon=i.get("icone") or ICONES.get(i.get("decor3d")) or ROLES[i["role"]]))
     for n, q in lire(fiches / "parking.json")["niveaux"].items():

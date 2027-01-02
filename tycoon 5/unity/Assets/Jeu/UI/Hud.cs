@@ -83,9 +83,9 @@ namespace Orbitri
         void Ring(MeshGenerationContext c)
         {
             var p = c.painter2D; var o = new Vector2(25, 25); float part = (float)app.Game.Clean;
-            p.fillColor = new Color32(0xDC, 0xEB, 0xFA, 255); p.strokeColor = new Color32(0xd8, 0xcf, 0xba, 255); p.lineWidth = 6; p.BeginPath(); p.Arc(o, 21, 0, 360); p.ClosePath(); p.Fill(); p.Stroke();
+            p.fillColor = new Color32(0xDC, 0xEB, 0xFA, 255); p.strokeColor = new Color32(0xd8, 0xcf, 0xba, 255); p.lineWidth = 4; p.BeginPath(); p.Arc(o, 22.5f, 0, 360); p.ClosePath(); p.Fill(); p.Stroke();
             if (part < .004f) return;
-            p.strokeColor = new Color32(0x2F, 0x9F, 0xD8, 255); p.lineCap = LineCap.Round; p.BeginPath(); p.Arc(o, 21, -90, -90 + 360 * part); p.Stroke();
+            p.strokeColor = new Color32(0x2F, 0x9F, 0xD8, 255); p.lineCap = LineCap.Round; p.BeginPath(); p.Arc(o, 22.5f, -90, -90 + 360 * part); p.Stroke();
         }
 
         // ------------------------------------------------------------- taille de l'écran
@@ -218,7 +218,7 @@ namespace Orbitri
         {
             var G = app.Game; var s = G.State; var w = s.Wallet;
             Dress.Sync(gems, new[] { I("gem", 1.6f), T("money", Numbers.Num(w.Gems)), T("plus", "+") });
-            Dress.Sync(planet, new[] { T("percent", Numbers.Percent(G.Clean * 100)) }); ring.MarkDirtyRepaint();
+            Dress.Sync(planet, new[] { T(Math.Floor(G.Clean * 100) > 99 ? "percent full" : "percent", Numbers.Percent(G.Clean * 100)) }); ring.MarkDirtyRepaint();
             double left = G.BoostLeft; bool narrow = width <= 430; bool news = false;
             if (!app.Showcase) { news = G.Quote("zone").Reason == null; for (int i = 0; !news && i < s.Lines.Length; i++) news = s.Lines[i].Level == 0 && G.Quote("level", i).Reason == null; }
             float icon = narrow ? 1.7f : app.Options.big ? 1.6f : 2;

@@ -4,7 +4,10 @@ using System.Linq;
 
 namespace Vallee
 {
-    public struct Dial { public double x, y, z, t; public bool big; public P? low; }
+    public struct Dial { public double x, y, z, t; public bool big; public P? low; public Row? row; }
+    public struct Row { public double z, y, top; }                 // la rangée où travaille une équipe, aux pieds et à la tête
+    public struct Plate { public double x, z, w, y0, y1; }         // une enseigne : un rectangle debout
+    public struct Hand { public double x, y, z, k; }
     public sealed class Hit { public string kind; public int index = -1; }
 
     // La vue : elle lit la partie et ne la modifie jamais. La forêt couvre tout, et le sol pousse avec chaque construction.
@@ -21,12 +24,13 @@ namespace Vallee
         static readonly double[][] COATS = Hexes("#d8493c", "#2f80c9", "#2f9a6c", "#f0a13a", "#8a63c9", "#e2718f", "#2b4f78", "#3cb3b0", "#b5533a", "#f2c14b");
         static readonly double[][] PANTS = Hexes("#3d4a5e", "#5b4b46", "#2f3a4b", "#6a5a7a", "#47604f"), SKIN = Hexes("#ffd9bd", "#f0bd97", "#c98f66", "#8f5d3f", "#e8ab82"), HAIR = Hexes("#4a2f22", "#8a5a33", "#d9a55a", "#26201e", "#a34a2c", "#9a9a9a");
         static readonly double[][] CARS = Hexes("#e0523f", "#3b8fd1", "#f3f5f8", "#f2b43c", "#38a07a", "#7a8798"), SEATS = Hexes("#e0523f", "#2f9a6c", "#3b8fd1", "#f2b43c", "#8a63c9", "#e2718f");
+        static readonly double[][] CABIN = Hexes("#cf4334", "#2fa59a");
         static readonly double[] PATH = Tones.Hex("#d9c6a4"), EDGE = Tones.Hex("#b7a27e"), ROAD = Tones.Hex("#5a6675"), LOT = Tones.Hex("#66727f"), WHITE = Tones.Hex("#f3f6fa"), WARM = { 1, .66, .3 };
         static readonly Dictionary<string, string> JOBS = new Dictionary<string, string> {
             { "caisse", "#cf4334" }, { "bucheron", "#c8402f" }, { "emballeur", "#2f8a5f" }, { "serveur", "#8a4a32" }, { "artisan", "#2f8a5f" }, { "vendeur", "#cf4334" }, { "gardien", "#2fa59a" }, { "forain", "#7a4fb5" },
             { "moniteur", "#2f80c9" }, { "chef", "#f3f5f8" }, { "verrier", "#4d5d73" }, { "chef-gare", "#24415c" }, { "noel", "#cf4334" }, { "guide", "#cf4334" } };
         static readonly string[] APRONS = { "serveur", "emballeur", "artisan", "verrier" };
-        static readonly string[] FIXED = { "sol", "tapis", "neige", "dalle", "disque", "lampe", "kiosque", "porte", "banc", "bonhomme", "rocher", "foret-a", "foret-b", "foret-c" };
+        static readonly string[] FIXED = { "sol", "tapis", "neige", "dalle", "disque", "lampe", "kiosque", "porte", "banc", "bonhomme", "rocher", "foret-a", "foret-b", "foret-c", "massif", "bloc", "sommet-a", "sommet-b", "enseigne" };
         static readonly string[] FLAT = { "sol", "tapis", "neige", "dalle", "disque" };
 
         sealed class Tree { public double x, z, h, a, cut; public string k; }
@@ -36,7 +40,7 @@ namespace Vallee
         struct Coin { public double x, y, z, t; }
         // Ce que la vue retient d'un visiteur d'une image à l'autre.
         sealed class Seen { public Spot a, b; public bool ready, turned; public double x, y, z, yaw; public bool placed; public int saw = -1; public Who who; }
-        sealed class Who
+        internal sealed class Who
         {
             public double id, t, k = 1;
             public string pose, cap = "bonnet";
@@ -51,9 +55,11 @@ namespace Vallee
         Session heard;
         public double time;
         public readonly List<Dial> dials = new List<Dial>();
+        public readonly List<Hand> crew = new List<Hand>();       // l'équipe de l'image en cours
+        string named;
         public Bounds2 bounds;
         public (double x, double y, double z)? gift;
-        readonly Dictionary<string, Batch> moving = new Dictionary<string, Batch>();
+        internal readonly Dictionary<string, Batch> moving = new Dictionary<string, Batch>();
         readonly List<Batch> order = new List<Batch>(), list = new List<Batch>();
         readonly Dictionary<string, Batch> still_ = new Dictionary<string, Batch>();
         readonly Batch halos = new Batch(null, false);
@@ -64,7 +70,7 @@ namespace Vallee
         List<Lamp> lamps;
         bool fresh, growing;
         bool? stillSeen;
-        bool still;
+        internal bool still;
         long stamp, raisedSeen;
         int opening, parkingSeen;
         double growUntil;
@@ -77,6 +83,7 @@ namespace Vallee
             e = engine;
             this.nature = nature;
             foreach (string n in Models.Names) e.Upload(n, Models.Simple(n));
+            e.Upload("enseigne", Models.Name(session.site.title));
             foreach (string n in FIXED) still_[n] = new Batch(n, !FLAT.Contains(n));
             if (nature)
             {
@@ -111,25 +118,30 @@ namespace Vallee
             });
         }
 
-        // ---------------------------------------------------------------- la forêt : une grille dérangée, toujours la même
+        // ---------------------------------------------------------------- la forêt : une grille très dérangée, que Paysage.cs compose
         void Seed()
         {
             trees = new List<Tree>();
-            int n = 0;
-            for (double x = -92; x < 112; x += 2.55)
-                for (double z = -92; z < 92; z += 2.4)
+            int n = 0, row = 0;
+            for (double x = -104; x < 128; x += 2.55)
+            {
+                row++;
+                for (double z = -96 + row % 2 * 1.2; z < 100; z += 2.4)
                 {
                     n++;
-                    trees.Add(new Tree { x = x + (Rnd(n, 1) - .5) * 1.7, z = z + (Rnd(n, 2) - .5) * 1.6, h = 2.7 + Rnd(n, 3) * 2.1, k = Rnd(n, 4) < .5 ? "foret-a" : Rnd(n, 4) < .82 ? "foret-b" : "foret-c", a = Rnd(n, 5) * TAU });
-                    if (!nature) continue;
-                    var t = trees[trees.Count - 1];
-                    var (kind, size) = Nature.Tree(site, t.x, t.z, n);
-                    if (kind == null) { trees.RemoveAt(trees.Count - 1); continue; }
-                    t.k = kind; t.h *= size;
+                    var t = new Tree { x = x + (Rnd(n, 1) - .5) * 2.5, z = z + (Rnd(n, 2) - .5) * 2.3, h = 2.7 + Rnd(n, 3) * 2.1, a = Rnd(n, 5) * TAU };
+                    var g = Paysage.Grow(t.x, t.z, n);
+                    if (nature) { var (kind, size) = Nature.Tree(site, t.x, t.z, n, g); if (kind == null) continue; t.k = kind; t.h *= size; }
+                    else if (g is Paysage.Plant p) { t.k = p.k; t.h *= p.size; }
+                    else continue;
+                    trees.Add(t);
                 }
+            }
+            foreach (var r in Paysage.Crags()) if (!nature || !Nature.Taken(r.x, r.z)) trees.Add(new Tree { x = r.x, z = r.z, h = r.h, k = r.k, a = r.a });
         }
         // Pour les épreuves : la forêt entière, et ce qui en reste debout.
         public IEnumerable<(double x, double z, string kind)> Forest => trees.Select(t => (t.x, t.z, t.k));
+        internal IEnumerable<(double x, double z, double h, string kind)> Upright => trees.Where(t => t.cut == 0).Select(t => (t.x, t.z, t.h, t.k));
         public IEnumerable<(double x, double z, string kind)> Standing => trees.Where(t => t.cut == 0).Select(t => (t.x, t.z, t.k));
         // La silhouette d'un bâtiment, avec ses pièces mobiles et les premiers de la file : ce que la caméra doit montrer entier.
         readonly Dictionary<int, Reach> outlines = new Dictionary<int, Reach>();
@@ -152,7 +164,7 @@ namespace Vallee
         public IEnumerable<Reach> Doors()
         {
             for (int i = 0; i < site.facilities.Count; i++) if (s.state.facilities[i].level > 0) { var f = site.facilities[i]; yield return Front(f.x, f.z, 2.4, f.mode == "champ" ? 3.4 : 5.6); }
-            yield return Front(0, -3.9, 3, 4.6);
+            yield return Front(0, -3.9, 3.1, 7.4);
         }
         static Reach Front(double x, double z, double half, double top) => CameraRig.Extent(new[] { new P(x - half, 0, z - .8), new P(x + half, 0, z - .8), new P(x - half, top, z + .8), new P(x + half, top, z + .8) });
         // Ce qui est ouvert au départ, la première parcelle à bâtir et la route devant l'entrée.
@@ -351,6 +363,7 @@ namespace Vallee
             void Zebra(double z) { for (int k = -2; k <= 2; k++) dalle.Add(k * .62, .033, z, 0, .36, 1, z == -14 ? 6 : 4.4, 0, WHITE); }
             Zebra(-14);
             foreach (double m in lot.modules) if (lot.deep < m) { dalle.Add(0, .0296, m, 0, 3.2, 1, 4.8, 0, LOT); Zebra(m); }
+            for (int i = 0; i < Paysage.PEAKS.Count; i++) { var q = Paysage.PEAKS[i]; still_[i % 2 != 0 ? "sommet-b" : "sommet-a"].Add(q.x, -.2, q.z, i * 1.7, q.w, q.h, q.w); }
             // Forêt.
             foreach (var t in trees)
             {
@@ -362,6 +375,9 @@ namespace Vallee
             foreach (var l in lamps) { double g = Age(l.key, .8); if (g > 0) lampe.Add(l.x, 0, l.z, 0, g, g, g); }
             still_["kiosque"].Add(3.5, .03, -5.2, 0, 1.25, 1.25, 1.25);
             still_["porte"].Add(0, 0, -3.9);
+            string text = Title;
+            if (text != named) { named = text; e.Upload("enseigne", Models.Name(text)); }
+            still_["enseigne"].Add(0, 0, -3.9);
             bonhomme.Add(3.3, 0, 1.6, 2.7); bonhomme.Add(-19.6, 0, -9.4, 2.6, .9, .9, .9);
             banc.Add(9, .02, -6.2, Math.PI); banc.Add(-13.4, .02, -6.3, Math.PI);
             foreach (var (x, z, k) in new[] { (5.2, .8, 1.0), (-19, -7, 1.2), (15.4, -7.4, .9) }) still_["rocher"].Add(x, 0, z, x, k, k, k);
@@ -377,8 +393,11 @@ namespace Vallee
             growing = time < growUntil && !still;
         }
 
+        // Le nom sur l'arche : celui que la personne a donné, sinon celui du lieu.
+        string Title { get { string t = (s.state.name ?? "").Trim(); return t.Length > 0 ? t : site.title; } }
+
         // ---------------------------------------------------------------- instances de chaque image
-        Batch Get(string name)
+        internal Batch Get(string name)
         {
             if (moving.TryGetValue(name, out var b)) return b;
             moving[name] = b = new Batch(name, true);
@@ -397,25 +416,47 @@ namespace Vallee
         static readonly string[] SAPIN = { "sapin0", "sapin1", "sapin2" }, EMBALLE = { "emballe0", "emballe1", "emballe2" };
 
         // Une personne en neuf pièces : le pivot de chaque membre tourne, le reste suit.
-        void Person(double x, double y, double z, double yaw, Who o)
+        internal void Person(double x, double y, double z, double yaw, Who o)
         {
             double k = o.k, c = Math.Cos(yaw), sn = Math.Sin(yaw), t = o.t;
             P Q(double dx, double dy, double dz) => new P(x + (dx * c + dz * sn) * k, y + dy * k, z + (dz * c - dx * sn) * k);
-            double legA = 0, legB = 0, armA = .06, armB = -.06, lean = 0, up = 0;
+            // Chacun a son geste (`way`) et son rythme (`T`) ; deux voisins n'ont jamais le même. « Mouvements réduits » garde la posture et la calme.
+            long own = (long)Math.Floor(Math.Abs(o.id)), way = (own * 2 + own / 5) % 5;
+            double soft = still ? .15 : 1, T = time * (.85 + own * 53 % 7 * .07) * (still ? .35 : 1) + own * 1.9;
+            double legA = 0, legB = 0, armA = .06, armB = -.06, lean = 0, up = 0, gaze = 0;
             switch (o.pose)
             {
                 case "marche": { double a = Math.Sin(t * 5.2 / k); legA = a * .62; legB = -legA; armA = -a * .55; armB = a * .55; up = Math.Abs(Math.Cos(t * 5.2 / k)) * .03; break; }
-                case "assis": legA = legB = -1.45; up = -.36; armA = armB = -.55; break;
-                case "travail": legA = legB = -1.45; up = -.1; armA = -1.05 + Math.Sin(time * 6 + o.id) * .25; armB = -1.05 - Math.Sin(time * 6 + o.id) * .25; break;
+                case "assis":
+                    legA = legB = -1.45; up = -.36; armA = armB = -.55; gaze = Math.Sin(T * .7) * .45 * soft;
+                    if (way == 0) armA = -.85 + Math.Sin(T * 2.6) * .32 * soft;
+                    else if (way == 1) { armB = -.9 + Math.Sin(T * 2.1) * .28 * soft; lean = .05; }
+                    else if (way == 2) lean = .03 + Math.Sin(T * 1.3) * .06 * soft;
+                    else if (way == 3) armA = -.5 - Math.Max(0, Math.Sin(T * .8)) * 1.7 * soft;
+                    else { armA = -.75; armB = -.35 + Math.Sin(T * 1.7) * .2 * soft; }
+                    break;
+                case "travail": legA = legB = -1.45; up = -.1; armA = -1.05 + Math.Sin(T * (5 + way * .6)) * .25 * soft; armB = -1.05 - Math.Sin(T * (5 + way * .6) + way) * .25 * soft; gaze = Math.Sin(T * .6) * .3 * soft; break;
                 case "scie": lean = .42; armA = armB = -1.15 + Math.Sin(time * 9 + o.id) * .32; break;
                 case "glisse": { double a = Math.Sin(time * 3.4 + o.id); legA = a * .5; legB = -a * .5; armA = -.7 + a * .3; armB = -.7 - a * .3; lean = .16; break; }
-                case "monte": legA = legB = -.55; armA = armB = -1; up = .02; break;
-                case "sert": armA = -.85 + Math.Sin(time * 4 + o.id) * .3; armB = -.85 + Math.Cos(time * 3.3 + o.id) * .3; break;
-                default: up = Math.Sin(time * 1.7 + o.id) * .006; break;
+                case "monte":
+                    legA = legB = -.55; armA = armB = -1; up = .02; gaze = Math.Sin(T * .8) * .5 * soft; lean = Math.Sin(T * 2.4) * .07 * soft;
+                    if (way == 1) armA = -2.3 + Math.Sin(T * 6) * .35 * soft; else if (way == 3) armB = -2.1 + Math.Sin(T * 5) * .3 * soft; else if (way == 4) armA = -.6;
+                    break;
+                case "sert": armA = -.85 + Math.Sin(T * (3.2 + way * .5)) * .3 * soft; armB = (way % 2 != 0 ? -.5 : -.95) + Math.Cos(T * (2.6 + way * .4)) * .28 * soft; gaze = Math.Sin(T * .9) * .35 * soft; lean = way == 2 ? .1 : .02; break;
+                default:
+                    // Attendre dans le froid : changer de jambe, regarder autour, se frotter les mains, taper des pieds, faire signe.
+                    up = Math.Sin(T * 1.7) * .006;
+                    gaze = Math.Sin(T * (.5 + way * .09)) * .55 * soft;
+                    if (way == 0) { double a = Math.Sin(T * .8) * .5 * soft; legA = a * .2 + .06; legB = -a * .2; armA = .12 + a * .16; armB = -.12 - a * .1; }
+                    else if (way == 1) { armA = -1.05 + Math.Sin(T * 7) * .12 * soft; armB = -1.05 - Math.Sin(T * 7) * .12 * soft; lean = .05; }
+                    else if (way == 2) { legA = -Math.Max(0, Math.Sin(T * 4)) * .34 * soft; legB = -Math.Max(0, -Math.Sin(T * 4)) * .34 * soft; armA = .1; armB = -.3; }
+                    else if (way == 3) { double u = Math.Sin(T * .55); armA = u > .35 ? -.06 - (2.3 + Math.Sin(T * 8) * .3) * Math.Min(1, (u - .35) * 5) * soft : -.06; armB = .1; }
+                    else { armB = -1.35 + Math.Sin(T * .9) * .12 * soft; armA = -.1; lean = -.04; gaze *= .4; }
+                    break;
             }
             if (o.tree != 0) { armA = -2.2; armB = -2.2; }
             double hy = .5 + up, ln = Math.Sin(lean), lc = Math.Cos(lean);
-            void Put(string name, double dx, double dy, double dz, double pitch, double[] tint = null) { P p = Q(dx, dy, dz); Get(name).Add(p.x, p.y, p.z, yaw, k, k, k, pitch, tint); }
+            void Put(string name, double dx, double dy, double dz, double pitch, double[] tint = null, double side = 0) { P p = Q(dx, dy, dz); Get(name).Add(p.x, p.y, p.z, yaw + side, k, k, k, pitch, tint); }
             double spread = o.pose == "monte" ? .17 : .085;
             Put("jambe", -spread, hy, 0, legA, o.pants); Put("jambe", spread, hy, 0, legB, o.pants);
             Put("buste", 0, hy - .02, 0, lean, o.coat);
@@ -423,9 +464,9 @@ namespace Vallee
             double Z(double d) => d * ln;
             double shy = Y(.42), shz = Z(.42), hey = Y(.49), hez = Z(.49), hay = Y(.73), haz = Z(.73);
             Put("bras", -.22, shy, shz, armA, o.coat); Put("bras", .22, shy, shz, armB, o.coat);
-            Put("tete", 0, hey, hez, lean * .4, o.skin);
-            Put(o.cap, 0, hay, haz, lean * .4, o.hat);
-            if (!o.beard) Put("cheveux", 0, hey + .02, hez, lean * .4, o.hair); else Put("barbe", 0, hey, hez, 0);
+            Put("tete", 0, hey, hez, lean * .4, o.skin, gaze);
+            Put(o.cap, 0, hay, haz, lean * .4, o.hat, gaze);
+            if (!o.beard) Put("cheveux", 0, hey + .02, hez, lean * .4, o.hair, gaze); else Put("barbe", 0, hey, hez, 0, null, gaze);
             if (o.apron) Put("tablier", 0, hy, .0, 0);
             if (o.skates) { Put("patins", -.085, .02, 0, 0); Put("patins", .085, .02, 0, 0); }
             if (o.saw) Put("scie", 0, Y(.18), .32 + Math.Sin(time * 9 + o.id) * .12, 0);
@@ -443,11 +484,13 @@ namespace Vallee
             var st = s.state;
             time += dt;
             if (stillSeen != calm) { stillSeen = still = calm; Build(); }
+            if (Title != named) Build();
             if (s.openings != opening || st.parkingLevel != parkingSeen || RaisedMask() != raisedSeen) Layout();
             else if (growing) Build();
             foreach (var b in order) b.Clear();
             halos.Clear();
             dials.Clear();
+            crew.Clear();
             double now = (s.Tick - 1 + alpha) * Session.STEP;
 
             // Les positions simulées trente fois par seconde sont lissées entre deux pas.
@@ -465,7 +508,8 @@ namespace Vallee
             }
             Buildings(now);
             foreach (var v in st.visitors) Visit(v, alpha);
-            Traffic(now);
+            Cabins(dt);
+            Traffic(now, dt);
             Sleighs(present);
             for (int i = coins.Count - 1; i >= 0; i--)
             {
@@ -484,7 +528,7 @@ namespace Vallee
             e.Render(camera.View, Light(night), list, halos, time, flakes, pixel);
         }
         // Cinq minutes par journée, dont une petite moitié de soirée illuminée.
-        double Night(double now) => still ? .16 : Smooth((-Math.Cos((now - 95) / 300 * TAU) + .05) / .9);
+        double Night(double now) => still ? .16 : Smooth((-Math.Cos((now + 25) / 300 * TAU) + .05) / .9);
         static Sun Light(double n)
         {
             double dusk = Math.Max(0, 1 - Math.Abs(n - .42) / .42), l = Js.Hypot(-.56, .78, -.42);
@@ -526,9 +570,38 @@ namespace Vallee
             double d = Math.Max(1, Js.Round(s.Seconds(i, f.level, f.speed) * HZ));
             return Js.Clamp((now * HZ - f.runUntil + d) / d, 0, 1);
         }
+        // La rangée où travaille l'équipe d'un bâtiment, aux pieds et à la tête : un cadran de client passe au-dessus, quel que soit le geste.
+        static Row? RowOf(Facility f)
+        {
+            if (f.mode == "guichet") return new Row { z = .98, y = .02, top = 1.98 };
+            if (f.mode == "poste") return f.job == "noel" ? new Row { z = f.d - 2.8, y = .3, top = 2.4 } : new Row { z = f.d - 2.55, y = .12, top = 2.08 };
+            return null;
+        }
+        // Les enseignes : aucun cadran ne s'y pose. Chaque panneau est un rectangle debout.
+        public List<Plate> Signs()
+        {
+            var r = new List<Plate> { new Plate { x = 0, z = -4, w = 3.05, y0 = 3.86, y1 = 6.34 } };
+            for (int i = 0; i < site.facilities.Count; i++)
+            {
+                var f = site.facilities[i];
+                int l = s.state.facilities[i].level;
+                void Add(double x, double z, double w, double y0, double y1) => r.Add(new Plate { x = f.x + x, z = f.z + z, w = w, y0 = y0, y1 = y1 });
+                if (l == 0) continue;
+                if (f.id == "accueil") Add(0, 1.2, 2.45, Models.HallHeight(l), Models.HallHeight(l) + 1.06);
+                else if (f.mode == "guichet") Add(0, 1.75, .85, 4.3 + l * .24, 6 + l * .24);
+                else if (f.mode == "champ") Add(f.w * .1, 0, 1.35, 2.5, 3.3);
+                else if (f.mode == "cabine") Add(0, .3, .75, 3.6, 4.4);
+                else if (f.id == "auberge") Add(0, f.d - 2.2, 1.7, 4.75, 5.65);
+                else if (f.mode == "poste") Add(0, f.d - 1.5, .7, f.id == "pere-noel" ? 6 : 4.3, f.id == "pere-noel" ? 7.4 : 6);
+            }
+            // Le visage et le buste de chaque employé : un cadran monté au-dessus de sa rangée peut en rencontrer une autre.
+            foreach (var p in crew) r.Add(new Plate { x = p.x, z = p.z, w = .2 * p.k, y0 = p.y + .5 * p.k, y1 = p.y + 1.5 * p.k });
+            return r;
+        }
         void Staff(Facility f, double x, double z, double yaw, int id, string pose = "sert", double y = .02, double k = 1.28, string cap = "casquette", double[] hat = null, double[] coat = null)
         {
             var job = Tones.Hex(JOBS[f.job]);
+            crew.Add(new Hand { x = f.x + x, y = y, z = f.z + z, k = k });
             Person(f.x + x, y, f.z + z, yaw, new Who { id = id + f.w, pose = pose, k = k, coat = coat ?? job, pants = PANTS[0], skin = SKIN[id * 3 % 5], hair = HAIR[id % 6], cap = cap, hat = hat ?? job, apron = APRONS.Contains(f.job) });
         }
         void Life(Facility f, int i, Works st, double now)
@@ -638,6 +711,29 @@ namespace Vallee
             for (int j = 0; j < 4; j++) { double t = (time * .28 + j / 4.0 + x * .13) % 1, r = k * (.35 + t * .9) * (1 - Math.Max(0, t - .7) / .3); Get("fumee").Add(x + t * .9, y + t * 2.6, z, j, r, r, r); }
         }
 
+        // Une cabine reste fermée pendant l'usage ; sa porte s'ouvre pour qui arrive ou repart, puis se referme derrière lui.
+        readonly HashSet<int> ajar = new HashSet<int>();
+        internal readonly Dictionary<int, double> hinge = new Dictionary<int, double>();
+        void Pass(Visitor v, double z) { if (v.goal >= 0 && v.slot >= 0 && z - site.facilities[v.goal].z > -1.15 && v.phase != Phase.file && v.phase != Phase.marche && v.phase != Phase.retrait) ajar.Add(v.goal * 64 + v.slot); }
+        void Cabins(double dt)
+        {
+            for (int i = 0; i < site.facilities.Count; i++)
+            {
+                var f = site.facilities[i];
+                int l = s.state.facilities[i].level;
+                if (f.mode != "cabine" || l == 0) continue;
+                var places = f.levels[l - 1].places;
+                for (int k = 0; k < places.Length; k++)
+                {
+                    int key = i * 64 + k;
+                    double want = ajar.Contains(key) ? 1 : 0, was = hinge.TryGetValue(key, out double h) ? h : want, now = still ? want : Js.Clamp(was + Js.Clamp(want - was, -dt * 3.5, dt * 3.5), 0, 1);
+                    hinge[key] = now;
+                    Get("battant").Add(f.x + places[k].ride[0].x - .36, .205, f.z + .27, 1.75 * Smooth(now), 1, 1, 1, 0, CABIN[k % 2]);
+                }
+            }
+            ajar.Clear();
+        }
+
         void Visit(Visitor v, double alpha)
         {
             var q = v.seen as Seen;
@@ -648,7 +744,7 @@ namespace Vallee
             bool far = Math.Abs(a.at.x - b.at.x) + Math.Abs(a.at.z - b.at.z) > 1.5;
             double t = far ? 1 : alpha, x = Mix(a.at.x, b.at.x, t), y = Mix(a.at.y, b.at.y, t), z = Mix(a.at.z, b.at.z, t);
             q.x = x; q.z = z; q.y = y; q.placed = true;
-            if (b.pose == "cache") return;
+            if (b.pose == "cache") { if (b.progress < .03 || b.progress > .965) Pass(v, z); return; }
             double want = Math.Atan2(b.face.x, b.face.z);
             if (!q.turned) { q.yaw = want; q.turned = true; }
             double turn = (want - q.yaw) % TAU;
@@ -663,18 +759,29 @@ namespace Vallee
             o.saw = b.pose == "scie" && b.progress < .9;
             if (v.phase == Phase.assis && b.pose == "glisse") o.pose = "debout";
             Person(x, y + .02, z, q.yaw, o);
-            if (v.phase == Phase.usage && !site.facilities[v.goal].batch) dials.Add(new Dial { x = x, y = y + 1.85 * o.k, z = z, t = b.progress });
+            if (v.goal >= 0 && site.facilities[v.goal].mode == "cabine") Pass(v, z);
+            if (v.phase == Phase.usage && !site.facilities[v.goal].batch)
+            {
+                var f = site.facilities[v.goal];
+                var row = RowOf(f);
+                if (row is Row r) { r.z += f.z; row = r; }
+                dials.Add(new Dial { x = x, y = y + 1.85 * o.k, z = z, t = b.progress, row = row });
+            }
         }
         // Où la vue a dessiné ce visiteur, pour la caméra qui le suit.
         public static bool Position(Visitor v, out double x, out double z) { var q = v.seen as Seen; x = q?.x ?? 0; z = q?.z ?? 0; return q != null && q.placed; }
 
-        void Traffic(double now)
+        void Traffic(double now, double dt)
         {
             foreach (var c in s.state.cars)
             {
                 var p = s.CarPose(c, now);
                 double yaw = Math.Atan2(p.nose.x, p.nose.z);
                 Get("voiture").Add(p.at.x, .03, p.at.z, yaw, 1, 1, 1, 0, CARS[c.look % 6]);
+                double open = s.DoorOpen(c) ? 1 : 0;
+                c.door = still || c.door < 0 ? open : Js.Clamp(c.door + Js.Clamp(open - c.door, -dt * 3.2, dt * 3.2), 0, 1);
+                // Les passagers descendent à droite quand la voiture regarde l'entrée, à gauche dans l'autre sens : toujours vers l'est.
+                if (c.door > 0) { int e = p.nose.z >= 0 ? 1 : -1; Get("portiere").Add(p.at.x + p.nose.z * e * .75 + p.nose.x * .42, .35, p.at.z - p.nose.x * e * .75 + p.nose.z * .42, yaw - e * 1.15 * Smooth(c.door), 1, 1, 1, 0, CARS[c.look % 6]); }
                 for (int k = 0; k < Math.Min(2, c.trees); k++)
                 {
                     double o = k != 0 ? .26 : c.trees > 1 ? -.26 : 0;

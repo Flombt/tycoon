@@ -25,11 +25,12 @@ namespace Orbitri.Tests
                 else if (name == "line" || name == "pane") for (int a = 0; a < 35; a++) Put($"{name}{a / 5}:{a % 5 + 1}", Models.Make(name, a / 5 * 10 + a % 5 + 1));
                 else
                 {
-                    var levels = name == "tower" ? new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 } : name == "gyro" ? new[] { 135, 160, 185 } : name == "wreck" ? new[] { 0, 1, 2, 3, 4 }
+                    var levels = name == "tower" ? new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 } : name == "gyro" ? new[] { 135, 160, 185 } : name == "wreck" ? new[] { 0, 1, 2, 3, 4 } : name == "rock" ? new[] { 0, 1, 2 } : name == "lot" ? new[] { 0, 1, 2, 3, 4, 5, 6 }
                         : Array.IndexOf("scanner burner crane barge pad gantry capsule".Split(' '), name) >= 0 ? new[] { 1, 2, 3, 4, 5 } : new[] { 0 };
                     foreach (int l in levels) Put(name + ":" + l, Models.Make(name, l));
                 }
             }
+            int sign = 0; foreach (var name in new[] { "Orbitri", "Écume & Noël Ça", "WWWWWWWWWWWWWWWWWW", "zoé", "", "★", "0123456789-.,!?:", "+/#*()=%_'&Œß", "L’Étoile ñ ů" }) Put("enseigne" + sign++, Models.Sign(name));
             var site = Site.Main; var plan = new Plan(site);
             Put("sol0", Station.Floor(Station.Outline(new double[] { 1, 0, 0, 0 }, -7, 7.4)));
             Put("sol1", Station.Floor(Station.Outline(new double[] { 1, .4, 0, 0 }, -9.3, 9.1)));

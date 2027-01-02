@@ -70,6 +70,50 @@ class Pixels(unittest.TestCase):
                       png((b"\0" + bytes(3) + b"\xff" * 3) * 3, avant=[(b"tRNS", bytes(6))])):
             self.assertEqual(self.identite(copie), transparent)
 
+    def test_partage_sans_descriptions_ni_reencodage(self):
+        prive = b"File\0atelier/scene.blend"
+        legende = [(b"tEXt", prive), (b"eXIf", b"atelier"), (b"tIME", bytes(7)),
+                   (b"zTXt", b"File\0\0" + zlib.compress(prive)), (b"iTXt", b"File" + bytes(5) + prive),
+                   (b"fgPr", prive)]
+        couleurs = [(b"cICP", b"\1\r\0\1"), (b"gAMA", struct.pack(">I", 45455)),
+                    (b"pHYs", struct.pack(">IIB", 2835, 2835, 1)),
+                    (b"PLTE", b"\0\0\0\xff\x11\x33"), (b"tRNS", b"\x7f\xff")]
+        source = self.dossier / "vue.png"
+        for largeur, hauteur in [(3, 2), (2, 3), (2, 2)]:
+            options = dict(mode=3, profondeur=1, taille=(largeur, hauteur))
+            brut = b"\0\x40" * hauteur
+            image = png(brut, avant=legende + couleurs, **options)
+            source.write_bytes(image)
+            sortie = self.dossier / f"copie-{largeur}-{hauteur}.png"
+            identite = comparaison.partager_png(source, sortie)
+            self.assertEqual(source.read_bytes(), image)
+            self.assertEqual(sortie.read_bytes(), png(brut, avant=couleurs, **options))
+            self.assertEqual(comparaison.empreinte_vue_portrait(self.dossier, sortie.name),
+                             identite if largeur < hauteur else None)
+
+    def test_partage_sans_ecrasement(self):
+        source, sortie = self.dossier / "vue.png", self.dossier / "copie.png"
+        image = png(bytes(21), avant=[(b"tEXt", b"File\0atelier")])
+        source.write_bytes(image)
+        sortie.write_bytes(b"precedente")
+        for cible in (source, sortie):
+            with self.assertRaises(FileExistsError):
+                comparaison.partager_png(source, cible)
+        self.assertEqual(sortie.read_bytes(), b"precedente")
+        self.assertEqual(source.read_bytes(), image)
+        with self.assertRaises(ValueError):
+            comparaison.partager_png(source, self.dossier / "autre.txt")
+
+    def test_partage_refuse_meme_les_blocs_retires_corrompus(self):
+        source, sortie = self.dossier / "vue.png", self.dossier / "copie.png"
+        image = png(bytes(21), avant=[(b"tEXt", b"File\0atelier")])
+        for invalide in (image.replace(b"atelier", b"ouvrage"), image[:-4], image + b"\0",
+                         png(bytes(21), flux=b"invalide"), png(bytes(21), avant=[(b"acTL", bytes(8))])):
+            source.write_bytes(invalide)
+            with self.assertRaises(ValueError):
+                comparaison.partager_png(source, sortie)
+            self.assertFalse(sortie.exists())
+
     def test_donnees_de_pixels_invalides(self):
         brut = bytes(21)
         compresse = zlib.compress(brut)

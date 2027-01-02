@@ -26,7 +26,7 @@ Cette machine n'a ni Unity, ni .NET, ni Node, ni Blender. Un projet Unity aurait
 | `Park/ParkCamera` | `js/view/camera.js` |
 | `Park/ServiceDial` | `js/view/overlay.js` |
 | `Park/ParkHud` et ses pages | `js/ui/` |
-| Atelier Blender | `js/view/kit.js`, `models.js`, `world.js` |
+| Atelier Blender | `js/view/kit.js`, `models.js`, `world.js`, `scenery.js` |
 | `usine/audio.py` | `js/audio/sound.js` |
 | Calcul et jugement de l'économie | `tests/economy.js` |
 
@@ -43,7 +43,31 @@ Cette machine n'a ni Unity, ni .NET, ni Node, ni Blender. Un projet Unity aurait
 
 ## Révision suivie
 
-Dernière revue : `3509947`, le 31 décembre 2026. En sont repris, dans les deux versions :
+Dernière revue : `74f8ed7`, le 1er janvier 2027. Repris à cette occasion, dans les deux versions :
+
+- une partie neuve ouvre vide, sans activité simulée en cachette ;
+- la patience de chaque client est tirée à son arrivée et enregistrée ;
+- le client marche jusqu'à sa voiture, la portière s'ouvre, il monte, elle se referme, la voiture part ;
+- les arrivées ralentissent quand la file est presque pleine ;
+- l'accueil est un vrai bâtiment, avec le nom de l'usine sur le toit ; murs et toits ont deux teintes ;
+- chaque personnage a son geste et son rythme ; la tribune reçoit les équipes de l'usine ;
+- le paysage est composé : masses d'arbres par essence, lisières de buissons, clairières, chaos de rochers, bois autour du circuit, cour habillée d'îlots plantés et de stocks là où rien ne passe.
+
+Paysage web mesuré avant et après, à 486 × 864 points sur écran Retina (médiane de quatre passages alternés, image rendue puis relue) :
+
+| Vue | Avant | Après |
+|---|---|---|
+| Départ | 1,45 ms | 1,60 ms |
+| Départ, vue large | 1,65 ms | 2,00 ms |
+| Cour à mi-partie | 1,45 ms | 2,00 ms |
+| Usine au maximum | 2,10 ms | 2,40 ms |
+| Maximum, vue large | 2,30 ms | 2,65 ms |
+| Circuit | 1,85 ms | 1,95 ms |
+| Maximum, cour | 2,20 ms | 2,30 ms |
+
+Une image à 60 par seconde dispose de 16,7 ms. Construire la scène prend 36 ms au lieu de 19, une fois au chargement ; recomposer la cour après un achat, 6 ms. Cinq parties avec achats, 1,1 million de positions de voitures et de clients relevées : aucune ne touche le décor, sur le web comme dans Unity. Images dans `unity/Validation/mise-a-jour-2027-01-01/`, `avant/` et `apres/`, fichiers `web-paysage-*.jpg`.
+
+De la revue `3509947`, le 31 décembre 2026 :
 
 - un chantier reste à 99 % jusqu'à son ouverture, et dit ce qu'il attend ;
 - les clients qui sortent ensemble marchent côte à côte, jamais l'un dans l'autre ;

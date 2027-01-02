@@ -50,6 +50,7 @@ namespace Usine
         public Texture Atlas => font.atlasTexture;
 
         public void Begin() { v.Clear(); u.Clear(); c.Clear(); i.Clear(); }
+        public float fit = 1;                                    // 1, ou moins quand le mot a dû rétrécir pour tenir en largeur
         public void Write(string text, Color color, double x, double y, double z, double width, double height)
         {
             font.TryAddCharacters(text);
@@ -57,7 +58,7 @@ namespace Usine
             foreach (char k in text) if (font.characterLookupTable.TryGetValue(k, out var q)) advance += q.glyph.metrics.horizontalAdvance * unit;
             float size = 54; while (size > 1 && advance * size > 500) size--;
             float w = advance * size + 12, h = (float)height * 1.32f, l = h * w / Cell;
-            if (l > width) { h *= (float)width / l; }
+            fit = l > width ? (float)width / l : 1; h *= fit;
             float px = h / Cell, k0 = size * unit * px, pen = (float)x - advance * size * px / 2, bottom = (float)y - (4 + .317f * size) * px;
             int pad = font.atlasPadding; float aw = font.atlasWidth, ah = font.atlasHeight;
             foreach (char k in text)

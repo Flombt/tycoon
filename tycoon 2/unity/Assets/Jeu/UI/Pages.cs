@@ -171,7 +171,7 @@ namespace Vallee
                 Heros("ciel", "parking", new[] { H2("Parking"), Trait(), Stars((int)Js.Round(st.parkingLevel / 2.0), 5) },
                     Mesure("Places", (next ?? l).stalls.ToString(), next != null), Mesure("Navette", shown == 0 ? "Non" : shown.ToString(), more), Mesure("Visiteurs", st.visitors.Count.ToString()), Mesure("Note", Fmt.Un(st.rating * 5))),
                 Ligne("ciel", "parking", new[] { B("Voitures garées : " + st.cars.Count(c => c.phase == CarPhase.garee)) }.Concat(Jauge("Niv.", st.parkingLevel, p.levels.Length)).ToArray(), Achat(s.Quote("parking", 0), "Agrandir", s.ParkingProgress)).Also("choisie"),
-                seats > 0 ? Ligne("sable", "navette", new[] { B("Navette du village"), Small("Toutes les " + Js.Text(l.shuttleSeconds) + " secondes") }, Fini(seats + " places")) : null,
+                seats > 0 ? Ligne("sable", "navette", new[] { B("Navette du village"), Small("Des visiteurs toutes les 3 minutes") }, Fini(seats + " places")) : null,
                 Neutre("Tout le parc", "page:parc"));
         }
         // Ce qu'il reste de plus proche à découvrir : un bâtiment d'un quartier ouvert, ou le prochain terrain.

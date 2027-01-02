@@ -10,7 +10,7 @@ from pathlib import Path
 import struct
 import sys
 
-from . import chaine, comparaison, conception, modeles, parking, plateforme
+from . import chaine, comparaison, conception, demarche, modeles, parking, paysage, plateforme, regard
 from .commun import Refus, lire
 from .qa3d import dossier as qa3d
 
@@ -113,6 +113,121 @@ def _compteur(valeur, minimum=0):
     return comparaison.nombre(valeur) and valeur >= minimum and valeur % 1 == 0
 
 
+def _reseau(noeuds, aretes, mesures):
+    """Recompter les composantes par parcours, indépendamment de l'union faite dans le moteur."""
+    if {k for k in mesures if k.startswith("chemin_")} != {f"chemin_{i}" for i in range(len(aretes))}:
+        return ["Relevé des allées incomplet ou étranger à cette carte"]
+    routes = []
+    for i, e in enumerate(aretes):
+        if not isinstance(e, dict) or any(type(e.get(k)) is not int or not 0 <= e[k] < len(noeuds)
+                                          for k in ("a", "b")) or e["a"] == e["b"]:
+            return [f"Allée {i} sans deux extrémités valides"]
+        valeur = mesures[f"chemin_{i}"]
+        if not _compteur(valeur) or valeur > 31:
+            return [f"Trace de circulation illisible sur l’allée {i}"]
+        bits = int(valeur)
+        ouvert, engage, fini = bits & 1, (bits >> 1) & 3, bits >> 3
+        if (engage and not ouvert) or fini & ~engage:
+            return [f"Allée {i} fermée ou terminée sans départ dans ce sens"]
+        routes.append((1, ouvert, engage, fini))
+    for rang, etat in enumerate(("plan", "ouverts", "engages", "termines")):
+        voisins = [[] for _ in noeuds]
+        chemins = deux_sens = 0
+        for e, route in zip(aretes, routes):
+            if route[rang]:
+                chemins += 1
+                deux_sens += route[rang] == 3
+                voisins[e["a"]].append(e["b"])
+                voisins[e["b"]].append(e["a"])
+        restants = set(range(len(noeuds)))
+        composantes = 0
+        while restants:
+            composantes += 1
+            pile = [restants.pop()]
+            while pile:
+                for j in voisins[pile.pop()]:
+                    if j in restants:
+                        restants.remove(j)
+                        pile.append(j)
+        boucles = chemins - len(noeuds) + composantes
+        cycles = "boucles_terminees" if etat == "termines" else "boucles_" + etat
+        if chemins != mesures["chemins_" + etat] or boucles != mesures[cycles]:
+            return [f"Allées ou boucles incompatibles avec les traces du réseau · {etat}"]
+        if rang >= 2 and deux_sens != mesures["chemins_deux_sens" if rang == 2 else "chemins_termines_deux_sens"]:
+            return [f"Nombre d’allées parcourues dans les deux sens incohérent · {etat}"]
+    return []
+
+
+def verifier_promenades(site, mesures, fige=False, concept=None):
+    """Les boucles de l'union des trajets et les détours individuels ont deux unités distinctes."""
+    if not isinstance(site, dict) or not isinstance(mesures, dict):
+        return ["Site ou mesures de circulation absents"]
+    frequence = site.get("strollEvery", 0)
+    budget = site.get("strollExtraSeconds", 0)
+    if concept is not None:
+        p = concept.get("promenade", {})
+        if not isinstance(p, dict) or (frequence, budget) != (p.get("frequence", 0), p.get("supplement_s", 0)):
+            return ["Promenade du site différente du concept"]
+    if (type(frequence) is not int or type(budget) is not int
+            or not ((frequence, budget) == (0, 0) or 2 <= frequence <= 100 and 10 <= budget <= 120)):
+        return ["Cadence ou durée de promenade invalide"]
+    if "nodes" in site and not isinstance(site["nodes"], list):
+        return ["Nœuds de circulation illisibles"]
+    if not frequence and any(isinstance(n, dict) and n.get("rejoinPlusOne") for n in site.get("nodes", ())):
+        return ["Repère de retour présent sans option de promenade"]
+    if not frequence and not any(k.startswith(("promenades_", "chemins_termines", "boucles_terminees", "chemin_")) for k in mesures):
+        if fige or not site.get("edges"):
+            return []  # Avant la mesure des traversées, ou témoin hors réseau.
+    compteurs = ("chemins_plan", "chemins_ouverts", "chemins_engages", "chemins_termines",
+                 "boucles_plan", "boucles_ouverts", "boucles_engages", "boucles_terminees",
+                 "chemins_deux_sens", "chemins_termines_deux_sens", "promenades_terminees", "promenades_haltes")
+    if any(not _compteur(mesures.get(k)) for k in compteurs):
+        return ["Mesures de circulation incomplètes ou non entières"]
+    detours, haltes = mesures["promenades_terminees"], mesures["promenades_haltes"]
+    noeuds, aretes = site.get("nodes"), site.get("edges")
+    if not isinstance(noeuds, list) or not isinstance(aretes, list) or any(not isinstance(n, dict) for n in noeuds):
+        return ["Graphe de circulation illisible"]
+    erreurs = _reseau(noeuds, aretes, mesures)
+    if erreurs or not mesures["chemins_termines"]:
+        return erreurs or ["Aucune allée parcourue jusqu’au bout"]
+    retours = []
+    for i, n in enumerate(noeuds):
+        cible = n.get("rejoinPlusOne", 0)
+        if type(cible) is not int or not 0 <= cible <= len(noeuds):
+            return ["Repère de retour de promenade invalide"]
+        if cible:
+            j = cible - 1
+            if (not n.get("pause") or not noeuds[j].get("pause") or noeuds[j].get("rejoinPlusOne")
+                    or not any(isinstance(e, dict) and (e.get("a"), e.get("b")) in ((i, j), (j, i)) for e in aretes)):
+                return ["Halte ou carrefour de retour inaccessible"]
+            retours.append(i)
+    parcours = {f"promenades_halte_{i}_retour_{noeuds[i]['rejoinPlusOne'] - 1}" for i in retours}
+    observes = {k: v for k, v in mesures.items() if k.startswith("promenades_halte_")}
+    en_cours = mesures.get("promenades_en_cours")
+    reprises = mesures.get("promenades_reprises")
+    if not _compteur(reprises) or reprises != (3 if frequence else 0):
+        return ["Relecture de l’aller, de la halte et du retour de promenade incomplète"]
+    if (not _compteur(en_cours) or not observes.keys() <= parcours or len(observes) != haltes
+            or any(not _compteur(v, 1) for v in observes.values()) or sum(observes.values()) != detours):
+        return ["Haltes, carrefours ou totaux des détours incohérents"]
+    for i in retours:
+        j = noeuds[i]["rejoinPlusOne"] - 1
+        if f"promenades_halte_{i}_retour_{j}" in observes and not any(
+                (e["a"], e["b"]) == (i, j) and int(mesures[f"chemin_{k}"]) & 8 or
+                (e["a"], e["b"]) == (j, i) and int(mesures[f"chemin_{k}"]) & 16
+                for k, e in enumerate(aretes)):
+            return ["Retour de promenade sans traversée terminée dans ce sens"]
+    duree = mesures.get("promenades_supplement_s")
+    if not comparaison.nombre(duree) or duree < 0 or duree > budget:
+        return ["Supplément de promenade absent ou supérieur au budget"]
+    if frequence:
+        if not 0 < haltes <= min(detours, len(retours)) or not duree:
+            return [f"Aucune promenade complète ou haltes incohérentes. Vérifier la desserte et le budget de {budget} s."]
+    elif detours or haltes or duree or retours or en_cours:
+        return ["Détours ou haltes imprévus sans option de promenade"]
+    return []
+
+
 def verifier_sorties(site, mesures, fige=False):
     """Reprendre les paliers de Cycles et les mesures de Sorties, avant et après scellement."""
     if not isinstance(mesures, dict):
@@ -175,45 +290,112 @@ def verifier_sorties(site, mesures, fige=False):
     return erreurs
 
 
+def vues_cabines(site, mesures=None, fige=False):
+    """Les extrêmes en charge et le service naturel sont des vues distinctes."""
+    if fige:
+        return [], []
+    vues, essais, erreurs = [], {}, []
+    for f in site.get("facilities", []):
+        niveaux = f.get("levels") or []
+        if f.get("batch"):
+            # La revue des manèges n'exerce aucun store, même si une cabine
+            # n'apparaît qu'à un niveau intermédiaire.
+            for n, niveau in enumerate(niveaux if isinstance(niveaux, list) else (), 1):
+                places = niveau.get("places") if isinstance(niveau, dict) else None
+                if isinstance(places, list) and any(isinstance(p, dict) and p.get("mode") == "cabine" for p in places):
+                    erreurs.append(f"{f.get('id')} N{n} · cabine incompatible avec le mode groupe, utiliser le mode poste")
+                    break
+            continue
+        prive = f.get("role") in ("toilet", "change")
+        for n in sorted({1, len(niveaux)}) if niveaux else ():
+            places = niveaux[n - 1].get("places") or []
+            nombre = sum(isinstance(p, dict) and p.get("mode") == "cabine" for p in places)
+            if not nombre:
+                continue
+            prive = True
+            if conception.identifiant(f.get("id")):
+                essais[f"6-cabines-{f['id']}-{n}"] = nombre
+        if prive:
+            if not conception.identifiant(f.get("id")):
+                erreurs.append("Service privé sans identifiant valide")
+                continue
+            vues.append("5-service-" + f["id"])
+    if mesures is not None:
+        attendues = {f"{vue} · stores {etat}": nombre for vue, nombre in essais.items()
+                     for etat in ("fermés", "ouverts")}
+        for cle, nombre in attendues.items():
+            if not _compteur(mesures.get(cle), 1) or mesures[cle] != nombre:
+                erreurs.append(f"{cle} · contrôle de cabine absent ou incomplet")
+        if any(cle.startswith("6-cabines-") and cle not in attendues for cle in mesures):
+            erreurs.append("Mesure de cabine étrangère au site")
+    return [*vues, *essais], erreurs
+
+
+def groupes_pleins(site):
+    """Les mêmes installations et niveaux pour les mesures et la relecture visuelle."""
+    erreurs, pleins = [], {}
+    for f in site.get("facilities", []):
+        if not f.get("batch") or f.get("role") != "activity":
+            continue
+        niveaux = f.get("levels")
+        if not isinstance(niveaux, list) or not niveaux or not conception.identifiant(f.get("id")):
+            erreurs.append("Installation de groupe sans identifiant valide ou sans niveau")
+            continue
+        for n in sorted({1, len(niveaux)}):
+            niveau = niveaux[n - 1]
+            places = niveau.get("places") if isinstance(niveau, dict) else None
+            nom = f"6-plein-{f['id']}-{n}"
+            if places is not None and (not isinstance(places, list) or any(
+                    not isinstance(p, dict) or (p.get("pose") is not None and not isinstance(p["pose"], str))
+                    for p in places)):
+                erreurs.append(f"Places ou poses du groupe illisibles · {nom}")
+                continue
+            if not places or places[0].get("mode") not in ("elevation", "manege"):
+                continue
+            pleins[nom] = niveau
+    return pleins, erreurs
+
+
 def vues_groupes(site, mesures, fige=False):
     """Retrouver les essais de ParkReview.LoadedRides à partir des niveaux réellement importés."""
     declares = {k.partition(" · ")[0] for k in mesures if k.startswith(("6-plein-", "6-file-courte-"))}
     if fige and not declares:
         # Un paquet ancien peut précéder les essais de charge instrumentés.
         return [], []
-    erreurs, essais = [], {}
-    courte = False
-    for f in site.get("facilities", []):
-        if not f.get("batch") or f.get("role") != "activity":
-            continue
-        niveaux = f.get("levels")
-        if not niveaux or not conception.identifiant(f.get("id")):
-            erreurs.append("Installation de groupe sans identifiant valide ou sans niveau")
-            continue
-        for n in sorted({1, len(niveaux)}):
-            niveau = niveaux[n - 1]
-            places = niveau.get("places")
-            if not places or places[0].get("mode") not in ("elevation", "manege"):
-                continue
-            nom = f"{f['id']}-{n}"
-            plein = "6-plein-" + nom
-            essais[plein] = niveau
-            # La file utilisable dépend aussi de la longueur réelle du chemin.
-            # Le premier essai à quatre personnes ou plus permet de la raccourcir à trois.
-            if not courte and n == 1 and mesures.get(plein + " · attendus", 0) >= 4:
-                essais["6-file-courte-" + nom] = niveau
-                courte = True
+    pleins, erreurs = groupes_pleins(site)
+    essais, courte = {}, False
+    for plein, niveau in pleins.items():
+        essais[plein] = niveau
+        # La file utilisable dépend aussi de la longueur réelle du chemin.
+        # Le premier essai à quatre personnes ou plus permet de la raccourcir à trois.
+        if not courte and plein.endswith("-1") and _compteur(mesures.get(plein + " · attendus"), 4):
+            essais[plein.replace("6-plein-", "6-file-courte-", 1)] = niveau
+            courte = True
     for nom in sorted(declares - essais.keys()):
         erreurs.append(f"Essai de groupe étranger au site · {nom}")
     for nom, niveau in essais.items():
         def valeur(cle):
             return mesures.get(nom + " · " + cle, -1)
         attendu = valeur("attendus")
-        if not (valeur("capacité") == niveau["slots"] and 0 < attendu <= min(niveau["slots"], niveau["queue"])
-                and attendu % 1 == 0 and valeur("embarqués") == attendu
-                and valeur("positions rendues") == 4 * attendu and 0 <= valeur("dérive mm") <= 15.000001
+        if not (all(_compteur(niveau.get(champ), 1) for champ in ("slots", "queue"))
+                and all(_compteur(valeur(champ), 1) for champ in ("capacité", "attendus", "embarqués", "positions rendues"))
+                and valeur("capacité") == niveau["slots"] and attendu <= min(niveau["slots"], niveau["queue"])
+                and valeur("embarqués") == attendu and valeur("positions rendues") == 4 * attendu
+                and comparaison.nombre(valeur("dérive mm")) and 0 <= valeur("dérive mm") <= 15.000001
                 and (not nom.startswith("6-file-courte-") or attendu == 3)):
             erreurs.append(f"Mesures de groupe incomplètes ou incohérentes · {nom}")
+            continue
+        if not fige or any(nom + " · " + c in mesures for c in ("gestes animés", "poses distinctes")):
+            # Une nacelle peut exiger la même pose pour tous. Vérifier le choix
+            # du modèle sans imposer des gestes différents à un équipage assis.
+            poses = {p.get("pose") or "debout" for p in niveau["places"]}
+            if "marche" in poses:
+                poses = (poses - {"marche"}) | {"debout"}
+            distinctes = valeur("poses distinctes")
+            if not (_compteur(valeur("gestes animés"), 1) and valeur("gestes animés") == attendu
+                    and _compteur(distinctes, 1) and distinctes <= min(attendu, len(poses))
+                    and (attendu < niveau["slots"] or distinctes == len(poses))):
+                erreurs.append(f"Poses en charge absentes ou incohérentes · {nom}")
     return list(essais), erreurs
 
 
@@ -304,10 +486,113 @@ def vues_interface(site, mesures, fige=False):
     return vues, erreurs
 
 
+def _passages_parking(mesures, fige):
+    """Les dix captures ont leur propre mesure, distincte du minimum du banc en accéléré."""
+    cles = {k for k in mesures if k.startswith("parking_vue_")}
+    if fige and not cles:
+        return []
+    erreurs, attendues = [], set()
+    for niveau in range(1, len(parking.NIVEAUX) + 1):
+        prefixe = f"parking_vue_N{niveau}_"
+        champs = [prefixe + k for k in ("pas", "pas_proches", "minimum_mm", "capture_mm")]
+        attendues.update(champs)
+        pas, proches, minimum, photo = (mesures.get(k) for k in champs)
+        # Le dernier niveau peut être vu une seconde fois après la fin des achats.
+        if not (_compteur(pas, 1800) and (pas == 1800 or (niveau == len(parking.NIVEAUX) and pas == 3600))
+                and _compteur(proches, 1) and proches <= pas and comparaison.nombre(minimum)
+                and comparaison.nombre(photo) and 0 <= minimum < 9000 and minimum <= photo <= 9000):
+            erreurs.append(f"Parking N{niveau} · mesure de passage manquante ou incohérente à la capture")
+    if cles - attendues:
+        erreurs.append("Mesures de passage étrangères aux dix niveaux du parking")
+    return erreurs
+
+
+def lire_masques(mesures):
+    """À afficher au pilote après vérification, sans orienter la lecture indépendante."""
+    zones = ("tête", "torse", "main gauche", "main droite")
+    prefixe = "masques du guichet · poste "
+    return [f"{k[len(prefixe):]} ({', '.join(z for i, z in enumerate(zones) if int(valeur) & (1 << i))})"
+            for k, valeur in mesures.items() if k.startswith(prefixe) and valeur]
+
+
+def _masques_guichet(mesures, postes, agents):
+    """Un masque sert à orienter le regard. Un échantillon incomplet ne prouve rien."""
+    prefixe = "masques du guichet · "
+    lus = {k[len(prefixe):]: v for k, v in mesures.items() if k.startswith(prefixe)}
+    if not postes:
+        return ["Masques sans guichet à examiner"] if lus else []
+    dials = lus.pop("cadrans", None)
+    points = lus.pop("repères", None)
+    signales = lus.pop("postes signalés", None)
+    if not _compteur(dials, 1) or dials > postes:
+        return ["Guichet · attendre un paiement avec cadran visible"]
+    if not _compteur(points) or points != 4 * agents or set(lus) != {f"poste {i + 1}" for i in range(agents)}:
+        return ["Guichet · relever la tête, le torse et les deux mains de chaque employé"]
+    if (any(not _compteur(v) or v > 15 for v in lus.values())
+            or not _compteur(signales) or signales != sum(v != 0 for v in lus.values())):
+        return ["Guichet · masques des employés incohérents"]
+    return []
+
+
+def verifier_equipes(racine, site, mesures, fige=False):
+    """Les employés proviennent des niveaux Blender, pas des places réservées aux clients."""
+    if fige:
+        return [], []
+    erreurs, attendues, vues = [], {}, []
+    postes = agents = 0
+    for lieu in site.get("facilities", []):
+        niveaux = lieu.get("levels")
+        if not niveaux:
+            continue
+        nom = lieu.get("id")
+        if not conception.identifiant(nom):
+            erreurs.append("Équipe sans identifiant valide")
+            continue
+        try:
+            fiche = lire(Path(racine) / "Fabrique/fiches" / (nom + ".json"))
+            equipe = fiche["niveaux"][str(len(niveaux))].get("employes", [])
+            if not isinstance(equipe, list) or not all(isinstance(e, dict) and e.get("pose") for e in equipe):
+                raise ValueError
+        except (OSError, KeyError, ValueError, TypeError, AttributeError):
+            erreurs.append(f"{nom} · fiche du dernier niveau absente ou équipe illisible")
+            continue
+        if not equipe:
+            continue
+        if not lieu.get("batch"):
+            vues.append("5-guichet" if lieu.get("role") == "entrance" else "5-service-" + nom)
+            if lieu.get("role") == "entrance":
+                places = niveaux[-1].get("places", []) if isinstance(niveaux[-1], dict) else None
+                if not isinstance(places, list) or not all(isinstance(p, dict) for p in places):
+                    erreurs.append(f"{nom} · postes du guichet illisibles")
+                    continue
+                postes = sum(p.get("mode") == "guichet" for p in places)
+                agents = len(equipe)
+        travail = sum(e["pose"] == "travail" for e in equipe)
+        cle = "équipe " + nom + " · "
+        attendues[cle + "en place"] = len(equipe)
+        attendues[cle + "mode réduit"] = len(equipe)
+        attendues[cle + "travail animé"] = travail
+        attendues[cle + "gestes distincts"] = min(travail, 5)
+    for cle, nombre in attendues.items():
+        if not _compteur(mesures.get(cle)) or mesures[cle] != nombre:
+            erreurs.append(f"{cle} · effectif ou geste rendu incohérent")
+    if any(cle.startswith("équipe ") and cle not in attendues for cle in mesures):
+        erreurs.append("Équipe étrangère aux fiches du parc")
+    erreurs.extend(_masques_guichet(mesures, postes, agents))
+    return vues, erreurs
+
+
 def verifier_captures(racine, site, mesures, fige=False):
     """Contrôler les mêmes vues avant les empreintes de l'étape et à la relecture du dossier."""
     groupes, erreurs = vues_groupes(site, mesures, fige)
-    passages = {"cas géométriques de passage": 20, "allées contrôlées sous le relief": 1,
+    cabines, anomalies = vues_cabines(site, mesures, fige)
+    groupes.extend(cabines)
+    erreurs.extend(anomalies)
+    equipes, anomalies = verifier_equipes(racine, site, mesures, fige)
+    groupes.extend(v for v in equipes if v not in groupes)
+    erreurs.extend(anomalies)
+    erreurs.extend(_passages_parking(mesures, fige))
+    passages = {"cas géométriques de passage": 20 if fige else 24, "allées contrôlées sous le relief": 1,
                 "couples pièce fixe hors relief et allée": 0, "couples rotation et allée": 0}
     # Le compteur des allées existe aussi dans les anciens lecteurs.
     if not fige or any(k in mesures for k in passages if k != "allées contrôlées sous le relief"):
@@ -318,6 +603,20 @@ def verifier_captures(racine, site, mesures, fige=False):
     interface, anomalies = vues_interface(site, mesures, fige)
     erreurs.extend(anomalies)
     vues.extend(interface)
+    if not fige:
+        # L'ouverture vide, l'office et le paysage aux trois zooms : ce que les anciennes revues ne montraient jamais.
+        vues.extend(v for L in regard.POINTS for v in L[2] if v not in vues and not v.startswith("8-parking-"))
+        voiture = mesures.get("premiere_voiture_s")
+        if not comparaison.nombre(voiture) or not 0 < voiture <= 5:
+            erreurs.append("Première voiture absente dans les cinq secondes du lecteur")
+        # La création du véhicule ne prouve pas sa présence dans le champ.
+        ecran, vue, passagers, marge, taille = (mesures.get(k) for k in (
+            "premiere_voiture_ecran_s", "premiere_voiture_vue_s", "premiers_visiteurs_s", "premiere_voiture_marge_pct",
+            "premiere_voiture_taille_px"))
+        if (not all(comparaison.nombre(v) for v in (voiture, ecran, vue, passagers, marge, taille))
+                or not voiture <= ecran <= 5 or not ecran <= vue < passagers <= 30
+                or not 10 <= marge < 50 or taille < 8):
+            erreurs.append("Première voiture absente de l’écran à cinq secondes ou non cadrée avant ses passagers")
     vues.extend(f"8-parking-{n:02}" for n in range(1, len(parking.NIVEAUX) + 1))
     images = {}
     for vue in vues + groupes:
@@ -365,6 +664,8 @@ def verifier(dossier):
         if not isinstance(etapes, dict) or not etapes:
             return ["Fabrique/etat.json absent ou sans étapes"]
         for nom in chaine.ETAPES:
+            if nom == "paysage" and p.etat.get("paquet_fige"):
+                continue
             etape = etapes.get(nom, {})
             if not isinstance(etape, dict) or etape.get("statut") != "faite" or etape.get("defauts"):
                 erreurs.append(f"{nom} · étape absente, incomplète ou en échec")
@@ -428,6 +729,7 @@ def verifier(dossier):
                 if "charge_partielle" in r:
                     erreurs.append(f"{chemin} · relevé de charge partiel")
                 erreurs.extend(verifier_sorties(site, r.get("mesures"), fige))
+                erreurs.extend(verifier_promenades(site, r.get("mesures"), fige, p.concept))
             if etape == "revue":
                 if not revue_complete(r):
                     erreurs.append(f"{chemin} · revue inachevée, partielle ou sans mesures")
@@ -444,7 +746,20 @@ def verifier(dossier):
                     except Refus as exc:
                         erreurs.extend(exc.defauts)
             attendu = mesures if etape == "epreuves" else mesures.get(champ)
-            if not r.get(champ) or r[champ] != attendu:
+            releve = r.get(champ)
+            if etape == "epreuves" and not fige:
+                from . import economie
+                tours = rapport("Fabrique/circulation.json")
+                if economie.reprise_circulation(p.f):
+                    erreurs.append("Fabrique/circulation-complete.json · trente cas à reprendre avant livraison")
+                if tours.get("defauts") != []:
+                    erreurs.append("Fabrique/circulation.json · trente minutes de circulation à reprendre")
+                try:
+                    releve = dict(releve or {}, **economie.bilan_circulation(tours, site))
+                except Refus as exc:
+                    erreurs.extend([f"Fabrique/circulation.json · {exc}", *exc.defauts])
+                    releve = None
+            if not releve or releve != attendu:
                 erreurs.append(f"{chemin} · {champ} absent ou différent de l’état enregistré")
 
         fichier("Fabrique/revue/premiere-image.html")
@@ -458,6 +773,10 @@ def verifier(dossier):
             fichier(plateforme.programme(racine / jeu).relative_to(racine))
         for nom in (plateforme.LANCEUR, "START_HERE.md", *plateforme.pieces()):
             fichier(nom)
+        if not fige:
+            erreurs.extend(paysage.verifier(p.d, p.concept))
+            erreurs.extend(f"{nom} · {d[0]}" for _, nom, d in demarche.manques(p))
+            erreurs.extend(regard.defauts(p.d))
         qa3d.exiger_validation(p.d, p.concept)
     except Refus as exc:
         erreurs.append(str(exc))

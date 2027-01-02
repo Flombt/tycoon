@@ -182,7 +182,7 @@ namespace ClesEnMain
     {
         public int schema; public string site, nom = ""; public long tic; public double pieces, gagne, vu; public int numero = 1; public uint graine = 2463534242;
         public int ventes, visites, perdus, complets, ville, quartiers = 1, objectif, parking = 1; public long parkingFin, parkingDebut;
-        public double note = .5; public int equipe = 1, honoraires = 1; public long boost, prochaine = 10, passage = 90; public double[] revenus = Array.Empty<double>();
+        public double note = .5; public int equipe = 1, honoraires = 1; public long boost, prochaine = 8, passage = 360; public double[] revenus = Array.Empty<double>();
         public readonly List<EtatLieu> lieux = new List<EtatLieu>(); public readonly List<List<EtatUnite>> unites = new List<List<EtatUnite>>();
         public readonly List<Client> clients = new List<Client>(); public readonly List<Agent> agents = new List<Agent>(); public readonly List<Vehicule> vehicules = new List<Vehicule>();
         public readonly List<Bureau> bureaux = new List<Bureau>(); public readonly List<int> signatures = new List<int>(); public Autocar car; public Portefeuille portefeuille;

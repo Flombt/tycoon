@@ -92,6 +92,52 @@
     }
     vrai(vus > 50000 && !n, `${n} passages à travers : ${[...qui].join(' ; ')}`); print(`  passants : ${vus} positions, ${n} dans un arbre, un banc ou un panneau`);
   }
+  // 8. le cadran d'un bureau ne cache ni la tête de l'employé, ni l'enseigne
+  {
+    const rien = () => { }, g = new Proxy({}, { get: () => rien, set: () => true }), cal = new T.Calque({ getContext: () => g }); let vus = 0, tetes = 0, noms = 0, vides = 0, N = [];
+    cal.cadran = (x, y, r, p, ico) => { if (ico !== 'porte') N.push([x, y, r]); };
+    for (const s of [new X(null, 5), X.complete(null, 11)]) for (const [w, h] of TAILLES) for (const z of [.8, 1, 1.5]) {
+      const cam = new T.Camera(); regler(cam, w, h, s.e.quartiers); cam.aller(0, 3.5, z); cam.x = cam.vx; cam.z = cam.vz; cam.zoom = cam.vzoom; cam.calculer(); cam.boites = [];
+      for (let k = 0; k < 60; k++) {
+        for (let i = 0; i < 20; i++) s.pas(); N = []; const C = s.e.clients; s.e.clients = C.filter(c => c.ph === 'bureau'); cal.dessiner(s, cam, .5, { densite: 1, reperes: [], reduit: true, t: 0 });
+        const P = s.e.clients; s.e.clients = C; if (P.length && !N.length) vides++;
+        for (const [x, y, r] of N) { vus++; for (const c of P) { const t = cam.ecran(c.x, 1.85, 2.1); if (Math.hypot(t[0] - x, t[1] - y) < r + cam.zoom * .2) tetes++; } const e = cam.ecran(0, 3.42, 1.22); if (Math.abs(x - e[0]) < 5.4 * cam.zoom && y - r < e[1] - Math.abs(x - e[0]) * .18 - 1 && y + r > e[1] - 1.3 * cam.zoom) noms++; }
+      }
+    }
+    vrai(vus > 300 && !tetes && !noms && vides < vus * .1, `bureaux : ${tetes} têtes et ${noms} enseignes sous un cadran, ${vides} images sans cadran, sur ${vus}`); print(`  bureaux : ${vus} cadrans, ${tetes} sur un employé, ${noms} sur l’enseigne, ${vides} images sans cadran`);
+  }
+  // 9. personne de figé, jamais deux voisins dans la même posture ; « Mouvements réduits » les calme ; une portière s'ouvre et se ferme
+  {
+    const un = reduit => {
+      const s = X.complete(null, 11), v = ville(), cam = new T.Camera(); let P = [], portes = 0, avant = null, debout = 0, figes = 0, pareils = 0, images = 0, ouvert = 0; v.reduit = reduit; regler(cam, 486, 864, 4); cam.aller(0, 3.5, 1); cam.x = cam.vx; cam.z = cam.vz; cam.zoom = cam.vzoom; cam.calculer();
+      v.r.poser = (m, f) => { if (/^personne/.test(m.nom)) P.push([f[0], f[2], f[3], f[9], f[10], f[11], f[1]]); else if (m.nom === 'portiere') portes++; };
+      for (let k = 0; k < 40; k++) {
+        for (let i = 0; i < 60; i++) s.pas(); for (let i = 0; i < 30; i++) v.dessiner(s, cam, .1, .5); // chacun arrive à sa place, puis deux images à une seconde d'écart
+        P = []; portes = 0; v.dessiner(s, cam, .03, .5); avant = P; if (portes) ouvert++; P = []; for (let i = 0; i < 10; i++) { P = []; v.dessiner(s, cam, .1, .5); } images++;
+        avant.forEach((a, i) => { const b = P[i]; if (!b || a[3] || a[4] || Math.hypot(a[0] - b[0], a[1] - b[1]) > .02) return; debout++; if (a[5] === b[5] && Math.abs(a[2] - b[2]) < .002) figes++; });
+        for (let i = 0; i < avant.length; i++) for (let j = 0; j < i; j++) { const a = avant[i], b = avant[j]; if (!a[3] && !b[3] && !a[4] && !b[4] && Math.hypot(a[0] - b[0], a[1] - b[1]) < 1.1 && a[5] === b[5]) pareils++; }
+      }
+      return { debout, figes, pareils, ouvert, images };
+    };
+    const n = un(false), c = un(true); vrai(n.debout > 200 && n.figes < n.debout * .02 && n.pareils < n.debout * .01, `${n.figes} figés et ${n.pareils} voisins identiques sur ${n.debout}`); vrai(c.figes > c.debout * .98, `mouvements réduits : ${c.debout - c.figes} bougent encore sur ${c.debout}`); vrai(n.ouvert > 2 && n.ouvert < n.images, `portières ouvertes sur ${n.ouvert} images de ${n.images}`);
+    print(`  gestes : ${n.debout} personnes debout, ${n.figes} figées, ${n.pareils} voisines identiques ; mouvements réduits : ${c.debout - c.figes} en mouvement ; portière ouverte sur ${n.ouvert} images de ${n.images}`);
+  }
+  // 10. l'agence : un toit en volume dès le départ, un nom lisible à l'ouverture, quelque chose de plus à chaque niveau ; aucun mur ni toit d'une seule teinte
+  {
+    const F = n => { const v = ville(), s = X.complete(null); s.e.lieux[0].niveau = n; v.adapter(s); return v.biens.find(d => d.lieu === 0 && /^agence/.test(d.m.nom)).m.forme; }, L = [1, 2, 3, 4, 5].map(F);
+    const mesure = f => { let pente = 0, x0 = 1e9, x1 = -1e9, h = 0; const murs = new Set(), toits = new Set(), V = f.v; for (let i = 0; i < f.i.length; i += 3) { const [a, b, c] = [0, 1, 2].map(k => f.i[i + k] * 16), u = [0, 1, 2].map(k => V[b + k] - V[a + k]), w = [0, 1, 2].map(k => V[c + k] - V[a + k]), N = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(...N), aire = l / 2, ny = Math.abs(N[1]) / (l || 1), t = V.slice(a + 6, a + 10).join(); h = Math.max(h, V[a + 1], V[b + 1], V[c + 1]); if (ny > .25 && ny < .97 && aire > .5) { pente += aire; toits.add(t); } if (ny < .05 && aire > .5) murs.add(t); if (V[a + 9] === T.M.SIGNE) { x0 = Math.min(x0, V[a], V[b], V[c]); x1 = Math.max(x1, V[a], V[b], V[c]); } } return { pente, large: x1 - x0, h, murs: murs.size, toits: toits.size }; };
+    const M = L.map(mesure); let nom = 1e9; for (const [w, h] of TAILLES) { const cam = new T.Camera(); regler(cam, w, h, 1); nom = Math.min(nom, M[0].large * cam.zoom); }
+    vrai(M[0].pente > 60 && M[0].toits > 1, `agence de départ : ${M[0].pente.toFixed(0)} m² de toit en pente, ${M[0].toits} teintes`); vrai(nom >= 90, `nom de l’agence : ${nom.toFixed(0)} px de large à l’ouverture`); vrai(M.every(m => m.murs > 1), 'un mur d’une seule teinte'); vrai(L.every((f, i) => !i || f.i.length !== L[i - 1].i.length), 'un niveau de l’agence n’ajoute rien');
+    print(`  agence : ${M.map(m => m.pente.toFixed(0) + ' m² en pente, ' + m.murs + ' teintes de murs').join(' ; ')} ; nom de ${nom.toFixed(0)} px au moins à l’ouverture`);
+  }
+  // 11. une partie neuve s'ouvre vide, et la première voiture est tout entière à l'écran en moins de cinq secondes
+  {
+    let pire = 0, vides = 0, n = 0; for (const [w, h] of TAILLES) for (let g = 1; g <= 12; g++) {
+      const s = new X(null, g * 7919), cam = new T.Camera(); regler(cam, w, h, 1); if (!s.e.clients.length && !s.e.vehicules.length) vides++; n++; let t = 1e9;
+      for (let i = 1; i <= 300 && t > 1e8; i++) { s.pas(); for (const v of s.e.vehicules) if (v.t === 'client' && v.x !== undefined && [[-1, -1], [-1, 1], [1, -1], [1, 1]].every(([a, b]) => [0, 1.6].every(y => { const p = cam.ecran(v.x + a * 2.4, y, v.z + b); return p[0] >= 0 && p[0] <= w && p[1] >= 58 && p[1] <= h - 78; }))) t = i / X.HZ; } pire = Math.max(pire, t);
+    }
+    vrai(vides === n && pire < 5, `ouverture : ${n - vides} parties déjà occupées, première voiture à l’écran en ${pire.toFixed(1)} s au pire`); print(`  ouverture : ${vides} parties vides sur ${n}, première voiture entière à l’écran en ${pire.toFixed(1)} s au pire`);
+  }
   print(rates ? rates + ' ratée(s) sur ' + (ok + rates) : 'OK : ' + ok + ' contrôles de la vue');
   if (rates && typeof quit === 'function') quit(1);
 })(globalThis.T);

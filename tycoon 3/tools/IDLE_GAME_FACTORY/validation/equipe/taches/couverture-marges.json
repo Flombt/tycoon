@@ -1,0 +1,10 @@
+{
+  "titre": "Dégager les commandes de carte et le ticket de bonus aux trois formats",
+  "controle": "Sur la copie Miel en vol, les 24 alertes reproduites sur Carnet et Parc disparaissent. La revue Unity passe sans défaut avec 440 observations de cibles, 2 200 points, 96 observations après défilement, 1 185 libellés dont 589 agrandis. Les vues des tickets en texte normal et agrandi et les fiches ont été relues à taille réelle.",
+  "livrables": [
+    ".claude/skills/tycoon-interface/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/Commerce/Resources/TycoonCommerce/Market.uss",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/Interface/Hud.uss"
+  ]
+}

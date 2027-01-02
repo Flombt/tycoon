@@ -34,13 +34,14 @@
     static fresh(site) {
       return {
         schema: SCHEMA, site: site.id, tick: 0, coins: site.startingCoins, earned: 0, served: 0, season: 0, zones: 1, goal: 0, parking: 1, parkingAt: 0,
-        nextVanAt: HZ, nextItem: 1, nextVan: 1, ticket: 1, seed: 2463534242, rating: 0.45, boostThrough: 0, lastUtc: 0, name: site.title, hintSeen: false, reducedMotion: false,
+        nextVanAt: Math.max(1, site.trafic.ouverture) * HZ, nextItem: 1, nextVan: 1, ticket: 1, seed: 2463534242, rating: 0.45, boostThrough: 0, lastUtc: 0, name: site.title, hintSeen: false, reducedMotion: false,
         income: Array(BUCKETS).fill(0), wallet: wallet.fresh(), items: [], vans: [], carriers: [],
         facilities: site.facilities.map(f => ({ id: f.id, level: f.openLevel, speed: 1, fare: 1, served: 0, finishAt: 0, boardAt: 0, runUntil: 0, outAt: 0, draining: false, sales: Array(BUCKETS).fill(0), miss: Array(BUCKETS).fill(0) })),
       };
     }
 
-    warm() {   // une usine neuve ouvre avec des pièces déjà sur le tapis
+    warm() {   // réservé au calcul du barème : une vraie partie ouvre vide (warmSeconds vaut 0)
+      if (!this.site.warmSeconds) return;
       for (let k = this.site.warmSeconds * HZ; k > 0; k--) this.step();
       const s = this.state;
       s.coins = this.site.startingCoins; s.earned = s.served = s.goal = 0; s.income.fill(0);
@@ -171,7 +172,7 @@
         if (f.runUntil) return;
       }
       if (i === this.source) {
-        if (this.stock.length >= this.queuePlaces(this.gate)) return;       // entrepôt plein : les presses attendent
+        if (this.stock.length >= this.queuePlaces(this.gate) || s.tick < this.site.trafic.ouverture * HZ) return;       // entrepôt plein, ou usine qui ouvre : les presses attendent
         for (let k = 0; k < limit; k++) if (!slots[k]) {
           const it = { id: s.nextItem++, look: Math.floor(this.random() * 1000), mask: 0, value: 0, missed: 0, seen: -1, phase: P.WORK, at: i, slot: k, from: k, along: 0, side: 0, epoch: 0,
             ticket: 0, frown: -9999, carrier: -1, since: s.tick, until: s.tick + ticks(this.seconds(i, f.level, f.speed)) };
@@ -213,7 +214,7 @@
           if (van.got >= van.load) { van.phase = V.READY; van.since = s.tick; }
         }
         if (c.until > s.tick || c.item || k >= n) return;
-        const van = s.vans.filter(o => o.phase === V.DOCK && o.got + o.coming < o.load).sort((a, b) => a.since - b.since || a.id - b.id)[0];
+        const van = s.vans.filter(o => o.phase === V.DOCK && o.got + o.coming < o.load && !(this.echu(o) && o.got + o.coming)).sort((a, b) => this.rang(a) - this.rang(b) || a.id - b.id)[0];
         const p = van ? this.stock.findIndex(o => s.tick >= o.until) : -1;
         if (p < 0) return;
         const it = this.stock.splice(p, 1)[0], spot = TF.stockSpot(it.slot), time = ticks(this.seconds(g, f.level, f.speed));
@@ -236,9 +237,14 @@
     }
 
     bayX(van) { return yard.bays[van.bay]; }
+    // Chaque camion sait dès son arrivée combien de temps il reste à quai. L'heure venue, il ne réserve plus rien, attend ce qui est en chemin et part.
+    // Il ne repart jamais vide : s'il n'a rien reçu, la prochaine pièce est pour lui. La commande du festival, payée d'avance, attend d'être complète.
+    echu(v) { return v.stay > 0 && v.phase === V.DOCK && this.state.tick >= v.since + v.stay; }
+    rang(v) { return this.echu(v) && !v.got ? 0 : v.since + (v.stay || Math.round(this.site.trafic.sejour[0] * HZ)); }
 
     traffic() {
-      const s = this.state, L = this.dock();
+      const s = this.state, L = this.dock(), T = this.site.trafic;
+      for (const v of s.vans) if (this.echu(v) && !v.coming && (v.got || !s.items.length)) { v.phase = V.READY; v.since = s.tick; }
       const docking = s.vans.some(v => v.phase === V.ROAD || v.phase === V.WAIT);
       if (!docking && s.tick >= s.nextVanAt) {
         let bay = 0;
@@ -246,8 +252,10 @@
         if (bay < L.bays) {
           const group = s.wallet.queue > 0;
           if (group) s.wallet.queue = 0;
-          s.vans.push({ id: s.nextVan++, kind: group ? 1 : 0, bay, look: Math.floor(this.random() * 1000), load: group ? WALLET.GroupSize : L.load, got: 0, coming: 0, paid: 0, phase: V.ROAD, along: 0, since: s.tick, clear: false });
-          s.nextVanAt = s.tick + ticks(L.gap / (0.8 + 0.4 * s.rating));
+          s.vans.push({ id: s.nextVan++, kind: group ? 1 : 0, bay, look: Math.floor(this.random() * 1000), load: group ? WALLET.GroupSize : L.load, got: 0, coming: 0, paid: 0, phase: V.ROAD, along: s.nextVan === 2 ? T.avance : 0, since: s.tick, clear: false,
+            stay: group || !T.sejour[1] ? 0 : ticks(T.sejour[0] + (T.sejour[1] - T.sejour[0]) * this.random()) });
+          const libres = L.bays - s.vans.length, hasard = T.ecart ? 1 - T.ecart + 2 * T.ecart * this.random() : 1;
+          s.nextVanAt = s.tick + ticks(L.gap / (0.8 + 0.4 * s.rating) * hasard * (L.bays > 2 && libres < 2 ? T.plein : T.vide));
         }
       }
       // Une seule manœuvre à la fois dans la cour, et les départs passent avant les arrivées.
@@ -351,7 +359,7 @@
       return true;
     }
 
-    // L'usine rouvre avec des pièces sur le tapis, sans bruit. Le temps payé des gains doublés ne s'use pas pendant ce réglage.
+    // L'usine rouvre, sans bruit. Le temps payé des gains doublés ne s'use pas pendant ce réglage.
     rouvrir(reste, seed, rating) {
       const l = this.listeners; this.listeners = []; this.warm(); this.listeners = l;
       Object.assign(this.state, { seed, rating, boostThrough: reste ? this.tick + reste : 0 });
@@ -377,7 +385,7 @@
       this.lines = site.facilities.map(() => []); this.outs = site.facilities.map(() => []); this.slotsOf = site.facilities.map(() => []);
       this.bucket = Math.floor(s.tick / BUCKET) % BUCKETS;
       const byId = new Set(), vans = new Map(s.vans.map(v => [v.id, v]));
-      for (const v of s.vans) { need(v.bay >= 0 && v.bay < site.parking.levels[s.parking - 1].bays && v.phase >= 0 && v.phase <= 6 && v.got + v.coming <= v.load, 'camion'); v.coming = 0; }
+      for (const v of s.vans) { need(v.bay >= 0 && v.bay < site.parking.levels[s.parking - 1].bays && v.phase >= 0 && v.phase <= 6 && v.got + v.coming <= v.load && count(v.stay || 0), 'camion'); v.coming = 0; if (v.stay === undefined) v.stay = v.kind ? 0 : Math.round(site.trafic.sejour[0] * HZ); }
       for (const it of s.items) {
         need(!byId.has(it.id) && it.phase >= 0 && it.phase <= 9 && Number.isFinite(it.along) && count(it.value), 'cuvette'); byId.add(it.id);
         if (it.phase === P.BELT) { need(it.epoch >= 0 && it.epoch < s.zones, 'tapis'); this.belt.push(it); continue; }

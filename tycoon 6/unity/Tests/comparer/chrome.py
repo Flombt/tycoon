@@ -38,12 +38,13 @@ class WS:
 def libre():
     with socket.socket() as q:q.bind(('127.0.0.1',0));return q.getsockname()[1]
 RACINE=os.environ.get('TRONE_WEB') or os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..')      # TRONE_WEB : une autre copie du jeu web, pour comparer
+SERVEUR="import sys,http.server as h;h.ThreadingHTTPServer.request_queue_size=128;h.ThreadingHTTPServer(('127.0.0.1',int(sys.argv[1])),h.SimpleHTTPRequestHandler).serve_forever()"      # file d'attente large : sinon un script demandé en même temps que vingt autres peut être refusé
 class Jeu:
     """Le jeu web servi et ouvert le temps d'un « with » ; tout est refermé à la sortie, même après une erreur."""
     def __init__(s,w=486,h=864,dpr=2):s.t=(w,h,dpr)
     def __enter__(s):
         a,b=libre(),libre();w,h,dpr=s.t;s.d=tempfile.mkdtemp(prefix='chrome-')
-        s.srv=subprocess.Popen([sys.executable,'-m','http.server',str(a),'--bind','127.0.0.1'],cwd=RACINE,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        s.srv=subprocess.Popen([sys.executable,'-c',SERVEUR,str(a)],cwd=RACINE,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         s.p=subprocess.Popen(['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','--headless=new','--use-angle=metal','--enable-gpu',f'--remote-debugging-port={b}',f'--user-data-dir={s.d}','--no-first-run','--hide-scrollbars','--autoplay-policy=no-user-gesture-required','about:blank'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         try:
             for _ in range(100):

@@ -14,7 +14,8 @@ namespace MobileTycoon.Park
         public long startingCoins = 60;
         public int offlineLimitSeconds = 7200;
         public float offlineRate = .2f, walkSpeed = 1.48f;
-        public int maxVisitors = 110, warmSeconds = 80;   // a new park opens with guests already inside
+        public int strollEvery, strollExtraSeconds;   // optional, both zero for earlier sites
+        public int maxVisitors = 110;
         public ArrivalSpec arrival = new ArrivalSpec();
         public ParkingSpec parking = new ParkingSpec();
         public ZoneSpec[] zones;
@@ -25,15 +26,9 @@ namespace MobileTycoon.Park
         public GoalSpec[] goals;
         public SeasonSpec season = new SeasonSpec();
 
-        // Only the opening instance uses the staggered arrival schedule.
-        // Leave the recipe shared by the editor and simultaneous profiles untouched.
-        public ParkSession OpenForVisitors()
-        {
-            if (warmSeconds <= 0 || warmSeconds > 180) return new ParkSession(this);
-            var opening = (ParkSpec)MemberwiseClone();
-            opening.arrival = arrival.Copy();
-            return ParkSession.OpenForVisitors(opening);
-        }
+        // A new park is ready and empty: buildings stand, nobody is inside, the first car is on the road.
+        // The player sees the first guest arrive, pay and ride. Nothing is ever simulated beforehand.
+        public ParkSession OpenForVisitors() => new ParkSession(this);
 
         public void Validate()
         {
@@ -43,6 +38,8 @@ namespace MobileTycoon.Park
             Need(offlineRate >= 0 && offlineRate <= 1 && walkSpeed > .5f && walkSpeed < 3, "cadence");
             Need(zones != null && zones.Length > 0 && zones.Length <= 8, "zones");
             Need(nodes != null && nodes.Length > 1 && edges != null && edges.Length > 0, "réseau de chemins");
+            Need(maxVisitors >= 20 && arrival != null && arrival.gapMin >= 2 && arrival.gapMax >= arrival.gapMin && arrival.gapMax <= 38 &&
+                arrival.groupMin >= 1 && arrival.groupMax >= arrival.groupMin && arrival.busShare >= .1f && arrival.busShare <= .6f, "arrivées");
             Need(facilities != null && facilities.Length > 0 && facilities.Length <= 60, "installations");
             Need(parking != null && parking.levels != null && parking.levels.Length > 0 && parking.roadHalf > 20 && parking.lotSpeed > .5f, "parking");
             Need((uint)parking.node < nodes.Length && (uint)parking.shuttleNode < nodes.Length, "accès du parking");
@@ -58,6 +55,20 @@ namespace MobileTycoon.Park
             }
             foreach (var e in edges)
                 Need((uint)e.a < nodes.Length && (uint)e.b < nodes.Length && e.a != e.b && (uint)e.zone < zones.Length, "chemin");
+            Need(strollEvery == 0 && strollExtraSeconds == 0 || strollEvery >= 2 && strollEvery <= 100 &&
+                strollExtraSeconds >= 10 && strollExtraSeconds <= 120, "cadence des promenades");
+            int stops = 0;
+            for (int i = 0; i < nodes.Length; i++)
+            {
+                Need(nodes[i] != null, "nœud de promenade");
+                if (nodes[i].rejoinPlusOne == 0) continue;
+                int target = nodes[i].rejoinPlusOne - 1;
+                Need((uint)target < nodes.Length && nodes[i].pause && nodes[target] != null && nodes[target].pause &&
+                    nodes[target].rejoinPlusOne == 0 && Array.Exists(edges, e =>
+                        e.a == i && e.b == target || e.a == target && e.b == i), "carrefour de retour de promenade");
+                stops++;
+            }
+            Need((stops == 0) == (strollEvery == 0), "haltes de promenade");
             var ids = new HashSet<string>();
             int gates = 0;
             foreach (var f in facilities)
@@ -107,9 +118,11 @@ namespace MobileTycoon.Park
     [Serializable]
     public sealed class ArrivalSpec
     {
-        public float carSeconds = 9, appealGain = .11f;
+        public float appealGain = .11f;
+        // Cars come at irregular intervals inside this range: short while the car park is empty, long when it is nearly full.
+        public float gapMin = 8, gapMax = 32;
+        public float busShare = .15f;          // of the visitors the park may hold, kept for the shuttle so that it never comes for nobody
         public int groupMin = 1, groupMax = 4;
-        internal ArrivalSpec Copy() => (ArrivalSpec)MemberwiseClone();
     }
 
     [Serializable]
@@ -167,7 +180,7 @@ namespace MobileTycoon.Park
         public int start, room = 10;
     }
 
-    [Serializable] public sealed class NodeSpec { public float x, z; public bool pause; }
+    [Serializable] public sealed class NodeSpec { public float x, z; public bool pause; public int rejoinPlusOne; }
     [Serializable] public sealed class EdgeSpec { public int a, b, zone; public float width = 3; }
 
     [Serializable]

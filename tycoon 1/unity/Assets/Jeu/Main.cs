@@ -16,7 +16,7 @@ namespace Usine
     {
         const string ROOT = "car-factory"; const int PARC = Layout.PARC, Hz = FactorySession.Hz;
         // Tout ce qui est ouvert au départ : showroom, Châssis et son toit, les six premières places du parc.
-        static readonly CameraRig.V3[] Home = new[] { (-26.4, 0, -18.6), (-26.4, 3.2, -10.6), (-23, 4.7, -11.8), (-12.7, 0, -1.5), (-12.4, 2.8, 4.7), (-3.4, 5, 3.2), (11.8, 0, -17), (11.8, 0, -7) }.Select(p => new CameraRig.V3(p.Item1, p.Item2, p.Item3)).ToArray();
+        static readonly CameraRig.V3[] Home = new[] { (-26.4, 0, -18.6), (-26.4, 3.2, -10.6), (-24.9, 5.1, -12.1), (-12.7, 0, -1.5), (-12.4, 2.8, 4.7), (-3.4, 5, 3.2), (11.8, 0, -17), (11.8, 0, -7) }.Select(p => new CameraRig.V3(p.Item1, p.Item2, p.Item3)).ToArray();
         static long Utc() => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
         public StyleSheet style;
@@ -359,7 +359,7 @@ namespace Usine
             rig.Step(dt, o.reduced); rig.Update();
             Hover();
             double t = o.reduced ? 1 : clock.Interpolation; long begun = System.Diagnostics.Stopwatch.GetTimestamp();
-            world.Draw(session, t, dt, time, rig, o.particles && !o.reduced);
+            world.Draw(session, t, dt, time, rig, o.particles && !o.reduced, o.reduced);
             begun = Spent(0, begun);
             gl.Render(rig, (float)(o.reduced ? 0 : time), new Color(.42f, .68f, .32f));
             begun = Spent(1, begun);

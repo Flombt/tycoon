@@ -65,7 +65,9 @@ class Demarrage(unittest.TestCase):
                 self.assertGreater(t["ticket"]["niveaux"][1], cout)
                 self.assertGreater(t["manege"]["tarif"][0], cout)
                 self.assertGreater(t["kiosque"]["niveaux"][0], cout)
-                self.assertEqual(p["parking"], [0, cout+1, cout+2, 65])
+                # Une dernière vente peut dépasser le prix : la place suivante coûte au moins une vente de plus.
+                vente = max(i.get("prix") or 0 for i in c["installations"] if i["zone"] == 0 and i.get("ouvert"))
+                self.assertEqual(p["parking"], [0, cout + max(1, vente), cout + max(1, vente) + 1, 65])
                 self.assertGreater(p["zones"][1], cout)
                 self.assertEqual(t["sommet"], self.prix["installations"]["sommet"])
                 precedent = deepcopy(p)

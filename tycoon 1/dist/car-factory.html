@@ -509,6 +509,7 @@ var Usine = Usine || {};
     root: [-5, -7],                 // entrée du parc de livraison
     feeder: -5, arrive: -9, depart: -16, south: -23, eastColumn: 42,
     pickup: [-7.5, -16],            // remise des clés
+    door: [-7.4, -15.2], brink: -14.97, // portière côté clients, et bord de la voie où l'on marche jusqu'à elle
     metro: [-38, -23], counter: [-19.5, -20.5], coach: [-27, -25.4],
     home: -24.2, aside: -25,        // trottoir du retour, et aller de ceux qui renoncent de loin
     road: -30, west: -17, circuitWest: -32
@@ -604,6 +605,13 @@ var Usine = Usine || {};
     toSpot(j, n) {
       return this.keep(`s${j}.${n}`, () => { const [x, z] = this.desk(j), e = this.spot(n); return Line.rounded([[x, z], [x, -16.6], [-12.3, -16.6], [-12.3, -13.5], [e[0], -13.5], e], .4); });
     }
+    // Jusqu'à la portière, par le bord de la voie ; la deuxième rangée contourne la première par l'ouest.
+    toDoor(n) {
+      return this.keep('b' + n, () => {
+        const [x, z] = this.spot(n), [dx, dz] = Plan.door, k = Plan.brink;
+        return Line.rounded(n >= 10 ? [[x, z], [x, -13.5], [-8.15, -13.5], [-8.15, k], [dx, k], Plan.door] : Math.abs(x - dx) < .1 ? [[x, z], [dx, dz]] : [[x, z], [x, k], [dx, k], Plan.door], .2);
+      });
+    }
     // Le retour longe la file sans la couper : du tronçon qui monte au comptoir, on s'écarte d'abord vers l'est.
     // Départ arrondi au décimètre : le chemin ne dépend pas de qui l'a pris avant.
     wayHome(at) {
@@ -627,6 +635,7 @@ var Usine = Usine || {};
   'use strict';
   const Hz = 30, Buckets = 12, BucketTicks = 10 * Hz, PARC = U.Layout.PARC;
   const BoostTicks = 30 * 60 * Hz, BoostMinimum = 150, Travel = 6 * Hz;
+  const Shut = .5;                                      // de la montée du client au départ, portière refermée
   const Room = .7, Hurry = 1.15, Crossing = -27.8;       // écart entre deux personnes ; pas d'un client qui a payé ; fin de la traversée devant le car
   const ticks = s => Math.max(1, Math.round(s * Hz));
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -646,32 +655,19 @@ var Usine = Usine || {};
       this.offered = null;
       this.state = saved || this.fresh();
       this.restore();
-      if (!saved && !options.cold) this.warm();
     }
 
+    // Une usine neuve est prête et vide : ni voiture, ni client. La première tôle arrive en une seconde et demie.
     fresh() {
       const s = this.site;
       return {
         schema: 1, site: s.id, name: null, tick: 0, coins: s.startingCoins, earned: 0, lastUtc: 0, ticket: 0,
-        served: 0, lost: 0, season: 0, zones: 1, goal: 0, parkingLevel: 1, parkingAt: 0, nextClientAt: Hz, boostThrough: 0,
+        served: 0, lost: 0, season: 0, zones: 1, goal: 0, parkingLevel: 1, parkingAt: 0, nextClientAt: Hz / 2, boostThrough: 0,
         seed: 2463534242, rating: .5, hintSeen: false, income: zeros(Buckets), wallet: new U.Wallet(),
         coachArrival: 0, coachEnd: 0, nextPassenger: 0, delivered: 0,
-        facilities: s.facilities.map(f => ({ id: f.id, level: f.openLevel, speed: 1, fare: 1, served: 0, finishAt: 0, draining: false, boardAt: 0, runFrom: 0, runUntil: 0, ready: zeros(12), sales: zeros(Buckets) })),
+        facilities: s.facilities.map(f => ({ id: f.id, level: f.openLevel, speed: 1, fare: 1, served: 0, finishAt: 0, draining: false, boardAt: 0, runFrom: 0, runUntil: 0, ready: zeros(12).fill(f.openLevel && f.role === 'station' ? ticks(1.5) : 0), sales: zeros(Buckets) })),
         cars: [], clients: []
       };
-    }
-
-    // L'usine ouvre avec des voitures déjà sur la chaîne.
-    // Rien ne s'annonce pendant cette mise en place : personne ne l'a vue.
-    warm() {
-      this.warming = true;
-      for (let i = this.site.warmSeconds * Hz; i > 0; i--) this.step();
-      this.warming = false;
-      const s = this.state;
-      s.coins = this.site.startingCoins; s.earned = s.served = s.lost = s.goal = 0;
-      s.income.fill(0);
-      s.facilities.forEach(f => { f.served = 0; f.sales.fill(0); });
-      s.wallet.typicalMinute = 0;
     }
 
     // Recommencer l'usine : tout repart, sauf les joyaux, le cadeau du jour et ce qui reste du bonus acheté.
@@ -684,7 +680,7 @@ var Usine = Usine || {};
 
     // « Tout au maximum » : l'usine terminée. Jamais enregistrée.
     static complete(site) {
-      const g = new FactorySession(site, null, { cold: true, unlimited: true }), s = g.state;
+      const g = new FactorySession(site, null, { unlimited: true }), s = g.state;
       g.showcase = true;
       s.zones = site.zones.length; s.parkingLevel = site.parking.levels.length; s.goal = site.goals.length; s.hintSeen = true; s.rating = .8;
       s.facilities.forEach((f, i) => { const p = site.facilities[i]; f.level = p.slots.length; f.speed = p.speedCosts.length + 1; f.fare = p.fareCosts.length + 1; });
@@ -693,7 +689,7 @@ var Usine = Usine || {};
     }
 
     on(fn) { this.listeners.push(fn); }
-    raise(kind, data) { if (this.warming) return; const e = Object.assign({ kind }, data); for (const f of this.listeners) f(e); }
+    raise(kind, data) { const e = Object.assign({ kind }, data); for (const f of this.listeners) f(e); }
     get tick() { return this.state.tick; }
     get coins() { return this.state.coins; }
     random() {
@@ -806,8 +802,9 @@ var Usine = Usine || {};
             if (c.until && s.tick >= c.until && (!this.lastAway || this.lastAway.phase !== 'away' || this.lastAway.a >= pitch)) {
               c.phase = 'away'; c.a = c.pa = 0; this.lastAway = c; this.outs.shift();
             } else if (!c.until) {
+              // Portière ouverte tant que son client n'est pas monté ; elle se referme, puis la voiture part.
               const b = this.clientById(c.buyer);
-              if (!b || b.phase === 'wait') { c.until = s.tick + ticks(.45); if (b) b.phase = 'gone'; }
+              if (!b || b.phase === 'board' && b.a >= this.layout.toDoor(b.spot).length) { c.until = s.tick + ticks(Shut); if (b) b.phase = 'gone'; }
             }
             break;
           case 'away':
@@ -880,7 +877,7 @@ var Usine = Usine || {};
     // La voiture quitte sa place quand elle est sûre de trouver son client à la remise : elle n'y arrête jamais les suivantes.
     toPickup(car) {
       const way = this.layout.fromStall(car.slot), pitch = this.site.pitch, b = this.clientById(car.buyer);
-      if (b && b.phase === 'spot-walk' && (this.layout.toSpot(b.desk, b.spot).length - b.a) / (this.site.walkSpeed * Hurry) > way.length / this.site.carSpeed) return;
+      if (b && b.phase === 'spot-walk' && (this.layout.toSpot(b.desk, b.spot).length - b.a + this.layout.toDoor(b.spot).length) / (this.site.walkSpeed * Hurry) > way.length / this.site.carSpeed) return;
       for (const o of this.outs) if (Math.abs(o.d - way.length) < pitch * .985) return;
       this.stalls[car.slot] = null;
       car.phase = 'out'; car.d = car.pd = way.length;
@@ -912,7 +909,8 @@ var Usine = Usine || {};
     arrivals() {
       const s = this.state;
       if (s.tick < s.nextClientAt) return;
-      s.nextClientAt = s.tick + ticks(60 / this.clientsPerMinute * (.6 + .8 * this.random()));
+      // Des écarts irréguliers, et plus longs quand la file est presque pleine.
+      s.nextClientAt = s.tick + ticks(60 / this.clientsPerMinute * (.6 + .8 * this.random()) * (this.queue.length >= this.queuePlaces * .75 ? 1.4 : 1));
       // File pleine : une partie des passants renonce de loin, les autres viennent voir et repartent fâchés.
       if (this.queue.length >= this.queuePlaces) { if (this.random() < .4) this.refuse(null); return; }
       this.enter(false);
@@ -921,7 +919,8 @@ var Usine = Usine || {};
       const s = this.state, way = this.layout.walkIn(coach);
       for (const o of this.queue) if (Math.abs(o.d - way.length) < .78) return false;
       if (coach && s.clients.some(v => v.phase === 'home' && this.ahead(v, 0)[0] > Crossing)) return false;
-      const v = { id: ++s.ticket, look: Math.floor(this.random() * 997), phase: 'queue', coach, d: way.length, a: 0, since: s.tick, until: 0, desk: -1, spot: -1, car: 0, sad: false, from: null };
+      const v = { id: ++s.ticket, look: Math.floor(this.random() * 997), phase: 'queue', coach, d: way.length, a: 0, since: s.tick, until: 0, desk: -1, spot: -1, car: 0, sad: false, from: null, stay: 0 };
+      v.stay = ticks(this.site.arrival.patience * (.8 + .4 * this.random()) * (coach ? 3 : 1));     // fixé à l'arrivée, propre à chacun
       s.clients.push(v);
       let at = this.queue.length;
       while (at > 0 && this.queue[at - 1].d > v.d) at--;
@@ -932,7 +931,7 @@ var Usine = Usine || {};
     refuse(v) {
       const s = this.state;
       let wait = 0;
-      if (!v) { wait = this.pause(this.layout.wayHome(null), 1, 'home'); v = { id: ++s.ticket, look: Math.floor(this.random() * 997), coach: false, d: 0, since: s.tick, until: 0, desk: -1, spot: -1, car: 0 }; s.clients.push(v); v.from = null; }
+      if (!v) { wait = this.pause(this.layout.wayHome(null), 1, 'home'); v = { id: ++s.ticket, look: Math.floor(this.random() * 997), coach: false, d: 0, since: s.tick, until: 0, desk: -1, spot: -1, car: 0, stay: 0 }; s.clients.push(v); v.from = null; }
       else { v.from = this.place(v); this.queue.splice(this.queue.indexOf(v), 1); }
       v.phase = 'home'; v.sad = true; v.a = -wait * this.site.walkSpeed / Hz;
       s.lost++;
@@ -949,6 +948,7 @@ var Usine = Usine || {};
       switch (v.phase) {
         case 'desk-walk': return L.toDesk(v.desk).point(v.a + k * step);
         case 'spot-walk': return L.toSpot(v.desk, v.spot).point(v.a + k * step * Hurry);
+        case 'board': return L.toDoor(v.spot).point(v.a + k * step * Hurry);
         default: return L.wayHome(v.from).point(v.a + k * step);
       }
     }
@@ -999,18 +999,38 @@ var Usine = Usine || {};
         }
       }
       if (s.tick % Hz === 0)
-        for (const v of this.queue.slice()) if (s.tick - v.since > this.site.arrival.patience * Hz * (v.coach ? 3 : 1) && !this.alighting && this.clear(this.layout.wayHome(this.place(v)), 0, 1, 'home')) this.refuse(v);
+        for (const v of this.queue.slice()) if (s.tick - v.since > v.stay && !this.alighting && this.clear(this.layout.wayHome(this.place(v)), 0, 1, 'home')) this.refuse(v);
       for (const v of s.clients) {
         v.pa = v.a;
         if (v.phase === 'desk-walk') {
           v.a += step;
           if (v.a >= this.layout.toDesk(v.desk).length) { v.phase = 'desk'; v.since = s.tick; v.until = s.tick + this.workTicks(this.shop); }
         } else if (v.phase === 'desk') { if (s.tick >= v.until) this.sell(v); }
-        else if (v.phase === 'spot-walk') { v.a += step * Hurry; if (v.a >= this.layout.toSpot(v.desk, v.spot).length) v.phase = 'wait'; }
+        else if (v.phase === 'spot-walk') { v.a += step * Hurry; if (v.a >= this.layout.toSpot(v.desk, v.spot).length) { v.phase = 'wait'; v.a = v.pa = 0; } }
         else if (v.phase === 'home') { v.a += step; if (v.a >= this.layout.wayHome(v.from).length) v.phase = 'gone'; }
-        if (v.phase === 'gone') { gone = true; if (v.spot >= 0) this.spots[v.spot] = 0; }
+        if (v.phase === 'gone') { gone = true; this.freeSpot(v); }
       }
+      this.boarding(step * Hurry);
       if (gone) s.clients = s.clients.filter(v => v.phase !== 'gone');
+    }
+
+    freeSpot(v) { if (v.spot >= 0 && this.spots[v.spot] === v.id) this.spots[v.spot] = 0; }
+    // Chacun rejoint sa voiture à pied, dans l'ordre où elles se présentent, pour l'atteindre quand elle s'arrête.
+    boarding(step) {
+      const pace = this.site.walkSpeed * Hurry;
+      let before = -1;                                                          // ce qu'il reste à marcher au client précédent
+      for (const c of this.outs) {
+        const v = this.clientById(c.buyer);
+        if (!v || v.phase === 'gone') continue;
+        const way = this.layout.toDoor(v.spot);
+        if (v.phase === 'wait') {
+          if (before >= 0 && way.length < before + .8 || way.length / pace < c.d / this.site.carSpeed || v.spot >= 10 && !this.clear(way, 0, Hurry, 'spot-walk')) return;
+          v.phase = 'board'; this.freeSpot(v);
+        }
+        if (v.phase !== 'board') return;
+        v.a = Math.max(v.a, Math.min(way.length, v.a + step, before < 0 ? way.length : way.length - before - .8));
+        before = way.length - v.a;
+      }
     }
 
     sell(v) {
@@ -1027,7 +1047,7 @@ var Usine = Usine || {};
       let n = this.spots.findIndex(x => !x);
       if (n < 0) n = this.spots.length - 1;
       this.spots[n] = v.id;
-      const way = this.layout.toSpot(v.desk, n), wait = this.pause(way, Hurry, 'spot-walk', 'desk-walk');
+      const way = this.layout.toSpot(v.desk, n), wait = this.pause(way, Hurry, 'spot-walk', 'desk-walk', 'board');
       v.spot = n; v.phase = 'spot-walk'; v.a = v.pa = -wait * this.site.walkSpeed * Hurry / Hz;
       this.raise('sale', { coins: cash, at: this.layout.desk(v.desk) });
     }
@@ -1194,7 +1214,6 @@ var Usine = Usine || {};
       old.wallet.queue = 0;
       this.state = next;
       this.restore();
-      this.warm();
       Object.assign(this.state, { served: old.served, earned: old.earned, goal: old.goal, boostThrough: boost ? this.tick + boost : 0 });   // le bonus reprend où il en était
       this.state.wallet.queue = queue;
       this.offered = null;
@@ -1264,6 +1283,8 @@ var Usine = Usine || {};
         if (v.phase === 'queue') this.queue.push(v);
         else if (v.phase === 'desk-walk' || v.phase === 'desk') { put(this.taken[this.shop], v.desk, v); need(s.cars.some(c => c.id === v.car && c.buyer === v.id), 'voiture promise'); }
         else if (v.phase === 'spot-walk' || v.phase === 'wait') this.spots[v.spot] = v.id;
+        if (v.phase === 'wait') v.a = v.pa = 0;                                                       // d'avant le 1er janvier : la marche du comptoir y restait comptée
+        if (v.stay === undefined) v.stay = ticks(this.site.arrival.patience * (v.coach ? 3 : 1));
       }
       this.queue.sort(near);
     }
@@ -1309,6 +1330,7 @@ var Usine = Usine || {};
         case 'spot-walk':
           if (v.a <= 0) { const [x, z] = L.desk(v.desk); return { x, z, dx: 0, dz: 1, moving: false, at: 0 }; }
           line = L.toSpot(v.desk, v.spot); at = Math.max(0, mix(v.pa, v.a)); break;
+        case 'board': line = L.toDoor(v.spot); at = mix(v.pa, v.a); moving = v.a - v.pa > 1e-4; if (!moving && at >= line.length - .01) { const [x, z] = line.point(at); return { x, z, dx: 0, dz: -1, moving, at: 0 }; } break;
         case 'wait': { const [x, z] = L.spot(v.spot); return { x, z, dx: 0, dz: -1, moving: false, at: 0 }; }
         case 'home': if (v.a < 0) return null; line = L.wayHome(v.from); at = Math.max(0, mix(v.pa, v.a)); break;
         default: return null;
@@ -1337,7 +1359,7 @@ var Usine = Usine || {};
 
   U.Site = {
     schema: 1, id: 'car-factory', title: 'Car Factory', startingCoins: 60,
-    offlineLimitSeconds: 7200, offlineRate: .2, warmSeconds: 75,
+    offlineLimitSeconds: 7200, offlineRate: .2,
     carSpeed: 4, pitch: 3, grid: 2.75, walkSpeed: 1.75, bay: 2.6,
     season: { incomePercent: 50, pricePercent: 7 },
     arrival: { seconds: 9.2, appealGain: .115, patience: 75 },
@@ -1420,7 +1442,8 @@ var Usine = Usine || {};
 })(Usine);
 </script>
 <script>
-// Barème calculé par tests/economy.js : ne pas modifier à la main.
+// Barème calculé par tests/economy.js. Quatre prix relevés le 1er janvier 2027 pour qu'un achat vaille toujours au moins deux clients :
+// Moteurs (équipe 15 → 25), Showroom (niveau 2 : 16 → 25, équipe 12 → 25, qualité 17 → 30).
 var Usine = Usine || {};
 Usine.Prices = {
  "start": 60,
@@ -1435,7 +1458,7 @@ Usine.Prices = {
   },
   "moteurs": {
    "levels": [ 25, 30, 110, 310, 700 ],
-   "speed": [ 15, 55, 140, 600 ],
+   "speed": [ 25, 55, 140, 600 ],
    "fare": [ 25, 55, 230, 500 ]
   },
   "carrosserie": {
@@ -1479,9 +1502,9 @@ Usine.Prices = {
    "fare": [ 16000, 24000, 35000, 43000 ]
   },
   "showroom": {
-   "levels": [ 0, 16, 130, 650, 1700 ],
-   "speed": [ 12, 130, 280, 550 ],
-   "fare": [ 17, 50, 360, 650 ]
+   "levels": [ 0, 25, 130, 650, 1700 ],
+   "speed": [ 25, 130, 280, 550 ],
+   "fare": [ 30, 50, 360, 650 ]
   }
  }
 };
@@ -1891,6 +1914,12 @@ var Usine = Usine || {};
     for (const s of [-1, 1]) o.aero.box(0, .15, s * .5, .86, .07, .07, .02);
     // Bandes de course, posées sur le capot, le toit et le coffre.
     const up = (x) => { const p = look.hull; for (let k = 2; k < 6; k++) if (x >= p[k][0] && x <= p[k + 1][0]) { const t = (x - p[k][0]) / (p[k + 1][0] - p[k][0]); return p[k][1] + (p[k + 1][1] - p[k][1]) * t; } return p[5][1]; };
+    // Portière côté clients, articulée à l'avant, et l'ouverture qu'elle découvre.
+    const tall = c[1] - .25; o.hinge = c[0] + .58;
+    o.door = new Mesh().paint(null, { tint: 1, gloss: 1 }).box(-.33, 0, 0, .64, tall, .045, .02).paint('#39424e').box(-.33, .03, .026, .56, tall - .07, .01, .004).paint(CHROME, { gloss: 1 }).box(-.52, tall * .66, -.03, .12, .035, .03, .01);
+    // La vitre et son cadre montent jusqu'au toit : c'est ce qu'on voit dépasser quand elle s'ouvre du côté caché.
+    const rise = c[4] - .03; o.pane = new Mesh().paint('#9fd4ea', { gloss: 1, glow: .1 }).box(-.33, tall, 0, .54, rise, .025, .008).paint(CHROME, { gloss: 1 }).box(-.62, tall - .01, 0, .05, rise + .03, .05, .012).box(-.04, tall - .01, 0, .05, rise + .03, .05, .012).box(-.33, tall + rise - .02, 0, .64, .05, .05, .012);
+    o.gap = new Mesh().paint('#171c23').box(-.33, .01, 0, .62, tall - .02, .02, .004);
     o.stripes = new Mesh().paint('#fffdf4', { gloss: .6 });
     for (const s of [-.13, .13]) {
       const x0 = c[0] + c[2] / 2 - .02, x1 = .97, n = 5;
@@ -1904,7 +1933,8 @@ var Usine = Usine || {};
     const m = { cars: Looks.map(car) };
 
     // Personnages : trois volumes et deux jambes, lisibles à trente pixels.
-    m.torso = new Mesh().paint(null, { tint: 1 }).cylinder(0, .3, 0, .155, .36, 10, .115, false).sphere(0, .66, 0, .115, .05, 10).cylinder(.02, .36, .17, .05, .27, 6, .045).cylinder(.02, .36, -.17, .05, .27, 6, .045);
+    m.torso = new Mesh().paint(null, { tint: 1 }).cylinder(0, .3, 0, .155, .36, 10, .115, false).sphere(0, .66, 0, .115, .05, 10);
+    m.arm = new Mesh().paint(null, { tint: 1 }).cylinder(0, -.25, 0, .042, .27, 6, .05).paint('#e2ad84').sphere(0, -.27, 0, .048, .05, 6);      // pend de l'épaule : chacun a son geste
     m.head = new Mesh().paint(null, { tint: 1 }).sphere(0, .86, 0, .165, .17, 12).paint('#2a2f38').sphere(.152, .88, .055, .02, .028, 6).sphere(.152, .88, -.055, .02, .028, 6);
     m.hair = new Mesh().paint(null, { tint: 1 }).sphere(-.022, .885, 0, .178, .165, 12, 0, 1.6).box(-.125, .8, 0, .1, .12, .26, .04);
     m.long = new Mesh().paint(null, { tint: 1 }).box(-.09, .6, 0, .15, .34, .3, .06);
@@ -1946,16 +1976,15 @@ var Usine = Usine || {};
     m.crate = new Mesh().paint('#c78b4b').box(0, 0, 0, .8, .55, .8, .05).paint('#a56d33').box(0, .2, 0, .84, .1, .84, .02);
     m.cone = new Mesh().paint('#ff7a2e').box(0, 0, 0, .34, .05, .34, .02).cylinder(0, .05, 0, .12, .36, 10, .035).paint('#ffffff').cylinder(0, .19, 0, .088, .08, 10, .07, false);
 
-    // Arbres et buissons.
-    const tree = (a, b, h) => new Mesh().paint('#8a5a3a').cylinder(0, 0, 0, .13, h * .5, 7, .09, false).paint(a, { sway: .5 }).sphere(0, h * .72, 0, .74, .72, 10).paint(b, { sway: .8 }).sphere(.18, h * .72 + .5, -.1, .52, .5, 9);
-    m.trees = [tree('#4fae52', '#66c25f', 1.9), tree('#3d9c5a', '#55b56b', 2.4),
-      new Mesh().paint('#8a5a3a').cylinder(0, 0, 0, .12, .6, 7, .1, false).paint('#2f8f5b', { sway: .3 }).cylinder(0, .45, 0, .78, .95, 10, .3, false).cylinder(0, 1.05, 0, .62, .9, 10, .18, false).paint('#3da56b', { sway: .5 }).cylinder(0, 1.65, 0, .45, .95, 10, 0, false),
-      new Mesh().paint('#5dba5a', { sway: .2 }).sphere(0, .22, 0, .5, .36, 9).paint('#74cb68', { sway: .3 }).sphere(.3, .2, .16, .32, .28, 8)];
+    // Arbres et rochers, en deux finesses ; ailes des moulins.
+    m.trees = U.grow(10); m.lightTrees = U.grow(7);
+    m.rotor = new Mesh().paint('#f4f6f5'); for (let k = 0; k < 3; k++) { const a = k * Math.PI * 2 / 3; m.rotor.beam([0, 0, 0], [Math.cos(a) * 4.6, Math.sin(a) * 4.6, 0], .24); }
+    m.rotor.paint('#e5744c').roll(0, 0, -.1, .34, .4, 'z', 12);
     return send(m, gl);
   }
   function send(m, gl) {
     const r = {};
-    for (const k in m) r[k] = m[k] instanceof Mesh ? gl.upload(m[k]) : Array.isArray(m[k]) ? m[k].map(x => x instanceof Mesh ? gl.upload(x) : send(x, gl)) : send(m[k], gl);
+    for (const k in m) r[k] = typeof m[k] === 'number' ? m[k] : m[k] instanceof Mesh ? gl.upload(m[k]) : Array.isArray(m[k]) ? m[k].map(x => x instanceof Mesh ? gl.upload(x) : send(x, gl)) : send(m[k], gl);
     return r;
   }
 
@@ -1981,10 +2010,29 @@ var Usine = Usine || {};
     gl.put(m.leg, x + dx * w + px, y + Math.max(0, w) * .3, z + dz * w + pz, dx, dz, pants, s);
     gl.put(m.leg, x - dx * w - px, y + Math.max(0, -w) * .3, z - dz * w - pz, dx, dz, pants, s);
     gl.put(m.torso, x, y + hop, z, dx, dz, shirt, s, s, lean);
+    const arm = (a, e) => {
+      const f = (.02 * Math.cos(lean) - .62 * Math.sin(lean)) * s, u = (.02 * Math.sin(lean) + .62 * Math.cos(lean)) * s, q = e * .165 * s, ax = x + dx * f - dz * q, az = z + dz * f + dx * q;
+      gl.put(m.arm, ax, y + hop + u, az, dx, dz, shirt, s, s, a);
+      if (o.tool && e < 0) { const r = .31 * s; gl.put(m.chip, ax + dx * Math.sin(a) * r, y + hop + u - Math.cos(a) * r, az + dz * Math.sin(a) * r, dx, dz, o.tool, .1, .17, a); }
+    };
+    arm(o.moving ? w * 3.4 : o.left || 0, 1); arm(o.moving ? -w * 3.4 : o.right || 0, -1);
     gl.put(m.head, x, y + hop, z, dx, dz, Skin[(look >> 1) % 5], s, s, lean);
     if (o.helmet) gl.put(m.helmet, x, y + hop, z, dx, dz, o.helmet, s, s, lean);
     else { const h = HairTone[(look >> 3) % 6]; gl.put(m.hair, x, y + hop, z, dx, dz, h, s, s, lean); if (look % 3 === 0) gl.put(m.long, x, y + hop, z, dx, dz, h, s, s, lean); }
     if (o.bag) gl.put(m.bag, x, y + hop, z, dx, dz, Shirt[(look >> 5) % 10], s);
+  }
+  // Au volant : on ne voit que le buste, mains devant.
+  function drawDriver(gl, m, look, x, y, z, dx, dz) {
+    const s = .92, top = Shirt[(look >> 2) % 10]; x -= dx * .3; z -= dz * .3;
+    gl.put(m.torso, x, y, z, dx, dz, top, s); gl.put(m.head, x, y, z, dx, dz, Skin[(look >> 1) % 5], s); gl.put(m.hair, x, y, z, dx, dz, HairTone[(look >> 3) % 6], s);
+    for (const e of [-1, 1]) gl.put(m.arm, x - dz * e * .15, y + .57, z + dx * e * .15, dx, dz, top, s, s, 1.25);
+  }
+  // Portière côté clients, ouverte de « open » (0 à 1). Avant la caisse, il n'y a pas de portière.
+  function drawDoor(gl, m, car, x, y, z, dx, dz, open) {
+    if (!(car.parts & 4) || open <= 0) return;
+    const g = m.cars[car.look], a = open * 1.5, c = Math.cos(a), s = Math.sin(a), hx = x + dx * g.hinge + dz * .51, hz = z + dz * g.hinge - dx * .51;
+    gl.put(g.gap, hx, y + .24, hz, dx, dz); gl.put(g.door, hx, y + .23, hz, dx * c - dz * s, dz * c + dx * s, car.parts & 8 ? Hues[car.hue] : Raw);
+    if (car.parts & 32) gl.put(g.pane, hx, y + .23, hz, dx * c - dz * s, dz * c + dx * s);
   }
   // Pose d'un bras robot : a = épaule, b = coude, en radians depuis l'horizontale.
   function drawArm(gl, m, x, y, z, dx, dz, a, b, color, s = 1) {
@@ -1996,7 +2044,7 @@ var Usine = Usine || {};
     return [x + dx * (ex + Math.cos(b) * t), sy + ey + Math.sin(b) * t, z + dz * (ex + Math.cos(b) * t)];
   }
 
-  U.Models = { build: models, drawCar, drawPerson, drawArm, Hues, Raw };
+  U.Models = { build: models, drawCar, drawPerson, drawDriver, drawDoor, drawArm, Hues, Raw };
 })(Usine);
 </script>
 <script>
@@ -2097,9 +2145,12 @@ var Usine = Usine || {};
 (function (U) {
   'use strict';
   const { Mesh, Line, rgb, mix, Models } = U, Plan = U.Layout.Plan, PARC = U.Layout.PARC;
-  const Ground = '#7fc159', Concrete = '#d6cbb6', Kerb = '#f0eadc', Asphalt = '#5b6672', White = '#fffaf0', Dark = '#2b3440', Glass = '#7cc4e0', Cream = '#f6ecd9', Steel = '#8a97a4', Gold = '#ffc233';
+  const Ground = '#7fc159', Concrete = '#d6cbb6', Kerb = '#f0eadc', Asphalt = '#5b6672', White = '#fffaf0', Dark = '#2b3440', Glass = '#7cc4e0', Cream = '#f6ecd9', Steel = '#8a97a4', Gold = '#ffc233', Sand = '#e6d5b5';
   const ROAD = .1, TAU = Math.PI * 2;
   const mod = (a, n) => ((a % n) + n) % n, noise = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+
+  const Trades = ['visser', 'contrôler', 'marteler', 'polir', 'guider', 'porter'], Pauses = ['attendre', 'regarder', 'téléphoner', "s'étirer", 'consulter'], Waiters = ['téléphoner', 'regarder', 'consulter', 'attendre', 'saluer'];
+  const Iron = rgb('#aeb8c2'), Paper = rgb('#fffdf4'), Slate = rgb('#2b3440'), Orange = rgb('#ff8a2a'), clamp01 = v => Math.max(0, Math.min(1, v));
 
   class World {
     constructor(gl, site) {
@@ -2107,11 +2158,12 @@ var Usine = Usine || {};
       this.models = Models.build(gl);
       this.chunks = new Map(); this.keys = {};
       this.particles = [];
+      this.manners = new Map(); this.lastManner = 0; this.drivers = new Map(); this.handed = 0; this.ajar = 0;
       this.colors = site.facilities.map(f => rgb(f.color));
       this.depth = site.facilities.map(() => 0);
       this.pops = new Map();
-      this.trees = this.forest();
       this.road = Line.rounded([[62, -86], [56, -48], [38, -30], [-61, -30], [-81.6, -47], [-88, -86]], 9);
+      this.trees = this.forest();
       this.atlas = this.letters();
     }
 
@@ -2128,6 +2180,11 @@ var Usine = Usine || {};
       const s = g.state, site = this.site;
       let changed = this.chunk('nature', 1, () => this.nature());
       changed = this.chunk('land', s.zones, () => this.land(s.zones)) || changed;
+      changed = this.chunk('meadow', s.zones, () => this.meadow(s.zones)) || changed;
+      const works = s.facilities.map((f, i) => g.slots(i) + '.' + f.level + (g.building(i) ? 'b' : '')).join() + '/' + s.zones;
+      changed = this.chunk('lots', works, () => this.lots(g)) || changed;
+      changed = this.chunk('yard', works + '/' + g.stallCount + (s.parkingAt ? 'b' : '') + '/' + this.late(g), () => this.yard(g)) || changed;
+      changed = this.chunk('glade', g.level(g.batch) > 0, () => g.level(g.batch) ? this.glade() : null) || changed;
       changed = this.chunk('lanes', s.facilities.map((f, i) => g.slots(i)).join() + '/' + g.stallCount, () => this.lanes(g)) || changed;
       changed = this.chunk('parc', g.stallCount, () => this.parc(g.stallCount, s.parkingLevel)) || changed;
       site.facilities.forEach((f, i) => {
@@ -2135,12 +2192,14 @@ var Usine = Usine || {};
         this.depth[i] = f.role === 'station' ? g.slots(i) * site.bay - .95 : 0;
         changed = this.chunk('f' + i, st.level + '.' + st.fare, () => !st.level ? null : f.role === 'showroom' ? this.showroom(f, g.slots(i), st.level, st.fare) : f.role === 'batch' ? this.circuit(f, g.slots(i), st.level, st.fare) : this.station(f, g.slots(i), st.level, st.fare)) || changed;
       });
+      const called = ((s.name || '').trim() || site.title).toUpperCase(); if (called !== this.called) { this.called = called; this.title(called); changed = true; }
       if (changed) { this.gl.fixed = [...this.chunks.values()]; this.signs(g); }
     }
 
     nature() {
-      const m = new Mesh().paint(Ground).face([[-170, 0, -130], [150, 0, -130], [150, 0, 130], [-170, 0, 130]], [0, 1, 0]);
+      const m = new Mesh().paint(Ground).face([[-230, 0, -210], [210, 0, -210], [210, 0, 210], [-230, 0, 210]], [0, 1, 0]);
       for (let k = 0; k < 90; k++) m.paint(k % 2 ? '#8ac963' : '#77b952').disc(-105 + noise(k, 1) * 190, .008 + k * .0002, -70 + noise(k, 2) * 135, 2.5 + noise(k, 3) * 5, 22);
+      this.country(m);
       // Route, trottoir, passage vers la station de métro.
       m.paint('#e4dccb').ribbon(this.road, 8.2, .03).paint(Asphalt).ribbon(this.road, 6.4, .045).paint(White).dashes(this.road, .13, .055, 1.6, 1.7);
       m.paint('#e4dccb').slab(-14, -36.2, 18, -30, .02, .01, 1.6).paint(Asphalt).slab(-13, -35.6, 17, -31, .02, .018, 1.4);
@@ -2231,11 +2290,12 @@ var Usine = Usine || {};
       // Halle
       const h = 2.1 + level * .26, w = 8.7, d = 2.7 + level * .12, zc = back + .2 + d / 2;
       m.paint(Cream).box(0, .06, zc, w, h, d, .1).paint(tone).box(0, .06, zc, w + .1, .5, d + .1, .06).box(0, h - .16, zc, w + .16, .26, d + .16, .06);
+      m.paint(Sand); for (let k = 0; k <= 4; k++) m.box(-w / 2 + .18 + k * (w - .36) / 4, .5, back + .19, .3, h - .66, .09, .02); for (const e of [-1, 1]) for (let k = 0; k < 2; k++) m.box(e * w / 2, .5, zc - d / 4 + k * d / 2, .09, h - .66, .34, .02);
       const teeth = level >= 4 ? 5 : level >= 2 ? 4 : 3, tw = (w - .3) / teeth, th = .62 + level * .1;
       for (let k = 0; k < teeth; k++) {
         const x = -w / 2 + .15 + k * tw, flip = dir > 0;
         const p = flip ? [[x, h + .06], [x + tw, h + .06], [x + tw, h + .1], [x + .12, h + th]] : [[x, h + .06], [x + tw, h + .06], [x + tw - .12, h + th], [x, h + .1]];
-        m.paint(mix(tone, '#ffffff', .12)).extrude(p, d / 2 - .1, .04, zc);
+        m.paint(k % 2 ? mix(tone, '#1c2430', .1) : mix(tone, '#ffffff', .12)).extrude(p, d / 2 - .1, .04, zc);
         m.paint(Glass, { gloss: 1, glow: .08 }); const gx = flip ? x + .02 : x + tw - .02; m.box(gx, h + .2, zc, .06, th - .3, d - .7, .02);
       }
       // Portes et vitres de façade
@@ -2244,8 +2304,8 @@ var Usine = Usine || {};
         const x = (k - (doors - 1) / 2) * 2.55;
         m.paint(deep).box(x, .06, back + .2, 1.75, 1.35, .1, .04).paint(Steel); for (let j = 0; j < 4; j++) m.box(x, .16 + j * .29, back + .15, 1.55, .2, .05, .02);
       }
-      m.paint(tone).box(0, h - .82, back + .08, 5.6 + f.sign.length * .12, 1.02, .22, .08).paint(White).box(0, h - .74, back - .03, 5.4 + f.sign.length * .12, .86, .04, .02);
-      this.signAt = this.signAt || {}; this.signAt[f.id] = { x: f.x, y: h - .31, z: f.z + back - .07, w: 5.1 + f.sign.length * .12, h: .74 };
+      m.paint(tone).box(0, h - .9, back + .08, 5.6 + f.sign.length * .12, 1.2, .22, .08).paint(White).box(0, h - .82, back - .03, 5.4 + f.sign.length * .12, 1.04, .04, .02);
+      this.signAt = this.signAt || {}; this.signAt[f.id] = { x: f.x, y: h - .3, z: f.z + back - .07, w: 5.1 + f.sign.length * .12, h: .92 };
       this.crown(m, f, level, w, h, zc, d);
       for (let k = 0; k < fare - 1; k++) this.planter(m, -3.6 + k * 2.4, .06, -1.75, 1.25, k);
       if (fare > 4) for (const x of [-4.35, 4.35]) m.paint(Gold, { gloss: 1 }).cylinder(x, .06, back - .1, .07, 2.4, 8).sphere(x, 2.56, back - .1, .16, .16, 10);
@@ -2288,13 +2348,31 @@ var Usine = Usine || {};
       const m = new Mesh().at(f.x, .06, f.z), t = f.color, w = 13, front = -3.5, back = 4.4, h = 2.9 + level * .16;
       m.paint('#f7f1e3').slab(-w / 2, front, w / 2, back, 0, .03, .4).paint(mix(t, '#ffffff', .72)).slab(-w / 2 + .5, front + .5, w / 2 - .5, back - .3, .03, .004, .3);
       m.paint('#e8c46e').slab(-.85, front - 1.9, .85, front + 2.6, .034, .006, .1);                             // tapis vers les guichets
-      // Fond vitré, auvent au nord seulement : la caméra voit l'intérieur.
+      // Un vrai bâtiment, ouvert comme une maison de poupée : quatre murs, une entrée, une sortie, un toit en volume sur le salon.
       m.paint(Cream).box(0, 0, back, w, h, .3, .08).paint(t).box(0, 0, back - .06, w + .1, .4, .34, .05);
       m.paint(Glass, { gloss: 1, glow: .1 }); for (let k = 0; k < 6; k++) m.box(-5.3 + k * 2.12, .55, back - .17, 1.85, h - 1.7, .06, .03);
       m.paint(White).box(0, h, back - .7, w + .7, .2, 2.2, .09).paint(t).box(0, h + .02, back - 1.82, w + .8, .3, .16, .06);
-      for (const x of [-w / 2 + .1, w / 2 - .1]) { m.paint(t).box(x, 0, back - 1.7, .2, h, .2, .05).paint(Cream).box(x, 0, back / 2 + .2, .16, .8, back - .3, .05).paint(Glass, { gloss: 1 }).box(x, .8, back / 2 + 1.3, .06, h - 1.3, back - 2.8, .02); }
-      const sw = 6.6; m.paint(t).box(0, h + .22, back - 1.2, sw + .3, 1.16, .26, .1).paint(White).box(0, h + .32, back - 1.35, sw, .96, .04, .02);
-      this.signAt = this.signAt || {}; this.signAt[f.id] = { x: f.x, y: .06 + h + .8, z: f.z + back - 1.39, w: sw - .4, h: .8 };
+      m.paint(mix(t, '#ffffff', .1)).frustum(0, h + .2, back - .62, w + .5, 2, 1.15, w - 1.6, .5, 0).paint(mix(t, '#1c2430', .22)); for (let k = 0; k < 7; k++) m.beam([-5.4 + k * 1.8, h + 1.34, back - .62], [-6 + k * 2, h + .24, back + .36], .09);
+      m.paint(White).box(0, h + 1.33, back - .62, w - 1.4, .1, .62, .04);
+      // Murs de côté : pleins en bas, vitrés en haut, deux teintes. À l'est, la porte par où l'on rejoint sa voiture.
+      const wall = (x, z0, z1) => {
+        const zc = (z0 + z1) / 2, d = z1 - z0; m.paint(Cream).box(x, 0, zc, .18, 1, d, .04).paint(Sand).box(x, 0, zc, .22, .34, d + .02, .03).paint(Glass, { gloss: 1, glow: .08 }).box(x, 1, zc, .07, h - 1.3, d - .1, .02).paint(t).box(x, h - .32, zc, .2, .32, d, .04);
+        for (const z of [z0, z1]) m.paint(White).box(x, 0, z, .24, h, .2, .05);
+      }, side = w / 2 - .1;
+      wall(-side, front + .1, -.2); wall(-side, -.2, back - .1); wall(side, front + .1, -2.45); wall(side, -.75, back - .1);
+      m.paint(t).box(side, 2.1, -1.6, .26, h - 2.1, 1.7, .05);
+      // Façade : muret et vitrine basse, pour voir les guichets, et le portique d'entrée avec l'enseigne.
+      for (const e of [-1, 1]) {
+        const xc = e * (w / 2 + 1.5) / 2, half = w / 2 - 1.5; m.paint(Cream).box(xc, 0, front + .1, half, .5, .18, .04).paint(Sand).box(xc, 0, front + .08, half, .2, .22, .03).paint(Glass, { gloss: 1, glow: .08 }).box(xc, .5, front + .1, half - .1, .42, .06, .02).paint(White).box(xc, .9, front + .1, half, .08, .14, .02);
+        m.paint(t).box(e * 1.5, 0, front + .1, .26, 2.5, .3, .05).paint('#e8c46e').box(e * 1.5, 0, front + .1, .34, .24, .38, .04);
+        if (level >= 2) m.paint(Dark).box(e * 1.5, 1.7, front - .12, .1, .24, .14, .03).paint('#fff3c4', { glow: .9 }).sphere(e * 1.5, 1.66, front - .16, .1, .12, 8);
+      }
+      const sw = 6.9; m.paint(t).box(0, 2.42, front + .1, sw + .2, 1.18, .3, .08).paint(White).box(0, 2.49, front - .06, sw, 1.04, .04, .02);
+      this.signAt = this.signAt || {}; this.signAt[f.id] = { x: f.x, y: 3.07, z: f.z + front - .1, w: sw - .3, h: .92 };
+      // Le nom du lieu, sur le toit : c'est lui qu'on lit d'abord.
+      const nw = 10.4; for (const x of [-3.6, 3.6]) m.paint(Steel).box(x, h + .2, back - 1.3, .12, .5, .12, .02);
+      m.paint('#ffbe2e').box(0, h + .42, back - 1.5, nw + .24, 1.42, .2, .1).paint('#123f4a').box(0, h + .53, back - 1.62, nw, 1.2, .04, .03);
+      this.signAt.lieu = { x: f.x, y: h + 1.19, z: f.z + back - 1.66, w: nw - .5, h: 1.02 };
       for (let j = 0; j < desks; j++) {
         const x = this.site.facilities.length ? -24.6 + j * 2 - f.x : 0;
         m.paint('#ffffff').box(x, .03, .55, 1.5, .62, .5, .1).paint(t).box(x, .1, .29, 1.3, .4, .05, .02).paint('#e8c46e').box(x, .64, .55, 1.6, .06, .6, .03).paint(Dark).box(x + .35, .7, .62, .34, .26, .04, .02).paint('#7fe3ff', { glow: .6 }).box(x + .35, .73, .65, .28, .2, .01, .002);
@@ -2303,7 +2381,8 @@ var Usine = Usine || {};
       this.plates = []; for (let k = 0; k < Math.min(4, level); k++) { const x = -4.6 + k * 3.05; this.plates.push([f.x + x, f.z + 2.75]); m.paint(Steel).cylinder(x, .03, 2.75, 1.32, .14, 30).paint(White, { gloss: .8 }).cylinder(x, .17, 2.75, 1.24, .04, 30).paint(Gold, { glow: .35 }).cylinder(x, .12, 2.75, 1.34, .03, 30, 1.34, false); }
       for (let k = 0; k < fare - 1; k++) this.planter(m, (k < 2 ? -5.6 + k * 1.7 : 3.9 + (k - 2) * 1.7), 0, front + .1, 1.3, k + 1);
       if (level >= 3) for (const x of [-w / 2 - .05, w / 2 + .05]) { m.paint(Steel).cylinder(x, 0, front + .4, .06, 4.2, 8).paint(t, { sway: .5 }).box(x + .42, 2.5, front + .4, .75, 1.6, .05, .02).paint(Gold).sphere(x, 4.25, front + .4, .13, .13, 8); }
-      if (level >= 5) m.paint(Gold, { gloss: 1 }).box(0, h + 1.42, back - 1.2, sw + .5, .12, .34, .05).sphere(0, h + 1.8, back - 1.2, .32, .32, 14);
+      if (level >= 4) for (const x of [-5.9, 5.9]) m.paint(Glass, { gloss: 1, glow: .15 }).sphere(x, h + .35, back - .9, .55, .6, 12, 0, Math.PI / 2);
+      if (level >= 5) m.paint(Gold, { gloss: 1 }).box(0, h + 1.86, back - 1.5, nw + .4, .12, .3, .05).sphere(0, h + 2.2, back - 1.5, .28, .28, 14);
       return m;
     }
 
@@ -2321,14 +2400,17 @@ var Usine = Usine || {};
       m.paint('#d8433b').box(gx - 2.1, .06, gz, .3, 3.6, .3, .06).box(gx + 2.1, .06, gz, .3, 3.6, .3, .06).box(gx, 3.2, gz, 4.8, .9, .36, .1).paint(White).box(gx, 3.3, gz - .2, 4.4, .7, .04, .02);
       this.signAt = this.signAt || {}; this.signAt[f.id] = { x: gx, y: 3.65, z: gz - .24, w: 4, h: .6 };
       // Paddock au centre, tribune au nord, pneus dans les virages.
-      m.at(-62, 0, 15).paint(Cream).box(0, .06, 1.6, 10 + level, 2, 3, .12).paint(f.color).box(0, 2, 1.6, 10.3 + level, .28, 3.3, .08).paint(Dark); for (let k = 0; k < 4 + level; k++) m.box((k - (3 + level) / 2) * 1.6, .06, .08, 1.2, 1.4, .1, .03);
+      m.at(-62, 0, 15).paint(Cream).box(0, .06, 1.6, 10 + level, 2, 3, .12).paint(Sand).box(0, .06, 1.6, 10.1 + level, .5, 3.1, .05); for (let k = 0; k < 5 + level; k++) m.box((k - (4 + level) / 2) * 1.6, .06, .1, .24, 1.9, .1, .02); m.paint(f.color).box(0, 2, 1.6, 10.3 + level, .28, 3.3, .08).paint(Dark); for (let k = 0; k < 4 + level; k++) m.box((k - (3 + level) / 2) * 1.6, .06, .08, 1.2, 1.4, .1, .03);
       m.paint(Concrete).slab(-6.6, -3.2, 6.6, 0, .06, .02, .5);
       if (level >= 4) m.paint(Glass, { gloss: 1 }).box(0, 2.25, 1.8, 5, 1.1, 2, .1).paint(White).box(0, 3.35, 1.8, 5.5, .16, 2.4, .07);
       m.at(-60, 0, 28.6);
       if (level >= 3) {
         const len = 12 + (level - 3) * 5;
         for (let r = 0; r < 4; r++) m.paint(r % 2 ? '#e9e2d4' : '#d8cfbd').box(0, .06, r * .95, len, .45 + r * .5, .95, .04);
-        m.paint(f.color).box(0, 3.6, 2.6, len + .5, .16, 3.6, .07); for (let k = 0; k <= 4; k++) m.paint(Steel).cylinder(-len / 2 + .3 + k * (len - .6) / 4, .06, 3.9, .1, 3.6, 8);
+        // Fond et côtés fermés, toit à deux teintes : une tribune, pas un auvent.
+        m.paint(Cream).box(0, .06, 3.95, len + .3, 3.5, .2, .05).paint(Sand).box(0, .06, 3.84, len + .3, .9, .1, .03); for (const e of [-1, 1]) m.paint(Cream).box(e * (len / 2 + .1), .06, 2.4, .16, 2.3, 3.1, .04).paint(f.color).box(e * (len / 2 + .1), 2.3, 2.4, .2, .16, 3.2, .04);
+        for (let k = 0; k < len; k++) { const b = (len + .5) / len; m.paint(k % 2 ? '#f4ece0' : f.color).box(-len / 2 - .25 + (k + .5) * b, 3.72, 2.6, b, .14, 3.7, .02); }
+        m.paint(f.color).box(0, 3.56, .78, len + .5, .3, .14, .05); for (let k = 0; k <= 4; k++) m.paint(Steel).cylinder(-len / 2 + .3 + k * (len - .6) / 4, .06, 3.9, .1, 3.6, 8);
         this.crowd = { len, z: 28.6 };
       } else this.crowd = null;
       m.at();
@@ -2354,6 +2436,13 @@ var Usine = Usine || {};
       });
       return c;
     }
+    // Le nom du lieu occupe la colonne de droite de la planche de lettres ; il est redessiné quand on le change.
+    title(text) {
+      const x = this.atlas.getContext('2d'); let size = 54; x.clearRect(512, 0, 512, 74); x.textAlign = 'center'; x.textBaseline = 'middle';
+      do x.font = `900 ${size--}px "Avenir Next", "Nunito", "Trebuchet MS", system-ui, sans-serif`; while (x.measureText(text).width > 490);
+      x.fillStyle = '#fff6df'; x.fillText(text, 768, 42); const w = x.measureText(text).width + 12;
+      this.words.lieu = { u0: (768 - w / 2) / 1024, u1: (768 + w / 2) / 1024, v0: 6 / 1024, v1: 70 / 1024, ratio: w / 64 };
+    }
     signs(g) {
       const q = [], put = (id, s) => {
         const w = this.words[id]; let h = s.h * 1.32, l = h * w.ratio; if (l > s.w) { h *= s.w / l; l = s.w; }
@@ -2361,23 +2450,10 @@ var Usine = Usine || {};
         q.push(...a, ...b, ...c, ...a, ...c, ...d);
       };
       this.site.facilities.forEach((f, i) => { if (g.level(i) && this.signAt[f.id]) put(f.id, this.signAt[f.id]); });
+      if (this.signAt.lieu) put('lieu', this.signAt.lieu);
       put('parc', { x: -5, y: 2.72, z: -8.12, w: 2.9, h: .5 });
       this.gl.setSigns(q, this.atlas);
     }
-
-    forest() {
-      const list = [], base = [-46.5, 47, -35, -5.5];
-      for (let a = 0; a < 46; a++) for (let b = 0; b < 32; b++) {
-        const r = noise(a, b), x = -112 + a * 4.3 + (noise(b, a) - .5) * 3, z = -66 + b * 4.3 + (noise(a + 9, b + 5) - .5) * 3;
-        if (r < .3 || (x > base[0] && x < base[1] && z > base[2] && z < base[3])) continue;
-        if (this.nearRoad(x, z)) continue;
-        let zone = -1; this.site.zones.forEach((q, i) => q.land.forEach(l => { if (zone < 0 && x > l[0] - 1.4 && x < l[1] + 1.4 && z > l[2] - 1.4 && z < l[3] + 1.4) zone = i; }));
-        if (zone === 0) continue;
-        list.push({ x, z, zone, kind: Math.floor(noise(a * 3, b * 7) * 4), s: .8 + noise(b * 5, a) * .55, turn: r * TAU });
-      }
-      return list;
-    }
-    nearRoad(x, z) { if (!this.path) this.path = Line.rounded([[62, -86], [56, -48], [38, -30], [-61, -30], [-81.6, -47], [-88, -86]], 9); for (let d = 0; d < this.path.length; d += 2) { const p = this.path.point(d); if (Math.hypot(p[0] - x, p[1] - z) < 5.6) return true; } return false; }
 
     // ------------------------------------------------------------ à chaque image
     draw(g, t, dt, time, camera, o) {
@@ -2386,12 +2462,21 @@ var Usine = Usine || {};
       gl.begin();
       this.loop = g.layout.loop;
       this.sync(g);
-      for (const q of this.trees) if (q.zone < 0 || q.zone >= s.zones) if (near(q.x, q.z)) gl.put(m.trees[q.kind], q.x, 0, q.z, Math.cos(q.turn), Math.sin(q.turn), null, q.s);
+      this.drawCountry(s.zones, camera, o.still ? 0 : time);
 
-      for (const c of s.cars) { const p = g.placeCar(c, t); if (p && near(p.x, p.z)) Models.drawCar(gl, m, c, p.x, ROAD, p.z, p.dx, p.dz); }
+      this.still = !!o.still;
+      for (const v of s.clients) if (v.car) this.drivers.set(v.car, v.look);
+      for (const c of s.cars) {
+        const p = g.placeCar(c, t); if (!p || !near(p.x, p.z)) continue;
+        Models.drawCar(gl, m, c, p.x, ROAD, p.z, p.dx, p.dz);
+        if (c.phase === 'hand') this.boarding(g, c, p, t, dt); else if (c.phase === 'away' && !(c.parts & 32)) Models.drawDriver(gl, m, this.driver(c), p.x, ROAD, p.z, p.dx, p.dz);
+      }
+      if (this.drivers.size > 400) this.drivers.clear();
       for (const v of s.clients) {
         const p = g.placeClient(v, t); if (!p || !near(p.x, p.z)) continue;
-        Models.drawPerson(gl, m, v.look, p.x, .1, p.z, p.dx, p.dz, p.at, { moving: p.moving, bag: v.look % 4 === 0, lean: v.sad ? -.16 : 0, hop: v.phase === 'wait' ? Math.max(0, Math.sin(time * 5 + v.id)) * .07 : 0 });
+        const bag = v.look % 4 === 0;
+        if (p.moving) { Models.drawPerson(gl, m, v.look, p.x, .1, p.z, p.dx, p.dz, p.at, { moving: true, bag, lean: v.sad ? -.16 : 0 }); continue; }
+        this.body(v.look, p.x, .1, p.z, p.dx, p.dz, v.phase === 'desk' ? 'parler' : v.phase === 'wait' ? Waiters[v.spot % Waiters.length] : v.phase === 'board' ? 'regarder' : Waiters[this.manner(v.id)], v.id % 9973, time, { bag });
       }
       this.site.facilities.forEach((f, i) => { if (s.facilities[i].level && near(f.x, f.z + 5)) (f.role === 'showroom' ? this.salon(g, i, time) : f.role === 'batch' ? this.track(g, i, time) : this.work(g, i, f, time, dt, o)); });
       this.sites(g, time, near);
@@ -2399,12 +2484,51 @@ var Usine = Usine || {};
       this.dust(dt);
     }
 
+    // ------------------------------------------------------------ gestes
+    // Chacun a son geste, son rythme et son moment ; deux voisins ne tirent jamais le même. « Mouvements réduits » fige chacun dans sa pose.
+    body(look, x, y, z, dx, dz, kind, seed, time, o = {}) {
+      const q = (this.still ? 0 : time * (.75 + .5 * noise(seed, 7))) + noise(seed, 8) * 40, S = (k, p = 0) => Math.sin(q * k + p);
+      let a = 0, b = 0, lean = 0, turn = 0, hop = 0, tool = null;
+      switch (kind) {
+        case 'visser': b = 1.35 + .07 * S(15); a = .85 + .08 * S(1.1); lean = -.13 + .03 * S(1.3); tool = Iron; break;
+        case 'marteler': b = 1.1 + Math.abs(S(3)); a = .7; lean = -.08 - .05 * Math.abs(S(3, 1.2)); tool = Iron; break;
+        case 'contrôler': a = 1.2; b = 1.3 + .12 * S(5); turn = .55 * S(.8); tool = Paper; break;
+        case 'polir': a = 1.25 + .35 * S(3.6); b = 1.25 + .35 * S(3.6, 1.6); lean = -.17 + .05 * S(1.8); break;
+        case 'guider': b = 2.6 + .3 * S(4.4); a = .15 + .1 * S(1.2); turn = .25 * S(.9); break;
+        case 'porter': a = b = 1.5 + .45 * S(1.5); lean = -.02 - .08 * S(1.5); tool = Orange; break;
+        case 'téléphoner': b = 2 + .08 * S(1.7); a = .12 * S(1.1); turn = .3 * S(.6); lean = .02 * S(1.1); tool = Slate; break;
+        case 'consulter': a = S(.55) > 0 ? 1.45 : .15 + .1 * S(2); b = .12 * S(1.3); lean = -.03 + .03 * S(.9); turn = .2 * S(.5, 1); break;
+        case 'attendre': a = b = -.55 + .06 * S(1.4); lean = .04 + .035 * S(1.2); turn = .35 * S(.45); break;
+        case "s'étirer": { const u = Math.max(0, S(.7)); a = b = 2.9 * u * u; lean = .07 * u; turn = .15 * S(.5); break; }
+        case 'regarder': a = .1 * S(1.6); b = -.1 * S(1.6); turn = .75 * S(.7); hop = .015 * Math.max(0, S(2.1)); break;
+        case 'parler': b = .9 + .45 * S(2.9); a = .45 + .35 * S(2.1, 1); lean = -.04 + .03 * S(1.7); turn = .12 * S(1.1); break;
+        case 'taper': a = 1.3 + .1 * S(11); b = 1.3 + .1 * S(13, 1); lean = -.07 + .02 * S(.9); turn = .15 * S(.5); break;
+        case 'saluer': b = 2.5 + .35 * S(6); a = .1 * S(1.5); hop = .04 * Math.max(0, S(4)); break;
+      }
+      const c = Math.cos(turn), d = Math.sin(turn);
+      Models.drawPerson(this.gl, this.models, look, x, y, z, dx * c - dz * d, dz * c + dx * d, 0, Object.assign({ left: a, right: b, lean, hop, tool }, o));
+    }
+    manner(id) { if (this.manners.size > 300) this.manners.clear(); if (!this.manners.has(id)) this.manners.set(id, this.lastManner = (this.lastManner + 1 + id % 3) % Waiters.length); return this.manners.get(id); }
+    driver(c) { return this.drivers.has(c.id) ? this.drivers.get(c.id) : (c.buyer || 0) % 997; }
+    // La remise des clés : la portière s'ouvre à l'arrêt, le client monte, elle se referme, la voiture part.
+    boarding(g, c, p, t, dt) {
+      const gl = this.gl, m = this.models;
+      if (this.handed !== c.id) { this.handed = c.id; this.ajar = 0; }
+      const left = (c.until - g.tick - t + 1) / 15;                                                           // ouverte le temps de monter, puis refermée avant le départ
+      this.ajar = clamp01(this.ajar + (c.until && left < .56 ? -dt / .24 : dt / .16));
+      Models.drawDoor(gl, m, c, p.x, ROAD, p.z, p.dx, p.dz, this.ajar * this.ajar * (3 - 2 * this.ajar));
+      if (!c.until) return;
+      const q = Math.min(1, (1 - left) * 2.2);                          // le temps de s'asseoir
+      if (q < 1) Models.drawPerson(gl, m, this.driver(c), p.x + .1 * (1 - q) + p.dx * -.3 * q, .1 + .1 * Math.sin(q * Math.PI), p.z + .8 - .72 * q, 0, -1, q * .8, { moving: true });
+      else if (!(c.parts & 32)) Models.drawDriver(gl, m, this.driver(c), p.x, ROAD, p.z, p.dx, p.dz);
+    }
+
     // Les postes au travail.
     work(g, i, f, time, dt, o) {
       const gl = this.gl, m = this.models, st = g.state.facilities[i], n = g.slots(i), color = this.colors[i], bay = this.site.bay, dir = f.dir, y = .06;
       const crew = Math.min(n * 2, n - 1 + st.speed);
       for (let k = 0; k < n; k++) {
-        const c = g.taken[i][k], on = !!c && c.phase === 'work' && g.tick < c.until, p = on ? Math.min(1, (g.tick - c.since) / Math.max(1, c.until - c.since)) : 0, z = f.z + k * bay, x = f.x, beat = Math.sin(time * 9 + k * 2);
+        const c = g.taken[i][k], on = !!c && c.phase === 'work' && g.tick < c.until, p = on ? Math.min(1, (g.tick - c.since) / Math.max(1, c.until - c.since)) : 0, z = f.z + k * bay, x = f.x;
         const spark = (sx, sy, sz, tint, rate = 9) => { if (on && o.particles && Math.random() < dt * rate) this.spark(sx, sy, sz, tint); };
         if (f.id === 'chassis' || f.id === 'carrosserie' || f.id === 'vitrages') {
           const arms = f.id === 'vitrages' ? [-.95] : [-.95, .95];
@@ -2430,7 +2554,7 @@ var Usine = Usine || {};
         }
         for (let j = 0; j < 2; j++) if (k + j * n < crew) {
           const px = x + (j ? 1.78 : -1.78) * dir, pz = z + (f.id === 'soufflerie' ? .85 : 1.0);
-          Models.drawPerson(gl, m, i * 37 + k * 11 + j * 5, px, .08, pz, (j ? -1 : 1) * dir * .75, -.66, 0, { shirt: color, pants: [.25, .3, .38], helmet: f.id === 'peinture' ? [1, 1, 1] : [1, .78, .2], lean: on ? -.1 + beat * .07 : 0, hop: on ? 0 : Math.max(0, Math.sin(time * 2 + k)) * .02 });
+          this.body(i * 37 + k * 11 + j * 5, px, .08, pz, (j ? -1 : 1) * dir * .75, -.66, on || this.still ? Trades[(k * 2 + j + i) % Trades.length] : Pauses[(k * 2 + j + i) % Pauses.length], i * 101 + k * 13 + j * 7, time, { shirt: color, pants: [.25, .3, .38], helmet: f.id === 'peinture' ? [1, 1, 1] : [1, .78, .2] });
         }
       }
       if (f.id === 'chassis' && o.particles && Math.random() < dt * 1.6) { const l = g.level(i); this.puff(f.x - 3.4 + Math.floor(Math.random() * Math.min(3, l)) * .95, 4.6, f.z + this.depth[i] + 2.1, [.95, .95, .93], .5, 0, .9); }
@@ -2440,7 +2564,7 @@ var Usine = Usine || {};
       const gl = this.gl, m = this.models, n = g.slots(i);
       for (let j = 0; j < n; j++) {
         const v = g.taken[i][j], busy = v && v.phase === 'desk', [x] = g.layout.desk(j);
-        Models.drawPerson(gl, m, 401 + j * 13, x - .1, .1, -13.75, 0, -1, 0, { shirt: this.colors[i], pants: [.2, .24, .3], lean: busy ? Math.sin(time * 4 + j) * .05 : 0 });
+        this.body(401 + j * 13, x - .1, .1, -13.75, 0, -1, busy || this.still ? j % 2 ? 'taper' : 'parler' : Pauses[j * 2 % Pauses.length], 700 + j * 17, time, { shirt: this.colors[i], pants: [.2, .24, .3] });
       }
       (this.plates || []).forEach(([x, z], k) => {
         const a = time * .35 + k * 1.7, parts = g.state.facilities.reduce((q, f, j) => j < g.line && f.level ? q | 1 << j : q, 0);
@@ -2451,10 +2575,17 @@ var Usine = Usine || {};
     track(g, i, time) {
       const gl = this.gl, m = this.models, st = g.state.facilities[i], [gx, gz] = this.loop.point(28.2);
       const go = st.runUntil && g.tick - st.runFrom < 60;
-      Models.drawPerson(gl, m, 77, gx - 2.6, .08, gz - 1.1, 1, .4, 0, { shirt: [1, 1, 1], hop: go ? Math.abs(Math.sin(time * 9)) * .15 : 0 });
+      this.body(77, gx - 2.6, .08, gz - 1.1, 1, .4, go || this.still ? 'guider' : 'regarder', 77, time, { shirt: [1, 1, 1] });
       gl.put(m.chip, gx - 2.45, 1.5 + (go ? Math.sin(time * 14) * .25 : 0), gz - 1.1, 1, 0, go ? [.2, .75, .35] : [.9, .2, .2], .34, .26);
-      for (let k = 0; k < Math.min(st.speed + 1, 6); k++) Models.drawPerson(gl, m, 500 + k * 17, -66 + k * 1.7, .08, 13.2 - (k % 2) * .9, .2, -1, 0, { shirt: this.colors[i], helmet: [.95, .95, .95], pants: [.2, .24, .3] });
-      if (this.crowd) for (let k = 0; k < this.crowd.len * 1.5; k++) { const r = k % 4, x = -60 - this.crowd.len / 2 + .5 + noise(k, 3) * (this.crowd.len - 1); Models.drawPerson(gl, m, k * 29 + 3, x, .5 + r * .5, 28.6 + r * .95, 0, -1, 0, { hop: st.runUntil ? Math.max(0, Math.sin(time * 6 + k * 1.3)) * .16 : 0 }); }
+      for (let k = 0; k < Math.min(st.speed + 1, 6); k++) this.body(500 + k * 17, -66 + k * 1.7, .08, 13.2 - (k % 2) * .9, .2, -1, st.runUntil && !this.still ? Pauses[k % Pauses.length] : Trades[k % Trades.length], 500 + k, time, { shirt: this.colors[i], helmet: [.95, .95, .95], pants: [.2, .24, .3] });
+      // Dans la tribune, pas de spectateurs sortis de nulle part : les équipes de l'usine en pause, par couleur d'atelier.
+      if (this.crowd) {
+        const len = this.crowd.len; let teams = 0; for (let j = 0; j < g.line; j++) if (g.level(j)) teams++;
+        for (let k = 0; k < len * .9; k++) {
+          const r = k % 4, x = -60 - len / 2 + .7 + (Math.floor(k / 4) + .5 * (r % 2)) * 4 * (len - 1.4) / (len * .9);
+          this.body(k * 29 + 3, x, .5 + r * .5, 28.6 + r * .95, 0, -1, st.runUntil && !this.still ? ['saluer', "s'étirer", 'regarder'][(k + r) % 3] : Pauses[(k + r) % Pauses.length], 900 + k, time, { shirt: this.colors[Math.floor(k * 5 / 4) % Math.max(1, teams)], pants: [.2, .24, .3], helmet: k % 3 ? undefined : [1, .78, .2] });
+        }
+      }
     }
 
     // Chantiers : grue, caisses, cônes. Le bâtiment n'apparaît que terminé.
@@ -2465,7 +2596,7 @@ var Usine = Usine || {};
         gl.put(m.cable, x + Math.cos(a) * 2.6, 2.6, z + Math.sin(a) * 2.6, 1, 0, null, 1, 2.4); gl.put(m.crate, x + Math.cos(a) * 2.6, 2.1, z + Math.sin(a) * 2.6, 1, 0);
         for (let k = 0; k < 4; k++) gl.put(m.cone, x - w / 2 + k * w / 3, .07, z - 1.9, 1, 0);
         gl.put(m.crate, x + 1.5, .06, z - .4, .9, .4); gl.put(m.crate, x + 1.5, .6, z - .4, .8, -.5, null, .8);
-        for (let k = 0; k < 2; k++) Models.drawPerson(gl, m, 91 + k * 8, x - 1.5 + k * 3.6, .08, z - 1.2, k ? -1 : 1, 0, 0, { helmet: [1, .75, .15], shirt: [1, .5, .15], hop: Math.abs(Math.sin(time * 5 + k)) * .06 });
+        for (let k = 0; k < 2; k++) this.body(91 + k * 8, x - 1.5 + k * 3.6, .08, z - 1.2, k ? -1 : 1, 0, k ? 'guider' : 'marteler', 91 + k, time, { helmet: [1, .75, .15], shirt: [1, .5, .15] });
       };
       this.site.facilities.forEach((f, i) => { if (!g.building(i)) return; const z = f.role === 'showroom' ? f.z + 6 : f.role === 'batch' ? 20.5 : f.z + (g.level(i) ? this.depth[i] + 1.4 : 4); if (near(f.x, z)) crane(f.role === 'batch' ? -55 : g.level(i) ? f.x + 3.3 : f.x, z, 5); });
       if (g.state.parkingAt) crane(1 + Math.min(20, g.stallCount) * this.site.parking.stall + 1.5, -12, 4);
@@ -2537,7 +2668,7 @@ var Usine = Usine || {};
       const f = this.site.facilities[i], L = s.facilities[i].level, on = g.building(i), box = (x, z0, z1, y = 0) => [[f.x - x, y, f.z + z0], [f.x + x, y, f.z + z0], [f.x - x, y, f.z + z1], [f.x + x, y, f.z + z1]];
       const [cx, cy, cz] = this.crest(g, i), dial = on ? [[cx - 1, cy + (L ? 2.4 : 1.3), cz], [cx + 1, cy + (L ? 2.4 : 1.3), cz]] : [];
       if (f.role === 'batch') return (L ? [[-80, 0, 4.5], [-44, 0, 4.5], [-80, 0, 26], [-44, 0, 26], [-75.5, 4, 14], [-62, 5.4, 15]] : on ? [[-61, 0, 17], [-49, 0, 17], [-61, 0, 24], [-49, 0, 24]] : box(9.3, -1.5, 7)).concat(dial);
-      if (f.role === 'showroom') { const h = 3 + L * .16; return box(6.9, -4.4, 4.5).concat(box(6.9, 3, 4.4, h + .2), box(3.5, 3.1, 3.3, h + (L > 4 ? 2.2 : 1.5)), on ? [[f.x + 5.9, 6, f.z + 6]] : [], dial); }
+      if (f.role === 'showroom') { const h = 3 + L * .16; return box(6.9, -4.4, 4.5).concat(box(6.9, 3, 4.4, h + .2), box(5.4, 2.8, 3, h + (L > 4 ? 2.5 : 1.9)), on ? [[f.x + 5.9, 6, f.z + 6]] : [], dial); }
       if (!L) return box(4.8, -1.5, 7).concat(box(4, 5, 6, 1.6), on ? [[f.x - 2.7, 5.6, f.z + 4], [f.x + 2.7, 5.6, f.z + 4]] : [], dial);
       const back = this.depth[i] + .2, d = 2.7 + L * .12, h = 2.1 + L * .26;
       return box(4.8, -1.6, back + d).concat(box(4.5, back, back + d, h + .4), box(3.9, back + d / 2, back + d / 2, h + (L > 4 ? 2.8 : 2.3)), on ? [[f.x + 5.9, 5.6, f.z + this.depth[i] + 1.4]] : [], dial);
@@ -2546,7 +2677,7 @@ var Usine = Usine || {};
     crest(g, i) {
       const f = this.site.facilities[i], L = g.level(i);
       if (f.role === 'batch') return [-55, 5.6, 20.5];
-      if (f.role === 'showroom') return [f.x, 3 + L * .16 + 1.6, f.z + 3.2];
+      if (f.role === 'showroom') return [f.x, 3 + L * .16 + 1.9, f.z + 2.9];
       return L ? [f.x, 2.1 + L * .26 + .75 + L * .1, f.z + this.depth[i] + 1.6 + L * .06] : [f.x, 5.6, f.z + 4];
     }
     anchor(g, i) {
@@ -2558,6 +2689,258 @@ var Usine = Usine || {};
     }
   }
   U.World = World;
+})(Usine);
+</script>
+<script>
+// Le paysage et la cour : port de unity/Assets/Jeu/View/Scenery.cs. Collines, forêts, rochers, village, champs, puis ce qui
+// occupe le terrain en attendant les bâtiments. Rien ici ne touche aux règles : tout se retire quand l'usine a besoin de la place.
+var Usine = Usine || {};
+
+(function (U) {
+  'use strict';
+  const { Mesh, rgb, mix } = U, TAU = Math.PI * 2;
+  const Ground = '#7fc159', Concrete = '#d6cbb6', Kerb = '#f0eadc', White = '#fffaf0', Dark = '#2b3440', Glass = '#7cc4e0', Steel = '#8a97a4';
+  const noise = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+
+  // ------------------------------------------------------------ relief
+  // Hors des terrains, de la route et des limites de la caméra : x, z, rayon, hauteur.
+  const Hills = [
+    [-30, 67, 21, 5], [8, 74, 25, 7], [46, 66, 20, 5], [80, 30, 20, 5.5], [-105, 28, 20, 6], [-101, -12, 17, 4], [-70, 72, 24, 7],
+    [-10, -76, 23, 6], [27, -72, 18, 4.5], [-46, -68, 15, 3.5], [104, 74, 32, 10], [-132, 74, 34, 11], [-22, 116, 36, 11], [52, 114, 32, 9],
+    [-92, 122, 32, 9], [112, -44, 28, 7], [-128, -56, 28, 8], [8, -122, 36, 10], [-62, -118, 30, 8], [92, -112, 32, 9], [134, 14, 28, 9], [-158, 14, 30, 9]
+  ];
+  const rise = (x, z) => { let y = 0; for (const [hx, hz, r, h] of Hills) { const d = Math.hypot(x - hx, z - hz) / r; if (d < 1) y = Math.max(y, h * (1 + Math.cos(Math.PI * d)) / 2); } return y; };
+  const Houses = [
+    [-33, -39.6, 4.6, 3.8, '#fff4dc', '#c9563f'], [-24.5, -40.6, 3.8, 3.6, '#e9d3b4', '#4f7a94'], [22.5, -37.6, 4.4, 3.8, '#f6ecd9', '#8a5a3a'], [30.5, -39.4, 5, 4, '#dfe9ec', '#c9563f'],
+    [-41.5, -43, 4.2, 3.8, '#f2dcc0', '#5b8a5a'], [37, -45.5, 4.2, 3.6, '#fff4dc', '#4f7a94']
+  ];
+  const Fields = [[62, -24, 82, -10, '#d9b64c', '#c7a23c'], [62, -8, 82, 5, '#6aa84a', '#8cc25c'], [-104, 52, -88, 66, '#d9b64c', '#c7a23c']];
+  const Mills = [[8, 74], [80, 30], [-70, 72]];
+  // Étang dans le pré, là où viendront les Finitions et la Technologie.
+  const PondX = -3, PondZ = 28.5;
+  const Petals = ['#ff7aa8', '#ffd23f', '#ffffff', '#ff7a5c'], Boxes = ['#e5744c', '#2f7fc4', '#f0a02e', '#23a6a0', '#8a97a4', '#c9563f'];
+  const Leaves = [['#4fae52', '#6cc766'], ['#3d9c5a', '#5dbb72'], ['#e58cb0', '#f6b3cc'], ['#7dbb4a', '#9ad160']];
+
+  // Colline : profil en cloche, teintée du pied au sommet, posée sur le sol plat.
+  function hill(m, [x, z, r, h]) {
+    const n = 30, rows = 7, g = m.count, foot = rgb(Ground), top = rgb(h > 6 ? '#9ccf6c' : '#8fca66');
+    for (let j = 0; j <= rows; j++) {
+      const q = j / rows, y = h * (1 + Math.cos(Math.PI * q)) / 2, slope = h * Math.PI / (2 * r) * Math.sin(Math.PI * q);
+      m.paint(mix(top, foot, Math.min(1, q * q * 1.25)));
+      for (let k = 0; k <= n; k++) { const t = k / n * TAU, c = Math.cos(t), s = Math.sin(t); m.vertex(x + c * q * r, y, z + s * q * r, c * slope, 1, s * slope); }
+    }
+    for (let j = 0; j < rows; j++) for (let k = 0; k < n; k++) { const a = g + j * (n + 1) + k, b = a + n + 1; m.i.push(a, a + 1, b + 1, a, b + 1, b); }
+  }
+  function house(m, x, z, w, d, wall, roof) {
+    m.at(x, 0, z).paint(wall).box(0, 0, 0, w, 2.3, d, .06).paint(roof).extrude([[-w / 2 - .35, 2.2], [w / 2 + .35, 2.2], [0, 2.2 + w * .36]], d / 2 + .3, .06);
+    m.paint('#8a5a3a').box(w * .22, 0, -d / 2, .8, 1.45, .1, .03).paint(Glass, { gloss: 1, glow: .1 }).box(-w * .2, .8, -d / 2, .95, .8, .1, .03).paint(White).box(-w * .2, .72, -d / 2 - .02, 1.15, .1, .14, .02);
+    m.paint('#b9836a').box(w * .26, 2.6, d * .15, .5, 1.5, .5, .04).paint('#e4dccb').slab(w * .22 - .5, -d / 2 - 2.2, w * .22 + .5, -d / 2, .01, .02, .1);
+    m.paint('#4f9e4a', { sway: .15 }); for (let k = 0; k < 4; k++) m.sphere(-w / 2 + .2 + k * .55, .22, -d / 2 - .5, .36, .32, 7);
+    m.at();
+  }
+  function plant(m, x, z, s, k) {
+    const [low, high] = Leaves[k % Leaves.length];
+    m.paint('#8a5a3a').cylinder(x, .06, z, .1 * s, 1.1 * s, 7, .07 * s, false).paint(low, { sway: .5 }).sphere(x, 1.6 * s, z, .72 * s, .7 * s, 9).paint(high, { sway: .7 }).sphere(x + .17 * s, 2.05 * s, z - .1 * s, .5 * s, .48 * s, 8);
+  }
+  function island(m, x, z, seed, r) {
+    m.at(x, 0, z).paint(Kerb).slab(-r, -r, r, r, .06, .12, .7).paint('#86c65f').slab(-r + .16, -r + .16, r - .16, r - .16, .06, .15, .6);
+    const k = Math.abs(seed) % 4, tall = 1.7 + noise(seed, 3) * .8;
+    if (k !== 3) m.paint('#8a5a3a').cylinder(-.4, .2, .3, .13, tall * .6, 7, .09, false).paint(['#4fae52', '#f2a7bd', '#8fc04a'][k], { sway: .5 }).sphere(-.4, .2 + tall * .8, .3, .8, .78, 9).paint(['#66c25f', '#f9c3d2', '#a9d15c'][k], { sway: .8 }).sphere(-.2, .7 + tall * .8, .2, .55, .52, 8);
+    else m.paint('#a4643a').box(-.2, .2, .2, 1.9, .12, .55, .03).box(-.2, .42, .45, 1.9, .34, .08, .02).paint(Dark).box(-.95, .2, .2, .1, .22, .5, .01).box(.55, .2, .2, .1, .22, .5, .01);
+    m.paint('#4f9e4a', { sway: .15 }).sphere(.85, .22, .7, .42, .36, 7).sphere(1, .22, -.1, .34, .28, 7);
+    for (let j = 0; j < 6; j++) m.paint(Petals[(k + Math.floor(j / 3)) % 4], { sway: .15 }).sphere(-1 + j * .36, .3, -.95 + j % 2 * .25, .11, .1, 6);
+  }
+  function stock(m, x, z, seed) {
+    const n = Math.abs(seed), kind = n % 5, shade = Math.floor(n / 5); m.at(x, .06, z, (noise(seed, 5) - .5) * .12);
+    if (kind === 0) for (let k = 0; k < 2; k++) {                                                    // conteneurs
+      const c = Boxes[(shade + k * 2) % Boxes.length], y = k * 1.4, dx = k * .25;
+      m.paint(c).box(dx, y, 0, 3.4, 1.38, 1.5, .05).paint(mix(c, '#1c2430', .22)); for (let j = 0; j < 7; j++) m.box(dx - 1.44 + j * .48, y + .12, -.76, .12, 1.12, .05, .01);
+    } else if (kind === 1) for (let k = 0; k < 6; k++) for (let j = 0; j < (k < 3 ? 3 : 2); j++) {   // pneus
+      const a = -1.1 + k % 3 * 1.1, b = (k < 3 ? 0 : .95) - .4; m.paint('#2b3440').cylinder(a, j * .3, b, .46, .28, 12).paint(j % 2 ? '#3d4856' : '#dfe6ec').cylinder(a, j * .3 + .28, b, .22, .012, 10);
+    } else if (kind === 2) for (let k = 0; k < 2; k++) {                                             // palettes de caisses
+      const a = -.85 + k * 1.75; m.paint('#b67c40').box(a, 0, 0, 1.5, .16, 1.5, .02);
+      for (let j = 0; j < 5; j++) m.paint((j + k) % 2 ? '#d29a58' : '#c78b4b').box(a - .36 + j % 2 * .72, .16 + (j > 3 ? .6 : 0), -.36 + Math.floor(j / 2) % 2 * .72, .68, .58, .68, .04);
+    } else if (kind === 3) {                                                                         // bobines d'acier
+      for (let k = 0; k < 3; k++) m.paint('#b9c4cd', { gloss: .9 }).roll(-1.15 + k * 1.15, .55, 0, .54, 1.1, 'z', 16).paint('#5a6573').roll(-1.15 + k * 1.15, .55, 0, .2, 1.12, 'z', 10);
+      m.paint('#8a5a3a').box(0, 0, -.45, 3.5, .1, .14, .01).box(0, 0, .45, 3.5, .1, .14, .01);
+    } else {                                                                                         // chariot élévateur et sa caisse
+      m.paint('#ffbe2e', { gloss: .5 }).box(-.7, .24, 0, 1.3, .6, .9, .1).box(-1.05, .8, 0, .5, .3, .8, .06).paint(Dark).box(.02, .1, 0, .1, 1.7, .8, .02).box(.45, .1, -.25, .8, .06, .12, .01).box(.45, .1, .25, .8, .06, .12, .01);
+      for (const a of [-1.15, -.2]) for (const b of [-.45, .45]) m.roll(a, .2, b, .2, .14);
+      m.paint('#4a5663'); for (const a of [-1.15, -.25]) for (const b of [-.36, .36]) m.box(a, .8, b, .06, .95, .06, .01);
+      m.paint('#ffbe2e').box(-.7, 1.75, 0, 1.05, .07, .88, .02).paint('#c78b4b').box(.5, .17, 0, .8, .6, .8, .04);
+    }
+  }
+
+  // ------------------------------------------------------------ arbres
+  // Bruit lisse, pour des bosquets d'une même essence plutôt qu'un semis uniforme.
+  const soft = (x, z) => { const a = Math.floor(x), b = Math.floor(z); let u = x - a, w = z - b; u = u * u * (3 - 2 * u); w = w * w * (3 - 2 * w); return (noise(a, b) * (1 - u) + noise(a + 1, b) * u) * (1 - w) + (noise(a, b + 1) * (1 - u) + noise(a + 1, b + 1) * u) * w; };
+  const mass = (x, z) => soft(x / 24 + 40, z / 24 + 11) * .68 + soft(x / 8 + 3, z / 8 + 70) * .32;
+  const Lone = [0, 7, 4, 1, 6], Groves = [[2, 2, 9, 2, 3], [0, 1, 0, 3, 5], [4, 4, 3, 0, 4], [6, 0, 3, 1, 7], [5, 1, 5, 3, 0]];
+
+  // Dix essences. n : finesse des boules ; de loin, sept côtés suffisent.
+  U.grow = n => {
+    const leafy = (trunk, a, b, h, r = .74, ry = .72) => new Mesh().paint(trunk).cylinder(0, 0, 0, .13, h * .5, 7, .09, false).paint(a, { sway: .5 }).sphere(0, h * .72, 0, r, ry, n).paint(b, { sway: .8 }).sphere(.18, h * .72 + ry * .7, -.1, r * .7, ry * .7, n - 1);
+    const fir = (a, b, h) => new Mesh().paint('#8a5a3a').cylinder(0, 0, 0, .12, .6, 7, .1, false).paint(a, { sway: .3 }).cylinder(0, .45, 0, .78, .95 * h, n, .3, false).cylinder(0, .45 + .6 * h, 0, .62, .9 * h, n, .18, false).paint(b, { sway: .5 }).cylinder(0, .45 + 1.2 * h, 0, .45, .95 * h, n, 0, false);
+    const birch = leafy('#f1efe6', '#9ccc52', '#b7dd6b', 2.5, .62, .86).paint('#5a5f63'); for (let k = 0; k < 3; k++) birch.cylinder(0, .3 + k * .32, 0, .125, .06, 7, .122, false);
+    return [
+      leafy('#8a5a3a', '#4fae52', '#66c25f', 1.9), leafy('#8a5a3a', '#3d9c5a', '#55b56b', 2.4), fir('#2f8f5b', '#3da56b', 1),
+      new Mesh().paint('#5dba5a', { sway: .2 }).sphere(0, .22, 0, .5, .36, n).paint('#74cb68', { sway: .3 }).sphere(.3, .2, .16, .32, .28, n - 1),
+      birch, new Mesh().paint('#7a5236').cylinder(0, 0, 0, .12, .7, 7, .1, false).paint('#4c9a48', { sway: .4 }).sphere(0, 1.75, 0, .46, 1.35, n).paint('#62b055', { sway: .6 }).sphere(.06, 2.35, -.05, .34, .95, n - 1),
+      leafy('#7a5236', '#f2a7bd', '#f9c3d2', 1.8, .8, .66), leafy('#7a5236', '#e9a94a', '#f3c266', 2),
+      new Mesh().paint('#a7afb3').sphere(0, 0, 0, .6, .45, 7), fir('#257a52', '#2f8f5b', 1.45)
+    ];
+  };
+
+  const P = U.World.prototype;
+  Object.assign(P, {
+    country(m) {
+      for (const h of Hills) hill(m, h);
+      for (const [x0, z0, x1, z1, a, b] of Fields) { const n = Math.round((z1 - z0) / 1.2), w = (z1 - z0) / n; for (let k = 0; k < n; k++) m.paint(k % 2 ? a : b, { sway: .02 }).box((x0 + x1) / 2, .02, z0 + (k + .5) * w, x1 - x0, k % 2 ? .34 : .14, w * .92, .05); }
+      for (const h of Houses) house(m, ...h);
+      // Ferme et silo, au bord des champs ; moulins sur les collines.
+      house(m, 72, 10.5, 7.5, 5, '#c9563f', '#6b4a3a'); m.paint('#dfe6ec', { gloss: .6 }).cylinder(78.4, 0, 11, 1.4, 5.4, 16).sphere(78.4, 5.4, 11, 1.4, .9, 16, 0, Math.PI / 2);
+      for (const [x, z] of Mills) { const y = rise(x, z); m.paint('#f4f6f5').cylinder(x, y - .2, z, .42, 10.4, 12, .22).box(x, y + 10, z - .1, .7, .6, 1.3, .15); }
+      // Des chaos de quatre à sept blocs, et non un caillou de temps en temps.
+      for (let k = 0; k < 40; k++) {
+        const cx = -125 + noise(k, 21) * 225, cz = -84 + noise(k, 22) * 175; if (!this.wild(cx, cz, 4) || this.owner(cx, cz, 4.5) >= 0) continue;
+        const n = 4 + Math.floor(noise(k, 24) * 4);
+        for (let j = 0; j < n; j++) {
+          const a = j * 2.4 + k, r = j ? .9 + j * .28 : 0, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, s = (j ? .45 + noise(k, j + 60) * .45 : 1.25) * (.8 + noise(k, 23) * .6);
+          m.paint(['#a7afb3', '#bcc3c5', '#929ca1'][j % 3]).sphere(x, rise(x, z) - .08, z, s, s * (.6 + noise(j, k) * .35), 7);
+        }
+        m.paint('#5fae54', { sway: .15 }); for (let j = 0; j < 4; j++) m.sphere(cx + Math.cos(j * 1.7) * 2.3, rise(cx, cz) + .1, cz + Math.sin(j * 1.7) * 2.2, .4, .3, 6);
+      }
+    },
+
+    // À quel terrain appartient ce point, à « margin » mètres près ; -1 : à aucun.
+    owner(x, z, margin) { const a = this.site.zones; for (let i = 0; i < a.length; i++) for (const l of a[i].land) if (x > l[0] - margin && x < l[1] + margin && z > l[2] - margin && z < l[3] + margin) return i; return -1; },
+    nearRoad(x, z) {
+      if (!this.path) { this.path = []; for (let d = 0; d < this.road.length; d += 2) this.path.push(this.road.point(d)); }
+      return this.path.some(p => Math.abs(p[0] - x) < 5.6 && Math.hypot(p[0] - x, p[1] - z) < 5.6);
+    },
+    wild(x, z, r) {
+      if (x > -46.5 && x < 47 && z > -35 && z < -5.5) return false;
+      for (const [hx, hz, w, d] of Houses) if (Math.abs(x - hx) < w / 2 + 1 + r && z > hz - 5 - r && z < hz + d / 2 + 1 + r) return false;
+      for (const f of Fields) if (x > f[0] - r && x < f[2] + r && z > f[1] - r && z < f[3] + r) return false;
+      for (const [mx, mz] of Mills) if (Math.hypot(x - mx, z - mz) < 2 + r) return false;
+      return !(x > 66 - r && x < 81 + r && z > 7 - r && z < 14 + r) && Math.hypot((x - PondX) / 7.4, (z - PondZ) / 5) > 1 && !this.nearRoad(x, z);
+    },
+
+    // Des forêts serrées, des lisières de buissons et de jeunes arbres, de vraies clairières avec un grand arbre seul.
+    forest() {
+      const list = [];
+      for (let a = 0; a < 98; a++) for (let b = 0; b < 90; b++) {
+        const r = noise(a, b), x = -165 + a * 3.2 + (noise(b, a) - .5) * 2.2, z = -130 + b * 3.2 + (noise(a + 9, b + 5) - .5) * 2.2, q = mass(x, z), deep = q > .505, edge = !deep && q > .455;
+        if (r < (deep ? .1 : edge ? .5 : .965) || !this.wild(x, z, .6)) continue;
+        const zone = this.owner(x, z, 1.4); if (zone === 0) continue;
+        let kind, s;
+        if (edge) { const low = noise(a * 5, b * 3) < .6; kind = low ? 3 : noise(b, a * 2) < .5 ? 0 : 4; s = low ? .8 + r * .5 : .55 + r * .25; }
+        else if (!deep) { kind = Lone[(a + b) % Lone.length]; s = 1.35 + noise(b, a) * .4; }
+        else { kind = Groves[Math.max(0, Math.min(4, Math.floor(soft(x / 21 + 7, z / 21 + 90) * 7.4 - 1.2)))][Math.floor(noise(a * 3, b * 7) * 5)]; s = 1.05 + noise(b * 5, a) * .7; }
+        list.push({ x, y: rise(x, z), z, zone, kind, s, dx: Math.cos(r * TAU), dz: Math.sin(r * TAU) });
+      }
+      return list;
+    },
+    // À chaque image : les arbres du cadre seulement, ombres et cimes du bord comprises, et les ailes des moulins.
+    drawCountry(zones, camera, time) {
+      const gl = this.gl, m = this.models, wood = camera.size > 19 ? m.lightTrees : m.trees, k = camera.scale;
+      const near = (x, z, margin) => { const p = camera.project(x, 0, z), e = margin * k; return p[0] > -e && p[1] > -e && p[0] < camera.width + e && p[1] < camera.height + e * 1.3; };
+      for (const q of this.trees) if ((q.zone < 0 || q.zone >= zones) && near(q.x, q.z, 7)) gl.put(wood[q.kind], q.x, q.y, q.z, q.dx, q.dz, null, q.s);
+      for (const [x, z] of Mills) if (near(x, z, 16)) gl.put(m.rotor, x, rise(x, z) + 10.3, z - .9, 1, 0, null, 1, 1, time * .7 + x);
+    },
+
+    // ------------------------------------------------------------ le pré, tant que le terrain n'est pas acheté
+    meadow(zones) {
+      const m = new Mesh();
+      if (zones < 3) {
+        const ring = (k, y) => Array.from({ length: 22 }, (_, j) => { const t = j / 22 * TAU, w = 1 + .1 * Math.sin(t * 3 + 1); return [PondX + Math.cos(t) * 6.2 * k * w, y, PondZ + Math.sin(t) * 4 * k * w]; }), up = [0, 1, 0];
+        m.paint('#d9cf9f').face(ring(1.1, .035), up).paint('#5fb6cf', { gloss: 1 }).face(ring(1, .05), up).paint('#7cc9dc', { gloss: 1 }).face(ring(.62, .06), up);
+        for (let k = 0; k < 9; k++) { const t = k * .74 + .3, x = PondX + Math.cos(t) * 6.4, z = PondZ + Math.sin(t) * 4.2; m.paint('#4f9e4a', { sway: .5 }); for (let j = 0; j < 4; j++) m.cylinder(x + j * .16, 0, z + j % 2 * .2, .045, .8 + j % 3 * .2, 5, .01, false); if (k % 3 === 0) m.paint('#a7afb3').sphere(x + .9, 0, z, .5, .36, 7); }
+      }
+      for (let k = 0; k < 120; k++) {
+        const x = -78 + noise(k, 31) * 134, z = -6 + noise(k, 32) * 47, own = this.owner(x, z, .8); if (own < zones || !this.wild(x, z, .5)) continue;
+        m.paint(Petals[k % 4], { sway: .2 }); for (let j = 0; j < 4; j++) m.sphere(x + noise(k, j + 40) * 1.3, .16, z + noise(k, j + 50) * 1.3, .09, .09, 5);
+      }
+      return m.count ? m : null;
+    },
+
+    // ------------------------------------------------------------ parcelles et cour
+    // Une parcelle par atelier à venir sur les terrains achetés : son marquage et ses matériaux livrés, à ses couleurs.
+    lots(g) {
+      const m = new Mesh();
+      this.site.facilities.forEach((f, i) => {
+        if (f.zone >= g.state.zones || g.level(i) || g.building(i)) return;
+        const w = f.role === 'batch' ? 9 : 4.6, z0 = -1.3, z1 = 6.8;
+        m.at(f.x, 0, f.z).paint(mix(f.color, Concrete, .72)).slab(-w, z0, w, z1, .062, .012, .5).paint(mix(f.color, '#ffffff', .3));
+        for (let x = -w + .5; x < w - .6; x += 1.5) m.box(x + .4, .07, z0 + .12, .8, .02, .12, .002).box(x + .4, .07, z1 - .12, .8, .02, .12, .002);
+        for (let z = z0 + .7; z < z1 - .8; z += 1.5) m.box(-w + .12, .07, z + .4, .12, .02, .8, .002).box(w - .12, .07, z + .4, .12, .02, .8, .002);
+        m.paint(f.color).box(-w + 2.1, .07, 5.2, 3, 1.35, 1.5, .06).paint(mix(f.color, '#1c2430', .25)); for (let k = 0; k < 6; k++) m.box(-w + .95 + k * .46, .2, 4.43, .1, 1.1, .05, .01);
+        for (let k = 0; k < 5; k++) { const up = k < 3 ? 0 : 1; m.paint(k % 2 ? '#c78b4b' : '#b67c40').box(w - 1.5 - k % 3 * .9 + up * .4, .07 + up * .62, 5.3 - k % 2 * .2, .8, .6, .8, .04); }
+        m.paint(Steel); for (let k = 0; k < 4; k++) m.box(.5, .07 + k * .14, 4.9 + k % 2 * .1, 2.2, .1, .5, .02);
+      });
+      return m.count ? m.at() : null;
+    },
+
+    // Trajets que finissent les voitures parties avant l'ouverture d'un atelier : ils restent libres jusqu'à leur passage.
+    late(g) { const a = new Set(); for (const c of g.state.cars) if (c.phase === 'flow' && c.goal !== g.nextGoal(c.from)) a.add(c.from + '>' + c.goal); return [...a].sort().join(); },
+    // Tout ce qui roule aujourd'hui, pour ne rien poser sur une voie.
+    ways(g) {
+      const L = g.layout, lines = [L.away], n = g.stallCount, north = Math.min(20, n) - 1;
+      for (let i = 0; i < g.line; i++) {
+        if (!g.level(i)) continue;
+        lines.push(L.route(i, g.nextGoal(i)));
+        if (i !== g.batch) for (let k = 0; k < g.slots(i); k++) lines.push(L.access(i, k), L.leave(i, k));
+      }
+      for (const c of g.state.cars) if (c.phase === 'flow' && c.goal !== g.nextGoal(c.from)) lines.push(L.route(c.from, c.goal));
+      for (const k of n > 20 ? [north, n - 1] : [north]) lines.push(L.toStall(k), L.fromStall(k));
+      return lines;
+    },
+    // La cour : îlots plantés, conteneurs, palettes, pneus, là où il ne passe et ne se construit rien.
+    yard(g) {
+      const m = new Mesh(), site = this.site, s = g.state, n = g.stallCount, ways = new Set(), busy = [], key = (a, b) => a * 1000 + b;
+      for (const l of this.ways(g)) for (let d = 0; d <= l.length; d += .5) { const p = l.point(d), a = Math.floor(p[0]), b = Math.floor(p[1]); for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) ways.add(key(a + i, b + j)); }
+      site.facilities.forEach((f, i) => {
+        if (f.role !== 'station' || f.zone >= s.zones) return;
+        busy.push(g.level(i) ? [f.x - 5, f.x + 5, f.z - 2, f.z + g.slots(i) * site.bay + 2.7 + g.level(i) * .12] : [f.x - 5, f.x + 5, f.z - 2, f.z + 8]);
+      });
+      // Au-delà de 20 places, une deuxième rangée prend le bord de la route.
+      busy.push([-13, 1 + Math.min(20, n) * site.parking.stall + (s.parkingAt ? 7 : 1.5), n > 20 ? -26 : -20.5, -6.4], [-13, n > 20 ? 46 : -7, -26, -6.4]);
+      const free = (x, z, r) => {
+        if (busy.some(b => x + r > b[0] && x - r < b[1] && z + r > b[2] && z - r < b[3])) return false;
+        for (const a of [-r, 0, r]) for (const b of [-r, 0, r]) if (ways.has(key(Math.floor(x + a), Math.floor(z + b)))) return false;
+        return true;
+      };
+      const areas = [[2, 45, -24.6, -7.4], [-7, 2, -24.6, -20.3]].concat(...site.zones.slice(0, Math.min(4, s.zones)).map(z => z.land), [[-43, -27.2, -20.6, -7.4]]);
+      if (s.zones > 4) areas.push([-36.6, -20.6, -7.4, 42]);                                        // entre l'usine et le circuit
+      for (const [x0, x1, z0, z1] of areas) {
+        const nx = Math.max(1, Math.floor((x1 - x0) / 4.3)), nz = Math.max(1, Math.floor((z1 - z0) / 4.3)), dx = (x1 - x0) / nx, dz = (z1 - z0) / nz;
+        for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) {
+          const x = x0 + (a + .5) * dx, z = z0 + (b + .5) * dz, seed = Math.floor(x * 7) * 31 + Math.floor(z * 7), pick = noise(seed, 61);
+          if (dz < 3 || !free(x, z, 1.75)) continue;
+          // Deux voisins ne se ressemblent jamais.
+          if (pick < .52) island(m, x, z, Math.abs(seed) * 4 + (a + 2 * b) % 4, 1.75); else if (pick < .92) stock(m, x, z, Math.abs(seed) * 5 + (2 * a + 3 * b) % 5);
+        }
+      }
+      // Le parc a ses arbres : un alignement le long de la clôture, là où rien ne roule.
+      for (let x = 4.1, k = 0; x < Math.min(20, n) * site.parking.stall; x += 4.2, k++) { m.at(x, 0, -6.72).paint(Kerb).slab(-.6, -.42, .6, .42, .06, .1, .2).at(); plant(m, x, -6.72, .78, k); }
+      return m.at();
+    },
+
+    // Le circuit dans son bois : rangs serrés derrière la tribune, bosquets aux quatre coins, buissons au pied.
+    // Celui du sud-est est plus bas que dans Unity, où il cache les voitures qui sortent.
+    glade() {
+      const m = new Mesh(); let k = 0;
+      for (const [x0, x1, z0, z1, step] of [
+        [-80, -42, 35.4, 41, 2.5], [-81, -78.6, 25, 33, 2.4], [-42.5, -38, 27, 33, 2.4], [-81, -79.4, 3.2, 8, 2.3], [-41, -38.5, -1.4, .6, 2.3],
+        [-77, -66, -8, -1.5, 2.3], [-58, -50, -11, -4.5, 2.2], [-64, -61, -14, -11, 2.2]             // le pré entre le circuit et la route : deux bois et une clairière
+      ]) for (let x = x0; x <= x1; x += step) for (let z = z0; z <= z1; z += step) {
+        k++; const a = x + (noise(k, 51) - .5) * step * .8, b = z + (noise(k, 52) - .5) * step * .8; if (noise(k, 53) < .12) continue;
+        plant(m, a, b, 1.25 + noise(k, 54) * .8, noise(k, 55) < .1 ? 2 : k % 2 === 0 ? 1 : k % 3 === 0 ? 3 : 0);
+        if (k % 3 === 0) m.paint('#5dba5a', { sway: .2 }).sphere(a + 1.1, .25, b - .9, .5, .36, 8);
+      }
+      return m;
+    }
+  });
 })(Usine);
 </script>
 <script>
@@ -3129,7 +3512,7 @@ var Usine = Usine || {};
   'use strict';
   const { FactorySession, RevisionStore, Site, icon, money } = U, Hz = FactorySession.Hz, PARC = U.Layout.PARC;
   // Tout ce qui est ouvert au départ : showroom, Châssis et son toit, les six premières places du parc.
-  const Home = { x: -8, z: -6.5, size: 12.5, points: [[-26.4, 0, -18.6], [-26.4, 3.2, -10.6], [-23, 4.7, -11.8], [-12.7, 0, -1.5], [-12.4, 2.8, 4.7], [-3.4, 5, 3.2], [11.8, 0, -17], [11.8, 0, -7]] }, ROOT = 'car-factory';
+  const Home = { x: -8, z: -6.5, size: 12.5, points: [[-26.4, 0, -18.6], [-26.4, 3.2, -10.6], [-24.9, 5.1, -12.1], [-12.7, 0, -1.5], [-12.4, 2.8, 4.7], [-3.4, 5, 3.2], [11.8, 0, -17], [11.8, 0, -7]] }, ROOT = 'car-factory';
   const utc = () => Math.floor(Date.now() / 1000), el = id => document.getElementById(id);
 
   // Un navigateur peut interdire le stockage : le jeu tourne quand même, et le dit.
@@ -3380,7 +3763,7 @@ var Usine = Usine || {};
       cam.free = { top: 62 * this.unit, bottom: this.hud.page ? cover[0] : 84 * this.unit, right: cover[1], sheet: cover[0] };
       cam.step(dt, o.reduced); cam.update();
       const t = o.reduced ? 1 : this.clock.interpolation;
-      this.world.draw(this.session, t, dt, time, cam, { particles: o.particles && !o.reduced });
+      this.world.draw(this.session, t, dt, time, cam, { particles: o.particles && !o.reduced, still: o.reduced });
       this.gl.render(cam, o.reduced ? 0 : time, [.42, .68, .32], true);
       this.over.draw(this.session, t, dt, time, cam, this.world, { busy: this.hud.busy, reduced: o.reduced, hint: !this.session.state.hintSeen && !this.hud.page && !this.hud.modal });
       requestAnimationFrame(t => this.frame(t));

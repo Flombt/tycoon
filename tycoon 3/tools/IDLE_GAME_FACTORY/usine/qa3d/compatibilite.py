@@ -235,7 +235,7 @@ def audit(levels, cfg):
                 side = ("+" if sample[axis] > 0 else "-") + "XY"[axis]
                 issue("EMPRISE_" + "XY"[axis], name, "Le bâti dépasse de sa parcelle", sample,
                       f"Dépassement maximal {side} de {excess*100:.2f} cm",
-                      "Revoir le débord ou réserver le dégagement après accord.", "BLOQUANT")
+                      "Revoir le débord ou réserver le dégagement.", "BLOQUANT")
         tests = _placements(list(_rotations(parcel, full, body)), neighbours, tol)
         current["placements"] = tests
         for key in ("cases", "overlaps", "structural_cases", "structural_overlaps"):

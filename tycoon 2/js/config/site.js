@@ -125,7 +125,8 @@
         workSeconds: k === 0 ? 3 : 3 + k * 1.5, cost: T.rond(k === 0 && f.openLevel ? 0 : (f.openLevel || k ? f.up || open : open) * (k ? curve[k] : 1)),
         places: f.mode === 'guichet' && f.id === 'accueil' ? MODES.guichet(f, n).map(p => (p.leave = [P(p.ride[0].x, 0, -1.2), P(-x - 1.4, 0, -1.2)], p)) : MODES[f.mode](f, n)
       }));
-      const u = (f.up || open) * [.55, .5, .42, .35][zone];
+      // Une amélioration coûte toujours nettement plus que ce que laisse un seul client (11 pièces au départ).
+      const u = f.up ? f.up : open * [.55, .5, .42, .35][zone];
       f.speedCosts = [1, 1.9, 3.6, 6.8].map(k => T.rond(u * k));
       f.fareCosts = [1.2, 2.3, 4.6, 8.6].map(k => T.rond(u * k));
       facilities.push(f);
@@ -193,7 +194,7 @@
       n: [5, 8, 12, 16, 22], s: [10], q: [6, 9, 12, 15, 18], headway: [44, 45, 46, 48, 50], icon: 'sapin', job: 'bucheron', speedLabel: 'Pousse', fareLabel: 'Qualité'
     });
     add('train', 3, -34, 44, 16, 11, 4, {
-      label: 'Petit train', unit: 'voyages', role: 'activity', mode: 'train', batch: true, boardSeconds: 8, appeal: 4.4, fare: 44, cost: 9500,
+      label: 'Petit train', unit: 'voyages', role: 'activity', mode: 'train', batch: true, boardSeconds: 8, appeal: 5, fare: 44, cost: 9500,
       n: [6, 8, 10, 12, 14], s: [34], q: [8, 10, 13, 17, 21], headway: .4, icon: 'train', job: 'chef-gare', speedLabel: 'Cheminots', fareLabel: 'Billet'
     });
     add('pere-noel', 3, 28.5, 44, 10.4, 8, 7.5, {
@@ -250,10 +251,10 @@
         spots.push({ id: r * 10 + k * 2 + (s > 0 ? 1 : 0), x, z, nose: w > z ? 1 : -1, arrive, back: [P(x, 0, z), P(x, 0, a), P(x - 3.1, 0, a)], leave, walk });
       }
     });
-    const order = [0, 1, 2, 3, 10, 11, 12, 13, 4, 5, 14, 15, 6, 7, 16, 17, 8, 9, 18, 19];
-    for (let i = 0; i < 20; i++) order.push(order[i] + 20);
+    // Rangée par rangée depuis l'entrée : chaque niveau prolonge la dernière, puis ouvre sa voisine.
+    const order = spots.map(q => q.id);
     const counts = [4, 6, 8, 10, 13, 16, 20, 26, 32, 40];
-    const seats = [0, 4, 6, 6, 8, 8, 10, 10, 12, 12], every = [0, 60, 58, 56, 54, 52, 50, 48, 46, 44];
+    const seats = [0, 22, 22, 24, 24, 26, 26, 28, 28, 30], every = [0, 60, 58, 56, 54, 52, 50, 48, 46, 44];
     const lotCost = [0, 45, 130, 340, 900, 2400, 5000, 10000, 18000, 32000];
     const parking = {
       label: 'Parking', road: ROAD, centre, north, node: hall, shuttleNode: shuttle, coachNode: coach, shuttleX: 12, coachX: -16, spots,
@@ -271,8 +272,15 @@
     ].map(([label, kind, target, count, reward, gems]) => ({ label, kind, target, count, reward: T.rond(reward * prix.base), gems: gems || 0 }));
 
     return {
-      schema: 1, id: 'vallee-des-sapins', title: 'Vallée des Sapins', startingCoins: 60, offlineLimitSeconds: 7200, offlineRate: .2, walkSpeed: 1.75,
-      maxVisitors: 170, warmSeconds: 110, arrival: { carSeconds: 9, appealGain: .11, groupMin: 1, groupMax: 4 }, event: 'La chorale du Grand Traîneau',
+      schema: 1, id: 'vallee-des-sapins', title: 'Vallée des Sapins', startingCoins: 70, offlineLimitSeconds: 7200, offlineRate: .2, walkSpeed: 1.75,
+      maxVisitors: 225,
+      // gap : secondes entre deux voitures ; fill, crowded, packed : part du parking visée, où l'on commence à rentrer, où l'on ralentit ;
+      // visit : durée d'une visite, par place de parking et bornée ; visitKept : part toujours accordée ; lateSeconds : gardées pour le sapin.
+      arrival: {
+        gapMin: 6, gapMax: 32, gapFull: 16, fill: 1, crowded: .9, packed: .95, busShare: .25,
+        visitStall: 26, visitMin: 330, visitMax: 540, visitKept: .8, lateSeconds: 260, appealGain: .11, groupMin: 3, groupMax: 6
+      },
+      event: 'La chorale du Grand Traîneau',
       season: { incomePercent: 50, pricePercent: 7 }, zones, facilities, nodes, edges, goals, parking
     };
   };

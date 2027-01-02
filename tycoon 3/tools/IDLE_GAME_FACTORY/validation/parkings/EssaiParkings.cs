@@ -16,8 +16,8 @@ namespace MobileTycoon.Park.Qualite
         // atelier/communs.py, voiture() : les trois carrosseries ont les mêmes pneus.
         // Centre de bande à (0,56 + 0,76)/2, hauteur d'axe et rayon de 0,28 m.
         static readonly Vector3[] pneus = {
-            new Vector3(-.66f, 0, -.92f), new Vector3(.66f, 0, -.92f),
-            new Vector3(-.66f, 0,  .94f), new Vector3(.66f, 0,  .94f)
+            new Vector3(-.64f, 0, -.92f), new Vector3(.64f, 0, -.92f),
+            new Vector3(-.64f, 0,  .94f), new Vector3(.64f, 0,  .94f)
         };
 
         [Serializable] sealed class Rapport { public string versionUnity; public bool temoinMur, temoinSol, temoinRoues; public List<Palier> paliers = new List<Palier>(); }

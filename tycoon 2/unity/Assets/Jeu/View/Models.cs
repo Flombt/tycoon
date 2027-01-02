@@ -10,6 +10,13 @@ namespace Vallee
         public const string snow = "#f6f9fe", wood = "#a8734a", dark = "#6d4a35", plank = "#c79664", red = "#cf4334", green = "#2f8a5f", pine = "#2c6b52", cream = "#fff0d4",
             gold = "#ffc23d", light = "#ffd98a", stone = "#9aa5b4", slate = "#4d5d73", navy = "#24415c", ice = "#bfe6f5", white = "#ffffff", brick = "#a85a44", teal = "#2fa59a";
         public static readonly string[] BULBS = { "#ff6a56", "#ffd05a", "#63d58c", "#66b8ff", "#ff9ed2" };
+        // La même couleur, plus sombre ou plus claire.
+        public static string Shade(string c, double k)
+        {
+            string r = "#";
+            for (int i = 1; i < 7; i += 2) r += ((int)Math.Max(0, Math.Min(255, Js.Round(Convert.ToInt32(c.Substring(i, 2), 16) * k)))).ToString("x2");
+            return r;
+        }
         static readonly Dictionary<string, double[]> cache = new Dictionary<string, double[]>();
         public static double[] Hex(string c)
         {
@@ -121,17 +128,32 @@ namespace Vallee
             Face(new[] { q(-1, y, 1), q(1, y, 1), q(1, y + h, 0), q(-1, y + h, 0) }, color, 0, o);
             Face(new[] { q(-1, y, -1), q(-1, y, 1), q(-1, y + h, 0) }, color, 0, o);
             Face(new[] { q(1, y, -1), q(1, y, 1), q(1, y + h, 0) }, color, 0, o);
-            double t = snow, e = .97, i = .9;
+            // Un rang de tuiles sur deux est plus sombre ; la neige s'arrête plus ou moins haut, et laisse voir la couleur du toit.
+            string dim = Tones.Shade(color, .78);
+            double Up(double k) => y + h * (1 - k);
+            const double lift = .024;
+            for (int s = -1; s <= 1; s += 2)
+                foreach (double k in new[] { .99, .83 }) Face(new[] { q(-.995, Up(k) + lift, s * k), q(.995, Up(k) + lift, s * k), q(.995, Up(k - .075) + lift, s * (k - .075)), q(-.995, Up(k - .075) + lift, s * (k - .075)) }, dim, 0, o);
+            if (snow == 0) return this;
+            double t = snow, e = .97;
             P m = V(x, y - 3, z);
+            int n = Math.Max(3, (int)Js.Round(w / .95)), turn = (int)Js.Round(w * 7);
+            double Edge(int k) => EDGES[(k * 3 + turn) % 7];
+            double Part(int k) => -e + 2 * e * k / n;
             for (int s = -1; s <= 1; s += 2)
-            {
-                Face(new[] { q(-e, y + h * (1 - i) + t, s * i), q(e, y + h * (1 - i) + t, s * i), q(e, y + h + t, 0), q(-e, y + h + t, 0) }, Tones.snow, SNOW, m);
-                Face(new[] { q(-e, y + h * (1 - i), s * i), q(e, y + h * (1 - i), s * i), q(e, y + h * (1 - i) + t, s * i), q(-e, y + h * (1 - i) + t, s * i) }, Tones.snow, SNOW, m);
-            }
-            for (int s = -1; s <= 1; s += 2)
-                Face(new[] { q(s * e, y + h * (1 - i), -i), q(s * e, y + h * (1 - i) + t, -i), q(s * e, y + h + t, 0), q(s * e, y + h * (1 - i) + t, i), q(s * e, y + h * (1 - i), i), q(s * e, y + h, 0) }, Tones.snow, SNOW, m);
+                for (int k = 0; k < n; k++)
+                {
+                    int more = s > 0 ? 2 : 0;
+                    double a = Part(k), b = Part(k + 1), i = Edge(k + more);
+                    Face(new[] { q(a, Up(i) + t, s * i), q(b, Up(i) + t, s * i), q(b, y + h + t, 0), q(a, y + h + t, 0) }, Tones.snow, SNOW, m);
+                    Face(new[] { q(a, Up(i), s * i), q(b, Up(i), s * i), q(b, Up(i) + t, s * i), q(a, Up(i) + t, s * i) }, Tones.snow, SNOW, m);
+                    // Les marches entre deux largeurs de neige, et les bouts du toit.
+                    foreach (var (at, side) in new[] { (a, k > 0 ? Edge(k - 1 + more) : 0), (b, k < n - 1 ? Edge(k + 1 + more) : 0) })
+                        if (side < i) Face(new[] { q(at, Up(i), s * i), q(at, Up(i) + t, s * i), q(at, Up(side) + t, s * side), q(at, Up(side), s * side) }, Tones.snow, SNOW, q((a + b) / 2, y, s * i));
+                }
             return this;
         }
+        static readonly double[] EDGES = { .93, .79, .87, .74, .9, .82, .71 };
         // Guirlande lumineuse qui pend entre deux points.
         public Model Garland(P a, P b, double sag, int n, double r = .085)
         {
@@ -184,6 +206,70 @@ namespace Vallee
             return Box(x, y0 + h * .98, z, .2, .2, .08, Tones.gold, GLOW);
         }
 
+        // Lettres en volume, sur une grille de cinq points par sept. Un accent se pose au-dessus.
+        static readonly Dictionary<char, string> FONT = new Dictionary<char, string> {
+            { 'A', "0e11111f111111" }, { 'B', "1e11111e11111e" }, { 'C', "0e11101010110e" }, { 'D', "1e11111111111e" }, { 'E', "1f10101e10101f" }, { 'F', "1f10101e101010" }, { 'G', "0e11101711110f" }, { 'H', "1111111f111111" },
+            { 'I', "0e04040404040e" }, { 'J', "0702020202120c" }, { 'K', "11121418141211" }, { 'L', "1010101010101f" }, { 'M', "111b1515111111" }, { 'N', "11111915131111" }, { 'O', "0e11111111110e" }, { 'P', "1e11111e101010" },
+            { 'Q', "0e11111115120d" }, { 'R', "1e11111e141211" }, { 'S', "0f10100e01011e" }, { 'T', "1f040404040404" }, { 'U', "1111111111110e" }, { 'V', "11111111110a04" }, { 'W', "1111111515150a" }, { 'X', "11110a040a1111" },
+            { 'Y', "1111110a040404" }, { 'Z', "1f01020408101f" }, { '0', "0e11131519110e" }, { '1', "040c040404040e" }, { '2', "0e11010204081f" }, { '3', "1f02040201110e" }, { '4', "02060a121f0202" }, { '5', "1f101e0101110e" },
+            { '6', "0608101e11110e" }, { '7', "1f010204080808" }, { '8', "0e11110e11110e" }, { '9', "0e11110f01020c" }, { '\'', "04040800000000" }, { '-', "0000001f000000" }, { '&', "0c12140815120d" }, { '!', "04040404040004" },
+            { '.', "00000000000c0c" }
+        };
+        public struct Letter { public char c, mark; public bool tail; }
+        // Lettre accentuée : la lettre nue, puis son accent. Écrit ici, car la décomposition de .NET dépend du système.
+        static readonly string[,] ACCENTS = { { "ÀÈÌÒÙ", "AEIOU", "\u0300" },
+            { "ÁÉÍÓÚÝĆĹŃŔŚŹ", "AEIOUYCLNRSZ", "\u0301" },
+            { "ÂÊÎÔÛĈĜĤĴŜŴŶ", "AEIOUCGHJSWY", "\u0302" },
+            { "ÃÅÑÕĀĂĄĊČĎĒĔĖĘĚĞĠĨĪĬĮİĽŇŌŎŐŘŠŤŨŪŬŮŰŲŻŽ", "AANOAAACCDEEEEEGGIIIIILNOOORSTUUUUUUZZ", "" },
+            { "ÄËÏÖÜŸ", "AEIOUY", "\u0308" },
+            { "ÇĢĶĻŅŖŞŢ", "CGKLNRST", "\u0327" } };
+        static string Split(char c)
+        {
+            if (c < 128) return c.ToString();
+            for (int k = 0; k < ACCENTS.GetLength(0); k++) { int i = ACCENTS[k, 0].IndexOf(c); if (i >= 0) return ACCENTS[k, 1][i] + ACCENTS[k, 2]; }
+            return c.ToString();
+        }
+        public static List<Letter> Letters(string text)
+        {
+            var r = new List<Letter>();
+            string plain = text.Replace('’', '\'').Replace('`', '\'').Replace("œ", "OE").Replace("Œ", "OE").Replace("æ", "AE").Replace("Æ", "AE").Replace("ß", "SS").ToUpperInvariant();
+            foreach (char letter in plain) foreach (char c in Split(letter))
+            {
+                if (c == ' ') r.Add(new Letter { c = ' ' });
+                else if (FONT.ContainsKey(c)) r.Add(new Letter { c = c });
+                else if (r.Count > 0 && (c == '\u0300' || c == '\u0301' || c == '\u0302' || c == '\u0308')) { var l = r[r.Count - 1]; l.mark = c; r[r.Count - 1] = l; }   // grave, aigu, circonflexe, tréma
+                else if (r.Count > 0 && c == '\u0327') { var l = r[r.Count - 1]; l.tail = true; r[r.Count - 1] = l; }
+            }
+            return r;
+        }
+        public static int Wide(List<Letter> list) { int n = -1; foreach (var l in list) n += l.c == ' ' ? 3 : 6; return n; }
+        public Model Text(string text, double x, double y, double z, double height, string color) => Text(Letters(text), x, y, z, height, color);
+        public Model Text(List<Letter> list, double x, double y, double z, double height, string color)
+        {
+            double u = height / 7, at = -Wide(list) / 2.0;
+            void Dot(double a, double b, double n) => Box(x + (a + n / 2) * u, y + b * u, z, n * u * 1.02, u * 1.02, .07, color);
+            foreach (var l in list)
+            {
+                if (l.c == ' ') { at += 3; continue; }
+                for (int r = 0; r < 7; r++)
+                {
+                    int bits = Convert.ToInt32(FONT[l.c].Substring(r * 2, 2), 16);
+                    for (int k = 0; k < 5; k++) if ((bits >> 4 - k & 1) != 0) { int n = 1; while (k + n < 5 && (bits >> 4 - k - n & 1) != 0) n++; Dot(at + k, 6 - r, n); k += n; }
+                }
+                if (l.mark != 0)
+                {
+                    bool roof = l.mark == '\u0302', slant = l.mark < '\u0302';
+                    double low = slant ? 2 : 1, high = l.mark == '\u0300' ? 1 : 3;
+                    Dot(at + low, 7.5, 1); Dot(at + high, slant ? 8.3 : 7.5, 1);
+                    if (roof) Dot(at + 2, 8.3, 1);
+                    if (slant) Dot(at + (low + high) / 2, 7.9, 1);
+                }
+                if (l.tail) Dot(at + 2, -1.3, 1);
+                at += 6;
+            }
+            return this;
+        }
+
         // Sommet du web : position 3 flottants, normale 3 octets signés + 1, couleur 4 octets.
         public const int STRIDE = 20;
         public byte[] Pack()
@@ -222,7 +308,9 @@ namespace Vallee
             double zc = z + d / 2;
             m.Box(x, 0, zc, w + .3, .22, d + .3, stone);
             m.Box(x, .2, zc, w, h - .2, d, wall);
-            for (double y = .75; y < h - .2; y += .55) m.Box(x, y, zc, w + .06, .07, d + .06, dark);
+            string pale = Tones.Shade(wall, 1.13);
+            int log = 0;
+            for (double y = .75; y < h - .2; y += .55, log++) { m.Box(x, y, zc, w + .06, .07, d + .06, dark); if (log % 2 == 0 && y + .55 < h - .1) m.Box(x, y + .07, zc, w + .03, .48, d + .03, pale); }
             for (int sx = -1; sx <= 1; sx += 2) m.Box(x + sx * (w / 2 - .04), .2, z + .02, .3, h - .2, .3, dark);
             if (axis == 'z') { m.Face(new[] { V(x - w / 2, h, z), V(x + w / 2, h, z), V(x, h + rise, z) }, wall, 0, V(x, h, zc)); m.Box(x, h + rise * .25, z - .03, .55, .55, .1, light, GLOW); }
             m.Roof(x, h - .05, zc, axis == 'x' ? w + .9 : w + 1.1, rise, axis == 'x' ? d + 1.1 : d + 1, roof, axis, .22);
@@ -250,12 +338,8 @@ namespace Vallee
             double step = Math.Min(1.7, (f.w - 1.6) / n), w = Math.Max(2.4, n * step + .5);
             return (n, step, w, Math.Max(w + .6, f.w * (.5 + .075 * level)));
         }
-        static void Stand(Model m, Facility f, int level, string roof, string tone, string wall = wood, double chimney = 0)
+        static void Booth(Model m, int n, double step, double w, string tone, int level)
         {
-            var (n, step, w, wide) = Counter(f, level);
-            double depth = f.d - 1.9;
-            m.Box(0, 0, (f.d - .8) / 2 + .1, Math.Max(w, f.w * .72) + .5, .06, f.d + .2, plank);
-            Chalet(m, z: 1.9, w: wide, d: depth, h: 2.7 + level * .16, wall: wall, roof: roof, rise: 1.3 + level * .09, windows: 0, chimney: chimney);
             m.Box(0, 0, .1, w, .92, .7, cream).Box(0, .92, .06, w + .16, .1, .86, plank);
             for (int i = 0; i < n; i++) m.Box((i - (n - 1) / 2.0) * step, .18, -.27, step * .62, .52, .06, tone).Box((i - (n - 1) / 2.0) * step, .36, -.31, step * .2, .18, .04, gold);
             int strips = Math.Max(4, Round(w / .6));
@@ -269,6 +353,14 @@ namespace Vallee
             }
             for (int s = -1; s <= 1; s += 2) m.Box(s * (w / 2 + .05), 0, .55, .13, 2.32, .13, dark);
             if (level > 1) m.Garland(V(-(w + .5) / 2, 2.05, .46), V((w + .5) / 2, 2.05, .46), .1, Round(w * 2.4), .07);
+        }
+        static void Stand(Model m, Facility f, int level, string roof, string tone, string wall = wood, double chimney = 0)
+        {
+            var (n, step, w, wide) = Counter(f, level);
+            double depth = f.d - 1.9;
+            m.Box(0, 0, (f.d - .8) / 2 + .1, Math.Max(w, f.w * .72) + .5, .06, f.d + .2, plank);
+            Chalet(m, z: 1.9, w: wide, d: depth, h: 2.7 + level * .16, wall: wall, roof: roof, rise: 1.3 + level * .09, windows: 0, chimney: chimney);
+            Booth(m, n, step, w, tone, level);
             for (int i = 1; i < level; i++)
             {
                 int s = i % 2 != 0 ? -1 : 1;
@@ -316,7 +408,7 @@ namespace Vallee
             var m = new Model();
             switch (f.id)
             {
-                case "accueil": Stand(m, f, l, green, red, chimney: -2.6); Sign(m, l, 4.5 + l * .24, 1.75, 1.15, LogoTicket, .1); break;
+                case "accueil": Hall(m, f, l); break;
                 case "epicea": Field(m, f, l, red); break;
                 case "nordmann": Field(m, f, l, green); break;
                 case "argente": Field(m, f, l, "#3f7fb5"); break;
@@ -345,6 +437,28 @@ namespace Vallee
             }
             return m;
         }
+        public static double HallHeight(int level) => 3.25 + level * .13;     // les murs de l'accueil
+        static void Hall(Model m, Facility f, int l)
+        {
+            // Une maison : murs de rondins, porte à gauche, fenêtre à droite, et les guichets sous leur auvent au milieu.
+            int n = f.levels[l - 1].slots;
+            double step = Math.Min(1.7, (f.w - 1.6) / n), w = Math.Max(2.4, (n - 1) * step + 1.3), W = Math.Min(9, 6.4 + .52 * l), h = HallHeight(l), side = w / 2 + .25, room = W / 2 - side, d = Math.Min(.95, room - .4);
+            const string wall = "#b07a4e";
+            m.Box(0, 0, (f.d - .8) / 2 + .1, Math.Max(W, w) + .5, .06, f.d + .2, plank);
+            Chalet(m, z: 1.9, w: W, d: 3.1, h: h, wall: wall, roof: green, rise: 1.75 + l * .05, windows: 0, chimney: -W / 2 + 1.3);
+            Booth(m, n, step, w, red, l);
+            m.Door(-side - room / 2, .2, 1.86, d, 2.05, green).Box(-side - room / 2, .06, 1.6, d + .3, .14, .5, stone);
+            m.Window(side + room / 2, 1.05, 1.86, d * .92, 1.05).Box(side + room / 2, .84, 1.72, d + .2, .18, .26, green);
+            for (int i = 0; i < 4; i++) m.Box(side + room / 2 + (i - 1.5) * d * .28, 1.02, 1.7, .16, .14, .16, i % 2 != 0 ? red : cream);
+            // Le nom du guichet, en lettres, sur l'avant du toit.
+            m.Box(0, h + .02, 1.28, 4.9, 1.04, .14, gold).Box(0, h + .09, 1.2, 4.72, .9, .06, "#8f2f27");
+            m.At(-1.94, h + .25, 1.15, 0, .46, LogoTicket).Text("ACCUEIL", .42, h + .25, 1.15, .58, cream);
+            // Chaque niveau ajoute quelque chose : sapins, lucarnes, drapeaux, clocheton.
+            for (int s = -1; s <= 1 && l > 1; s += 2) m.Fir(s * (W / 2 + .1), 0, .75, 1.9, .55, TWO, true, 6).GarlandTree(s * (W / 2 + .1), .75, 1.9, .55, 7);
+            for (int s = -1; s <= 1 && l > 2; s += 2) m.At(s * (W / 2 - 1.25), h + .55, 2.1, 0, 1, q => q.Box(0, 0, .6, 1, .95, 1.3, wall).Window(0, .14, -.06, .5, .5).Roof(0, .9, .5, 1.3, .5, 1.6, green, 'z', .1));
+            for (int s = -1; s <= 1 && l > 3; s += 2) m.Box(s * (W / 2 - .25), h + .3, 1.5, .08, 2.3, .08, dark).Face(new[] { V(s * (W / 2 - .25), h + 2.55, 1.5), V(s * (W / 2 - .25), h + 1.95, 1.5), V(s * (W / 2 - .25) + .95, h + 2.25, 1.5) }, s < 0 ? red : gold, 0, V(0, h + 2.2, 4));
+            if (l > 4) m.At(0, h + 1.75, 3.45, 0, 1, q => q.Box(0, 0, 0, 1.3, 1.3, 1.3, cream).Box(0, .36, -.67, .74, .74, .06, navy).Box(0, .7, -.72, .07, .3, .04, gold).Box(.1, .7, -.72, .24, .07, .04, gold).Cyl(0, 1.3, 0, 1.1, 0, 1.25, 4, green, 0, .5).Ball(0, 2.62, 0, .16, gold, GLOW, 0, 6));
+        }
         static void Filet(Model m, Facility f, int l)
         {
             Stand(m, f, l, slate, green, "#94694a");
@@ -356,9 +470,9 @@ namespace Vallee
         static void Toilettes(Model m, Facility f, int l)
         {
             int n = f.levels[l - 1].slots;
-            double step = 1.12, w = n * step + .4;
+            double step = Math.Min(1.12, (f.w - 1.6) / n), w = n * step + .4;   // l'écart des places
             Chalet(m, z: .45, w: w, d: 3.2, h: 2.6, wall: "#7fa3a8", roof: navy, rise: 1.2, windows: 0);
-            for (int i = 0; i < n; i++) { double x = (i - (n - 1) / 2.0) * step; m.Box(x, .2, .4, .86, 1.95, .1, cream).Box(x, .2, .33, .72, 1.84, .08, i % 2 != 0 ? teal : red).Box(x, 1.55, .28, .14, .22, .04, light, GLOW); }
+            for (int i = 0; i < n; i++) { double x = (i - (n - 1) / 2.0) * step; m.Box(x, .2, .4, .86, 1.95, .1, cream).Box(x, .23, .33, .72, 1.81, .06, "#2c3a44").Box(x, 2.17, .3, .2, .12, .12, light, GLOW); }
             m.Box(0, 3.6, .3, 1.5, .8, .14, cream).Cyl(-.35, 3.98, .18, .13, .1, .2, 6, navy).Box(-.35, 3.68, .2, .22, .32, .06, navy).Cyl(.35, 3.98, .18, .13, .1, .2, 6, red).Box(.35, 3.68, .2, .3, .32, .06, red);
         }
         static void Couronnes(Model m, Facility f, int l)
@@ -532,15 +646,22 @@ namespace Vallee
             ("emballe0", m => Bundled(m, TREES[0][1])), ("emballe1", m => Bundled(m, TREES[1][1])), ("emballe2", m => Bundled(m, TREES[2][1])),
             ("souche", m => m.Cyl(0, 0, 0, .15, .13, .16, 7, dark).Cyl(0, .16, 0, .12, .12, .015, 7, "#d9b083")),
             ("lampe", m => m.Lamp(0, 0, 2.3)),
+            // Rochers à facettes, hauteur 1 : un grand repère, un bloc, et les sommets du nord.
+            ("massif", m => Crag(m, 5, "#8f9bab", "#a7b2c1", .46)), ("bloc", m => Crag(m, 11, "#98a4b3", "#aeb8c6", .62)),
+            ("sommet-a", m => Crag(m, 3, "#8f9cb0", "#a3b0c2", .5, 16)), ("sommet-b", m => Crag(m, 19, "#8896ab", "#9dabbe", .5, 16)),
             ("rocher", m => m.Ball(0, .1, 0, .5, stone, 0, .4, 6).Ball(0, .28, 0, .36, snow, SNOW, .26, 6)),
             ("bonhomme", m => m.Ball(0, .42, 0, .5, snow, SNOW).Ball(0, 1.05, 0, .36, snow, SNOW).Ball(0, 1.5, 0, .25, snow, SNOW).Box(0, 1.48, -.3, .07, .07, .26, "#ff8a30").Cyl(0, 1.68, 0, .3, .3, .05, 8, navy).Cyl(0, 1.7, 0, .2, .18, .32, 8, navy).Box(0, 1.24, 0, .54, .12, .5, red).Box(-.09, 1.56, -.23, .05, .05, .04, navy).Box(.09, 1.56, -.23, .05, .05, .04, navy)),
             ("banc", m => m.Box(0, .32, 0, 1.3, .08, .4, wood).Box(0, .4, .18, 1.3, .45, .06, wood).Box(-.5, 0, 0, .1, .34, .36, dark).Box(.5, 0, 0, .1, .34, .36, dark)),
             ("kiosque", m => m.Box(-.5, 0, 0, .12, 1.9, .12, dark).Box(.5, 0, 0, .12, 1.9, .12, dark).Box(0, .75, 0, 1.3, .95, .1, cream).Box(-.25, .9, -.06, .5, .6, .03, "#9bd3b4").Box(.32, .9, -.06, .4, .28, .03, gold).Box(.32, 1.24, -.06, .4, .26, .03, "#8fc3ee").Roof(0, 1.85, 0, 1.8, .5, .8, green, 'x', .12)),
             ("porte", m => {   // l'arche d'entrée, au-dessus de l'avenue
                 for (int s = -1; s <= 1; s += 2) m.Box(s * 2.5, 0, 0, .46, 4, .46, dark).Box(s * 2.5, 0, 0, .8, .5, .8, stone).Box(s * 2.5, .5, 0, .86, .1, .86, snow, SNOW);
-                m.Box(0, 3.7, 0, 6, .42, .5, dark).Box(0, 4.12, 0, 6.1, .14, .7, snow, SNOW).Garland(V(-2.5, 3.6, -.28), V(2.5, 3.6, -.28), .4, 15, .1);
-                m.At(0, 4.2, 0, 0, 1, q => q.Fir(0, 0, 0, 1.7, .62, TREES[0], true).GarlandTree(0, 0, 1.7, .62, 9)).Wreath(-2.5, 2.7, -.3, .36).Wreath(2.5, 2.7, -.3, .36);
+                m.Box(0, 3.5, 0, 6, .36, .5, dark).Garland(V(-2.4, 3.4, -.28), V(2.4, 3.4, -.28), .3, 15, .1);
+                // Le panneau attend le nom de la vallée : « enseigne », posée à part, car ce nom peut changer.
+                m.Box(0, 3.86, 0, 6, 2.32, .26, gold).Box(0, 3.95, -.1, 5.84, 2.14, .14, "#1f5a46").Box(0, 6.18, 0, 6.2, .16, .5, snow, SNOW).Wreath(-2.5, 2.5, -.3, .34).Wreath(2.5, 2.5, -.3, .34);
+                for (int s = -1; s <= 1; s += 2) m.At(s * 2.6, 6.3, 0, 0, 1, q => q.Fir(0, 0, 0, 1.15, .42, TREES[0], true, 6).GarlandTree(0, 0, 1.15, .42, 6));
             }),
+            // La porte d'une cabine : charnière à l'origine, elle s'ouvre vers la rue.
+            ("battant", m => m.Box(.36, 0, 0, .72, 1.84, .06, white, TINT).Box(.36, .22, -.035, .5, .6, .03, cream).Box(.36, 1.02, -.035, .5, .6, .03, cream).Ball(.62, .92, -.06, .05, gold, 0, 0, 5)),
             ("chantier", m => {
                 foreach (double x in new[] { -.5, .5 }) foreach (double z in new[] { -.5, .5 }) m.Box(x, 0, z, .02, 1, .02, wood);
                 foreach (double y in new[] { .33, .66, 1 }) m.Box(0, y - .02, -.5, 1, .02, .02, plank).Box(0, y - .02, .5, 1, .02, .02, plank).Box(-.5, y - .02, 0, .02, .02, 1, plank).Box(.5, y - .02, 0, .02, .02, 1, plank);
@@ -586,6 +707,8 @@ namespace Vallee
                 m.Box(-.48, .48, 1.46, .3, .16, .05, "#fff3c8", GLOW).Box(.48, .48, 1.46, .3, .16, .05, "#fff3c8", GLOW).Box(-.5, .5, -1.48, .26, .14, .05, "#ff5a48", GLOW).Box(.5, .5, -1.48, .26, .14, .05, "#ff5a48", GLOW).Box(0, .3, 1.47, 1.3, .14, .08, "#39424f").Box(0, .3, -1.47, 1.3, .14, .08, "#39424f");
                 foreach (double z in new[] { -.65, .3 }) m.Box(0, 1.32, z, 1.2, .05, .07, "#39424f");
             }),
+            // La portière du côté où l'on descend ; sa charnière est à l'origine, vers l'avant.
+            ("portiere", m => m.Box(0, 0, -.5, .07, .44, 1, white, TINT).Box(0, .44, -.5, .05, .4, .94, "#33475c").Box(0, .84, -.5, .06, .05, .98, white, TINT).Box(0, .3, -.84, .12, .05, .16, "#39424f")),
             ("navette", m => {
                 m.Box(0, .42, 0, 1.96, 1.15, 6.2, red).Box(0, 1.5, 0, 1.9, .82, 6.1, "#2f4357").Box(0, 2.3, 0, 1.96, .28, 6.2, cream).Box(0, 2.58, 0, 1.7, .14, 5.9, snow, SNOW);
                 for (double z = -2.9; z <= 2.95; z += 1.16) foreach (double x in new[] { -.95, .95 }) m.Box(x, 1.5, z, .08, .84, .14, cream);
@@ -601,6 +724,41 @@ namespace Vallee
             }),
             ("piece", m => m.At(0, 0, 0, 0, 1, q => q.Cyl(0, -.05, 0, .22, .22, .1, 10, gold, GLOW)))
         };
+        // Un relief à trois étages, jamais régulier : versants de deux gris, creux et sommet enneigés. `r` est son rayon.
+        static Model Crag(Model m, int seed, string low, string high, double r, int n = 9)
+        {
+            double Rnd(int i, int k) { double v = Math.Sin((i + seed) * 127.1 + k * 311.7) * 43758.5453; return v - Math.Floor(v); }
+            P Ring(int i, double q, double y, int k) { i %= n; double a = (i + (Rnd(i, k) - .5) * .5) / n * 2 * Math.PI, d = q * (.8 + Rnd(i, k + 1) * .4); return V(Cos(a) * d, y * (.84 + Rnd(i, k + 2) * .32), Sin(a) * d); }
+            P top = V((Rnd(0, 50) - .5) * .12, 1, (Rnd(0, 51) - .5) * .12), o = V(0, .1, 0);
+            for (int i = 0; i < n; i++)
+            {
+                P a = Ring(i, r, 0, 31), b = Ring(i + 1, r, 0, 31), c = Ring(i, r * .68, .38, 34), d = Ring(i + 1, r * .68, .38, 34), e = Ring(i, r * .36, .7, 37), f = Ring(i + 1, r * .36, .7, 37);
+                string tone = i % 2 != 0 ? high : low;
+                bool snowy = Rnd(i, 40) < .4;
+                m.Face(new[] { a, b, d }, snowy ? snow : tone, snowy ? SNOW : 0, o).Face(new[] { a, d, c }, tone, 0, o);
+                m.Face(new[] { c, d, f }, snow, SNOW, o).Face(new[] { c, f, e }, i % 3 != 0 ? snow : high, i % 3 != 0 ? SNOW : 0, o).Face(new[] { e, f, top }, snow, SNOW, o);
+            }
+            return m;
+        }
+        // Le nom sur une ligne ou deux, aussi grand que le panneau le permet.
+        public static Model Name(string name)
+        {
+            var m = new Model();
+            var words = Model.Letters(name);
+            var lines = new List<List<Model.Letter>> { words };
+            int best = Model.Wide(words);
+            for (int i = 0; i < words.Count; i++)
+            {
+                if (words[i].c != ' ') continue;
+                var a = words.GetRange(0, i); var b = words.GetRange(i + 1, words.Count - i - 1);
+                int w = Math.Max(Model.Wide(a), Model.Wide(b));
+                if (a.Count > 0 && b.Count > 0 && w < best) { best = w; lines = new List<List<Model.Letter>> { a, b }; }
+            }
+            bool two = lines.Count > 1;
+            double u = Math.Min(5.7 / Math.Max(1, best), (two ? 1.92 : 1.3) / (two ? 19 : 9)), high = two ? 19 * u : 9 * u;
+            for (int i = 0; i < lines.Count; i++) m.Text(lines[i], 0, 5.02 + high / 2 - 9 * u - i * 10 * u, -.19, 7 * u, cream);
+            return m;
+        }
         public static IEnumerable<string> Names { get { foreach (var s in SIMPLE) yield return s.name; } }
         public static Model Simple(string name)
         {

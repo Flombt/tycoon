@@ -225,7 +225,7 @@
   // ------------------------------------------------------------------ incinérateur : l'objet arrive par −z
   def('burner', L => {
     const k = K(), w = 1.9 + L * .1, h = 1.35 + L * .16;
-    k.cube(0, 0, 1.3, w, .24, 2.7, C.dark, .2, .06).cube(0, .2, 1.45, w - .2, h, 2.1, '#D8D3C9', .25, .16).cube(0, .2 + h * .62, 1.45, w - .14, .2, 2.16, C.orange, .35, .04);
+    k.cube(0, 0, 1.3, w, .24, 2.7, C.dark, .2, .06).cube(0, .2, 1.45, w - .2, h, 2.1, '#D8D3C9', .25, .16).cube(0, .2 + h * .62, 1.45, w - .14, .2, 2.16, C.orange, .35, .04).cube(0, .2, 1.45, w - .15, .3, 2.15, '#AFA698', .25, .05).cube(0, .17 + h, 1.45, w - .5, .1, 1.8, '#B7AC9C', .25, .04);
     k.cube(0, .25, .4, 1.25, 1, .34, C.dark, .4, .1).cube(0, .4, .24, .92, .62, .05, '#FF8A2A', 2.5, .03).cube(0, 1.02, .22, .95, .1, .1, C.ink, .3, .02);
     const chimney = (x, z, H, r) => k.cyl(x, .2 + h, z, r, H, C.hull, .3, 16, r * .82).cyl(x, .2 + h + H * .6, z, r * .92, .16, C.orange, .4, 16).cyl(x, .16 + h + H, z, r * .98, .16, C.dark, .3, 16);
     O.CHIMNEYS[L - 1].forEach(q => chimney(...q));
@@ -240,9 +240,13 @@
   // ------------------------------------------------------------------ quai : tour de contrôle (10 niveaux), grue, barge
   def('tower', L => {
     const k = K(), F = Math.ceil(L / 2), h = .9 + F * .62;
-    k.cube(0, 0, 0, 2, .3, 2, C.dark, .2, .06).cube(0, .3, 0, 1.5, h, 1.5, C.hull, .3, .12);
+    k.cube(0, 0, 0, 2, .3, 2, C.dark, .2, .06).cube(0, .3, 0, 1.5, h, 1.5, C.hull, .3, .12).cube(0, .3, 0, 1.57, .2, 1.57, '#B3A999', .25, .04);
+    for (const x of [-.7, .7]) for (const z of [-.7, .7]) k.cube(x, .3, z, .2, h, .2, C.hull2, .3, .03);                         // montants d'angle
+    // entrée, côté quai : marches, porte vitrée, auvent, enseigne du quai
+    k.cube(0, 0, -1.12, .8, .15, .34, C.hull2, .3, .03).cube(0, .3, -.77, .66, .74, .08, C.teal, .4, .03).cube(0, .34, -.81, .46, .62, .04, '#234A57', .95, .01).cube(0, .34, -.835, .03, .62, .02, C.hull, .4, 0).cube(0, 1.06, -.93, .86, .07, .36, C.orange, .4, .02);
     for (let i = 0; i < F; i++) k.cube(0, .62 + i * .62, 0, 1.53, .24, 1.1, '#FFD79A', 1.5, .02).cube(0, .62 + i * .62, 0, 1.1, .24, 1.53, '#FFD79A', 1.5, .02);
-    k.cube(0, .3 + h, 0, 1.9, .14, 1.9, C.orange, .4, .05).lathe(0, .44 + h, 0, [[.78, 0], [.92, .5], [.86, .56], [0, .62]], '#5FC9DC', .95, 8).cyl(0, 1.04 + h, 0, .7, .12, C.hull, .4, 8);
+    k.cube(0, .24 + h, 0, 1.76, .1, 1.76, '#C9591C', .35, .03).cube(0, .3 + h, 0, 1.9, .14, 1.9, C.orange, .4, .05).lathe(0, .44 + h, 0, [[.78, 0], [.92, .5], [.86, .56], [0, .62]], '#5FC9DC', .95, 8).cyl(0, 1.04 + h, 0, .78, .1, C.orange, .4, 8).cyl(0, 1.12 + h, 0, .56, .08, C.hull, .4, 8);
+    for (let i = 0; i < 8; i++) k.in(0, .44 + h, 0, i * P / 4).rod([.79, 0, 0], [.93, .5, 0], .03, C.hull, .4, 6).out();
     const y = 1.16 + h; k.rod([.3, y, .2], [.3, y + .6 + L * .08, .2], .03, C.steel); beacon(k, .3, y + .56 + L * .08, .2, '#FF6A4D');
     if (L >= 2) k.cube(-1.05, .3, .4, .5, .7, 1, C.steel, .4, .05).cube(-1.05, 1, .4, .54, .08, 1.04, C.orange, .4, .02);
     if (L >= 4) k.cube(.2, .3, 1.1, 1.3, .9, .6, C.hull2, .3, .06).cube(.2, 1.2, 1.1, 1.36, .08, .66, C.orange, .4, .02);
@@ -308,6 +312,61 @@
   def('wing', () => { const k = K(); k.cyl(0, -.5, 0, .22, .6, C.steel, .5, 12); for (let i = 0; i < 3; i++) k.in(-1.6 - i * 2.35, 0, 0).cells(2.2, 3.2, 4, 6, '#2F55D6').out().cube(-1.6 - i * 2.35 + 1.17, -.06, 0, .12, .14, 3.3, C.hull, .3, .02); k.cube(-3.6, -.1, 0, 7.3, .1, .2, C.steel, .5, .02); return k; });
   def('tank', () => { const k = K(); k.cyl(0, 0, 0, .62, .2, C.dark, .3, 20).cyl(0, .2, 0, .52, 1.3, C.hull, .4, 20).ball(0, 1.5, 0, .52, C.hull, .4, 18, 0, .7).ring(0, .6, 0, .53, .05, C.teal, .4, 22, 6).ring(0, 1.1, 0, .53, .05, C.teal, .4, 22, 6); return k; });
   def('forklift', () => K().cube(0, .16, 0, .7, .4, 1.1, C.orange, .4, .08).cube(0, .5, .2, .6, .1, .5, C.dark, .3, .03).cube(-.25, .5, -.1, .06, .7, .06, C.dark).cube(.25, .5, -.1, .06, .7, .06, C.dark).cube(-.25, .5, .5, .06, .7, .06, C.dark).cube(.25, .5, .5, .06, .7, .06, C.dark).cube(0, 1.18, .2, .66, .07, .76, C.hull, .3, .02).cube(0, .1, -.62, .5, 1, .08, C.steel, .5, .01).cube(-.16, .1, -.95, .08, .05, .7, C.steel, .5, 0).cube(.16, .1, -.95, .08, .05, .7, C.steel, .5, 0).cyl(-.36, 0, -.3, .02, .02, C.dark).cube(-.36, .02, -.32, .12, .3, .3, C.ink, .2, .06).cube(.36, .02, -.32, .12, .3, .3, C.ink, .2, .06).cube(-.36, .02, .32, .12, .3, .3, C.ink, .2, .06).cube(.36, .02, .32, .12, .3, .3, C.ink, .2, .06));
+
+  // variantes de bord de piste : mêmes emprises, silhouettes différentes
+  def('pins', () => { const k = K(); k.cube(0, 0, 0, 1.5, .34, 2.6, C.hull2, .3, .08).cube(0, .3, 0, 1.3, .06, 2.4, '#5B4030', .05, 0); for (const [x, z, h, c, d] of [[-.25, -.85, 1.5, '#2F8F5B', '#46A870'], [.28, -.1, 1.15, '#3C9E62', '#58BB7F'], [-.2, .75, 1.75, '#27804F', '#3F9F69']]) k.cyl(x, .3, z, .07, .3, '#7A5334', .1, 8).lathe(x, .5, z, [[0, 0], [.4, .04], [.16, h * .55]], c, .1, 10).lathe(x, .5 + h * .36, z, [[0, 0], [.31, .04], [0, h * .64]], d, .1, 10); for (let i = 0; i < 5; i++) k.ball(.42 - (i % 2) * .1, .4, -1 + i * .5, .1, i % 2 ? '#6AD493' : '#9BE2A4', .1, 7); return k; });
+  def('potager', () => { const k = K(); k.cube(0, 0, 0, 1.5, .3, 2.6, '#B98A5E', .2, .05).cube(0, .27, 0, 1.34, .06, 2.44, '#4E3729', .05, 0); for (let r = 0; r < 3; r++) for (let i = 0; i < 6; i++) { const x = -.42 + r * .42, z = -1 + i * .4; if (r === 1) k.ball(x, .42, z, .15, '#8CD67A', .1, 8, -1, .8).ball(x, .5, z, .08, '#C5EE9A', .1, 6); else k.lathe(x, .32, z, [[.03, 0], [.13, .24], [0, .34]], r ? '#3DA968' : '#57BD70', .1, 7).ball(x + .07, .44, z - .05, .06, r ? '#FF6B4A' : '#FFD257', .4, 6); } return k; });
+  def('silo', () => { const k = K(); k.cyl(0, 0, 0, .62, .2, C.dark, .3, 20).cyl(0, .2, 0, .44, 2.1, '#DCE6EE', .4, 20).lathe(0, 2.3, 0, [[.44, 0], [.2, .34], [0, .36]], '#3E7FD1', .5, 20).cyl(0, .5, 0, .46, .3, '#3E7FD1', .4, 20).cyl(0, 1.5, 0, .455, .12, '#3E7FD1', .4, 20); for (let i = 0; i < 7; i++) k.cube(0, .35 + i * .28, -.5, .26, .04, .05, C.steel, .5, 0); for (const s of [-1, 1]) k.cube(s * .14, .25, -.5, .03, 1.9, .05, C.steel, .5, 0); return k.pipe([[.4, .45, .2], [.62, .45, .2], [.62, .1, .2]], .07, C.orange, .4); });
+  def('pile', () => K().cube(0, 0, 0, .8, .62, .8, '#C79A62', .15, .03).cube(0, .2, 0, .82, .08, .82, '#8F6A3E', .15, .01).in(.03, .62, .02, .35).cube(0, 0, 0, .62, .5, .62, '#7F8FA6', .3, .05).cube(0, .18, 0, .64, .1, .64, C.teal, .35, .02).out().in(-.02, 1.12, 0, -.2).cube(0, 0, 0, .4, .3, .4, '#E9E2D4', .3, .04).cube(0, .1, 0, .42, .06, .42, C.orange, .35, .01).out());
+  // emplacement réservé à une ligne : tracé au sol à sa couleur, plots et panneau
+  def('lot', i => {
+    const k = K(), c = LINE[i], z = i === 6 ? 4.4 : 1.6; k.cube(.4, 0, 0, 3.9, .03, z * 2 - .1, '#59647A', .15, 0);
+    for (const x of [-1.6, 2.4]) for (const s of [-1, 1]) { const q = x < 0 ? 1 : -1; k.cube(x + q * .35, .03, s * z, .8, .03, .1, c, .3, 0).cube(x, .03, s * (z - .35), .1, .03, .8, c, .3, 0).cyl(x + q * .3, .03, s * (z - .3), .17, .05, C.dark, .2, 10).lathe(x + q * .3, .08, s * (z - .3), [[.13, 0], [.08, .18], [.08, .18, C.white], [.05, .3, C.white], [.05, .3], [0, .42]], C.orange, .2, 10); }
+    k.cyl(.4, .03, -z + .5, .05, .9, C.steel, .5, 8).in(.4, .82, -z + .44, 0, 1, .5).cube(0, 0, 0, 1.1, .62, .07, C.hull, .3, .03).cube(0, .07, -.045, .94, .48, .03, c, .5, .01).cube(0, .14, -.07, .1, .34, .02, C.white, .4, 0).cube(0, .26, -.07, .34, .1, .02, C.white, .4, 0).out();
+    return k.in(1.3, .03, .5, .3).cube(0, 0, 0, .9, .1, .7, '#8F6A3E', .1, .02).cube(-.1, .1, 0, .5, .36, .5, '#7F8FA6', .3, .04).cube(-.1, .2, 0, .52, .1, .52, c, .3, .02).out();
+  });
+
+  // ------------------------------------------------------------------ autour de la station
+  def('rock', v => {
+    const k = K(), a = ['#8D8478', '#7C7A85', '#94806C'][v], b = ['#6E675F', '#605F6B', '#756352'][v], d = ['#A79D8F', '#9896A2', '#AE9A84'][v];
+    k.in(0, 0, 0, v * 1.3, [1.15, .8, .95], .2).ball(0, 0, 0, 1, a, .05, 9).out().in(.62, .2, -.3, v, [1, .8, 1.1]).ball(0, 0, 0, .6, d, .05, 8).out().in(-.6, -.12, .36, 1 + v, [1.1, .85, 1]).ball(0, 0, 0, .66, b, .05, 8).out().ball(.1, -.4, .5, .55, b, .05, 8).ball(-.25, .45, -.35, .42, d, .05, 7);
+    for (const [x, y, z, r] of [[.1, .74, .1, .2], [-.62, .42, -.05, .13], [.7, .62, -.45, .14]]) k.in(x, y, z, 0, 1, 0, x * -.6).cyl(0, 0, 0, r, .05, b, .05, 9).out();
+    if (v === 2) for (const [x, z, h, r] of [[.1, -.75, .9, .5], [-.2, -.7, .6, -.3], [.38, -.62, .55, .9]]) k.in(x, .25, z, r, 1, -.55).lathe(0, 0, 0, [[.1, 0], [.14, h * .7], [0, h]], '#67E0D2', 1.25, 6).out();
+    return k;
+  });
+  def('relic', () => {
+    const k = K(); k.in(0, 0, 0, 0, 1, 0, P / 2).lathe(0, -2, 0, [[0, 0], [.9, 0], [1, .2], [1, 2.9], [.8, 3.2], [.8, 4], [.66, 4], [.66, 3.4], [0, 3.3]], '#B8AFA0', .3, 18).cyl(0, -1.2, 0, 1.04, .3, '#8B6F52', .3, 18).cyl(0, .2, 0, 1.03, .16, '#7D8794', .3, 18).out();
+    k.cube(-.4, 1, 0, .5, .3, .5, C.steel, .4, .04).cyl(-.4, 1.25, 0, .07, .7, C.steel, .5, 8).in(-.4, 2, 0, .8, 1, -.8).lathe(0, 0, 0, [[0, 0], [.6, .14], [1, .5], [.94, .52], [.5, .22], [0, .08]], C.hull2, .3, 20).out();
+    k.in(-.3, 0, 1.1, .1, 1, .12).cube(0, 0, .3, .16, .1, .7, C.steel).in(0, .04, 2.1).cells(1.5, 2.8, 3, 5, '#33488F').out().out(); return k.in(-.3, 0, -1.1, -.25, 1, -.5).cube(0, 0, -.3, .16, .1, .7, C.steel).in(0, .04, -1.5).cells(1.5, 1.6, 3, 3, '#33488F').out().out();
+  });
+  def('anneau', () => {
+    const k = K(); k.ring(0, 0, 0, 7, .5, '#A9A79F', .3, 44, 9, .68).ring(0, .1, 0, 7, .42, '#8C6A4E', .3, 44, 8, .2).ball(0, 0, 0, 1.3, '#BDB8AC', .3, 18).cyl(0, 1, 0, .6, 1.1, '#7D8794', .4, 14).cyl(0, 2.1, 0, .1, 1.5, C.steel, .5, 8);
+    for (let i = 0; i < 4; i++) { const a = .25 + i * 1.25, x = Math.cos(a), z = Math.sin(a); k.rod([x * 1.1, 0, z * 1.1], [x * 6.8, 0, z * 6.8], .16, '#7D8794', .4); k.in(x * 7, -.7, z * 7, -a).cube(0, 0, 0, 1.5, 1.4, 1.9, i % 2 ? '#C9C2B4' : '#9AA3AF', .3, .2).cube(0, 1.2, 0, .9, .4, 1.2, '#8C6A4E', .3, .06).cube(.76, .5, 0, .04, .3, 1.2, '#FFC98A', 1.3, 0).out(); }
+    return k;
+  });
+  def('bouee', () => K().lathe(0, -.5, 0, [[0, 0], [.3, .2], [.42, .5], [.3, .72], [0, .76]], C.orange, .4, 14).ring(0, 0, 0, .42, .07, C.hull, .4, 18, 6).cyl(0, .22, 0, .06, .5, C.steel, .5, 8).ball(0, .8, 0, .14, '#8CF7EA', 2.2, 10));
+
+  // ------------------------------------------------------------------ enseigne : le nom de la station en diodes, 5 × 7 points par lettre
+  const GLYPHS = { A: 'EHHVHHH', B: 'UHHUHHU', C: 'EHGGGHE', D: 'UHHHHHU', E: 'VGGUGGV', F: 'VGGUGGG', G: 'EHGNHHF', H: 'HHHVHHH', I: 'E44444E', J: '72222IC', K: 'HIKOKIH', L: 'GGGGGGV', M: 'HRLLHHH', N: 'HHPLJHH', O: 'EHHHHHE', P: 'UHHUGGG', Q: 'EHHHLID', R: 'UHHUKIH', S: 'FGGE11U', T: 'V444444', U: 'HHHHHHE', V: 'HHHHHA4', W: 'HHHLLLA', X: 'HHA4AHH', Y: 'HHHA444', Z: 'V1248GV',
+    0: 'EHJLPHE', 1: '4C4444E', 2: 'EH1248V', 3: 'V2421HE', 4: '26AIV22', 5: 'VGU11HE', 6: '68GUHHE', 7: 'V124888', 8: 'EHHEHHE', 9: 'EHHF12C', '-': '000V000', '.': '00000CC', ',': '0000C48', '!': '4444404', '?': 'EH12404', "'": 'C480000', ':': '0CC0CC0', '&': 'CIK8LID', '+': '044V440', '/': '0124800', '#': 'AAVAVAA', '*': '04LELA0', '(': '2488842', ')': '8422248', '=': '00V0V00', '%': 'OP248J3', _: '000000V' };
+  const MARKS = { '\u0300': '84', '\u0301': '24', '\u0302': '4A', '\u0303': 'DI', '\u0308': '0A', '\u030a': '4A', '\u030c': 'A4' }, bits = c => parseInt(c, 32);
+  // lettres prêtes à poser : sept rangées, plus deux au-dessus pour un accent et une dessous pour une cédille
+  O.letters = name => {
+    const out = []; for (const c of name.replace(/[’‘]/g, "'").replace(/œ/gi, 'OE').replace(/æ/gi, 'AE').replace(/ß/g, 'SS').toUpperCase().normalize('NFD')) {
+      const last = out[out.length - 1]; if (MARKS[c]) { if (last && last.rows) last.top = MARKS[c]; } else if (c === '\u0327') { if (last && last.rows) last.low = true; } else if (c === ' ') out.push({}); else if (GLYPHS[c]) out.push({ rows: GLYPHS[c] });
+    }
+    while (out.length && !out[0].rows) out.shift(); while (out.length && !out[out.length - 1].rows) out.pop(); return out;
+  };
+  O.signKit = name => {
+    let L = O.letters(name); if (!L.length) L = O.letters(O.SITE.name);
+    const k = K(), up = L.some(l => l.top) ? 2 : 0, down = L.some(l => l.low) ? 1 : 0, cols = L.reduce((n, l) => n + (l.rows ? 6 : 4), -1), p = Math.min(.16, 8 / cols, 1.26 / (7 + up + down)), w = Math.max(4.4, cols * p + .7), h = 1.56;
+    for (const s of [-1, 1]) k.cube(s * (w / 2 - .5), 0, .62, .34, .9, .4, C.dark, .3, .05).cube(s * (w / 2 - .5), 0, .1, .5, .16, 1.5, C.hull2, .3, .04);
+    k.in(0, .2, -.4, 0, 1, .72).cube(0, 0, .1, w, h, .2, C.hull, .35, .07).cube(0, .1, -.01, w - .2, h - .2, .06, C.ink, .5, .02).cube(0, h - .03, .1, w + .1, .1, .3, C.orange, .4, .03).cube(0, -.04, .1, w + .1, .08, .28, C.teal, .4, .03);
+    const row = (x, y, v) => { for (let a = 0; a < 5; a++) if (v & 16 >> a) { let b = a; while (b < 4 && v & 16 >> b + 1) b++; k.cube(x + (a + b + 1) * p / 2, y + p * .07, -.055, (b - a + 1) * p - p * .14, p * .86, .05, '#FFE2AE', 1.9, 0); a = b; } };
+    let x = -cols * p / 2; const y = h / 2 - (7 + up + down) * p / 2;
+    for (const l of L) { if (l.rows) { for (let r = 0; r < 7; r++) row(x, y + (down + 6 - r) * p, bits(l.rows[r])); if (l.top) for (let r = 0; r < 2; r++) row(x, y + (down + 8 - r) * p, bits(l.top[r])); if (l.low) row(x, y, 4); } x += (l.rows ? 6 : 4) * p; }
+    k.out(); for (const s of [-1, 1]) beacon(k, s * (w / 2 - .1), 1.28, .78, '#8CF7EA'); return k;
+  };
 
   // Bibliothèque : chaque maillage est construit à sa première apparition.
   O.Models = class {

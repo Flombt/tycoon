@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &199288214
+--- !u!1 &960049324
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,9 +127,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 199288217}
-  - component: {fileID: 199288216}
-  - component: {fileID: 199288215}
+  - component: {fileID: 960049327}
+  - component: {fileID: 960049326}
+  - component: {fileID: 960049325}
   m_Layer: 0
   m_Name: Jeu
   m_TagString: Untagged
@@ -137,13 +137,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &199288215
+--- !u!114 &960049325
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 199288214}
+  m_GameObject: {fileID: 960049324}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1f6555e6238aa408385d2c652aa44d21, type: 3}
@@ -152,21 +152,21 @@ MonoBehaviour:
   paint: {fileID: 2100000, guid: 7c9b98b4b9a9b4a6d9cd4c28867d316e, type: 2}
   panel: {fileID: 11400000, guid: 34043a61c0a694364981ee0aaea7ff3a, type: 2}
   style: {fileID: 7433441132597879392, guid: 667bb66d93a8344a08e62f68f8147b37, type: 3}
---- !u!81 &199288216
+--- !u!81 &960049326
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 199288214}
+  m_GameObject: {fileID: 960049324}
   m_Enabled: 1
---- !u!4 &199288217
+--- !u!4 &960049327
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 199288214}
+  m_GameObject: {fileID: 960049324}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -175,7 +175,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &628377590
+--- !u!1 &1351481588
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -183,8 +183,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 628377592}
-  - component: {fileID: 628377591}
+  - component: {fileID: 1351481590}
+  - component: {fileID: 1351481589}
   m_Layer: 0
   m_Name: Vue
   m_TagString: Untagged
@@ -192,13 +192,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!20 &628377591
+--- !u!20 &1351481589
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 628377590}
+  m_GameObject: {fileID: 1351481588}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -243,13 +243,13 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &628377592
+--- !u!4 &1351481590
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 628377590}
+  m_GameObject: {fileID: 1351481588}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -262,5 +262,5 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 628377592}
-  - {fileID: 199288217}
+  - {fileID: 1351481590}
+  - {fileID: 960049327}

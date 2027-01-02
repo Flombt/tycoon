@@ -32,7 +32,7 @@ namespace Orbitri.Tests
 
         public static int Run()
         {
-            Tracks(); First(); Flow(); Effects(); Shown(); Purchases(); Launches(); Hand(); Wreck(); Saves(); Away(); Long();
+            Tracks(); First(); New(); Choice(); Arrivals(); Flow(); Effects(); Shown(); Purchases(); Launches(); Hand(); Wreck(); Saves(); Away(); Long();
             Console.WriteLine($"\n{ok} contrôles réussis, {bad} échec(s)");
             return bad > 0 ? 1 : 0;
         }
@@ -59,10 +59,94 @@ namespace Orbitri.Tests
             var g = new Session(S); var s = g.State;
             Test("départ sans gain caché", s.Coins == S.StartingCoins && s.Earned == 0 && s.Sorted == 0 && s.Goal == 0);
             Test("le solde de départ paie une première amélioration", s.Coins >= g.Quote("speed", 0).Cost);
-            Test("une usine déjà en marche", s.Belt.Count >= 4);
             bool soon = false;
             for (int i = 0; i < 20 && !soon; i++) { if (g.Best.Count > 0) soon = true; else Run(g, 1); }
             Test("un premier achat en moins de 20 s", soon);
+        }
+
+        static void New()
+        {
+            Console.WriteLine("Partie neuve : prête et vide, puis première arrivée");
+            var g = new Session(S); var s = g.State;
+            int Inside() => s.Belt.Count + s.Out.Count + s.Lines.Sum(l => l.Hop.Count + l.Slots.Count(x => x != null)) + s.Pads.Sum(p => p.N);
+            Test("rien en route, rien de simulé en cachette", s.Tick == 0 && Inside() == 0 && s.Seed == 20250305 && s.Bays[0].St == 0 && s.Bays[0].Until > s.Bays[0].Way && s.Wreck == null);
+            Test("la Presse, le Portique, l’Envol et l’Incinérateur sont prêts", s.Lines[0].Level == 1 && s.Lines[0].Slots.Count == 1 && s.Pads.Count == 1 && s.Pads[0].St == 0);
+            var at = new Dictionary<string, double>();
+            for (int i = 0; i < 180 * HZ; i++) { g.Step(); foreach (var e in g.Events) { string k = e.Type + (e.Type == "made" ? e.T.ToString() : ""); if (!at.ContainsKey(k)) at[k] = s.Tick / (double)HZ; } g.Events.Clear(); }
+            double At(string k) => at.TryGetValue(k, out var v) ? v : 1e9;
+            Test($"première barge à quai en moins de 5 s ({F2(At("berth"))})", At("berth") < 5);
+            Test($"sans rien acheter : premier objet recyclé à {F2(At("made0"))} s, première fusée à {F2(At("launch"))} s, premier objet brûlé à {F2(At("burn"))} s", Math.Max(Math.Max(At("made0"), At("launch")), At("burn")) < 180 && s.Earned > 0);
+            var h = Session.Complete(S); h.Showcase = false; h.Leave();
+            Test("une nouvelle orbite commence vide aussi", h.State.Tick == 0 && h.State.Belt.Count == 0 && h.State.Out.Count == 0 && h.Events.All(e => e.Type == "season"));
+            Test("une sauvegarde reprend telle quelle", new Session(S, Copy(s)).State.Text() == s.Text());
+        }
+
+        static void Choice()
+        {
+            Console.WriteLine("Premier choix gagnant, prix des achats");
+            long a = 0, b = 0;
+            foreach (uint seed in new uint[] { 20250305, 7, 424242, 99991, 5, 77, 1234, 31337 })
+            {
+                State Play(bool buy) { var g = new Session(S); g.State.Seed = seed; if (buy) Test("le premier achat est proposé au départ", g.Buy(g.Quote("speed", 0))); Run(g, 180); return g.State; }
+                State x = Play(false), y = Play(true);
+                Test($"à 180 s, le premier achat recycle plus et brûle moins, tirage {seed} : {x.Earned} → {y.Earned} pièces, {x.Burnt} → {y.Burnt} brûlés", y.Burnt < x.Burnt && y.Sorted > x.Sorted && y.Earned > x.Earned * .97);
+                a += x.Earned; b += y.Earned;
+            }
+            Test($"à 180 s, il rapporte plus en moyenne : {a} → {b} pièces sur huit tirages", b > a * 1.01);
+            var r = Rich(); double least = 1e9; r.State.Zones = 4;
+            for (int i = 0; i < S.Lines.Length; i++) foreach (string k in new[] { "level", "speed", "fare" }) { var q = r.Quote(k, i); if (q.Cost > 0) least = Math.Min(least, q.Cost / (double)r.Fare(i)); }
+            Test($"un achat coûte au moins {F2(least)} fois le gain d’un objet", least >= 5);
+        }
+
+        static void Arrivals()
+        {
+            Console.WriteLine("Arrivées : irrégulières, jamais arrêtées ; la station se vide");
+            foreach (var (dock, zones, seed) in new[] { (1, 1, 20250305u), (2, 1, 20250305u), (3, 2, 20250305u), (5, 3, 20250305u), (10, 4, 20250305u), (10, 4, 7u) })
+            {
+                int k = Math.Min(5, dock); var g = Session.Complete(S); var s = g.State; var born = new Dictionary<long, long>(); string name = $"quai {dock}, tirage {seed}";
+                s.Seed = seed; s.Dock.Level = dock; s.Scanner.Level = s.Pad.Level = k; s.Zones = zones; s.Belt.Clear(); s.Out.Clear();
+                for (int i = 0; i < s.Lines.Length; i++) { bool open = S.Lines[i].Zone < zones; var l = s.Lines[i]; l.Level = open ? k : 0; l.Hop.Clear(); l.Slots = Enumerable.Repeat<Job>(null, open ? S.Slots[k - 1] : 0).ToList(); }
+                s.Pads = Enumerable.Range(0, S.Pad.Pads[k - 1]).Select(_ => new Pad()).ToList(); s.Bays = Enumerable.Range(0, S.Dock.Bays[dock - 1]).Select(i => new Bay { Until = s.Tick + 20 + 50 * i }).ToList();
+                List<long> All() => s.Belt.Select(b => b.Id).Concat(s.Out.Select(o => o.Id)).Concat(s.Lines.SelectMany(l => l.Hop.Select(h => h.Id).Concat(l.Slots.Where(x => x != null).Select(p => p.Id)))).ToList();
+                int n = s.Bays.Count, empty = 0; int[] was = new int[n], had = new int[n]; long gap = 0, last = s.Tick, longest = 0; var gone = new List<long>();
+                for (int i = 0; i < 1800 * HZ; i++)
+                {
+                    g.Step(); g.Events.Clear();
+                    for (int j = 0; j < n; j++)
+                    {
+                        var b = s.Bays[j];
+                        if (b.St == 1 && was[j] != 1) { gone.Add(s.Tick - last); gap = Math.Max(gap, s.Tick - last); last = s.Tick; had[j] = b.Left; }
+                        if (b.St == 2 && was[j] != 2 && had[j] - b.Left < 1) empty++;
+                        was[j] = b.St;
+                    }
+                    foreach (long id in All()) { if (!born.ContainsKey(id)) born[id] = s.Tick; longest = Math.Max(longest, s.Tick - born[id]); }
+                }
+                Test($"{name} : {F2(gap / (double)HZ)} s au plus sans arrivée en trente minutes", gap <= 45 * HZ && gone.Count > 90);
+                Test($"{name} : arrivées irrégulières", gone.Distinct().Count() > 25);
+                Test($"{name} : aucune barge n’accoste pour rien", empty == 0);
+                Test($"{name} : aucun objet sans fin, {longest / HZ} s au plus", longest < 180 * HZ);
+                foreach (var b in s.Bays) { b.St = 0; b.Until = 1000000000000; }
+                int t = 0; while ((All().Count > 0 || s.Pads.Any(p => p.N > 0)) && t < 900 * HZ) { g.Step(); g.Events.Clear(); t++; }
+                Test($"{name} : entrées arrêtées, tout est parti en {t / HZ} s", t < 900 * HZ);
+            }
+            {
+                var g = Session.Complete(S); var s = g.State; var P = g.Plan;
+                double Mean() { double n = 0; for (int i = 0; i < 400; i++) n += g.Gap(); return n / 400; }
+                s.Belt.Clear(); double calm = Mean(); for (double u = P.Scan; u > P.Bay[3]; u -= S.Belt.Gap) s.Belt.Add(new Item { Id = 1000000 + s.Belt.Count, S = u, O = u, F = -1 });
+                Test("tapis plein : les barges s’espacent", Mean() > calm + 45);
+                var h = Rich(); var q = h.State; long last = 0, gap = 0; int berths = 0;
+                string At(int n) => string.Join("|", q.Bays.Take(n).Select(b => $"{b.St},{b.Until},{b.Left},{b.Next}"));
+                for (int l = 1; l <= 10; l++)
+                {
+                    for (int i = 0; i < 60 * HZ; i++) { h.Step(); foreach (var e in h.Events) if (e.Type == "berth") { gap = Math.Max(gap, q.Tick - last); last = q.Tick; berths++; } h.Events.Clear(); }
+                    if (l == 10) break;
+                    h.Buy(h.Quote("level", What.Dock)); foreach (string k in new[] { "level", "speed" }) h.Buy(h.Quote(k, What.Scanner));
+                    int n = q.Bays.Count; string at = At(n); q.Dock.Finish = q.Tick; h.Works(); Test($"agrandir vers {l + 1} ne déplace aucune barge", q.Dock.Level == l + 1 && at == At(n));
+                }
+                Test($"les barges continuent pendant les travaux ({berths} accostages, {gap / HZ} s au plus entre deux)", gap <= 45 * HZ);
+                bool Row(double[] list, double step) => Enumerable.Range(1, list.Length - 1).All(i => Math.Abs(list[i] - list[i - 1] - step) < 1e-9);
+                Test("quais et pas de tir ouverts en rangée, du plus près au plus loin", Row(S.Bays, -4.6) && Row(S.Pads, 5) && Enumerable.Range(1, 9).All(i => S.Dock.Bays[i] >= S.Dock.Bays[i - 1]));
+            }
         }
 
         static void Flow()
@@ -216,7 +300,7 @@ namespace Orbitri.Tests
         static void Hand()
         {
             Console.WriteLine("Tri à la main");
-            var g = new Session(S); var s = g.State;
+            var g = Run(new Session(S), 9); var s = g.State;
             Item it = s.Belt.Find(b => b.K != 0), raw = s.Belt.Find(b => b.K == 0); long coins = s.Coins;
             if (raw != null) Test("pas avant le portique", g.Salvage(raw.Id) == null);
             var got = g.Salvage(it.Id);
@@ -255,6 +339,10 @@ namespace Orbitri.Tests
             Test("une partie du 31/12 s’ouvre telle quelle", t != null && t.Coins == 6485050 && t.Zones == 3 && t.Sorted == 1101 && then.BoostLeft == 1799 && then.WorksLeft(2) == 11);
             Run(then, 12); Test("ses travaux se terminent, rien n’est perdu", t.Lines[2].Finish == 0 && then.BoostLeft == 1787 && t.Coins >= 6485050);
             Run(then, 600); long n0 = t.Id; Run(then, 900); Test($"elle suit les nouveaux débits ({(t.Id - n0) / 15.0:0.0} par min)", t.Sorted > 1500 && (t.Id - n0) / 15.0 > 100);
+            // partie du 01/01/2027, avant la station vide au départ et les arrivées irrégulières : barges à quai et en route
+            past.Map["x.a"] = System.IO.File.ReadAllText(file.Replace("avant.txt", "avant-3.txt")); var now = new Store(past, "x").Load(s => new Session(S, s)); var q = now?.State;
+            Test("une partie du 01/01 s’ouvre telle quelle, tapis et barges compris", q != null && q.Coins == 39759177 && q.Zones == 3 && q.Sorted == 432 && q.Belt.Count == 28 && q.Id == 622 && q.Bays.Count == 2);
+            Run(now, 600); Test("elle continue, les barges reviennent", q.Sorted > 432 + 100 && q.Id > 622 + 100 && q.Coins > 39759177);
             Session g = Grow(Rich(), 45), h = new Session(S, Copy(g.State));
             Run(g, 200); Run(h, 200);
             Test("la partie reprise suit exactement la même route", g.State.Text() == h.State.Text());

@@ -10,21 +10,29 @@ import shutil
 import sys
 
 KIT = Path(__file__).resolve().parent
+if str(KIT) not in sys.path:
+    sys.path.insert(0, str(KIT))
 
 
 def cites(conf):
     noms = set()
     for r in conf.get("recettes", []):
-        for liste in ("coeur", "lisiere", "tapis", "roches"):
+        for liste in ("coeur", "lisiere", "tapis", "roches", "culture"):
             noms |= {p["m"] for p in r.get(liste, [])}
     for s in conf.get("secteurs", []):
-        for liste in ("isoles", "raccord"):
+        for liste in ("isoles", "raccord", "bois", "oree", "sousBois"):
             noms |= {p["m"] for p in s.get(liste, [])}
     return noms | {p["m"] for p in conf.get("poses", []) if p.get("m")}
 
 
-def verifier_recette(conf):
-    """Contrôler une recette du catalogue avant de lancer Blender, sans charger Unity."""
+def milieux():
+    """noms acceptés par ambiance.paysage"""
+    import compositions
+    return tuple(compositions.MILIEUX)
+
+
+def verifier_recette(conf, locaux=()):
+    """Contrôler une recette avant de lancer Blender, sans charger Unity. locaux : plantes modélisées pour ce jeu."""
     if not isinstance(conf, dict) or conf.get("schema") != 1:
         raise ValueError("Schéma de paysage inconnu")
 
@@ -47,9 +55,13 @@ def verifier_recette(conf):
     if references - recettes:
         raise ValueError("Recettes absentes · " + ", ".join(sorted(references - recettes)))
     connus = {m["id"] for m in json.loads((KIT / "bibliotheque.json").read_text(encoding="utf-8"))["modeles"]}
-    absents = {m for m in cites(conf) if m not in connus or not (KIT / "Modeles" / f"{m}.fbx").is_file()}
+    absents = {m for m in cites(conf) - set(locaux) if m not in connus or not (KIT / "Modeles" / f"{m}.fbx").is_file()}
     if absents:
         raise ValueError("Modèles de paysage absents · " + ", ".join(sorted(absents)))
+    import compositions
+    soucis = compositions.defauts(conf)      # vide, répétition ou tampon : refusé avant Unity
+    if soucis:
+        raise ValueError("Paysage bâclé · " + " ; ".join(soucis[:6]))
 
 
 def melanger(a, b, part):
@@ -57,17 +69,18 @@ def melanger(a, b, part):
     return "#" + "".join(f"{round(x + (y - x) * part):02X}" for x, y in zip(*c))
 
 
-def depart(palette, orbital=False, sol=None):
-    """Première composition d'un jeu neuf : secteurs et silhouettes, sans les eaux, les groupes ni les vues propres à une autre carte.
-    Rien pour la neige ni pour un site sans terre : aucun modèle du kit ne leur convient encore.
+def depart(palette, orbital=False, sol=None, milieu=None):
+    """Première composition d'un jeu neuf : forêts, lisières, clairières, cultures et repères de son milieu, sans rien de propre
+    à une autre carte. Rien pour un site sans terre. milieu : choix du concept (ambiance.paysage), sinon celui de la palette.
     sol : couleur du sous-bois du jeu, dont les prairies et la lande sont tirées."""
-    nom = {"lagon": "salines-du-phare", "desert": "salines-du-phare", "foret": "massif-calcaire", "ferme": "massif-calcaire", "fete": "massif-calcaire"}.get(palette)
-    if orbital or nom is None:
+    import compositions
+    milieu = milieu or compositions.PALETTES.get(palette)
+    if orbital or milieu is None:
         return None
-    conf = json.loads((KIT / "Configurations" / f"{nom}.json").read_text(encoding="utf-8"))
-    conf.update(nom=f"Départ · {conf['nom']}", nappes=[], poses=[], retouches=[], vues=[])
-    if sol:
-        conf["sol"].update(prairie=melanger(sol, "#E8EBAE", .36), lande=melanger(sol, "#E2D392", .78))
+    conf = compositions.composition(milieu)
+    conf["nom"] = f"Départ · {conf['nom']}"
+    if sol and conf["sol"].get("prairie"):
+        conf["sol"].update(prairie=melanger(sol, conf["sol"]["prairie"], .55), lande=melanger(sol, conf["sol"]["lande"], .85))
     return conf
 
 

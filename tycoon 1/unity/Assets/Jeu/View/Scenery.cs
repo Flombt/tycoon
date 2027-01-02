@@ -1,5 +1,5 @@
 // Le paysage et la cour : collines, bosquets, village, champs, puis ce qui occupe le terrain en attendant les bâtiments.
-// Propre à la version Unity. Rien ici ne touche aux règles : tout se retire quand l'usine a besoin de la place.
+// Le web a le même dans js/view/scenery.js. Rien ici ne touche aux règles : tout se retire quand l'usine a besoin de la place.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -49,11 +49,17 @@ namespace Usine
             House(o, 72, 10.5, 7.5, 5, "#c9563f", "#6b4a3a"); o.Paint("#dfe6ec", gloss: .6).Cylinder(78.4, 0, 11, 1.4, 5.4, 16).Sphere(78.4, 5.4, 11, 1.4, .9, 16, 0, Math.PI / 2);
             foreach (var (x, z) in Mills) { double y = Rise(x, z); o.Paint("#f4f6f5").Cylinder(x, y - .2, z, .42, 10.4, 12, .22).Box(x, y + 10, z - .1, .7, .6, 1.3, .15); }
             // Rochers et fleurs des champs.
-            for (int k = 0; k < 46; k++)
+            // Des chaos de quatre à sept blocs, et non un caillou de temps en temps.
+            for (int k = 0; k < 40; k++)
             {
-                double x = -98 + Noise(k, 21) * 166, z = -62 + Noise(k, 22) * 128; if (!Wild(x, z, 2.5) || Owner(x, z, 3) == 0) continue;
-                if (Owner(x, z, 3) > 0) continue;
-                double y = Rise(x, z), s = .5 + Noise(k, 23) * .7; o.Paint("#a7afb3").Sphere(x, y, z, s, s * .7, 7).Paint("#bcc3c5").Sphere(x + s * .8, y, z + .2, s * .55, s * .4, 6);
+                double cx = -125 + Noise(k, 21) * 225, cz = -84 + Noise(k, 22) * 175; if (!Wild(cx, cz, 4) || Owner(cx, cz, 4.5) >= 0) continue;
+                int n = 4 + (int)(Noise(k, 24) * 4);
+                for (int j = 0; j < n; j++)
+                {
+                    double a = j * 2.4 + k, r = j == 0 ? 0 : .9 + j * .28, x = cx + Math.Cos(a) * r, z = cz + Math.Sin(a) * r, s = (j == 0 ? 1.25 : .45 + Noise(k, j + 60) * .45) * (.8 + Noise(k, 23) * .6);
+                    o.Paint(j % 3 == 0 ? "#a7afb3" : j % 3 == 1 ? "#bcc3c5" : "#929ca1").Sphere(x, Rise(x, z) - .08, z, s, s * (.6 + Noise(j, k) * .35), 7);
+                }
+                o.Paint("#5fae54", sway: .15); for (int j = 0; j < 4; j++) o.Sphere(cx + Math.Cos(j * 1.7) * 2.3, Rise(cx, cz) + .1, cz + Math.Sin(j * 1.7) * 2.2, .4, .3, 6);
             }
         }
         static readonly (double x, double z)[] Mills = { (8, 74), (80, 30), (-70, 72) };
@@ -87,19 +93,23 @@ namespace Usine
             foreach (var (mx, mz) in Mills) if (Js.Hypot(x - mx, z - mz) < 2 + r) return false;
             return !(x > 66 - r && x < 81 + r && z > 7 - r && z < 14 + r) && Js.Hypot((x - PondX) / 7.4, (z - PondZ) / 5) > 1;
         }
+        static readonly int[] Lone = { 0, 7, 4, 1, 6 };
+        static double Mass(double x, double z) => Soft(x / 24 + 40, z / 24 + 11) * .68 + Soft(x / 8 + 3, z / 8 + 70) * .32;
         static readonly int[][] Groves = { new[] { 2, 2, 9, 2, 3 }, new[] { 0, 1, 0, 3, 5 }, new[] { 4, 4, 3, 0, 4 }, new[] { 6, 0, 3, 1, 7 }, new[] { 5, 1, 5, 3, 0 } };
 
         void Forest()
         {
-            for (int a = 0; a < 72; a++) for (int b = 0; b < 66; b++)
+            // Des forêts serrées, des lisières de buissons et de jeunes arbres, de vraies clairières avec un grand arbre seul.
+            for (int a = 0; a < 98; a++) for (int b = 0; b < 90; b++)
             {
-                double r = Noise(a, b), x = -165 + a * 4.4 + (Noise(b, a) - .5) * 3.4, z = -130 + b * 4.4 + (Noise(a + 9, b + 5) - .5) * 3.4;
-                bool far = x < -112 || x > 88 || z < -70 || z > 74;
-                double dense = Soft(x / 17 + 40, z / 17 + 11), want = far ? .74 : dense < .3 ? .9 : dense < .5 ? .58 : .2;
-                if (r < want || !Wild(x, z, .6)) continue;
+                double r = Noise(a, b), x = -165 + a * 3.2 + (Noise(b, a) - .5) * 2.2, z = -130 + b * 3.2 + (Noise(a + 9, b + 5) - .5) * 2.2;
+                double mass = Mass(x, z); bool deep = mass > .505, edge = !deep && mass > .455;
+                if (r < (deep ? .1 : edge ? .5 : .965) || !Wild(x, z, .6)) continue;
                 int zone = Owner(x, z, 1.4); if (zone == 0) continue;
+                if (edge) { bool low = Noise(a * 5, b * 3) < .6; trees.Add(new Tree { x = x, z = z, y = Rise(x, z), zone = zone, kind = low ? 3 : Noise(b, a * 2) < .5 ? 0 : 4, s = low ? .8 + r * .5 : .55 + r * .25, turn = r * Tau }); continue; }
+                if (!deep) { trees.Add(new Tree { x = x, z = z, y = Rise(x, z), zone = zone, kind = Lone[(a + b) % Lone.Length], s = 1.35 + Noise(b, a) * .4, turn = r * Tau }); continue; }
                 var grove = Groves[Math.Min(4, (int)(Soft(x / 21 + 7, z / 21 + 90) * 7.4 - 1.2 < 0 ? 0 : Soft(x / 21 + 7, z / 21 + 90) * 7.4 - 1.2))];
-                trees.Add(new Tree { x = x, z = z, y = Rise(x, z), zone = zone, kind = grove[(int)(Noise(a * 3, b * 7) * 5)], s = .8 + Noise(b * 5, a) * .6, turn = r * Tau });
+                trees.Add(new Tree { x = x, z = z, y = Rise(x, z), zone = zone, kind = grove[(int)(Noise(a * 3, b * 7) * 5)], s = 1.05 + Noise(b * 5, a) * .7, turn = r * Tau });
             }
         }
 
@@ -155,6 +165,10 @@ namespace Usine
             return o.At();
         }
 
+        // Voitures parties avant l'ouverture d'un atelier : elles finissent leur ancien trajet, qui reste libre jusqu'à leur passage.
+        static IEnumerable<Car> Late(FactorySession g) => g.state.cars.Where(c => c.phase == CarPhase.Flow && c.goal != g.NextGoal(c.from));
+        string Works(FactorySession g) => string.Join(",", site.facilities.Select((f, i) => g.Slots(i) + "." + g.Level(i) + (g.Building(i) ? "b" : ""))) + "/" + g.state.zones;
+        internal string YardKey(FactorySession g) => Works(g) + "/" + g.StallCount + (g.state.parkingAt != 0 ? "b" : "") + "/" + string.Join(",", Late(g).Select(c => c.from * 100 + c.goal).Distinct().OrderBy(k => k));
         // Tout ce qui roule aujourd'hui, pour ne rien poser sur une voie.
         List<Line> Ways(FactorySession g)
         {
@@ -165,12 +179,13 @@ namespace Usine
                 lines.Add(L.Route(i, g.NextGoal(i)));
                 if (i != g.batch) for (int k = 0; k < g.Slots(i); k++) { lines.Add(L.Access(i, k)); lines.Add(L.Leave(i, k)); }
             }
+            foreach (var c in Late(g)) lines.Add(L.Route(c.from, c.goal));
             int n = g.StallCount; lines.Add(L.ToStall(Math.Min(20, n) - 1)); lines.Add(L.FromStall(Math.Min(20, n) - 1)); if (n > 20) { lines.Add(L.ToStall(n - 1)); lines.Add(L.FromStall(n - 1)); }
             return lines;
         }
 
         // La cour : îlots plantés, conteneurs, palettes, pneus, là où il ne passe et ne se construit rien.
-        Shape Yard(FactorySession g)
+        internal Shape Yard(FactorySession g)
         {
             var o = new Shape(); const double Step = 4.3; var s = g.state;
             var ways = new HashSet<(int, int)>(); const double Cell = 1;
@@ -191,6 +206,7 @@ namespace Usine
             }
             var areas = new List<double[]> { new[] { 2.0, 45, -24.6, -7.4 }, new[] { -7.0, 2, -24.6, -20.3 } };
             for (int k = 0; k < s.zones && k < 4; k++) areas.AddRange(site.zones[k].land);
+            areas.Add(new[] { -43.0, -27.2, -20.6, -7.4 }); if (s.zones > 4) areas.Add(new[] { -36.6, -20.6, -7.4, 42 });      // à l'ouest de l'accueil ; entre l'usine et le circuit
             foreach (var l in areas)
             {
                 int nx = Math.Max(1, (int)((l[1] - l[0]) / Step)), nz = Math.Max(1, (int)((l[3] - l[2]) / Step)); double dx = (l[1] - l[0]) / nx, dz = (l[3] - l[2]) / nz;
@@ -202,7 +218,25 @@ namespace Usine
                     if (pick < .52) Island(o, x, z, Math.Abs(seed) * 4 + (a + 2 * b) % 4, 1.75); else if (pick < .92) Stock(o, x, z, Math.Abs(seed) * 5 + (2 * a + 3 * b) % 5);
                 }
             }
+            // Le parc a ses arbres : un alignement le long de la clôture, là où rien ne roule.
+            int rank = 0; for (double x = 4.1; x < 1 + Math.Min(20, n) * site.parking.stall - 1; x += 4.2) { o.At(x, 0, -6.72).Paint(Kerb).Slab(-.6, -.42, .6, .42, .06, .1, .2).At(); Plant(o, x, -6.72, .78, rank++); }
             return o.At();
+        }
+        static readonly (string, string)[] Leaves = { ("#4fae52", "#6cc766"), ("#3d9c5a", "#5dbb72"), ("#e58cb0", "#f6b3cc"), ("#7dbb4a", "#9ad160") };
+        static void Plant(Shape o, double x, double z, double s, int k)
+        {
+            var (low, high) = Leaves[k % Leaves.Length]; o.Paint("#8a5a3a").Cylinder(x, .06, z, .1 * s, 1.1 * s, 7, .07 * s, false).Paint(low, sway: .5).Sphere(x, 1.6 * s, z, .72 * s, .7 * s, 9).Paint(high, sway: .7).Sphere(x + .17 * s, 2.05 * s, z - .1 * s, .5 * s, .48 * s, 8);
+        }
+        // Le circuit dans son bois : rangs serrés derrière la tribune, bosquets aux quatre coins, buissons au pied.
+        static void Glade(Shape o)
+        {
+            int k = 0;
+            void Copse(double x0, double x1, double z0, double z1, double step)
+            {
+                for (double x = x0; x <= x1; x += step) for (double z = z0; z <= z1; z += step) { k++; double a = x + (Noise(k, 51) - .5) * step * .8, b = z + (Noise(k, 52) - .5) * step * .8; if (Noise(k, 53) < .12) continue; Plant(o, a, b, 1.25 + Noise(k, 54) * .8, Noise(k, 55) < .1 ? 2 : k % 2 == 0 ? 1 : k % 3 == 0 ? 3 : 0); if (k % 3 == 0) o.Paint("#5dba5a", sway: .2).Sphere(a + 1.1, .25, b - .9, .5, .36, 8); }
+            }
+            Copse(-80, -42, 35.4, 41, 2.5); Copse(-81, -78.6, 25, 33, 2.4); Copse(-42.5, -38, 27, 33, 2.4); Copse(-81, -79.4, 3.2, 8, 2.3); Copse(-41, -38.5, 3.4, 5.4, 2.3);
+            Copse(-77, -66, -8, -1.5, 2.3); Copse(-58, -50, -11, -4.5, 2.2); Copse(-64, -61, -14, -11, 2.2);              // le pré entre le circuit et la route : deux bois et une clairière
         }
         static readonly string[] Boxes = { "#e5744c", "#2f7fc4", "#f0a02e", "#23a6a0", "#8a97a4", "#c9563f" };
         static void Island(Shape o, double x, double z, int seed, double r)

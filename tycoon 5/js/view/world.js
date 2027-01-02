@@ -10,12 +10,31 @@
 
   const DECOR = [
     // [modèle, x, y, z, angle, module]
-    ['garden', -6.55, 0, 7.2, 0, 0], ['tank', -6.7, 0, 11.3, 0, 0], ['garden', -6.55, 0, 15.2, 0, 0], ['crate', -6.7, 0, 18.6, .2, 0], ['crate', -6.5, 0, 19.7, -.1, 0], ['tank', -6.7, 0, 22, 0, 0],
-    ['garden', 6, 0, 5.4, 0, 0], ['crate', 6.1, 0, 9, .1, 0], ['tank', 6.1, 0, 11.6, 0, 0], ['lamp', 4.5, 0, 7.6, P / 2, 0], ['lamp', -4.75, 0, 12.6, P / 2, 0], ['lamp', 4.5, 0, 13.6, P / 2, 0], ['lamp', -4.75, 0, 5.2, P / 2, 0],
+    ['garden', -6.55, 0, 7.2, 0, 0], ['tank', -6.7, 0, 11.3, 0, 0], ['pins', -6.55, 0, 14.4, 0, 0], ['crate', -6.7, 0, 18.3, .2, 0], ['pile', -6.55, 0, 19.35, -.1, 0], ['crate', -6.75, 0, 20.3, .05, 0], ['tank', -6.7, 0, 22, 0, 0],
+    ['potager', 6, 0, 5.4, 0, 0], ['pile', 6.1, 0, 8.9, .1, 0], ['silo', 6.1, 0, 11.6, 0, 0], ['tank', 6.1, 0, 13, 0, 0], ['lamp', 4.5, 0, 7.6, P / 2, 0], ['lamp', -4.75, 0, 12.6, P / 2, 0], ['lamp', 4.5, 0, 13.6, P / 2, 0], ['lamp', -4.75, 0, 5.2, P / 2, 0],
     ['dome', 0, 0, 21.4, 0, 0], ['crate', 1.9, 0, .2, .3, 0], ['crate', 1.6, 0, 1.4, -.1, 0], ['crate', 1.75, .74, .6, .5, 0], ['wing', -7.7, .1, 13, 0, 0], ['wing', 7.1, .1, 9, P, 0],
-    ['garden', 10, 0, 28.2, P / 2, 1], ['tank', 14.2, 0, 28.3, 0, 1], ['garden', 18.4, 0, 28.2, P / 2, 1], ['crate', 9.4, 0, 16.7, .2, 1], ['crate', 10.5, 0, 16.6, -.1, 1], ['garden', 15, 0, 16.9, P / 2, 1], ['tank', 21.2, 0, 23.6, 0, 1], ['tank', 22.7, 0, 22.2, 0, 1], ['lamp', 12.5, 0, 17.4, 0, 1], ['lamp', 12.5, 0, 27.5, 0, 1], ['wing', 20.4, .1, 15.5, -P / 2, 1],
-    ['dome', 30.5, 0, 24.8, 0, 2], ['garden', 36.3, 0, 24, 0, 2], ['tank', 36.4, 0, 28.4, 0, 2], ['garden', 36.3, 0, 35.8, 0, 2], ['crate', 36.2, 0, 40.4, .2, 2], ['crate', 24.6, 0, 33, .1, 2], ['garden', 24.7, 0, 37.4, 0, 2], ['lamp', 24.7, 0, 35.2, P / 2, 2], ['lamp', 36.6, 0, 32.4, P / 2, 2], ['wing', 37.7, .1, 32, P, 2], ['wing', 23.3, .1, 41, 0, 2],
-    ['dome', 28.4, 0, 53.6, 0, 3], ['garden', 14, 0, 59.2, P / 2, 3], ['tank', 18.4, 0, 59.3, 0, 3], ['garden', 23, 0, 59.2, P / 2, 3], ['tank', 10.6, 0, 53.4, 0, 3], ['garden', 14, 0, 47.9, P / 2, 3], ['crate', 19.4, 0, 47.7, .2, 3], ['lamp', 16.8, 0, 48.6, 0, 3], ['lamp', 27.5, 0, 59.2, 0, 3], ['wing', 2.5, .1, 55, 0, 3], ['wing', 38.9, .1, 54, P, 3],
+    ['garden', 10, 0, 28.2, P / 2, 1], ['tank', 14.2, 0, 28.3, 0, 1], ['pins', 18, 0, 28.2, P / 2, 1], ['pile', 9.4, 0, 16.7, .2, 1], ['crate', 10.5, 0, 16.6, -.1, 1], ['potager', 15, 0, 16.9, P / 2, 1], ['silo', 21.2, 0, 23.6, 0, 1], ['tank', 22.7, 0, 22.2, 0, 1], ['lamp', 12.5, 0, 17.4, 0, 1], ['lamp', 12.5, 0, 27.5, 0, 1], ['wing', 20.4, .1, 15.5, -P / 2, 1],
+    ['dome', 30.5, 0, 24.8, 0, 2], ['garden', 36.3, 0, 24, 0, 2], ['silo', 36.4, 0, 28.4, 0, 2], ['potager', 36.3, 0, 35.8, 0, 2], ['crate', 36.2, 0, 40.4, .2, 2], ['pile', 24.6, 0, 33, .1, 2], ['pins', 24.7, 0, 37.4, 0, 2], ['lamp', 24.7, 0, 35.2, P / 2, 2], ['lamp', 36.6, 0, 32.4, P / 2, 2], ['wing', 37.7, .1, 32, P, 2], ['wing', 23.3, .1, 41, 0, 2],
+    ['dome', 28.4, 0, 53.6, 0, 3], ['pins', 14, 0, 59.2, P / 2, 3], ['silo', 18.4, 0, 59.3, 0, 3], ['garden', 23, 0, 59.2, P / 2, 3], ['tank', 10.6, 0, 53.4, 0, 3], ['potager', 14, 0, 47.9, P / 2, 3], ['pile', 19.4, 0, 47.7, .2, 3], ['lamp', 16.8, 0, 48.6, 0, 3], ['lamp', 27.5, 0, 59.2, 0, 3], ['wing', 2.5, .1, 55, 0, 3], ['wing', 38.9, .1, 54, P, 3],
+  ];
+  // Autour de la station, sous le pont : groupes denses aux bords effilés, trouées, grands repères au loin. [modèle, x, y, z, angle, taille, bascule]
+  const SPACE = [
+    ['rock:0', -25, -14, 27, .3, 3.4, .1], ['rock:1', -20.4, -15, 31.5, 1.4, 2.2, .3], ['rock:2', -21, -13.4, 24, 2.2, 1.7, 0], ['rock:1', -29.5, -16, 33, .8, 2.6, .2], ['rock:0', -16.8, -14, 27.8, 2.9, 1, .4], ['rock:0', -26, -14, 20.6, 4, 1.2, 0], ['rock:1', -31, -15, 23.5, 5, 1.4, .3], ['rock:2', -24.5, -16, 37.5, 1, 1.3, .2], ['rock:0', -18, -15, 37.6, .5, .7, 0], ['rock:1', -14.6, -14, 32, 2, .55, .2],
+    ['relic', 18, -11, 13.4, .7, 1.25, .25], ['rock:2', 23.4, -13, 19, .4, 1.5, .1], ['rock:0', 26, -14, 15, 1.7, 2.1, .2], ['rock:1', 13.4, -13, 20.6, 3, 1, 0], ['rock:1', 28.6, -14, 20.4, .2, .9, .3], ['rock:0', 21.6, -13, 8.6, 2.4, .7, 0],
+    ['anneau', 20, -24, 74, .5, 1.25, .3], ['rock:1', 8, -25, 80, 1, 2.8, .2], ['rock:0', 3, -24, 76, 2, 1.6, 0], ['rock:2', 33, -25, 82, .2, 2, .3], ['rock:0', 37.6, -24, 77, 4, 1.1, 0],
+    ['rock:1', 12, -13, 49, 1.2, 2.4, .1], ['rock:0', 17, -14, 52, .3, 1.5, .3], ['rock:2', 8, -13, 53, 2.6, 1.2, 0], ['rock:0', 7.4, -14, 46.4, 3.6, .8, .2],
+    ['rock:0', 27, -12, -4, 1, 2.2, .2], ['rock:1', 31.5, -13, .6, 2.1, 1.4, 0], ['rock:2', 23.4, -12, -7.6, .6, 1, .1], ['rock:1', 33, -12, -7, 4, .8, .3],
+    ['anneau', 62, -26, 52, 2.4, 1.1, .35], ['rock:0', 53, -20, 34, .4, 3, .1], ['rock:1', 57, -21, 28, 1.8, 1.9, .3], ['rock:2', 49, -20, 28.6, 3, 1.3, 0], ['rock:0', -20, -22, 64, 1.2, 2.6, .2], ['rock:1', -14.6, -23, 69, .2, 1.6, 0], ['rock:2', -24, -22, 70, 2, 1.1, .1],
+  ];
+  // à l'arrêt, chacun son geste : bras gauche, bras droit, écart gauche, écart droit
+  const REST = [
+    t => [.15, 2.5, .12, .3 + Math.sin(t * 6) * .35],                 // salue
+    t => [1.15, 1.25 + Math.sin(t * 9) * .14, -.25, -.25],            // note sur sa tablette
+    t => [.25, .25, .8, .8],                                          // regarde le tapis, bras écartés
+    t => [.1, 1.5 + Math.sin(t * 1.5) * .12, .12, .1],                // montre du doigt
+    t => [.1, 2.25, .15, -.3],                                        // scrute au loin, main en visière
+    t => [2.75 + Math.sin(t * 2) * .2, 2.75 + Math.sin(t * 2) * .2, .4, .4],      // s'étire
+    t => [.9, 1 + Math.abs(Math.sin(t * 5)) * .8, 0, 0],              // tape du marteau
   ];
   // rondes de l'équipe : dans les passages laissés libres par les tapis
   const WALKS = [
@@ -30,11 +49,13 @@
     { glow: [1, .6, .86], ambient: [.64, .56, .7], sea: [.42, .34, .62], land: [.84, .62, .74], cloud: [1, .97, 1], air: [1, .68, .92], deep: [.16, .12, .34] },
   ];
 
+  O.SIGN = [1, 0, -3.35];
   O.World = class {
     constructor(stage) {
       this.stage = stage; this.lib = new O.Models(stage); this.parts = []; this.fly = []; this.photos = {};
-      this.particles = true; this.calm = false; this.flash = {}; this.pop = {}; this.grabs = []; this.look = Object.assign({ dirt: 1 }, O.LOOKS[0]);
-      this.junk = Array.from({ length: 170 }, (_, i) => ({ x: rnd(i) * 130, y: -4.5 - rnd(i + 500) * 15, z: rnd(i + 900) * 118 - 32, k: `deb${i % 7}${i % 3}`, s: 1.1 + rnd(i + 70) * 2.1, v: .25 + rnd(i + 33) * .6, a: rnd(i + 5) * 6 }));
+      this.name = S.name; this.particles = true; this.calm = false; this.flash = {}; this.pop = {}; this.grabs = []; this.look = Object.assign({ dirt: 1 }, O.LOOKS[0]);
+// Les débris dérivent en bancs : serrés au cœur, clairsemés au bord. Nettoyer l'orbite les éclaircit un par un.
+      this.junk = Array.from({ length: 170 }, (_, i) => { const c = i % 14, r = Math.pow(rnd(i + 210), 1.5) * 8, a = rnd(i + 420) * 6.283; return { c: rnd(c * 3 + 1) * 170, x: Math.cos(a) * r * 1.9, y: -5 - rnd(c + 40) * 4 - rnd(i + 500) * 2, z: -32 + ((c * 5) % 14 + rnd(c + 60) * .6) * 8.4 + Math.sin(a) * r * .8, k: `deb${i % 7}${i % 3}`, s: 1 + (1 - r / 8) * 1.5 + rnd(i + 70), v: .2 + rnd(c + 33) * .3, a: rnd(i + 5) * 6 }; });
     }
     bind(game) {
       this.game = game; const s = game.state; this.plan = game.plan; this.fresh = 0;
@@ -109,11 +130,14 @@
       const id = M.id(); lib.push('floor', id); lib.push('beltIn', id); lib.push('beltOut', id);
 
       this.decor(T); this.crew(T); this.cloud(time);
-      this.scanner(T); this.items(T, alpha); this.dockSide(T); this.padSide(T, alpha); this.wreck(T); this.burner(T);
+      this.scanner(T); this.items(T, alpha); this.dockSide(T); this.buoys(); this.padSide(T, alpha); this.wreck(T); this.burner(T);
       const near = S.lines.map(() => 9); for (const b of s.belt) if (b.k && b.f < 0) { const d = this.plan.line[b.t].s - b.s; if (d > 0 && d < near[b.t]) near[b.t] = d; }
-      s.lines.forEach((l, i) => { if (l.level && this.grow[S.lines[i].zone] >= 1) this.line(i, l, T, near[i]); });
+      s.lines.forEach((l, i) => { if (l.level && this.grow[S.lines[i].zone] >= 1) this.line(i, l, T, near[i]); else if (!l.level && this.grow[S.lines[i].zone] >= 1) { const q = this.plan.line[i]; lib.push('lot:' + i, M.put(q.x, 0, q.z, q.yaw)); } });
+      this.sign();
       this.effects(dt);
     }
+    // L'enseigne porte le nom choisi dans les réglages ; elle n'est refaite que s'il change.
+    sign() { if (this.signed !== this.name) { this.signed = this.name; this.lib.own('sign', O.signKit(this.name)); } this.lib.push('sign', M.put(...O.SIGN)); }
     bounce(key) { const t = this.pop[key]; if (t === undefined || this.calm) return 1; const e = (this.T - t) / 16; if (e > 1.4 || e < 0) return 1; return 1 + Math.sin(e * 9) * .07 * Math.exp(-e * 3); }
     shine(what) { return this.chosen === what ? .035 + .03 * Math.sin(this.time * 4) : 0; }
     works(b, f) { if (!f.finish || !b) return; const t = this.time * 9 | 0; for (let i = 0; i < 3; i++) { const q = t * 3 + i; if (rnd(q) > .4) this.stage.glow(mix(b[0], b[3], rnd(q + 1)), mix(.3, b[4], rnd(q + 2)), mix(b[2], b[5], rnd(q + 3)), .34, 1, .75, .35, .9); } if (rnd(t) > .8) this.spark(mix(b[0], b[3], rnd(t + 9)), b[4] * .7, mix(b[2], b[5], rnd(t + 7)), 3, [1, .7, .3], 1.6, .1); }
@@ -127,22 +151,23 @@
       }
     }
     crew(T) {
-      const lib = this.lib, speed = .85;
+      const lib = this.lib;
       WALKS.forEach(([zone, path], n) => {
-        if (this.grow[zone] < 1) return;
-        const go = path.concat(path.slice(1, -1).reverse()); let total = 0; const legs = go.map((p, i) => { const q = go[(i + 1) % go.length], d = Math.hypot(q[0] - p[0], q[1] - p[1]), w = d / speed + 1.6; total += w; return [p, q, d, w]; });
+        if (this.grow[zone] < 1) return; const speed = .68 + rnd(n + 11) * .36, halt = 1.6 + rnd(n + 23) * 2.4;
+        const go = path.concat(path.slice(1, -1).reverse()); let total = 0; const legs = go.map((p, i) => { const q = go[(i + 1) % go.length], d = Math.hypot(q[0] - p[0], q[1] - p[1]), w = d / speed + halt; total += w; return [p, q, d, w]; });
         let t = (T / HZ + n * 7.3) % total, i = 0; while (t > legs[i][3]) t -= legs[i++][3];
         const [p, q, d, w] = legs[i], walk = t < d / speed, f = Math.min(1, t * speed / d), x = mix(p[0], q[0], f), z = mix(p[1], q[1], f), yaw = Math.atan2(-(q[0] - p[0]), -(q[1] - p[1]));
-        const sw = walk && !this.calm ? Math.sin(t * 8.5) : 0, m = M.put(x, .02 + Math.abs(sw) * .035, z, walk ? yaw : yaw + Math.sin((t - d / speed) * 2) * .7, 1.02);
+        const sw = walk && !this.calm ? Math.sin(t * (7.4 + n % 3)) : 0, m = M.put(x, .02 + Math.abs(sw) * .035, z, walk ? yaw : yaw + Math.sin((t - d / speed) * 3.1416 / halt) * (n % 2 ? 1 : -1) * (this.calm ? .12 : .8), 1.02 + (n % 4 - 1.5) * .03), rest = t - d / speed, hold = walk ? 0 : Math.min(1, rest * 4, (halt - rest) * 4) * (this.calm ? .35 : 1), pose = REST[n % 7](this.calm ? 0 : t);
         const c = [[1, 1, 1], [1, .93, .8], [.86, .95, 1]][n % 3]; lib.push('body', m, ...c);
-        for (const e of [-1, 1]) { lib.push('leg', M.mul(m, M.put(e * .1, .44, 0, 0, 1, e * sw * .6)), ...c); lib.push('arm', M.mul(m, M.put(e * .225, .8, 0, 0, 1, -e * sw * .5 + (!walk && e > 0 ? -.7 + Math.sin(t * 6) * .2 : 0), e * .12)), ...c); }
+        for (const e of [-1, 1]) { lib.push('leg', M.mul(m, M.put(e * .1, .44, 0, 0, 1, e * sw * .6)), ...c); lib.push('arm', M.mul(m, M.put(e * .225, .8, 0, 0, 1, -e * sw * .5 + hold * pose[e > 0 ? 1 : 0], e * mix(.12, pose[e > 0 ? 3 : 2], hold))), ...c); }
       });
       // chariot qui fait la navette entre les deux tapis
       const f = (T / HZ * .11) % 2, u = f < 1 ? ease(f) : 1 - ease(f - 1); lib.push('forklift', M.put(mix(-1.7, .2, u), 0, mix(.3, 3.9, u), f < 1 ? P + .45 : .45));
     }
     cloud(time) {
       const n = Math.round(8 + (this.junk.length - 8) * this.dirt), t = this.calm ? 0 : time;
-      for (let i = 0; i < n; i++) { const j = this.junk[i]; this.lib.push(j.k, M.put(((j.x + t * j.v) % 130) - 46, j.y, j.z, j.a + t * .12 * j.v, j.s, j.a + t * .2 * j.v, j.a), .62, .6, .66); }
+      SPACE.forEach(([key, x, y, z, a, size, tip], i) => this.lib.push(key, M.put(x, y + (this.calm ? 0 : Math.sin(time * .25 + i) * .25), z, a + t * (i % 2 ? .006 : -.005), size, tip), .9, .9, .96));
+      for (let i = 0; i < n; i++) { const j = this.junk[i]; this.lib.push(j.k, M.put((j.c + t * j.v) % 170 - 66 + j.x, j.y, j.z, j.a + t * .12 * j.v, j.s, j.a + t * .2 * j.v, j.a), .62, .6, .66); }
     }
 
     scanner(T) {
@@ -176,13 +201,14 @@
       s.bays.forEach((b, i) => {
         if (S.bays[i] < this.bay - .3) return;
         const x = S.bays[i], home = O.BAY_Z - w * 1.15 - .15; let q = 0, away = 0, show = true;
-        if (b.st === 0) { q = 1 - clamp((b.until - T) / D.travel); show = b.until - T < D.travel; away = 1 - out3(q); } else if (b.st === 2) { q = 1 - (b.until - T) / D.leave; away = clamp(q) ** 2; }
-        const bz = home - away * 17, bx = x + away * (b.st === 2 ? -9 : 7), by = -away * 3 + (this.calm ? 0 : Math.sin(this.time * 1.3 + i) * .06), tilt = b.st === 2 ? .12 * away : -.06 * away;
+        if (b.st === 0) { const way = b.way || D.travel; q = 1 - clamp((b.until - T) / way); show = b.until - T < way; away = 1 - out3(q); } else if (b.st === 2) { q = 1 - (b.until - T) / D.leave; away = clamp(q) ** 2; }
+        const bz = home - away * 17, bx = x + away ** 1.5 * 7, by = -away * 4 + (this.calm ? 0 : Math.sin(this.time * 1.3 + i) * .06), tilt = b.st === 2 ? .12 * away : -.06 * away;
         if (show) {
-          const m = M.put(bx, by, bz, -P / 2 + (b.st === 2 ? away * .5 : -away * .35), 1, 0, tilt); lib.push('barge:' + size, m);
+          // couloirs parallèles ; la barge prend et quitte sa taille tout au bout
+          const grown = ease((1 - away) * 5), m = M.put(bx, by, bz, -P / 2 - ease(away * 2) * .39, grown, 0, tilt); lib.push('barge:' + size, m);
           const n = b.st === 2 ? 0 : b.st === 0 ? 14 : Math.ceil(14 * b.left / (b.full || 1));
           for (let j = 0; j < n; j++) { const layer = j < 9 ? 0 : 1, c = layer ? j - 9 : j; lib.push(`deb${Math.floor(rnd(j * 3 + i * 40 + 1) * Math.min(7, G.openCount + 1))}${j % 3}`, M.mul(m, M.put(layer ? (c % 3 - 1) * .6 - .1 : ((c % 3) - 1) * .8 - .1, -.12 + layer * .34, layer ? (Math.floor(c / 3) - .5) * .5 : (Math.floor(c / 3) - 1) * (.5 + size * .06), j, 1.25)), .74, .74, .78); }
-          if (b.st !== 1) for (const e of [-1, 1]) { const o = M.at(m, -w - .6, -.45, e * (1 + size * .1) * .55); this.stage.glow(o[0], o[1], o[2], .7, .35, .75, 1, .7); }
+          if (b.st !== 1) for (const e of [-1, 1]) { const o = M.at(m, -w - .6, -.45, e * (1 + size * .1) * .55); this.stage.glow(o[0], o[1], o[2], .7 * grown, .35, .75, 1, .7); }
         }
         // grue : la charge est prise dans la barge et posée au moment exact où l'objet existe
         const c = this.cranes[i], cx = x + 1.15, cz = -3.1, f = b.st === 1 && b.grab !== undefined && b.left > 0 ? clamp((T - b.grab) / D.drop) : -1;
@@ -194,6 +220,13 @@
       });
     }
 
+    // bouées du couloir des barges : une file à droite du premier quai, une à gauche du dernier
+    buoys() {
+      for (const side of [S.bays[0] + 2.9, this.bay - 2.9]) for (let i = 0; i < 4; i++) {
+        const a = .12 + i * .27, x = side + a ** 1.5 * 7, y = -1 - a * 4 + (this.calm ? 0 : Math.sin(this.time * 1.1 + i * 1.7 + side) * .1), z = O.BAY_Z - 3 - a * 17; this.lib.push('bouee', M.put(x, y, z));
+        const on = this.calm ? 1 : .35 + .65 * Math.max(0, Math.sin(this.time * 2.4 - i * .9)); this.stage.glow(x, y + .8, z, .75, .4, 1, .9, .55 * on);
+      }
+    }
     padSide(T, alpha) {
       const s = this.game.state, F = s.fac.pad, lib = this.lib, D = S.pad, cap = D.cap[F.level - 1], e0 = this.shine('pad'); this.works(this.boxOf('pad'), F);
       s.pads.forEach((p, i) => {

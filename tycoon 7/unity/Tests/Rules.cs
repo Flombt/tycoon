@@ -69,12 +69,21 @@ namespace ClesEnMain.Tests
             }
         }
 
+        // Trente minutes à chaque niveau, puis les entrées s'arrêtent : tout le monde doit sortir.
+        static Session AuNiveau(int n, uint g)
+        {
+            var e = Session.Neuf(); int k = Math.Min(n, 5); bool max = n > 5; e.quartiers = new[] { 1, 2, 3, 4, 4 }[k - 1]; e.parking = max ? 10 : new[] { 1, 2, 4, 6, 8 }[k - 1]; e.equipe = max ? 12 : new[] { 1, 3, 5, 7, 9 }[k - 1]; e.honoraires = k; e.objectif = Site.objectifs.Length; e.graine = g;
+            for (int i = 0; i < Site.lieux.Length; i++) { var l = Site.lieux[i]; var s = e.lieux[i]; if (l.quartier >= e.quartiers || k == 1 && !l.ouvert) continue; s.niveau = Math.Min(k, l.niveaux.Length); s.a = s.b = k; if (l.role == "bien") e.unites[i] = Session.Unites(l.niveaux[s.niveau - 1].places); }
+            e.bureaux.Clear(); while (e.bureaux.Count < Site.lieux[0].niveaux[k - 1].bureaux) e.bureaux.Add(new Bureau()); e.signatures.Clear(); while (e.signatures.Count < Site.lieux[1].niveaux[k - 1].bureaux) e.signatures.Add(0);
+            var r = new Session(e); r.Embaucher(); r.Flotte(); return r;
+        }
+
         public static int Tout()
         {
-            Epreuve("première vente avant une minute", () =>
+            Epreuve("première vente avant trois minutes, sans rien acheter", () =>
             {
-                var s = new Session(); long t = -1, d = s.e.tic; s.Ecouter((k, _) => { if (k == "vente" && t < 0) t = s.e.tic; });
-                Jouer(s, 60); Vrai(t > 0, "aucune vente"); Console.WriteLine("  première vente à " + Un((t - d) / (double)HZ) + " s");
+                long pire = 0; for (uint g = 1; g <= 20; g++) { var s = new Session(null, g * 7919); long t = -1; s.Ecouter((k, _) => { if (k == "vente" && t < 0) t = s.e.tic; }); Jouer(s, 180); Vrai(t > 0, "aucune vente, tirage " + g); pire = Math.Max(pire, t); }
+                Console.WriteLine("  première vente à " + Un(pire / (double)HZ) + " s au plus");
             });
             Epreuve("vingt minutes sans rien acheter", () => { var s = new Session(); Jouer(s, 1200, i => { if (i % 300 == 0) Sain(s); }); Vrai(s.e.ventes > 15, s.e.ventes + " ventes"); });
             Epreuve("ville complète, vingt minutes, personne de bloqué", () =>
@@ -102,7 +111,82 @@ namespace ClesEnMain.Tests
                 }
             });
             Epreuve("ville du départ : aucun heurt en vingt minutes", () => { foreach (uint g in new uint[] { 1, 77777 }) { var s = new Session(null, g); var h = new Heurts(); Jouer(s, 1200, _ => h.Relever(s)); Vrai(h.pieton.Count == 0 && h.auto.Count == 0, h.pieton.Count + " piétons, " + h.auto.Count + " véhicules"); } });
-            Epreuve("première image : une activité en cours et un véhicule qui roule", () => { for (uint g = 1; g <= 60; g++) { var e = new Session(null, g * 7919).e; Vrai(e.clients.Any(c => (c.ph == "bureau" || c.ph == "visite" || c.ph == "signe") && c.jusqua > e.tic) && e.vehicules.Any(v => v.ph == "route" && v.v > 1 && Math.Abs(v.x) < 15 && v.z < 30), "tirage " + g); } });
+            Epreuve("partie neuve et nouvelle ville : prêtes et vides, puis une voiture en moins de cinq secondes", () =>
+            {
+                int Vide(Session s, string quoi)
+                {
+                    var e = s.e; Vrai(e.tic == 0 && e.clients.Count == 0 && e.vehicules.Count == 0 && e.ventes == 0 && e.visites == 0 && e.gagne == 0 && e.car == null && e.revenus.All(v => v == 0), quoi + " déjà commencée");
+                    Vrai(e.pieces == Site.depart && e.unites.All(us => us.All(u => u.e == "libre")), quoi + " entamée"); Vrai(e.bureaux[0].agent == e.agents[0].id && e.agents[0].ph == "bureau", "personne au bureau");
+                    int t = 0; while (t < 5 * HZ && !e.vehicules.Any(v => v.t == "client" && v.x > -16)) { s.Pas(); t++; } Vrai(t < 5 * HZ, "première voiture trop tard"); return t;
+                }
+                int pire = 0; for (uint g = 1; g <= 60; g++) pire = Math.Max(pire, Vide(new Session(null, g * 7919), "partie"));
+                var r = Riche(); ToutAcheter(r); Vrai(r.e.ventes > 0 && r.e.gagne > 0); Vrai(r.NouvelleVille()); r.e.ventes = r.e.visites = 0; r.e.gagne = 0; Vide(r, "ville");
+                Console.WriteLine("  première voiture devant l’agence à " + Un(pire / (double)HZ) + " s");
+            });
+            Epreuve("premier achat proposé : gagnant à trois minutes", () =>
+            {
+                int mieux = 0;
+                for (uint g = 1; g <= 20; g++)
+                {
+                    (double gagne, int file) Branche(bool achat) { var s = new Session(null, g * 104729); if (achat) Vrai(s.Acheter(s.Deviser("equipe", 0))); int f = 0; Jouer(s, 180, _ => { foreach (var c in s.e.clients) if (c.ph == "file") f++; }); return (s.e.gagne, f); }
+                    var a = Branche(false); var b = Branche(true); if (b.gagne > a.gagne || b.gagne == a.gagne && b.file < a.file) mieux++;
+                }
+                Vrai(mieux >= 18, mieux + " tirages sur 20"); Console.WriteLine("  le conseiller fait mieux dans " + mieux + " tirages sur 20");
+            });
+            Epreuve("au départ, seul le premier achat coûte moins qu’une vente et demie", () =>
+            {
+                var s = new Session(); double v = s.Commission(2);
+                for (int i = 0; i < Site.lieux.Length; i++) { var l = Site.lieux[i]; var r = new List<Devis> { s.Deviser("niveau", i) }; if (l.PrixA != null) r.Add(s.Deviser("a", i)); if (l.standing != null) r.Add(s.Deviser("b", i)); if (i == 0) { r.Add(s.Deviser("parking", 0)); r.Add(s.Deviser("honoraires", 0)); } foreach (var d in r) Vrai(d.max || d.prix >= 1.5 * v, l.nom + " " + d.quoi + " à " + d.prix + " pour une vente à " + v); }
+                Vrai(s.Deviser("equipe", 0).prix <= Site.depart);
+            });
+            Epreuve("trente minutes aux niveaux 1, 2, 3, 5 et maximal : on arrive toujours, on repart toujours", () =>
+            {
+                foreach (var (n, g) in new[] { (1, 11u), (2, 12u), (3, 13u), (5, 14u), (6, 15u), (6, 999983u) })
+                {
+                    var s = AuNiveau(n, g); var e = s.e; var ne = new Dictionary<int, long>(); int vu = e.numero, arr = 0, t = 0; long trou = 0, pire = 0, sejour = 0;
+                    void Suivre() { foreach (var c in e.clients) { if (!ne.ContainsKey(c.id)) ne[c.id] = e.tic; sejour = Math.Max(sejour, e.tic - ne[c.id]); } }
+                    Jouer(s, 1800, i =>
+                    {
+                        if (n > 2 && i % (400 * HZ) == 200 * HZ) s.Inviter(); if (i % 90 == 0) Sain(s); Suivre();
+                        bool neuf = e.vehicules.Any(v => v.id >= vu && v.t == "client") || e.clients.Any(c => c.id >= vu && c.place == -2); vu = e.numero; if (neuf) arr++;
+                        trou = neuf || s.PlaceLibre() < 0 || s.Attendus() >= (e.car != null && e.car.arrive ? s.AttenteCar : s.AttenteMax) ? 0 : trou + 1; pire = Math.Max(pire, trou);
+                    });
+                    e.prochaine = (long)1e12; while (t < 900 * HZ && (e.clients.Count > 0 || e.car != null || e.vehicules.Any(v => v.t == "client"))) { s.Pas(); Suivre(); t++; }
+                    Console.WriteLine("  niveau " + (n > 5 ? "maximal" : n.ToString()) + " : " + arr + " arrivées, " + Js.TexteFixe(pire / (double)HZ, 1) + " s au plus sans arrivée quand il y a de la place, séjour le plus long " + Js.TexteFixe(sejour / (double)HZ, 0) + " s, sortie en " + Js.TexteFixe(t / (double)HZ / 60, 1) + " min");
+                    Vrai(pire <= 45 * HZ, "niveau " + n + ", " + pire / HZ + " s sans arrivée"); Vrai(sejour <= 420 * HZ, "séjour sans fin"); Vrai(t < 900 * HZ, "niveau " + n + " : encore " + e.clients.Count + " clients après quinze minutes");
+                }
+            });
+            Epreuve("patience : propre à chaque famille, gardée par la sauvegarde, départ à pied", () =>
+            {
+                var s = AuNiveau(3, 5); var e = s.e; var d = new HashSet<int>(); var vus = new HashSet<int>(); foreach (var a in e.agents) a.ph = "absent"; foreach (var b in e.bureaux) b.agent = 0;
+                Jouer(s, 420, _ => { foreach (var c in e.clients) { d.Add(Session.Patience(c)); if (c.ph == "reprise" && c.pts != null && vus.Add(c.id)) { Vrai(Js.Hypot(c.pts.p[0] - c.x, c.pts.p[1] - c.z) < .3, "départ en sautant"); Vrai(c.lieu < 0 && c.agent == 0, "réservation gardée"); } } });
+                Vrai(vus.Count > 2, vus.Count + " départs"); Vrai(d.Count > 4, "même patience pour tous"); Vrai(d.All(p => p >= 95 && p <= 125)); var r = new Session(Copie(e)); for (int i = 0; i < e.clients.Count; i++) Vrai(Session.Patience(r.e.clients[i]) == Session.Patience(e.clients[i]));
+            });
+            Epreuve("portière : ouverte pour descendre et monter, fermée en roulant", () =>
+            {
+                var s = AuNiveau(3, 9); int sorties = 0, montees = 0; var portes = new HashSet<int>();
+                Jouer(s, 600, i =>
+                {
+                    if (i == 3000) s.Inviter();
+                    foreach (var v in s.e.vehicules)
+                    {
+                        bool o = s.Portiere(v); Vrai(!o || v.ph != "route", "portière ouverte en roulant"); if (v.t != "client") continue;
+                        if (o && !portes.Contains(v.id)) { if (s.e.clients.Any(c => c.auto == v.id && c.ph == "venir")) sorties++; else montees++; } if (o) portes.Add(v.id); else portes.Remove(v.id);
+                        if (v.sort && v.v > 0) Vrai(!s.e.clients.Any(c => c.auto == v.id), "parti sans son client");
+                    }
+                });
+                Vrai(sorties > 5 && montees > 5, sorties + " descentes, " + montees + " montées");
+            });
+            Epreuve("parking : rangées continues depuis l’entrée, sans déplacer une voiture garée", () =>
+            {
+                (double x, bool nord) P(int i) { Layout.Place(i, out double x, out bool nord); return (x, nord); }
+                foreach (int n in Site.parking.places)
+                {
+                    var p = Layout.Rangees(n).Select(P).ToList(); Vrai(Layout.Rangees(n).Distinct().Count() == n); for (int i = 1; i < n; i++) Vrai(p[i - 1].nord && !p[i].nord || p[i].nord == p[i - 1].nord && p[i].x > p[i - 1].x, "rangée mêlée");
+                    foreach (bool nord in new[] { true, false }) { var x = p.Where(q => q.nord == nord).Select(q => q.x).ToList(); for (int i = 1; i < x.Count; i++) Vrai(x[i] - x[i - 1] < 6, "trou dans la rangée, " + n + " places"); }
+                }
+                var s = AuNiveau(2, 3); Jouer(s, 200); var r = new Session(Copie(s.e)); string F(Etat e) => string.Join(" ", e.vehicules.Where(v => v.ph == "range").Select(v => v.id + "," + v.place + "," + v.x + "," + v.z)); Vrai(F(r.e) == F(s.e) && F(s.e) != "");
+            });
             Epreuve("premier choix : un achat ne rend pas les autres possibles", () =>
             {
                 List<Devis> Offres(Session s) { var r = new List<Devis> { s.Deviser("parking", 0), s.Deviser("equipe", 0), s.Deviser("honoraires", 0) }; for (int i = 0; i < Site.lieux.Length; i++) { var l = Site.lieux[i]; r.Add(s.Deviser("niveau", i)); if (l.PrixA != null) r.Add(s.Deviser("a", i)); if (l.standing != null) r.Add(s.Deviser("b", i)); } return r.Where(d => d.refus == "").ToList(); }

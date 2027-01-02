@@ -86,6 +86,22 @@ namespace ClesEnMain
             face(A(X0, y1, Z0), A(X1, y1, Z0), A(X1, y1, Z1), A(X0, y1, Z1), A(0, 1, 0), haut ?? col, m);
             return this;
         }
+        // Un pan couvert par rangs, d'une arête à l'autre : deux nuances, comme des tuiles ou des ardoises.
+        public void pan(double[] a, double[] b, double[] c, double[] d, double[] nn, Rvb col, int m = 0)
+        {
+            double k = Math.Max(3, Js.Round(Js.Hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]) / .62)); Rvb ombre = col.Nuance(.91);
+            double[] v(double[] p, double[] q, double t) => A(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t);
+            for (int i = 0; i < k; i++) face(v(a, d, i / k), v(b, c, i / k), v(b, c, (i + 1) / k), v(a, d, (i + 1) / k), nn, i % 2 != 0 ? ombre : col, m);
+        }
+        // Toit à quatre pans, couvert par rangs.
+        public Forme combles(double x0, double y0, double z0, double x1, double y1, double z1, double dx, double dz, Rvb col, int m, Rvb haut = null)
+        {
+            double h = y1 - y0, X0 = x0 + dx, X1 = x1 - dx, Z0 = z0 + dz, Z1 = z1 - dz, lz = Js.Hypot(h, dz), lx = Js.Hypot(h, dx);
+            pan(A(x0, y0, z1), A(x1, y0, z1), A(X1, y1, Z1), A(X0, y1, Z1), A(0, dz / lz, h / lz), col, m); pan(A(x0, y0, z0), A(x1, y0, z0), A(X1, y1, Z0), A(X0, y1, Z0), A(0, dz / lz, -h / lz), col, m);
+            pan(A(x1, y0, z0), A(x1, y0, z1), A(X1, y1, Z1), A(X1, y1, Z0), A(h / lx, dx / lx, 0), col, m); pan(A(x0, y0, z0), A(x0, y0, z1), A(X0, y1, Z1), A(X0, y1, Z0), A(-h / lx, dx / lx, 0), col, m);
+            face(A(X0, y1, Z0), A(X1, y1, Z0), A(X1, y1, Z1), A(X0, y1, Z1), A(0, 1, 0), haut ?? col.Nuance(.94), haut != null ? 0 : m);
+            return this;
+        }
         // Toit à deux pans. axe « x » : faîtage est-ouest (on voit un grand pan) ; « z » : pignon sur rue.
         public Forme toit(double x0, double y0, double z0, double x1, double h, double z1, char axe, double d, Rvb col, Rvb mur, int m = 0, int mm = 0)
         {
@@ -96,7 +112,7 @@ namespace ClesEnMain
                 foreach (double s in A(1, -1))
                 {
                     double zb = zm + s * (dz + d); var n = A(0, dz / l, s * h / l);
-                    face(A(x0 - d, y0 - k + e, zb), A(x1 + d, y0 - k + e, zb), A(x1 + d, y0 + h + e, zm), A(x0 - d, y0 + h + e, zm), n, col, m);
+                    pan(A(x0 - d, y0 - k + e, zb), A(x1 + d, y0 - k + e, zb), A(x1 + d, y0 + h + e, zm), A(x0 - d, y0 + h + e, zm), n, col, m);
                     face(A(x0 - d, y0 - k, zb), A(x1 + d, y0 - k, zb), A(x1 + d, y0 - k + e, zb), A(x0 - d, y0 - k + e, zb), A(0, 0, s), col.Nuance(.82), m);
                 }
                 foreach (var (x, s) in new[] { (x0, -1.0), (x1, 1.0) })
@@ -111,7 +127,7 @@ namespace ClesEnMain
                 foreach (double s in A(1, -1))
                 {
                     double xb = xm + s * (dx + d); var n = A(s * h / l, dx / l, 0);
-                    face(A(xb, y0 - k + e, z0 - d), A(xb, y0 - k + e, z1 + d), A(xm, y0 + h + e, z1 + d), A(xm, y0 + h + e, z0 - d), n, col, m);
+                    pan(A(xb, y0 - k + e, z0 - d), A(xb, y0 - k + e, z1 + d), A(xm, y0 + h + e, z1 + d), A(xm, y0 + h + e, z0 - d), n, col, m);
                     face(A(xb, y0 - k, z1 + d), A(xb, y0 - k + e, z1 + d), A(xm, y0 + h + e, z1 + d), A(xm, y0 + h, z1 + d), A(0, 0, 1), "#f6efe0");
                 }
                 tri(A(x0, y0, z1), A(x1, y0, z1), A(xm, y0 + h, z1), A(0, 0, 1), mur, mm); tri(A(x0, y0, z0), A(x1, y0, z0), A(xm, y0 + h, z0), A(0, 0, -1), mur, mm);

@@ -113,12 +113,12 @@ class Apercu(unittest.TestCase):
         entree = next(i for i in concept["installations"] if i["role"] == "entrance")
         entree["ouvert"] = 2
         concept["premier_choix"] = {"capacite": "carrousel", "guichet": "places", "billets": 3}
-        concept["arrivees"] = {"avance": 48, "cadence": 6.75}
+        concept["arrivees"] = {"intervalle": [6, 21]}
         ecrire(self.f / "concept.json", concept)
         p = lecteur.apercu_parc(self.jeu)
         self.assertEqual(p["gateUpgrade"], "places")
-        self.assertEqual(p["site"]["warmSeconds"], 48)
-        self.assertEqual(p["site"]["arrival"]["carSeconds"], 6.75)
+        self.assertNotIn("warmSeconds", p["site"])
+        self.assertEqual((p["site"]["arrival"]["gapMin"], p["site"]["arrival"]["gapMax"]), (6, 21))
         lieux = {i["id"]: i for i in p["site"]["facilities"]}
         self.assertEqual(lieux["accueil"]["speedCosts"][0], 0)
         self.assertEqual(lieux["accueil"]["levels"][1]["cost"], 0)
@@ -144,7 +144,7 @@ class Apercu(unittest.TestCase):
         achat = dict(base, purchased=True, purchaseTick=200, debit=8, afterPurchase=0, coins=18)
         r = dict(schema=1, mechanic="parc", source=p["source"], activity=p["activity"], gateUpgrade=p["gateUpgrade"], provisional=True,
                  passed=True, errors=[], captures=list(lecteur.CAPTURES), ticksPerSecond=30,
-                 warmTicks=2400, decisionTick=200, movementTick=460, baseline=base,
+                 warmTicks=0, decisionTick=200, movementTick=460, baseline=base,
                  checks=[dict(id=k, passed=True, evidence="Essai synthétique") for k in ("cycle-et-vente", "deux-achats")],
                  capacity=dict(achat, slots=8, completed=3, activityRevenue=16, gross=32, coins=24, waitingTicks=1900,
                                upgradeTick=860, firstUpgradeSaleTick=1600),

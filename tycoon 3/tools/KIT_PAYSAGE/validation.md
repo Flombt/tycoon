@@ -1,5 +1,7 @@
 # Validation du paysage
 
+Ces relevés datent du premier lot, avant les huit milieux de `compositions.py` et le resserrement des seuils : 32 % au plus pour un même arbre et 14,5 m au plus pour un vide. Les deux paysages cités ici ne passeraient plus.
+
 Contrôles du 30 décembre 2026, sous Windows, dans deux vrais jeux compilés avec Unity 6000.2.13f1 : Les Salines du Phare et un parc d’escalade.
 
 ## Vu et mesuré dans le jeu

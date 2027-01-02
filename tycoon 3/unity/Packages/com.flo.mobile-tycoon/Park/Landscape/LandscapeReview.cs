@@ -255,7 +255,7 @@ namespace MobileTycoon.Park
             var tall = order.Select(i => plan.plants[i]).Where(p => plan.Model(p).layer == Layer3D.Arbre).ToArray();
             var most = tall.GroupBy(p => p.model).OrderByDescending(g => g.Count()).First();
             float share = most.Count() / (float)tall.Length;
-            if (share > .45f) Fault($"{when} · {plan.models[most.Key].key} fait {share:P0} des arbres : un seul modèle se répète");
+            if (share > .32f) Fault($"{when} · {plan.models[most.Key].key} fait {share:P0} des arbres : un seul modèle se répète");
             var raised = order.Select(i => plan.plants[i]).Where(p => plan.Model(p).layer != Layer3D.Sol).ToArray();
             float bare = 0, bx = 0, bz = 0;
             var area = w.land.area;
@@ -269,7 +269,7 @@ namespace MobileTycoon.Park
                     if (near > bare) (bare, bx, bz) = (near, x, z);
                 }
             bare = Mathf.Sqrt(bare);
-            if (bare > 18) Fault($"{when} · rien à moins de {bare:0} m autour de {bx:0} / {bz:0}");
+            if (bare > 14.5f) Fault($"{when} · rien à moins de {bare:0} m autour de {bx:0} / {bz:0}");
             return $" · arbre le plus fréquent {share * 100:0} % · plus grand vide {bare:0.0} m de rayon";
         }
 

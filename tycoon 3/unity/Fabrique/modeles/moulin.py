@@ -65,7 +65,8 @@ def moulin(n):
     employe(-r - 1.5 if n < 4 else -r - 1.55, cy + 1.2, 0, 100)
     if n >= 3:
         for sg in (-1, 1): lampadaire(at=(sg * (l / 2 - .5), F + 1.0, 0))
-        poteaux([(sg * (l / 2 - .4), ty) for sg in (-1, 1)], 0, 3.3, C['bs'], .12); [guirlande((sg * (l / 2 - .4), ty, 3.2), (sg * b * .8, ty - .5, 4.0), .45, 9, n > 3) for sg in (-1, 1)]
+        hg = 4.7 if n == 5 else 3.3      # au niveau 5 la guirlande passe au-dessus des réserves
+        poteaux([(sg * (l / 2 - .4), ty) for sg in (-1, 1)], 0, hg, C['bs'], .12); [guirlande((sg * (l / 2 - .4), ty, hg - .1), (sg * b * .8, ty - .5, hg + .7), .45, 9, n > 3) for sg in (-1, 1)]
     if n >= 4:
         with part('Réserve'):
             for sg in (-1, 1):

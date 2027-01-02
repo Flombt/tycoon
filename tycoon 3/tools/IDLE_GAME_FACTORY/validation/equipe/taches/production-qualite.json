@@ -1,0 +1,21 @@
+{
+  "titre": "Mode Qualité par défaut (120 à 150 minutes) et réalisation artistique par couches",
+  "controle": "20 tests ciblés réussis (test_amorcage : 7, test_premier_jeu : 13 dont usine demarrer), sommes des quatre budgets et enveloppe de contrôles identique vérifiées, prompt README/Python synchronisé et parité JavaScript/Python vérifiée sur cinq briefs. Aucun jeu créé ni compilé ; la durée réelle reste à mesurer sur une production.",
+  "livrables": [
+    "AGENTS.md",
+    "CLAUDE.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/concept.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/decisions.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/essais.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/modeles.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/niveau-attendu.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/production-rapide.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/terrain.md",
+    "IDLE_GAME_FACTORY/validation/equipe/test_amorcage.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_premier_jeu.py",
+    "MEMOIRE.md",
+    "README.md",
+    "docs/prompt.js"
+  ]
+}

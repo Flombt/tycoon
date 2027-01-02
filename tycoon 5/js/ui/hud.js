@@ -75,7 +75,7 @@
     update() {
       const app = this.app, G = app.game, s = G.state, w = s.wallet, W = O.Wallet, gift = W.giftReady(w), pct = Math.floor(G.clean * 100);
       patch($('gems'), `${I.gem}<span>${O.num(w.gems)}</span><em>+</em>`); $('gems').classList.toggle('wink', gift);
-      const c = 2 * Math.PI * 21; patch($('planet'), `<svg class="ring" viewBox="0 0 50 50"><circle cx="25" cy="25" r="21" fill="#DCEBFA" stroke="#d8cfba" stroke-width="6"/><circle cx="25" cy="25" r="21" fill="none" stroke="#2F9FD8" stroke-width="6" stroke-linecap="round" stroke-dasharray="${G.clean * c} ${c}" ${G.clean < .004 ? 'opacity="0"' : ''}/></svg><b>${pct}\u202F%</b>`);
+      const c = 2 * Math.PI * 22.5; patch($('planet'), `<svg class="ring" viewBox="0 0 50 50"><circle cx="25" cy="25" r="22.5" fill="#DCEBFA" stroke="#d8cfba" stroke-width="4"/><circle cx="25" cy="25" r="22.5" fill="none" stroke="#2F9FD8" stroke-width="4" stroke-linecap="round" stroke-dasharray="${G.clean * c} ${c}" ${G.clean < .004 ? 'opacity="0"' : ''}/></svg><b${pct > 99 ? ' class="full"' : ''}>${pct}\u202F%</b>`);
       const left = G.boostLeft; patch($('boost'), `<b>Gains ×2</b><span>${left ? O.time(left) : '30 min'}</span>`);
       $('center').hidden = !app.cam.moved || !!this.page;
       const z = G.quote('zone'), news = !app.showcase && (!z.reason || s.lines.some((l, i) => !l.level && !G.quote('level', i).reason)); $('plant').lastChild.hidden = !news;

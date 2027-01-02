@@ -1,6 +1,6 @@
 # THOCK! L'usine à claviers, version Unity
 
-Le jeu web de `tycoon 4`, porté dans Unity 6000.2.13f1 : mêmes règles, mêmes prix, mêmes sons. L'accueil, le décor et le guidage vont plus loin que le web depuis le 30 décembre 2026. À jour de la révision `3509947` du dépôt `Flombt/tycoon` (31 décembre 2026).
+Le jeu web de `tycoon 4`, porté dans Unity 6000.2.13f1 : mêmes règles, mêmes prix, mêmes sons. Le guidage va plus loin que le web depuis le 30 décembre 2026. À jour de la révision `74f8ed7` du dépôt `Flombt/tycoon` (commit 116, 1er janvier 2027).
 
 - **Jouer** : double-clic sur `Jouer.command` (Mac, portrait 486 × 864). Tape sur ton clavier ou clique sur les touches dessinées.
 - **Recompiler** : `sh Tests/build.sh` (environ une minute).
@@ -36,7 +36,7 @@ Compare prix, économie et sons au JavaScript.
 sh Tests/suite.sh /tmp/thock
 ```
 
-Joue sept scénarios dans le jeu compilé, avec une sauvegarde jetable : partie, reprise, retour d'absence, nouveautés (dossier `-ajouts`), corrections du 31 décembre (dossier `-corrections`) et une partie de chacune des deux versions précédentes (dossiers `-ancienne-…`). Images et journal vont dans le dossier donné.
+Joue dix scénarios dans le jeu compilé, avec une sauvegarde jetable : partie, reprise, retour d'absence, nouveautés (dossier `-ajouts`), corrections du 31 décembre (dossier `-corrections`), partie neuve et décor (`-neuf`), textes des boutons (`-textes`) et une partie de chacune des trois versions précédentes (dossiers `-ancienne-…`). Images et journal vont dans le dossier donné.
 
 ```bash
 sh Tests/suite.sh /tmp/thock-petit 720 1280
@@ -72,6 +72,45 @@ python3 Tests/captures.py /tmp/web
 
 Prend les images du jeu web correspondantes, dans Chrome. `Tests/images.py` et `Tests/planche.py` les comparent, `Tests/mix.py` compare le mixage.
 
+## Mise à jour du 1er janvier 2027 (commit 116)
+
+Web et Unity reçoivent les mêmes corrections. Prix inchangés.
+
+| N° | Sujet | État |
+|---|---|---|
+| 1 | Partie neuve | Corrigé : tapis et jauge vides, aucune seconde simulée en cachette (avant : jauge à 99 %, 0,6 s simulée). Premier boîtier sorti à 2,4 s, entier à l'écran à 3,4 s, vendu à 4,1 s. Une nouvelle génération repart aussi vide ; une partie enregistrée reprend comme avant |
+| 2 | Première vente | Déjà conforme : 4,1 s sans achat ni frappe, 74 ventes en trois minutes |
+| 3 | Premier choix | Déjà conforme : à trois minutes sans frappe, 478 pièces sans achat, 956 avec l'amélioration à 25, 1 457 avec le circuit à 120 |
+| 4 à 6 | Séjour, véhicule, arrêts pour rien | Sans objet : ni visiteur ni véhicule. Un clavier reste 21 s au plus sur le tapis |
+| 7 | Arrivées | Déjà conforme : 2,4 s au plus sans nouveau clavier en trente minutes, du premier niveau au maximum |
+| 8 | Places de parc | Sans objet |
+| 9 | Bâtiments | Corrigé : au dernier palier, les huit machines devenaient toutes dorées ; chacune garde sa couleur, l'or va sur les flancs et les bandeaux |
+| 10 | Nom et enseignes | Corrigé : sur le web, le titre couvrait les machines ; à 390 et 360 points, les boutons des halls étaient cachés sous le compteur de joyaux |
+| 11 | Cadrans et employés | Déjà conforme : pas de cadran, et les étiquettes évitent machines et compteurs |
+| 12 | Personne n'est figé | Corrigé : tous les employés avaient le même geste au même rythme. Quatre gestes, un rythme chacun, et « Mouvements réduits » les calme |
+| 13 | Intimité | Sans objet |
+| 14 | Paysage | Corrigé : le web reçoit le tapis de coupe et l'établi d'Unity ; devant la règle, des touches semées au hasard laissent la place à un casier de tri, des colis, un clavier fini et une plaque de switches |
+| 15 | Textes des boutons | Corrigé : la pièce touchait le prix (0 point) ; 3,4 points au moins, aux trois tailles, texte normal et agrandi, bonus éteint, prêt et en cours. Le « +5 » qui s'envole ne passe plus sur une étiquette. À 360 points, « Compact 40 % : valeur ×2 » débordait sur son icône |
+| 16 | Produits | Corrigé : avant les switches, un clavier était une plaque lisse ; la place de chaque touche est dessinée dès le boîtier |
+
+Les intervalles irréguliers du point 1 ne sont pas repris pour le moule : sa cadence est affichée et achetée. Le drone, lui, arrive déjà à intervalles irréguliers.
+
+Durée d'une première génération sur 120 parties simulées par version, avec les mêmes graines : +0,6 % en jouant (entre −2,2 et +3,5), −0,5 % sans frapper (entre −2,8 et +1,9).
+
+Écarts de texte trop petits dans le jeu compilé : 202, 186 et 205 sur 2 802 avant (486, 390 et 360 points), 0 sur 3 038 après. Dans la version web : 756 avant, 0 sur 7 952 après.
+
+Calcul des modèles par image, usine au maximum, les deux versions jouées à la suite : 0,84 puis 1,35 ms à 486 points, 1,84 puis 1,74 ms à 390, 0,89 puis 0,93 ms à 360. Une image à 120 par seconde en laisse 8,3.
+
+Essai du gel rejoué : 31 passages de la suite du gel, plus longue image 28 ms ; 418 retours de fenêtre avec huit cœurs occupés, plus longue image 0,57 s, pendant que macOS réduit la fenêtre ; 22 et 9 ms d'attente avec un son ralenti exprès. Aucun gel.
+
+Images et journaux avant et après : `Validation/mise-a-jour-2027-01-01/` (`planche-486.png`, `planche-390.png`, `planche-360.png` : avant à gauche, après à droite, par paires).
+
+```bash
+python3 Tests/textes.py
+```
+
+Mesure les mêmes écarts de texte dans la version web.
+
 ## Mise à jour du 31 décembre 2026
 
 Corrigé, web et Unity :
@@ -79,7 +118,7 @@ Corrigé, web et Unity :
 - **Achat maintenu** : garder « Installer » appuyé achetait la machine puis ses niveaux, et continuait après le relâchement sur le web. Une seule machine est installée.
 - **Nouvelle génération** : la frénésie en cours et la jauge sont gardées, et enregistrées à la fermeture. La question annonce le bonus total et tout ce qui repart de zéro.
 - **Jauges** : 99 % au plus tant que l'objectif n'est pas atteint.
-- **Première image** : un clavier est déjà en route sur le tapis.
+- **Première image** : un clavier est déjà en route sur le tapis (remplacé le 1er janvier 2027).
 - **Fiche ouverte** : l'usine reste entière entre les compteurs et la fiche, en fenêtre étroite.
 - **Étiquettes** : elles s'écartent des compteurs, des boutons et les unes des autres. Dans une vue basse, elles passent sur une ligne au lieu de disparaître.
 - **Retour de l'essai** : l'argent gagné pendant ce temps est annoncé.
@@ -124,14 +163,14 @@ Images avant et après : `Validation/mise-a-jour/`.
 
 Comparé au JavaScript :
 
-- Règles : 101 contrôles réussis côté web, 110 côté C# (les mêmes, plus 9 propres au portage).
+- Règles : 109 contrôles réussis côté web, 118 côté C# (les mêmes, plus 9 propres au portage).
 - Prix : 5 145 valeurs, aucun écart. Économie : même déroulé, avec le même tirage imposé.
 - Sons : 93 sons, 2,9 millions d'échantillons, aucun écart.
-- Attente sans achat possible dans les dix premières minutes : 7,6 s au plus sur 60 parties simulées.
+- Attente sans achat possible dans les dix premières minutes : 7,5 s au plus sur 60 parties simulées.
 
 Dans le jeu compilé :
 
-- Suite complète sans échec : 108 contrôles à 486 × 864 points, 108 à 360 × 640. Contrôles de cadrage et d'étiquettes aussi à 390 × 844, 700 × 400 et 1280 × 800.
+- Suite complète sans échec le 1er janvier : 113 contrôles à 486 × 864 points, 113 à 360 × 640, avec une partie de chacune des trois versions précédentes. Contrôles de cadrage et d'étiquettes aussi à 390 × 844, 700 × 400 et 1280 × 800.
 - Délai entre la touche et l'écriture du son : 11,1 ms en moyenne, 14,0 ms au pire.
 - Une partie de chacune des deux versions précédentes, rouvertes avec leurs machines, leurs joyaux et leurs réglages, puis continuées. Une partie de l'ancien jeu web s'ouvre aussi dans le nouveau.
 - Fenêtre réduite ou application masquée : le jeu et le son s'arrêtent, la partie est enregistrée, puis reprend.
@@ -140,8 +179,7 @@ Dans le jeu compilé :
 
 ## Écarts voulus avec le web
 
-- Décor, étiquettes, liste complète des machines, navigation au clavier : version Unity seulement.
-- Le zoom arrière s'arrête plus tôt, pour ne jamais montrer un bureau vide.
+- Étiquettes, liste complète des machines, navigation au clavier : version Unity seulement.
 
 ## Écarts connus
 
@@ -150,7 +188,9 @@ Dans le jeu compilé :
   - *L'attente des sons.* Une touche ou un achat pouvait attendre un son en cours de calcul : 1,7 s et 1,5 s avec un son ralenti exprès, 24 ms et 9 ms après. Un son pas prêt est joué dès qu'il l'est, ou oublié après 0,25 s.
   - Suite du gel répétée : 66 passages avec l'ancien code, 39 avec le nouveau, fenêtre visible, aucun gel dans les deux cas : cet essai ne départage donc pas les deux versions. Journaux et piles : `Validation/mise-a-jour-2026-12-31/gel/`. Journal d'origine : `Validation/mise-a-jour-2026-12-31/apres/journaux/486-ajouts-fige.txt`.
 - Dans une fenêtre de moins de 480 points de haut, une fiche ouverte couvre toute l'usine : il n'y a pas la place pour les deux.
-- Au premier niveau, le tapis est vide environ 0,7 s entre deux claviers.
+- Au premier niveau, le tapis est vide environ 0,7 s entre deux claviers, et les 2,8 premières secondes d'une partie neuve.
+- Vue de loin au tout début, le « +5 » d'une vente reste caché : l'étiquette du premier achat occupe sa place. Les pièces volent quand même vers le compteur.
+- Fenêtre étroite avec plusieurs halls : les boutons des halls s'effacent pendant qu'une fiche est ouverte.
 
 ## Non vérifié
 

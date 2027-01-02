@@ -296,6 +296,13 @@ namespace ClesEnMain
         // ------------------------------------------------------------------ parking
         public static class LOT { public const double nord = 23.3, voie = 27.9, sud = 32.5, bord = Layout.sud, fond = 35.9, pas = 2.7, debut = 2.95; }
         public static void Place(int i, out double x, out bool auNord) { int k = i >> 2, s = (i & 1) != 0 ? -1 : 1; x = s * (LOT.debut + k * LOT.pas); auNord = (i & 2) == 0; }
+        // Les n places ouvertes, rangée nord puis rangée sud, chacune de l'entrée vers la sortie.
+        static readonly Dictionary<int, int[]> rangs = new Dictionary<int, int[]>();
+        public static int[] Rangees(int n)
+        {
+            if (rangs.TryGetValue(n, out var r)) return r; double X(int i) { Place(i, out double x, out _); return x; } bool Nord(int i) => (i & 2) == 0;
+            return rangs[n] = Enumerable.Range(0, n).OrderBy(i => Nord(i) ? 0 : 1).ThenBy(X).ToArray();
+        }
         public static void Lot(int niveau, out int places, out double demi, out double entree, out double sortie)
         {
             places = Site.parking.places[niveau - 1]; double col = Math.Ceiling(places / 4.0);

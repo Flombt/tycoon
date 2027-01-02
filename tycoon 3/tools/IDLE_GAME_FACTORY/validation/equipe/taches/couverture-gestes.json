@@ -1,0 +1,14 @@
+{
+  "titre": "Contrôler la pose et le mouvement envoyés au rendu des groupes",
+  "controle": "Revue 6 du Verger, 47 passagers sur sept essais. Comparaison de la ligne demandée et de deux phases à 160 ms, puis présentation des six groupes pleins au juge. 75 tests ciblés dont pose uniforme autorisée, divergence, geste manquant, série incomplète et archive.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/niveau-attendu.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/preuves.py",
+    "IDLE_GAME_FACTORY/usine/regard.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_demarche.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_preuves.py",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkCrowd.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkReview.cs"
+  ]
+}

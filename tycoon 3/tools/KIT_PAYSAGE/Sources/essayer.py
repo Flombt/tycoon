@@ -16,6 +16,15 @@ FICHIERS = ["Park/ParkCatalog.cs", "Park/ParkGround.cs", "Park/ParkWorld.cs", "P
             "Editor/ParkAuthoring.cs", "Editor/ParkImport.cs", "Editor/LandscapeAuthoring.cs", "Editor/LandscapeHandwork.cs", "Editor/LandscapeHandworkCheck.cs"]
 
 
+def plateforme():
+    """lecteur et cible du système : voir IDLE_GAME_FACTORY/usine/plateforme.py"""
+    racine = str(PAQUET.parents[2] / "IDLE_GAME_FACTORY")
+    if racine not in sys.path:
+        sys.path.insert(0, racine)
+    from usine import plateforme as p
+    return p
+
+
 def editeur():
     sys.path.insert(0, str(PAQUET.parents[2] / "IDLE_GAME_FACTORY"))
     from usine.unity import editeur as trouver
@@ -36,7 +45,7 @@ def unity(jeu, methode, journal, *plus):
     jeu = Path(jeu).resolve()
     journal = Path(journal).resolve()
     journal.unlink(missing_ok=True)
-    code = subprocess.run([editeur(), "-batchmode", "-nographics", "-quit", "-buildTarget", "Win64", "-projectPath", str(jeu), "-executeMethod", methode, "-logFile", str(journal), *plus],
+    code = subprocess.run([editeur(), "-batchmode", "-nographics", "-quit", "-buildTarget", plateforme().CIBLE, "-projectPath", str(jeu), "-executeMethod", methode, "-logFile", str(journal), *plus],
                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).returncode
     texte = journal.read_text(encoding="utf-8", errors="replace") if journal.exists() else ""
     vus = []
@@ -54,7 +63,8 @@ def jouer(jeu, scenario, dossier, ancien=False, donnee=None):
     if Path(scenario).resolve() != dossier / "scenario.json":
         shutil.copyfile(scenario, dossier / "scenario.json")
     (dossier / "paysage.json").unlink(missing_ok=True)
-    args = [str(Path(jeu).resolve() / "Builds/Revue/Tycoon.exe"), "-batchmode", "-park-save", str(dossier / "sauvegarde"), "-park-landscape", str(dossier), "-logFile", str(dossier / "joueur.log")]
+    p = plateforme()
+    args = [str(p.programme(Path(jeu).resolve() / p.lecteur(essais=True))), "-batchmode", "-park-save", str(dossier / "sauvegarde"), "-park-landscape", str(dossier), "-logFile", str(dossier / "joueur.log")]
     args += ["-park-former-forest"] * ancien + (["-park-landscape-data", str(Path(donnee).resolve())] if donnee else [])
     subprocess.run(args, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), timeout=300)
     r = json.loads((dossier / "paysage.json").read_text(encoding="utf-8-sig"))
@@ -70,7 +80,7 @@ if __name__ == "__main__":
     elif quoi == "compiler":
         sys.exit(unity(jeu, "MobileTycoon.Park.ParkAuthoring.Produce", Path(jeu) / "revue.log", "-park-output", str(Path(jeu).resolve() / "Builds/Revue"), "-park-tests"))
     elif quoi == "livrer":
-        sys.exit(unity(jeu, "MobileTycoon.Park.ParkAuthoring.Produce", Path(jeu) / "livraison.log", "-park-output", str(Path(jeu).resolve() / "Builds/Windows"), "-park-keep"))
+        sys.exit(unity(jeu, "MobileTycoon.Park.ParkAuthoring.Produce", Path(jeu) / "livraison.log", "-park-output", str(Path(jeu).resolve() / plateforme().sortie()), "-park-keep"))
     elif quoi == "retoucher":
         sys.exit(unity(jeu, "MobileTycoon.Park.LandscapeHandworkCheck.Run", Path(jeu) / "retouche.log"))
     elif quoi == "jouer":

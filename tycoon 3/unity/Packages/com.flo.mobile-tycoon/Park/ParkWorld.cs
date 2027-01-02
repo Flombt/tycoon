@@ -20,7 +20,40 @@ namespace MobileTycoon.Park
             public MeshRenderer near, far;
             public readonly List<(Transform t, MobileSpec spec, Vector3 rest)> mobiles = new List<(Transform, MobileSpec, Vector3)>();
             public readonly List<DialPart> outline = new List<DialPart>();
+            public Curtain[] curtains;
             public float born = -10;
+        }
+
+        // One mesh per opening. The exported top edge stays on the lintel.
+        sealed class Curtain
+        {
+            public Transform part;
+            public float closed, fraction;
+        }
+
+        static void Curtains(ParkSession game, int facility, Building building, float fraction, bool reduced)
+        {
+            var curtains = building.curtains;
+            if (curtains == null) return;
+            foreach (var curtain in curtains) if (curtain != null) curtain.fraction = 0;
+            // A reservation is made before arrival. During departure the next guest may
+            // already hold that slot, but neither should make the curtain cross the path.
+            var guests = game.Visitors;
+            for (int j = 0; j < guests.Count; j++)
+            {
+                var guest = guests[j];
+                if (guest.phase != Phase.Ride || guest.goal != facility || guest.level != building.level ||
+                    guest.slot < 0 || guest.slot >= curtains.Length || curtains[guest.slot] == null) continue;
+                float duration = guest.until - guest.since;
+                if (duration <= 0) continue;
+                float age = game.Tick - guest.since - 1 + Mathf.Clamp01(fraction);
+                float ramp = Mathf.Min(.28f * ParkSession.Hz, duration * .2f);
+                float t = Mathf.Min(age, duration - age) / ramp;
+                curtains[guest.slot].fraction = reduced ? 1 : Mathf.SmoothStep(0, 1, t);
+            }
+            foreach (var curtain in curtains)
+                if (curtain != null)
+                    curtain.part.localScale = new Vector3(1, Mathf.Lerp(1, curtain.closed, curtain.fraction), 1);
         }
 
         // A world-aligned box contains large empty corners above a round canopy.
@@ -140,11 +173,21 @@ namespace MobileTycoon.Park
         }
 
 #if UNITY_EDITOR || PARK_REVIEW
+        internal EmployeeSpec[] ReviewTeam(string id, int level) =>
+            stages.TryGetValue(id + "/" + level, out var stage) && stage.employes != null
+                ? stage.employes : System.Array.Empty<EmployeeSpec>();
+
         internal Transform ReviewPlatform(int i, string kind)
         {
             foreach (var (part, motion, _) in buildings[i].mobiles)
                 if (motion.sorte == kind) return part;
             return null;
+        }
+
+        internal Transform ReviewCurtain(int i, int slot)
+        {
+            var row = buildings[i].curtains;
+            return row != null && slot >= 0 && slot < row.Length ? row[slot]?.part : null;
         }
 #endif
 
@@ -197,7 +240,8 @@ namespace MobileTycoon.Park
             ground = Ground();
             if (scenery != null) ground.Wander = scenery.land.Wander;
             gateIndex = Array.FindIndex(spec.facilities, f => f.role == "entrance");
-            Skyline = new ParkPanorama(spec, Flat, scenery != null, sheet.decor);
+            Skyline = new ParkPanorama(spec, Flat, scenery != null, sheet.decor, sheet.stages);
+            crowd.Audience(Landmark, Skyline.Stand);
             Decorate();
             var entrance = spec.facilities[gateIndex];
             bool missing = !Information.HasValue;
@@ -444,6 +488,14 @@ namespace MobileTycoon.Park
 
         readonly int gateIndex;
         internal readonly ParkPanorama Skyline;
+        const int Landmark = -1;
+
+        // Seats declared by the model itself (anchor « public » of the workshop).
+        static ParkCrowd.StandSpec Public(StageSpec stage, FacilitySpec f, int i)
+        {
+            if (stage?.publics == null || stage.publics.Length == 0) return null;
+            return new ParkCrowd.StandSpec { ride = f.role == "activity" ? i : -1, seats = System.Array.ConvertAll(stage.publics, p => new Vector4(f.x + p.at[0], p.at[1], f.z + p.at[2], p.cap)) };
+        }
         bool NearArrival(float x, float z)
         {
             if (Skyline.Reserved(x, z)) return true;
@@ -624,10 +676,13 @@ int n = 0;
             b.model = null;
             b.near = b.far = null;
             b.mobiles.Clear();
+            b.curtains = null;
             b.outline.Clear();
             b.level = level;
             stages.TryGetValue(f.id + "/" + level, out var stage);
             crowd.Employ(i, level > 0 ? stage : null, new Vector3(f.x, 0, f.z));
+            crowd.Audience(i, level > 0 ? Public(stage, f, i) : null);
+            crowd.Open(i, true);
             if (level == 0) return;
             string key = f.id + "_" + level;
             var outline = f.batch ? b.outline : null;
@@ -641,6 +696,18 @@ int n = 0;
                 if (s == null) continue;
                 var r = Part(b.model.transform, q.mesh, catalog.palette, "Mobile " + q.name);
                 r.transform.localPosition = q.pivot;
+                if (s.sorte == "store")
+                {
+                    var places = f.levels[level - 1].places;
+                    if (!q.name.StartsWith("store_", StringComparison.Ordinal) ||
+                        !int.TryParse(q.name.Substring(6), out int slot) || slot < 0 || slot >= places.Length ||
+                        places[slot].mode != "cabine" || q.mesh.bounds.min.y >= -.01f)
+                        throw new InvalidOperationException($"Store sans place ou sans hauteur · {key} · {q.name}");
+                    if (b.curtains == null) b.curtains = new Curtain[places.Length];
+                    float floor = places[slot].ride[1];
+                    b.curtains[slot] = new Curtain { part = r.transform, closed = (q.pivot.y - floor - .06f) / -q.mesh.bounds.min.y };
+                    continue;
+                }
                 b.mobiles.Add((r.transform, s, q.pivot));
                 outline?.Add(new DialPart(r, q.mesh, s.sorte));
             }
@@ -653,6 +720,7 @@ int n = 0;
             bool firstLot = game.State.parkingLevel == 1 && game.State.parkingAt == 0;
             if (arrivalPaint.activeSelf != firstLot) arrivalPaint.SetActive(firstLot);
             if (Skyline.Tick(game, time, reduced)) propsVersion = -1;
+            crowd.Open(Landmark, Skyline.LandmarkVisible);
             bool entered = shown != game || season != game.State.season;
             Open(game, reduced);
             ground.Tick(delta);
@@ -689,6 +757,7 @@ int n = 0;
             Works(ref b.site, working, b.root, new Vector3(state.level == 0 ? 0 : f.width * .5f - 1.2f, 0, state.level == 0 ? 0 : f.depth * .5f - 1.2f));
             if (!b.model) return;
             Pop(b, now, reduced);
+            Curtains(game, i, b, fraction, reduced);
             foreach (var (part, m, rest) in b.mobiles)
             {
                 // A ride and its passengers share one clock: the angle comes from the simulation.
@@ -808,7 +877,7 @@ int n = 0;
                 var pose = game.Where(car, time);
                 PlaceVehicle(v.go.transform, pose.At.V(), Facing(pose.Nose));
                 // The door is open while people get out, and again when somebody is back.
-                bool open = car.phase == CarPhase.Parked && (car.toDrop > 0 || time - car.until * ParkSession.StepSeconds < .9f);
+                bool open = car.phase == CarPhase.Parked && (car.toDrop > 0 || game.PassengerAtDoor(car) || time - car.until * ParkSession.StepSeconds < .9f);
                 v.open = Mathf.MoveTowards(v.open, open ? 1 : 0, delta * 3.2f);
                 if (v.door) v.door.localRotation = Quaternion.Euler(0, -62 * v.open, 0);
             }
@@ -882,6 +951,22 @@ int n = 0;
         }
 
 #if UNITY_EDITOR || PARK_REVIEW
+        // Inspect the actual, possibly bent, road and the visible level of detail.
+        internal Bounds? ReviewCar(int id)
+        {
+            if (!cars.TryGetValue(id, out var car) || !car.seen || !car.go || !car.go.activeInHierarchy)
+                return null;
+            Bounds? box = null;
+            foreach (var mesh in car.go.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (!mesh.enabled) continue;
+                var b = box ?? mesh.bounds;
+                b.Encapsulate(mesh.bounds);
+                box = b;
+            }
+            return box;
+        }
+
         // Exercise the scheduled bus on the actual road, independently from
         // the charter. The live parking level and timetable never change.
         ParkSession previewBus;

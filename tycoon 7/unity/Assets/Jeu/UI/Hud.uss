@@ -37,11 +37,11 @@
 .sarcelle { background-color: var(--sarcelle); border-color: #0a5b61; color: #ffffff; }
 #bas .bouton.carre { flex-grow: 0; flex-shrink: 0; width: 58px; padding: 0; }
 .large #bas { left: 50%; right: auto; width: 560px; margin-left: -280px; }
-.etroit #bas .bouton { flex-basis: 0; flex-direction: column; height: 64px; padding: 2px 4px 0 4px; font-size: var(--f13); margin-left: 7px; }
+.etroit #bas .bouton { flex-basis: 0; flex-direction: column; height: 64px; padding: 1px 4px 0 4px; font-size: var(--f13); margin-left: 7px; }
 .etroit #bas .bouton.premier { margin-left: 0; }
 .etroit #bas .bouton.carre { flex-basis: auto; padding: 0; }
 .etroit #bas .svg { width: 31px; height: 31px; }
-.etroit #bas .val { margin-left: 0; }
+.etroit #bas .val { margin-left: 0; margin-top: 2px; }
 .racine.grand #bas .bouton { height: 68px; }
 
 /* offre, suivi, mot */
@@ -82,8 +82,8 @@
 .dit .n-p { color: #4d6577; font-size: var(--f145); margin-top: 2px; }
 .payer { min-width: 102px; min-height: 54px; padding: 5px 10px 6px 10px; border-radius: 15px; background-color: var(--vert); border-bottom-width: 5px; border-color: #065534; color: #ffffff; flex-shrink: 0; align-items: center; justify-content: center; -unity-text-align: middle-center; white-space: nowrap; }
 .payer .n-small { font-size: var(--f13); }
-.payer .n-b { flex-direction: row; align-items: center; justify-content: center; font-size: var(--f165); }
-.payer .svg { width: 20px; height: 20px; }
+.payer .n-b { flex-direction: row; align-items: center; justify-content: center; margin-top: 3px; font-size: var(--f165); }
+.payer .svg { width: 20px; height: 20px; margin-right: 1px; }
 .payer.gemme { background-color: #0c7f79; border-color: #07514d; }
 .payer.simple { font-size: var(--f17); }
 .payer.large { margin-top: 12px; }
@@ -141,7 +141,7 @@
 .pastille { width: 48px; height: 48px; margin: -2px; border-radius: 24px; border-width: 2px; border-color: #cfd9e1; }
 .pastille .dedans-pastille { flex-grow: 1; border-radius: 22px; border-width: 4px; border-color: #ffffff; }
 .couleurs .n-b { flex-direction: row; align-items: center; font-size: var(--f14); color: #0b6f43; }
-.couleurs .n-b .svg { width: 20px; height: 20px; }
+.couleurs .n-b .svg { width: 20px; height: 20px; margin-right: 1px; }
 .centre { align-items: stretch; -unity-text-align: middle-center; }
 .centre .grandeur { width: 74px; height: 74px; margin: 2px 0 6px 0; align-self: center; }
 .centre .grandeur .svg { flex-grow: 1; }

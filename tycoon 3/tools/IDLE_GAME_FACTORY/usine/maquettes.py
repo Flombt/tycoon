@@ -406,8 +406,9 @@ def scene(concept, plan, complet, composition=None, *, vue=None, plantes=None, n
             else:
                 toit(g, cadre, x, z, l, p, haut, accent if i["role"] in ("activity", "entrance") else monde["secondaire"], "pignon")
         elif objet["m"] == "point-information":
-            toit(g, cadre, x, z, 3.40, 2.62, 2.33, accent, "plat")
-            u, v = cadre(x, z, 2.4)
+            l, p, h = carte.OFFICE
+            toit(g, cadre, x, z, l * .92, p * .84, h * .6, accent, "pignon")
+            u, v = cadre(x, z - p * .42, h * .8)
             g.ellipse((u - 12, v - 12, u + 12, v + 12), fill="#f3ead4")
             g.text((u, v), "i", fill="#213a45", font=ImageFont.load_default(size=17), anchor="mm")
         elif "teinte" in objet or objet["m"] in arbres:

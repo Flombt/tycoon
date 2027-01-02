@@ -64,6 +64,12 @@ var Usine = Usine || {};
     for (const s of [-1, 1]) o.aero.box(0, .15, s * .5, .86, .07, .07, .02);
     // Bandes de course, posées sur le capot, le toit et le coffre.
     const up = (x) => { const p = look.hull; for (let k = 2; k < 6; k++) if (x >= p[k][0] && x <= p[k + 1][0]) { const t = (x - p[k][0]) / (p[k + 1][0] - p[k][0]); return p[k][1] + (p[k + 1][1] - p[k][1]) * t; } return p[5][1]; };
+    // Portière côté clients, articulée à l'avant, et l'ouverture qu'elle découvre.
+    const tall = c[1] - .25; o.hinge = c[0] + .58;
+    o.door = new Mesh().paint(null, { tint: 1, gloss: 1 }).box(-.33, 0, 0, .64, tall, .045, .02).paint('#39424e').box(-.33, .03, .026, .56, tall - .07, .01, .004).paint(CHROME, { gloss: 1 }).box(-.52, tall * .66, -.03, .12, .035, .03, .01);
+    // La vitre et son cadre montent jusqu'au toit : c'est ce qu'on voit dépasser quand elle s'ouvre du côté caché.
+    const rise = c[4] - .03; o.pane = new Mesh().paint('#9fd4ea', { gloss: 1, glow: .1 }).box(-.33, tall, 0, .54, rise, .025, .008).paint(CHROME, { gloss: 1 }).box(-.62, tall - .01, 0, .05, rise + .03, .05, .012).box(-.04, tall - .01, 0, .05, rise + .03, .05, .012).box(-.33, tall + rise - .02, 0, .64, .05, .05, .012);
+    o.gap = new Mesh().paint('#171c23').box(-.33, .01, 0, .62, tall - .02, .02, .004);
     o.stripes = new Mesh().paint('#fffdf4', { gloss: .6 });
     for (const s of [-.13, .13]) {
       const x0 = c[0] + c[2] / 2 - .02, x1 = .97, n = 5;
@@ -77,7 +83,8 @@ var Usine = Usine || {};
     const m = { cars: Looks.map(car) };
 
     // Personnages : trois volumes et deux jambes, lisibles à trente pixels.
-    m.torso = new Mesh().paint(null, { tint: 1 }).cylinder(0, .3, 0, .155, .36, 10, .115, false).sphere(0, .66, 0, .115, .05, 10).cylinder(.02, .36, .17, .05, .27, 6, .045).cylinder(.02, .36, -.17, .05, .27, 6, .045);
+    m.torso = new Mesh().paint(null, { tint: 1 }).cylinder(0, .3, 0, .155, .36, 10, .115, false).sphere(0, .66, 0, .115, .05, 10);
+    m.arm = new Mesh().paint(null, { tint: 1 }).cylinder(0, -.25, 0, .042, .27, 6, .05).paint('#e2ad84').sphere(0, -.27, 0, .048, .05, 6);      // pend de l'épaule : chacun a son geste
     m.head = new Mesh().paint(null, { tint: 1 }).sphere(0, .86, 0, .165, .17, 12).paint('#2a2f38').sphere(.152, .88, .055, .02, .028, 6).sphere(.152, .88, -.055, .02, .028, 6);
     m.hair = new Mesh().paint(null, { tint: 1 }).sphere(-.022, .885, 0, .178, .165, 12, 0, 1.6).box(-.125, .8, 0, .1, .12, .26, .04);
     m.long = new Mesh().paint(null, { tint: 1 }).box(-.09, .6, 0, .15, .34, .3, .06);
@@ -119,16 +126,15 @@ var Usine = Usine || {};
     m.crate = new Mesh().paint('#c78b4b').box(0, 0, 0, .8, .55, .8, .05).paint('#a56d33').box(0, .2, 0, .84, .1, .84, .02);
     m.cone = new Mesh().paint('#ff7a2e').box(0, 0, 0, .34, .05, .34, .02).cylinder(0, .05, 0, .12, .36, 10, .035).paint('#ffffff').cylinder(0, .19, 0, .088, .08, 10, .07, false);
 
-    // Arbres et buissons.
-    const tree = (a, b, h) => new Mesh().paint('#8a5a3a').cylinder(0, 0, 0, .13, h * .5, 7, .09, false).paint(a, { sway: .5 }).sphere(0, h * .72, 0, .74, .72, 10).paint(b, { sway: .8 }).sphere(.18, h * .72 + .5, -.1, .52, .5, 9);
-    m.trees = [tree('#4fae52', '#66c25f', 1.9), tree('#3d9c5a', '#55b56b', 2.4),
-      new Mesh().paint('#8a5a3a').cylinder(0, 0, 0, .12, .6, 7, .1, false).paint('#2f8f5b', { sway: .3 }).cylinder(0, .45, 0, .78, .95, 10, .3, false).cylinder(0, 1.05, 0, .62, .9, 10, .18, false).paint('#3da56b', { sway: .5 }).cylinder(0, 1.65, 0, .45, .95, 10, 0, false),
-      new Mesh().paint('#5dba5a', { sway: .2 }).sphere(0, .22, 0, .5, .36, 9).paint('#74cb68', { sway: .3 }).sphere(.3, .2, .16, .32, .28, 8)];
+    // Arbres et rochers, en deux finesses ; ailes des moulins.
+    m.trees = U.grow(10); m.lightTrees = U.grow(7);
+    m.rotor = new Mesh().paint('#f4f6f5'); for (let k = 0; k < 3; k++) { const a = k * Math.PI * 2 / 3; m.rotor.beam([0, 0, 0], [Math.cos(a) * 4.6, Math.sin(a) * 4.6, 0], .24); }
+    m.rotor.paint('#e5744c').roll(0, 0, -.1, .34, .4, 'z', 12);
     return send(m, gl);
   }
   function send(m, gl) {
     const r = {};
-    for (const k in m) r[k] = m[k] instanceof Mesh ? gl.upload(m[k]) : Array.isArray(m[k]) ? m[k].map(x => x instanceof Mesh ? gl.upload(x) : send(x, gl)) : send(m[k], gl);
+    for (const k in m) r[k] = typeof m[k] === 'number' ? m[k] : m[k] instanceof Mesh ? gl.upload(m[k]) : Array.isArray(m[k]) ? m[k].map(x => x instanceof Mesh ? gl.upload(x) : send(x, gl)) : send(m[k], gl);
     return r;
   }
 
@@ -154,10 +160,29 @@ var Usine = Usine || {};
     gl.put(m.leg, x + dx * w + px, y + Math.max(0, w) * .3, z + dz * w + pz, dx, dz, pants, s);
     gl.put(m.leg, x - dx * w - px, y + Math.max(0, -w) * .3, z - dz * w - pz, dx, dz, pants, s);
     gl.put(m.torso, x, y + hop, z, dx, dz, shirt, s, s, lean);
+    const arm = (a, e) => {
+      const f = (.02 * Math.cos(lean) - .62 * Math.sin(lean)) * s, u = (.02 * Math.sin(lean) + .62 * Math.cos(lean)) * s, q = e * .165 * s, ax = x + dx * f - dz * q, az = z + dz * f + dx * q;
+      gl.put(m.arm, ax, y + hop + u, az, dx, dz, shirt, s, s, a);
+      if (o.tool && e < 0) { const r = .31 * s; gl.put(m.chip, ax + dx * Math.sin(a) * r, y + hop + u - Math.cos(a) * r, az + dz * Math.sin(a) * r, dx, dz, o.tool, .1, .17, a); }
+    };
+    arm(o.moving ? w * 3.4 : o.left || 0, 1); arm(o.moving ? -w * 3.4 : o.right || 0, -1);
     gl.put(m.head, x, y + hop, z, dx, dz, Skin[(look >> 1) % 5], s, s, lean);
     if (o.helmet) gl.put(m.helmet, x, y + hop, z, dx, dz, o.helmet, s, s, lean);
     else { const h = HairTone[(look >> 3) % 6]; gl.put(m.hair, x, y + hop, z, dx, dz, h, s, s, lean); if (look % 3 === 0) gl.put(m.long, x, y + hop, z, dx, dz, h, s, s, lean); }
     if (o.bag) gl.put(m.bag, x, y + hop, z, dx, dz, Shirt[(look >> 5) % 10], s);
+  }
+  // Au volant : on ne voit que le buste, mains devant.
+  function drawDriver(gl, m, look, x, y, z, dx, dz) {
+    const s = .92, top = Shirt[(look >> 2) % 10]; x -= dx * .3; z -= dz * .3;
+    gl.put(m.torso, x, y, z, dx, dz, top, s); gl.put(m.head, x, y, z, dx, dz, Skin[(look >> 1) % 5], s); gl.put(m.hair, x, y, z, dx, dz, HairTone[(look >> 3) % 6], s);
+    for (const e of [-1, 1]) gl.put(m.arm, x - dz * e * .15, y + .57, z + dx * e * .15, dx, dz, top, s, s, 1.25);
+  }
+  // Portière côté clients, ouverte de « open » (0 à 1). Avant la caisse, il n'y a pas de portière.
+  function drawDoor(gl, m, car, x, y, z, dx, dz, open) {
+    if (!(car.parts & 4) || open <= 0) return;
+    const g = m.cars[car.look], a = open * 1.5, c = Math.cos(a), s = Math.sin(a), hx = x + dx * g.hinge + dz * .51, hz = z + dz * g.hinge - dx * .51;
+    gl.put(g.gap, hx, y + .24, hz, dx, dz); gl.put(g.door, hx, y + .23, hz, dx * c - dz * s, dz * c + dx * s, car.parts & 8 ? Hues[car.hue] : Raw);
+    if (car.parts & 32) gl.put(g.pane, hx, y + .23, hz, dx * c - dz * s, dz * c + dx * s);
   }
   // Pose d'un bras robot : a = épaule, b = coude, en radians depuis l'horizontale.
   function drawArm(gl, m, x, y, z, dx, dz, a, b, color, s = 1) {
@@ -169,5 +194,5 @@ var Usine = Usine || {};
     return [x + dx * (ex + Math.cos(b) * t), sy + ey + Math.sin(b) * t, z + dz * (ex + Math.cos(b) * t)];
   }
 
-  U.Models = { build: models, drawCar, drawPerson, drawArm, Hues, Raw };
+  U.Models = { build: models, drawCar, drawPerson, drawDriver, drawDoor, drawArm, Hues, Raw };
 })(Usine);

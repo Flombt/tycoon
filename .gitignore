@@ -15,3 +15,8 @@ UserSettings/
 /tycoon 3/unity/Fabrique/revues-interrompues/
 /tycoon 3/unity/Fabrique/*.log
 /tycoon 3/unity/Fabrique/production.mutex
+/tycoon 3/unity/Fabrique/Mesures3D/
+/tycoon 3/unity/Fabrique/essai/
+/tycoon 3/unity/Fabrique/paysage/joueur.log
+# Plus de 100 Mo : envoyé compressé, voir « tycoon 3/README.md »
+/tycoon 3/unity/Assets/Jeu/Scene/Maillages.asset

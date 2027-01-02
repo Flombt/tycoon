@@ -5,7 +5,7 @@ var Usine = Usine || {};
   'use strict';
   const { FactorySession, RevisionStore, Site, icon, money } = U, Hz = FactorySession.Hz, PARC = U.Layout.PARC;
   // Tout ce qui est ouvert au départ : showroom, Châssis et son toit, les six premières places du parc.
-  const Home = { x: -8, z: -6.5, size: 12.5, points: [[-26.4, 0, -18.6], [-26.4, 3.2, -10.6], [-23, 4.7, -11.8], [-12.7, 0, -1.5], [-12.4, 2.8, 4.7], [-3.4, 5, 3.2], [11.8, 0, -17], [11.8, 0, -7]] }, ROOT = 'car-factory';
+  const Home = { x: -8, z: -6.5, size: 12.5, points: [[-26.4, 0, -18.6], [-26.4, 3.2, -10.6], [-24.9, 5.1, -12.1], [-12.7, 0, -1.5], [-12.4, 2.8, 4.7], [-3.4, 5, 3.2], [11.8, 0, -17], [11.8, 0, -7]] }, ROOT = 'car-factory';
   const utc = () => Math.floor(Date.now() / 1000), el = id => document.getElementById(id);
 
   // Un navigateur peut interdire le stockage : le jeu tourne quand même, et le dit.
@@ -256,7 +256,7 @@ var Usine = Usine || {};
       cam.free = { top: 62 * this.unit, bottom: this.hud.page ? cover[0] : 84 * this.unit, right: cover[1], sheet: cover[0] };
       cam.step(dt, o.reduced); cam.update();
       const t = o.reduced ? 1 : this.clock.interpolation;
-      this.world.draw(this.session, t, dt, time, cam, { particles: o.particles && !o.reduced });
+      this.world.draw(this.session, t, dt, time, cam, { particles: o.particles && !o.reduced, still: o.reduced });
       this.gl.render(cam, o.reduced ? 0 : time, [.42, .68, .32], true);
       this.over.draw(this.session, t, dt, time, cam, this.world, { busy: this.hud.busy, reduced: o.reduced, hint: !this.session.state.hintSeen && !this.hud.page && !this.hud.modal });
       requestAnimationFrame(t => this.frame(t));

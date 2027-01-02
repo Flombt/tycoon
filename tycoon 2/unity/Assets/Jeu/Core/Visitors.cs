@@ -21,14 +21,20 @@ namespace Vallee
                     break;
                 case Phase.file:
                     {
+                        if (Over(v)) { QuitLine(v); break; }
                         var line = lines[v.goal];
                         int rank = line.IndexOf(v);
                         double target = rank * PITCH;
                         if (rank > 0) target = Math.Max(target, line[rank - 1].along + PITCH * .92);
-                        if (v.along > target) { double next = Math.Max(target, v.along - step); v.walked += v.along - next; v.along = next; }
+                        // Loin de la personne de devant, on presse le pas : personne ne traîne dans une file vide.
+                        if (v.along > target) { double next = Math.Max(target, v.along - step * (v.along - target > 2.5 ? 1.5 : 1)); v.walked += v.along - next; v.along = next; }
                         if (rank == 0 && v.along <= .001) Start(v);
                         break;
                     }
+                case Phase.retrait:
+                    v.along += step; v.walked += step;
+                    if (v.along >= queues[v.goal].length) { v.from = site.facilities[v.goal].door; Leave(v); }
+                    break;
                 case Phase.acces:
                     v.along += step; v.walked += step;
                     if (v.along < Set(v.goal, v.level).access[v.slot].length) break;
@@ -76,6 +82,8 @@ namespace Vallee
         {
             var s = state;
             v.from = v.to;
+            // Visite finie en chemin : on va au bout de son trajet, on rend sa place, puis on rentre.
+            if (!v.leaving && Over(v)) { if (v.goal >= 0) reserved[v.goal]--; Release(v); FarewellTree(v); Leave(v); return true; }
             if (v.goal >= 0)
             {
                 v.phase = Phase.file;
@@ -223,6 +231,28 @@ namespace Vallee
             Raise(new News { kind = "vente", index = i, coins = paid, visitor = v.id });
         }
 
+        // ---------------------------------------------------------------- une visite a une fin
+        // Elle est fixée à l'arrivée, propre à chaque famille, et suit la taille du parking : un petit se vide aussi vite qu'il se remplit.
+        public double Visit { get { var a = site.arrival; return Js.Clamp(ShuttleSpec.stalls * a.visitStall, a.visitMin, a.visitMax); } }
+        public double Budget(long id) => Visit * (.85 + id * 37 % 36 * .01);
+        public long Deadline(Visitor v) => v.car >= 0 ? carById[v.car].homeAt : v.born + Ticks(Budget(v.id));
+        public bool Over(Visitor v) => v.car != EXCURSION && Tick >= Deadline(v);
+        // Les dernières minutes sont pour le sapin : plus d'activité, un arbre, son filet, la boutique.
+        bool Late(Visitor v) => v.car != EXCURSION && Tick >= Deadline(v) - Ticks(Math.Min(site.arrival.lateSeconds, Visit * .6));
+        void Release(Visitor v) { if (v.next >= 0) { reserved[v.next]--; v.next = -1; } }
+        // Quitter la file : on la remonte à pied, et sa réservation n'est rendue qu'une fois.
+        void QuitLine(Visitor v)
+        {
+            lines[v.goal].Remove(v);
+            reserved[v.goal]--;
+            Release(v);
+            FarewellTree(v);
+            v.phase = Phase.retrait;
+            v.since = Tick;
+            v.leaving = true;
+        }
+        static void FarewellTree(Visitor v) { if (v.tree == 0) v.mood = Math.Max(0, v.mood - .2); }
+
         void Decide(Visitor v)
         {
             var s = state;
@@ -231,6 +261,9 @@ namespace Vallee
             v.thirst = Math.Min(1.2, v.thirst + elapsed / 190);
             v.relief = Math.Min(1.2, v.relief + elapsed / 300);
             v.epoch = s.zones;
+            // La fin de la visite arrête les nouvelles activités, jamais celle qui est commencée.
+            if (Over(v)) { Release(v); FarewellTree(v); Leave(v); return; }
+            if (Late(v)) v.wants = 0;
             if (!v.paid)
             {
                 if (Admitted(v)) { Go(v, gate); return; }
@@ -245,7 +278,7 @@ namespace Vallee
             if (v.relief > .95 || v.hunger > 1.05) v.mood = Math.Max(0, v.mood - .06);
             if (best >= 0) { Go(v, best); return; }
             if (v.tree == 0 && v.tries++ < 3 && pauses.Count > 0) { Wander(v); return; }
-            if (v.tree == 0) v.mood = Math.Max(0, v.mood - .2);
+            FarewellTree(v);
             Leave(v);
         }
         bool Admitted(Visitor v) => reserved[gate] < QueuePlaces(gate) && Choose(v) >= 0;
@@ -269,7 +302,7 @@ namespace Vallee
                 if (r == "pack") { if (v.tree == 0 || v.net) continue; want = 2.6; }
                 else if (r == "shop") { if (seen || v.tree == 0 && v.wants > 0) continue; want = 1; }
                 else if (v.tree != 0) continue;
-                else if (r == "field") want = (spec.tree == 0 ? 1.08 : spec.tree == 1 ? 1.2 : 1.6) + Random() * .9;   // le sapin bleu vaut le détour, tout au fond
+                else if (r == "field") want = (spec.tree == 0 ? 1.16 : spec.tree == 1 ? 1.2 : 1.7) + Random() * .9;   // le sapin bleu vaut le détour, tout au fond
                 else if (r == "activity") { if (v.wants <= 0 || seen) continue; want = 1.1 + .1 * spec.appeal * (1 + .08 * (f.level - 1)) + Random() * .7; }
                 else if (r == "food") { if (v.hunger < .45) continue; want = v.hunger * 2.2; }
                 else if (r == "drink") { if (v.thirst < .4) continue; want = v.thirst * 2.1; }
@@ -305,12 +338,12 @@ namespace Vallee
             v.goal = DEPART;
             Walk(v, v.car == EXCURSION ? p.coachNode : v.car >= 0 ? p.node : p.shuttleNode);
         }
-        Visitor Newcomer(int node, long car)
+        internal Visitor Newcomer(int node, long car)
         {
             var s = state;
             long id = ++s.nextVisitor;
             // L'ordre des tirages est celui du JavaScript : apparence, envies, faim, soif, besoin.
-            var v = new Visitor { id = id, car = car, goal = STROLL, slot = -1, from = node, to = node, epoch = s.zones, next = -1, since = s.tick, phase = Phase.marche, mood = .42, side = Side(id) };
+            var v = new Visitor { id = id, car = car, goal = STROLL, slot = -1, from = node, to = node, epoch = s.zones, next = -1, since = s.tick, born = s.tick, phase = Phase.marche, mood = .42, side = Side(id) };
             v.look = (int)Math.Floor(Random() * 1000);
             v.wants = 1 + (int)Math.Floor(Random() * 4);
             v.hunger = Random() * .4;
@@ -349,6 +382,13 @@ namespace Vallee
                         var q = queues[v.goal];
                         P h = q.Heading(v.along);
                         return new Spot { at = q.At(v.along), face = v.along < .3 ? new P(0, 0, 1) : new P(-h.x, 0, -h.z), pose = "debout", moving = v.along < v.before - .001 };
+                    }
+                case Phase.retrait:
+                    {
+                        var q = queues[v.goal];
+                        double a = Math.Min(q.length, v.along + .8), b = Math.Max(0, v.along - .8), k = 1 / Math.Max(.1, a - b), side = Js.Clamp(Math.Min((Tick - v.since) * step, q.length - v.along) * .35, 0, .48);
+                        P h = q.Heading(v.along), pa = q.At(a), pb = q.At(b), at = q.At(v.along);
+                        return new Spot { at = new P(at.x + (pa.z - pb.z) * k * side, 0, at.z - (pa.x - pb.x) * k * side), face = h, pose = "marche", moving = true };
                     }
                 case Phase.acces:
                 case Phase.sortie:

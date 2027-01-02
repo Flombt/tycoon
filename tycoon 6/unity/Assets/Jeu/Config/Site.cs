@@ -21,11 +21,16 @@ namespace Trone
         public double[] speedCosts, fareCosts;
     }
 
+    // Le rythme des camions. ouverture : secondes avant la première presse et le premier camion ; avance : mètres déjà parcourus par le premier ;
+    // ecart : irrégularité des arrivées ; plein, vide : attente allongée quand il ne reste qu'une porte, raccourcie sinon ; sejour : secondes à quai, tirées au sort.
+    public sealed class Trafic { public double ouverture, avance, ecart, plein, vide, sejourMin, sejourMax; }
+
     public sealed class SiteSpec
     {
         public int schema;
         public string id, title, theme, eventName, groupName;
         public double startingCoins, offlineLimitSeconds, offlineRate, warmSeconds, beltSpeed;
+        public Trafic trafic;
         public Zone[] zones;
         public Facility[] facilities;
         public Parking parking;
@@ -96,7 +101,8 @@ namespace Trone
             return new SiteSpec
             {
                 schema = 2, id = "trone-et-cie", title = "Trône & Cie", theme = "usine de toilettes",
-                startingCoins = 60, offlineLimitSeconds = 7200, offlineRate = 0.2, warmSeconds = 106, beltSpeed = 2.4,
+                startingCoins = 60, offlineLimitSeconds = 7200, offlineRate = 0.2, warmSeconds = 0, beltSpeed = 2.4,
+                trafic = new Trafic { ouverture = 1.5, avance = 88, ecart = 0.25, plein = 1, vide = 0.75, sejourMin = 110, sejourMax = 180 },
                 eventName = "Fourgon du plombier", groupName = "Commande du festival",
                 zones = new[]
                 {

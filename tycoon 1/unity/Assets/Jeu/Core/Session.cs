@@ -26,6 +26,7 @@ namespace Usine
     {
         public const int Hz = 30, Buckets = 12, BucketTicks = 10 * Hz, PARC = Layout.PARC;
         public const int BoostTicks = 30 * 60 * Hz, BoostMinimum = 150, Travel = 6 * Hz;
+        const double Shut = .5;                                   // de la montée du client au départ, portière refermée
         const double Room = .7, Hurry = 1.15, Crossing = -27.8;   // écart entre deux personnes ; pas d'un client qui a payé ; fin de la traversée devant le car
         static long Ticks(double s) => (long)Math.Max(1, Js.Round(s * Hz));
 
@@ -49,7 +50,7 @@ namespace Usine
         public long[] spots;
         Car lastAway;
 
-        public FactorySession(SiteSpec site, FactoryState saved, bool unlimited = false, bool cold = false)
+        public FactorySession(SiteSpec site, FactoryState saved, bool unlimited = false)
         {
             this.site = site;
             layout = new Layout(site);
@@ -60,29 +61,14 @@ namespace Usine
             this.unlimited = unlimited;
             state = saved ?? Fresh();
             Restore();
-            if (saved == null && !cold) Warm();
         }
 
+        // Une usine neuve est prête et vide : ni voiture, ni client. La première tôle arrive en une seconde et demie.
         FactoryState Fresh() => new FactoryState
         {
-            site = site.id, coins = site.startingCoins, nextClientAt = Hz,
-            facilities = site.facilities.Select(f => new FacilityState { id = f.id, level = f.openLevel }).ToArray()
+            site = site.id, coins = site.startingCoins, nextClientAt = Hz / 2,
+            facilities = site.facilities.Select(f => new FacilityState { id = f.id, level = f.openLevel, ready = Enumerable.Repeat(f.openLevel > 0 && f.role == "station" ? Ticks(1.5) : 0, 12).ToArray() }).ToArray()
         };
-
-        // L'usine ouvre avec des voitures déjà sur la chaîne.
-        // Rien ne s'annonce pendant cette mise en place : personne ne l'a vue.
-        bool warming;
-        void Warm()
-        {
-            warming = true;
-            for (int i = site.warmSeconds * Hz; i > 0; i--) Step();
-            warming = false;
-            var s = state;
-            s.coins = site.startingCoins; s.earned = s.served = s.lost = 0; s.goal = 0;
-            Array.Clear(s.income, 0, Buckets);
-            foreach (var f in s.facilities) { f.served = 0; Array.Clear(f.sales, 0, Buckets); }
-            s.wallet.typicalMinute = 0;
-        }
 
         // Recommencer l'usine : tout repart, sauf les joyaux, le cadeau du jour et ce qui reste du bonus acheté.
         public static FactorySession Restart(SiteSpec site, FactorySession old, bool unlimited = false)
@@ -96,7 +82,7 @@ namespace Usine
         // « Tout au maximum » : l'usine terminée. Jamais enregistrée.
         public static FactorySession Complete(SiteSpec site)
         {
-            var g = new FactorySession(site, null, unlimited: true, cold: true); var s = g.state;
+            var g = new FactorySession(site, null, unlimited: true); var s = g.state;
             g.showcase = true;
             s.zones = site.zones.Length; s.parkingLevel = site.parking.levels.Length; s.goal = site.goals.Length; s.hintSeen = true; s.rating = .8;
             for (int i = 0; i < g.n; i++)
@@ -110,7 +96,7 @@ namespace Usine
 
         void Raise(Happening kind, int index = -1, long coins = 0, P2 at = default, Buy upgrade = Buy.Level)
         {
-            if (!warming) Raised?.Invoke(new FactoryEvent { kind = kind, index = index, coins = coins, at = at, upgrade = upgrade });
+            Raised?.Invoke(new FactoryEvent { kind = kind, index = index, coins = coins, at = at, upgrade = upgrade });
         }
         public long Tick => state.tick;
         public long Coins => state.coins;
@@ -251,8 +237,9 @@ namespace Usine
                         }
                         else if (c.until == 0)
                         {
+                            // Portière ouverte tant que son client n'est pas monté ; elle se referme, puis la voiture part.
                             var b = ClientById(c.buyer);
-                            if (b == null || b.phase == ClientPhase.Wait) { c.until = s.tick + Ticks(.45); if (b != null) b.phase = ClientPhase.Gone; }
+                            if (b == null || b.phase == ClientPhase.Board && b.a >= layout.ToDoor(b.spot).length) { c.until = s.tick + Ticks(Shut); if (b != null) b.phase = ClientPhase.Gone; }
                         }
                         break;
                     case CarPhase.Away:
@@ -346,7 +333,7 @@ namespace Usine
         void ToPickup(Car car)
         {
             var way = layout.FromStall(car.slot); var b = ClientById(car.buyer);
-            if (b != null && b.phase == ClientPhase.SpotWalk && (layout.ToSpot(b.desk, b.spot).length - b.a) / (site.walkSpeed * Hurry) > way.length / site.carSpeed) return;
+            if (b != null && b.phase == ClientPhase.SpotWalk && (layout.ToSpot(b.desk, b.spot).length - b.a + layout.ToDoor(b.spot).length) / (site.walkSpeed * Hurry) > way.length / site.carSpeed) return;
             foreach (var o in outs) if (Math.Abs(o.d - way.length) < site.pitch * .985) return;
             stalls[car.slot] = null;
             car.phase = CarPhase.Out; car.d = car.pd = way.length;
@@ -383,7 +370,8 @@ namespace Usine
         {
             var s = state;
             if (s.tick < s.nextClientAt) return;
-            s.nextClientAt = s.tick + Ticks(60 / ClientsPerMinute * (.6 + .8 * Random()));
+            // Des écarts irréguliers, et plus longs quand la file est presque pleine.
+            s.nextClientAt = s.tick + Ticks(60 / ClientsPerMinute * (.6 + .8 * Random()) * (queue.Count >= QueuePlaces * .75 ? 1.4 : 1));
             // File pleine : une partie des passants renonce de loin, les autres viennent voir et repartent fâchés.
             if (queue.Count >= QueuePlaces) { if (Random() < .4) Refuse(null); return; }
             Enter(false);
@@ -394,6 +382,7 @@ namespace Usine
             foreach (var o in queue) if (Math.Abs(o.d - way.length) < .78) return false;
             if (coach) foreach (var o in s.clients) if (o.phase == ClientPhase.Home && Ahead(o, 0).x > Crossing) return false;
             var v = new Client { id = ++s.ticket, look = (int)Math.Floor(Random() * 997), phase = ClientPhase.Queue, coach = coach, d = way.length, pd = way.length, since = s.tick };
+            v.stay = Ticks(site.patience * (.8 + .4 * Random()) * (coach ? 3 : 1));       // fixé à l'arrivée, propre à chacun
             s.clients.Add(v);
             int at = queue.Count;
             while (at > 0 && queue[at - 1].d > v.d) at--;
@@ -424,6 +413,7 @@ namespace Usine
             {
                 case ClientPhase.DeskWalk: return layout.ToDesk(v.desk).Point(v.a + k * step);
                 case ClientPhase.SpotWalk: return layout.ToSpot(v.desk, v.spot).Point(v.a + k * step * Hurry);
+                case ClientPhase.Board: return layout.ToDoor(v.spot).Point(v.a + k * step * Hurry);
                 default: return layout.WayHome(v.from).Point(v.a + k * step);
             }
         }
@@ -485,7 +475,7 @@ namespace Usine
                 for (int i = 0; i < queue.Count;)
                 {
                     var v = queue[i];
-                    if (s.tick - v.since > site.patience * Hz * (v.coach ? 3 : 1) && !Alighting && Clear(layout.WayHome(At(v)), 0, 1, 1 << (int)ClientPhase.Home)) Refuse(v); else i++;
+                    if (s.tick - v.since > v.stay && !Alighting && Clear(layout.WayHome(At(v)), 0, 1, 1 << (int)ClientPhase.Home)) Refuse(v); else i++;
                 }
             foreach (var v in s.clients)
             {
@@ -496,11 +486,33 @@ namespace Usine
                     if (v.a >= layout.ToDesk(v.desk).length) { v.phase = ClientPhase.Desk; v.since = s.tick; v.until = s.tick + WorkTicks(shop); }
                 }
                 else if (v.phase == ClientPhase.Desk) { if (s.tick >= v.until) Sell(v); }
-                else if (v.phase == ClientPhase.SpotWalk) { v.a += step * Hurry; if (v.a >= layout.ToSpot(v.desk, v.spot).length) v.phase = ClientPhase.Wait; }
+                else if (v.phase == ClientPhase.SpotWalk) { v.a += step * Hurry; if (v.a >= layout.ToSpot(v.desk, v.spot).length) { v.phase = ClientPhase.Wait; v.a = v.pa = 0; } }
                 else if (v.phase == ClientPhase.Home) { v.a += step; if (v.a >= layout.WayHome(v.from).length) v.phase = ClientPhase.Gone; }
-                if (v.phase == ClientPhase.Gone) { gone = true; if (v.spot >= 0) spots[v.spot] = 0; }
+                if (v.phase == ClientPhase.Gone) { gone = true; FreeSpot(v); }
             }
+            Boarding(step * Hurry);
             if (gone) s.clients.RemoveAll(v => v.phase == ClientPhase.Gone);
+        }
+
+        void FreeSpot(Client v) { if (v.spot >= 0 && spots[v.spot] == v.id) spots[v.spot] = 0; }
+        // Chacun rejoint sa voiture à pied, dans l'ordre où elles se présentent, pour l'atteindre quand elle s'arrête.
+        void Boarding(double step)
+        {
+            double pace = site.walkSpeed * Hurry, before = -1;                    // ce qu'il reste à marcher au client précédent
+            foreach (var c in outs)
+            {
+                var v = ClientById(c.buyer);
+                if (v == null || v.phase == ClientPhase.Gone) continue;
+                var way = layout.ToDoor(v.spot);
+                if (v.phase == ClientPhase.Wait)
+                {
+                    if (before >= 0 && way.length < before + .8 || way.length / pace < c.d / site.carSpeed || v.spot >= 10 && !Clear(way, 0, Hurry, 1 << (int)ClientPhase.SpotWalk)) return;
+                    v.phase = ClientPhase.Board; FreeSpot(v);
+                }
+                if (v.phase != ClientPhase.Board) return;
+                v.a = Math.Max(v.a, Math.Min(Math.Min(way.length, v.a + step), before < 0 ? way.length : way.length - before - .8));
+                before = way.length - v.a;
+            }
         }
 
         void Sell(Client v)
@@ -520,7 +532,7 @@ namespace Usine
             int spot = Array.IndexOf(spots, 0L);
             if (spot < 0) spot = spots.Length - 1;
             spots[spot] = v.id;
-            var way = layout.ToSpot(v.desk, spot); int wait = Pause(way, Hurry, 1 << (int)ClientPhase.SpotWalk | 1 << (int)ClientPhase.DeskWalk);
+            var way = layout.ToSpot(v.desk, spot); int wait = Pause(way, Hurry, 1 << (int)ClientPhase.SpotWalk | 1 << (int)ClientPhase.DeskWalk | 1 << (int)ClientPhase.Board);
             v.spot = spot; v.phase = ClientPhase.SpotWalk; v.a = v.pa = -wait * site.walkSpeed * Hurry / Hz;
             Raise(Happening.Sale, coins: cash, at: layout.Desk(v.desk));
         }
@@ -718,7 +730,6 @@ namespace Usine
             old.wallet.queue = 0;
             state = next;
             Restore();
-            Warm();
             state.served = old.served; state.earned = old.earned; state.goal = old.goal; state.boostThrough = boost > 0 ? Tick + boost : 0;   // le bonus reprend où il en était
             state.wallet.queue = waiting;
             offered = null;
@@ -800,6 +811,8 @@ namespace Usine
                 if (v.phase == ClientPhase.Queue) queue.Add(v);
                 else if (v.phase == ClientPhase.DeskWalk || v.phase == ClientPhase.Desk) { Put(desks, v.desk, v); Need(s.cars.Any(c => c.id == v.car && c.buyer == v.id), "voiture promise"); }
                 else if (v.phase == ClientPhase.SpotWalk || v.phase == ClientPhase.Wait) spots[v.spot] = v.id;
+                if (v.phase == ClientPhase.Wait) v.a = v.pa = 0;                                 // d'avant le 1er janvier : la marche du comptoir y restait comptée
+                if (v.stay < 0) v.stay = Ticks(site.patience * (v.coach ? 3 : 1));
             }
             queue = queue.OrderBy(v => v.d).ToList();
         }
@@ -852,6 +865,10 @@ namespace Usine
                 case ClientPhase.SpotWalk:
                     if (v.a <= 0) goto case ClientPhase.Desk;
                     l = L.ToSpot(v.desk, v.spot); at = Math.Max(0, Mix(v.pa, v.a)); break;
+                case ClientPhase.Board:
+                    l = L.ToDoor(v.spot); at = Mix(v.pa, v.a); moving = v.a - v.pa > 1e-4;
+                    if (!moving && at >= l.length - .01) { var p = l.Point(at); return new Placement { ok = true, x = p.x, z = p.z, dz = -1 }; }
+                    break;
                 case ClientPhase.Wait: { var p = L.Spot(v.spot); return new Placement { ok = true, x = p.x, z = p.z, dz = -1 }; }
                 case ClientPhase.Home: if (v.a < 0) return default; l = L.WayHome(v.from); at = Math.Max(0, Mix(v.pa, v.a)); break;
                 default: return default;

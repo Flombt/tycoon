@@ -28,24 +28,48 @@ namespace Orbitri
         static Decor D(string key, double x, double y, double z, double a, int zone) => new Decor { Key = key, X = x, Y = y, Z = z, A = a, Zone = zone };
         static readonly Decor[] decor =
         {
-            D("garden", -6.55, 0, 7.2, 0, 0), D("tank", -6.7, 0, 11.3, 0, 0), D("garden", -6.55, 0, 15.2, 0, 0), D("crate", -6.7, 0, 18.6, .2, 0), D("crate", -6.5, 0, 19.7, -.1, 0), D("tank", -6.7, 0, 22, 0, 0),
-            D("garden", 6, 0, 5.4, 0, 0), D("crate", 6.1, 0, 9, .1, 0), D("tank", 6.1, 0, 11.6, 0, 0), D("lamp", 4.5, 0, 7.6, P / 2, 0), D("lamp", -4.75, 0, 12.6, P / 2, 0), D("lamp", 4.5, 0, 13.6, P / 2, 0), D("lamp", -4.75, 0, 5.2, P / 2, 0),
-            D("dome", 0, 0, 21.4, 0, 0), D("crate", 1.9, 0, .2, .3, 0), D("crate", 1.6, 0, 1.4, -.1, 0), D("crate", 1.75, .74, .6, .5, 0), D("wing", -7.7, .1, 13, 0, 0), D("wing", 7.1, .1, 9, P, 0),
-            D("garden", 10, 0, 28.2, P / 2, 1), D("tank", 14.2, 0, 28.3, 0, 1), D("garden", 18.4, 0, 28.2, P / 2, 1), D("crate", 9.4, 0, 16.7, .2, 1), D("crate", 10.5, 0, 16.6, -.1, 1), D("garden", 15, 0, 16.9, P / 2, 1), D("tank", 21.2, 0, 23.6, 0, 1), D("tank", 22.7, 0, 22.2, 0, 1), D("lamp", 12.5, 0, 17.4, 0, 1), D("lamp", 12.5, 0, 27.5, 0, 1), D("wing", 20.4, .1, 15.5, -P / 2, 1),
-            D("dome", 30.5, 0, 24.8, 0, 2), D("garden", 36.3, 0, 24, 0, 2), D("tank", 36.4, 0, 28.4, 0, 2), D("garden", 36.3, 0, 35.8, 0, 2), D("crate", 36.2, 0, 40.4, .2, 2), D("crate", 24.6, 0, 33, .1, 2), D("garden", 24.7, 0, 37.4, 0, 2), D("lamp", 24.7, 0, 35.2, P / 2, 2), D("lamp", 36.6, 0, 32.4, P / 2, 2), D("wing", 37.7, .1, 32, P, 2), D("wing", 23.3, .1, 41, 0, 2),
-            D("dome", 28.4, 0, 53.6, 0, 3), D("garden", 14, 0, 59.2, P / 2, 3), D("tank", 18.4, 0, 59.3, 0, 3), D("garden", 23, 0, 59.2, P / 2, 3), D("tank", 10.6, 0, 53.4, 0, 3), D("garden", 14, 0, 47.9, P / 2, 3), D("crate", 19.4, 0, 47.7, .2, 3), D("lamp", 16.8, 0, 48.6, 0, 3), D("lamp", 27.5, 0, 59.2, 0, 3), D("wing", 2.5, .1, 55, 0, 3), D("wing", 38.9, .1, 54, P, 3),
+            D("garden", -6.55, 0, 7.2, 0, 0), D("tank", -6.7, 0, 11.3, 0, 0), D("pins", -6.55, 0, 14.4, 0, 0), D("crate", -6.7, 0, 18.3, .2, 0), D("pile", -6.55, 0, 19.35, -.1, 0), D("crate", -6.75, 0, 20.3, .05, 0), D("tank", -6.7, 0, 22, 0, 0), D("potager", 6, 0, 5.4, 0, 0), D("pile", 6.1, 0, 8.9, .1, 0), D("silo", 6.1, 0, 11.6, 0, 0), D("tank", 6.1, 0, 13, 0, 0), D("lamp", 4.5, 0, 7.6, P / 2, 0), D("lamp", -4.75, 0, 12.6, P / 2, 0), D("lamp", 4.5, 0, 13.6, P / 2, 0), D("lamp", -4.75, 0, 5.2, P / 2, 0), D("dome", 0, 0, 21.4, 0, 0), D("crate", 1.9, 0, .2, .3, 0), D("crate", 1.6, 0, 1.4, -.1, 0), D("crate", 1.75, .74, .6, .5, 0), D("wing", -7.7, .1, 13, 0, 0), D("wing", 7.1, .1, 9, P, 0),
+            D("garden", 10, 0, 28.2, P / 2, 1), D("tank", 14.2, 0, 28.3, 0, 1), D("pins", 18, 0, 28.2, P / 2, 1), D("pile", 9.4, 0, 16.7, .2, 1), D("crate", 10.5, 0, 16.6, -.1, 1), D("potager", 15, 0, 16.9, P / 2, 1), D("silo", 21.2, 0, 23.6, 0, 1), D("tank", 22.7, 0, 22.2, 0, 1), D("lamp", 12.5, 0, 17.4, 0, 1), D("lamp", 12.5, 0, 27.5, 0, 1), D("wing", 20.4, .1, 15.5, -P / 2, 1),
+            D("dome", 30.5, 0, 24.8, 0, 2), D("garden", 36.3, 0, 24, 0, 2), D("silo", 36.4, 0, 28.4, 0, 2), D("potager", 36.3, 0, 35.8, 0, 2), D("crate", 36.2, 0, 40.4, .2, 2), D("pile", 24.6, 0, 33, .1, 2), D("pins", 24.7, 0, 37.4, 0, 2), D("lamp", 24.7, 0, 35.2, P / 2, 2), D("lamp", 36.6, 0, 32.4, P / 2, 2), D("wing", 37.7, .1, 32, P, 2), D("wing", 23.3, .1, 41, 0, 2),
+            D("dome", 28.4, 0, 53.6, 0, 3), D("pins", 14, 0, 59.2, P / 2, 3), D("silo", 18.4, 0, 59.3, 0, 3), D("garden", 23, 0, 59.2, P / 2, 3), D("tank", 10.6, 0, 53.4, 0, 3), D("potager", 14, 0, 47.9, P / 2, 3), D("pile", 19.4, 0, 47.7, .2, 3), D("lamp", 16.8, 0, 48.6, 0, 3), D("lamp", 27.5, 0, 59.2, 0, 3), D("wing", 2.5, .1, 55, 0, 3), D("wing", 38.9, .1, 54, P, 3),
+        };
+        // Autour de la station, sous le pont : groupes denses aux bords effilés, trouées, grands repères au loin.
+        struct Afar { public string Key; public int Arg; public double X, Y, Z, A, Size, Tip; }
+        static Afar A(string key, int arg, double x, double y, double z, double a, double size, double tip) => new Afar { Key = key, Arg = arg, X = x, Y = y, Z = z, A = a, Size = size, Tip = tip };
+        static readonly Afar[] space =
+        {
+            A("rock", 0, -25, -14, 27, .3, 3.4, .1), A("rock", 1, -20.4, -15, 31.5, 1.4, 2.2, .3), A("rock", 2, -21, -13.4, 24, 2.2, 1.7, 0), A("rock", 1, -29.5, -16, 33, .8, 2.6, .2), A("rock", 0, -16.8, -14, 27.8, 2.9, 1, .4),
+            A("rock", 0, -26, -14, 20.6, 4, 1.2, 0), A("rock", 1, -31, -15, 23.5, 5, 1.4, .3), A("rock", 2, -24.5, -16, 37.5, 1, 1.3, .2), A("rock", 0, -18, -15, 37.6, .5, .7, 0), A("rock", 1, -14.6, -14, 32, 2, .55, .2),
+            A("relic", 0, 18, -11, 13.4, .7, 1.25, .25), A("rock", 2, 23.4, -13, 19, .4, 1.5, .1), A("rock", 0, 26, -14, 15, 1.7, 2.1, .2), A("rock", 1, 13.4, -13, 20.6, 3, 1, 0), A("rock", 1, 28.6, -14, 20.4, .2, .9, .3),
+            A("rock", 0, 21.6, -13, 8.6, 2.4, .7, 0), A("anneau", 0, 20, -24, 74, .5, 1.25, .3), A("rock", 1, 8, -25, 80, 1, 2.8, .2), A("rock", 0, 3, -24, 76, 2, 1.6, 0), A("rock", 2, 33, -25, 82, .2, 2, .3),
+            A("rock", 0, 37.6, -24, 77, 4, 1.1, 0), A("rock", 1, 12, -13, 49, 1.2, 2.4, .1), A("rock", 0, 17, -14, 52, .3, 1.5, .3), A("rock", 2, 8, -13, 53, 2.6, 1.2, 0), A("rock", 0, 7.4, -14, 46.4, 3.6, .8, .2),
+            A("rock", 0, 27, -12, -4, 1, 2.2, .2), A("rock", 1, 31.5, -13, .6, 2.1, 1.4, 0), A("rock", 2, 23.4, -12, -7.6, .6, 1, .1), A("rock", 1, 33, -12, -7, 4, .8, .3), A("anneau", 0, 62, -26, 52, 2.4, 1.1, .35),
+            A("rock", 0, 53, -20, 34, .4, 3, .1), A("rock", 1, 57, -21, 28, 1.8, 1.9, .3), A("rock", 2, 49, -20, 28.6, 3, 1.3, 0), A("rock", 0, -20, -22, 64, 1.2, 2.6, .2), A("rock", 1, -14.6, -23, 69, .2, 1.6, 0),
+            A("rock", 2, -24, -22, 70, 2, 1.1, .1),
+        };
+        // à l'arrêt, chacun son geste : bras gauche, bras droit, écart gauche, écart droit
+        static readonly Func<double, (double L, double R, double Lo, double Ro)>[] rest =
+        {
+            t => (.15, 2.5, .12, .3 + Sin(t * 6) * .35),                 // salue
+            t => (1.15, 1.25 + Sin(t * 9) * .14, -.25, -.25),            // note sur sa tablette
+            t => (.25, .25, .8, .8),                                     // regarde le tapis, bras écartés
+            t => (.1, 1.5 + Sin(t * 1.5) * .12, .12, .1),                // montre du doigt
+            t => (.1, 2.25, .15, -.3),                                   // scrute au loin, main en visière
+            t => (2.75 + Sin(t * 2) * .2, 2.75 + Sin(t * 2) * .2, .4, .4),       // s'étire
+            t => (.9, 1 + Abs(Sin(t * 5)) * .8, 0, 0),                   // tape du marteau
         };
         // rondes de l'équipe : dans les passages laissés libres par les tapis
-        sealed class Walk { public int Zone; public double[] X, Z, D, W; public double Total; }
+        sealed class Walk { public int Zone; public double[] X, Z, D, W; public double Total, Speed, Halt; }
+        static int paths;
         static Walk Path(int zone, params double[] p)
         {
+            int who = paths++;
             int n = p.Length / 2, m = n + Max(0, n - 2);
-            var w = new Walk { Zone = zone, X = new double[m], Z = new double[m], D = new double[m], W = new double[m] };
+            var w = new Walk { Zone = zone, Speed = .68 + Rnd(who + 11) * .36, Halt = 1.6 + Rnd(who + 23) * 2.4, X = new double[m], Z = new double[m], D = new double[m], W = new double[m] };
             for (int i = 0; i < m; i++) { int k = i < n ? i : 2 * n - 2 - i; w.X[i] = p[k * 2]; w.Z[i] = p[k * 2 + 1]; }
-            for (int i = 0; i < m; i++) { int j = (i + 1) % m; w.D[i] = Js.Hypot(w.X[j] - w.X[i], w.Z[j] - w.Z[i]); w.W[i] = w.D[i] / SPEED + 1.6; w.Total += w.W[i]; }
+            for (int i = 0; i < m; i++) { int j = (i + 1) % m; w.D[i] = Js.Hypot(w.X[j] - w.X[i], w.Z[j] - w.Z[i]); w.W[i] = w.D[i] / w.Speed + w.Halt; w.Total += w.W[i]; }
             return w;
         }
-        const double SPEED = .85;
         static readonly Walk[] walks =
         {
             Path(0, -5.35, 4.3, -5.35, 19.4), Path(0, 1.6, 2.5, 2.6, 2.6, 2.6, 4.9, 1.4, 4.9), Path(0, 4.95, 3.2, 4.95, 15.4), Path(0, -2, 18.4, 2.4, 18.4, 2.4, 24),
@@ -64,7 +88,7 @@ namespace Orbitri
 
         struct Part { public double X, Y, Z, Vx, Vy, Vz, T, Life, Size, G, A, Grow; public V3 C; }
         struct Fly { public double X, Y, Z, T, Spin; public string Key; public int Arg; }
-        struct Junk { public double X, Y, Z, S, V, A; public int K; }
+        struct Junk { public double C, X, Y, Z, S, V, A; public int K; }
         struct Crane { public double A; }
 
         readonly Stage stage;
@@ -77,6 +101,7 @@ namespace Orbitri
         readonly Crane[] cranes = new Crane[4];
         readonly double[] grabs = new double[S.Lines.Length], near = new double[S.Lines.Length];
         public bool Particles = true, Calm;
+        public string Name = S.Name; string signed;
         public readonly Look Look = Looks[0].Copy();
         Session game;
         Plan plan;
@@ -90,7 +115,8 @@ namespace Orbitri
         public World(Stage stage)
         {
             this.stage = stage; lib = new Library(stage);
-            for (int i = 0; i < junk.Length; i++) junk[i] = new Junk { X = Rnd(i) * 130, Y = -4.5 - Rnd(i + 500) * 15, Z = Rnd(i + 900) * 118 - 32, K = i % 7 * 10 + i % 3, S = 1.1 + Rnd(i + 70) * 2.1, V = .25 + Rnd(i + 33) * .6, A = Rnd(i + 5) * 6 };
+            // Les débris dérivent en bancs : serrés au cœur, clairsemés au bord. Nettoyer l'orbite les éclaircit un par un.
+            for (int i = 0; i < junk.Length; i++) { int c = i % 14; double r = Pow(Rnd(i + 210), 1.5) * 8, a = Rnd(i + 420) * 6.283; junk[i] = new Junk { C = Rnd(c * 3 + 1) * 170, X = Cos(a) * r * 1.9, Y = -5 - Rnd(c + 40) * 4 - Rnd(i + 500) * 2, Z = -32 + (c * 5 % 14 + Rnd(c + 60) * .6) * 8.4 + Sin(a) * r * .8, K = i % 7 * 10 + i % 3, S = 1 + (1 - r / 8) * 1.5 + Rnd(i + 70), V = .2 + Rnd(c + 33) * .3, A = Rnd(i + 5) * 6 }; }
         }
         public void Bind(Session g)
         {
@@ -233,12 +259,23 @@ namespace Orbitri
             lib.Push("floor", M.Id); lib.Push("beltIn", M.Id); lib.Push("beltOut", M.Id);
 
             Scenery(); Crew(); Cloud();
-            Scanner(); Items(alpha); DockSide(); PadSide(); WreckSide(); Burner();
+            Scanner(); Items(alpha); DockSide(); Buoys(); PadSide(); WreckSide(); Burner();
             for (int i = 0; i < near.Length; i++) near[i] = 9;
             foreach (var b in s.Belt) if (b.K != 0 && b.F < 0) { double d = plan.Line[b.T].S - b.S; if (d > 0 && d < near[b.T]) near[b.T] = d; }
-            for (int i = 0; i < s.Lines.Length; i++) if (s.Lines[i].Level > 0 && grow[S.Lines[i].Zone] >= 1) Line(i, s.Lines[i], near[i]);
+            for (int i = 0; i < s.Lines.Length; i++) if (grow[S.Lines[i].Zone] >= 1)
+            {
+                if (s.Lines[i].Level > 0) Line(i, s.Lines[i], near[i]); else { var q = plan.Line[i]; lib.Push("lot", i, M.Put(q.X, 0, q.Z, q.Yaw)); }
+            }
+            Signboard();
             Effects(dt);
         }
+        // L'enseigne porte le nom choisi dans les réglages ; elle n'est refaite que s'il change.
+        void Signboard() { if (signed != Name) { signed = Name; lib.Own("sign", Models.Sign(Name)); } lib.Push("sign", M.Put(1, 0, -3.35)); }
+        // Contrôle : huit coins de chaque barge dessinée, et les quatre coins du panneau de l'enseigne.
+        public readonly List<(int Bay, M At, int Size)> Boats = new List<(int, M, int)>();
+        static V3[] Corners(in M m, double[] b) { var o = new V3[8]; for (int i = 0; i < 8; i++) o[i] = m.At(b[(i & 1) != 0 ? 3 : 0], b[(i & 2) != 0 ? 4 : 1], b[(i & 4) != 0 ? 5 : 2]); return o; }
+        public V3[] Boat(int n) => Corners(Boats[n].At, lib.Box("barge", Boats[n].Size));
+        public V3[] SignCorners() => Corners(M.Put(1, 0, -3.35), lib.Box("sign"));
         double Bounce(int what)
         {
             if (Calm || !pop.TryGetValue(what, out double t)) return 1;
@@ -275,14 +312,14 @@ namespace Orbitri
                 double t = (T / HZ + n * 7.3) % w.Total; int i = 0;
                 while (t > w.W[i]) t -= w.W[i++];
                 int j = (i + 1) % w.X.Length;
-                double d = w.D[i]; bool walk = t < d / SPEED;
-                double f = Min(1, t * SPEED / d), x = Mix(w.X[i], w.X[j], f), z = Mix(w.Z[i], w.Z[j], f), yaw = Atan2(-(w.X[j] - w.X[i]), -(w.Z[j] - w.Z[i])), sw = walk && !Calm ? Sin(t * 8.5) : 0;
-                var m = M.Put(x, .02 + Abs(sw) * .035, z, walk ? yaw : yaw + Sin((t - d / SPEED) * 2) * .7, 1.02); var c = suits[n % 3];
+                double d = w.D[i]; double halt = w.Halt, pause = t - d / w.Speed; bool walk = t < d / w.Speed;
+                double f = Min(1, t * w.Speed / d), x = Mix(w.X[i], w.X[j], f), z = Mix(w.Z[i], w.Z[j], f), yaw = Atan2(-(w.X[j] - w.X[i]), -(w.Z[j] - w.Z[i])), sw = walk && !Calm ? Sin(t * (7.4 + n % 3)) : 0;
+                var m = M.Put(x, .02 + Abs(sw) * .035, z, walk ? yaw : yaw + Sin(pause * 3.1416 / halt) * (n % 2 != 0 ? 1 : -1) * (Calm ? .12 : .8), 1.02 + (n % 4 - 1.5) * .03); var c = suits[n % 3]; double hold = walk ? 0 : Min(1, Min(pause * 4, (halt - pause) * 4)) * (Calm ? .35 : 1); var pose = rest[n % 7](Calm ? 0 : t);
                 lib.Push("body", m, c.X, c.Y, c.Z);
                 for (int e = -1; e <= 1; e += 2)
                 {
                     lib.Push("leg", M.Mul(m, M.Put(e * .1, .44, 0, 0, 1, e * sw * .6)), c.X, c.Y, c.Z);
-                    lib.Push("arm", M.Mul(m, M.Put(e * .225, .8, 0, 0, 1, -e * sw * .5 + (!walk && e > 0 ? -.7 + Sin(t * 6) * .2 : 0), e * .12)), c.X, c.Y, c.Z);
+                    lib.Push("arm", M.Mul(m, M.Put(e * .225, .8, 0, 0, 1, -e * sw * .5 + hold * (e > 0 ? pose.R : pose.L), e * Mix(.12, e > 0 ? pose.Ro : pose.Lo, hold))), c.X, c.Y, c.Z);
                 }
             }
             // chariot qui fait la navette entre les deux tapis
@@ -292,7 +329,8 @@ namespace Orbitri
         void Cloud()
         {
             int n = (int)Js.Round(8 + (junk.Length - 8) * dirt); double t = Calm ? 0 : time;
-            for (int i = 0; i < n; i++) { var j = junk[i]; lib.Push("deb", j.K, M.Put((j.X + t * j.V) % 130 - 46, j.Y, j.Z, j.A + t * .12 * j.V, j.S, j.A + t * .2 * j.V, j.A), .62, .6, .66); }
+            for (int i = 0; i < space.Length; i++) { var q = space[i]; lib.Push(q.Key, q.Arg, M.Put(q.X, q.Y + (Calm ? 0 : Sin(time * .25 + i) * .25), q.Z, q.A + t * (i % 2 != 0 ? .006 : -.005), q.Size, q.Tip), .9, .9, .96); }
+            for (int i = 0; i < n; i++) { var j = junk[i]; lib.Push("deb", j.K, M.Put((j.C + t * j.V) % 170 - 66 + j.X, j.Y, j.Z, j.A + t * .12 * j.V, j.S, j.A + t * .2 * j.V, j.A), .62, .6, .66); }
         }
 
         void Scanner()
@@ -333,25 +371,26 @@ namespace Orbitri
         void DockSide()
         {
             var s = game.State; var F = s.Dock; var D = S.Dock; int size = Min(5, (D.Load[F.Level - 1] + 3) / 4); double w = 1.5 + size * .2;
-            lib.Push("tower", F.Level, M.Put(-6.1, 0, 1.2, 0, new V3(1, Bounce(What.Dock), 1)), 1, 1, 1, Shine(What.Dock)); Works(BoxOf(What.Dock), F);
+            Boats.Clear(); lib.Push("tower", F.Level, M.Put(-6.1, 0, 1.2, 0, new V3(1, Bounce(What.Dock), 1)), 1, 1, 1, Shine(What.Dock)); Works(BoxOf(What.Dock), F);
             int style = (F.Level + 1) / 2; double top = 1.22 + style * .12;
             for (int i = 0; i < s.Bays.Count; i++)
             {
                 var b = s.Bays[i];
                 if (S.Bays[i] < bay - .3) continue;
                 double x = S.Bays[i], home = Station.BayZ - w * 1.15 - .15, q = 0, away = 0; bool show = true;
-                if (b.St == 0) { q = 1 - Clamp((b.Until - T) / D.Travel); show = b.Until - T < D.Travel; away = 1 - Out3(q); } else if (b.St == 2) { q = Clamp(1 - (b.Until - T) / D.Leave); away = q * q; }
-                double bz = home - away * 17, bx = x + away * (b.St == 2 ? -9 : 7), by = -away * 3 + (Calm ? 0 : Sin(time * 1.3 + i) * .06), tilt = b.St == 2 ? .12 * away : -.06 * away;
+                if (b.St == 0) { double way = b.Way > 0 ? b.Way : D.Travel; q = 1 - Clamp((b.Until - T) / way); show = b.Until - T < way; away = 1 - Out3(q); } else if (b.St == 2) { q = Clamp(1 - (b.Until - T) / D.Leave); away = q * q; }
+                double bz = home - away * 17, bx = x + Pow(away, 1.5) * 7, by = -away * 4 + (Calm ? 0 : Sin(time * 1.3 + i) * .06), tilt = b.St == 2 ? .12 * away : -.06 * away;
                 if (show)
                 {
-                    var m = M.Put(bx, by, bz, -P / 2 + (b.St == 2 ? away * .5 : -away * .35), 1, 0, tilt); lib.Push("barge", size, m);
+                    // couloirs parallèles ; la barge prend et quitte sa taille tout au bout
+                    double grown = Ease((1 - away) * 5); var m = M.Put(bx, by, bz, -P / 2 - Ease(away * 2) * .39, grown, 0, tilt); lib.Push("barge", size, m); Boats.Add((i, m, size));
                     int n = b.St == 2 ? 0 : b.St == 0 ? 14 : (int)Ceiling(14.0 * b.Left / (b.Full > 0 ? b.Full : 1));
                     for (int j = 0; j < n; j++)
                     {
                         bool layer = j >= 9; int c1 = layer ? j - 9 : j;
                         lib.Push("deb", (int)(Rnd(j * 3 + i * 40 + 1) * Min(7, game.OpenCount + 1)) * 10 + j % 3, M.Mul(m, M.Put(layer ? (c1 % 3 - 1) * .6 - .1 : (c1 % 3 - 1) * .8 - .1, -.12 + (layer ? .34 : 0), layer ? (c1 / 3 - .5) * .5 : (c1 / 3 - 1) * (.5 + size * .06), j, 1.25)), .74, .74, .78);
                     }
-                    if (b.St != 1) for (int e = -1; e <= 1; e += 2) { var o = m.At(-w - .6, -.45, e * (1 + size * .1) * .55); stage.Glow(o.X, o.Y, o.Z, .7, .35, .75, 1, .7); }
+                    if (b.St != 1) for (int e = -1; e <= 1; e += 2) { var o = m.At(-w - .6, -.45, e * (1 + size * .1) * .55); stage.Glow(o.X, o.Y, o.Z, .7 * grown, .35, .75, 1, .7); }
                 }
                 // grue : la charge est prise dans la barge et posée au moment exact où l'objet existe
                 double cx = x + 1.15, cz = -3.1, f = b.St == 1 && b.Grab >= 0 && b.Left > 0 ? Clamp((T - b.Grab) / D.Drop) : -1;
@@ -364,6 +403,15 @@ namespace Orbitri
             }
         }
 
+        // bouées du couloir des barges : une file à droite du premier quai, une à gauche du dernier
+        void Buoys()
+        {
+            foreach (double side in new[] { S.Bays[0] + 2.9, bay - 2.9 }) for (int i = 0; i < 4; i++)
+            {
+                double a = .12 + i * .27, x = side + Pow(a, 1.5) * 7, y = -1 - a * 4 + (Calm ? 0 : Sin(time * 1.1 + i * 1.7 + side) * .1), z = Station.BayZ - 3 - a * 17; lib.Push("bouee", M.Put(x, y, z));
+                double on = Calm ? 1 : .35 + .65 * Max(0, Sin(time * 2.4 - i * .9)); stage.Glow(x, y + .8, z, .75, .4, 1, .9, .55 * on);
+            }
+        }
         void PadSide()
         {
             var s = game.State; var F = s.Pad; var D = S.Pad; double cap = D.Cap[F.Level - 1], e0 = Shine(What.Pad), pops = Bounce(What.Pad); Works(BoxOf(What.Pad), F);

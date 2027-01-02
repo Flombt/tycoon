@@ -42,6 +42,7 @@ class Reprise(DossierFictif, unittest.TestCase):
             "economie": "Fabrique/Site.json",
             "epreuves": "Fabrique/epreuves.json",
             "compilation": "Builds/Revue/Tycoon_Data/Managed/MobileTycoon.dll",
+            "paysage": "Fabrique/paysage/paysage.json",
             "revue": "Fabrique/revue/2-fiche.png",
             "livraison": Path(plateforme.pieces()[-1]).as_posix(),
         }
@@ -81,6 +82,7 @@ class Reprise(DossierFictif, unittest.TestCase):
         p = self.production
         fichier = p.f / "epreuves.json"
         fichier.unlink()
+        (p.f / "circulation.json").unlink()
         with patch.object(p, "_epreuves", return_value={}):
             with self.assertRaisesRegex(Refus, "sans résultat"):
                 p.executer("epreuves")

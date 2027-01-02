@@ -244,7 +244,7 @@ class Qualite3D(unittest.TestCase):
                 (d/f).write_bytes(bytes.fromhex("89504e470d0a1a0a")+bytes(70))
             r,_,stamp=examiner(d,cfg)
             self.assertEqual(r["verdict"],"À CORRIGER")
-            ecrire(d/"vision.json",dict(stamp=stamp,issues=[],levels={"1":dict(status="vu",note="Contrôlé")}))
+            ecrire(d/"vision.json",dict(stamp=stamp,issues=[],levels={"1":dict(status="vu",note="Contrôlé",vues=sorted(VUES))}))
             r=examiner(d,cfg)[0]
             self.assertEqual(r["verdict"],"VALIDÉ")
             ecrire(d/"chef.json",r)

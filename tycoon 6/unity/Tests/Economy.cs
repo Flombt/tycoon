@@ -65,13 +65,16 @@ namespace Trone.Tests
             }
         }
 
+        // Le barème est calculé et jugé sur une usine déjà en route, aux camions réguliers : le rythme d'une vraie partie ne change aucun prix. « economy » juge le vrai jeu.
+        static SiteSpec Rodage(SiteSpec s, double secondes) { s.warmSeconds = secondes; s.trafic = new Trafic { plein = 1, vide = 1 }; return s; }
+
         // Le joueur de référence achète dans l'ordre. Chaque prix est ce qu'il a gagné pendant l'attente voulue.
         static Prix Tarifer(double heures, double courbe)
         {
             var s = Site.Neuf(); var o = Ordre(s); int n = o.Count; const double debut = 7;
             var poids = o.Select((_, k) => Math.Pow((k + 1) / (double)n, courbe)).ToArray();
             double ampleur = Math.Max(1, (heures * 3600 - debut * n) / Js.Sum(poids));
-            s.startingCoins = 60; s.warmSeconds = 80;      // le barème garde sa mise en route d'origine : allonger l'ouverture ne change aucun prix
+            s.startingCoins = 60; Rodage(s, 80);
             var j = new Session(s); int dernier = j.Tick;
             for (int k = 0; k < n; k++)
             {
@@ -226,7 +229,7 @@ namespace Trone.Tests
             double heures = 3, courbe = 1.1; Prix best = null; List<string> defauts = null;
             for (int k = 0; k < 7; k++)
             {
-                var prix = Tarifer(heures, courbe); var B = Jouer(Site.Poser(Site.Neuf(), prix)); var d = Juger(B);
+                var prix = Tarifer(heures, courbe); var B = Jouer(Rodage(Site.Poser(Site.Neuf(), prix), 106)); var d = Juger(B);
                 if (best == null || d.Count < defauts.Count) { best = prix; defauts = d; }
                 if (d.Count == 0) break;
                 if (d.Exists(x => x.Contains("sans achat"))) { courbe = Math.Max(0.6, courbe - 0.12); heures *= 0.93; }

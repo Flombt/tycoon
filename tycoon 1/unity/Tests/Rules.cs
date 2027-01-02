@@ -24,7 +24,7 @@ namespace Usine.Tests
         static void Run(FactorySession g, double s) { for (long i = (long)Js.Round(s * Hz); i > 0; i--) g.Step(); }
         static bool Refused(Action f) { try { f(); return false; } catch (Exception) { return true; } }
         static bool Buys(FactorySession g, Buy k, int i) => g.Purchase(g.Offer(k, i));
-        static FactorySession New(bool unlimited = false, bool cold = false) => new FactorySession(Plant, null, unlimited, cold);
+        static FactorySession New(bool unlimited = false) => new FactorySession(Plant, null, unlimited);
         static FactorySession Open(string t, bool unlimited = false) => new FactorySession(Plant, FactoryState.Read(t), unlimited);
         // Joue vite : tout ce qui est achetable le devient, dans l'ordre de la chaîne.
         internal static void Play(FactorySession g, double minutes)
@@ -81,7 +81,7 @@ namespace Usine.Tests
                 // Chaîne partielle : chaque étape de l'histoire a son propre chemin vers le parc.
                 for (int n = 2; n <= 9; n++)
                 {
-                    var h = New(unlimited: true, cold: true);
+                    var h = New(unlimited: true);
                     h.state.zones = 5;
                     for (int i = 0; i < h.n; i++) h.state.facilities[i].level = i < n ? 1 + i % 3 : i == h.shop ? 3 : 0;
                     h.state.parkingLevel = 5; Run(h, 60); Contacts(h, 60, seen);
@@ -149,10 +149,127 @@ namespace Usine.Tests
                 var h = New(unlimited: true); Play(h, 2); h.state.wallet.queue = 50; Measure(h, 300, "car de cinquante");
             });
 
+            // Mise à jour du 1er janvier 2027 : l'usine neuve est vide, la première tôle et la première vente ne tardent pas.
+            Group("ouverture", () =>
+            {
+                var g = New(); Ok(g.Tick == 0 && g.state.cars.Count == 0 && g.state.clients.Count == 0 && g.Coins == Plant.startingCoins, $"partie neuve vide : {g.state.cars.Count} voitures, {g.state.clients.Count} clients, pas {g.Tick}");
+                int sheet = 0, client = 0, sale = 0; var gaps = new List<long>(); long n = 0;
+                for (int i = 1; i <= 180 * Hz; i++)
+                {
+                    g.Step();
+                    if (sheet == 0 && g.state.cars.Count > 0) sheet = i; if (client == 0 && g.state.clients.Count > 0) client = i; if (sale == 0 && g.state.served > 0) sale = i;
+                    if (g.state.clients.Count > 0 && g.state.nextClientAt != n) { if (n != 0) gaps.Add(g.state.nextClientAt - n); n = g.state.nextClientAt; }
+                }
+                Ok(sheet > 0 && sheet < 5 * Hz && client > 0 && client < 5 * Hz, $"première tôle au pas {sheet}, premier client au pas {client}");
+                Ok(sale > 0 && sale < 180 * Hz, $"première vente au pas {sale} sans aucun achat");
+                Ok(gaps.Distinct().Count() > gaps.Count * .8 && gaps.Max() > gaps.Min() * 1.5, "arrivées irrégulières : " + string.Join(" ", gaps));
+                // Le même tirage attend 1,4 fois plus quand la file est presque pleine.
+                long Gap(bool full)
+                {
+                    var h = New(); Run(h, 1); h.state.nextClientAt = h.Tick + 1; h.state.seed = 99;
+                    if (full) for (int k = h.queue.Count; k < h.QueuePlaces - 1; k++) h.queue.Add(new Client { id = 1000000 + k, look = 1, d = 15 + k * .8, pd = 15 + k * .8, stay = 99999 });
+                    h.Step(); return h.state.nextClientAt - h.Tick;
+                }
+                double a = Gap(false), b = Gap(true); Ok(Math.Abs(b / a - 1.4) < .02, $"écart {a} pas, {b} quand c'est presque plein");
+                // Trois minutes avec le premier achat proposé, et sans.
+                long Earned(int i) { var h = New(); if (i >= 0) Ok(Buys(h, Buy.Level, i), "premier achat possible : " + i); Run(h, 180); return h.state.earned; }
+                long none = Earned(-1), frame = Earned(0), motors = Earned(1);
+                Ok(frame > none && motors > none, $"à 180 s : {none} sans achat, {frame} avec le Châssis, {motors} avec les Moteurs");
+                // Hors premier achat, rien ne se paie avec un seul client.
+                var costs = new List<long>();
+                for (int i = 0; i < Plant.facilities.Length; i++)
+                {
+                    var f = Plant.facilities[i]; if (f.zone != 0) continue;
+                    for (int k = 1; k < f.costs.Length; k++) if (i != 0 || k != 1) costs.Add(f.costs[k]);
+                    costs.Add(f.speedCosts[0]); costs.Add(f.fareCosts[0]); if (f.openLevel == 0) costs.Add(f.costs[0]);
+                }
+                var u = New(); u.state.facilities[1].level = 1; Ok(costs.Min() >= 2 * u.CarValue, $"le moins cher coûte {costs.Min()}, un client rapporte {u.CarValue}");
+            });
+
+            // Chaque client rejoint sa propre voiture, portière ouverte ; elle part après lui. Une place d'attente n'est rendue qu'une fois.
+            Group("remise", () =>
+            {
+                foreach (var (what, g) in new[] { ("usine neuve", New()), ("usine finie", FactorySession.Complete(Plant)) })
+                {
+                    int boarded = 0, far = 0, other = 0, early = 0, ghost = 0, lost = 0; var here = new Dictionary<long, int>();
+                    for (int i = 0; i < 600 * Hz; i++)
+                    {
+                        var before = g.state.clients.Select(v => (v, v.phase, at: g.PlaceClient(v, 1))).ToArray();
+                        g.Step();
+                        var left = new HashSet<long>(g.state.clients.Select(v => v.id));
+                        foreach (var (v, phase, p) in before) if (!left.Contains(v.id))
+                        {
+                            if (phase == ClientPhase.Home) { if (Js.Hypot(p.x + 38, p.z + 24.2) > 1) far++; continue; }
+                            boarded++; var c = g.state.cars.Find(x => x.id == v.car);
+                            if (c == null || c.buyer != v.id) other++; else { var q = g.PlaceCar(c, 1); if (Js.Hypot(p.x - q.x, p.z - q.z) > 1.1) far++; else if (c.phase != CarPhase.Hand) early++; }
+                        }
+                        foreach (var c in g.state.cars) { if (c.phase == CarPhase.Away && left.Contains(c.buyer)) early++; if (c.phase == CarPhase.Hand) here[c.id] = (here.TryGetValue(c.id, out int m) ? m : 0) + 1; }
+                        for (int k = 0; k < g.spots.Length; k++) { long id = g.spots[k]; if (id == 0) continue; var v = g.state.clients.Find(x => x.id == id); if (!(v != null && v.spot == k && (v.phase == ClientPhase.SpotWalk || v.phase == ClientPhase.Wait))) ghost++; }
+                        foreach (var v in g.state.clients) if ((v.phase == ClientPhase.SpotWalk || v.phase == ClientPhase.Wait) && g.spots[v.spot] != v.id) lost++;
+                    }
+                    Ok(boarded > 30 && far == 0 && other == 0 && early == 0, $"{what} : {boarded} montées, {far} disparitions loin d'une voiture, {other} dans une autre voiture, {early} départs trop tôt");
+                    Ok(ghost == 0 && lost == 0, $"{what} : {ghost} places fantômes, {lost} places prises à quelqu'un");
+                    Ok(here.Values.Max() < 6 * Hz, $"{what} : remise la plus longue {here.Values.Max()} pas");
+                }
+            });
+
+            // Trente minutes à chaque niveau : les arrivées ne s'arrêtent jamais, personne ne reste sans fin, et tout se vide.
+            Group("flux", () =>
+            {
+                FactorySession Plant_(int level)
+                {
+                    var g = New(unlimited: true); var s = g.state;
+                    if (level > 1)
+                    {
+                        s.zones = Math.Min(5, level); s.parkingLevel = Math.Min(10, level * 2);
+                        for (int i = 0; i < g.n; i++) if (Plant.facilities[i].zone < s.zones) { s.facilities[i].level = level; s.facilities[i].speed = Math.Min(5, level); s.facilities[i].fare = Math.Min(5, level); }
+                    }
+                    return g;
+                }
+                var second = FactorySession.Complete(Plant); second.state.seed = 424242;
+                foreach (var (name, g) in new[] { ("niveau 1", Plant_(1)), ("niveau 2", Plant_(2)), ("niveau 3", Plant_(3)), ("niveau 5", Plant_(5)), ("maximum", FactorySession.Complete(Plant)), ("maximum, autre tirage", second) })
+                {
+                    int none = 0, worst = 0, park = 0, full = 0; long old = 0; var seen = new HashSet<long>(); var stays = new HashSet<long>();
+                    for (int i = 0; i < 1800 * Hz; i++)
+                    {
+                        g.Step(); bool fresh = false;
+                        foreach (var v in g.state.clients) { if (seen.Add(v.id)) { fresh = true; if (v.stay > 0) stays.Add(v.stay); } old = Math.Max(old, g.Tick - v.since); }
+                        none = fresh || g.queue.Count >= g.QueuePlaces ? 0 : none + 1; worst = Math.Max(worst, none);
+                        int held = 0; for (int k = 0; k < g.StallCount; k++) if (g.stalls[k] != null) held++;
+                        park = held == g.StallCount ? park + 1 : 0; full = Math.Max(full, park);
+                    }
+                    Ok(worst < 45 * Hz, $"{name} : {worst / Hz} s au plus sans arrivée");
+                    Ok(stays.Count > 20, $"{name} : {stays.Count} durées de patience différentes");
+                    Ok(old < 240 * Hz, $"{name} : un client reste {old / Hz} s au plus");
+                    Ok(full < 120 * Hz, $"{name} : parc plein {full / Hz} s au plus");
+                    g.state.nextClientAt = 1000000000000; int t = 0; while (g.state.clients.Count > 0 && t < 900 * Hz) { g.Step(); t++; }
+                    Ok(g.state.clients.Count == 0, $"{name} : tout le monde est sorti en {t / Hz} s");
+                }
+                // Agrandir n'arrête pas les voitures : on agrandit tout, sans cesse, et il se passe toujours quelque chose.
+                var b = Plant_(2); Run(b, 120); int still = 0, longest = 0;
+                double Sum() { double x = b.state.cars.Count; foreach (var c in b.state.cars) x += c.d + c.a * 7 + (int)c.phase; return x; }
+                for (int i = 0; i < 300 * Hz; i++)
+                {
+                    double before = Sum(); b.Step(); still = Sum() == before ? still + 1 : 0; longest = Math.Max(longest, still);
+                    if (i % Hz == 0) { Buys(b, Buy.Parking, 0); for (int k = 0; k < b.n; k++) Buys(b, Buy.Level, k); }
+                }
+                Ok(longest < 15 * Hz, $"pendant les travaux, {longest / Hz} s au plus sans une voiture en marche");
+            });
+
+            // Le parc s'ouvre en rangées continues depuis l'entrée, et une place gardée ne bouge jamais.
+            Group("parc", () =>
+            {
+                var L = New().layout; int hole = 0, turned = 0; var sizes = Plant.parking.levels.Select(l => l.stalls).ToArray();
+                double Way(int q) { var l = L.ToStall(q); return Math.Sign(l.Dir(l.length).z); }
+                for (int k = 1; k < 40; k++) if (k != 20) { P2 a = L.Stall(k - 1), b = L.Stall(k); if (Math.Abs(b.x - a.x - Plant.parking.stall) > 1e-9 || b.z != a.z) hole++; if (Way(k) != Way(k - 1)) turned++; }
+                Ok(hole == 0 && turned == 0 && L.Stall(0).x == L.Stall(20).x, $"{hole} trous dans les rangées, {turned} places tournées autrement");
+                Ok(sizes.Zip(sizes.Skip(1), (a, b) => b > a).All(x => x), "chaque niveau prolonge le précédent : " + string.Join(" ", sizes));
+            });
+
             // Des travaux finis attendent que le bâtiment se vide : jamais 100 % avant l'ouverture, et on dit ce qu'on attend.
             Group("travaux", () =>
             {
-                var g = New(unlimited: true); var said = new HashSet<string>(); int full = 0, mute = 0, early = 0, park = 0; var opened = new HashSet<int>(); g.Raised += e => { if (e.kind == Happening.Opened) opened.Add(e.index); };
+                var g = New(unlimited: true); var said = new HashSet<string>(); Run(g, 75); int full = 0, mute = 0, early = 0, park = 0; var opened = new HashSet<int>(); g.Raised += e => { if (e.kind == Happening.Opened) opened.Add(e.index); };
                 for (int s = 0; s < 360 * Hz; s++)
                 {
                     g.Step();
@@ -252,6 +369,12 @@ namespace Usine.Tests
                 string late = System.IO.File.ReadAllText(dir + "/tests/partie-du-31-decembre.json"); var a = FactoryState.Read(late); var h = Open(late, true);
                 Ok(h.state.coins == a.coins && h.state.clients.Count == a.clients.Count && h.BoostLeft == a.boostThrough - a.tick, "même partie du 31, bonus compris");
                 long sold = a.served; Run(h, 300); Ok(h.state.served > sold + 100, $"elle continue : {h.state.served - sold} ventes en cinq minutes");
+                // Celle du 1er janvier, d'avant la montée à pied : un client attend déjà sa voiture, qui arrive.
+                string last = System.IO.File.ReadAllText(dir + "/tests/partie-du-1er-janvier.json"); var b = FactoryState.Read(last); var k = Open(last, true);
+                Ok(k.state.coins == b.coins && k.state.cars.Count == b.cars.Count && k.state.clients.Count == b.clients.Count, "même partie du 1er janvier");
+                var parked = k.state.cars.Where(c => c.phase == CarPhase.Stock).Select(c => (c, c.slot, at: k.PlaceCar(c, 1))).ToArray(); Run(k, 1);
+                Ok(parked.Length > 3 && parked.All(q => q.c.phase != CarPhase.Stock || q.c.slot == q.slot && k.PlaceCar(q.c, 1).Equals(q.at)), parked.Length + " voitures gardées à leur place");
+                Run(k, 300); Ok(k.state.served > b.served + 100 && b.clients.All(v => k.state.clients.All(o => o.id != v.id)), $"elle continue : {k.state.served - b.served} ventes, et chaque client d'avant est reparti");
             });
             Group("sauvegarde", () =>
             {

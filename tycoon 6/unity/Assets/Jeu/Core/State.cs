@@ -22,6 +22,7 @@ namespace Trone
         public double along;
         public int since;
         public bool clear;
+        [Ajoute] public int stay = -1;
         public VanPhase Phase { get => (VanPhase)phase; set => phase = (int)value; }
     }
     public sealed class Carrier { public int item, van, since, dropAt, until; public double x, z, to; }

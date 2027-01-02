@@ -1,0 +1,19 @@
+{
+  "titre": "Relier les stores des cabines à chaque visite et vérifier les ouvertures latérales",
+  "controle": "85 tests ciblés. Six bâtiments sur cinq jeux, 30 niveaux et 157 ouvertures contrôlées dans les exports. La finition rognait la huitième toile au N5 des sanitaires. Vérifications du passage et des deux trajets, du pivot, du numéro et de l’évolution des ailes. Revue Unity 9 du Verger, 98 PNG et 232 mesures sans défaut automatique. Une puis cinq places occultées et relâchées. Le refus visuel des autres composants est suivi séparément.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/modeles.md",
+    "IDLE_GAME_FACTORY/atelier/gabarits.py",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/controle.py",
+    "IDLE_GAME_FACTORY/usine/preuves.py",
+    "IDLE_GAME_FACTORY/usine/regard.py",
+    "IDLE_GAME_FACTORY/usine/unity.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_demarche.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_finition.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_preuves.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_vol.py",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkReview.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkWorld.cs"
+  ]
+}

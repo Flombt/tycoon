@@ -9,6 +9,9 @@ using System.Text;
 
 namespace Trone
 {
+    // Un champ ajouté après coup : une ancienne sauvegarde peut ne pas l'avoir, il garde alors sa valeur de départ.
+    [AttributeUsage(AttributeTargets.Field)] public sealed class AjouteAttribute : Attribute { }
+
     public static class Json
     {
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -116,7 +119,7 @@ namespace Trone
                 for (int k = 0; k < l.Count; k++) if (array) r[k] = l[k]; else r.Add(l[k]);
                 return r;
             }
-            var o = Activator.CreateInstance(type); var fields = Of(type); int vus = 0;
+            var o = Activator.CreateInstance(type); var fields = Of(type); var vus = new HashSet<FieldInfo>();
             Want(t, ref p, '{');
             if (!Eat(t, ref p, '}'))
             {
@@ -124,11 +127,11 @@ namespace Trone
                 {
                     Skip(t, ref p); string name = Str(t, ref p); Want(t, ref p, ':');
                     var f = Array.Find(fields, x => x.Name == name) ?? throw Bad("champ inconnu " + name);
-                    f.SetValue(o, Get(t, ref p, f.FieldType)); vus++;
+                    f.SetValue(o, Get(t, ref p, f.FieldType)); if (!vus.Add(f)) throw Bad("champ en double " + name);
                 } while (Eat(t, ref p, ','));
                 Want(t, ref p, '}');
             }
-            if (vus != fields.Length) throw Bad("champ manquant dans " + type.Name);
+            foreach (var f in fields) if (!vus.Contains(f) && !f.IsDefined(typeof(AjouteAttribute), false)) throw Bad("champ manquant dans " + type.Name);
             return o;
         }
         static string Str(string t, ref int p)

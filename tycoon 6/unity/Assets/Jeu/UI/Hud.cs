@@ -24,10 +24,13 @@ namespace Trone
         {
             j = jeu; this.ecran = ecran; dessus = new Dessus(j); ecran.Add(dessus); r = new VisualElement { name = "hud", pickingMode = PickingMode.Ignore }; r.AddToClassList("hud"); ecran.Add(r);
             Arbre.Accorder(r, new List<N> {
-                D("haut", B("but", "page=carnet", "Objectif"), D("bourse", B("pilule", "page=gains", "Joyaux"), D("pilule deux"))),
+                D("haut", D("bourse", B("pilule", "page=gains", "Joyaux"), D("pilule deux")), B("but", "page=carnet", "Objectif")),
                 D("bas", B("ticket", "page=gains", "Gains ×2"), B("b-carnet", "page=carnet", "Carnet", Ic("carnet"), T("t1", "Carnet", 800), D("pastille")), B("b-usine", "page=usine", "Usine", Ic("usine"), T("t1", "Usine", 800)), B("b-reglages", "page=reglages", "Réglages", Ic("reglages"))),
                 B("rond", "act=centrer", "Recentrer", Ic("viseur")), D("offre-zone"), B("bulle", "page=usine", "Premier achat", T("doigt", "👆", 800)), D("suivi") });
             VisualElement Q(string c) => r.Q(className: c);
+            // Bourse pleine sur un petit écran : l'objectif passe sur une deuxième rangée au lieu d'être coupé (UI Toolkit ne passe pas à la ligne tout seul ici).
+            void Serrer(GeometryChangedEvent _) { VisualElement h = Q("haut"), b = Q("bourse"); if (h.layout.width > 0) h.EnableInClassList("serre", ecran.ClassListContains("etroit") && h.layout.width - b.layout.width < 153); }
+            Q("haut").RegisterCallback<GeometryChangedEvent>(Serrer); Q("bourse").RegisterCallback<GeometryChangedEvent>(Serrer);
             but = Q("but"); joyaux = Q("bourse")[0]; pieces = Q("bourse")[1]; ticket = Q("ticket"); carnet = Q("b-carnet"); rond = Q("rond"); offre = Q("offre-zone"); bulle = Q("bulle"); suivi = Q("suivi"); main = Q("doigt"); offre.pickingMode = PickingMode.Ignore; offre.style.position = Position.Absolute; offre.style.left = offre.style.right = offre.style.top = offre.style.bottom = 0;
             bulle.generateVisualContent += g => { var c = Toile.Hex("#17354a"); float m = pointe, y = bulle.layout.height - 1; Toile.Forme(g, new List<Vector2> { new Vector2(m - 8, y), new Vector2(m + 8, y), new Vector2(m, y + 8) }, _ => c); };
             fiche = new Boite { pickingMode = PickingMode.Position }; fiche.AddToClassList("fiche"); fiche.style.visibility = Visibility.Hidden; r.Add(fiche);
@@ -203,7 +206,7 @@ namespace Trone
         {
             var l = j.monde.obstacles; l.Clear(); void Mettre(VisualElement e, bool plein = false) { if (e == null || e.panel == null || e.resolvedStyle.display == DisplayStyle.None) return; var b = e.worldBound; if (b.width > 0 && b.height > 0) l.Add(new Cadre { x = b.xMin, y = b.yMin, w = b.width, h = b.height, plein = plein }); }
             if (page != null) { Mettre(fiche, true); Mettre(annonce); return; }
-            Mettre(offre.childCount > 0 ? offre[0] : null); Mettre(bulle); Mettre(rond); Mettre(suivi); Mettre(annonce);
+            Mettre(offre.childCount > 0 ? offre[0] : null); Mettre(but); Mettre(bulle); Mettre(rond); Mettre(suivi); Mettre(annonce);
         }
         public void ChaqueImage(float dt)
         {

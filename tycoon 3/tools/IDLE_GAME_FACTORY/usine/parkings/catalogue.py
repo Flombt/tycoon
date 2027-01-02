@@ -1,17 +1,22 @@
 """La bibliothèque : neuf familles, trois configurations chacune, dix niveaux par configuration.
 
-Une configuration décrit ses voies ; `trace.py` en tire les places. Les places s'ouvrent dans l'ordre des voies : une place
-garde son numéro et sa position d'un niveau à l'autre, donc une voiture garée ne bouge pas quand le parking grandit."""
+Une configuration décrit ses voies ; `trace.py` en tire des rangées. Le parking est pensé du niveau 1 vers le niveau 10 : une
+rangée droite de huit places près de l'entrée, puis chaque niveau complète une rangée ou en ouvre une nouvelle. Une place garde
+son numéro et sa position d'un niveau à l'autre, donc une voiture garée ne bouge pas quand le parking grandit."""
 import functools
+import hashlib
+import json
 import math
+from pathlib import Path
 
-from .trace import AXE, BORD, BOUT, ETAGE, PAS, PIETONS, QUAI, SOL, Ligne, Voie, arc, dist, retenir, trajets
+from .trace import AXE, BORD, BOUT, DEPART, ETAGE, MINI, PAS, PIETONS, QUAI, SOL, Ligne, Voie, arc, decaler, dist, retenir, trajets
 
 H1 = SOL + ETAGE
 CAVE = SOL - 2.2
 TAILLES = {"compact": 30, "moyen": 42, "grand": 56}      # places au dixième niveau, si la configuration les offre
-COURBE = (.11, .19, .27, .35, .44, .53, .63, .74, .87, 1)
-W, E = -16.9, 17.3
+COURBE = (.18, .25, .32, .40, .48, .57, .66, .76, .88, 1)
+W, E = -16.9, 17.6
+LONGE = AXE + 2.45                          # à pied, on remonte le long de la rampe : les rangées de l'est ne sont pas coupées
 
 
 # -------------------------------------------------------------------- trames
@@ -34,20 +39,24 @@ def _tronc(y, z=SOL, plats=()):
 
 
 def _sortie_nord(rangs, k):
-    """à pied, plein nord par le passage piéton ; un escalier relie deux paliers"""
+    """à pied vers la route : depuis la première allée, tout droit par le passage piéton ; depuis les suivantes, le long de la
+    rampe jusqu'à la première allée. Un escalier relie deux paliers. rangs : [(y au droit de la rampe, z)], du nord au sud"""
     y, z = rangs[k]
-    l = [(PIETONS, y + QUAI + .3, z)]
-    for yk, zk in rangs[:k][::-1]:
-        if abs(zk - z) > .01:
-            l += [(PIETONS, y + 5.3, z), (PIETONS, y + 5.3 + 2.2 * abs(zk - z), zk)]
-        y, z = yk, zk
+    y0, z0 = rangs[0]
+    l = [] if k else [(PIETONS, y + QUAI + .3, z)]
+    if k:
+        l.append((LONGE, y + QUAI + .3, z))
+        for yk, zk in rangs[:k][::-1]:
+            if abs(zk - z) > .01:
+                l += [(LONGE, y + 5.3, z), (LONGE, y + 5.3 + 2.2 * abs(zk - z), zk)]
+            y, z = yk, zk
+        l += [(LONGE, y0 + QUAI + .3, z0), (PIETONS, y0 + QUAI + .3, z0)]
     return l + [(PIETONS, BORD, SOL)]
 
 
-def _cabine(y, z):
+def _cabine(y, z, x=PIETONS, cote=1):
     """ascenseur à côté de l'allée du rez-de-chaussée : dans son axe, tous les autres passagers traverseraient la cabine"""
-    x = PIETONS + 1.3
-    return [(PIETONS, y, z), (x, y, z), (x, y, SOL), (PIETONS, y, SOL)]
+    return [(x, y, z), (x + 1.3 * cote, y, z), (x + 1.3 * cote, y, SOL), (x, y, SOL)]
 
 
 def peigne(rangs, angle=90, saute=0, ouest=W, est=E, cotes=("gd", "gd"), incline=(0, 0)):
@@ -55,15 +64,19 @@ def peigne(rangs, angle=90, saute=0, ouest=W, est=E, cotes=("gd", "gd"), incline
     tr = _tronc(0, plats=rangs)
     V = [tr]
     ko, ke = incline
-    traverse = [(y + ke * (PIETONS - AXE), z) for y, z in rangs]
+    droit = lambda x: [(y + ke * (x - AXE), z) for y, z in rangs]
     for k, (y, z) in enumerate(rangs):
         t = Ligne(tr.ligne.p).proche(AXE, y)[1]
         w, e = (ouest[k], est[k]) if isinstance(ouest, tuple) else (ouest, est)
         pw, pe = (w, y + ko * (AXE - w), z), (e, y + ke * (e - AXE), z)
         quai = [pw, (AXE, y, z), pe] if ko or ke else [pw, pe]
-        q = dict(parent=tr, entre=t, quai=quai, pied=[(Ligne(quai).proche(PIETONS, traverse[k][0])[1], _sortie_nord(traverse, k))], angle=angle, saute=saute)
+        x = LONGE if k else PIETONS
+        sortie = _sortie_nord(droit(x), k)
+        if k and ke:                             # le bord de la première allée monte ou descend jusqu'au passage piéton
+            sortie[-2] = (PIETONS, droit(PIETONS)[0][0] + QUAI + .3, rangs[0][1])
+        q = dict(parent=tr, entre=t, quai=quai, pied=[(Ligne(quai).proche(x, droit(x)[k][0])[1], sortie)], angle=angle, saute=saute)
+        V.append(Voie(f"allée {k + 1} est", [(AXE, y, z), pe], rang=k, cotes=cotes[1], **q))
         V.append(Voie(f"allée {k + 1} ouest", [(AXE, y, z), pw], rang=k, cotes=cotes[0], **q))
-        V.append(Voie(f"allée {k + 1} est", [(AXE, y, z), pe], rang=k, phase=PAS, cotes=cotes[1], **q))
     return V
 
 
@@ -90,92 +103,76 @@ def rateau(xs, ys=1.9, fond=-23.0, z=SOL, lift=None, tronc=None, saute=0, tete=0
     return V
 
 
-def _pied_rond(cx, cy, r, a0, z=SOL, angle=42, lift=None):
-    """sortie à pied d'un anneau, du côté du passage piéton"""
-    dx = PIETONS - cx
-    if dx < (r + QUAI) * math.cos(math.radians(24)):
-        angle = math.degrees(math.acos(dx / (r + QUAI)))
-        y = cy + (r + QUAI) * math.sin(math.radians(angle))
-    else:
-        y = cy + dx * math.tan(math.radians(angle))
-    suite = [(PIETONS, y + .4, z), (PIETONS, BORD, SOL)]
-    if lift is not None:
-        suite = [(PIETONS, y + .3, z), (PIETONS, lift, z), (PIETONS, lift, SOL), (PIETONS, BORD, SOL)]
-    return r * math.radians((angle - a0) % 360), suite
-
-
-def anneau(r, cy=None, tronc=None, z=SOL, cx=AXE, angle=90, cotes="d", nom="anneau", rang=0, lift=None, ouverture=1.6, sortie=42):
-    """boucle à sens unique ; on entre par la droite, on tourne dans le sens d'un rond-point"""
-    cy = BORD - .4 - r - RAYON_EXT if cy is None else cy
-    tr = tronc or _tronc(cy + r)
-    a = math.degrees(ouverture / r)
-    pied = _pied_rond(cx, cy, r, 90 + a, z, sortie, lift)
-    return [tr, Voie(nom, arc(cx, cy, r, 90 + a, 450 - a, z), tr, unique=True, cotes=cotes, angle=angle, rang=rang, pied=[pied], debut=1.0)]
-
-
 RAYON_EXT = 4.9
 
 
-def satellite(mere, r0, c0, r, cap, ecart=6.4, z=SOL, z0=SOL, rang=1, cotes="d", nom="satellite", angle=90):
-    """un second anneau, raccordé au premier par une double liaison dans la direction cap (degrés)"""
-    d = r0 + r + ecart
-    c = c0[0] + d * math.cos(math.radians(cap)), c0[1] + d * math.sin(math.radians(cap))
-    a0 = math.degrees(math.atan2(mere.ligne.p[0][1] - c0[1], mere.ligne.p[0][0] - c0[0]))
-    t = lambda a: r0 * math.radians((a - a0) % 360)
-    de, be = math.degrees(1.7 / r0), math.degrees(1.7 / r)
-    p0, p1 = mere.ligne.a(t(cap - de)), mere.ligne.a(t(cap + de))
-    boucle = arc(c[0], c[1], r, cap + 180 + be, cap + 540 - be, z)
-    # à pied : on longe la liaison jusqu'à l'anneau mère, puis sa sortie habituelle
+def ovale(r, x0, x1, cy=None, tronc=None, z=SOL, cotes="d", nom="anneau", rang=0, sud=False, entree=None, parent=None, suite=None, **q):
+    """boucle à sens unique : deux demi-cercles autour de x0 et x1, reliés par deux lignes droites. On entre par la droite et on
+    tourne comme dans un rond-point. Le côté droit du nord, contre le passage piéton, porte la première rangée."""
+    cy = BORD - .4 - r - RAYON_EXT if cy is None else cy
+    if sud:                                      # l'étage : on y arrive par le milieu du côté sud
+        x = entree
+        pts = [(x + 1.6, cy - r, z), *arc(x1, cy, r, -90, 90, z), *arc(x0, cy, r, 90, 270, z), (x - 1.6, cy - r, z)]
+    else:
+        pts = [(AXE - 1.6, cy + r, z), *arc(x0, cy, r, 90, 270, z)[x0 >= AXE - 1.7:], *arc(x1, cy, r, -90, 90, z), (AXE + 1.6, cy + r, z)]
+    pts = [p for i, p in enumerate(pts) if not i or dist(p, pts[i - 1]) > .02]
+    tr = parent or tronc or _tronc(cy + r)
+    t = Ligne(pts).proche(PIETONS, cy + r)[1]
+    suite = suite or [(PIETONS, cy + r + QUAI + .3, z), (PIETONS, BORD, SOL)]
+    q.setdefault("debut", 1.0)
+    v = Voie(nom, pts, tr, unique=True, cotes=cotes, rang=rang, pied=[(t, suite)], **q)
+    v.cy, v.r = cy, r
+    return [tr, v]
+
+
+def satellite(mere, x, cap, r, ecart=6.4, z=SOL, rang=1, cotes="d", nom="satellite", angle=90):
+    """un second anneau, raccordé au premier par une double liaison dans la direction cap (degrés), depuis le centre (x, mere.cy)"""
+    c0, r0, z0 = (x, mere.cy), mere.r, mere.ligne.p[0][2]
     u = math.cos(math.radians(cap)), math.sin(math.radians(cap))
+    d = r0 + r + ecart
+    c = c0[0] + d * u[0], c0[1] + d * u[1]
+    ts = mere.ligne.proche(c0[0] + r0 * u[0], c0[1] + r0 * u[1])[1]
+    be = math.degrees(1.7 / r)
+    p0, p1 = mere.ligne.a(ts - 1.7), mere.ligne.a(ts + 1.7)
+    boucle = arc(c[0], c[1], r, cap + 180 + be, cap + 540 - be, z)
+    # à pied : on longe la liaison jusqu'à l'anneau mère, puis son bord extérieur jusqu'à sa sortie
     tp, suite = mere.pied[0]
-    ts = t(cap)
     s = 1 if ts < tp else -1
-    bord = r0 + QUAI
-    k = [(c0[0] + bord * math.cos(math.radians(a0) + q / r0), c0[1] + bord * math.sin(math.radians(a0) + q / r0), z0)
-         for q in (ts + s * (3.6) + (tp - ts - s * 3.6) * i / 14 for i in range(15))]
     n = -u[1] * s, u[0] * s
-    lien = [(c0[0] + u[0] * (r0 + ecart + .2) + n[0] * 3.3, c0[1] + u[1] * (r0 + ecart + .2) + n[1] * 3.3, z), (c0[0] + u[0] * (r0 + 1.6) + n[0] * 3.4, c0[1] + u[1] * (r0 + 1.6) + n[1] * 3.4, z0)]
-    pieds = [(r * math.radians(180 + s * (180 - math.degrees(3.4 / r)) - be), lien + k + suite)]
-    v = Voie(nom, [p0, *boucle, p1], mere, entre=t(cap - de), sort=t(cap + de), unique=True, cotes=cotes, rang=rang, angle=angle, quai=boucle, pied=pieds, debut=dist(p0, boucle[0]) + 1, )
-    v.centre, v.rayon = c, r
+    lon = mere.ligne.bout(ts + s * 3.6, tp)
+    bord = decaler(lon, [s * QUAI] * (len(lon) - 1))
+    lien = [(c0[0] + u[0] * (r0 + e) + n[0] * w, c0[1] + u[1] * (r0 + e) + n[1] * w, h) for e, w, h in ((ecart + .2, 3.3, z), (1.6, 3.4, z0))]
+    pieds = [(r * math.radians(180 + s * (180 - math.degrees(3.4 / r)) - be), lien + bord + suite)]
+    v = Voie(nom, [p0, *boucle, p1], mere, entre=ts - 1.7, sort=ts + 1.7, unique=True, cotes=cotes, rang=rang, angle=angle, quai=boucle, pied=pieds, debut=dist(p0, boucle[0]) + 1,
+             libre=[lien + bord[:1]])               # le long de l'anneau mère, on marche au ras de ses places comme sur n'importe quel quai
+    v.cy, v.r = c[1], r
     return v
 
 
-def ruche(r, centres, z=SOL):
-    """hexagones voisins : le premier porte l'entrée, chacun des suivants s'accroche au premier"""
+def ruche(r, long, ancres):
+    """hexagones voisins. Le premier, étiré vers l'est de `long`, porte l'entrée et une rangée droite contre le passage piéton ;
+    les suivants s'accrochent à son côté sud. ancres : [(abscisse, rayon)]"""
     h = r * math.sqrt(3) / 2
     cy = BORD - .4 - h - 4.9
     tr = _tronc(cy + h)
 
-    def sommets(c, premier, dernier):
-        return [(c[0] + r * math.cos(math.radians(a)), c[1] + r * math.sin(math.radians(a)), z) for a in range(premier, dernier + 1, 60)]
-    pts = [(AXE - 1.6, cy + h, z), *sommets((AXE, cy), 120, 420), (AXE + 1.6, cy + h, z)]
+    def sommets(c, q, premier, dernier, etire=0):
+        return [(c[0] + q * math.cos(math.radians(a)) + (etire if math.cos(math.radians(a)) > .1 else 0), c[1] + q * math.sin(math.radians(a)), SOL) for a in range(premier, dernier + 1, 60)]
+    pts = [(AXE - 1.6, cy + h, SOL), *sommets((AXE, cy), r, 120, 420, long), (AXE + 1.6, cy + h, SOL)]
     L = Ligne(pts)
-    y = cy + (PIETONS - AXE) * math.tan(math.radians(30))
-    t = L.proche(AXE + h * math.cos(math.radians(30)), cy + h * math.sin(math.radians(30)))[1]
-    m = Voie("alvéole 1", pts, tr, unique=True, cotes="d", pied=[(t, [(PIETONS, y + .3, z), (PIETONS, BORD, SOL)])], debut=1.0)
+    t = L.proche(PIETONS, cy + h)[1]
+    m = Voie("alvéole 1", pts, tr, unique=True, cotes="d", pied=[(t, [(PIETONS, cy + h + QUAI + .3, SOL), (PIETONS, BORD, SOL)])], debut=1.0)
     V = [tr, m]
-    for k, cap in enumerate(centres):
-        d = 2 * h + 6.2
-        u = math.cos(math.radians(cap)), math.sin(math.radians(cap))
-        c = AXE + d * u[0], cy + d * u[1]
-        n = -u[1], u[0]
-        q = lambda a, b: (AXE + u[0] * a + n[0] * b, cy + u[1] * a + n[1] * b, z)
-        a0 = round(cap + 180 + 30)
-        boucle = [q(d - h, -1.7), *sommets(c, a0, a0 + 300), q(d - h, 1.7)]
-        ts0, ts1 = L.proche(*q(h, -1.7)[:2])[1], L.proche(*q(h, 1.7)[:2])[1]
-        s = 1 if (ts0 + ts1) / 2 < t else -1
-        bord = Ligne([p for p in pts])
-        k0 = (ts1 if s > 0 else ts0) + s * 1.7
-        from .trace import decaler
-        lon = bord.bout(k0, t)
-        marche = decaler(lon, [-s * -QUAI if s > 0 else -QUAI] * (len(lon) - 1))
-        lien = [q(d - h - .2, s * 3.3), q(h + 1.6, s * 3.3)]
-        B = Ligne(boucle)
-        v = Voie(f"alvéole {k + 2}", [q(h, -1.7), *boucle, q(h, 1.7)], m, entre=ts0, sort=ts1, unique=True, cotes="d", rang=k + 1, quai=boucle,
-                 pied=[(B.l - 1.8 if s > 0 else 1.8, lien + marche + m.pied[0][1])], debut=7.4)
-        v.centre, v.rayon = c, r
-        V.append(v)
+    for k, (x, q) in enumerate(ancres):
+        g = q * math.sqrt(3) / 2
+        c = x, cy - h - 6.2 - g
+        boucle = [(x - 1.7, c[1] + g, SOL), *sommets(c, q, 120, 420), (x + 1.7, c[1] + g, SOL)]
+        ts0, ts1 = L.proche(x - 1.7, cy - h)[1], L.proche(x + 1.7, cy - h)[1]
+        lon = L.bout(ts1 + 1.7, t)
+        marche = decaler(lon, [QUAI] * (len(lon) - 1))
+        lien = [(x + 3.3, c[1] + g + .2, SOL), (x + 3.3, cy - h - 1.6, SOL)]
+        V.append(Voie(f"alvéole {k + 2}", [(x - 1.7, cy - h, SOL), *boucle, (x + 1.7, cy - h, SOL)], m, entre=ts0, sort=ts1, unique=True, cotes="d", rang=k + 1, quai=boucle,
+                      pied=[(Ligne(boucle).l - 1.8, lien + marche + m.pied[0][1])], debut=7.4, libre=[lien + marche[:1]]))
     return V
 
 
@@ -185,29 +182,26 @@ def _grand_mail():
 
 
 def _epis():
+    """une grande boucle à sens unique, places en épi : on y entre et on en sort sans manœuvre"""
     tr = _tronc(0)
-    x = AXE - .9
-    pts = [(AXE, 1.6), (x, -.4), (x, -12.6), (E - 1, -12.6), (E - 1, 0), (AXE, 0)]
+    x, yb, xe = AXE - .9, -12.6, 23.6
+    pts = [(AXE, 1.6), (x, -.4), (x, yb), (xe, yb), (xe, 0), (AXE, 0)]
     L = Ligne(pts)
-    k = [(PIETONS, QUAI + .3, SOL), (PIETONS, BORD, SOL)]
-    boucle = Voie("boucle", pts, tr, entre=BORD - 1.6, sort=BORD, unique=True, angle=60, debut=4,
-                  pied=[(L.l - (PIETONS - AXE), k), (L.proche(PIETONS, -12.6)[1], [(PIETONS, -11.0, SOL), (PIETONS, BORD, SOL)])])
-    # l'aile ouest est une seconde boucle, en miroir : elle s'ouvre plus tard
-    xo = -20.6
-    q = [(x, -3.0), (xo, -3.0), (xo, -15.6), (x, -15.6 + 3.0)]
-    aile = Voie("aile ouest", [(AXE, 0), (xo, 0)], tr, rang=1, angle=90, quai=[(xo, 0), (E, 0)], pied=[(PIETONS - xo, k)])
-    aile2 = Voie("aile sud-ouest", [(x, -12.6), (xo, -12.6)], boucle, entre=L.proche(x, -12.6)[1], rang=2, quai=[(xo, -12.6), (E, -12.6)],
-                 pied=[(PIETONS - xo, [(PIETONS, -11.0, SOL), (PIETONS, BORD, SOL)])])
-    return [tr, boucle, aile, aile2]
+    boucle = Voie("boucle", pts, tr, entre=BORD - 1.6, sort=BORD, unique=True, angle=60, debut=4, cotes="gd",
+                  pied=[(L.proche(PIETONS, 0)[1], [(PIETONS, QUAI + .3, SOL), (PIETONS, BORD, SOL)])])
+    # l'aile ouest s'ouvre plus tard, en miroir
+    k = _sortie_nord([(0, SOL), (yb, SOL)], 0)
+    aile = Voie("aile ouest", [(AXE, 0), (-20.6, 0)], tr, rang=1, quai=[(-20.6, 0), (E, 0)], pied=[(PIETONS + 20.6, k)])
+    return [tr, boucle, aile]
 
 
 def _quartiers():
     tr = _tronc(-22.4)
     V = [tr]
-    for k, (y, x, cote) in enumerate([(0, E, 1), (-5.6, W, -1), (-11.2, E, 1), (-16.8, W, -1), (-22.4, E, 1)]):
+    for k, (y, x) in enumerate([(0, E), (-5.6, -21.0), (-11.2, E), (-16.8, -21.0), (-22.4, E)]):
         q = [(min(x, AXE), y, SOL), (max(x, PIETONS + 1), y, SOL)]
-        V.append(Voie(f"quartier {k + 1}", [(AXE, y), (x, y)], tr, entre=BORD - y, rang=k, phase=PAS, quai=q,
-                      pied=[(PIETONS - q[0][0], [(PIETONS, y + QUAI + .3, SOL), (PIETONS, BORD, SOL)])]))
+        V.append(Voie(f"quartier {k + 1}", [(AXE, y), (x, y)], tr, entre=BORD - y, rang=k, quai=q,
+                      pied=[((LONGE if k else PIETONS) - q[0][0], _sortie_nord([(0, SOL), (y, SOL)], 1) if k else _sortie_nord([(0, SOL)], 0))]))
     return V
 
 
@@ -215,36 +209,34 @@ def _cour():
     tr = Voie("tronc", [(AXE, BORD, SOL), (AXE, 4.3, SOL), (AXE, -8.8, CAVE), (AXE, -12.4, CAVE), (AXE, -23.8, CAVE)], double=True, places=False)
     V = [tr]
     for k, y in enumerate((-12.4, -23.8)):
-        suite = [(PIETONS, y + QUAI + .3, CAVE), (PIETONS, -6.4, CAVE), (PIETONS, -6.4, SOL), (PIETONS, BORD, SOL)]
-        q = dict(parent=tr, entre=tr.ligne.proche(AXE, y)[1], quai=[(W, y, CAVE), (E, y, CAVE)], pied=[(PIETONS - W, suite)], rang=k)
-        V += [Voie(f"cour {k + 1} ouest", [(AXE, y, CAVE), (W, y, CAVE)], **q), Voie(f"cour {k + 1} est", [(AXE, y, CAVE), (E, y, CAVE)], phase=PAS, **q)]
+        monte = [(PIETONS, -12.4 + QUAI + .3, CAVE), (PIETONS, -6.4, CAVE), (PIETONS, -6.4, SOL), (PIETONS, BORD, SOL)]
+        suite = [(LONGE, y + QUAI + .3, CAVE), (LONGE, -12.4 + QUAI + .3, CAVE)] * bool(k) + monte
+        q = dict(parent=tr, entre=tr.ligne.proche(AXE, y)[1], quai=[(W, y, CAVE), (E, y, CAVE)], pied=[((LONGE if k else PIETONS) - W, suite)], rang=k)
+        V += [Voie(f"cour {k + 1} est", [(AXE, y, CAVE), (E, y, CAVE)], **q), Voie(f"cour {k + 1} ouest", [(AXE, y, CAVE), (W, y, CAVE)], **q)]
     return V
 
 
 def _patio():
     """un stade à sens unique autour du patio planté : les places sont dehors, personne ne traverse la voie"""
-    r, cy, x1 = 7.4, -17.4, 11.6
+    r, cy = 7.4, -17.4
     tr = Voie("tronc", [(AXE, BORD, SOL), (AXE, 4.3, SOL), (AXE, -7.0, CAVE), (AXE, cy + r, CAVE)], double=True, places=False)
-    pts = [(AXE - 1.6, cy + r, CAVE), (AXE - 4.4, cy + r, CAVE), *arc(AXE - 4.4, cy, r, 90, 270, CAVE)[1:], *arc(x1, cy, r, -90, 90, CAVE), (AXE + 1.6, cy + r, CAVE)]
-    L = Ligne(pts)
-    t = L.proche(PIETONS, cy + r)[1]
     suite = [(PIETONS, cy + r + QUAI + .3, CAVE), (PIETONS, -5.6, CAVE), (PIETONS, -5.6, SOL), (PIETONS, BORD, SOL)]
-    return [tr, Voie("patio", pts, tr, unique=True, cotes="d", debut=1.0, pied=[(t, suite)])]
+    return ovale(r, AXE - 4.4, 20.0, cy, tr, CAVE, nom="patio", suite=suite)
 
 
 def _faille():
     tr = Voie("tronc", [(AXE, BORD, SOL), (AXE, 4.3, SOL), (AXE, -8.4, CAVE), (AXE, -10.0, CAVE)], double=True, places=False)
-    return rateau([AXE, 9.4, -17.0], ys=-10.0, fond=-30.5, z=CAVE, lift=-6.0, tronc=tr)
+    return rateau([AXE, 9.4, -17.0], ys=-10.0, fond=-32.2, z=CAVE, lift=-6.0, tronc=tr)
 
 
 def _helice():
+    """la tour monte dès que le rez-de-chaussée est plein ; la cour du sud ne sert qu'aux grands parcs"""
     c, r = (-11.0, -.3), 3.5
     tr = _tronc(0, plats=[(0, SOL), (-11.6, SOL)])
-    V = [tr]
-    sol = _sortie_nord([(0, SOL), (-11.6, SOL)], 0)
-    V.append(Voie("rez-de-chaussée", [(AXE, 0), (E, 0)], tr, entre=BORD, phase=PAS, quai=[(AXE, 0), (E, 0)], pied=[(PIETONS - AXE, sol)]))
-    q = dict(parent=tr, entre=tr.ligne.l, quai=[(W, -11.6, SOL), (E, -11.6, SOL)], pied=[(PIETONS - W, _sortie_nord([(0, SOL), (-11.6, SOL)], 1))], rang=1)
-    V += [Voie("cour sud est", [(AXE, -11.6), (E, -11.6)], phase=PAS, **q), Voie("cour sud ouest", [(AXE, -11.6), (W, -11.6)], **q)]
+    rangs = [(0, SOL), (-11.6, SOL)]
+    V = [tr, Voie("rez-de-chaussée", [(AXE, 0), (E, 0)], tr, entre=BORD, quai=[(AXE, 0), (E, 0)], pied=[(PIETONS - AXE, _sortie_nord(rangs, 0))])]
+    q = dict(parent=tr, entre=tr.ligne.l, quai=[(W, -11.6, SOL), (E, -11.6, SOL)], pied=[(LONGE - W, _sortie_nord(rangs, 1))], rang=3)
+    V += [Voie("cour sud est", [(AXE, -11.6), (E, -11.6)], **q), Voie("cour sud ouest", [(AXE, -11.6), (W, -11.6)], **q)]
     y0 = c[1] + r
     demi = arc(*c, r, 90, 270)
     pts = [(AXE, y0), (AXE - 2.4, y0), *demi]
@@ -256,70 +248,65 @@ def _helice():
     V += [h1, h2]
     for k, (h, z) in enumerate(((h1, H1), (h2, H1 + ETAGE))):
         y = -.44
-        pied = [(PIETONS - AXE, [(PIETONS, y - QUAI, z), *_cabine(-4.8, z), (PIETONS, BORD, SOL)])]
-        V.append(Voie(f"étage {k + 1}", [(c[0], c[1] - r, z), (-5.4, c[1] - r, z), (-3.4, y, z), (E, y, z)], h, rang=2 + k, debut=11, phase=.45, quai=[(AXE, y, z), (E, y, z)], pied=pied))
+        pied = [(LONGE - AXE, [(LONGE, y - QUAI, z), *_cabine(-5.8, z, LONGE), (LONGE, QUAI + .3, SOL), (PIETONS, QUAI + .3, SOL), (PIETONS, BORD, SOL)])]
+        V.append(Voie(f"étage {k + 1}", [(c[0], c[1] - r, z), (-5.4, c[1] - r, z), (-3.4, y, z), (E, y, z)], h, rang=1 + k, debut=10, quai=[(AXE, y, z), (E, y, z)], pied=pied))
     return V
 
 
 def _gradins():
-    y1, xr = -13.6, -15.4
-    tr = _tronc(0, plats=[(0, SOL), (y1, SOL)])
-    sol = lambda k: _sortie_nord([(0, SOL), (y1, SOL)], k)
-    V = [tr, Voie("rez-de-chaussée est", [(AXE, 0), (E, 0)], tr, entre=BORD, phase=PAS, quai=[(-12, 0), (E, 0)], pied=[(PIETONS + 12, sol(0))]),
-         Voie("rez-de-chaussée ouest", [(AXE, 0), (-11.4, 0)], tr, entre=BORD, quai=[(-12, 0), (E, 0)], pied=[(PIETONS + 12, sol(0))])]
-    q = dict(parent=tr, entre=tr.ligne.l, quai=[(xr, y1, SOL), (E, y1, SOL)], pied=[(PIETONS - xr, sol(1))], rang=1)
+    y1, xr = -13.6, -17.4
+    rangs = [(0, SOL), (y1, SOL)]
+    tr = _tronc(0, plats=rangs)
+    V = [tr, Voie("rez-de-chaussée est", [(AXE, 0), (E, 0)], tr, entre=BORD, quai=[(AXE, 0), (E, 0)], pied=[(PIETONS - AXE, _sortie_nord(rangs, 0))])]
+    q = dict(parent=tr, entre=tr.ligne.l, quai=[(xr, y1, SOL), (E, y1, SOL)], pied=[(LONGE - xr, _sortie_nord(rangs, 1))], rang=1)
     ouest = Voie("cour ouest", [(AXE, y1), (xr, y1)], **q)
-    V += [Voie("cour est", [(AXE, y1), (E, y1)], phase=PAS, **q), ouest]
+    V += [Voie("cour est", [(AXE, y1), (E, y1)], **q), ouest]
     rampe = Voie("rampe", [(xr, y1, SOL), (xr, y1 + 1.8, SOL), (xr, -1.9, H1), (xr, -.44, H1)], ouest, places=False)
     y = -.44
-    pied = [(PIETONS - xr, [(PIETONS, y - QUAI, H1), *_cabine(-4.8, H1), (PIETONS, BORD, SOL)])]
-    V += [rampe, Voie("plateau", [(xr, y, H1), (E, y, H1)], rampe, rang=2, debut=3.4, phase=.3, quai=[(xr, y, H1), (E, y, H1)], pied=pied)]
+    pied = [(LONGE - xr, [(LONGE, y - QUAI, H1), *_cabine(-5.8, H1, LONGE), (LONGE, QUAI + .3, SOL), (PIETONS, QUAI + .3, SOL), (PIETONS, BORD, SOL)])]
+    V += [rampe, Voie("plateau", [(xr, y, H1), (E, y, H1)], rampe, rang=2, debut=3.4, quai=[(xr, y, H1), (E, y, H1)], pied=pied)]
     return V
 
 
 def _colisee():
-    r, cy, rr = 7.8, -7.3, 14.8
-    V = anneau(r, cy)
+    r, cy, rr, x1 = 7.8, -7.5, 14.8, 20.2
+    V = ovale(r, AXE, x1, cy)
     m = V[1]
-    a0 = 90 + math.degrees(1.6 / r)
-    t = r * math.radians(168 - a0)
-    c = AXE, cy
-    p = lambda a, q, z: (c[0] + q * math.cos(math.radians(a)), c[1] + q * math.sin(math.radians(a)), z)
-    ramp = Voie("rampe", [p(168, r, SOL), p(168, 12.6, SOL), *arc(*c, rr, 176, 256, SOL, H1), p(266, 13.4, H1), p(270, 11.5, H1)], m, entre=t, places=False)
-    haut = arc(*c, r, 270 + 12, 630 - 12, H1)
-    ang = math.degrees(math.acos((PIETONS - AXE) / (r + QUAI)))
-    y = cy + (r + QUAI) * math.sin(math.radians(ang))
-    pied = [(r * math.radians(360 + ang - 282), [(PIETONS, y + .3, H1), *_cabine(y + 1.6, H1), (PIETONS, BORD, SOL)])]
-    V += [ramp, Voie("anneau haut", [p(270, 11.5, H1), *haut, p(270, 11.5, H1)], ramp, unique=True, cotes="d", rang=1, debut=6, quai=haut, pied=pied)]
-    return V
+    p = lambda a, q, z: (AXE + q * math.cos(math.radians(a)), cy + q * math.sin(math.radians(a)), z)
+    ramp = Voie("rampe", [p(168, r, SOL), p(168, 12.6, SOL), *arc(AXE, cy, rr, 176, 256, SOL, H1), p(266, 13.4, H1), p(270, 11.5, H1)], m, entre=m.ligne.proche(*p(168, r, SOL)[:2])[1], places=False)
+    y = cy + r
+    suite = [(PIETONS, y + QUAI + .3, H1), *_cabine(y + QUAI + 1.2, H1, cote=-1), (PIETONS, BORD, SOL)]
+    haut = ovale(r, AXE, x1, cy, z=H1, nom="anneau haut", rang=1, sud=True, entree=AXE, parent=ramp, suite=suite, debut=6)[1]
+    seuil = p(270, 11.5, H1)
+    quai = haut.ligne.p
+    v = Voie("anneau haut", [seuil, *quai, seuil], ramp, unique=True, cotes="d", rang=1, debut=6, quai=quai, pied=haut.pied)
+    return V + [ramp, v]
 
 
 def _restanques():
-    return peigne([(0, SOL), (-11.8, SOL + 1.1), (-23.6, SOL + 2.2)], incline=(-.16, -.16))
+    return peigne([(0, SOL), (-11.8, SOL + 1.1), (-23.6, SOL + 2.2)], incline=(-.16, -.16), est=18.6)
 
 
 def _amphi():
-    c, V = (AXE, 7.4), []
-    R = (8.6, 19.8, 30.4)
-    z = (SOL, SOL + 1.0, SOL + 2.0)
-    tr = _tronc(0, plats=[(c[1] - q, h) for q, h in zip(R, z)])
-    V.append(tr)
-    rangs = [(c[1] - math.sqrt(q * q - (PIETONS - AXE) ** 2), h) for q, h in zip(R, z)]
+    """la scène, une allée droite contre l'entrée, puis deux gradins en arc de cercle autour d'elle"""
+    cy, R, z = 14.0, (28.0, 39.4), (SOL + 1.0, SOL + 2.0)
+    rangs = [(0, SOL)] + [(cy - q, h) for q, h in zip(R, z)]
+    tr = _tronc(0, plats=rangs)
+    V = [tr]
+    q = dict(parent=tr, entre=BORD, quai=[(W, 0), (E, 0)], pied=[(PIETONS - W, _sortie_nord(rangs, 0))])
+    V += [Voie("scène est", [(AXE, 0), (E, 0)], **q), Voie("scène ouest", [(AXE, 0), (W, 0)], **q)]
+    marche = [(0, SOL)] + [(cy - math.sqrt(q * q - (LONGE - AXE) ** 2), h) for q, h in zip(R, z)]
     for k, (q, h) in enumerate(zip(R, z)):
-        a = (64, 47, 33)[k]
-        quai = arc(*c, q, 270 - a, 270 + a, h, pas=6)
-        ang = math.degrees(math.asin((PIETONS - AXE) / q))
-        pied = [(q * math.radians(a + ang), _sortie_nord([(y if j == k else y, hh) for j, (y, hh) in enumerate(rangs)], k))]
-        cotes = ("d", "g") if k == 0 else ("dg", "gd")
-        cotes = ("g", "d") if k == 0 else ("gd", "gd")
-        t = tr.ligne.proche(AXE, c[1] - q)[1]
-        V.append(Voie(f"gradin {k + 1} est", arc(*c, q, 270, 270 + a, h, pas=6), tr, entre=t, rang=k, cotes=cotes[1], phase=PAS, quai=quai, pied=pied))
-        V.append(Voie(f"gradin {k + 1} ouest", arc(*c, q, 270, 270 - a, h, pas=6), tr, entre=t, rang=k, cotes=cotes[0], quai=quai, pied=pied))
+        a, b = ((26, 38), (18, 28))[k]
+        quai = arc(AXE, cy, q, 270 - a, 270 + b, h, pas=3)
+        pied = [(q * math.radians(a + math.degrees(math.asin((LONGE - AXE) / q))), _sortie_nord(marche, k + 1))]
+        s = dict(parent=tr, entre=tr.ligne.proche(AXE, cy - q)[1], rang=k + 1, quai=quai, pied=pied)
+        V += [Voie(f"gradin {k + 1} est", arc(AXE, cy, q, 270, 270 + b, h, pas=3), **s), Voie(f"gradin {k + 1} ouest", arc(AXE, cy, q, 270, 270 - a, h, pas=3), **s)]
     return V
 
 
 def _espalier():
-    ys = (-3.0, -14.6, -26.2)
+    ys, est = (-3.0, -14.6, -26.2), 24.0
     zo, ze = (SOL, SOL + 1.3, SOL + 2.6), (SOL + .8, SOL + 2.1, SOL + 3.4)
     tr = _tronc(0, plats=list(zip(ys, zo)))
     V = [tr]
@@ -329,10 +316,10 @@ def _espalier():
         for j in range(k, 0, -1):
             l += [(PIETONS, ys[j] + 5.3, ze[j]), (PIETONS, ys[j] + 8.2, ze[j - 1])]
         l += [(PIETONS, ys[0] + 5.3, ze[0]), (PIETONS, ys[0] + 7.1, SOL), (PIETONS, BORD, SOL)]
-        quai = [(W, y, zo[k]), (AXE + 2.3, y, zo[k]), (2.4, y, ze[k]), (E, y, ze[k])]
+        quai = [(W, y, zo[k]), (AXE + 2.3, y, zo[k]), (2.4, y, ze[k]), (est, y, ze[k])]
         q = dict(parent=tr, entre=t, quai=quai, pied=[(PIETONS - W, l)])
-        V.append(Voie(f"palier {2 * k + 1}", [(AXE, y, zo[k]), (W, y, zo[k])], rang=2 * k, **q))
-        V.append(Voie(f"palier {2 * k + 2}", [(AXE, y, zo[k]), (AXE + 2.3, y, zo[k]), (2.4, y, ze[k]), (E, y, ze[k])], rang=2 * k + 1, phase=PAS * 3, debut=8, **q))
+        V.append(Voie(f"palier {2 * k + 1}", [(AXE, y, zo[k]), (AXE + 2.3, y, zo[k]), (2.4, y, ze[k]), (est, y, ze[k])], rang=2 * k, debut=8, **q))
+        V.append(Voie(f"palier {2 * k + 2}", [(AXE, y, zo[k]), (W, y, zo[k])], rang=2 * k + 1, **q))
     return V
 
 
@@ -340,18 +327,16 @@ def _lacets():
     p, h = 11.6, 1.2
     ys, zs = [0, -p, -2 * p], [SOL, SOL + h, SOL + 2 * h]
     tr = _tronc(0)
-    x0, x1 = -13.2, 13.4
+    x0, x1 = -13.2, 17.4
     virage = lambda x, k, a0, a1: arc(x, ys[k] - p / 2, p / 2, a0, a1, zs[k], zs[k + 1])
     pts = [(AXE, 0, SOL), (x1, 0, SOL), *virage(x1, 0, 90, -90)[1:], (x0, ys[1], zs[1]), *virage(x0, 1, 90, 270)[1:], (x1 + 3, ys[2], zs[2])]
     L = Ligne(pts)
-    pied, passage, rangs = [], 0, list(zip(ys, zs))
-    t0 = PIETONS - AXE
-    t1 = L.proche(PIETONS, ys[1])[1]
-    t2 = L.proche(PIETONS, ys[2])[1]
-    pied = [(t, _sortie_nord(rangs, k)) for k, t in enumerate((t0, t1, t2))]
-    route = Voie("lacets", pts, tr, phase=PAS, pied=pied)
+    rangs = list(zip(ys, zs))
+    pied = [(PIETONS - AXE, _sortie_nord(rangs, 0))] + [(L.proche(LONGE, ys[k])[1], _sortie_nord(rangs, k)) for k in (1, 2)]
+    # le deuxième et le troisième palier ouvrent après le replat de l'ouest
+    route = Voie("lacets", pts, tr, pied=pied, relais=x1 - AXE + 1)
     ouest = Voie("replat ouest", [(AXE, 0), (W, 0)], tr, quai=[(W, 0), (E, 0)], pied=[(PIETONS - W, _sortie_nord(rangs, 0))])
-    return [tr, ouest, route]
+    return [tr, route, ouest]
 
 
 def _paravalanche():
@@ -360,10 +345,8 @@ def _paravalanche():
 
 
 def _piton():
-    r = 10.4
-    V = anneau(r)
-    c = AXE, BORD - .4 - r - RAYON_EXT
-    V.append(satellite(V[1], r, c, 5.4, -30, z=SOL + 1.2, ecart=8.4, nom="replat est"))
+    V = ovale(8.0, AXE - 1, 20.0)
+    V.append(satellite(V[1], 6.0, 270, 5.6, z=SOL + 1.2, ecart=8.4, nom="replat sud"))
     return V
 
 
@@ -372,32 +355,27 @@ def _quais():
 
 
 def _jetee():
-    return rateau([AXE, 10.6, -18.8], fond=(-26.0, -26.0, -21.9), relais=15)
+    return rateau([AXE, 10.6, -18.8], fond=(-26.0, -26.0, -21.9), relais=19)
 
 
 def _bassin():
     tr = _tronc(0)
-    x = AXE - .9
-    pts = [(AXE, 1.6), (x, -.4), (x, -17.6), (E - 1.2, -17.6), (E - 1.2, 0), (AXE, 0)]
-    L = Ligne(pts)
+    x, xe = AXE - .9, 21.8
+    pts = [(AXE, 1.6), (x, -.4), (x, -17.6), (xe, -17.6), (xe, 0), (AXE, 0)]
     k = [(PIETONS, QUAI + .3, SOL), (PIETONS, BORD, SOL)]
-    est = [(E - 1.2 - QUAI, -8.0, SOL), (E - 1.2 - QUAI, -QUAI, SOL), (PIETONS, -QUAI, SOL), (PIETONS, BORD, SOL)]
-    boucle = Voie("tour du bassin", pts, tr, entre=BORD - 1.6, sort=BORD, unique=True, cotes="d", debut=2.4, pied=[(L.l - (PIETONS - AXE), k)])
+    boucle = Voie("tour du bassin", pts, tr, entre=BORD - 1.6, sort=BORD, unique=True, cotes="d", debut=2.4, pied=[(Ligne(pts).proche(PIETONS, 0)[1], k)])
     ouest = Voie("quai ouest", [(AXE, 0), (-20.6, 0)], tr, rang=1, quai=[(-20.6, 0), (E, 0)], pied=[(PIETONS + 20.6, k)])
     return [tr, boucle, ouest]
 
 
 def _anneau():
-    r = 6.4
-    V = anneau(r)
-    c = AXE, BORD - .4 - r - RAYON_EXT
-    V.append(satellite(V[1], r, c, 5.6, -8, nom="anneau est"))
-    V.append(satellite(V[1], r, c, 6.8, 266, rang=2, nom="anneau sud"))
-    return V
+    """un module ovale contre l'entrée, puis deux anneaux jumeaux accrochés au sud"""
+    V = ovale(6.4, AXE, 20.0)
+    return V + [satellite(V[1], 18.0, 270, 5.6, nom="anneau est"), satellite(V[1], AXE, 262, 6.4, rang=2, nom="anneau ouest")]
 
 
 def _alveoles():
-    return ruche(7.0, [-30, 210, 270])
+    return ruche(7.0, 24.0, [(AXE + 24.2, 7.0), (AXE - .8, 7.0)])
 
 
 def _delta():
@@ -408,44 +386,46 @@ def _delta():
         if k:
             tr = Voie("tronc sud", [(AXE, 1.0), (AXE, y)], V[0], double=True, places=False)
             V.insert(1, tr)
-        n = 19.5 if k == 0 else 17.5
+        n = 21.5 if k == 0 else 19.5
+        remonte = [(LONGE, 2.3, SOL), (PIETONS, 2.3, SOL), (PIETONS, BORD, SOL)]
         for s, nom in ((1, "est"), (-1, "ouest")):
             pts = [(AXE, y), (AXE + s * n * math.cos(a), y - n * math.sin(a))]
             if s > 0:
-                yp = y - (PIETONS - AXE) * math.tan(a)
-                pied = [((PIETONS - AXE) / math.cos(a), [(PIETONS, yp + 2.1, SOL), (PIETONS, BORD, SOL)])]
+                x = LONGE if k else PIETONS
+                pied = [((x - AXE) / math.cos(a), [(x, y - (x - AXE) * math.tan(a) + 2.1, SOL)] + (remonte if k else [(PIETONS, BORD, SOL)]))]
             else:
-                pied = [(1.8, [(AXE + 1.5, y + 1.25, SOL), (PIETONS, y - 1.6 + 1.2 if k else y + 1.6, SOL), (PIETONS, BORD, SOL)])]
-            V.append(Voie(f"aile {nom} {k + 1}", pts, tr, rang=k, debut=3, phase=.6, pied=pied))
+                pied = [(1.8, [(AXE + 1.5, y + 1.25, SOL)] + ([(LONGE, y + 1.5, SOL)] + remonte if k else [(PIETONS, y + 1.6, SOL), (PIETONS, BORD, SOL)]))]
+            V.append(Voie(f"aile {nom} {k + 1}", pts, tr, rang=k, debut=3, pied=pied))
     return V
 
 
 def _couronne():
-    return anneau(12.4, cotes="gd")
+    return ovale(10.4, AXE - 1.6, 20.0, cotes="gd", nom="couronne")
 
 
 def _bras():
-    """un sas central, une passerelle, puis des bras qui partent dans les deux sens"""
-    hy, xo, xe = -9.6, -17.6, 13.4
+    """une passerelle au fond du sas ; le premier bras revient vers le parc, les autres partent vers le large"""
+    hy, xo, xe, nord = -17.4, -17.6, 13.4, 4.6
     tr = _tronc(hy)
     V = [tr]
-    for k, (nom, x, y1) in enumerate((("bras central", AXE, -27.4), ("bras sud-est", xe, -27.4), ("bras nord-est", xe, 2.4), ("bras sud-ouest", xo, -27.4), ("bras nord-ouest", xo, 2.4))):
+    for k, (nom, x, y1) in enumerate((("bras nord-est", xe, nord), ("bras central", AXE, -34.0), ("bras sud-est", xe, -34.0), ("bras sud-ouest", xo, -34.0), ("bras nord-ouest", xo, nord))):
         if x != AXE and not any(v.nom == f"passerelle {x}" for v in V):
             V.append(Voie(f"passerelle {x}", [(AXE, hy), (x, hy)], tr, places=False))
         p = tr if x == AXE else next(v for v in V if v.nom == f"passerelle {x}")
         s, h = (1 if PIETONS > x else -1), (1 if y1 > hy else -1)
-        suite = [(x + s * QUAI, hy + QUAI + .2, SOL), (PIETONS, hy + QUAI + .2, SOL), (PIETONS, BORD, SOL)]
-        if h < 0:
-            suite.insert(0, (x + s * QUAI, hy - 1.7, SOL))
-        V.append(Voie(nom, [(x, hy), (x, y1)], p, rang=k, debut=3.8, pied=[(1.7, suite)]))
+        if h > 0:                                # ces bras finissent contre la route : on sort par le bout, sans redescendre au sas
+            pied = [(y1 - hy - .3, [(x + s * QUAI, nord - .2, SOL), (PIETONS, nord - .2, SOL), (PIETONS, BORD, SOL)])]
+        else:
+            pied = [(1.7, [(x + s * QUAI, hy - 1.7, SOL), (x + s * QUAI, hy + QUAI + .2, SOL), (PIETONS, hy + QUAI + .2, SOL), (PIETONS, BORD, SOL)])]
+        V.append(Voie(nom, [(x, hy), (x, y1)], p, rang=k, debut=3.8, pied=pied))
     return V
 
 
 def _etoile():
-    hy = -8.4
+    hy = -7.4
     tr = _tronc(hy)
     V = [tr]
-    for k, (a, l) in enumerate(((270, 21.5), (318, 24.0), (222, 24.0), (0, 21.0), (180, 14.5))):
+    for k, (a, l) in enumerate(((0, 27.4), (270, 21.5), (318, 24.0), (222, 24.0), (180, 14.5))):
         u = math.cos(math.radians(a)), math.sin(math.radians(a))
         pts = [(AXE, hy), (AXE + l * u[0], hy + l * u[1])]
         if a == 0:
@@ -456,27 +436,25 @@ def _etoile():
             pied = [(8.4, [(PIETONS, hy - 1.4, SOL), (PIETONS, BORD, SOL)])]
         else:
             pied = [(4.2, [(AXE + 2.6, hy - 2.0, SOL), (PIETONS, hy - 1.4, SOL), (PIETONS, BORD, SOL)])]
-        V.append(Voie(f"branche {k + 1}", pts, tr, rang=k, debut=4.5, phase=.2, pied=pied))
+        V.append(Voie(f"branche {k + 1}", pts, tr, rang=k, debut=4.5, pied=pied))
     return V
 
 
 def _verger():
-    """rangs en biais, un arbre toutes les quatre places"""
-    return peigne([(-2.6, SOL), (-14.4, SOL), (-26.2, SOL)], saute=4, incline=(.2, -.2))
+    """rangs en biais, un arbre toutes les huit places"""
+    return peigne([(-2.6, SOL), (-14.4, SOL), (-26.2, SOL)], saute=8, incline=(.2, -.2), est=24.2, ouest=-19.0)
 
 
 def _clairieres():
-    r = 7.0
-    V = anneau(r)
-    c = AXE, BORD - .4 - r - RAYON_EXT
-    V.append(satellite(V[1], r, c, 5.8, -18, nom="clairière est"))
-    V.append(satellite(V[1], r, c, 4.8, 206, rang=2, nom="clairière ouest"))
-    return V
+    V = ovale(7.0, AXE - 1, 20.6)
+    return V + [satellite(V[1], 19.0, 268, 5.6, nom="clairière est"), satellite(V[1], AXE - 1, 236, 4.8, rang=2, nom="clairière ouest")]
 
 
 def _canopee():
-    """deux allées qui serpentent entre les arbres"""
-    onde = lambda x0, a, y0, y1: [(x0 + a * (1 - math.cos(max(0, i * .5 - 2.6) / 26 * 2 * math.pi)) / 2, y0 - i * .5, SOL) for i in range(int((y0 - y1) * 2) + 1)]
+    """deux allées droites sous les arbres, qui ondulent ensuite vers l'ouest"""
+    def onde(x0, a, y0, y1, droit=19.5):
+        L = y0 - y1
+        return [(x0, y0, SOL), *((x0 + a * (1 - math.cos(math.pi * q)) / 2, y0 - droit - (L - droit) * q, SOL) for q in (i / 24 for i in range(25)))]
     tr = _tronc(1.9)
     x2 = 12.6
     rue = Voie("rue", [(AXE, 1.9), (x2, 1.9)], tr, places=False)
@@ -484,7 +462,7 @@ def _canopee():
     for k, (x, a) in enumerate(((AXE, -5.2), (x2, -5.2))):
         s = 1 if PIETONS > x else -1
         suite = [(x + s * QUAI, 3.46, SOL), (PIETONS, 3.46, SOL), (PIETONS, BORD, SOL)]
-        V.append(Voie(f"allée {k + 1}", onde(x, a, 1.9, -27.6), rue if k else tr, rang=k, debut=3.6, saute=7, pied=[(1.6, suite)]))
+        V.append(Voie(f"allée {k + 1}", onde(x, a, 1.9, -34.0), rue if k else tr, rang=k, debut=3.4, saute=8, pied=[(1.6, suite)]))
     return V
 
 
@@ -515,7 +493,7 @@ CONFIGS = {
     "souterrain/cour-basse": dict(titre="Cour basse", voies=_cour), "souterrain/patio": dict(titre="Patio rond", voies=_patio), "souterrain/faille": dict(titre="Faille plantée", voies=_faille),
     "etages/helice": dict(titre="Tour hélice", voies=_helice), "etages/gradins": dict(titre="Plateau en gradins", voies=_gradins), "etages/colisee": dict(titre="Double couronne", voies=_colisee),
     "terrasses/restanques": dict(titre="Restanques", voies=_restanques), "terrasses/amphitheatre": dict(titre="Amphithéâtre", voies=_amphi), "terrasses/espalier": dict(titre="Demi-niveaux", voies=_espalier),
-    "montagnard/lacets": dict(titre="Lacets", voies=_lacets), "montagnard/paravalanche": dict(titre="Galeries pare-neige", voies=_paravalanche), "montagnard/piton": dict(titre="Tour du piton", voies=_piton),
+    "montagnard/lacets": dict(titre="Lacets", voies=_lacets, plafond=42), "montagnard/paravalanche": dict(titre="Galeries pare-neige", voies=_paravalanche), "montagnard/piton": dict(titre="Tour du piton", voies=_piton),
     "portuaire/quais": dict(titre="Quais parallèles", voies=_quais), "portuaire/jetees": dict(titre="Jetées", voies=_jetee, plafond=48), "portuaire/bassin": dict(titre="Tour du bassin", voies=_bassin),
     "futuriste/anneaux": dict(titre="Anneaux", voies=_anneau), "futuriste/alveoles": dict(titre="Alvéoles", voies=_alveoles), "futuriste/delta": dict(titre="Aile delta", voies=_delta),
     "orbital/couronne": dict(titre="Couronne", voies=_couronne), "orbital/bras": dict(titre="Bras d’amarrage", voies=_bras), "orbital/etoile": dict(titre="Étoile", voies=_etoile),
@@ -530,6 +508,29 @@ def complet(ref):
     return V, retenir(V)
 
 
+def paliers(rangees, voulu):
+    """places ouvertes aux dix niveaux. Chaque niveau complète une rangée ou en commence une nouvelle avec trois places au moins :
+    on suit la courbe voulue en ne s'arrêtant qu'à ces moments-là, de préférence au bout d'une rangée."""
+    def arret(n):                                # coût d'un arrêt après n places ; None si une rangée reste à peine entamée
+        r = rangees[n - 1]
+        ouvertes, longue = sum(q == r for q in rangees[:n]), sum(q == r for q in rangees)
+        return None if ouvertes < min(MINI, longue) else 0 if ouvertes == longue else 3 if longue - ouvertes > 1 else 6
+    bons = {n: c for n in range(DEPART, len(rangees) + 1) if (c := arret(n)) is not None}
+    fin = min((n for n in bons if n <= voulu + 2), key=lambda n: (abs(n - voulu) + bons[n] / 3, n))
+    vises = [DEPART + (fin - DEPART) * (q - COURBE[0]) / (1 - COURBE[0]) for q in COURBE]
+    etats = {DEPART: (0, (DEPART,))}
+    for k in range(1, 10):
+        suivants = {}
+        for n, (cout, suite) in etats.items():
+            for m in bons:
+                if n < m <= fin:
+                    c = cout + (m - vises[k]) ** 2 + bons[m] + 9 * (m == n + 1)
+                    if m not in suivants or c < suivants[m][0]:
+                        suivants[m] = c, (*suite, m)
+        etats = suivants
+    return etats[fin][1]
+
+
 class Niveau:
     """un des dix états d'une configuration"""
 
@@ -537,12 +538,7 @@ class Niveau:
         self.ref, self.n, self.taille = ref, n, taille
         self.famille, self.config = ref.split("/")
         self.voies, P = complet(ref)
-        fin = min(len(P), TAILLES[taille], CONFIGS[ref].get("plafond", 99))
-        depart = max(4, round(fin * COURBE[0]))
-        suite = [depart]
-        for k in range(1, 10):
-            suite.append(max(suite[-1] + 1, round(fin * COURBE[k])))
-        suite = [min(q, fin - 9 + k) for k, q in enumerate(suite)]
+        suite = paliers([p.rangee for p in P], min(len(P), TAILLES[taille], CONFIGS[ref].get("plafond", 99)))
         self.places = P[:suite[n - 1]]
         # longueur ouverte de chaque voie
         self.ouvert = {}
@@ -609,8 +605,29 @@ def capacites(ref, taille="moyen"):
     return [niveau(ref, n, taille).capacite for n in range(1, 11)]
 
 
+def _sources():
+    """empreinte des plans, la même sous Windows et Linux"""
+    ici = Path(__file__).parent
+    textes = [(p.name, p.read_text(encoding="utf-8")) for p in (ici / "catalogue.py", ici / "trace.py", ici.parent / "parking.py")]
+    return hashlib.sha256(repr(textes).encode()).hexdigest()[:16]
+
+
+@functools.lru_cache(maxsize=1)
+def table():
+    """mesures déjà faites sur ces plans exacts ; les refaire prend plus d'une minute"""
+    try:
+        t = json.loads(Path(__file__).with_name("mesures.json").read_text(encoding="utf-8"))
+        return t["mesures"] if t.get("empreinte") == _sources() else {}
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
 def mesures(ref, taille="moyen"):
     """emprise et capacité réelles, lues par le sélecteur"""
+    return dict(table().get(f"{ref} {taille}") or mesurer(ref, taille))
+
+
+def mesurer(ref, taille="moyen"):
     a, b = niveau(ref, 1, taille), niveau(ref, 10, taille)
     w, e, s, n = b.emprise()
     w1, e1, _, _ = a.emprise()

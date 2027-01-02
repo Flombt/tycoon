@@ -224,6 +224,7 @@ namespace MobileTycoon.Park
             row.Name.text = name;
             // The row says it all, once: today's value, then what the button brings.
             row.Value.text = max ? value : works || value == "" ? future : $"{value} → {future}";
+            row.Details.EnableInClassList("dense", name.Length + row.Value.text.Length > 20);
             row.Card.EnableInClassList("active-row", focusedRow == order);
             row.Card.EnableInClassList("construction", project);
             row.Level.text = works ? waitingFor ?? "Travaux" : project ? "Projet" : "Niv. " + level;

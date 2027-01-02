@@ -82,6 +82,21 @@ def _ambiance(a, dire):
         dire("ambiance.palette · nom de palette attendu")
     if "visiteurs" in a and (type(a["visiteurs"]) is not int or a["visiteurs"] <= 0):
         dire("ambiance.visiteurs · entier positif attendu")
+    if "paysage" in a:
+        from .unity import kit_paysage
+        milieux = kit_paysage().milieux()
+        if a["paysage"] not in milieux:
+            dire("ambiance.paysage · choisir parmi " + ", ".join(milieux))
+    if "office" in a:
+        q = a["office"]
+        if not isinstance(q, dict) or set(q) - {"style", "frise", "texte"}:
+            dire('ambiance.office · objet {"style", "frise", "texte"} attendu')
+        else:
+            for cle, permis in (("style", themes.OFFICES), ("frise", themes.FRISES)):
+                if cle in q and q[cle] not in permis:
+                    dire(f"ambiance.office.{cle} · choisir parmi " + ", ".join(permis))
+            if "texte" in q and (not _texte(q["texte"]) or len(q["texte"]) > 12):
+                dire("ambiance.office.texte · douze caractères au plus")
     for cle in ("decor", "couleurs", "monde", "palette_retouches"):
         valeurs = a.get(cle, {})
         if not isinstance(valeurs, dict):
@@ -180,6 +195,8 @@ def _installation(i, index, zones, dire):
     for cle in ("decor3d", "monture", "icone", "son", "totem"):
         if (cle == "decor3d" or cle in i) and not _texte(i.get(cle)):
             dire(f"{n} : nom attendu pour {cle}")
+    if i.get("decor3d") in ("kiosque", "boutique") and _texte(i.get("totem")) and i["totem"] not in themes.TOTEMS:
+        dire(f"{n} · totem inconnu, choisir parmi {', '.join(themes.TOTEMS)} ou dessiner un motif")
     if "teinte" in i:
         try:
             if type(i["teinte"]) not in (int, str):
@@ -197,6 +214,10 @@ def _installation(i, index, zones, dire):
         dire(f"{n} : emprise du plus grand niveau hors limites (largeur 6 à 22, profondeur 5 à 18)")
     if not _nombre(i.get("hauteur")) or not 2 <= i["hauteur"] <= 16:
         dire(f"{n} : hauteur maximale entre 2 et 16 m")
+    elif (i.get("decor3d") in ("kiosque", "boutique") and i.get("totem") in ("gaufre", "jus", "bocal")
+          and i["hauteur"] < 4.15):
+        # Au dernier niveau, pied à 3,89 m et un mètre au minimum pour le produit.
+        dire(f"{n} · prévoir au moins 4,15 m pour dégager le produit au-dessus du toit")
     paliers = i.get("paliers")
     niveaux = i.get("niveaux", 5)
     if (not _liste(paliers, lambda q: isinstance(q, dict)) or type(niveaux) is not int
@@ -290,6 +311,32 @@ def ouverture(concept):
     return {**concept, "installations": [{**i, "ouvert": 1} if i is choix else i for i in lieux]}
 
 
+def _vitrine(c, i, dire):
+    """Comparer le symbole et les couleurs visibles, même quand les rôles ou les rangs diffèrent."""
+    forme = themes.FAMILLES.get(i["decor3d"], i["decor3d"])
+    if forme != "kiosque":
+        # Le vocabulaire et les symboles par défaut d'un modèle original appartiennent au jeu.
+        if i["role"] in ("food", "shop"):
+            return forme, themes.teinte(c, i), i.get("totem") or i["role"]
+        return None
+    if i["role"] not in ("food", "drink", "shop"):
+        return None
+    couleurs = themes.nuancer(themes.couleurs(c["ambiance"]), themes.teinte(c, i))
+    palette = COUL | themes.retouches(c["ambiance"])
+    accents = tuple(palette.get(couleurs[k], couleurs[k]) for k in ("a", "b", "c"))
+    if "motif" not in i:
+        return forme, accents, themes.totem(i)
+    contour, fond, face = traces.insigne(i["motif"])
+    teintes = couleurs[fond], couleurs[face]
+    if any(m not in COUL or m in ("verre", "eau", "eau2") for m in teintes):
+        dire(f"{i['id']} · motif sans matériau opaque dans la palette")
+        return None
+    tons = tuple(palette[m] for m in teintes)
+    if tons[0] == tons[1]:
+        dire(f"{i['id']} · motif invisible, le fond et la face ont la même couleur après retouche")
+    return forme, accents, contour, tons
+
+
 def controler(c):
     """Renvoie la liste des défauts. Vide = concept accepté."""
     if not isinstance(c, dict):
@@ -310,6 +357,14 @@ def controler(c):
             dire(f"{cle} · texte non vide attendu")
     if "duree_h" in c and (not _nombre(c["duree_h"]) or c["duree_h"] <= 0):
         dire("duree_h · nombre positif attendu")
+    if "promenade" in c:
+        p = c["promenade"]
+        if not isinstance(p, dict) or set(p) != {"frequence", "supplement_s"}:
+            dire("promenade · préciser frequence et supplement_s")
+        else:
+            for cle, bas, haut in (("frequence", 2, 100), ("supplement_s", 10, 120)):
+                if type(p[cle]) is not int or not bas <= p[cle] <= haut:
+                    dire(f"promenade.{cle} · entier de {bas} à {haut}")
     for cle in ("parking", "ambiance", "sons", "arrivees"):
         if cle in c and not isinstance(c[cle], dict):
             dire(f"{cle} · objet attendu")
@@ -319,12 +374,13 @@ def controler(c):
     if d:
         return d
     a = c.get("arrivees", {})
-    if set(a) - {"avance", "cadence"}:
-        dire("arrivees · seules avance et cadence sont réglables dans le concept")
-    if type(a.get("avance", 80)) is not int or not 0 <= a.get("avance", 80) <= 600:
-        dire("arrivees.avance · de 0 à 600 secondes entières de simulation avant ouverture")
-    if not _nombre(a.get("cadence", 9)) or not 0 < a.get("cadence", 9) <= 600:
-        dire("arrivees.cadence · intervalle positif en secondes, jusqu’à 600")
+    if set(a) & {"avance", "cadence"}:
+        dire("arrivees · avance et cadence n'existent plus : un parc ouvre vide, sa première voiture arrive en cinq secondes. Régler « intervalle » : [mini, maxi] en secondes")
+    elif set(a) - {"intervalle"}:
+        dire("arrivees · seul « intervalle » est réglable : [secondes entre deux voitures quand le parking est vide, quand il est presque plein]")
+    q = a.get("intervalle", [8, 34])
+    if not isinstance(q, (list, tuple)) or len(q) != 2 or not all(_nombre(v) for v in q) or not 2 <= q[0] < q[1] <= 38:
+        dire("arrivees.intervalle · deux nombres croissants, de 2 à 38 secondes : au-delà, l'accès paraît arrêté")
     d.extend(defauts_escale(c))
     _ambiance(c["ambiance"], dire)
     zones, inst = c["zones"], c["installations"]
@@ -370,24 +426,9 @@ def controler(c):
             dire(f"{n} : pictogramme inconnu ({i['icone']}). Choix : {', '.join(sorted(symboles))}")
         elif "icone" not in i and i["role"] == "activity" and i["decor3d"] not in ICONES:
             dire(f"{n} : modèle original sans « icone », il porterait une balançoire. Choix : {', '.join(sorted(symboles))}")
-        if "motif" in i:
-            contour, fond, face = traces.insigne(i["motif"])
-            rang = themes.teinte(c, i)
-            couleurs = themes.nuancer(themes.couleurs(c["ambiance"]), rang)
-            teintes = couleurs[fond], couleurs[face]
-            palette = COUL | themes.retouches(c["ambiance"])
-            if any(m not in COUL or m in ("verre", "eau", "eau2") for m in teintes):
-                dire(f"{n} · motif sans matériau opaque dans la palette")
-                continue
-            tons = tuple(palette[m] for m in teintes)
-            if tons[0] == tons[1]:
-                dire(f"{n} · motif invisible, le fond et la face ont la même couleur après retouche")
-            # Deux rangs peuvent donner les mêmes teintes une fois la palette retouchée.
-            accents = tuple(palette.get(couleurs[k], couleurs[k]) for k in ("a", "b", "c"))
-            vitrines.setdefault(("kiosque", accents, contour, tons), []).append(n)
-        elif i["role"] in ("food", "shop"):
-            forme = themes.FAMILLES.get(i["decor3d"], i["decor3d"])
-            vitrines.setdefault((forme, themes.teinte(c, i), i.get("totem") or i["role"]), []).append(n)
+        vitrine = _vitrine(c, i, dire)
+        if vitrine is not None:
+            vitrines.setdefault(vitrine, []).append(n)
     for jumeaux in vitrines.values():
         if len(jumeaux) > 1:
             dire(f"{' et '.join(jumeaux)} : même forme, mêmes couleurs et même enseigne. Changer « motif », « totem », « teinte » ou « decor3d »")
@@ -430,6 +471,9 @@ def controler(c):
             dire(f"zone {zone['titre']} : aucune activité")
         vus_modes |= modes
         vus_roles |= roles
+    annonces = {(c["parking"].get("terrain") or {}).get("visiteurs"), c.get("ambiance", {}).get("visiteurs")} - {None}
+    if len(annonces) > 1:
+        dire("visiteurs · parking.terrain et ambiance annoncent deux nombres différents : n'en garder qu'un")
     for role, nom in (("toilet", "des toilettes"), ("food", "de quoi manger")):
         if not any(i["role"] == role and i["zone"] <= 1 for i in inst):
             dire(f"prévoir {nom} dans les deux premières zones : les visiteurs repartent mécontents sinon")

@@ -5,7 +5,6 @@ using MobileTycoon.Park;
 
 if (args.Length != 1) throw new ArgumentException("Indiquer le chemin de Fabrique/Site.json");
 var spec = JsonSerializer.Deserialize<ParkSpec>(File.ReadAllText(args[0]), new JsonSerializerOptions { IncludeFields = true });
-spec.warmSeconds = 0;
 int ride = Array.FindIndex(spec.facilities, f => f.batch && f.role == "activity" && f.levels[0].slots >= 3);
 if (ride < 0 || !spec.facilities[ride].batch) throw new Exception("Choisir un Site.json avec un manège collectif de trois places ou plus au premier niveau");
 int slotCount = spec.facilities[ride].levels[0].slots;

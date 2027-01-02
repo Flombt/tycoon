@@ -113,7 +113,15 @@ namespace MobileTycoon.Park
                     n = Dice.Noise(px / 13, pz / 13, land.spec.graine + 43) * .7f + Dice.Noise(px / 4.5f, pz / 4.5f, land.spec.graine + 44) * .3f;
                     heath[z * w + x] = Mathf.Clamp01((n - 1 + s.lande) * 5 + .5f) * Mathf.Min(1, s.lande * 3);
                 }
-            Blur(meadow, w, h, 2); Blur(heath, w, h, 2); Blur(under, w, h, 1);
+            // A crop stands on its own tilled soil: the field reads as one piece from the widest view.
+            foreach (var p in plan.plants)
+            {
+                if (p.group < 0 || !plan.groups[p.group].field) continue;
+                float r = plan.models[p.model].spread * p.size + .2f;
+                for (int z = Math.Max(0, (int)(p.z - a.yMin - r)); z <= Math.Min(h - 1, (int)(p.z - a.yMin + r)); z++)
+                    for (int x = Math.Max(0, (int)(p.x - a.xMin - r)); x <= Math.Min(w - 1, (int)(p.x - a.xMin + r)); x++) { heath[z * w + x] = 1; under[z * w + x] = 0; }
+            }
+            Blur(meadow, w, h, 2); Blur(heath, w, h, 1); Blur(under, w, h, 1);
             var c = new Color32[w * h];
             for (int i = 0; i < c.Length; i++)
             {

@@ -2,6 +2,7 @@
 python -m usine previsualiser <jeu>                 plan et vues cibles avant Blender
 python -m usine attraction <jeu> <id> <famille>      créer un tracé original dans le concept
 python -m usine comparer <jeu> [--jouer]             rapprocher les cibles et le jeu Windows
+python -m usine comparer-flux <avant> <apres>       comparer deux séries de circulation sans rejouer le parc
 python -m usine poste                               ce PC a-t-il tous les outils ? à lancer en premier
 python -m usine nouveau <id> "<demande>" [--ou DOSSIER_PARENT]
 python -m usine exemple <nom>                      installer un exemple dans un dossier neuf
@@ -9,7 +10,7 @@ python -m usine audit <jeu> [--partage]            actualiser les rapports HTML 
 python -m usine telephone <jeu> [--copie <dossier> | --trace <csv>]   vérifier les entrées hors ligne
 python -m usine produire [jeu] [--jusque etape]     reprend toujours au bon endroit
 python -m usine etat [jeu]                          où en est la production
-python -m usine essayer [jeu] [--volume 0.08]       ouvrir le jeu à faible volume, sur une partie d'essai
+python -m usine essayer [jeu] [--suivre]            ouvrir le jeu à faible volume ; --suivre photographie trois minutes de partie
 python -m usine premiere-minute [jeu]              rejouer une mécanique dans son témoin Windows
 python -m usine modeles <jeu> <id...> [--vue DOSSIER]   refaire ou regarder quelques modèles
 python -m usine atelier [mots...]                   les briques de modélisation et leurs paramètres
@@ -94,21 +95,30 @@ def main():
     q.add_argument("--id", help="nouvel identifiant en cas de variante")
     q = s.add_parser("produire"); q.add_argument("jeu", nargs="?"); q.add_argument("--jusque", default="livraison", choices=list(chaine.ETAPES))
     q = s.add_parser("etat"); q.add_argument("jeu", nargs="?")
+    q = s.add_parser("regard", help="préparer la revue visuelle d’un agent qui n’a pas construit le jeu, ou lire son verdict")
+    q.add_argument("jeu", nargs="?"); q.add_argument("--verdict", action="store_true", help="contrôler le verdict enregistré")
     q = s.add_parser("audit", help="actualiser les rapports locaux HTML et Markdown des dix domaines de production")
     q.add_argument("jeu")
-    q.add_argument("--partage", action="store_true", help="préparer aussi une copie Markdown sans le journal, à relire avant publication")
+    q.add_argument("--reference", type=Path, help="audit JSON précédent pour comparer les mêmes opérations. Par défaut, Fabrique/audit-reference.json si présent")
+    q.add_argument("--partage", action="store_true", help="préparer les copies HTML et Markdown sans journal et la grille JSON à relire avant publication")
     q = s.add_parser("telephone", help="contrôler le projet ou une trace locale sans lancer Unity ou un appareil")
     q.add_argument("jeu")
     choix = q.add_mutually_exclusive_group()
     choix.add_argument("--copie", type=Path, help="préparer un dossier de diagnostic neuf, sans compilation")
     choix.add_argument("--trace", type=Path, help="analyser un CSV fourni pour cette révision du jeu")
-    q = s.add_parser("essayer"); q.add_argument("jeu", nargs="?"); q.add_argument("--volume", type=float)
+    q = s.add_parser("circulation-complete", help="approfondir la circulation sur toutes les graines"); q.add_argument("jeu")
+    q = s.add_parser("comparer-flux", help="comparer deux relevés de circulation du même parc en lecture seule")
+    q.add_argument("avant", type=Path, help="premier rapport JSON avec son Site.json ou dossier du jeu")
+    q.add_argument("apres", type=Path, help="second rapport JSON avec son Site.json ou dossier du jeu")
+    q.add_argument("--archives", action="store_true", help="admettre pour comparaison les anciennes mesures sans empreinte de site")
+    q.add_argument("--json", action="store_true", help="retourner les moyennes et les écarts par scénario au format JSON")
+    q = s.add_parser("essayer"); q.add_argument("jeu", nargs="?"); q.add_argument("--volume", type=float); q.add_argument("--suivre", action="store_true")
     premiere_minute.ajouter_arguments(s.add_parser("premiere-minute", help="jouer et contrôler le premier choix de gestion"))
     q = s.add_parser("modeles"); q.add_argument("jeu"); q.add_argument("noms", nargs="+"); q.add_argument("--vue")
     q = s.add_parser("controle"); q = s.add_parser("poste")
     q = s.add_parser("atelier", help="chercher une brique de modélisation"); q.add_argument("mots", nargs="*")
     q = s.add_parser("parkings", help="bibliothèque de parkings : voir, choisir, contrôler, exporter")
-    q.add_argument("action", nargs="?", default="liste", choices=("liste", "choisir", "controle", "circulation", "modeles", "exporter")); q.add_argument("arguments", nargs="*")
+    q.add_argument("action", nargs="?", default="liste", choices=("liste", "choisir", "controle", "mesurer", "circulation", "modeles", "exporter")); q.add_argument("arguments", nargs="*")
     q.add_argument("--taille", default="moyen", choices=("compact", "moyen", "grand")); q.add_argument("--concept"); q.add_argument("--vue")
     q = s.add_parser("skills"); q.add_argument("--lu", nargs="*")
     q = s.add_parser("equipe", help="contrôler les rôles et proposer une répartition")
@@ -134,26 +144,39 @@ def main():
             d = chaine.nouveau(o.id, o.demande, o.ou)
             dire(f'Dossier prêt · {d}\nÉcrire {d / "Fabrique/concept.json"} avec references/concept.md.\n'
                  f'Plan et maquettes · python -m usine previsualiser "{d}"\n'
-                 f'Premier essai · python -m usine premiere-minute "{d}" --mecanique parc\n'
+                 f'Preuves à remplir au fil des étapes · {d / "Fabrique/demarche.json"}\n'
                  'Puis préparer les modèles et leur revue 3D avant la compilation.')
-            dire(skills.annonce() or "  Skills : aucun changement depuis la dernière production")
+            dire("  Étape 2 du skill : ouvrir les images, lire les cinq skills de conception. Les autres fiches attendent leur étape.")
         elif o.quoi == "produire":
             p = chaine.Production(chaine.trouver(o.jeu))
             p.produire(o.jusque)
             dire(chaine.resume(p, livrer=o.jusque == "livraison"))
         elif o.quoi == "etat":
             dire(chaine.resume(chaine.Production(chaine.trouver(o.jeu))))
+        elif o.quoi == "regard":
+            from . import regard
+            dossier = chaine.trouver(o.jeu)
+            if o.verdict:
+                regard.exiger(dossier)
+                dire("Regard extérieur favorable. La livraison peut continuer.")
+            else:
+                ou = regard.preparer(dossier)
+                dire(f"À donner à un agent qui n’a pas construit le jeu · {ou / 'consigne.txt'}\nPages à juger · {ou / 'regard.html'}\n"
+                     f"Sa réponse, sans la modifier, sous · {ou / 'verdict.json'}\nPuis · python -m usine regard \"{dossier}\" --verdict")
         elif o.quoi == "audit":
             from . import audit
             p = chaine.Production(chaine.trouver(o.jeu))
             with chaine.Verrou(p.f):
                 p._charger()
-                bilan = audit.generer(p, partage=o.partage)
+                bilan = audit.generer(p, partage=o.partage, reference=o.reference)
                 dire(f"Bilan de production · {bilan.with_suffix('.html')}")
                 dire(f"Version Markdown · {bilan}")
                 dire(f"Chiffres sans texte libre · {p.f / 'AUDIT-chiffres.md'}")
+                if o.reference is not None or (p.f / "audit-reference.json").exists():
+                    dire(f"Évolution sur le même périmètre · {p.f / 'AUDIT-progression.md'}")
                 if o.partage:
-                    dire(f"Brouillon sans journal · {p.f / 'AUDIT-partage.md'}")
+                    dire(f"Brouillons sans journal · {p.f / 'AUDIT-partage.md'} et {p.f / 'AUDIT-partage.html'}")
+                    dire(f"Grille sans constats pour une prochaine référence · {p.f / 'AUDIT-grille.json'}")
                     dire("Relire les textes et les sources avant toute copie dans docs/experiences/<jeu>/.")
         elif o.quoi == "telephone":
             from . import telephone
@@ -178,9 +201,28 @@ def main():
                     dire("  · " + remarque)
                 dire("Mesures · " + str(dossier / "Fabrique/telephone" / ("mesures-" + mesures["trace"] + ".json")))
             dire("Contrôle hors ligne. Appareil, signature et distribution non vérifiés.")
+        elif o.quoi == "comparer-flux":
+            from . import economie
+            resultat = economie.comparer_flux(o.avant, o.apres, archives=o.archives)
+            if o.json:
+                import json
+                dire(json.dumps(resultat, ensure_ascii=False))
+            else:
+                economie.afficher_flux(resultat)
+        elif o.quoi == "circulation-complete":
+            from . import economie
+            p = chaine.Production(chaine.trouver(o.jeu))
+            with chaine.Verrou(p.f):
+                p._charger()
+                if p.etat.get("paquet_fige"):
+                    raise Refus("Circulation approfondie indisponible sur paquet figé", ["Conserver le diagnostic historique du jeu."])
+                if not p.faite("economie"):
+                    raise Refus("Économie à valider avant circulation", ["Produire le jeu jusque economie."])
+                economie.circuler(p.f, complet=True)
+                dire(f"Circulation approfondie : {p.f / 'circulation-complete.json'}")
         elif o.quoi == "essayer":
             from . import essai
-            essai.ouvrir(chaine.trouver(o.jeu), o.volume)
+            essai.suivre(chaine.trouver(o.jeu)) if o.suivre else essai.ouvrir(chaine.trouver(o.jeu), o.volume)
         elif o.quoi == "premiere-minute":
             premiere_minute.commande(o)
         elif o.quoi == "equipe":

@@ -52,7 +52,7 @@
         html: '<div class="carte heros"><div class="portrait ciel">' + I.parking + '</div><div><h2>Parking</h2>' + stars(Math.round(st.parkingLevel / 2), 5) + '</div><div class="mesures">' +
           mesure('Places', next ? next.stalls : l.stalls, !!next) + mesure('Navette', (more ? next.shuttleSeats : seats) || 'Non', more) + mesure('Visiteurs', st.visitors.length) + mesure('Note', un(st.rating * 5)) + '</div></div>' +
           '<div class="ligne choisie"><i class="ciel">' + I.parking + '</i><div><b>Voitures garées : ' + st.cars.filter(c => c.phase === 'garee').length + '</b>' + jauge('Niv.', st.parkingLevel, p.levels.length) + '</div>' + achat(g, o, 'Agrandir', left) + '</div>' +
-          (seats ? '<div class="ligne"><i class="sable">' + I.navette + '</i><div><b>Navette du village</b><small>Toutes les ' + l.shuttleSeconds + ' secondes</small></div><span class="fini">' + seats + ' places</span></div>' : '') +
+          (seats ? '<div class="ligne"><i class="sable">' + I.navette + '</i><div><b>Navette du village</b><small>Des visiteurs toutes les 3 minutes</small></div><span class="fini">' + seats + ' places</span></div>' : '') +
           '<button class="neutre" data-act="page:parc">Tout le parc</button>'
       };
     },

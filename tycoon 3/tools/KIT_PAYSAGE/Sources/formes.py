@@ -1,6 +1,6 @@
 """Formes de base du kit paysage : volumes de feuillage, troncs, palmes, étages de conifères, roches cassées.
 
-Mètres, Z en haut, sol à Z = 0. Chaque face porte un rôle de couleur et un ton (0 sombre à 3 clair) :
+Mètres, Z en haut, sol à Z = 0. Chaque face porte un rôle de couleur et un ton continu (0 sombre à 3 clair) :
 la couleur vient de la palette du jeu, jamais du modèle."""
 import math
 import random
@@ -12,6 +12,7 @@ V, TAU, HAUT = Vector, math.tau, Vector((0, 0, 1))
 ROLES = ("feuillage", "feuillage2", "feuillage3", "palme", "plumet", "tronc", "tronc_clair", "marque",
          "roche", "cassure", "mousse", "herbe", "couvre_sol", "fleur", "succulente", "bois_mort")
 TONS = 4
+JOUR = Vector((-.42, -.50, .76)).normalized()      # d'où vient la lumière peinte dans les tons, vue de la caméra du jeu
 
 
 class Forme:
@@ -19,13 +20,14 @@ class Forme:
 
     def __init__(self, graine, loin=False):
         self.r, self.loin, self.graine = random.Random(graine), loin, graine
-        self.points, self.faces, self.styles, self.masses = [], [], [], []
+        self.points, self.faces, self.styles, self.masses, self.lobes, self.houppiers = [], [], [], [], [], 0
 
     def face(self, pts, role, ton):
         k = len(self.points)
         self.points += [V(p) for p in pts]
         self.faces.append(tuple(range(k, k + len(pts))))
-        self.styles.append((ROLES.index(role), max(0, min(TONS - 1, int(ton)))))
+        borne = lambda q: max(-.2, min(TONS - .55, float(q)))
+        self.styles.append((ROLES.index(role), [borne(q) for q in ton] if isinstance(ton, (list, tuple)) else borne(ton)))      # un ton, ou un par sommet pour un dégradé
 
     # ------------------------------------------------------------ feuillage
     def masse(self, centre, taille, role="feuillage", relief=.2, dessous=.55, tour=0., detail=2, clair=0., role_haut=None):
@@ -54,6 +56,77 @@ class Forme:
                 ton = 3 if lumiere > .98 else 2 if lumiere > .32 else 1 if lumiere > -.22 else 0
                 self.face([v.co.copy() for v in f.verts], role_haut if role_haut and ton >= 2 else role, ton)
             b.free()
+
+    # ------------------------------------------------------------ houppiers
+    def houppier(self, centre, taille, n=11, lobe=.5, role="feuillage", bas=-.35, relief=.2, clair=0., role_haut=None, creux=.0, plein=True, fin=None):
+        """Couronne d'arbre : des touffes de tailles différentes posées sur un volume, avec un seul dégradé pour l'ensemble,
+        sombre et bleuté dessous, clair du côté du soleil. `bas` : jusqu'où les touffes descendent (-1 sous le ventre, 0 à
+        mi-hauteur). `creux` : irrégularité du contour. `role_haut` : couleur des touffes les plus hautes (fleurs, neige)."""
+        c, t = V(centre), V(taille)
+        num, self.houppiers = self.houppiers, self.houppiers + 1
+        dec, ecart = self.r.random() * TAU, [self.r.uniform(-1, 1) for _ in range(5 * n)]
+        loin = self.loin
+        k_n = (max(3, round(n * .5)) if n > 8 else max(1, round(n * .34))) if loin else n
+        moyen = (t.x + t.y + t.z) / 3
+        if loin and n > 8:         # de loin, une grande couronne est un seul dôme bosselé : quelques grosses boules auraient l'air de papier froissé
+            self.lobes.append((c, t * .93, num, role_haut or role, relief * .9, clair, c, t, 2))
+            for i in range(3):
+                a, e = dec + i * TAU / 3 + ecart[i] * .5, .5 + .1 * ecart[i + 5]
+                p = c + V((math.cos(a) * t.x * .62, math.sin(a) * t.y * .62, t.z * (.12 + .3 * ecart[i + 9])))
+                self.lobes.append((p, V((t.x * e, t.y * e, t.z * .62)), num, role, relief, clair + .2 * ecart[i + 13], c, t, 1))
+            return
+        for i in range(k_n):
+            e = ecart[5 * (i * n // k_n):][:5]
+            z = 1 - (i + .5) / k_n * (1 - bas)
+            a, r = dec + i * 2.39996 + e[0] * .3, math.sqrt(max(0, 1 - z * z))
+            d = V((math.cos(a) * r, math.sin(a) * r, z))
+            q = lobe * (1 + .24 * e[1]) * (1.26 if loin and n > 8 else 1.42 if loin and n > 2 else 1) * (1 - .12 * (z < 0))
+            retrait = 1 - q * .72 + creux * e[2]
+            p = c + V((d.x * t.x, d.y * t.y, d.z * t.z)) * retrait
+            s = V((max(t.x, moyen * .7), max(t.y, moyen * .7), min(t.z * 1.05, moyen))) * q
+            self.lobes.append((p, V((s.x, s.y, s.z)), num, role_haut if role_haut and z > .15 + .3 * e[3] else role, relief, .22 * e[4] + clair, c, t, (0 if moyen < .55 else 1) if loin else (fin if fin is not None else 1 if q * moyen < .5 else 2)))
+        if plein or loin:         # un cœur plein : on ne voit jamais le ciel à travers la couronne
+            self.lobes.append((c - HAUT * t.z * .12, t * .74, num, role, relief * .5, clair - .5, c, t, 1))
+
+    def _houppiers(self):
+        for i, (p, s, num, role, relief, clair, c, t, detail) in enumerate(self.lobes):
+            b = bmesh.new()
+            bmesh.ops.create_icosphere(b, subdivisions=max(1, detail), radius=1)
+            g = self.r.random() * 90
+            rot = Matrix.Rotation(self.r.random() * TAU, 3, "Z") @ Matrix.Rotation(self.r.random() * 1.2, 3, "X")
+            for v in b.verts:
+                d = (rot @ v.co).normalized()
+                k = 1 + relief * 1.3 * noise.noise(d * 1.7 + V((g, 0, 0))) + relief * .5 * noise.noise(d * 3.7 + V((0, g, 0)))
+                v.co = V((d.x * s.x, d.y * s.y, (d.z if d.z > 0 else d.z * .72) * s.z)) * k + p
+            b.normal_update()
+            autres = [(o[0], o[1] * .86) for j, o in enumerate(self.lobes) if j != i and (o[0] - p).length < max(o[1]) + max(s)]
+            for f in b.faces:
+                m = f.calc_center_median()
+                if any(sum(((m[a] - o[a]) / q[a]) ** 2 for a in range(3)) < 1 for o, q in autres):
+                    continue
+                n = f.normal
+                # L'ombre tient dans les creux entre deux touffes et s'efface vers le bord de chacune.
+                creuse = [max(0, 1 - (min((math.sqrt(sum(((v.co[a] - o[a]) / q[a]) ** 2 for a in range(3))) for o, q in autres), default=9) - .92) / .50) for v in f.verts]
+                haut = max(-1, min(1, (m.z - c.z) / max(.01, t.z)))
+                large = V(((m.x - c.x) / t.x, (m.y - c.y) / t.y, haut)).normalized()
+                ton = .98 + (1.05 if self.loin else .80) * haut + 1.05 * n.dot(JOUR) + .45 * large.dot(JOUR) + clair + .3 * noise.noise(m * 2.3 + V((g, g, 0)))
+                self.face([v.co.copy() for v in f.verts], role, [ton + .12 - 1.25 * q for q in creuse])
+            b.free()
+
+    def feuilles(self, centre, taille, n, long, role="feuillage", bas=-.2, clair=.35):
+        """petites pointes de feuillage qui dépassent des touffes et découpent la silhouette ; absentes de loin"""
+        if self.loin:
+            return
+        c, t = V(centre), V(taille)
+        for i in range(n):
+            z = 1 - (i + self.r.random()) / n * (1 - bas)
+            a, r = i * 2.39996 + self.r.uniform(-.4, .4), math.sqrt(max(0, 1 - z * z))
+            d = V((math.cos(a) * r, math.sin(a) * r, z))
+            p = c + V((d.x * t.x, d.y * t.y, d.z * t.z)) * self.r.uniform(.9, 1.0)
+            u = d.cross(HAUT if abs(d.z) < .95 else V((1, 0, 0))).normalized()
+            q = long * self.r.uniform(.7, 1.3)
+            pointe = p + (d + HAUT * .35).normalized() * q
+            self.face([p - u * q * .42, p + u * q * .42, pointe], role, 1.3 + d.dot(JOUR) * .9 + clair)
 
     # ------------------------------------------------------------ bois
     def tronc(self, ligne, rayons, role="tronc", cotes=6, pied=0., ton=None):
@@ -150,6 +223,37 @@ class Forme:
                 q = [axe[i] - w * a, axe[i] + w * a, axe[i + 1] + w * b, axe[i + 1] - w * b]
                 self.face(q if b > .004 else [q[0], q[1], axe[i + 1]], role, ton + i)
 
+    def jupe(self, p, rayon, haut, chute, pointes, tour=0., role="feuillage", jeu=.16, ton=0., role_haut=None, couvre=.62):
+        """Étage de conifère : un toit de rameaux en deux pentes. Le bord retombe en pointes inégales, plus claires, et l'ombre
+        reste sous l'étage. `role_haut` recouvre le toit (la neige) et laisse dépasser les pointes."""
+        p = V(p)
+        k = max(5, pointes - 2 * self.loin)
+        n = k * 2
+        sommet = p + HAUT * haut
+        fleche = [self.r.uniform(1 - jeu, 1 + jeu) for _ in range(pointes + 2)]
+        milieu, bord = [], []
+        for i in range(n):
+            a = tour + TAU * i / n
+            creux = i % 2
+            r = rayon * (.70 if creux else fleche[i // 2])
+            u = V((math.cos(a), math.sin(a), 0))
+            bord.append(p + u * r + HAUT * -chute * (.30 if creux else 1.0))
+            milieu.append(p + u * rayon * couvre * (.90 if creux else 1.04) + HAUT * haut * (.24 if creux else .30))
+        def poser(q, r, dt, bords):
+            nrm = (q[1] - q[0]).cross(q[2] - q[0]).normalized()
+            self.face(q, r, [1.10 + ton + dt + nrm.dot(JOUR) * 1.05 + b for b in bords])
+        for i in range(n):
+            j = (i + 1) % n
+            if self.loin:
+                poser([sommet, bord[i], bord[j]], role_haut if role_haut and i % 2 else role, .10, (-.7, .35, .35))
+                continue
+            poser([sommet, milieu[i], milieu[j]], role_haut or role, .35 if role_haut else -.05, (-.5, .15, .15) if role_haut else (-1.1, .05, .05))
+            poser([milieu[i], bord[i], bord[j], milieu[j]], role, .05 + .18 * (i % 2), (-.05, .60 - .5 * (i % 2), .60 - .5 * (j % 2), -.05))
+        if not self.loin:
+            bas = p + HAUT * haut * .10
+            for i in range(0, n, 2):
+                self.face([bas, bord[(i + 2) % n], bord[(i + 1) % n], bord[i]], role, 0)
+
     def etage(self, p, rayon, haut, chute, pointes, tour=0., role="feuillage", jeu=.18, ton=0):
         """un étage de conifère : jupe étoilée qui tombe, dessous sombre"""
         p = V(p)
@@ -204,8 +308,55 @@ class Forme:
             self.face([v.co.copy() for v in f.verts], "mousse" if vert else "cassure" if f[frais] else role, ton)
         b.free()
 
+    def rocher(self, centre, taille, tour=0., penche=(0., 0.), relief=.3, carre=.45, strates=0, coiffe=0., role="roche", fin=3, clair=0.):
+        """Rocher à facettes irrégulières. `strates` : nombre de bancs qui le découpent en gradins. `coiffe` : part du dessus
+        recouverte d'herbe ou de neige (rôle « mousse »), d'un seul tenant."""
+        b = bmesh.new()
+        t, g = V(taille), self.r.random() * 90
+        bmesh.ops.create_icosphere(b, subdivisions=max(1, fin - self.loin), radius=1)
+        for v in b.verts:
+            d = v.co.normalized()
+            k = max(abs(d.x), abs(d.y), abs(d.z))
+            q = d.lerp(d / k, carre)
+            r = 1 + relief * noise.noise(d * 1.25 + V((g, 0, 0))) + relief * .55 * noise.noise(d * 2.7 + V((0, g, 0)))
+            z = q.z
+            if strates:
+                e = z * strates * .5 + noise.noise(V((d.x, d.y, 0)) * 1.4 + V((0, 0, g))) * .35
+                banc = math.floor(e)
+                z = z * .45 + .55 * (banc + min(1, (e - banc) * 2.4)) / (strates * .5)
+                r *= 1 - .10 * (banc % 2) - .05 * max(0, banc)
+            v.co = V((q.x * r * t.x, q.y * r * t.y, z * (r if not strates else 1) * t.z))
+        bmesh.ops.dissolve_limit(b, angle_limit=math.radians(13 if not self.loin else 22), verts=b.verts, edges=b.edges)
+        M = Matrix.Translation(V(centre)) @ Matrix.Rotation(tour, 4, "Z") @ Matrix.Rotation(penche[0], 4, "X") @ Matrix.Rotation(penche[1], 4, "Y")
+        b.transform(M)
+        bmesh.ops.triangulate(b, faces=[f for f in b.faces if len(f.verts) > 4])
+        b.normal_update()
+        haut = max(v.co.z for v in b.verts)
+        base = max(0., min(v.co.z for v in b.verts))
+        for f in b.faces:
+            m, n = f.calc_center_median(), f.normal
+            if max(v.co.z for v in f.verts) < .0:
+                continue
+            h = (m.z - base) / max(.01, haut - base)
+            vert = coiffe and n.z > .5 and h > 1 - coiffe + .12 * noise.noise(m * 1.7 + V((g, 0, 0)))
+            ton = .95 + 1.15 * n.dot(JOUR) + .75 * h + clair + .22 * noise.noise(m * 1.9 + V((0, g, 0)))
+            self.face([v.co.copy() for v in f.verts], "mousse" if vert else "cassure" if n.dot(JOUR) > .82 and not vert else role, ton + .35 * bool(vert))
+        b.free()
+
+    def epi(self, p, angle, ecart, long, large, role, ton):
+        """hampe fleurie : une petite pointe à trois côtés"""
+        p, u = V(p), V((math.cos(angle) * math.sin(ecart), math.sin(angle) * math.sin(ecart), math.cos(ecart)))
+        w = u.cross(V((0, 1, 0)) if abs(u.y) < .9 else V((1, 0, 0))).normalized()
+        x, bout = u.cross(w), p + u * long
+        pied = [p + u * long * .30 + (w * math.cos(TAU * k / 3) + x * math.sin(TAU * k / 3)) * large for k in range(3)]
+        for k in range(3):
+            a, b = pied[k], pied[(k + 1) % 3]
+            n = (b - a).cross(bout - a).normalized()
+            self.face([a, b, bout], role, ton + n.dot(JOUR) * .8)
+
     # ------------------------------------------------------------ sortie
     def finir(self):
         self._masses()
-        self.masses = []
+        self._houppiers()
+        self.masses, self.lobes = [], []
         return self

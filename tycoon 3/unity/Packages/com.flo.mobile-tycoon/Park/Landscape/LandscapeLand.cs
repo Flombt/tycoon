@@ -70,6 +70,16 @@ namespace MobileTycoon.Park
             return best;
         }
 
+        // How deep in the woods: negative in the open, 0 at the edge. Masses with bays and clearings, never a regular pattern.
+        public float Wood(float x, float z)
+        {
+            float share = Sector(x, z).foret, wide = spec.masse;
+            if (share <= 0) return -1;
+            float n = .66f * Dice.Noise(x / wide, z / wide, spec.graine + 51) + .26f * Dice.Noise(x / wide * 2.4f, z / wide * 2.4f, spec.graine + 52) + .08f * Dice.Noise(x / 4.5f, z / 4.5f, spec.graine + 53);
+            share = Mathf.Clamp(share, .02f, .98f);
+            return n - .5f - .088f * Mathf.Log((1 - share) / share);
+        }
+
         public float Height(float x, float z)
         {
             float sum = 0;

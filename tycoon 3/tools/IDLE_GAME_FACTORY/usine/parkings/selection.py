@@ -37,6 +37,8 @@ ACCORD = {
     "littoral": dict(portuaire=1, etendu=.2, terrasses=.2, vegetalise=.1, etages=0, futuriste=0),
     "espace": dict(orbital=1),
 }
+CONNUES = ("cypres", "sapin", "palmier", "cactus", "feuillu", "boule")
+MILIEUX = {"mediterranee": ["cypres", "feuillu"], "neige": ["sapin"], "montagne": ["sapin"], "lagon": ["palmier"], "desert": ["palmier", "cactus"]}
 ESSENCES = {"pente": "sapin", "littoral": "palmier", "ville": "boule", "plat": "feuillu", "espace": "cristal"}
 MATIERES = {"etendu": ("bois", "pierre", "metal"), "souterrain": ("beton", "pierre"), "etages": ("beton", "metal", "bois"), "terrasses": ("pierre", "brique"),
             "montagnard": ("bois", "pierre"), "portuaire": ("bois", "metal"), "futuriste": ("coque", "metal"), "orbital": ("coque", "metal"), "vegetalise": ("bois", "pierre")}
@@ -69,14 +71,14 @@ def lire(concept):
             t["relief"] = haut if r[haut] >= 1 and (haut != "espace" or r[haut] >= 2) else "plat"
     t.setdefault("largeur", 62)
     t.setdefault("profondeur", 46)
-    activites = [i for i in concept.get("installations", []) if i.get("role") == "activity"]
-    visiteurs = t.pop("visiteurs", None) or concept.get("ambiance", {}).get("visiteurs") or max(80, min(240, round(1.02 * sum(i["paliers"][-1]["places"] for i in activites if i.get("paliers")))))
+    from ..assemblage import affluence
+    visiteurs = t.pop("visiteurs", None) or concept.get("ambiance", {}).get("visiteurs") or affluence(concept)
     return poids, t, visiteurs
 
 
 def besoin(visiteurs):
     """places utiles au dixième niveau : environ trois visiteurs par voiture, la navette amène les autres"""
-    return max(26, min(48, round(12 + visiteurs / 7)))
+    return max(30, min(48, round(12 + visiteurs / 7)))
 
 
 def defauts_terrain(t):
@@ -148,8 +150,13 @@ def style(concept, ref):
     M = MATIERES[fam]
     essence = {"montagnard": "sapin", "orbital": "cristal", "futuriste": "boule", "terrasses": "cypres"}.get(fam) or ESSENCES[t["relief"]]
     if fam not in ("orbital", "futuriste"):      # les arbres du parking sont ceux du parc : pas de sapins dans un canyon
-        arbres = themes.couleurs(concept.get("ambiance", {}))["arbres"]
-        if concept.get("ambiance", {}).get("palette") and essence not in arbres:
+        a = concept.get("ambiance", {})
+        # Le décor écrit pour ce jeu, puis son milieu, puis sa palette : des sapins ont poussé autour d'un parking provençal.
+        semes = [e for e in (a.get("decor") or {}).get("arbre") or [] if isinstance(e, str)]
+        # Une essence inventée pour le jeu n'a pas d'équivalent ici : garder celles que le parc plante vraiment, sinon un feuillu.
+        semes = [e for e in semes if e in CONNUES] or ["feuillu"] * bool(semes)
+        arbres = list(dict.fromkeys(semes)) or MILIEUX.get(a.get("paysage")) or themes.couleurs(a)["arbres"]
+        if (a.get("palette") or semes or a.get("paysage")) and essence not in arbres:
             essence = "/".join(arbres)      # plusieurs espèces : elles se mélangent
     return dict(graine=g % 100000, essence=essence, matiere=M[g // 7 % len(M)], couleurs="".join(("abc", "bca", "cab")[g // 31 % 3]),
                 abri=("voile", "pergola", "panneau")[g // 101 % 3])

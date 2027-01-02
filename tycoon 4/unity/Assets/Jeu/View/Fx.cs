@@ -23,6 +23,9 @@ namespace Thock
             for (int i = 0; i < n && coins.Count < 90; i++) { float a = R() * 6.28f, r = 20 + R() * 46; coins.Add(new Coin { x = from.x, y = from.y, mx = from.x + Mathf.Cos(a) * r * 1.6f, my = from.y + Mathf.Sin(a) * r - 40, to = to, t = -i * 0.035f, d = 0.62f + R() * 0.2f, i = i, done = done, gem = gem }); }
         }
         public void Text(Vector2 p, string value, float size = 18, string color = "#fff6d8") { if (texts.Count > 26) texts.RemoveAt(0); texts.Add(new Word { x = p.x + (R() - 0.5f) * 14, y = p.y, value = value, size = size, color = Css.Hex(color) }); }
+        // Le montant d'une vente ordinaire s'efface le temps de passer sur une étiquette ou un compteur : il ne recouvre jamais leur texte
+        public List<(double x0, double y0, double x1, double y1)> busy; public int covered;
+        bool Covers(in Word t, float y) { if (t.size >= 20 || busy == null) return false; float a = t.value.Length * t.size * 0.42f + 2, b = t.size * 0.8f; foreach (var r in busy) if (t.x + a > r.x0 && t.x - a < r.x1 && y + b > r.y0 && y - b < r.y1) { covered++; return true; } return false; }
         public void Circle(Vector2 p, string color) => rings.Add(new Ring { x = p.x, y = p.y, c = Css.Hex(color) });
         public void Confetti(int n = 110, Color[] colors = null)
         {
@@ -47,6 +50,7 @@ namespace Thock
             {
                 var e = labels[i]; if (i >= texts.Count || veil) { if (e.style.display != DisplayStyle.None) e.style.display = DisplayStyle.None; continue; }
                 var t = texts[i]; float k = t.t / 0.95f, s = t.size * (k < 0.12f ? 0.5f + k / 0.12f * 0.65f : 1.15f - Mathf.Min(0.15f, (k - 0.12f) * 1.2f)), y = t.y - 58 * (1 - (1 - k) * (1 - k));
+                if (Covers(t, y)) { e.style.display = DisplayStyle.None; continue; }
                 e.style.display = DisplayStyle.Flex; e.Say(t.value); e.style.color = t.color; e.style.opacity = k > 0.65f ? (1 - k) / 0.35f : 1; e.style.translate = new Translate(new Length(t.x - 100, LengthUnit.Pixel), new Length(y - 20, LengthUnit.Pixel)); e.style.scale = new Scale(new Vector2(s / 24, s / 24));
             }
             if (any || shown) MarkDirtyRepaint(); shown = any;

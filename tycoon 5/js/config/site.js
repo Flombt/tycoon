@@ -6,7 +6,7 @@
 
   O.SITE = {
     id: 'orbitri', version: 1, name: 'Orbitri',
-    startingCoins: 20, warmSeconds: 40,
+    startingCoins: 20,
     offlineLimit: 7200, offlineRate: .2,
     // gap : 9 pas de tapis exactement, soit 200 objets par minute. hold : une barge d'aval qui attend plus longtemps passe avant celles d'amont.
     belt: { speed: .68 * O.HZ / 9, gap: .68, beat: 9, hold: 90, outSpeed: 3, outGap: .7 },
@@ -40,10 +40,10 @@
     slots: [1, 2, 2, 3, 3], hopper: [3, 4, 5, 6, 8],
     // Prix d'une ligne : de cost[0] à cost[1], en progression géométrique sur ses neuf pas de Cadence et de Valeur.
     levelCost: [1.6, 1.85], levelWork: [3, 5, 8, 12], steps: 9,
-    levelGain: .3, fareGain: .15, speedGain: .1,
+    levelGain: .3, fareGain: .15, speedGain: .1, speedCurve: .6,
 
     dock: { name: 'Le Quai', bays: [1, 1, 2, 2, 2, 3, 3, 3, 4, 4], load: [6, 9, 8, 10, 13, 12, 14, 17, 16, 20],
-      cost: [60, 240, 750, 2400, 6000, 13000, 25000, 46000, 72000], drop: 36, travel: 105, leave: 75, rest: 24 },
+      cost: [60, 240, 750, 2400, 6000, 13000, 25000, 46000, 72000], drop: 36, travel: 105, leave: 75, first: 115, gap: [60, 198], crowd: 60 },
     scanner: { name: 'Le Portique', rate: 26, levelGain: .7, speedGain: .115,
       cost: [150, 1500, 9000, 45000], speed: [35, 42000] },
     pad: { name: 'L’Envol', pads: [1, 1, 2, 2, 3], cap: [5, 8, 8, 12, 14], flight: 240, quiet: 180, load: 9, seal: 14,

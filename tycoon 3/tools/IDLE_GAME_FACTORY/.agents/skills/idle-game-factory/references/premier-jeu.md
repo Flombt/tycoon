@@ -1,6 +1,6 @@
 # Concevoir et vérifier le premier jeu à partir d’une phrase
 
-Toutes les commandes ci-dessous partent de `IDLE_GAME_FACTORY`. Claude Code et Codex suivent le même parcours.
+Compléments aux étapes 1, 3, 4 et 8 du [skill](../SKILL.md), qui fixe seul l’ordre et les preuves. Toutes les commandes ci-dessous partent de `IDLE_GAME_FACTORY`. Claude Code et Codex suivent le même parcours.
 
 ## 1. Démarrer avec des références
 
@@ -52,6 +52,8 @@ L’option `--vue` exporte la planche et les fichiers Blender éditables. Revoir
 Après la compilation de revue, lancer la [recette de première partie](../../../../validation/premiere-partie/README.md) et ouvrir la planche.
 
 ```powershell
+python -B -m usine comparer <jeu>
+# Seulement si la preuve est absente/périmée :
 python -B -m usine comparer <jeu> --jouer
 ```
 

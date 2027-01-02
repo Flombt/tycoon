@@ -1,0 +1,15 @@
+{
+  "titre": "Vérifier au montage les détails visibles depuis la caméra commune",
+  "controle": "Tester les sept styles d’office dans Blender, les quatorze vitrages, un volet interposé et une cible sans support. Comparer les vues en jeu. Vérifier la priorité d’une caméra de diagnostic et la reprise après changement d’angle.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/modeles.md",
+    "IDLE_GAME_FACTORY/atelier/batir.py",
+    "IDLE_GAME_FACTORY/atelier/gabarits.py",
+    "IDLE_GAME_FACTORY/atelier/offices.py",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/modeles.py",
+    "IDLE_GAME_FACTORY/usine/qa3d/dossier.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_demarche.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_finition.py"
+  ]
+}

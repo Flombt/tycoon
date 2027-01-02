@@ -10,21 +10,27 @@ static class Epreuves
     // Un plan peut proposer des détours que le moteur ne pose jamais au sol.
     // Les boucles indépendantes sont comptées sans supposer le réseau connexe.
     static void Reseau(ParkSession jeu, HashSet<(int from, int to, int epoch)> routes,
+                        HashSet<(int from, int to, int epoch)> terminees,
                         Dictionary<string, double> mesures, Action<bool, string> non)
     {
         var site = jeu.Site;
-        var sens = new int[site.edges.Length];
-        foreach (var r in routes)
+        int[] Sens(HashSet<(int from, int to, int epoch)> trajets)
         {
-            int fin = r.to;
-            // Network.Edges remonte le chemin depuis l'arrivée.
-            foreach (int i in jeu.Paths.Edges(r.from, r.to, r.epoch))
+            var sens = new int[site.edges.Length];
+            foreach (var r in trajets)
             {
-                var e = site.edges[i];
-                sens[i] |= e.b == fin ? 1 : 2;
-                fin = e.b == fin ? e.a : e.b;
-                non(!jeu.Walked(i), "un itinéraire utilise un chemin absent du parc final");
+                int fin = r.to;
+                // Network.Edges remonte le chemin depuis l'arrivée.
+                foreach (int i in jeu.Paths.Edges(r.from, r.to, r.epoch))
+                {
+                    var e = site.edges[i];
+                    sens[i] |= e.b == fin ? 1 : 2;
+                    fin = e.b == fin ? e.a : e.b;
+                    non(!jeu.Walked(i), "un itinéraire utilise un chemin absent du parc final");
+                }
+                non(fin != r.from, "un itinéraire ne rejoint pas son point de départ dans le graphe");
             }
+            return sens;
         }
         void Compter(string etat, Func<int, bool> retenir)
         {
@@ -40,13 +46,221 @@ static class Epreuves
                 else parent[b] = a;
             }
             mesures["chemins_" + etat] = chemins;
-            mesures["boucles_" + etat] = boucles;
+            mesures["boucles_" + (etat == "termines" ? "terminees" : etat)] = boucles;
         }
         Compter("plan", i => true);
         Compter("ouverts", jeu.Walked);
-        Compter("engages", i => sens[i] != 0);
-        mesures["chemins_deux_sens"] = sens.Count(x => x == 3);
-        non(routes.Count == 0 || !sens.Any(x => x != 0), "aucun itinéraire de promenade observé");
+        var engages = Sens(routes);
+        var finis = Sens(terminees);
+        Compter("engages", i => engages[i] != 0);
+        Compter("termines", i => finis[i] != 0);
+        mesures["chemins_deux_sens"] = engages.Count(x => x == 3);
+        mesures["chemins_termines_deux_sens"] = finis.Count(x => x == 3);
+        // Par arête, conserver l'ouverture puis les deux sens engagés et
+        // les deux sens terminés. La relecture reconstruit chaque sous-graphe.
+        for (int i = 0; i < site.edges.Length; i++)
+            mesures[$"chemin_{i}"] = (jeu.Walked(i) ? 1 : 0) | engages[i] << 1 | finis[i] << 3;
+        non(!engages.Any(x => x != 0), "aucun itinéraire de promenade observé");
+        non(!finis.Any(x => x != 0) || !terminees.IsSubsetOf(routes), "itinéraires terminés absents ou sans départ observé");
+    }
+
+    // Une boucle du graphe peut réunir les passages de plusieurs personnes.
+    // Un détour individuel exige les trois arrivées de la même personne.
+    sealed class Traversees
+    {
+        readonly ParkSession jeu;
+        readonly Action<bool, string> non;
+        readonly long debut;
+        readonly float pas;
+        readonly List<(Visitor v, int de, int vers, int epoch, long depuis, float avance)> marche = new();
+        readonly List<(Visitor v, int service)> sorties = new();
+        readonly HashSet<(int from, int to, int epoch)> terminees = new();
+        readonly Dictionary<Visitor, Promenade> suivis = new();
+        readonly Dictionary<(int halte, int retour), int> passages = new();
+        readonly Func<ParkState, ParkState> copie;
+        readonly HashSet<string> reprises = new();
+        ParkSpec sansPromenade;
+        long supplementMax;
+
+        sealed class Promenade
+        {
+            public int origine, halte, sortie, epoch, retour = -1;
+            public long depart, finPause;
+        }
+
+        public Traversees(ParkSession jeu, Action<bool, string> non, Func<ParkState, ParkState> copie)
+        {
+            this.jeu = jeu;
+            this.non = non;
+            this.copie = copie;
+            debut = jeu.Tick;
+            pas = jeu.Site.walkSpeed / ParkSession.Hz;
+        }
+
+        public void Avant()
+        {
+            marche.Clear();
+            sorties.Clear();
+            foreach (var v in jeu.Visitors)
+            {
+                if (v.phase == Phase.Leave) sorties.Add((v, v.goal));
+                // Écarter les trajets commencés pendant le préchauffage.
+                if (v.phase == Phase.Walk && v.since > debut)
+                    marche.Add((v, v.from, v.to, v.epoch, v.since, v.along));
+                if (!v.leaving || v.goal != ParkSession.Stroll) continue;
+                non(!v.paid || v.next >= 0 || v.car != -1 || v.wants > 0,
+                    "promenade avant la fin du séjour, avec réservation ou hors navette");
+                if (reprises.Count < 3 && suivis.TryGetValue(v, out var p))
+                    Reprendre(v, v.phase == Phase.Pause ? "halte" : p.finPause == 0 ? "aller" : "retour");
+            }
+        }
+
+        void Reprendre(Visitor v, string etape)
+        {
+            if (!reprises.Add(etape)) return;
+            sansPromenade ??= Banc.SansPromenade(jeu.Site);
+            foreach (var site in new[] { jeu.Site, sansPromenade })
+            {
+                var test = new ParkSession(site, copie(jeu.State)) { ArrivalsClosed = true };
+                var a = test.Visitors.Single(x => x.id == v.id);
+                non(a.phase != v.phase || a.goal != v.goal || a.since != v.since || a.until != v.until ||
+                    a.from != v.from || a.to != v.to || a.along != v.along || a.epoch != v.epoch || !a.leaving,
+                    "état de la promenade perdu à la reprise · " + etape);
+                bool halte = false;
+                for (int k = 0; k < 15 * 60 * ParkSession.Hz && a.phase != Phase.Shuttle; k++)
+                {
+                    if (a.phase == Phase.Pause) halte = true;
+                    if (!test.OnPath(a) || a.next >= 0 || a.goal >= 0 || !a.leaving)
+                    {
+                        non(true, "promenade reprise hors chemin ou réservation indue · " + etape);
+                        break;
+                    }
+                    test.Step();
+                }
+                non(a.phase != Phase.Shuttle || a.from != site.parking.shuttleNode ||
+                    (site == jeu.Site && etape == "aller" && !halte),
+                    "promenade reprise sans retour à la navette · " + etape);
+                Banc.Reservations(test, non);
+            }
+        }
+
+        public void Apres()
+        {
+            foreach (var (v, service) in sorties)
+            {
+                if (v.phase != Phase.Walk || v.goal != ParkSession.Stroll || !v.leaving) continue;
+                non(service == jeu.Gate || v.fare <= 0 || jeu.Site.facilities[service].leave != v.from || v.since != jeu.Tick,
+                    "promenade sans sortie de service");
+                suivis[v] = new Promenade {
+                    origine = v.from, halte = v.to, epoch = v.epoch, depart = jeu.Tick,
+                    sortie = v.car >= 0 ? jeu.Site.parking.node : jeu.Site.parking.shuttleNode
+                };
+            }
+            // Arrive peut enchaîner immédiatement sur un autre Walk, voire retirer
+            // le visiteur du car de la liste. La référence reste celle du départ.
+            foreach (var m in marche)
+            {
+                var v = m.v;
+                if (v.phase == Phase.Walk && v.since == m.depuis) continue;
+                var ligne = jeu.Paths.Path(m.de, m.vers, m.epoch);
+                if (v.from != m.vers || ligne == null || !(m.avance >= 0 && m.avance <= ligne.Length &&
+                    ligne.Length - m.avance <= pas + .0001f))
+                {
+                    non(true, "itinéraire interrompu ou achevé avant le dernier pas");
+                    continue;
+                }
+                terminees.Add((m.de, m.vers, m.epoch));
+                if (suivis.TryGetValue(v, out var p)) Arrivee(v, p, m.de, m.vers, m.depuis);
+            }
+        }
+
+        void Arrivee(Visitor v, Promenade p, int de, int vers, long depuis)
+        {
+            if (!v.leaving || v.next >= 0 || !v.paid || v.car == ParkSession.Excursion || v.epoch != p.epoch)
+            {
+                non(true, "promenade détournée ou réservation prise en chemin");
+                suivis.Remove(v);
+                return;
+            }
+            if (p.finPause == 0)
+            {
+                non(de != p.origine || vers != p.halte || depuis != p.depart || v.phase != Phase.Pause ||
+                    v.goal != ParkSession.Stroll || v.until <= jeu.Tick, "halte de promenade sautée");
+                p.finPause = v.until;
+                return;
+            }
+            if (p.retour < 0)
+            {
+                non(de != p.halte || depuis != p.finPause || v.phase != Phase.Walk || v.since != jeu.Tick ||
+                    v.goal != ParkSession.Depart || v.to != p.sortie, "retour de promenade sans halte ou sans sortie");
+                var retour = jeu.Paths.Edges(de, vers, p.epoch).ToArray();
+                non(retour.Length != 1 || jeu.Paths.Edges(p.origine, p.halte, p.epoch).Contains(retour[0]) ||
+                    jeu.Paths.Edges(vers, p.sortie, p.epoch).Contains(retour[0]),
+                    "traversée de la halte absente ou parcourue en demi-tour");
+                p.retour = vers;
+                return;
+            }
+            suivis.Remove(v);
+            var direct = jeu.Paths.Path(p.origine, p.sortie, p.epoch);
+            if (direct == null || de != p.retour || vers != p.sortie ||
+                v.phase != (v.car >= 0 ? Phase.Kerb : Phase.Shuttle))
+            {
+                non(true, "la promenade ne rejoint pas la sortie de son visiteur");
+                return;
+            }
+            // Même intégration en flottants que la marche directe, au pas près.
+            // La durée observée comprend la pause, mais pas l'attente de transport.
+            long ecart = jeu.Tick - p.depart;
+            for (float distance = 0; distance < direct.Length && ecart > 0; distance += pas) ecart--;
+            supplementMax = Math.Max(supplementMax, ecart);
+            var cle = (p.halte, p.retour);
+            passages.TryGetValue(cle, out int compte);
+            passages[cle] = compte + 1;
+        }
+
+        public void Bilan(HashSet<(int from, int to, int epoch)> routes, Dictionary<string, double> mesures)
+        {
+            Reseau(jeu, routes, terminees, mesures, non);
+            mesures["promenades_terminees"] = passages.Values.Sum();
+            mesures["promenades_reprises"] = reprises.Count;
+            non(passages.Count > 0 && reprises.Count != 3, "reprise absente à une étape de promenade");
+            mesures["promenades_haltes"] = passages.Keys.Select(c => c.halte).Distinct().Count();
+            mesures["promenades_supplement_s"] = supplementMax / (double)ParkSession.Hz;
+            foreach (var p in passages)
+                mesures[$"promenades_halte_{p.Key.halte}_retour_{p.Key.retour}"] = p.Value;
+            // Une promenade en cours à la fin des quarante minutes ne vaut ni
+            // arrivée ni échec. La vidange du parc vérifie ensuite son retour.
+            non(suivis.Keys.Any(v => !jeu.Visitors.Contains(v)), "un promeneur quitte le parc sans terminer son trajet");
+            mesures["promenades_en_cours"] = suivis.Count;
+        }
+    }
+
+    // Même fermeture pour les essais de trente et quarante minutes.
+    // Le premier a seulement besoin du temps de vidange ou d'un échec.
+    internal static int Fermer(ParkSession plein, int limite)
+    {
+        bool echec = false;
+        int vide = Fermer(plein, limite, null, (faute, _) => echec |= faute);
+        return echec ? -1 : vide;
+    }
+
+    static int Fermer(ParkSession plein, int limite, Sorties sorties, Action<bool, string> Non)
+    {
+        // Couper les nouveaux groupes. Les voitures engagées déposent encore leurs occupants
+        // et les navettes continuent à reprendre les visiteurs devant le parc.
+        plein.ArrivalsClosed = true;
+        int voitures = plein.State.nextCar;
+        int attendus = plein.State.nextVisitor + plein.State.cars.Sum(c => c.toDrop) + plein.Wallet.queue;
+        int vide = 0;
+        bool EnCours() => plein.Visitors.Count > 0 || plein.State.cars.Count > 0 ||
+            plein.State.coachArrival != 0 || plein.Wallet.queue > 0;
+        while (vide < limite && EnCours()) { plein.Step(); sorties?.Relever(plein); vide++; }
+        Non(plein.State.nextCar != voitures || plein.State.nextVisitor != attendus, "arrivées après fermeture différentes des déposes engagées");
+        Non(EnCours(), $"parc encore occupé après {limite / ParkSession.Hz} s de fermeture · {plein.Visitors.Count} visiteurs dont {plein.Visitors.Count(v => v.car == -1)} de la navette, {plein.State.cars.Count} voitures");
+        Banc.Reservations(plein, Non);
+        for (int i = 0; i < plein.Site.facilities.Length; i++)
+            Non(plein.Waiting(i) != 0 || plein.Active(i) != 0 || plein.Reserved(i) != 0, $"{plein.Site.facilities[i].id} reste engagé après fermeture");
+        return vide;
     }
 
     public static object Tout(ParkSpec s, Func<ParkState, ParkState> copie)
@@ -71,6 +285,7 @@ static class Epreuves
         };
         var foule = new Crowd();
         var itineraires = new HashSet<(int from, int to, int epoch)>();
+        var traversees = new Traversees(plein, Non, copie);
         var vu = new Dictionary<int, (long depuis, Phase phase, int but, float ou)>();
         var positions = new Dictionary<int, P3>();
         int servisAvant = 0;
@@ -78,7 +293,9 @@ static class Epreuves
         string ou = "";
         for (int k = 0; k < 40 * 60 * ParkSession.Hz; k++)
         {
+            traversees.Avant();
             plein.Step();
+            traversees.Apres();
             if (k % (4 * ParkSession.Hz) == 0)
                 for (int i = 0; i < s.facilities.Length; i++)
                     foreach (var q in new[] { Upgrade.Level, Upgrade.Zone, Upgrade.Speed, Upgrade.Parking })
@@ -115,7 +332,14 @@ static class Epreuves
             if (k % (120 * ParkSession.Hz) == 0 && k > 0) { Non(plein.State.served == servisAvant, "plus aucun visiteur servi pendant deux minutes"); servisAvant = plein.State.served; }
             if (k % 30 == 0) Banc.Reservations(plein, Non);
         }
-        Reseau(plein, itineraires, mesures, Non);
+        traversees.Bilan(itineraires, mesures);
+        // Toutes les places de tous les niveaux, sans attendre qu'un visiteur passe par la mauvaise.
+        float enjambee = plein.MesurerPasParking(out var endroit);
+        mesures["pas_max_parking"] = Math.Round(enjambee, 3);
+        Non(enjambee > .13f, $"un piéton du parking avance de {enjambee:0.00} m d'une image à l'autre ({endroit})");
+        float passage = plein.MesurerMargeParking(out var etroit);
+        mesures["passage_etroit_m"] = Math.Round(passage, 3);
+        Non(passage < .03f, $"une voiture frôle une place occupée à {passage:0.00} m ({etroit})");
         mesures["pas_max"] = Math.Round(saut, 3);
         Non(saut > .13, $"un visiteur saute de {saut:0.00} m d'une image à l'autre ({ou})");
         Non(sautAcces > .6, $"un passager avance de {sautAcces:0.00} m par pas");
@@ -129,24 +353,11 @@ static class Epreuves
         foreach (var f in plein.State.facilities) Non(f.served == 0, $"{f.id} n'a servi personne en quarante minutes");
         Non(mesures["superposes"] > .035, $"{mesures["superposes"]:P1} des marcheurs se superposent");
 
-        // Couper les nouveaux groupes. Les voitures engagées déposent encore leurs occupants
-        // et les navettes continuent à reprendre les visiteurs devant le parc.
-        plein.ArrivalsClosed = true;
-        int voitures = plein.State.nextCar;
-        int attendus = plein.State.nextVisitor + plein.State.cars.Sum(c => c.toDrop) + plein.Wallet.queue;
-        int vide = 0;
-        bool EnCours() => plein.Visitors.Count > 0 || plein.State.cars.Count > 0 ||
-            plein.State.coachArrival != 0 || plein.Wallet.queue > 0;
-        while (vide < 60 * 60 * ParkSession.Hz && EnCours()) { plein.Step(); sorties.Relever(plein); vide++; }
+        int vide = Fermer(plein, 60 * 60 * ParkSession.Hz, sorties, Non);
         sorties.Bilan(s, Non, mesures);
         mesures["vide_min"] = Math.Round(vide / 60.0 / ParkSession.Hz, 1);
         mesures["visiteurs_restants"] = plein.Visitors.Count;
         mesures["voitures_restantes"] = plein.State.cars.Count;
-        Non(plein.State.nextCar != voitures || plein.State.nextVisitor != attendus, "arrivées après fermeture différentes des déposes engagées");
-        Non(EnCours(), $"parc encore occupé après une heure de fermeture · {plein.Visitors.Count} visiteurs dont {plein.Visitors.Count(v => v.car == -1)} de la navette, {plein.State.cars.Count} voitures");
-        Banc.Reservations(plein, Non);
-        for (int i = 0; i < s.facilities.Length; i++)
-            Non(plein.Waiting(i) != 0 || plein.Active(i) != 0 || plein.Reserved(i) != 0, $"{s.facilities[i].id} reste engagé après fermeture");
 
         // Sauvegarde au milieu de n'importe quoi : la partie rechargée suit exactement la même route.
         var a = Riche(s);
@@ -299,7 +510,12 @@ static class Epreuves
         for (int k = 0; k < 900 * ParkSession.Hz; k++)
         {
             // grosse affluence pendant le deuxième tiers : le guichet doit refuser proprement
-            if (k > 300 * ParkSession.Hz && k < 600 * ParkSession.Hz && k % 12 == 0 && foules.Visitors.Count < 200) foules.State.visitors.Add(new Visitor { id = ++foules.State.nextVisitor, from = s.parking.shuttleNode, to = s.facilities[foules.Gate].door, epoch = foules.State.zones, goal = ParkSession.Stroll, phase = Phase.Pause, wants = 3, since = foules.Tick, until = foules.Tick + 1 });
+            if (k > 300 * ParkSession.Hz && k < 600 * ParkSession.Hz && k % 12 == 0 && foules.Visitors.Count < 200)
+            {
+                var nouveau = new Visitor { id = ++foules.State.nextVisitor, from = s.parking.shuttleNode, to = s.facilities[foules.Gate].door, epoch = foules.State.zones, goal = ParkSession.Stroll, phase = Phase.Pause, wants = 3, since = foules.Tick, until = foules.Tick + 1 };
+                typeof(Visitor).GetField("born")?.SetValue(nouveau, foules.Tick);
+                foules.State.visitors.Add(nouveau);
+            }
             foules.Step();
             foreach (var v in foules.Visitors)
             {
@@ -501,6 +717,8 @@ static class Epreuves
         {
             for (int i = 0; i < s.facilities.Length; i++) { var o = j.Quote(Upgrade.Level, i); if (o.Available && j.State.facilities[i].level < 2) j.Buy(o); }
             if (j.State.zones < s.zones.Length) { var z = j.Quote(Upgrade.Zone, j.State.zones); if (z.Available) j.Buy(z); }
+            // Un parc entièrement ouvert ne vit pas avec le parking du premier jour : il grandit avec les quartiers.
+            if (j.State.parkingLevel < 1 + 2 * (j.State.zones - 1)) { var p = j.Quote(Upgrade.Parking, 0); if (p.Available) j.Buy(p); }
         }
         var avant = new Dictionary<int, (int but, int suite)>();
         var attendu = (int[])j.State.stocks.Clone();
@@ -560,6 +778,26 @@ static class Epreuves
         ancienne.made = null;
         var relue = new ParkSession(s, ancienne);
         non(relue.State.stocks.Length != s.goods.Length, "une ancienne sauvegarde perd ses stocks");
+        // Un parking ou des chemins redessinés par une mise à jour : la partie s'ouvre avec tout son progrès.
+        foreach (bool parking in new[] { true, false })
+        {
+            var autreCarte = copie(j.State);
+            if (parking) foreach (var c in autreCarte.cars) c.stall += 1000000;
+            else foreach (var v in autreCarte.visitors) v.from = 1000000;
+            if (parking ? autreCarte.cars.Count == 0 : autreCarte.visitors.Count == 0) continue;
+            long pieces = autreCarte.coins;
+            string batis = string.Join(",", autreCarte.facilities.Select(f => f.level));
+            try
+            {
+                var reprise = new ParkSession(s, autreCarte);
+                non(reprise.State.coins != pieces || string.Join(",", reprise.State.facilities.Select(f => f.level)) != batis,
+                    "une carte redessinée fait perdre le progrès");
+                int venues = reprise.State.nextCar;
+                for (int n = 0; n < ParkSession.Hz * 120; n++) reprise.Step();
+                non(reprise.State.nextCar == venues, "aucune voiture ne revient après une carte redessinée");
+            }
+            catch (FormatException e) { non(true, "une carte redessinée refuse la partie : " + e.Message); }
+        }
         for (int k = 0; k < 60 * ParkSession.Hz; k++) relue.Step();
     }
 
@@ -627,6 +865,11 @@ static class Epreuves
             etat.parkingLevel = niveau;
             etat.tick = Math.Max(etat.tick, periode);
             etat.shuttleAt = etat.tick + 1 - periode;
+            // Deliberately test a rotation whose admission cooldown has elapsed.
+            // The real cadence and empty opening are checked independently by Flux.
+            // Anciennes copies sans arrivée à vide ni délai entre groupes.
+            typeof(ParkState).GetField("opening")?.SetValue(etat, false);
+            typeof(ParkState).GetField("nextBusArrival")?.SetValue(etat, 1L);
             for (int n = 0; n <= places; n++)
                 etat.visitors.Add(new Visitor { id = ++etat.nextVisitor, phase = Phase.Shuttle, goal = ParkSession.Depart,
                     leaving = true, paid = true, car = -1, from = quai, to = quai, epoch = 1, along = n * .62f });
@@ -643,7 +886,7 @@ static class Epreuves
             }
             var trajet = new ParkSession(s, etat);
             int montees = 0, descentes = 0;
-            bool reparti = false, revenu = false;
+            bool reparti = false, revenu = false, repris = false;
             for (int k = 0; k < periode; k++)
             {
                 int avant = trajet.Visitors.Count, id = trajet.State.nextVisitor;
@@ -657,12 +900,13 @@ static class Epreuves
                 if (visible && ecart > .1f && reparti) revenu = true;
                 non((arrives > 0 || retours > 0) && (!visible || Math.Abs(ecart) > .001f),
                     $"navette N{niveau} · échange de passagers hors arrêt au pas {k}");
-                if (arrives > 0 && descentes == places / 2) trajet = new ParkSession(s, copie(trajet.State));
+                if (arrives > 0 && !repris) { repris = true; trajet = new ParkSession(s, copie(trajet.State)); }
             }
             mesures[$"navette_N{niveau}_descentes"] = descentes;
             mesures[$"navette_N{niveau}_retours"] = montees;
             non(!reparti || !revenu, $"navette N{niveau} · rotation incomplète");
-            non(descentes != places || montees != places,
+            // Une navette arrive au moins à moitié pleine et repart pleine quand assez de monde l'attend.
+            non(descentes > places || descentes < (places + 1) / 2 || montees != places,
                 $"navette N{niveau} · {places} places, {descentes} descentes, {montees} retours");
             non(!trajet.Visitors.Any(v => v.id == dernier && v.phase == Phase.Shuttle),
                 $"navette N{niveau} · la personne excédentaire ne patiente pas");

@@ -132,6 +132,152 @@
     need(!onButton && !onDial && !onRider, onButton + ' sous un bouton, ' + onDial + ' superposés, ' + onRider + ' sur ' + cycles + ' devant un passager ' + [...who].join(', '));
     return seen + ' cadrans, dont ' + cycles + ' cycles';
   });
+  // ---------------------------------------------------------------- le monde du 1er janvier : arrivée, intimité, gestes, enseignes, paysage
+  const look = { alpha: 0, still: false, flakes: 0, pixel: 1 };
+  // Les quatre coins et le toit, tous à l'écran : `shows` se contente d'un seul.
+  const whole = (at, nose, w, h) => [-1, 1].every(a => [-.75, .75].every(b => [0, 1.35].every(y => { const q = c.project(at.x + nose.x * a * S.CAR_LENGTH / 2 + nose.z * b, y, at.z + nose.z * a * S.CAR_LENGTH / 2 - nose.x * b); return q[0] >= 0 && q[0] <= w && q[1] >= 0 && q[1] <= h; })));
+  check('la première voiture n’est pas là à la première image, puis entre tout entière à l’écran en moins de cinq secondes', () => {
+    const told = [];
+    for (const [w, h] of SCREENS) for (const seed of [2463534242, 77]) {
+      screen(w, h);
+      const s = new S(site);
+      s.state.seed = seed;
+      show(s);
+      need(!s.state.cars.length && !s.state.visitors.length, w + '×' + h + ' : du monde à la première image');
+      let at = 0;
+      for (let k = 1; k <= 300 && !at; k++) { s.step(); for (const car of s.state.cars) { const p = s.carPose(car, s.tick / S.HZ); if (whole(p.at, p.nose, w, h)) at = k / S.HZ; } }
+      need(at && at < 5, w + '×' + h + ' : entière après ' + (at || 'plus de 10') + ' s');
+      if (seed === 77) told.push(w + '×' + h + ' ' + at.toFixed(1) + ' s');
+    }
+    return told.join(', ');
+  });
+  check('le cadran d’un client ne couvre ni l’employé qui le sert, ni une enseigne', () => {
+    let seen = 0, onStaff = 0, onSign = 0;
+    const where = new Set();
+    for (const [w, h] of SCREENS) for (const level of [1, 3, 5]) {
+      screen(w, h);
+      const s = S.complete(site, 0);
+      if (level < 5) { s.state.facilities.forEach(f => { f.level = level; }); s.restore(); s.survey(); }
+      show(s);
+      g.ui.solid = [];
+      for (let k = 0; k < 9000; k++) s.step();
+      site.facilities.forEach((f, i) => {
+        c.x = f.x; c.z = f.z + 1; c.h = 15; c.limit();
+        for (let t = 0; t < 4; t++) {
+          for (let k = 0; k < 40; k++) s.step();
+          g.world.frame(1.3, c, look);
+          arcs.length = 0;
+          g.drawDials();
+          // Un employé : son visage et son buste, la partie que l'on doit voir.
+          const list = arcs.filter((_, k) => k % 5 === 1), crew = g.world.crew.map(p => { const k = p.k, a = c.project(p.x, p.y + 1.5 * k, p.z), b = c.project(p.x, p.y + .5 * k, p.z); return [a[0], a[1], b[1], .2 * k * h / 2 / c.h]; });
+          const plates = g.world.signs().map(q => [c.project(q.x - q.w, q.y0, q.z), c.project(q.x + q.w, q.y1, q.z)]);
+          for (const [x, y, r] of list) {
+            seen++;
+            if (crew.some(q => Math.hypot(Math.max(0, Math.abs(x - q[0]) - q[3]), y - Math.max(q[1], Math.min(q[2], y))) < r)) { onStaff++; where.add(f.id + ' ' + level); }
+            if (plates.some(([a, b]) => x > a[0] && x < b[0] && y > Math.max(a[1] - h, b[1]) && y < a[1])) { onSign++; where.add('enseigne ' + f.id + ' ' + level); }
+          }
+        }
+      });
+    }
+    need(seen > 300, 'trop peu de cadrans : ' + seen);
+    need(!onStaff && !onSign, onStaff + ' sur un employé, ' + onSign + ' sur une enseigne, sur ' + seen + ' : ' + [...where].slice(0, 8).join(', '));
+    return seen + ' cadrans aux niveaux 1, 3 et 5';
+  });
+  check('les toilettes : porte en face de chaque place, ouverte au passage, fermée pendant l’usage, du premier au dernier niveau', () => {
+    const i = site.facilities.findIndex(f => f.mode === 'cabine'), f = site.facilities[i];
+    let used = 0, open = 0, through = 0;
+    screen(486, 864);
+    for (let level = 1; level <= 5; level++) {
+      const places = f.levels[level - 1].places, v = T.models.building(f, level), xs = [];
+      for (let k = 0; k < v.length; k += 10) if (Math.abs(v[k]) < 9) xs.push(v[k]);
+      need(Math.max(...xs) <= f.w / 2 + .5, 'niveau ' + level + ' : le bâtiment dépasse la parcelle');
+      // L'embrasure sombre du modèle est centrée sur la place.
+      for (const p of places) need(v.some((_, k) => k % 10 === 0 && Math.abs(v[k] - (p.ride[0].x - .36)) < .02 && Math.abs(v[k + 2] - .33) < .05), 'niveau ' + level + ' : aucune embrasure devant la place ' + p.ride[0].x.toFixed(2));
+      const s = S.complete(site, 0);
+      s.state.facilities[i].level = level; s.restore(); s.survey(); show(s);
+      for (let t = 0; t < 30 * 240; t++) {
+        s.step();
+        g.world.frame(1 / 30, c, look);
+        for (const o of s.state.visitors) {
+          if (o.goal !== i || o.slot < 0) continue;
+          const w = s.where(o), door = g.world.hinge.get(i * 64 + o.slot);
+          if (w.pose === 'cache' && w.progress > .12 && w.progress < .9) { used++; need(door < .01, 'niveau ' + level + ' : porte ouverte de ' + door.toFixed(2) + ' pendant l’usage'); }
+          if (w.pose !== 'cache' && Math.abs(w.at.z - f.z - .3) < .15 && o.phase !== 'file') { through++; if (door > .5) open++; }
+        }
+      }
+    }
+    need(used > 500 && through > 20, 'trop peu de passages : ' + used + ', ' + through);
+    need(open > through * .9, 'porte fermée pour ' + (through - open) + ' passages sur ' + through);
+    return used + ' images d’usage porte close, ' + open + ' passages sur ' + through + ' porte ouverte';
+  });
+  check('personne n’est figé : deux voisins n’ont pas le même geste, et « Mouvements réduits » les calme', () => {
+    const w = g.world, poses = (still, pose) => {
+      w.still = still;
+      const all = [];
+      for (let id = 0; id < 12; id++) { const track = []; for (let t = 0; t < 60; t++) { w.time = 50 + t * .1; const got = [], get = w.get; w.get = () => ({ add: (x, y, z, yaw, a, b, k, pitch) => got.push(yaw, pitch || 0) }); w.person(0, 0, 0, 0, { id, pose, k: 1.28, coat: [1, 1, 1], pants: [1, 1, 1], skin: [1, 1, 1], hair: [1, 1, 1], hat: [1, 1, 1] }); w.get = get; track.push(got); } all.push(track); }
+      return all;
+    };
+    const swing = track => { let a = 0; for (let j = 0; j < track[0].length; j++) { const l = track.map(t => t[j]); a = Math.max(a, Math.max(...l) - Math.min(...l)); } return a; };
+    const apart = (a, b) => { let d = 0; for (let t = 0; t < a.length; t++) for (let j = 0; j < a[t].length; j++) d = Math.max(d, Math.abs(a[t][j] - b[t][j])); return d; };
+    const told = [];
+    for (const pose of ['debout', 'sert', 'assis', 'monte', 'travail']) {
+      const live = poses(false, pose), calm = poses(true, pose), least = Math.min(...live.map(swing)), near = Math.min(...live.slice(1).map((o, k) => apart(o, live[k]))), most = Math.max(...calm.map(swing));
+      need(least > .15, pose + ' : un personnage ne bouge que de ' + least.toFixed(3));
+      need(near > .25, pose + ' : deux voisins presque pareils, ' + near.toFixed(3));
+      need(most < .35 && most < least * 2, pose + ' : encore ' + most.toFixed(2) + ' en mouvements réduits');
+      told.push(pose + ' ' + least.toFixed(2));
+    }
+    w.still = false;
+    return 'plus petite amplitude : ' + told.join(', ');
+  });
+  check('le nom de la vallée se lit sur l’arche, et rien ne passe devant lui à l’ouverture', () => {
+    const told = [];
+    for (const [w, h] of SCREENS) for (const name of [site.title, 'Chez Noël', 'Là-haut sur la montagne']) {
+      screen(w, h);
+      const s = new S(site);
+      s.state.name = name; show(s);
+      const v = T.models.name(name), q = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 };
+      need(v.length > 1000, 'enseigne vide');
+      for (let k = 0; k < v.length; k += 10) { const p = c.project(v[k], v[k + 1], -3.9 + v[k + 2]); q.x0 = Math.min(q.x0, p[0]); q.x1 = Math.max(q.x1, p[0]); q.y0 = Math.min(q.y0, p[1]); q.y1 = Math.max(q.y1, p[1]); need(Math.abs(v[k]) < 2.95 && v[k + 1] > 3.95 && v[k + 1] < 6.1, '« ' + name + ' » déborde du panneau'); }
+      need(q.x0 > 0 && q.x1 < w && q.y0 > 0 && q.y1 < h, w + '×' + h + ' : « ' + name + ' » hors de l’écran');
+      const words = name.split(' ').length > 1 ? 2 : 1, tall = (q.y1 - q.y0) / (words > 1 ? 19 : 9) * 7;
+      if (name === site.title) { need(tall > 5, w + '×' + h + ' : lettres de ' + tall.toFixed(1) + ' points'); told.push(w + '×' + h + ' ' + tall.toFixed(1)); }
+      for (const t of g.world.trees) { if (t.cut || t.z > -3.9) continue; const p = c.project(t.x, t.h, t.z), b = c.project(t.x, 0, t.z); need(!(p[0] > q.x0 && p[0] < q.x1 && p[1] < q.y1 && b[1] > q.y0), 'un arbre passe devant le nom'); }
+    }
+    // Un accent aigu monte vers la droite, un accent grave vers la gauche.
+    const lean = text => { const v = T.models.name(text); let top = -1e9, x = 0, n = 0; for (let k = 0; k < v.length; k += 10) top = Math.max(top, v[k + 1]); for (let k = 0; k < v.length; k += 10) if (v[k + 1] > top - .01) { x += v[k]; n++; } return x / n; };
+    need(lean('É') > .05 && lean('È') < -.05 && Math.abs(lean('Ê')) < .05, 'accents : é ' + lean('É').toFixed(2) + ', è ' + lean('È').toFixed(2) + ', ê ' + lean('Ê').toFixed(2));
+    return 'hauteur des lettres en points : ' + told.join(', ');
+  });
+  check('le paysage est composé : massifs denses, clairières, rochers groupés, aucun grand vide', () => {
+    screen(486, 864);
+    const told = [];
+    for (const [stage, s] of [['départ', new S(site)], ['maximum', S.complete(site, 0)]]) {
+      show(s);
+      const up = g.world.trees.filter(t => !t.cut), tall = up.filter(t => /foret/.test(t.k)), rocks = up.filter(t => t.k === 'massif' || t.k === 'bloc');
+      // Densité par carré de huit mètres, loin des rues : un semis régulier donne presque la même partout.
+      const cells = [];
+      for (let x = -88; x < 110; x += 8) for (let z = 50; z < 84; z += 8) cells.push(tall.filter(t => t.x >= x && t.x < x + 8 && t.z >= z && t.z < z + 8).length);
+      const mean = cells.reduce((a, b) => a + b, 0) / cells.length, spread = Math.sqrt(cells.reduce((a, b) => a + (b - mean) ** 2, 0) / cells.length) / mean;
+      need(spread > .3, stage + ' : forêt trop régulière, ' + spread.toFixed(2));
+      for (const r of rocks) need(rocks.some(o => o !== r && Math.hypot(o.x - r.x, o.z - r.z) < 8) || rocks.length < 2 || r.k === 'massif', 'un rocher isolé en ' + r.x.toFixed(0) + ', ' + r.z.toFixed(0));
+      // Le plus grand vide : le plus grand disque sans arbre, rocher, bâtiment, allée ni parking, dans ce que la vue peut montrer.
+      let gap = 0, at = '';
+      const solid = (x, z) => site.facilities.some((f, i) => s.raised(i) && x > f.x - f.w / 2 - 1 && x < f.x + f.w / 2 + 1 && z > f.z - 3 && z < f.z + f.d + 1);
+      const b = g.world.bounds;
+      for (let x = b.x0; x <= b.x1; x += 3) for (let z = Math.max(4, b.z0); z <= 84; z += 3) {
+        if (solid(x, z)) continue;
+        let d = 99;
+        for (const t of up) d = Math.min(d, Math.hypot(t.x - x, t.z - z));
+        site.facilities.forEach((f, i) => { if (s.raised(i)) d = Math.min(d, Math.hypot(Math.max(0, Math.abs(x - f.x) - f.w / 2), Math.max(0, f.z - 3 - z, z - f.z - f.d))); });
+        for (const n of site.streets || []) d = Math.min(d, Math.abs(z - n));
+        if (d > gap) { gap = d; at = x.toFixed(0) + ', ' + z.toFixed(0); }
+      }
+      need(gap < 9, stage + ' : un vide de ' + gap.toFixed(1) + ' m de rayon en ' + at);
+      told.push(stage + ' ' + tall.length + ' arbres, ' + rocks.length + ' rochers, irrégularité ' + spread.toFixed(2) + ', plus grand vide ' + gap.toFixed(1) + ' m');
+    }
+    return told.join(' ; ');
+  });
   check('un arbre garde son espèce et ne pousse ni sur la route, ni dans une place, ni dans un passage', () => {
     screen(486, 864);
     const s = S.complete(site, 0), P = site.parking;

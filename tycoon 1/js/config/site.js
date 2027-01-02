@@ -13,7 +13,7 @@ var Usine = Usine || {};
 
   U.Site = {
     schema: 1, id: 'car-factory', title: 'Car Factory', startingCoins: 60,
-    offlineLimitSeconds: 7200, offlineRate: .2, warmSeconds: 75,
+    offlineLimitSeconds: 7200, offlineRate: .2,
     carSpeed: 4, pitch: 3, grid: 2.75, walkSpeed: 1.75, bay: 2.6,
     season: { incomePercent: 50, pricePercent: 7 },
     arrival: { seconds: 9.2, appealGain: .115, patience: 75 },

@@ -159,6 +159,7 @@ namespace Trone
         static readonly CustomStyleProperty<float> OY = P("--ombre-y"), FLOU = P("--ombre-flou"), BORD = P("--bord-bas"), RAYON = P("--rayon"), ENTAILLE = P("--entaille"), COINS = P("--coins");
         static readonly CustomStyleProperty<Color> OMBRE = new CustomStyleProperty<Color>("--ombre"), FOND = new CustomStyleProperty<Color>("--fond"), BAS = new CustomStyleProperty<Color>("--fond-bas"), TEINTE = new CustomStyleProperty<Color>("--bord"), HAUT = new CustomStyleProperty<Color>("--bord-haut");
         float oy, flou, bord, rayon, entaille; int coins; Color ombre, fond, bas, teinte, dessus; bool peint, degrade;
+        public float Bord => bord; public float Entaille => entaille; public bool Peint => peint;      // pour mesurer les marges
         public Boite() { RegisterCallback<CustomStyleResolvedEvent>(Lire); generateVisualContent += Peindre; }
         void Lire(CustomStyleResolvedEvent e)
         {

@@ -76,6 +76,74 @@ namespace ClesEnMain.Tests
                 }
                 Vrai(vus > 1000 && mal == 0, $"cadrans : {mal} recouvrements sur {vus}"); Console.WriteLine($"  cadrans : {vus} posés, {mal} recouvrement, {perdus} sans place");
             }
+            rates += Nouveaux(tailles);
+            return rates;
+        }
+        // Épreuves 8 à 11 de tests/view.js : cadrans des bureaux, gestes et portières, agence, ouverture vide.
+        static Session Complet(uint graine) { var s = Session.Complete(null); s.e.graine = graine; return s; }
+        static int Nouveaux((int, int)[] tailles)
+        {
+            int rates = 0; void Vrai(bool ok, string m) { if (!ok) { rates++; Console.WriteLine("RATÉ  " + m); } }
+            {
+                int vus = 0, tetes = 0, noms = 0, vides = 0; var pl = new Places();
+                foreach (var s in new[] { new Session(null, 5), Complet(11) }) foreach (var (w, h) in tailles) foreach (double z in new[] { .8, 1, 1.5 })
+                {
+                    var cam = new CameraRig(); cam.Taille(w, h); cam.quartiers = s.e.quartiers; cam.Rentrer(); cam.Aller(0, 3.5, z); cam.Poser(); cam.Calculer(); cam.boites = new List<double[]>();
+                    for (int k = 0; k < 60; k++)
+                    {
+                        for (int i = 0; i < 20; i++) s.Pas(); var C = s.e.clients.ToList(); var P = C.Where(c => c.ph == "bureau").ToList(); s.e.clients.Clear(); s.e.clients.AddRange(P); pl.Calculer(s, cam, .5, null, null); s.e.clients.Clear(); s.e.clients.AddRange(C); var N = pl.cadrans.Where(c => c.motif != "chantier").ToList(); if (P.Count > 0 && N.Count == 0) vides++;
+                        foreach (var n in N)
+                        {
+                            vus++; foreach (var c in P) { cam.Ecran(c.x, 1.85, 2.1, out double tx, out double ty); if (Js.Hypot(tx - n.x, ty - n.y) < n.r + cam.zoom * .2) tetes++; }
+                            cam.Ecran(0, 3.42, 1.22, out double ex, out double ey); if (Math.Abs(n.x - ex) < 5.4 * cam.zoom && n.y - n.r < ey - Math.Abs(n.x - ex) * .18 - 1 && n.y + n.r > ey - 1.3 * cam.zoom) noms++;
+                        }
+                    }
+                }
+                Vrai(vus > 300 && tetes == 0 && noms == 0 && vides < vus * .1, $"bureaux : {tetes} têtes et {noms} enseignes sous un cadran, {vides} images sans cadran, sur {vus}"); Console.WriteLine($"  bureaux : {vus} cadrans, {tetes} sur un employé, {noms} sur l’enseigne, {vides} images sans cadran");
+            }
+            {
+                (int debout, int figes, int pareils, int ouvert, int images) Un(bool reduit)
+                {
+                    var s = Complet(11); var r = new RenduMuet(); var v = new World(r) { reduit = reduit }; var cam = new CameraRig(); cam.Taille(486, 864); cam.quartiers = 4; cam.Rentrer(); cam.Aller(0, 3.5, 1); cam.Poser(); cam.Calculer(); int debout = 0, figes = 0, pareils = 0, ouvert = 0;
+                    List<Instance> Gens() => r.lots.Where(m => m.nom.StartsWith("personne")).OrderBy(m => m.nom, StringComparer.Ordinal).SelectMany(m => m.lot).ToList();
+                    for (int k = 0; k < 40; k++)
+                    {
+                        for (int i = 0; i < 60; i++) s.Pas(); for (int i = 0; i < 30; i++) v.Dessiner(s, cam, .1, .5);
+                        v.Dessiner(s, cam, .03, .5); var avant = Gens(); if (r.lots.Any(m => m.nom == "portiere" && m.lot.Count > 0)) ouvert++; for (int i = 0; i < 10; i++) v.Dessiner(s, cam, .1, .5); var apres = Gens();
+                        for (int i = 0; i < avant.Count && i < apres.Count; i++) { var a = avant[i]; var b = apres[i]; if (a.amp != 0 || a.pose != 0 || Js.Hypot(a.x - b.x, a.z - b.z) > .02) continue; debout++; if (a.bras == b.bras && Math.Abs(a.yaw - b.yaw) < .002) figes++; }
+                        for (int i = 0; i < avant.Count; i++) for (int q = 0; q < i; q++) { var a = avant[i]; var b = avant[q]; if (a.amp == 0 && b.amp == 0 && a.pose == 0 && b.pose == 0 && Js.Hypot(a.x - b.x, a.z - b.z) < 1.1 && a.bras == b.bras) pareils++; }
+                    }
+                    return (debout, figes, pareils, ouvert, 40);
+                }
+                var n = Un(false); var c = Un(true); Vrai(n.debout > 200 && n.figes < n.debout * .02 && n.pareils < n.debout * .01, $"{n.figes} figés et {n.pareils} voisins identiques sur {n.debout}"); Vrai(c.figes > c.debout * .98, $"mouvements réduits : {c.debout - c.figes} bougent encore sur {c.debout}"); Vrai(n.ouvert > 2 && n.ouvert < n.images, $"portières ouvertes sur {n.ouvert} images de {n.images}");
+                Console.WriteLine($"  gestes : {n.debout} personnes debout, {n.figes} figées, {n.pareils} voisines identiques ; mouvements réduits : {c.debout - c.figes} en mouvement ; portière ouverte sur {n.ouvert} images de {n.images}");
+            }
+            {
+                // l'agence : un toit en volume dès le départ, un nom lisible, quelque chose de plus à chaque niveau
+                var mesures = new List<(double pente, double large, int murs, int toits, int n)>();
+                for (int niveau = 1; niveau <= 5; niveau++)
+                {
+                    var s = Session.Complete(null); s.e.lieux[0].niveau = niveau; var v = new World(new RenduMuet()); v.Adapter(s); var f = v.Biens().First(b => b.lieu == 0 && b.m.nom.StartsWith("agence")).m.forme; double pente = 0, x0 = 1e9, x1 = -1e9; var murs = new HashSet<string>(); var toits = new HashSet<string>();
+                    for (int i = 0; i < f.i.Count; i += 3)
+                    {
+                        int a = f.i[i] * 16, b = f.i[i + 1] * 16, c = f.i[i + 2] * 16; double[] D(int p) => new[] { f.v[p] - f.v[a], f.v[p + 1] - f.v[a + 1], f.v[p + 2] - f.v[a + 2] }; var u = D(b); var w = D(c); double nx = u[1] * w[2] - u[2] * w[1], ny = u[2] * w[0] - u[0] * w[2], nz = u[0] * w[1] - u[1] * w[0], l = Math.Sqrt(nx * nx + ny * ny + nz * nz), y = Math.Abs(ny) / (l > 0 ? l : 1); string t = string.Join(",", f.v.Skip(a + 6).Take(4));
+                        if (y > .25 && y < .97 && l > 1) { pente += l / 2; toits.Add(t); } if (y < .05 && l > 1) murs.Add(t); if (f.v[a + 9] == M.SIGNE) foreach (int p in new[] { a, b, c }) { x0 = Math.Min(x0, f.v[p]); x1 = Math.Max(x1, f.v[p]); }
+                    }
+                    mesures.Add((pente, x1 - x0, murs.Count, toits.Count, f.i.Count));
+                }
+                double nom = 1e9; foreach (var (w, h) in tailles) { var cam = new CameraRig(); cam.Taille(w, h); cam.Rentrer(); cam.Poser(); nom = Math.Min(nom, mesures[0].large * cam.zoom); }
+                Vrai(mesures[0].pente > 60 && mesures[0].toits > 1, $"agence de départ : {mesures[0].pente:0} m² de toit en pente"); Vrai(nom >= 90, $"nom de l’agence : {nom:0} px de large"); Vrai(mesures.All(m => m.murs > 1), "un mur d’une seule teinte"); Vrai(Enumerable.Range(1, 4).All(i => mesures[i].n != mesures[i - 1].n), "un niveau de l’agence n’ajoute rien");
+                Console.WriteLine($"  agence : {string.Join(" ; ", mesures.Select(m => $"{m.pente:0} m² en pente, {m.murs} teintes de murs"))} ; nom de {nom:0} px au moins à l’ouverture");
+            }
+            {
+                double pire = 0; int vides = 0, n = 0;
+                foreach (var (w, h) in tailles) for (uint g = 1; g <= 12; g++)
+                {
+                    var s = new Session(null, g * 7919); var cam = new CameraRig(); cam.Taille(w, h); cam.Rentrer(); cam.Poser(); cam.Calculer(); if (s.e.clients.Count == 0 && s.e.vehicules.Count == 0) vides++; n++; double t = 1e9;
+                    for (int i = 1; i <= 300 && t > 1e8; i++) { s.Pas(); foreach (var v in s.e.vehicules) if (v.t == "client" && !double.IsNaN(v.x)) { bool tout = true; foreach (int a in new[] { -1, 1 }) foreach (int b in new[] { -1, 1 }) foreach (double y in new[] { 0, 1.6 }) { cam.Ecran(v.x + a * 2.4, y, v.z + b, out double px, out double py); if (px < 0 || px > w || py < 58 || py > h - 78) tout = false; } if (tout) t = i / (double)Session.HZ; } } pire = Math.Max(pire, t);
+                }
+                Vrai(vides == n && pire < 5, $"ouverture : {n - vides} parties déjà occupées, première voiture à l’écran en {pire:0.0} s au pire"); Console.WriteLine($"  ouverture : {vides} parties vides sur {n}, première voiture entière à l’écran en {pire:0.0} s au pire");
+            }
             return rates;
         }
         public static int Ecrire()

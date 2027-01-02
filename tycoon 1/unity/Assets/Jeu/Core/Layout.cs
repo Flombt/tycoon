@@ -17,6 +17,8 @@ namespace Usine
             public static readonly P2 root = new P2(-5, -7);                 // entrée du parc de livraison
             public const double feeder = -5, arrive = -9, depart = -16, south = -23, eastColumn = 42;
             public static readonly P2 pickup = new P2(-7.5, -16);            // remise des clés
+            public static readonly P2 door = new P2(-7.4, -15.2);            // portière côté clients
+            public const double brink = -14.97;                              // bord de la voie, où l'on marche jusqu'à elle
             public static readonly P2 metro = new P2(-38, -23), counter = new P2(-19.5, -20.5), coach = new P2(-27, -25.4);
             public const double home = -24.2, aside = -25;                   // trottoir du retour, et aller de ceux qui renoncent de loin
             public const double road = -30, west = -17, circuitWest = -32;
@@ -143,6 +145,13 @@ namespace Usine
         {
             var (x, z) = Desk(j); var e = Spot(n);
             return Line.Rounded(.4, P(x, z), P(x, -16.6), P(-12.3, -16.6), P(-12.3, -13.5), P(e.x, -13.5), e);
+        });
+        // Jusqu'à la portière, par le bord de la voie ; la deuxième rangée contourne la première par l'ouest.
+        public Line ToDoor(int n) => Has('b', n, 0, 0, out var l) ? l : Keep('b', n, 0, 0, () =>
+        {
+            var e = Spot(n); P2 d = Plan.door; const double k = Plan.brink;
+            return n >= 10 ? Line.Rounded(.2, e, P(e.x, -13.5), P(-8.15, -13.5), P(-8.15, k), P(d.x, k), d)
+                : Math.Abs(e.x - d.x) < .1 ? Line.Rounded(.2, e, d) : Line.Rounded(.2, e, P(e.x, k), P(d.x, k), d);
         });
         // Le retour longe la file sans la couper : du tronçon qui monte au comptoir, on s'écarte d'abord vers l'est.
         // Départ arrondi au décimètre : le chemin ne dépend pas de qui l'a pris avant.

@@ -26,19 +26,30 @@ TEINTES = dict(feuillage="#4FA06B", feuillage2="#3E8A63", feuillage3="#8FB08A", 
 
 def tons(hexa):
     r, v, b = (int(hexa[i:i + 2], 16) / 255 for i in (1, 3, 5))
-    return [tuple(max(0, min(1, c * k + d)) for c, d in zip((r, v, b), (0, 0, dec))) for k, dec in ((.66, .03), (.84, .012), (1, 0), (1.14, -.01))]
+    return [tuple(max(0, min(1, c * k + d)) for c, d in zip((r, v, b), (0, 0, dec))) for k, dec in ((.56, .035), (.80, .015), (1, 0), (1.20, -.02))]
 
 
-def palette():
-    """image 64 × 16 : une colonne par rôle, une ligne par ton"""
-    im = bpy.data.images.new("KP_Palette", 64, 16)
-    px = [0.] * (64 * 16 * 4)
+LIGNES = 32          # comme LandscapePalette.Rows dans Unity
+
+
+def degrade(quatre, v):
+    """couleur à la hauteur v (0 à 1) : les quatre tons sont à 1/8, 3/8, 5/8 et 7/8, le reste s'interpole"""
+    q = max(-.5, min(3.5, v * 4 - .5))
+    k = max(0, min(2, int(math.floor(q))))
+    return [max(0, min(1, a + (b - a) * (q - k))) for a, b in zip(quatre[k], quatre[k + 1])]
+
+
+def palette(teintes=None):
+    """image 64 × 32 : une colonne par rôle, un dégradé continu du sombre au clair"""
+    im = bpy.data.images.new("KP_Palette", 64, LIGNES)
+    px = [0.] * (64 * LIGNES * 4)
     for c, role in enumerate(ROLES):
-        for t, rvb in enumerate(tons(TEINTES[role])):
-            for y in range(4):
-                for x in range(4):
-                    i = ((t * 4 + y) * 64 + c * 4 + x) * 4
-                    px[i:i + 4] = (*rvb, 1)
+        quatre = tons((teintes or TEINTES)[role])
+        for y in range(LIGNES):
+            rvb = degrade(quatre, (y + .5) / LIGNES)
+            for x in range(4):
+                i = (y * 64 + c * 4 + x) * 4
+                px[i:i + 4] = (*rvb, 1)
     im.pixels = px
     im.pack()
     m = bpy.data.materials.new("KP_Palette")
@@ -58,8 +69,8 @@ def maillage(nom, f, mat):
     uv = me.uv_layers.new(name="Palette")
     for p, (role, ton) in zip(me.polygons, f.styles):
         p.use_smooth = False
-        for k in p.loop_indices:
-            uv.data[k].uv = ((role + .5) / len(ROLES), (ton + .5) / TONS)
+        for j, k in enumerate(p.loop_indices):
+            uv.data[k].uv = ((role + .5) / len(ROLES), ((ton[j] if isinstance(ton, list) else ton) + .5) / TONS)
     me.materials.append(mat)
     me.validate()
     me.update()
@@ -70,7 +81,7 @@ def mesures(me, strate):
     P = [v.co for v in me.vertices]
     haut = max(p.z for p in P)
     pied = [math.hypot(p.x, p.y) for p in P if p.z < (.35 if strate == "arbre" else .3)]
-    return dict(hauteur=round(haut, 3), rayon=round(max(math.hypot(p.x, p.y) for p in P), 3), pied=round(max(pied), 3), ancrage=round(min(p.z for p in P), 3),
+    return dict(hauteur=round(haut, 3), rayon=round(max(math.hypot(p.x, p.y) for p in P), 3), pied=round(max(pied, default=.1), 3), ancrage=round(min(p.z for p in P), 3),
                 triangles=sum(len(p.vertices) - 2 for p in me.polygons))
 
 

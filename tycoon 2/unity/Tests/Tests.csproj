@@ -12,7 +12,7 @@
   <ItemGroup>
     <Compile Include="*.cs" />
     <Compile Include="../Assets/Jeu/Config/*.cs;../Assets/Jeu/Core/*.cs" />
-    <Compile Include="../Assets/Jeu/View/Batch.cs;../Assets/Jeu/View/Models.cs;../Assets/Jeu/View/CameraRig.cs;../Assets/Jeu/View/World.cs;../Assets/Jeu/View/Nature.cs" />
+    <Compile Include="../Assets/Jeu/View/Batch.cs;../Assets/Jeu/View/Models.cs;../Assets/Jeu/View/CameraRig.cs;../Assets/Jeu/View/World.cs;../Assets/Jeu/View/Nature.cs;../Assets/Jeu/View/Paysage.cs" />
     <Compile Include="../Assets/Jeu/UI/Pages.cs;../Assets/Jeu/Audio/Sound.cs" />
   </ItemGroup>
 </Project>

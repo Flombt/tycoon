@@ -28,9 +28,9 @@ namespace Usine
         };
         static readonly int[] Sides = { -1, 1 };
 
-        sealed class CarParts { public Piece frame, wheels, rims, kart, engine, hull, glass, roof, seats, lights, trim, aero, stripes; }
+        sealed class CarParts { public Piece frame, wheels, rims, kart, engine, hull, glass, roof, seats, lights, trim, aero, stripes, door, pane, gap; public double hinge; }
         readonly CarParts[] cars;
-        public readonly Piece torso, head, hair, longHair, helmet, leg, bag, armBase, armLow, armHigh, motor, cable, seat, pane, fan, puff, chip, scan, truck, coach, mast, jib, crate, cone;
+        public readonly Piece torso, arm, head, hair, longHair, helmet, leg, bag, armBase, armLow, armHigh, motor, cable, seat, pane, fan, puff, chip, scan, truck, coach, mast, jib, crate, cone;
         public readonly Piece[] trees, lightTrees; public readonly Piece rotor;
         readonly Gl gl;
 
@@ -101,6 +101,12 @@ namespace Usine
                 stripes.Box(c[0] + c[7], y + h + .05, s, c[5] * .98, .014, .12, .004);
             }
             o.stripes = gl.Upload(stripes);
+            // Portière côté clients, articulée à l'avant, et l'ouverture qu'elle découvre.
+            double tall = c[1] - .25; o.hinge = c[0] + .58;
+            o.door = gl.Upload(Tinted(1).Box(-.33, 0, 0, .64, tall, .045, .02).Paint("#39424e").Box(-.33, .03, .026, .56, tall - .07, .01, .004).Paint(Chrome, gloss: 1).Box(-.52, tall * .66, -.03, .12, .035, .03, .01));
+            // La vitre et son cadre montent jusqu'au toit : c'est ce qu'on voit dépasser quand elle s'ouvre du côté caché.
+            double up = c[4] - .03; o.pane = gl.Upload(new Shape().Paint("#9fd4ea", gloss: 1, glow: .1).Box(-.33, tall, 0, .54, up, .025, .008).Paint(Chrome, gloss: 1).Box(-.62, tall - .01, 0, .05, up + .03, .05, .012).Box(-.04, tall - .01, 0, .05, up + .03, .05, .012).Box(-.33, tall + up - .02, 0, .64, .05, .05, .012));
+            o.gap = gl.Upload(new Shape().Paint("#171c23").Box(-.33, .01, 0, .62, tall - .02, .02, .004));
             return o;
         }
 
@@ -112,7 +118,8 @@ namespace Usine
             cars = Looks.Select(Car).ToArray();
 
             // Personnages : trois volumes et deux jambes, lisibles à trente pixels.
-            torso = gl.Upload(Tinted().Cylinder(0, .3, 0, .155, .36, 10, .115, false).Sphere(0, .66, 0, .115, .05, 10).Cylinder(.02, .36, .17, .05, .27, 6, .045).Cylinder(.02, .36, -.17, .05, .27, 6, .045));
+            torso = gl.Upload(Tinted().Cylinder(0, .3, 0, .155, .36, 10, .115, false).Sphere(0, .66, 0, .115, .05, 10));
+            arm = gl.Upload(Tinted().Cylinder(0, -.25, 0, .042, .27, 6, .05).Paint("#e2ad84").Sphere(0, -.27, 0, .048, .05, 6));      // pend de l'épaule : chacun a son geste
             head = gl.Upload(Tinted().Sphere(0, .86, 0, .165, .17, 12).Paint("#2a2f38").Sphere(.152, .88, .055, .02, .028, 6).Sphere(.152, .88, -.055, .02, .028, 6));
             hair = gl.Upload(Tinted().Sphere(-.022, .885, 0, .178, .165, 12, 0, 1.6).Box(-.125, .8, 0, .1, .12, .26, .04));
             longHair = gl.Upload(Tinted().Box(-.09, .6, 0, .15, .34, .3, .06));
@@ -199,7 +206,7 @@ namespace Usine
             Shirt = Tones("#ff6b57", "#2f80ed", "#ffc233", "#3fb96f", "#a35bd6", "#ff8fb1", "#17a2a2", "#f58a2c", "#f4f1e6", "#3c4a63"), Pants = Tones("#35506f", "#4b4f5c", "#8a6b4f", "#2f3a48", "#5a7bb0");
 
         // look : graine d'apparence. step : distance parcourue, pour le pas.
-        public void DrawPerson(int look, double x, double y, double z, double dx, double dz, double step, bool moving = false, double hop = 0, double lean = 0, bool carries = false, Color? shirt = null, Color? pants = null, Color? hat = null)
+        public void DrawPerson(int look, double x, double y, double z, double dx, double dz, double step, bool moving = false, double hop = 0, double lean = 0, bool carries = false, Color? shirt = null, Color? pants = null, Color? hat = null, double left = 0, double right = 0, Color? tool = null)
         {
             const double s = 1.12;
             double w = moving ? Math.Sin(step * 7) * .13 : 0, px = -dz * .075 * s, pz = dx * .075 * s;
@@ -208,10 +215,32 @@ namespace Usine
             gl.Put(leg, x + dx * w + px, y + Math.Max(0, w) * .3, z + dz * w + pz, dx, dz, legs, s);
             gl.Put(leg, x - dx * w - px, y + Math.Max(0, -w) * .3, z - dz * w - pz, dx, dz, legs, s);
             gl.Put(torso, x, y + hop, z, dx, dz, top, s, s, lean);
+            if (moving && left == 0 && right == 0) { left = w * 3.4; right = -left; }
+            Arm(left, 1); Arm(right, -1);
             gl.Put(head, x, y + hop, z, dx, dz, Skin[(look >> 1) % 5], s, s, lean);
             if (hat != null) gl.Put(helmet, x, y + hop, z, dx, dz, hat, s, s, lean);
             else { var h = HairTone[(look >> 3) % 6]; gl.Put(hair, x, y + hop, z, dx, dz, h, s, s, lean); if (look % 3 == 0) gl.Put(longHair, x, y + hop, z, dx, dz, h, s, s, lean); }
             if (carries) gl.Put(bag, x, y + hop, z, dx, dz, Shirt[(look >> 5) % 10], s);
+            void Arm(double a, int side)
+            {
+                double f = (.02 * Math.Cos(lean) - .62 * Math.Sin(lean)) * s, u = (.02 * Math.Sin(lean) + .62 * Math.Cos(lean)) * s, e = side * .165 * s, ax = x + dx * f - dz * e, az = z + dz * f + dx * e;
+                gl.Put(arm, ax, y + hop + u, az, dx, dz, top, s, s, a);
+                if (tool != null && side < 0) { double r = .31 * s; gl.Put(chip, ax + dx * Math.Sin(a) * r, y + hop + u - Math.Cos(a) * r, az + dz * Math.Sin(a) * r, dx, dz, tool, .1, .17, a); }
+            }
+        }
+        // Au volant : on ne voit que le buste, mains devant.
+        public void DrawDriver(int look, double x, double y, double z, double dx, double dz)
+        {
+            const double s = .92; Color top = Shirt[(look >> 2) % 10], h = HairTone[(look >> 3) % 6]; x -= dx * .3; z -= dz * .3;
+            gl.Put(torso, x, y, z, dx, dz, top, s); gl.Put(head, x, y, z, dx, dz, Skin[(look >> 1) % 5], s); gl.Put(hair, x, y, z, dx, dz, h, s);
+            foreach (int e in Sides) gl.Put(arm, x - dz * e * .15, y + .57, z + dx * e * .15, dx, dz, top, s, s, 1.25);
+        }
+        // Portière côté clients, ouverte de « open » (0 à 1). Avant la caisse, il n'y a pas de portière.
+        public void DrawDoor(int look, int hue, int parts, double x, double y, double z, double dx, double dz, double open)
+        {
+            if ((parts & 4) == 0 || open <= 0) return;
+            var g = cars[look]; double a = open * 1.5, c = Math.Cos(a), s = Math.Sin(a), hx = x + dx * g.hinge + dz * .51, hz = z + dz * g.hinge - dx * .51;
+            gl.Put(g.gap, hx, y + .24, hz, dx, dz); gl.Put(g.door, hx, y + .23, hz, dx * c - dz * s, dz * c + dx * s, (parts & 8) != 0 ? Hues[hue] : Raw); if ((parts & 32) != 0) gl.Put(g.pane, hx, y + .23, hz, dx * c - dz * s, dz * c + dx * s);
         }
 
         // Pose d'un bras robot : a = épaule, b = coude, en radians depuis l'horizontale. Rend la pointe de l'outil.

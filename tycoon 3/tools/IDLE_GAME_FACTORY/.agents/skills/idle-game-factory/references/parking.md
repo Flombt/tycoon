@@ -10,33 +10,33 @@ Mesures en taille moyenne, route comprise. Les tailles compacte et grande change
 
 | Configuration | Places, du niveau 1 au niveau 10 | Emprise | Vue |
 | --- | --- | --- | --- |
-| Parking étendu · Grand mail (`etendu/grand-mail`) | 5 à 42 | 39 × 35 m | [planche](captures/parkings/etendu.jpg) |
-| Parking étendu · Boucle en épis (`etendu/epis`) | 4 à 40 | 48 × 26 m | [planche](captures/parkings/etendu.jpg) |
-| Parking étendu · Quartiers décalés (`etendu/quartiers`) | 5 à 42 | 39 × 35 m | [planche](captures/parkings/etendu.jpg) |
-| Parking souterrain · Cour basse (`souterrain/cour-basse`) | 4 à 39 | 40 × 38 m | [planche](captures/parkings/souterrain.jpg) |
-| Parking souterrain · Patio rond (`souterrain/patio`) | 4 à 38 | 50 × 39 m | [planche](captures/parkings/souterrain.jpg) |
-| Parking souterrain · Faille plantée (`souterrain/faille`) | 5 à 42 | 42 × 40 m | [planche](captures/parkings/souterrain.jpg) |
-| Parking à étages · Tour hélice (`etages/helice`) | 5 à 42 | 38 × 24 m | [planche](captures/parkings/etages.jpg) |
-| Parking à étages · Plateau en gradins (`etages/gradins`) | 5 à 42 | 38 × 26 m | [planche](captures/parkings/etages.jpg) |
-| Parking à étages · Double couronne (`etages/colisee`) | 4 à 39 | 33 × 31 m | [planche](captures/parkings/etages.jpg) |
-| Parking en terrasses · Restanques (`terrasses/restanques`) | 5 à 42 | 41 × 37 m | [planche](captures/parkings/terrasses.jpg) |
-| Parking en terrasses · Amphithéâtre (`terrasses/amphitheatre`) | 4 à 31 | 39 × 36 m | [planche](captures/parkings/terrasses.jpg) |
-| Parking en terrasses · Demi-niveaux (`terrasses/espalier`) | 5 à 42 | 39 × 39 m | [planche](captures/parkings/terrasses.jpg) |
-| Parking de montagne · Lacets (`montagnard/lacets`) | 5 à 42 | 48 × 37 m | [planche](captures/parkings/montagnard.jpg) |
-| Parking de montagne · Galeries pare-neige (`montagnard/paravalanche`) | 4 à 33 | 40 × 38 m | [planche](captures/parkings/montagnard.jpg) |
-| Parking de montagne · Tour du piton (`montagnard/piton`) | 4 à 35 | 52 × 41 m | [planche](captures/parkings/montagnard.jpg) |
-| Parking du port · Quais parallèles (`portuaire/quais`) | 4 à 39 | 41 × 31 m | [planche](captures/parkings/portuaire.jpg) |
-| Parking du port · Jetées (`portuaire/jetees`) | 5 à 42 | 31 × 37 m | [planche](captures/parkings/portuaire.jpg) |
-| Parking du port · Tour du bassin (`portuaire/bassin`) | 4 à 38 | 49 × 32 m | [planche](captures/parkings/portuaire.jpg) |
-| Parking futuriste · Anneaux (`futuriste/anneaux`) | 5 à 41 | 46 × 45 m | [planche](captures/parkings/futuriste.jpg) |
-| Parking futuriste · Alvéoles (`futuriste/alveoles`) | 4 à 31 | 58 × 43 m | [planche](captures/parkings/futuriste.jpg) |
-| Parking futuriste · Aile delta (`futuriste/delta`) | 4 à 34 | 38 × 32 m | [planche](captures/parkings/futuriste.jpg) |
-| Docks orbitaux · Couronne (`orbital/couronne`) | 4 à 40 | 38 × 37 m | [planche](captures/parkings/orbital.jpg) |
-| Docks orbitaux · Bras d’amarrage (`orbital/bras`) | 5 à 42 | 44 × 37 m | [planche](captures/parkings/orbital.jpg) |
-| Docks orbitaux · Étoile (`orbital/etoile`) | 5 à 41 | 45 × 38 m | [planche](captures/parkings/orbital.jpg) |
-| Parking végétalisé · Verger (`vegetalise/verger`) | 5 à 42 | 41 × 42 m | [planche](captures/parkings/vegetalise.jpg) |
-| Parking végétalisé · Clairières (`vegetalise/clairieres`) | 4 à 33 | 60 × 33 m | [planche](captures/parkings/vegetalise.jpg) |
-| Parking végétalisé · Canopée (`vegetalise/canopee`) | 4 à 32 | 37 × 37 m | [planche](captures/parkings/vegetalise.jpg) |
+| Parking étendu · Grand mail (`etendu/grand-mail`) | 8 à 43 | 42 × 24 m | [planche](captures/parkings/etendu.jpg) |
+| Parking étendu · Boucle en épis (`etendu/epis`) | 8 à 43 | 43 × 26 m | [planche](captures/parkings/etendu.jpg) |
+| Parking étendu · Quartiers décalés (`etendu/quartiers`) | 8 à 40 | 46 × 24 m | [planche](captures/parkings/etendu.jpg) |
+| Parking souterrain · Cour basse (`souterrain/cour-basse`) | 8 à 40 | 43 × 38 m | [planche](captures/parkings/souterrain.jpg) |
+| Parking souterrain · Patio rond (`souterrain/patio`) | 8 à 42 | 59 × 39 m | [planche](captures/parkings/souterrain.jpg) |
+| Parking souterrain · Faille plantée (`souterrain/faille`) | 8 à 40 | 42 × 42 m | [planche](captures/parkings/souterrain.jpg) |
+| Parking à étages · Tour hélice (`etages/helice`) | 8 à 42 | 39 × 14 m | [planche](captures/parkings/etages.jpg) |
+| Parking à étages · Plateau en gradins (`etages/gradins`) | 8 à 42 | 42 × 26 m | [planche](captures/parkings/etages.jpg) |
+| Parking à étages · Double couronne (`etages/colisee`) | 8 à 43 | 53 × 28 m | [planche](captures/parkings/etages.jpg) |
+| Parking en terrasses · Restanques (`terrasses/restanques`) | 8 à 42 | 44 × 28 m | [planche](captures/parkings/terrasses.jpg) |
+| Parking en terrasses · Amphithéâtre (`terrasses/amphitheatre`) | 8 à 43 | 42 × 36 m | [planche](captures/parkings/terrasses.jpg) |
+| Parking en terrasses · Demi-niveaux (`terrasses/espalier`) | 8 à 42 | 48 × 28 m | [planche](captures/parkings/terrasses.jpg) |
+| Parking de montagne · Lacets (`montagnard/lacets`) | 8 à 42 | 49 × 25 m | [planche](captures/parkings/montagnard.jpg) |
+| Parking de montagne · Galeries pare-neige (`montagnard/paravalanche`) | 8 à 41 | 43 × 38 m | [planche](captures/parkings/montagnard.jpg) |
+| Parking de montagne · Tour du piton (`montagnard/piton`) | 8 à 41 | 57 × 29 m | [planche](captures/parkings/montagnard.jpg) |
+| Parking du port · Quais parallèles (`portuaire/quais`) | 8 à 40 | 44 × 31 m | [planche](captures/parkings/portuaire.jpg) |
+| Parking du port · Jetées (`portuaire/jetees`) | 8 à 42 | 46 × 36 m | [planche](captures/parkings/portuaire.jpg) |
+| Parking du port · Tour du bassin (`portuaire/bassin`) | 8 à 43 | 55 × 32 m | [planche](captures/parkings/portuaire.jpg) |
+| Parking futuriste · Anneaux (`futuriste/anneaux`) | 8 à 42 | 51 × 43 m | [planche](captures/parkings/futuriste.jpg) |
+| Parking futuriste · Alvéoles (`futuriste/alveoles`) | 8 à 42 | 51 × 43 m | [planche](captures/parkings/futuriste.jpg) |
+| Parking futuriste · Aile delta (`futuriste/delta`) | 8 à 42 | 43 × 34 m | [planche](captures/parkings/futuriste.jpg) |
+| Docks orbitaux · Couronne (`orbital/couronne`) | 8 à 42 | 57 × 33 m | [planche](captures/parkings/orbital.jpg) |
+| Docks orbitaux · Bras d’amarrage (`orbital/bras`) | 8 à 41 | 41 × 42 m | [planche](captures/parkings/orbital.jpg) |
+| Docks orbitaux · Étoile (`orbital/etoile`) | 8 à 43 | 51 × 38 m | [planche](captures/parkings/orbital.jpg) |
+| Parking végétalisé · Verger (`vegetalise/verger`) | 8 à 41 | 49 × 32 m | [planche](captures/parkings/vegetalise.jpg) |
+| Parking végétalisé · Clairières (`vegetalise/clairieres`) | 8 à 42 | 54 × 45 m | [planche](captures/parkings/vegetalise.jpg) |
+| Parking végétalisé · Canopée (`vegetalise/canopee`) | 8 à 42 | 36 × 44 m | [planche](captures/parkings/vegetalise.jpg) |
 
 Chaque planche montre les niveaux 1, 3, 5, 7 et 10. Chaque niveau ajoute des places, un tronçon de voie ou un équipement visible : portail, couvertures, guérite, bornes, repère de la famille, plantations.
 
@@ -49,8 +49,6 @@ Le relief écarte les familles impossibles. L’espace disponible fixe la taille
 Sans `parking.terrain`, le relief se déduit des mots du thème. Un relief écrit dans le concept l’emporte.
 
 ## Ce que le parking apporte au reste du parc
-
-![Le port choisi pour un parc aquatique, dans le jeu compilé : premier écran, niveau 5, niveau 10, route qui quitte le parc](captures/parkings/jeu.jpg)
 
 - La carte réserve l’emprise finale dès le premier niveau, sans l’annoncer à l’écran.
 - La route se courbe de part et d’autre, à distance des bâtiments. Sa partie droite couvre le parking et l’arrêt de la navette.

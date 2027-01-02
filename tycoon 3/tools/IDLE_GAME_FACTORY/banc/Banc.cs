@@ -14,13 +14,32 @@ static class Banc
     static string Ecrire(object o) => JsonSerializer.Serialize(o, new JsonSerializerOptions { IncludeFields = true });
     static ParkState Copie(ParkState s) => JsonSerializer.Deserialize<ParkState>(JsonSerializer.Serialize(s, Json), Json);
 
+#if !ECONOMIE_SEULE
+    // Retirer l'option sur une copie de la carte sans demander ses nouveaux
+    // champs aux anciens moteurs avec lesquels le banc doit encore compiler.
+    internal static ParkSpec SansPromenade(ParkSpec site)
+    {
+        var plan = JsonSerializer.SerializeToNode(site, Json).AsObject();
+        plan.Remove("strollEvery");
+        plan.Remove("strollExtraSeconds");
+        foreach (var n in plan["nodes"].AsArray()) n.AsObject().Remove("rejoinPlusOne");
+        return plan.Deserialize<ParkSpec>(Json);
+    }
+#endif
+
     static int Main(string[] a)
     {
         Console.OutputEncoding = Console.OutputEncoding.CodePage == 65001 ? Console.OutputEncoding : new System.Text.UTF8Encoding(false);
 #if ECONOMIE_SEULE
-        if (a[0] == "eprouver")
+        if (a[0] == "eprouver" || a[0] == "circuler" || a[0] == "cycle-visiteurs")
         {
             Console.Error.WriteLine("Paquet figé en mode économie seule. Les épreuves nécessitent le moteur associé au banc.");
+            return 2;
+        }
+#elif PAQUET_FIGE
+        if (a[0] == "circuler" || a[0] == "cycle-visiteurs")
+        {
+            Console.Error.WriteLine("Paquet figé. Le cycle actuel des familles exige le moteur du socle.");
             return 2;
         }
 #endif
@@ -29,11 +48,17 @@ static class Banc
         {
             "tarifer" => Tarifer(site, double.Parse(a[2]), double.Parse(a[3]), a.Length > 4 ? double.Parse(a[4]) : 1),
             "jouer" => Jouer(site, double.Parse(a[2])),
+            "achats" => Achats(site),
             "minute" => PremiereMinute(site),
-            "occuper" => Occuper(site),
+            "occuper" => Occuper(site, prechauffage: a.Length > 2 ? int.Parse(a[2]) : 600,
+                mesure: a.Length > 3 ? int.Parse(a[3]) : 480),
             "charge" => Occuper(site, true),
 #if !ECONOMIE_SEULE
             "eprouver" => Epreuves.Tout(site, Copie),
+#if !PAQUET_FIGE
+            "circuler" => Flux.Tout(site, Copie, a.Length > 2 && a[2] == "complet"),
+            "cycle-visiteurs" => Flux.CycleCourt(site, Copie),
+#endif
 #endif
             _ => throw new ArgumentException(a[0])
         };
@@ -65,6 +90,28 @@ static class Banc
         l.Sort((x, y) => x.Rang.CompareTo(y.Rang));
         return l;
     }
+
+    // Le parc d'un joueur ordinaire au moment où son parking atteint ce niveau. Un cran de plus : tout est acheté.
+    internal static void Vieillir(ParkSpec s, ParkState etat, int niveau)
+    {
+        etat.visitors.Clear();
+        etat.cars.Clear();
+        foreach (var a in Ordre(s))
+        {
+            if (a.Quoi == Upgrade.Parking && a.Cran >= niveau) break;
+            if (a.Quoi == Upgrade.Level) etat.facilities[a.Index].level = a.Cran + 1;
+            else if (a.Quoi == Upgrade.Speed) etat.facilities[a.Index].speed = a.Cran + 2;
+            else if (a.Quoi == Upgrade.Fare) etat.facilities[a.Index].fare = a.Cran + 2;
+            else if (a.Quoi == Upgrade.Zone) etat.zones = a.Index + 1;
+            else etat.parkingLevel = a.Cran + 1;
+        }
+        foreach (var f in etat.facilities) { f.lanes = Array.Empty<long>(); f.boardAt = f.runUntil = f.finishAt = f.readyAt = 0; f.draining = false; }
+        etat.parkingAt = 0;
+        // La navette vient de repartir : une mesure ne commence pas au milieu d'un arrêt.
+        etat.shuttleAt = etat.tick - 20 * ParkSession.Hz;
+    }
+
+    internal static ParkSession Ouvrir(this ParkSpec site) => site.OpenForVisitors();
 
     static int Rond(double v)
     {
@@ -167,6 +214,7 @@ static class Banc
         public int achats, achats3, perdus, complet, visiteursMax, chevauchements, marche;
         public double[] zones;
         public Dictionary<string, double> usage = new Dictionary<string, double>();
+        public object sondageOccupation;
         public List<string> erreurs = new List<string>();
         public double secheresseA;
         public List<double[]> courbe = new List<double[]>();
@@ -187,6 +235,13 @@ static class Banc
             return ParkSession.OpenForVisitors(site);
 #endif
         return new ParkSession(site);
+    }
+
+    static int Achats(ParkSpec s)
+    {
+        var profil = Joueurs.Single(j => j.nom == "actif");
+        var ouverture = Copie(s.OpenForVisitors().State);
+        return Partie(s, ouverture, profil.nom, profil.pas, 180.0 / 3600, court: true).achats3;
     }
 
     static object Jouer(ParkSpec s, double heuresMax)
@@ -219,8 +274,10 @@ static class Banc
     }
 
     // Parc au maximum, dix minutes pour se remplir puis huit de mesure.
-    static object Occuper(ParkSpec s, bool diagnostic = false)
+    static object Occuper(ParkSpec s, bool diagnostic = false, int prechauffage = 600, int mesure = 480)
     {
+        if (prechauffage <= 0 || mesure <= 0 || (diagnostic && (prechauffage != 600 || mesure != 480)))
+            throw new ArgumentException("Durée de sondage invalide");
         var etat = new ParkSession(s).State;
         etat.visitors.Clear();
         etat.cars.Clear();
@@ -235,8 +292,8 @@ static class Banc
             f.lanes = Array.Empty<long>();
         }
         var j = new ParkSession(s, etat);
-        for (int k = 0; k < 600 * ParkSession.Hz; k++) j.Step();
-        if (!diagnostic) return Occupation(j, 480);
+        for (int k = 0; k < prechauffage * ParkSession.Hz; k++) j.Step();
+        if (!diagnostic) return Occupation(j, mesure);
 
         // Aucune fermeture artificielle, aucune jauge reconstruite. Ne garder
         // que les mesures directement accessibles sur ce moteur.
@@ -284,6 +341,37 @@ static class Banc
         var u = new Dictionary<string, double> { ["_marche"] = Math.Round(marche / releves, 2), ["_file"] = Math.Round(file / releves, 2) };
         for (int i = 0; i < n; i++) if (j.State.facilities[i].level > 0) { u[j.Site.facilities[i].id] = Math.Round(occupe[i] / releves, 2); if (j.Takes(i) >= 0) u["_manque_" + j.Site.facilities[i].id] = Math.Round(manque[i] / releves, 2); }
         return u;
+    }
+
+    // Même fenêtre que l'usage arrondi, sans avancer le moteur une seconde fois.
+    // Une présence peut chevaucher une borne et un service finir entre deux relevés.
+    static void MesurerOccupation(ParkSession j, Bilan b)
+    {
+        const int stabilisation = 600, duree = 480;
+        for (int k = 0; k < stabilisation * ParkSession.Hz; k++) j.Step();
+        int avant = j.State.served, releves = 0, somme = 0;
+        var debut = j.State.facilities.Select(f => f.served).ToArray();
+        var places = Enumerable.Range(0, debut.Length).Select(i => j.Slots(i)).ToArray();
+        var actifs = new int[debut.Length];
+        void Observer()
+        {
+            releves++;
+            // Total indépendant des compteurs par installation, comme dans Reservations.
+            somme += j.Visitors.Count(v => v.phase == Phase.Access || v.phase == Phase.Seated || v.phase == Phase.Ride);
+            for (int i = 0; i < actifs.Length; i++)
+            {
+                actifs[i] += j.Active(i);
+                if (places[i] != j.Slots(i)) places[i] = 0; // capacité variable, moyenne non comparable
+            }
+        }
+        b.usage = Occupation(j, duree, Observer);
+        b.sondageOccupation = new
+        {
+            prechauffage_s = stabilisation, duree_s = duree, releves,
+            services = j.State.served - avant, somme_actifs = somme,
+            installations = Enumerable.Range(0, debut.Length).ToDictionary(i => j.Site.facilities[i].id,
+                i => new { places = places[i], services = j.State.facilities[i].served - debut[i], somme_actifs = actifs[i] })
+        };
     }
 
     static IEnumerable<ParkOffer> Offres(ParkSession j)
@@ -410,7 +498,7 @@ static class Banc
         return vendus * (b.Fare - a.Fare) + Math.Max(0, b.PerMinute - a.PerMinute) * b.Fare * sature + (f.level == 0 ? b.Fare * Math.Min(b.PerMinute, 8) : 0);
     }
 
-    static Bilan Partie(ParkSpec s, ParkState debut, string profil, float pas, double heuresMax)
+    static Bilan Partie(ParkSpec s, ParkState debut, string profil, float pas, double heuresMax, bool court = false)
     {
         var b = new Bilan { profil = profil, pas_s = pas, zones = Enumerable.Repeat(-1.0, s.zones.Length).ToArray() };
         var j = new ParkSession(s, debut);
@@ -494,9 +582,9 @@ static class Banc
         b.etatFinal = new { tempsActif_s = Secondes(Depuis()), zones = j.State.zones, parking = j.State.parkingLevel,
             ouverts = j.OpenCount, ventes = j.State.served, recettes = j.State.earned, solde = j.Coins,
             perdus = j.State.lost, complet = j.State.full, objectifs = j.State.goal, tousAchats = b.fin >= 0 };
+        if (court) return b;
         // l'usage réel de chaque bâtiment, parc complet : le temps d'abord que les visiteurs atteignent la dernière zone
-        for (int k = 0; k < 600 * ParkSession.Hz; k++) j.Step();
-        b.usage = Occupation(j, 480);
+        MesurerOccupation(j, b);
         b.revenuFin = Math.Round(j.IncomePerMinute);
         b.secheresse = secMax; b.secheresse10 = secMax10; b.perdus = j.State.lost; b.complet = j.State.full;
         b.note = Math.Round(1 + j.State.rating * 4, 2); // même échelle que la fiche et le journal Unity
@@ -526,3 +614,4 @@ static class Banc
         }
     }
 }
+

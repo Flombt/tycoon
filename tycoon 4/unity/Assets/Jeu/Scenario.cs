@@ -21,7 +21,7 @@ namespace Thock
         void StartScenario()
         {
             Directory.CreateDirectory(capture); journal.Clear(); Application.logMessageReceived += (m, s, t) => { if (t != LogType.Log) { journal.Add(t + " : " + m + "\n" + s); if (t != LogType.Warning) failures++; } };
-            if (Arg("-suite") == "lent") Sound.Slow = n => { if (n == "kit 0" || n == "achat") System.Threading.Thread.Sleep(2000); }; InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; string suite = Arg("-suite"); StartCoroutine(Guard(suite == "reprise" ? Resume() : suite == "retour" ? Away() : suite == "images" ? Images() : suite == "ajouts" ? Added() : suite == "generations" ? Again() : suite == "gel" ? Freeze() : suite == "retours" ? Returns() : suite == "lent" ? SlowSounds() : suite == "ancienne" ? Old() : suite == "corrections" ? Fixed() : Play()));
+            if (Arg("-suite") == "lent") Sound.Slow = n => { if (n == "kit 0" || n == "achat") System.Threading.Thread.Sleep(2000); }; InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; string suite = Arg("-suite"); StartCoroutine(Guard(suite == "reprise" ? Resume() : suite == "retour" ? Away() : suite == "images" ? Images() : suite == "ajouts" ? Added() : suite == "generations" ? Again() : suite == "gel" ? Freeze() : suite == "retours" ? Returns() : suite == "lent" ? SlowSounds() : suite == "ancienne" ? Old() : suite == "corrections" ? Fixed() : suite == "neuf" ? New() : suite == "textes" ? Texts() : Play()));
         }
         // Une erreur ou un blocage ferme toujours le jeu : jamais de fenêtre laissée ouverte.
         IEnumerator Guard(IEnumerator play)
@@ -88,9 +88,9 @@ namespace Thock
         {
             var kb = Keyboard.current ?? InputSystem.AddDevice<Keyboard>(); LearnLayout();
             yield return Wait(1.3f); yield return Shot("1-accueil");
-            // au premier niveau, le tapis est vide 0,7 s entre deux claviers : on regarde un cycle complet (2,4 s)
-            double moved = 0, last = 0; int id = -1; for (float t = 0; t < 2.5f; t += Time.unscaledDeltaTime) { if (session.items.Count > 0) { var i0 = session.items[0]; if (i0.id == id) moved += i0.s - last; id = i0.id; last = i0.s; } yield return null; }
-            Check("l’usine tourne dès l’écran titre, sans son ni frappe", moved > 1 && !started && audio.played == 0 && strikes == 0, "un clavier avance de " + moved.ToString("0.0") + " en un cycle"); Check("disposition du clavier lue", KeyFor('A') != K.None, "A=" + KeyFor('A') + " Q=" + KeyFor('Q') + " M=" + KeyFor('M') + " " + kb.keyboardLayout);
+            // une partie neuve commence vide, le premier boîtier est posé à 2,8 s : on regarde jusqu'à sa vente
+            double moved = 0, last = 0; int id = -1; for (float t = 0; t < 4.2f; t += Time.unscaledDeltaTime) { if (session.items.Count > 0) { var i0 = session.items[0]; if (i0.id == id) moved += i0.s - last; id = i0.id; last = i0.s; } yield return null; }
+            Check("l’usine tourne dès l’écran titre, sans son ni frappe", moved > 1 && !started && audio.played == 0 && strikes == 0, "le premier clavier avance de " + moved.ToString("0.0")); Check("disposition du clavier lue", KeyFor('A') != K.None, "A=" + KeyFor('A') + " Q=" + KeyFor('Q') + " M=" + KeyFor('M') + " " + kb.keyboardLayout);
             // un mot entier au clavier physique
             string w = session.Word; int before = strikes; foreach (char c in w) { yield return Hit(KeyFor(c)); }
             Check("la première touche lance la partie", started); Check("un mot tapé au clavier est compté", session.state.stats.words == 1, w); Check("chaque frappe compte une fois", strikes - before == w.Length, (strikes - before).ToString()); Check("les sons partent", audio.played >= w.Length, audio.played + " sons");
@@ -253,7 +253,7 @@ namespace Thock
         }
         IEnumerator Fixed()
         {
-            if (Keyboard.current == null) InputSystem.AddDevice<Keyboard>(); LearnLayout(); yield return null; int n0 = session.items.Count; double s0 = n0 > 0 ? session.items[0].s + session.items[0].age : 0; yield return Shot("0-premiere-image"); yield return Wait(0.1f); Check("première image : un clavier est déjà en route", n0 > 0 && session.items.Count > 0 && session.items[0].s + session.items[0].age > s0 && !started && audio.played == 0, n0 + " clavier(s)");
+            if (Keyboard.current == null) InputSystem.AddDevice<Keyboard>(); LearnLayout(); yield return null; int n0 = session.items.Count; double g0 = session.halls[0]; yield return Shot("0-premiere-image"); Check("première image : usine prête et vide", n0 == 0 && g0 < 0.3 && session.state.total == 0 && !started && audio.played == 0, n0 + " clavier, jauge à " + (g0 * 100).ToString("0") + " %");
             string ask = Arg("-screen-width"); if (ask != null && int.Parse(ask) >= 640) Check("la fenêtre garde la taille demandée", Screen.width == int.Parse(ask), ask + " pixels demandés, " + Screen.width + " obtenus, " + W + " × " + H + " points");
             yield return Wait(0.8f); StartTap(); yield return Wait(0.8f); yield return Shot("1-debut");
             // maintenir « Installer »
@@ -287,6 +287,62 @@ namespace Thock
             // le texte de la plus récente des deux copies, tel que l'ancienne version l'a écrit
             string raw = System.IO.Directory.GetFiles(System.IO.Path.Combine(capture, "sauvegarde"), "thock.partie.*.sav").Select(p => System.IO.File.ReadAllText(p)).OrderBy(t => int.Parse(t.Split(' ')[2])).Last(); string Was(string key) => System.Text.RegularExpressions.Regex.Match(raw, "\"" + key + "\":(\\[[^\\]]*\\]|[^,}]*)").Groups[1].Value; double N(string key) => double.Parse(Was(key), System.Globalization.CultureInfo.InvariantCulture);
             bool settings = box.Get("thock.reglages") != null; yield return Wait(0.8f); var s = session.state; Check("ancienne partie relue", "[" + string.Join(",", s.stations) + "]" == Was("stations") && s.gems == N("gems") && s.stats.keys == N("keys") && s.cadence == N("cadence") && s.coins >= N("coins"), "machines " + Was("stations") + ", " + N("gems") + " joyaux, " + N("coins") + " puis " + s.coins + " pièces"); if (settings) Check("anciens réglages relus", prefs.music == 80 && prefs.effects == 70); StartTap(); yield return Wait(0.8f); if (hud.Blocked) yield return Click(hud.spots["ok"]); yield return Wait(0.6f); yield return Shot("15-ancienne"); Check("elle s’enregistre au nouveau passage", Save()); Finish();
+        }
+        // Partie neuve : prête et vide à la première image, puis première matière, première vente ; milieu et maximum, vue normale et vue la plus large.
+        IEnumerator New()
+        {
+            int n0 = session.items.Count; double g0 = session.halls[0], a0 = session.state.active, t0 = session.state.total; yield return Shot("0-premiere-image");
+            Check("partie neuve prête et vide : rien sur le tapis, jauge vide, aucune activité passée", n0 == 0 && g0 < 0.15 && a0 < 0.3 && t0 == 0, n0 + " clavier(s), jauge à " + (g0 * 100).ToString("0") + " %, " + a0.ToString("0.00") + " s simulées, " + t0 + " pièce");
+            double Now() => session.state.active; double born = -1, seen = -1, sold = -1; int shot = 0;
+            while (Now() < 8 && sold < 0) { if (born < 0 && session.items.Count > 0) born = Now(); if (seen < 0 && session.items.Count > 0) { var it = session.items[0]; var q = world.cam.Project(world.On(0, it.s, 1.3)); if (it.landed && it.s > Session.stationAt[0] + 1.6 && q.x > 20 && q.x < viewWorld.w - 20 && q.y > 20 && q.y < viewWorld.h - 20) { seen = Now(); yield return Shot("1-premiere-matiere"); } } if (session.state.stats.sold > 0) sold = Now(); if (shot == 0 && Now() > 1.5) { shot = 1; yield return Shot("1-attente"); } yield return null; }
+            Check("premier boîtier entier à l’écran en moins de 5 s, puis vendu", seen > 0.5 && seen < 5 && sold > seen, "moulé à " + born.ToString("0.00") + " s, visible à " + seen.ToString("0.00") + " s, vendu à " + sold.ToString("0.00") + " s");
+            StartTap(); yield return Wait(1.2f); yield return Shot("2-depart"); void Far() { for (int i = 0; i < 12; i++) world.Zoom(1.4, W / 2, viewWorld.h * 0.5); } Far(); yield return Wait(1.6f); yield return Shot("2-depart-large");
+            // les montants qui s'envolent ne passent jamais sur le texte d'une étiquette ou d'un compteur
+            { int over = 0, shown = 0, hid = fx.covered; string where = ""; for (float t = 0; t < 8; t += Time.unscaledDeltaTime) { yield return null; foreach (var c in fx.Children()) if (c is Txt x && x.style.display.value != DisplayStyle.None && x.resolvedStyle.display != DisplayStyle.None && x.layout.width > 1 && x.text != "") { shown++; var size = x.MeasureTextSize(x.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined) * x.resolvedStyle.scale.value.x; var ink = new Rect(x.worldBound.center - size / 2, size); foreach (var e in new VisualElement[] { hud.guide, hud.next, hud.coins, hud.gems }) if (e.resolvedStyle.display != DisplayStyle.None && e.resolvedStyle.visibility == UnityEngine.UIElements.Visibility.Visible && e.worldBound.Overlaps(ink)) { over++; where = " (" + e.name + " " + e.worldBound + ", montant " + ink + ")"; break; } } }
+              Check("un montant qui s’envole ne recouvre aucune étiquette", over == 0 && shown + fx.covered - hid > 0, over + " images sur " + shown + where + ", effacé " + (fx.covered - hid) + " fois"); }
+            // milieu de partie, puis maximum
+            void Put(int[] st, int cadence, int model, int count) { for (int i = 0; i < 8; i++) session.state.stations[i] = st[i]; session.state.cadence = cadence; session.state.model = model; session.state.halls = count; session.exit = session.ExitTarget(); session.items.Clear(); session.droneLeft = 0; session.state.coins = 1234; world.Bind(session); hud.Build(); }
+            Put(new[] { 12, 4, 0, 0, 0, 0, 0, 0 }, 1, 0, 1); yield return Wait(6); yield return Shot("3-deux-machines");
+            Put(new[] { 60, 45, 26, 12, 3, 0, 0, 0 }, 6, 2, 1); yield return Wait(14); yield return Shot("4-milieu"); { double zx = world.cam.x, zz = world.cam.z; world.auto = false; for (int i = 0; i < 3; i++) world.Zoom(0.75, viewWorld.w * 0.5, viewWorld.h * 0.5); yield return Wait(1.2f); yield return Shot("4-milieu-pres"); world.auto = true; yield return Wait(1); } Far(); yield return Wait(1.6f); yield return Shot("4-milieu-large");
+            SwitchMode("max"); yield return Wait(8); yield return Shot("5-max"); world.auto = false; for (int i = 0; i < 4; i++) world.Zoom(0.75, viewWorld.w * 0.45, viewWorld.h * 0.42); yield return Wait(1.2f); yield return Shot("5-max-pres"); Far(); yield return Wait(1.6f); yield return Shot("5-max-large"); world.auto = true;
+            for (int m = 0; m < 6; m++) { session.state.model = m; foreach (var it in session.items) it.model = m; world.auto = true; yield return Wait(0.8f); yield return Shot("6-modele-" + m); } session.state.model = 5; yield return Perf(); Finish();
+        }
+        // Écart entre le texte dessiné d'un bouton et ce qui l'entoure : icône, autre texte, bord. Texte normal puis agrandi, bonus éteint, prêt puis en cours.
+        IEnumerator Texts()
+        {
+            yield return Wait(0.6f); StartTap(); yield return Wait(0.8f); var bad = new List<string>(); var least = new Dictionary<string, (float, string)>(); int count = 0;
+            Rect Ink(Txt t) { var b = t.worldBound; float w = Mathf.Min(t.MeasureTextSize(t.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x, t.resolvedStyle.whiteSpace == WhiteSpace.Normal ? b.width : 9999); string al = t.resolvedStyle.unityTextAlign.ToString(); float x = al.EndsWith("Left") ? b.xMin : al.EndsWith("Right") ? b.xMax - w : b.center.x - w / 2, h = t.resolvedStyle.fontSize * 0.74f; return al.StartsWith("Upper") ? new Rect(x, b.yMin + 2, w, b.height - 4) : new Rect(x, b.center.y - h / 2, w, h); }
+            void Least(string kind, float gap, string where, float want) { count++; if (!least.TryGetValue(kind, out var v) || gap < v.Item1) least[kind] = (gap, where); if (gap < want) bad.Add(kind + " " + gap.ToString("0.0") + " (" + where + ")"); }
+            // les boutons des halls et du recentrage ne passent pas sous les compteurs
+            void Bars(string state) { var t = hud.root.Q("tools").worldBound; var p = hud.root.Q("purse").worldBound; if (t.width > 1) Least("compteurs", Mathf.Max(p.xMin - t.xMax, t.yMin - p.yMax), state, 4); }
+            void Measure(string state)
+            {
+                // la description d'une ligne reste entre son icône et son bouton
+                foreach (var row in hud.root.Query(className: "row").ToList()) if (row.worldBound.width > 1) { var cap = row.Q(className: "cap"); var buy = row.Q(className: "buy"); foreach (var fact in row.Query(className: "fact").ToList()) foreach (var t in fact.Query<Txt>().ToList()) if (t.text != "" && t.worldBound.width > 1) { var ink = Ink(t); if (cap != null) Least("description", ink.xMin - cap.worldBound.xMax, state + ", « " + t.text + " »", 3); if (buy != null && buy.worldBound.width > 1) Least("description", buy.worldBound.xMin - ink.xMax, state + ", « " + t.text + " »", 3); } }
+                var all = new List<VisualElement>(); void Walk(VisualElement e) { if (e.resolvedStyle.display == DisplayStyle.None) return; if (e is Slab s && (s.act != null || e.ClassListContains("buy") || e.name == "coins")) { all.Add(e); return; } foreach (var c in e.Children()) Walk(c); } Walk(hud.root);
+                foreach (var b in all)
+                {
+                    if (!(b.worldBound.width > 1)) continue; var texts = b.Query<Txt>().ToList().Where(t => t.text != "" && t.resolvedStyle.display != DisplayStyle.None && t.parent.resolvedStyle.display != DisplayStyle.None).ToList(); if (texts.Count == 0) continue; var icons = b.Query<Ico>().ToList().Where(i => i.resolvedStyle.display != DisplayStyle.None && i.parent.resolvedStyle.display != DisplayStyle.None).Select(i => new Rect(i.worldBound.center - i.layout.size / 2, i.layout.size)).ToList(); var box = b.worldBound; var inks = texts.Select(Ink).ToList();
+                    for (int i = 0; i < inks.Count; i++)
+                    {
+                        string where = state + ", « " + string.Join(" ", texts.Select(t => t.text)) + " »"; var r = inks[i]; Least("bord", Mathf.Min(r.xMin - box.xMin, box.xMax - r.xMax), where, 4); Least("haut ou bas", Mathf.Min(r.yMin - box.yMin, box.yMax - r.yMax), where, 3);
+                        float Gap(Rect o) => Mathf.Max(Mathf.Max(o.xMin - r.xMax, r.xMin - o.xMax), Mathf.Max(o.yMin - r.yMax, r.yMin - o.yMax)); foreach (var o in icons) Least("icône", Gap(o), where, 3); for (int j = i + 1; j < inks.Count; j++) Least("autre texte", Gap(inks[j]), where, 2);
+                    }
+                }
+            }
+            foreach (bool large in new[] { false, true })
+            {
+                if (prefs.large != large) { prefs.large = large; SavePrefs(); Rebuild(); yield return Wait(0.3f); }
+                foreach (int state in new[] { 0, 1, 2 })
+                {
+                    string name = (large ? "agrandi" : "normal") + new[] { ", départ", ", bonus prêt", ", bonus en cours et grands prix" }[state]; var st = session.state; st.charge = state == 1 ? 100 : 20; session.frenzy = state == 2 ? 11 : 0; if (state == 2) { SwitchMode("max"); session.unlimited = false; session.state.coins = 987.6e15; session.state.gems = 98765; for (int i = 0; i < 8; i++) session.state.stations[i] = 390 - i * 7; session.state.cadence = 12; session.state.model = 4; session.state.halls = 2; session.state.run = 9e17; session.frenzy = 11; session.droneLeft = 28; } else { session.droneLeft = 28; }
+                    hud.Close(); world.auto = true; world.drone = 1; yield return Wait(0.7f); hud.Refresh(); yield return null; Measure(name); Bars(name); if (state == 2) { session.state.halls = 3; world.auto = false; yield return Wait(0.5f); Bars(name + ", trois halls"); yield return Shot("textes-" + (large ? "grand-" : "") + "halls"); session.state.halls = 2; world.auto = true; yield return Wait(0.3f); } yield return Shot("textes-" + (large ? "grand-" : "") + state + "-usine");
+                    foreach (var t in new[] { "usine", "kits", "buts", "gen", "regl" }) { hud.Show(t); yield return Wait(0.45f); if (state == 2) { session.frenzy = 11; } Measure(name + ", fiche " + t); yield return Shot("textes-" + (large ? "grand-" : "") + state + "-fiche-" + t); }
+                    if (state == 0) { hud.Close(); Confirm("Effacer cette partie ?", "Machines, kits, joyaux et objectifs seront perdus. Les réglages restent.", "Effacer", () => { }); yield return Wait(0.5f); Measure(name + ", question"); hud.CloseModal(); }
+                    if (state == 2) { SwitchMode("partie"); hud.CloseModal(); yield return null; }
+                }
+            }
+            foreach (var p in least) Note("mesure  plus petit écart, " + p.Key + " : " + p.Value.Item1.ToString("0.0") + " points, " + p.Value.Item2); Check("aucun texte de bouton ne touche une icône, un bord ou un autre texte", bad.Count == 0, count + " écarts mesurés, " + bad.Count + " trop petits"); foreach (var b in bad.Distinct().OrderBy(b => b.Length).Take(24)) Note("       " + b); Finish();
         }
         // Mêmes écrans que Tests/captures.py
         IEnumerator Images()

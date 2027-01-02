@@ -1,0 +1,12 @@
+{
+  "titre": "Contrôler les deux formats de l’avis extérieur et y inclure les groupes",
+  "controle": "Les 47 observations du sixième passage couvrent les sept critères. test_demarche invalide une image de groupe remplacée, une référence modifiée, un auteur déclaré comme juge, un point étranger et une phrase répétée dès sa deuxième occurrence.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/niveau-attendu.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/preuves.py",
+    "IDLE_GAME_FACTORY/usine/regard.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_demarche.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_preuves.py"
+  ]
+}

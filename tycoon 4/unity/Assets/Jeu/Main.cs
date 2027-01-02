@@ -36,7 +36,7 @@ namespace Thock
             mode = box.Get("thock.mode") == "essai" ? "essai" : "partie"; LoadSession();
             audio = new Sound(prefs, audioRate = AudioSettings.outputSampleRate); world = new World(session, prefs); deck = new Deck();
             gl = new Renderer(); gl.SetGlyphs(Glyphs.Sheet(Deck.LABELS)); blit = new CommandBuffer { name = "THOCK" }; GetComponent<Camera>().AddCommandBuffer(CameraEvent.AfterEverything, blit);
-            var doc = gameObject.AddComponent<UIDocument>(); doc.panelSettings = panel; var host = doc.rootVisualElement; host.styleSheets.Add(style); host.style.unityFontDefinition = new StyleFontDefinition(Css.Faces[1]); hud = new Hud(this, host); fx = hud.fx;
+            var doc = gameObject.AddComponent<UIDocument>(); doc.panelSettings = panel; var host = doc.rootVisualElement; host.styleSheets.Add(style); host.style.unityFontDefinition = new StyleFontDefinition(Css.Faces[1]); hud = new Hud(this, host); fx = hud.fx; fx.busy = hud.busy;
             FitWindow(); Layout(); hud.Build(); hud.Started(false); SetKit(); LearnLayout(); BindPointer(); InputSystem.onEvent += OnEvent; InputSystem.onDeviceChange += OnDevice; AudioSettings.OnAudioConfigurationChanged += OnAudio; Native.WatchPinch();
         }
         void OnDestroy() { InputSystem.onEvent -= OnEvent; InputSystem.onDeviceChange -= OnDevice; AudioSettings.OnAudioConfigurationChanged -= OnAudio; Sound.Stop(); suspended = true; world?.scene.Dispose(); deck?.scene.Dispose(); gl?.Dispose(); blit?.Dispose(); }
@@ -69,10 +69,8 @@ namespace Thock
         static uint Seed => unchecked((uint)(long)Now);
         void LoadSession()
         {
-            store = new RevisionStore(box, mode); session = store.Load(Session.Open) ?? new Session(Session.Fresh(Seed)); session.unlimited = mode == "essai"; back = mode == "partie" ? session.ReturnFrom(Now) : null; Warm();
+            store = new RevisionStore(box, mode); session = store.Load(Session.Open) ?? new Session(Session.Fresh(Seed)); session.unlimited = mode == "essai"; back = mode == "partie" ? session.ReturnFrom(Now) : null;
         }
-        // Dès la première image, un clavier est en route sur le tapis. Un bonus en cours n'est pas entamé.
-        void Warm() { if (session.frenzy > 0) return; for (double t = 0; t < 0.6; t += Site.STEP) session.Step(); session.Drain(); }
         public bool Save()
         {
             if (mode == "max" || foreign) return false; saveIn = 12; if (mode == "partie") session.state.seen = Math.Max(session.state.seen, Now);
@@ -89,7 +87,7 @@ namespace Thock
             if (m == "max") { var st = Session.Fresh(5); for (int i = 0; i < st.stations.Length; i++) st.stations[i] = 100; st.cadence = Site.CADENCE.max; st.model = Site.MODELS.Length - 1; st.halls = 3; st.gems = 999; foreach (var k in Site.KITS) st.kits[k.id] = 1; session = new Session(st) { unlimited = true }; }   // vitrine : jamais enregistrée
             else LoadSession(); Adopt(); if (back != null && started) Welcome(back);
         }
-        public void Reset() { if (mode == "max") { SwitchMode("partie"); return; } store.Clear(); session = new Session(Session.Fresh(Seed)) { unlimited = mode == "essai" }; Warm(); Adopt(); hud.Close(); Save(); }
+        public void Reset() { if (mode == "max") { SwitchMode("partie"); return; } store.Clear(); session = new Session(Session.Fresh(Seed)) { unlimited = mode == "essai" }; Adopt(); hud.Close(); Save(); }
         public void SavePrefs() { try { box.Set("thock.reglages", prefs.Serialize()); } catch (Exception) { } hud.Large(prefs.large); audio.Volumes(); }
         public string Day() => DateTime.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
@@ -110,10 +108,11 @@ namespace Thock
             for (int i = 0; i < later.Count; i++) if (later[i].at <= clock) { var r = later[i].run; later.RemoveAt(i--); r(); }
             Lap(-1); if (!frozen) stepper.Advance(raw, foreign, session.Step); foreach (var e in session.Drain()) if (started) React(e); else Quiet(e);   // l'usine tourne dès l'écran titre, sans bruit
             Lap(0); var s = session; glow += ((s.frenzy > 0 ? 1 : 0) - glow) * (1 - Math.Exp(-dt * 6)); var inset = new Inset { left = 14, right = 14, top = isShort ? 8 : wide ? 26 : 62, bottom = isShort ? 50 : free < 620 ? 112 : 66 };
+            if (hud.low && !hud.open && !wide && !isShort) inset.top = 116;                 // sous la bande des halls
             if (hud.open && !wide && !isShort) inset.bottom = viewWorld.h - (H - hud.SheetTop) + 12;   // l'usine reste entière au-dessus de la fiche
             world.Update(frozen ? 0 : dt, viewWorld, inset); deck.Update(dt, viewDeck); world.Build(stepper.Alpha); deck.Build(s, kitColors, world.w);
             Lap(1); gl.Begin(world.w, glow); gl.Draw(world.scene, world.cam, Px(viewWorld)); gl.Draw(deck.scene, deck.cam, Px(viewDeck)); gl.Finish();
-            Lap(2); fx.Frame(dt, hud.Blocked); hud.Frame(dt); hud.Flash(dt); Tags(); if ((uiIn -= dt) <= 0) { uiIn = 0.15; hud.Refresh(); } Lap(3);
+            Lap(2); hud.Frame(dt); hud.Flash(dt); Tags(); fx.Frame(dt, hud.Blocked); if ((uiIn -= dt) <= 0) { uiIn = 0.15; hud.Refresh(); } Lap(3);
             if (started && (saveIn -= dt) <= 0) Save(); audio.Warm(); if (started) audio.Pump(s.frenzy > 0);
             // machine trop lente : on baisse la définition plutôt que la cadence
             if (raw < 0.12f) slow = raw > 0.026f ? slow + 1 : Math.Max(0, slow - 2); if (slow > 90 && quality > 0.5f && capture == null) { quality *= 0.75f; slow = 0; Layout(); }

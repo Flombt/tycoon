@@ -43,7 +43,10 @@
 
   TF.site = {
     schema: 2, id: 'trone-et-cie', title: 'Trône & Cie', theme: 'usine de toilettes',
-    startingCoins: 60, offlineLimitSeconds: 7200, offlineRate: 0.2, warmSeconds: 106, beltSpeed: 2.4,
+    startingCoins: 60, offlineLimitSeconds: 7200, offlineRate: 0.2, warmSeconds: 0, beltSpeed: 2.4,
+    // Le rythme des camions. ouverture : secondes avant la première presse et le premier camion ; ecart : irrégularité des arrivées ;
+    // plein, vide : attente allongée quand il ne reste qu’une porte, raccourcie sinon ; sejour : secondes à quai, tirées au sort pour chaque camion.
+    trafic: { ouverture: 1.5, avance: 88, ecart: 0.25, plein: 1, vide: 0.75, sejour: [110, 180] },
     eventName: 'Fourgon du plombier', groupName: 'Commande du festival',
     zones: [
       { id: 'atelier', label: 'L’Atelier', cost: 0, needOpen: 0 },

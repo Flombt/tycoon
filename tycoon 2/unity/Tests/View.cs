@@ -77,6 +77,7 @@ namespace Vallee
             var site = SiteMap.Make();
             var cam = new CameraRig();
             foreach (var f in site.facilities) for (int l = 1; l <= f.levels.Length; l++) e.Upload(f.id + "-" + l, Models.Building(f, l));
+            foreach (string n in new[] { "Chez Noël", "Là-haut sur la montagne", "ÇA VA, L’Île d'Œuvre ?", "Ñandú & Ø 12!" }) e.Upload("nom-" + n.Length, Models.Name(n));
             var a = new Session(site);
             a.state.seed = 77;
             Play(e, cam, a, 900, true, false, true);

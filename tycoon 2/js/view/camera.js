@@ -58,6 +58,14 @@
       const [w, h] = this.half, dx = x - this.x, dz = z - this.z;
       return [((dx * R[0] + dz * R[2]) / w * .5 + .5) * this.width, (.5 - (dx * U[0] + y * U[1] + dz * U[2]) / h * .5) * this.height];
     }
+    // Une voiture touche-t-elle l'écran ? Ses quatre coins et son toit.
+    shows(at, nose, half) {
+      for (const a of [-half, half]) for (const b of [-.75, .75]) for (const y of [0, 1.35]) {
+        const q = this.project(at.x + nose.x * a + nose.z * b, y, at.z + nose.z * a - nose.x * b);
+        if (q[0] >= 0 && q[0] <= this.width && q[1] >= 0 && q[1] <= this.height) return true;
+      }
+      return false;
+    }
     // Amène un point du sol à une hauteur d'écran donnée (0 en haut, 1 en bas).
     frame(x, z, h, at, side) {
       const H = h || this.h, k = ((at === undefined ? .5 : at) - .5) * 2 * H / Math.sin(PITCH), a = -(side || 0) * 2 * H * this.width / this.height;
@@ -103,18 +111,23 @@
     }
   }
   // Où dessiner chaque cadran : jamais sous un bouton (`solid`, en pixels), ni sur un autre cadran. Les cycles d'abord, puis les usagers.
-  T.placeDials = (c, dials, solid) => {
+  // Un cadran suit son client de gauche à droite ; il monte juste assez pour dégager la rangée des employés (`row`), et ne va jamais sur
+  // une enseigne (`signs`).
+  T.placeDials = (c, dials, solid, signs) => {
     const out = [], size = Math.max(6.5, Math.min(11, 160 / c.h));
     if (c.height / 2 / c.h < 11) return out;
-    const free = (x, y, r) => x > r && y > r && x < c.width - r && y < c.height - r && !solid.some(q => Math.hypot(x - clamp(x, q.x0, q.x1), y - clamp(y, q.y0, q.y1)) < r + 2) && !out.some(o => Math.hypot(o.x - x, o.y - y) < o.r + r);
+    const plates = (signs || []).map(q => { const a = c.project(q.x - q.w, q.y0, q.z), b = c.project(q.x + q.w, q.y0, q.z), d = c.project(q.x - q.w, q.y1, q.z), e = c.project(q.x + q.w, q.y1, q.z); return { x0: Math.min(a[0], d[0]), x1: Math.max(b[0], e[0]), y0: Math.min(d[1], e[1]), y1: Math.max(a[1], b[1]) }; });
+    const open = (x, y, r) => !plates.some(q => Math.hypot(x - clamp(x, q.x0, q.x1), y - clamp(y, q.y0, q.y1)) < r + 1);
+    const free = (x, y, r) => open(x, y, r) && x > r && y > r && x < c.width - r && y < c.height - r && !solid.some(q => Math.hypot(x - clamp(x, q.x0, q.x1), y - clamp(y, q.y0, q.y1)) < r + 2) && !out.some(o => Math.hypot(o.x - x, o.y - y) < o.r + r);
     for (const big of [true, false]) for (const o of dials) {
       if (!!o.big !== big) continue;
       const r = big ? size * 1.5 : size, at = [c.project(o.x, o.y, o.z)];
       if (o.low) at.push(c.project(o.low[0], o.low[1], o.low[2]));
+      if (o.row) { const feet = c.project(o.x, o.row.y, o.row.z)[1], head = c.project(o.x, o.row.top, o.row.z)[1]; if (at[0][1] + r > head - 1.5 && at[0][1] - r < feet) at[0][1] = head - 1.5 - r; }
       let done = false;
       for (const [x, y] of at) {
         if (x < 0 || y < 0 || x > c.width || y > c.height) continue;
-        for (const [i, j] of big ? [[0, 0], [0, -2.3], [0, -4.6], [2.3, 0], [-2.3, 0]] : [[0, 0], [0, -2.1]])
+        for (const [i, j] of big ? [[0, 0], [0, -2.3], [0, -4.6], [2.3, 0], [-2.3, 0], [4, 0], [-4, 0]] : [[0, 0], [0, -2.1], [2.1, 0], [-2.1, 0]])
           if (!done && free(x + i * r, y + j * r, r)) { out.push({ x: x + i * r, y: y + j * r, r, t: o.t }); done = true; }
       }
     }

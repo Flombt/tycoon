@@ -78,6 +78,7 @@ namespace Orbitri
             for (int i = 0; i < l.Count; i++)
             {
                 for (int j = 0; j < i; j++) if (Mathf.Sqrt((l[i].x - l[j].x) * (l[i].x - l[j].x) + (l[i].y - l[j].y) * (l[i].y - l[j].y)) < l[i].r + l[j].r) clash = $"deux cadrans en {l[i].x:0};{l[i].y:0}";
+                if (app.Hud.Page == null && !app.Cam.Moved) { var p = app.World.SignCorners(); var q = Around(p); if (l[i].x > q.xMin - l[i].r && l[i].x < q.xMax + l[i].r && l[i].y > q.yMin - l[i].r && l[i].y < q.yMax + l[i].r) { app.Cam.Project(p[2].X, p[2].Y, p[2].Z, out double ax, out double ay); app.Cam.Project(p[3].X, p[3].Y, p[3].Z, out double bx, out double by); double up = Math.Min(by, Math.Min(ay, ay + (by - ay) * Math.Max(0, Math.Min(1, (l[i].x - ax) / (bx - ax))))); if (l[i].y + l[i].r > up) clash = $"sur l'enseigne en {l[i].x:0};{l[i].y:0}"; } }
                 foreach (var b in app.Hud.Blocks()) if (l[i].x > b.xMin - l[i].r && l[i].x < b.xMax + l[i].r && l[i].y > b.yMin - l[i].r && l[i].y < b.yMax + l[i].r) clash = $"sous l'interface en {l[i].x:0};{l[i].y:0}";
             }
         }
@@ -93,6 +94,46 @@ namespace Orbitri
             var r = Seen(what); var s = app.Hud.SheetRect; bool lying = app.Cam.W >= app.Cam.H; float top = lying ? 0 : app.Hud.TopBar, low = lying ? (float)app.Cam.H : s.yMin, right = lying ? s.xMin : (float)app.Cam.W;
             Check("cadrage de la fiche : " + name, r.yMin >= top && r.yMax <= low && r.xMin >= 0 && r.xMax <= right, $"{r.xMin:0} à {r.xMax:0}, {r.yMin:0} à {r.yMax:0}, libre {top:0} à {low:0}");
         }
+        Rect Around(V3[] l) { float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f; foreach (var p in l) { app.Cam.Project(p.X, p.Y, p.Z, out double x, out double y); x0 = Mathf.Min(x0, (float)x); x1 = Mathf.Max(x1, (float)x); y0 = Mathf.Min(y0, (float)y); y1 = Mathf.Max(y1, (float)y); } return Rect.MinMaxRect(x0, y0, x1, y1); }
+        bool Inside(Rect r) => r.xMin >= 0 && r.xMax <= app.Cam.W && r.yMin >= 0 && r.yMax <= app.Cam.H && !app.Hud.Blocks().Any(b => b.Overlaps(r));
+        void Signed(string when) { var r = Around(app.World.SignCorners()); Check("l'enseigne est entière et dégagée " + when, Inside(r), $"{r.width:0} × {r.height:0} px en {r.xMin:0};{r.yMin:0}"); }
+        // Textes des boutons : écart le plus petit avec une icône et avec le bord, en pixels d'interface.
+        static IEnumerable<VisualElement> Under(VisualElement e) { if (e.resolvedStyle.display == DisplayStyle.None || e.resolvedStyle.opacity < .05f) yield break; yield return e; for (int i = 0; i < e.childCount; i++) foreach (var c in Under(e[i])) yield return c; }
+        float tightSide, tightIcon; string tightest; int words; readonly HashSet<string> squeezed = new HashSet<string>();
+        void Texts(string where)
+        {
+            foreach (var b in Every().Where(e => e.Act != null))
+            {
+                var box = b.worldBound; var all = Under(b).ToList(); if (box.width < 1 || box.yMax < 0 || box.yMin > app.Cam.H) continue;
+                if (b.Act == "carnet" && b.Has("planet"))
+                {
+                    foreach (var t in all.OfType<TextElement>().Where(t => !string.IsNullOrWhiteSpace(t.text))) { var size = t.MeasureTextSize(t.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined); float k = t.worldBound.width / Mathf.Max(1, t.layout.width), g = 20.5f - Mathf.Sqrt(size.x * k * size.x * k / 4 + t.resolvedStyle.fontSize * k * .36f * t.resolvedStyle.fontSize * k * .36f); words++; if (g < 2) squeezed.Add($"{where} anneau « {t.text} » {g:0.0}"); }
+                    continue;
+                }
+                var icons = all.OfType<El>().Where(e => e != b && (e.icon != null || e.picture != null)).Select(e => e.worldBound).Where(r => r.width > 6).ToList();
+                foreach (var t in all.OfType<TextElement>().Where(t => !string.IsNullOrWhiteSpace(t.text)))
+                {
+                    var c = t.contentRect; var size = t.MeasureTextSize(t.text, c.width, t.resolvedStyle.whiteSpace == WhiteSpace.Normal ? VisualElement.MeasureMode.AtMost : VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined); var w = t.LocalToWorld(c); var k = w.width / Mathf.Max(1, c.width);
+                    var a = t.resolvedStyle.unityTextAlign; float wide = size.x * k, x = a.ToString().EndsWith("Left") ? w.xMin : a.ToString().EndsWith("Right") ? w.xMax - wide : w.center.x - wide / 2;
+                    float side = Mathf.Min(x - box.xMin, box.xMax - x - wide), icon = 99; foreach (var i in icons) if (i.yMax > w.yMin + 2 && i.yMin < w.yMax - 2) icon = Mathf.Min(icon, Mathf.Max(i.xMin - x - wide, x - i.xMax)); words++;
+                    if (side < tightSide) { tightSide = side; tightest = $"{where} {b.Act} « {t.text} »"; } tightIcon = Mathf.Min(tightIcon, icon);
+                    if (side < 7.5f || icon < 3.5f) squeezed.Add($"{where} {b.Act} « {t.text} » bord {side:0.0} icône {icon:0.0}");
+                }
+            }
+        }
+        IEnumerator Buttons()
+        {
+            tightSide = tightIcon = 99; words = 0; squeezed.Clear();
+            foreach (bool all in new[] { false, true }) foreach (bool big in new[] { false, true }) foreach (bool boost in new[] { false, true })
+            {
+                if (app.Options.big != big) app.Act("flip", "big"); app.Exhibit(all); app.Game.State.Boost = boost ? app.Game.State.Tick + 54000 : 0; app.Hud.Update(); string now = (all ? "max" : "neuf") + (big ? " agrandi" : "") + (boost ? " bonus" : "");
+                foreach (var act in new[] { "close", "usine", "carnet", "gems", "boost", "reglages", "aide", "effacer", "orbite", "epave" }) { app.Act(act, null); yield return Go(24); Texts(now + "/" + act); if (act == "close" || act == "usine") yield return Shot("70-" + now.Replace(' ', '-') + "-" + act); }
+                foreach (int what in new[] { 0, 1, What.Dock, What.Scanner, What.Pad, What.Burner }) { app.Inspect(what); yield return Go(24); Texts(now + "/fiche " + what); }
+                app.Act("close", null); yield return Go(10);
+            }
+            app.Exhibit(false); app.Game.State.Boost = 0; if (app.Options.big) app.Act("flip", "big"); app.Cam.Recenter(true); yield return Go(10);
+            Check("aucun texte de bouton ne touche une icône ni un bord", squeezed.Count == 0, $"{words} textes, bord {tightSide:0.0} px ({tightest}), icône {tightIcon:0.0} px" + string.Concat(squeezed.Take(12).Select(q => "\n    " + q)));
+        }
         void Cost(string what) { Say($"Calcul par image, {what} : {cost / Math.Max(1, costs):0.00} ms en moyenne, {worst:0.0} ms au pire sur {costs}"); cost = worst = costs = 0; }
         IEnumerator Far(string name) { app.Cam.Moved = true; app.Cam.Half = app.Cam.Max; app.Cam.Clamp(); yield return View(name, 60, null); app.Cam.Recenter(true); yield return Go(2); }
         IEnumerator Shot(string name)
@@ -102,13 +143,17 @@ namespace Orbitri
         }
         IEnumerator View(string name, int frames, Action act) { act?.Invoke(); yield return Go(frames); yield return Shot(name); }
 
-        IEnumerator All() { yield return Views(); yield return Played(); }
+        IEnumerator All() { yield return Views(); yield return Buttons(); yield return Played(); }
 
         // ------------------------------------------------------------- mêmes instants que Tests/web.js
         IEnumerator Views()
         {
-            var g0 = app.Game.State; var was = g0.Belt.Select(b => (b.Id, b.S)).ToArray(); yield return Go(2);
-            Check("première image : une machine travaille et des objets avancent", g0.Lines[0].Slots.Any(p => p != null) && was.Count(q => g0.Belt.Any(b => b.Id == q.Id && b.S > q.S)) >= 2, was.Count(q => g0.Belt.Any(b => b.Id == q.Id && b.S > q.S)) + " qui avancent, " + was.Length + " sur le tapis");
+            // partie neuve : la station est prête et vide, puis la première barge est entière à l'écran en moins de cinq secondes
+            var g0 = app.Game.State; yield return Go(2);
+            Check("première image : station prête et vide", g0.Tick < 10 && g0.Belt.Count == 0 && g0.Out.Count == 0 && g0.Lines.All(l => l.Hop.Count == 0 && l.Slots.All(p => p == null)) && g0.Pads.All(p => p.St == 0) && g0.Lines[0].Level == 1, $"pas {g0.Tick}, {g0.Belt.Count} objet(s)");
+            Signed("au départ"); yield return Shot("00-vide");
+            double whole = -1; for (int i = 2; i < 330 && whole < 0; i++) { yield return Go(1); if (app.World.Boats.Count > 0 && Inside(Around(app.World.Boat(0)))) whole = i * DT; }
+            Check("la première barge est entière à l'écran en moins de 5 s", whole >= 0 && whole < 5, $"{whole:0.0} s"); yield return Shot("00-arrivee");
             foreach (var (what, name) in new[] { (0, "presse"), (What.Dock, "quai"), (What.Scanner, "portique"), (What.Pad, "envol"), (What.Burner, "incinérateur") })
             { var r = Seen(what); Check("au départ, tient à l'écran : " + name, r.xMin >= 0 && r.xMax <= app.Cam.W && r.yMin >= app.Hud.TopBar && r.yMax <= app.Cam.H - 70, r.ToString()); }
             Check("échelle de départ lisible", app.Cam.Scale >= 9, $"{app.Cam.Scale:0.0} px par mètre");

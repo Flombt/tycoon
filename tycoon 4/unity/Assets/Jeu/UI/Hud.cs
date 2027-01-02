@@ -171,7 +171,7 @@ namespace Thock
         Slab Row(string id, Color color, string name, Func<Quote> quote, Action<Quote, Ui> paint, string cls = "")
         {
             var r = In(body, new Slab("row" + (cls == "" ? "" : " " + cls))); r.Add(Cap(id, color)); var mid = Div("mid", r); var line = Div("name", mid); var u = new Ui { name = In(line, new Txt(name, "b")), level = In(line, new Txt("", "em")) };
-            u.bar = Div("bar-fill", Div("bar", mid)); var fact = Div("fact", mid); u.line = Div("ligne", fact); u.fact = In(u.line, new Txt()); u.gold = In(fact, new Txt("", "gold"));
+            u.bar = Div("bar-fill", Div("bar", mid)); var fact = Div("fact", mid); u.line = Div("ligne", fact); u.fact = In(u.line, new Txt("", null, true)); u.gold = In(fact, new Txt("", "gold"));
             var b = In(r, new Buy("")); Buyer(b, quote); spots["p:" + id + (cls == "fresh" ? "+" : cls == "later" ? "?" : "")] = b;
             rows.Add(() => { var q = quote(); b.EnableInClassList("off", !q.available); b.EnableInClassList("max", q.cost < 0); u.verb = t => { b.verb.Say(t); if (q.cost < 0) b.price.Say(null, ""); else if (game.session.unlimited) b.price.Say(null, "Offert"); else b.price.Say("coin", Num.Coins(q.cost)); }; paint(q, u); });
             return r;
@@ -195,7 +195,7 @@ namespace Thock
             }
             if (open < ST.Length) nextRow = Row(ST[open].id, Icons.TINTS[open], ST[open].name, () => S().Quote("station", open), (q, u) => { u.verb("Installer"); u.level.Say("Nouveau"); u.fact.Say("+" + Num.Coins(ST[open].value * S().Multiplier) + " par clavier"); }, "fresh");
             Row("model", C("#1c8f88"), "Modèle", () => S().Quote("model"), (q, u) => { int k = S().state.model; var m = Site.MODELS[k]; var x = k + 1 < Site.MODELS.Length ? Site.MODELS[k + 1] : null; u.level.Say(m.name); Width(u.bar, k / (Site.MODELS.Length - 1.0)); u.fact.Say(x != null ? x.name + " : valeur ×" + Num.Decimal(x.mult / m.mult, 1) : "Valeur ×" + Json.Number(m.mult)); u.verb(q.cost < 0 ? "Maximum" : "Concevoir"); });
-            Row("cadence", C("#e2a51c"), "Cadence", () => S().Quote("cadence"), (q, u) => { int k = S().state.cadence; u.level.Say("Niv. " + (k + 1)); Width(u.bar, k / (double)Site.CADENCE.max); double now = 60 / S().Period; u.fact.Say(Num.Decimal(now) + (q.cost < 0 ? " claviers/min" : "")); if (u.line.childCount == 1) { u.line.Add(new Ico(Icons.P["vers"], "vers", "currentColor")); u.line.Add(new Txt()); } u.line.ElementAt(1).style.display = q.cost < 0 ? DisplayStyle.None : DisplayStyle.Flex; ((Txt)u.line.ElementAt(2)).Say(q.cost < 0 ? "" : Num.Decimal(now / Site.CADENCE.ratio) + " claviers/min"); u.verb(q.cost < 0 ? "Maximum" : "Accélérer"); });
+            Row("cadence", C("#e2a51c"), "Cadence", () => S().Quote("cadence"), (q, u) => { int k = S().state.cadence; u.level.Say("Niv. " + (k + 1)); Width(u.bar, k / (double)Site.CADENCE.max); double now = 60 / S().Period; u.fact.Say(Num.Decimal(now) + (q.cost < 0 ? " claviers/min" : "")); if (u.line.childCount == 1) { u.line.Add(new Ico(Icons.P["vers"], "vers", "currentColor")); u.line.Add(new Txt("", null, true)); u.line.ElementAt(1).style.flexShrink = 0; } u.fact.style.flexShrink = q.cost < 0 ? 1 : 0; u.line.ElementAt(1).style.display = q.cost < 0 ? DisplayStyle.None : DisplayStyle.Flex; ((Txt)u.line.ElementAt(2)).Say(q.cost < 0 ? "" : Num.Decimal(now / Site.CADENCE.ratio) + " claviers/min"); u.verb(q.cost < 0 ? "Maximum" : "Accélérer"); });
             Row("halls", C("#7a6bd8"), "Halls", () => S().Quote("halls"), (q, u) => { int h = S().state.halls; u.level.Say(h + " / 3"); Width(u.bar, h / 3.0); u.fact.Say(q.cost < 0 ? "Trois lignes complètes" : "Une ligne complète de plus"); u.verb(q.cost < 0 ? "Maximum" : "Construire"); });
             if (open + 1 < ST.Length) body.Add(new Txt("À venir", "note suite"));
             for (int j = open + 1; j < ST.Length; j++) { int i = j; Row(ST[i].id, Icons.TINTS[i], ST[i].name, () => S().Quote("station", i), (q, u) => { u.verb("Installer"); u.fact.Say("+" + Num.Coins(ST[i].value * S().Multiplier) + " par clavier"); u.gold.Say("Après " + ST[i - 1].name); }, "later"); }
@@ -270,6 +270,7 @@ namespace Thock
             Mark("usine", s.Opened < 8 && s.Quote("station", s.Opened).available || s.Quote("model").available || s.Quote("halls").available || s.Quote("cadence").available); Mark("kits", s.state.gems >= Site.CRATE.cost || s.GiftReady(game.Day())); Mark("buts", s.Claimable > 0); Mark("gen", s.PlatesReady > 0);
             gemTxt.Say(Num.Coins(s.state.gems)); rateTxt.Say(Num.Coins(s.LiveRate) + " /s"); center.style.display = game.world.auto ? DisplayStyle.None : DisplayStyle.Flex; int n = s.state.halls > 1 ? s.state.halls : 0;
             if (halls.childCount != n) { halls.Clear(); for (int j = 0; j < n; j++) { int i = j; var b = In(halls, new Tap("tool", () => { game.Click(); game.world.focus = i; game.world.auto = true; })); b.Add(new Txt((i + 1).ToString(), "b")); spots["hall" + i] = b; } }
+            if (purse.layout.width > 0) { low = tools.layout.width > 0 && tools.layout.xMax + 8 > purse.layout.x; tools.EnableInClassList("bas", low); tools.EnableInClassList("parti", low && open && !wide); }   // trop étroit : halls et recentrage passent sous les compteurs
             for (int i = 0; i < halls.childCount; i++) halls.ElementAt(i).EnableInClassList("on", game.world.focus == i);
         }
 
@@ -313,7 +314,7 @@ namespace Thock
         static bool Acts(VisualElement e) => e is Range || e is Slab s && s.act != null && !(e is Tap t && t.dead);
         static bool Seen(VisualElement e) { for (var p = e; p != null; p = p.parent) if (p.resolvedStyle.display == DisplayStyle.None || p.resolvedStyle.visibility == Visibility.Hidden) return false; return e.worldBound.width > 1; }
         void Collect(VisualElement e, List<VisualElement> list) { if (e.resolvedStyle.display == DisplayStyle.None) return; if (Acts(e) && Seen(e)) list.Add(e); for (int i = 0; i < e.childCount; i++) Collect(e.ElementAt(i), list); }
-        List<VisualElement> Stops() { var list = new List<VisualElement>(); if (Blocked) Collect(modal, list); else foreach (var part in new[] { labels, strip, tools, purse, Visible ? sheet : null, tabs }) if (part != null) Collect(part, list); return list; }
+        List<VisualElement> Stops() { var list = new List<VisualElement>(); if (Blocked) Collect(modal, list); else foreach (var part in new[] { labels, strip, tools.ClassListContains("parti") ? null : tools, purse, Visible ? sheet : null, tabs }) if (part != null) Collect(part, list); return list; }
         public void Point(VisualElement e) { pointed = e; inModal = Blocked; if (e == null) ring.style.display = DisplayStyle.None; else { follow = 0.4f; if (body.contentContainer.Contains(e)) { scrollT = 1; body.ScrollTo(e); } Frame(e); } }
         void Frame(VisualElement e) { var r = e.worldBound; ring.style.display = DisplayStyle.Flex; ring.style.left = r.xMin - 5; ring.style.top = r.yMin - 5; ring.style.width = r.width + 10; ring.style.height = r.height + 10; }
         public void Walk(int step) { var list = Stops(); if (list.Count == 0) return; int i = pointed == null ? -1 : list.IndexOf(pointed); if (pointed != null && i < 0) i = Mathf.Min(pointedAt, list.Count) - (step > 0 ? 1 : 0); i = pointed == null ? (step > 0 ? 0 : list.Count - 1) : ((i + step) % list.Count + list.Count) % list.Count; pointedAt = i; Point(list[i]); }
@@ -334,9 +335,10 @@ namespace Thock
 
         // étiquettes posées sur la scène
         // Place une étiquette au plus près d'un point sans rien recouvrir : ni compteur, ni bouton, ni autre étiquette.
-        readonly List<(double x0, double y0, double x1, double y1)> busy = new List<(double, double, double, double)>();
+        public readonly List<(double x0, double y0, double x1, double y1)> busy = new List<(double, double, double, double)>();
         void Busy(VisualElement a, VisualElement b = null) { if (a == null || a.resolvedStyle.display == DisplayStyle.None || !(a.worldBound.width > 0)) return; Rect p = a.worldBound, q = (b ?? a).worldBound; busy.Add((p.xMin, p.yMin, q.xMax, p.yMax + 4)); }
         public void Busy(double x0, double y0, double x1, double y1) => busy.Add((x0, y0, x1, y1));
+        public bool low;
         public void Free() { busy.Clear(); Busy(gems); Busy(coins); Busy(frenzy); Busy(center); if (halls.childCount > 0) Busy(halls); if (word.childCount > 0) Busy(word.ElementAt(0), word.ElementAt(word.childCount - 1)); }
         public void Place(Slab e, Vector2 q, bool above, View v)
         {

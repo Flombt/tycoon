@@ -1,0 +1,1533 @@
+{
+ "schema": 1,
+ "nom": "Plateau des nuages",
+ "graine": 3116,
+ "maille": 12,
+ "masse": 32,
+ "serre": 0.6,
+ "variation": 0.15,
+ "etendueSousBois": 46,
+ "palette": [
+  {
+   "role": "feuillage",
+   "tons": [
+    "#4F8F8C"
+   ]
+  },
+  {
+   "role": "feuillage2",
+   "tons": [
+    "#86BFA6"
+   ]
+  },
+  {
+   "role": "feuillage3",
+   "tons": [
+    "#C9CBE6"
+   ]
+  },
+  {
+   "role": "palme",
+   "tons": [
+    "#7FB79A"
+   ]
+  },
+  {
+   "role": "plumet",
+   "tons": [
+    "#F6A9BE"
+   ]
+  },
+  {
+   "role": "tronc",
+   "tons": [
+    "#8A6A63"
+   ]
+  },
+  {
+   "role": "tronc_clair",
+   "tons": [
+    "#F4F0F2"
+   ]
+  },
+  {
+   "role": "marque",
+   "tons": [
+    "#5A5470"
+   ]
+  },
+  {
+   "role": "roche",
+   "tons": [
+    "#9AA0C4"
+   ]
+  },
+  {
+   "role": "cassure",
+   "tons": [
+    "#D3D6EA"
+   ]
+  },
+  {
+   "role": "mousse",
+   "tons": [
+    "#8FC6A4"
+   ]
+  },
+  {
+   "role": "herbe",
+   "tons": [
+    "#D9C98C"
+   ]
+  },
+  {
+   "role": "couvre_sol",
+   "tons": [
+    "#A48FD6"
+   ]
+  },
+  {
+   "role": "fleur",
+   "tons": [
+    "#FF9DB4"
+   ]
+  },
+  {
+   "role": "succulente",
+   "tons": [
+    "#7FB3A8"
+   ]
+  },
+  {
+   "role": "bois_mort",
+   "tons": [
+    "#B89B8A"
+   ]
+  }
+ ],
+ "sol": {
+  "prairie": "#A9D8B4",
+  "lande": "#C2D6D2",
+  "nappe": "#8FD0E6",
+  "nappe2": "#6CB0D6",
+  "rive": "#EDE6DE",
+  "sousBois": 0.32,
+  "lisiere": 4.5
+ },
+ "recettes": [
+  {
+   "id": "repere",
+   "rayonMin": 6.5,
+   "rayonMax": 8.5,
+   "reperes": 8,
+   "coeur": [
+    {
+     "m": "massif-a",
+     "poids": 2.0
+    },
+    {
+     "m": "massif-b",
+     "poids": 1.6
+    },
+    {
+     "m": "massif-c",
+     "poids": 0.8
+    }
+   ],
+   "roches": [
+    {
+     "m": "dent-b",
+     "poids": 1.4
+    },
+    {
+     "m": "dent-a",
+     "poids": 1.0
+    },
+    {
+     "m": "bloc-a",
+     "poids": 2.0
+    },
+    {
+     "m": "dalle-a",
+     "poids": 1.0
+    },
+    {
+     "m": "eboulis-a",
+     "poids": 1.4
+    }
+   ],
+   "rochesMin": 3,
+   "rochesMax": 6,
+   "lisiere": [
+    {
+     "m": "epicea-d",
+     "poids": 2.0
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.0
+    }
+   ],
+   "tapis": [
+    {
+     "m": "fleurs-a",
+     "poids": 1.0
+    },
+    {
+     "m": "graminee-b",
+     "poids": 1.0
+    }
+   ],
+   "semis": 0.06,
+   "allonge": 1.25,
+   "espace": 0.8,
+   "presDe": 7,
+   "loinDe": 70,
+   "ecart": 36
+  },
+  {
+   "id": "chaos",
+   "rayonMin": 4,
+   "rayonMax": 7.5,
+   "roches": [
+    {
+     "m": "dent-a",
+     "poids": 1.4
+    },
+    {
+     "m": "dent-b",
+     "poids": 1.4
+    },
+    {
+     "m": "bloc-a",
+     "poids": 1.6
+    },
+    {
+     "m": "bloc-b",
+     "poids": 2.0
+    },
+    {
+     "m": "eboulis-a",
+     "poids": 1.6
+    },
+    {
+     "m": "dalle-b",
+     "poids": 1.0
+    }
+   ],
+   "rochesMin": 5,
+   "rochesMax": 9,
+   "coeur": [
+    {
+     "m": "epicea-d",
+     "poids": 1.0
+    }
+   ],
+   "tapis": [
+    {
+     "m": "graminee-a",
+     "poids": 1.4
+    },
+    {
+     "m": "tapis-b",
+     "poids": 1.2
+    },
+    {
+     "m": "buisson-b",
+     "poids": 0.8
+    }
+   ],
+   "semis": 0.1,
+   "allonge": 1.8,
+   "rare": true
+  },
+  {
+   "id": "epicea-bleu",
+   "rayonMin": 3.5,
+   "rayonMax": 6.5,
+   "coeur": [
+    {
+     "m": "epicea-a",
+     "poids": 2.0
+    },
+    {
+     "m": "epicea-b",
+     "poids": 2.6
+    },
+    {
+     "m": "epicea-e",
+     "poids": 1.5
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "epicea-d",
+     "poids": 3.0
+    },
+    {
+     "m": "epicea-c",
+     "poids": 1.0,
+     "taille": 0.75
+    }
+   ],
+   "tapis": [
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "fleurs-a",
+     "poids": 1.8
+    },
+    {
+     "m": "fougere-a",
+     "poids": 1.0
+    },
+    {
+     "m": "buisson-b",
+     "poids": 0.7
+    }
+   ],
+   "semis": 0.12,
+   "espace": 0.74,
+   "allonge": 1.7
+  },
+  {
+   "id": "bouleaux-brume",
+   "rayonMin": 3.5,
+   "rayonMax": 6.5,
+   "coeur": [
+    {
+     "m": "bouleau-a",
+     "poids": 3.0
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 2.4
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "bouleau-c",
+     "poids": 2.4
+    },
+    {
+     "m": "buisson-c",
+     "poids": 1.2
+    }
+   ],
+   "tapis": [
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "fleurs-a",
+     "poids": 1.8
+    },
+    {
+     "m": "fougere-a",
+     "poids": 1.0
+    },
+    {
+     "m": "buisson-b",
+     "poids": 0.7
+    }
+   ],
+   "semis": 0.12,
+   "espace": 0.74,
+   "allonge": 2.1
+  },
+  {
+   "id": "rosee",
+   "rayonMin": 3,
+   "rayonMax": 5.5,
+   "coeur": [
+    {
+     "m": "tamaris-a",
+     "poids": 2.0
+    },
+    {
+     "m": "tamaris-c",
+     "poids": 1.6
+    },
+    {
+     "m": "tamaris-b",
+     "poids": 1.4
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "buisson-c",
+     "poids": 1.6
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1.0
+    }
+   ],
+   "tapis": [
+    {
+     "m": "fleurs-a",
+     "poids": 3.0
+    },
+    {
+     "m": "tapis-b",
+     "poids": 1.4
+    },
+    {
+     "m": "graminee-b",
+     "poids": 1.0
+    }
+   ],
+   "semis": 0.12,
+   "espace": 0.74,
+   "allonge": 1.5
+  },
+  {
+   "id": "pre-rose",
+   "rayonMin": 3.5,
+   "rayonMax": 7,
+   "tapis": [
+    {
+     "m": "fleurs-a",
+     "poids": 4.0
+    },
+    {
+     "m": "tapis-b",
+     "poids": 1.8
+    },
+    {
+     "m": "graminee-b",
+     "poids": 2.0
+    },
+    {
+     "m": "graminee-a",
+     "poids": 0.6
+    }
+   ],
+   "semis": 0.34,
+   "allonge": 1.9
+  },
+  {
+   "id": "lande-brume",
+   "rayonMin": 3.5,
+   "rayonMax": 7,
+   "tapis": [
+    {
+     "m": "tapis-c",
+     "poids": 2.4
+    },
+    {
+     "m": "tapis-a",
+     "poids": 1.8
+    },
+    {
+     "m": "graminee-a",
+     "poids": 1.4
+    },
+    {
+     "m": "buisson-b",
+     "poids": 1.1
+    },
+    {
+     "m": "buisson-c",
+     "poids": 0.7
+    }
+   ],
+   "semis": 0.3,
+   "allonge": 1.9
+  },
+  {
+   "id": "oree-melee",
+   "rayonMin": 3,
+   "rayonMax": 6,
+   "coeur": [
+    {
+     "m": "epicea-d",
+     "poids": 2.0
+    },
+    {
+     "m": "tamaris-a",
+     "poids": 1.5
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 1.2
+    }
+   ],
+   "lisiere": [
+    {
+     "m": "tamaris-c",
+     "poids": 1.6
+    },
+    {
+     "m": "buisson-c",
+     "poids": 1.4
+    },
+    {
+     "m": "epicea-d",
+     "poids": 1.0
+    }
+   ],
+   "tapis": [
+    {
+     "m": "fleurs-a",
+     "poids": 2.0
+    },
+    {
+     "m": "graminee-b",
+     "poids": 1.6
+    },
+    {
+     "m": "tapis-c",
+     "poids": 1.0
+    }
+   ],
+   "semis": 0.24,
+   "espace": 0.74,
+   "allonge": 1.9
+  }
+ ],
+ "secteurs": [
+  {
+   "id": "entree",
+   "nom": "Entree",
+   "x": 0,
+   "z": -50,
+   "portee": 26,
+   "foret": 0.16,
+   "prairie": 1.1,
+   "lande": 0.06,
+   "angle": 0,
+   "couverture": 1,
+   "isole": 0.46,
+   "tailleMin": 0.84,
+   "tailleMax": 1.22,
+   "densiteRaccord": 0.85,
+   "bois": [
+    {
+     "m": "epicea-a",
+     "poids": 2.4
+    },
+    {
+     "m": "epicea-b",
+     "poids": 2.8
+    },
+    {
+     "m": "epicea-e",
+     "poids": 1.6
+    },
+    {
+     "m": "epicea-c",
+     "poids": 1.2
+    },
+    {
+     "m": "bouleau-a",
+     "poids": 0.7
+    }
+   ],
+   "oree": [
+    {
+     "m": "epicea-d",
+     "poids": 2.6
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.6
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 1.0
+    },
+    {
+     "m": "tamaris-c",
+     "poids": 0.5
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-b",
+     "poids": 2.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1.0
+    },
+    {
+     "m": "bloc-c",
+     "poids": 0.5
+    }
+   ],
+   "recettes": [
+    {
+     "m": "rosee",
+     "poids": 2.2
+    },
+    {
+     "m": "pre-rose",
+     "poids": 3.0
+    },
+    {
+     "m": "bouleaux-brume",
+     "poids": 1.0
+    }
+   ],
+   "isoles": [
+    {
+     "m": "tamaris-a",
+     "poids": 1.6
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 1.2
+    },
+    {
+     "m": "bloc-c",
+     "poids": 0.8
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.2
+    },
+    {
+     "m": "fleurs-a",
+     "poids": 1.5
+    },
+    {
+     "m": "buisson-b",
+     "poids": 1.0
+    }
+   ]
+  },
+  {
+   "id": "ouest",
+   "nom": "Ouest",
+   "x": -56,
+   "z": 22,
+   "portee": 38,
+   "foret": 0.5,
+   "prairie": 1.1,
+   "lande": 0.06,
+   "angle": 14,
+   "couverture": 1,
+   "isole": 0.46,
+   "tailleMin": 0.84,
+   "tailleMax": 1.22,
+   "densiteRaccord": 0.85,
+   "bois": [
+    {
+     "m": "bouleau-a",
+     "poids": 2.6
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 2.2
+    },
+    {
+     "m": "epicea-b",
+     "poids": 1.1
+    },
+    {
+     "m": "epicea-d",
+     "poids": 1.0
+    }
+   ],
+   "oree": [
+    {
+     "m": "bouleau-c",
+     "poids": 3.0
+    },
+    {
+     "m": "tamaris-c",
+     "poids": 1.0
+    },
+    {
+     "m": "epicea-d",
+     "poids": 1.0
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 1.0
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-b",
+     "poids": 2.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1.0
+    },
+    {
+     "m": "bloc-c",
+     "poids": 0.5
+    }
+   ],
+   "recettes": [
+    {
+     "m": "bouleaux-brume",
+     "poids": 2.6
+    },
+    {
+     "m": "pre-rose",
+     "poids": 2.0
+    },
+    {
+     "m": "chaos",
+     "poids": 0.9
+    }
+   ],
+   "isoles": [
+    {
+     "m": "bouleau-b",
+     "poids": 2.0
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.4
+    },
+    {
+     "m": "bloc-b",
+     "poids": 1.0
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.2
+    },
+    {
+     "m": "fleurs-a",
+     "poids": 1.5
+    },
+    {
+     "m": "buisson-b",
+     "poids": 1.0
+    }
+   ]
+  },
+  {
+   "id": "coeur",
+   "nom": "Coeur",
+   "x": 3,
+   "z": 56,
+   "portee": 24,
+   "foret": 0.18,
+   "prairie": 1.1,
+   "lande": 0.06,
+   "angle": 0,
+   "couverture": 1,
+   "isole": 0.46,
+   "tailleMin": 0.84,
+   "tailleMax": 1.22,
+   "densiteRaccord": 0.85,
+   "bois": [
+    {
+     "m": "epicea-a",
+     "poids": 2.4
+    },
+    {
+     "m": "epicea-b",
+     "poids": 2.8
+    },
+    {
+     "m": "epicea-e",
+     "poids": 1.6
+    },
+    {
+     "m": "epicea-c",
+     "poids": 1.2
+    },
+    {
+     "m": "bouleau-a",
+     "poids": 0.7
+    }
+   ],
+   "oree": [
+    {
+     "m": "epicea-d",
+     "poids": 2.6
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.6
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 1.0
+    },
+    {
+     "m": "tamaris-c",
+     "poids": 0.5
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-b",
+     "poids": 2.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1.0
+    },
+    {
+     "m": "bloc-c",
+     "poids": 0.5
+    }
+   ],
+   "recettes": [
+    {
+     "m": "rosee",
+     "poids": 2.0
+    },
+    {
+     "m": "pre-rose",
+     "poids": 1.6
+    },
+    {
+     "m": "oree-melee",
+     "poids": 2.2
+    },
+    {
+     "m": "epicea-bleu",
+     "poids": 0.8
+    }
+   ],
+   "isoles": [
+    {
+     "m": "epicea-d",
+     "poids": 2.0
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 1.0
+    },
+    {
+     "m": "bloc-c",
+     "poids": 1.0
+    },
+    {
+     "m": "tamaris-c",
+     "poids": 0.7
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.2
+    },
+    {
+     "m": "fleurs-a",
+     "poids": 1.5
+    },
+    {
+     "m": "buisson-b",
+     "poids": 1.0
+    }
+   ]
+  },
+  {
+   "id": "est",
+   "nom": "Est",
+   "x": 62,
+   "z": 28,
+   "portee": 38,
+   "foret": 0.42,
+   "prairie": 1.1,
+   "lande": 0.06,
+   "angle": -8,
+   "couverture": 1,
+   "isole": 0.46,
+   "tailleMin": 0.84,
+   "tailleMax": 1.22,
+   "densiteRaccord": 0.85,
+   "bois": [
+    {
+     "m": "epicea-a",
+     "poids": 2.4
+    },
+    {
+     "m": "epicea-b",
+     "poids": 2.8
+    },
+    {
+     "m": "epicea-e",
+     "poids": 1.6
+    },
+    {
+     "m": "epicea-c",
+     "poids": 1.2
+    },
+    {
+     "m": "bouleau-a",
+     "poids": 0.7
+    }
+   ],
+   "oree": [
+    {
+     "m": "epicea-d",
+     "poids": 2.6
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.6
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 1.0
+    },
+    {
+     "m": "tamaris-c",
+     "poids": 0.5
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-b",
+     "poids": 2.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1.0
+    },
+    {
+     "m": "bloc-c",
+     "poids": 0.5
+    }
+   ],
+   "recettes": [
+    {
+     "m": "oree-melee",
+     "poids": 1.8
+    },
+    {
+     "m": "epicea-bleu",
+     "poids": 1.8
+    },
+    {
+     "m": "chaos",
+     "poids": 1.4
+    },
+    {
+     "m": "lande-brume",
+     "poids": 1.4
+    }
+   ],
+   "isoles": [
+    {
+     "m": "epicea-d",
+     "poids": 2.0
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 1.0
+    },
+    {
+     "m": "bloc-c",
+     "poids": 1.0
+    },
+    {
+     "m": "tamaris-c",
+     "poids": 0.7
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.2
+    },
+    {
+     "m": "fleurs-a",
+     "poids": 1.5
+    },
+    {
+     "m": "buisson-b",
+     "poids": 1.0
+    }
+   ]
+  },
+  {
+   "id": "nord-ouest",
+   "nom": "Nord ouest",
+   "x": -52,
+   "z": 98,
+   "portee": 36,
+   "foret": 0.32,
+   "prairie": 1.1,
+   "lande": 0.06,
+   "angle": 18,
+   "couverture": 1,
+   "isole": 0.46,
+   "tailleMin": 0.84,
+   "tailleMax": 1.22,
+   "densiteRaccord": 0.85,
+   "bois": [
+    {
+     "m": "epicea-a",
+     "poids": 2.4
+    },
+    {
+     "m": "epicea-b",
+     "poids": 2.8
+    },
+    {
+     "m": "epicea-e",
+     "poids": 1.6
+    },
+    {
+     "m": "epicea-c",
+     "poids": 1.2
+    },
+    {
+     "m": "bouleau-a",
+     "poids": 1.6
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 1.4
+    }
+   ],
+   "oree": [
+    {
+     "m": "epicea-d",
+     "poids": 2.6
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.6
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 1.0
+    },
+    {
+     "m": "tamaris-c",
+     "poids": 0.5
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-b",
+     "poids": 2.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1.0
+    },
+    {
+     "m": "bloc-c",
+     "poids": 0.5
+    }
+   ],
+   "recettes": [
+    {
+     "m": "oree-melee",
+     "poids": 2.4
+    },
+    {
+     "m": "epicea-bleu",
+     "poids": 1.2
+    },
+    {
+     "m": "rosee",
+     "poids": 2.2
+    },
+    {
+     "m": "pre-rose",
+     "poids": 1.6
+    },
+    {
+     "m": "lande-brume",
+     "poids": 1.6
+    }
+   ],
+   "isoles": [
+    {
+     "m": "tamaris-a",
+     "poids": 1.2
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.4
+    },
+    {
+     "m": "epicea-d",
+     "poids": 1.4
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.2
+    },
+    {
+     "m": "fleurs-a",
+     "poids": 1.5
+    },
+    {
+     "m": "buisson-b",
+     "poids": 1.0
+    }
+   ]
+  },
+  {
+   "id": "nord",
+   "nom": "Nord",
+   "x": 26,
+   "z": 138,
+   "portee": 36,
+   "foret": 0.24,
+   "prairie": 1.1,
+   "lande": 0.06,
+   "angle": -12,
+   "couverture": 1,
+   "isole": 0.46,
+   "tailleMin": 0.84,
+   "tailleMax": 1.22,
+   "densiteRaccord": 0.85,
+   "bois": [
+    {
+     "m": "epicea-a",
+     "poids": 2.4
+    },
+    {
+     "m": "epicea-b",
+     "poids": 2.8
+    },
+    {
+     "m": "epicea-e",
+     "poids": 1.6
+    },
+    {
+     "m": "epicea-c",
+     "poids": 1.2
+    },
+    {
+     "m": "bouleau-a",
+     "poids": 1.4
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.2
+    }
+   ],
+   "oree": [
+    {
+     "m": "epicea-d",
+     "poids": 2.6
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.6
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 1.0
+    },
+    {
+     "m": "tamaris-c",
+     "poids": 0.5
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-b",
+     "poids": 2.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1.0
+    },
+    {
+     "m": "bloc-c",
+     "poids": 0.5
+    }
+   ],
+   "recettes": [
+    {
+     "m": "oree-melee",
+     "poids": 2.2
+    },
+    {
+     "m": "chaos",
+     "poids": 1.8
+    },
+    {
+     "m": "epicea-bleu",
+     "poids": 1.2
+    },
+    {
+     "m": "lande-brume",
+     "poids": 2.0
+    },
+    {
+     "m": "rosee",
+     "poids": 1.4
+    },
+    {
+     "m": "pre-rose",
+     "poids": 1.2
+    }
+   ],
+   "isoles": [
+    {
+     "m": "dent-b",
+     "poids": 1.0
+    },
+    {
+     "m": "epicea-d",
+     "poids": 2.0
+    },
+    {
+     "m": "bloc-b",
+     "poids": 1.0
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.2
+    },
+    {
+     "m": "fleurs-a",
+     "poids": 1.5
+    },
+    {
+     "m": "buisson-b",
+     "poids": 1.0
+    }
+   ]
+  },
+  {
+   "id": "arriere",
+   "nom": "Arriere",
+   "x": 0,
+   "z": 214,
+   "portee": 72,
+   "foret": 0.44,
+   "prairie": 1.1,
+   "lande": 0.06,
+   "angle": 6,
+   "couverture": 1,
+   "isole": 0.46,
+   "tailleMin": 0.84,
+   "tailleMax": 1.22,
+   "densiteRaccord": 0.85,
+   "bois": [
+    {
+     "m": "epicea-a",
+     "poids": 2.4
+    },
+    {
+     "m": "epicea-b",
+     "poids": 2.8
+    },
+    {
+     "m": "epicea-e",
+     "poids": 1.6
+    },
+    {
+     "m": "epicea-c",
+     "poids": 1.2
+    },
+    {
+     "m": "bouleau-a",
+     "poids": 2.2
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 1.8
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.0
+    }
+   ],
+   "oree": [
+    {
+     "m": "epicea-d",
+     "poids": 2.6
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.6
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 1.0
+    },
+    {
+     "m": "tamaris-c",
+     "poids": 0.5
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-b",
+     "poids": 2.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1.0
+    },
+    {
+     "m": "bloc-c",
+     "poids": 0.5
+    }
+   ],
+   "recettes": [
+    {
+     "m": "oree-melee",
+     "poids": 2.2
+    },
+    {
+     "m": "chaos",
+     "poids": 1.6
+    },
+    {
+     "m": "lande-brume",
+     "poids": 1.8
+    },
+    {
+     "m": "pre-rose",
+     "poids": 1.8
+    },
+    {
+     "m": "rosee",
+     "poids": 1.6
+    },
+    {
+     "m": "epicea-bleu",
+     "poids": 1.0
+    }
+   ],
+   "isoles": [
+    {
+     "m": "tamaris-a",
+     "poids": 1.4
+    },
+    {
+     "m": "dent-b",
+     "poids": 1.0
+    },
+    {
+     "m": "epicea-d",
+     "poids": 1.4
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 1.0
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.2
+    },
+    {
+     "m": "fleurs-a",
+     "poids": 1.5
+    },
+    {
+     "m": "buisson-b",
+     "poids": 1.0
+    }
+   ]
+  },
+  {
+   "id": "vallee",
+   "nom": "Vallee",
+   "x": -4,
+   "z": -150,
+   "portee": 74,
+   "foret": 0.5,
+   "prairie": 1.1,
+   "lande": 0.06,
+   "angle": -6,
+   "couverture": 1,
+   "isole": 0.46,
+   "tailleMin": 0.84,
+   "tailleMax": 1.22,
+   "densiteRaccord": 0.85,
+   "bois": [
+    {
+     "m": "bouleau-a",
+     "poids": 2.6
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 2.2
+    },
+    {
+     "m": "epicea-b",
+     "poids": 1.1
+    },
+    {
+     "m": "epicea-d",
+     "poids": 1.0
+    }
+   ],
+   "oree": [
+    {
+     "m": "epicea-d",
+     "poids": 2.6
+    },
+    {
+     "m": "bouleau-c",
+     "poids": 1.6
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 1.0
+    },
+    {
+     "m": "tamaris-c",
+     "poids": 0.5
+    }
+   ],
+   "sousBois": [
+    {
+     "m": "buisson-b",
+     "poids": 2.0
+    },
+    {
+     "m": "fougere-a",
+     "poids": 2.0
+    },
+    {
+     "m": "buisson-a",
+     "poids": 1.0
+    },
+    {
+     "m": "bloc-c",
+     "poids": 0.5
+    }
+   ],
+   "recettes": [
+    {
+     "m": "rosee",
+     "poids": 2.0
+    },
+    {
+     "m": "bouleaux-brume",
+     "poids": 2.0
+    },
+    {
+     "m": "pre-rose",
+     "poids": 3.0
+    }
+   ],
+   "isoles": [
+    {
+     "m": "epicea-d",
+     "poids": 2.0
+    },
+    {
+     "m": "bouleau-b",
+     "poids": 1.0
+    },
+    {
+     "m": "bloc-c",
+     "poids": 1.0
+    },
+    {
+     "m": "tamaris-c",
+     "poids": 0.7
+    }
+   ],
+   "raccord": [
+    {
+     "m": "graminee-b",
+     "poids": 2.2
+    },
+    {
+     "m": "fleurs-a",
+     "poids": 1.5
+    },
+    {
+     "m": "buisson-b",
+     "poids": 1.0
+    }
+   ]
+  }
+ ],
+ "nappes": [],
+ "reliefs": [
+  {
+   "x": -72,
+   "z": 64,
+   "largeur": 54,
+   "profondeur": 112,
+   "hauteur": 12,
+   "angle": 6
+  },
+  {
+   "x": -20,
+   "z": 164,
+   "largeur": 90,
+   "profondeur": 50,
+   "hauteur": 14,
+   "angle": -8
+  },
+  {
+   "x": 86,
+   "z": 20,
+   "largeur": 56,
+   "profondeur": 80,
+   "hauteur": 8,
+   "angle": 10
+  },
+  {
+   "x": 52,
+   "z": 170,
+   "largeur": 66,
+   "profondeur": 50,
+   "hauteur": 11,
+   "angle": 20
+  }
+ ],
+ "poses": [
+  {
+   "id": "main-ilot-soupe",
+   "m": "buisson-c",
+   "x": 13,
+   "z": 22.8,
+   "r": 40,
+   "s": 0.75
+  }
+ ],
+ "vues": [],
+ "retouches": []
+}

@@ -20,17 +20,26 @@ namespace Vallee
     }
 
     // Où dessiner chaque cadran : jamais sous un bouton (`solid`, en pixels), ni sur un autre cadran. Les cycles d'abord, puis les usagers.
+    // Un cadran suit son client de gauche à droite ; il monte juste assez pour dégager la rangée des employés (`row`), et ne va jamais sur
+    // une enseigne (`signs`).
     public static class DialPlan
     {
         public struct Spot { public double x, y, r, t; }
-        static readonly (double i, double j)[] BIG = { (0, 0), (0, -2.3), (0, -4.6), (2.3, 0), (-2.3, 0) }, SMALL = { (0, 0), (0, -2.1) };
-        public static List<Spot> Place(CameraRig c, List<Dial> dials, List<Area> solid)
+        static readonly (double i, double j)[] BIG = { (0, 0), (0, -2.3), (0, -4.6), (2.3, 0), (-2.3, 0), (4, 0), (-4, 0) }, SMALL = { (0, 0), (0, -2.1), (2.1, 0), (-2.1, 0) };
+        public static List<Spot> Place(CameraRig c, List<Dial> dials, List<Area> solid, List<Plate> signs)
         {
             var spots = new List<Spot>();
             double size = Math.Max(6.5, Math.Min(11, 160 / c.h));
             if (c.height / 2 / c.h < 11) return spots;
+            var plates = new List<Area>();
+            foreach (var q in signs)
+            {
+                var a = c.Project(q.x - q.w, q.y0, q.z); var b = c.Project(q.x + q.w, q.y0, q.z); var d = c.Project(q.x - q.w, q.y1, q.z); var e = c.Project(q.x + q.w, q.y1, q.z);
+                plates.Add(new Area(Math.Min(a.x, d.x), Math.Max(b.x, e.x), Math.Min(d.y, e.y), Math.Max(a.y, b.y)));
+            }
             bool Free(double x, double y, double r)
             {
+                foreach (var q in plates) if (Js.Hypot(x - Js.Clamp(x, q.x0, q.x1), y - Js.Clamp(y, q.y0, q.y1)) < r + 1) return false;
                 if (!(x > r && y > r && x < c.width - r && y < c.height - r)) return false;
                 foreach (var q in solid) if (Js.Hypot(x - Js.Clamp(x, q.x0, q.x1), y - Js.Clamp(y, q.y0, q.y1)) < r + 2) return false;
                 foreach (var o in spots) if (Js.Hypot(o.x - x, o.y - y) < o.r + r) return false;
@@ -47,7 +56,9 @@ namespace Vallee
                 {
                     if (o.big != (pass == 0)) continue;
                     double r = o.big ? size * 1.5 : size;
-                    if (!Try(c.Project(o.x, o.y, o.z), r, o.big, o.t) && o.low is P l) Try(c.Project(l.x, l.y, l.z), r, o.big, o.t);
+                    var at = c.Project(o.x, o.y, o.z);
+                    if (o.row is Row w) { double feet = c.Project(o.x, w.y, w.z).y, head = c.Project(o.x, w.top, w.z).y; if (at.y + r > head - 1.5 && at.y - r < feet) at.y = head - 1.5 - r; }
+                    if (!Try(at, r, o.big, o.t) && o.low is P l) Try(c.Project(l.x, l.y, l.z), r, o.big, o.t);
                 }
             return spots;
         }
@@ -119,6 +130,16 @@ namespace Vallee
         {
             double dx = wx - x, dz = wz - z;
             return (((dx * R.x + dz * R.z) / HalfX * .5 + .5) * width, (.5 - (dx * U.x + wy * U.y + dz * U.z) / h * .5) * height);
+        }
+        // Une voiture touche-t-elle l'écran ? Ses quatre coins et son toit.
+        public bool Shows(P at, P nose, double half)
+        {
+            foreach (double a in new[] { -half, half }) foreach (double b in new[] { -.75, .75 }) foreach (double y in new[] { 0, 1.35 })
+            {
+                var q = Project(at.x + nose.x * a + nose.z * b, y, at.z + nose.z * a - nose.x * b);
+                if (q.x >= 0 && q.x <= width && q.y >= 0 && q.y <= height) return true;
+            }
+            return false;
         }
         // Amène un point du sol à une hauteur d'écran donnée (0 en haut, 1 en bas).
         public void Frame(double wx, double wz, double hh, double at = .5, double side = 0)

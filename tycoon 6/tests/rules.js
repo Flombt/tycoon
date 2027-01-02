@@ -8,6 +8,16 @@
   const ECRANS = [[486, 864, 263.5], [390, 844, 257], [360, 640, 195]];        // largeur, hauteur, haut de la fiche la plus grande
   const doit = (ok, quoi) => { if (!ok) throw new Error(quoi); };
 
+  // Un camion entier entre les compteurs et la barre du bas, à la vue de départ.
+  const dansLaVue = (C, p, w, H) => {
+    const b = C.base(w, H);
+    for (const a of [-2.5, 2.5]) for (const c of [-1, 1]) for (const h of [0, 2.6]) {
+      const dx = p.x + p.dx * a - p.dz * c - C.depart[0], dz = p.z + p.dz * a + p.dx * c - C.depart[1], x = w / 2 + (dx * C.AXES.r[0] + dz * C.AXES.r[2]) * b, y = H / 2 - (dx * C.AXES.u[0] + h * C.AXES.u[1] + dz * C.AXES.u[2]) * b;
+      if (x < 0 || x > w || y < C.HAUT || y > H - C.BAS) return false;
+    }
+    return true;
+  };
+
   // Achète tout au fil de l'eau et surveille chaque image : ni saut, ni pièce perdue, ni superposition, ni blocage.
   function surveiller(j, secondes, acheter) {
     const avant = new Map(), bouge = new Map(), vans = new Map();
@@ -104,7 +114,7 @@
       const j = TF.Session.complete(TF.site); j.showcase = false; j.unlimited = false; j.state.wallet.gems = 77; j.state.boostThrough = j.tick + 900 * HZ; let bruit = 0; j.on(k => { if (k !== 'season') bruit++; });
       doit(j.startSeason() && j.state.season === 1 && j.state.wallet.gems === 77 && j.state.zones === 1 && j.coins === TF.site.startingCoins, 'saison');
       doit(j.income(100) === 150 && !j.startSeason(), 'bonus de saison');
-      doit(j.boostLeft === 900 * HZ, `gains doublés : ${(j.boostLeft / HZ).toFixed(0)} s gardées sur 900`); doit(j.belt.length && j.stock.length && !bruit, `réouverture : ${j.belt.length} pièces sur le tapis, ${bruit} bruits`);
+      doit(j.boostLeft === 900 * HZ, `gains doublés : ${(j.boostLeft / HZ).toFixed(0)} s gardées sur 900`); doit(!j.state.items.length && !j.state.vans.length && !bruit, `réouverture : ${j.state.items.length} pièces, ${bruit} bruits`);
       const n = TF.Session.recommencer(j); doit(n.boostLeft === 900 * HZ && n.state.wallet.gems === 77 && !n.state.season && n.coins === TF.site.startingCoins, 'nouveau départ'); run(j, 60); new TF.Session(TF.site, copy(j.state));
     },
     'une partie reliée deux fois ne s’entend qu’une fois': () => {
@@ -117,10 +127,46 @@
       doit(l[0] === '10 70 true false true false false', 'un seul réglage abîmé : ' + l[0]); doit(l[1] === '100 0 false false false false true', 'valeurs hors bornes : ' + l[1]); doit(l[2] === l[3] && l[3] === l[4] && l[4] === '40 70 false false true false true', 'texte illisible : ' + l[2]);
       return l[5];
     },
-    'première image : le four tourne et un camion roule': () => {
-      const j = new TF.Session(TF.site), four = j.index('four'); let n = 0;
-      for (; n < 10 * HZ; n++) { const roule = j.state.vans.some(v => ![V.WAIT, V.DOCK, V.READY].includes(v.phase) && Math.abs(j.vanPose(v).x + 0.6) < 14); if (!j.state.facilities[four].runUntil || !roule || !j.belt.length) break; j.step(); }
-      doit(n >= 1.5 * HZ, `ensemble pendant ${(n / HZ).toFixed(1)} s`); return `ensemble pendant ${(n / HZ).toFixed(1)} s`;
+    'partie neuve : prête et vide, puis un camion entier à l’écran en moins de 5 secondes': () => {
+      const C = TF.cadrage, j = new TF.Session(TF.site), entier = ECRANS.map(() => 0), servi = TF.site.facilities.map(() => 0), debuts = [], vus = new Set(); let vente = 0;
+      doit(!j.state.items.length && !j.state.vans.length && !j.tick, `${j.state.items.length} pièces et ${j.state.vans.length} camions déjà là`); j.on(k => { if (k === 'sale' && !vente) vente = j.tick; });
+      for (let t = 1; t <= 1200 * HZ; t++) {
+        j.step(); for (const v of j.state.vans) if (!vus.has(v.id)) { vus.add(v.id); debuts.push(t); }
+        if (t <= 30 * HZ) ECRANS.forEach(([w, H], i) => { if (!entier[i] && j.state.vans.some(v => dansLaVue(C, j.vanPose(v), w, H))) entier[i] = t; }); j.state.facilities.forEach((f, i) => { if (!servi[i] && f.served) servi[i] = t; });
+      }
+      doit(entier.every(t => t && t < 5 * HZ), 'camion entier à l’écran : ' + entier.map(t => (t / HZ).toFixed(1)).join(', ') + ' s'); doit(vente && vente < 180 * HZ, `première vente à ${(vente / HZ).toFixed(0)} s`);
+      TF.site.facilities.forEach((f, i) => doit(!f.openLevel || servi[i] && servi[i] < 180 * HZ, `${f.id} : rien avant ${(servi[i] / HZ).toFixed(0)} s`));
+      const e = debuts.slice(1).map((t, i) => t - debuts[i]), ecart = Math.max(...e) - Math.min(...e); doit(ecart >= 5 * HZ, `arrivées trop régulières, ${(ecart / HZ).toFixed(1)} s d'écart`);
+      return `camion à ${entier.map(t => (t / HZ).toFixed(1)).join(', ')} s, première vente à ${(vente / HZ).toFixed(0)} s, ${debuts.length} arrivées espacées de ${(Math.min(...e) / HZ).toFixed(0)} à ${(Math.max(...e) / HZ).toFixed(0)} s`;
+    },
+    'premier achat proposé : gagnant trois minutes plus tard': () => {
+      const suite = achat => { const j = new TF.Session(TF.site); if (achat) doit(j.buy(j.quote('level', j.index('emaillage'))), 'premier achat refusé'); run(j, 180); const g = j.state.earned; run(j, 120); return [g, (j.state.earned - g) / 2]; }, a = suite(false), b = suite(true);
+      doit(b[0] > a[0] && b[1] > a[1], `avec : ${b.join(' puis ')}, sans : ${a.join(' puis ')}`); return `sans achat ${a[0]} pièces puis ${a[1].toFixed(0)}/min, avec ${b[0]} puis ${b[1].toFixed(0)}/min`;
+    },
+    'trente minutes à chaque niveau : les camions arrivent, chargent et repartent': () => {
+      const l = [];
+      for (const [nom, n, quai, zones, graine] of [['1', 1, 1, 1, 11], ['2', 2, 3, 1, 11], ['3', 3, 5, 2, 11], ['5', 5, 8, 3, 11], ['max', 5, 10, 3, 11], ['max bis', 5, 10, 3, 9182], ['petite usine, grand quai', 1, 9, 1, 77]]) {
+        const d = TF.Session.fresh(TF.site); Object.assign(d, { zones, parking: quai, seed: graine, goal: TF.site.goals.length }); d.facilities.forEach((f, i) => { const spec = TF.site.facilities[i]; if (spec.zone < zones) { f.level = Math.max(n, spec.openLevel); f.speed = f.fare = n; } });
+        const j = new TF.Session(copy(TF.site), d, { unlimited: true }), vus = new Map(), ventes = new Map(); let sejour = 0, sans = 0, depuis = 0, departs = 0, bouge = 0, arrete = 0, dit = false;
+        j.on((k, x) => { if (k === 'sale') ventes.set(x.van.id, (ventes.get(x.van.id) || 0) + 1); if (k === 'departure') { departs++; if (!dit) doit(x.van.got > 0, `niveau ${nom} : camion reparti vide`); doit(!x.van.coming && ventes.get(x.van.id) === (x.van.got || undefined), `niveau ${nom} : camion parti avant sa dernière cuvette`); } });
+        for (let t = 1; t <= 1800 * HZ; t++) {
+          if (nom === '3' && t === 900 * HZ) doit(j.buy(j.quote('parking')), 'quai non agrandi');
+          j.step(); let arrivee = false, route = false;
+          for (const v of j.state.vans) { if (!vus.has(v.id)) { vus.set(v.id, 0); arrivee = true; } if (v.phase === V.DOCK || v.phase === V.READY) { if (!vus.get(v.id)) vus.set(v.id, t); sejour = Math.max(sejour, t - vus.get(v.id)); } else route = true; }
+          if (arrivee || j.state.vans.length >= j.dock().bays) depuis = t; if (t > 120 * HZ) sans = Math.max(sans, t - depuis); if (j.state.parkingAt) { arrete++; if (route) bouge++; }
+        }
+        doit(sans <= 45 * HZ, `niveau ${nom} : ${(sans / HZ).toFixed(0)} s sans arrivée malgré une porte libre`); doit(sejour <= 210 * HZ, `niveau ${nom} : camion ${(sejour / HZ).toFixed(0)} s à quai`); if (nom === '3') doit(bouge, 'les travaux du quai arrêtent les camions');
+        // Plus d'argile : les camions emportent ce qui reste, puis tout le monde s'en va.
+        dit = true; j.site.trafic.ouverture = 1e9;
+        let t = 0; while (t < 1800 * HZ && (j.state.items.length || j.state.vans.length)) { if (!j.state.items.length) j.state.nextVanAt = j.tick + 9e5; j.step(); t++; } doit(t <= 900 * HZ, `niveau ${nom} : encore ${j.state.items.length} pièces et ${j.state.vans.length} camions`);
+        l.push(`${nom} : ${departs} départs, attente ${(sans / HZ).toFixed(0)} s, à quai ${(sejour / HZ).toFixed(0)} s, vidée en ${(t / HZ).toFixed(0)} s`);
+      }
+      return l.join(' ; ');
+    },
+    'séjour des camions : tiré à l’arrivée, gardé par la sauvegarde, donné aux anciennes parties': () => {
+      const j = run(riche(), 400); j.state.parking = 6; run(j, 90); const s = copy(j.state), a = s.vans.map(v => v.stay), T = TF.site.trafic.sejour; doit(a.length > 1 && new Set(a).size === a.length && a.every(x => x >= T[0] * HZ && x <= T[1] * HZ), 'séjours : ' + a.join(', '));
+      doit(new TF.Session(TF.site, s).state.vans.every((v, i) => v.stay === a[i]), 'séjour perdu'); const vieux = copy(j.state); vieux.vans.forEach(v => { delete v.stay; }); const k = new TF.Session(TF.site, vieux); doit(k.state.vans.every(v => v.stay === T[0] * HZ), 'ancienne partie sans séjour'); const ids = k.state.vans.map(v => v.id); run(k, 300); doit(!k.state.vans.some(v => ids.includes(v.id)), 'camion d’une ancienne partie resté à quai');
+      const c = TF.yard.bays; for (let i = 1; i < c.length; i++) doit(Math.abs(c[i - 1] - c[i] - 3.4) < 1e-9, 'portes du quai dispersées'); return a.map(x => (x / HZ).toFixed(0)).join(', ') + ' s';
     },
     'file pleine : le départ groupé emmène tout le monde': () => {
       const l = [];
@@ -167,6 +213,47 @@
         j.buy(q); const b = mesure(j); l.push(`${f.id} ${a.toFixed(0)}→${b.toFixed(0)}`); doit(b >= a * 0.93, `${f.id} : ${a.toFixed(0)} → ${b.toFixed(0)}`);
       });
       return l.join(', ');
+    },
+    'personne n’est figé : chaque métier a son geste, deux voisins ne se copient pas, « Mouvements réduits » calme tout': () => {
+      const G = TF.gestes, vec = (g, n, t, c) => { const p = G.pose(g, n, t, c); return [...p.g, ...p.d, p.penche * 2, p.tourne, p.tete, p.pas]; }, ecart = (a, b) => Math.hypot(...a.map((x, k) => x - b[k])), N = 240, noms = new Set(); let plat = 9, copie = 0, calme = 0;
+      TF.site.facilities.forEach((spec, i) => {
+        if (spec.role === 'gate') return; noms.add(G.metier(spec, true)); const places = spec.hidden ? 2 : spec.levels[4].slots;
+        for (const actif of [true, false]) {
+          const g = G.metier(spec, actif), L = Array.from({ length: places }, (_, k) => [false, true].map(c => Array.from({ length: N }, (_, q) => vec(g, spec.hidden ? i + k * 2 : i * 7 + k, 50 + q / 10, c))));
+          const course = l => { let m = 0; for (const a of l) for (let k = 0; k < a.length; k++) m = Math.max(m, Math.max(...l.map(b => Math.abs(a[k] - b[k])))); return m; };
+          L.forEach(([vif, doux], k) => { const a = course(vif.filter((_, q) => q % 8 === 0)), b = course(doux.filter((_, q) => q % 8 === 0)); doit(a > 0.15, `${spec.id} ${k} figé : ${a.toFixed(2)}`); plat = Math.min(plat, a); calme = Math.max(calme, b / a); doit(b < a * 0.6, `${spec.id} ${k} : mouvements réduits ${b.toFixed(2)} contre ${a.toFixed(2)}`);
+            if (k) { const meme = vif.filter((v, q) => ecart(v, L[k - 1][0][q]) < 0.12).length / N; copie = Math.max(copie, meme); doit(meme < 0.1, `${spec.id} ${k} et ${k - 1} : même posture ${(meme * 100).toFixed(0)} % du temps`); } });
+        }
+      });
+      doit(noms.size === 12, noms.size + ' gestes de métier'); return `${noms.size} gestes de métier, course ≥ ${plat.toFixed(2)}, voisins semblables ${(copie * 100).toFixed(0)} % du temps au plus, mouvements réduits ≤ ${(calme * 100).toFixed(0)} %`;
+    },
+    'banc d’essai : le store est baissé pendant l’essai, levé à l’entrée et à la sortie, jusqu’au dernier palier': () => {
+      const l = []; for (let n = 1; n <= 5; n++) {
+        const d = TF.Session.fresh(TF.site); Object.assign(d, { zones: 2, parking: 6 }); d.facilities.forEach((f, i) => { if (TF.site.facilities[i].zone < 2) { f.level = n; f.speed = 1 + n % 5; } }); const j = new TF.Session(TF.site, d, { unlimited: true }), i = j.index('essai'), P = TF.PHASE; let ferme = 0, essais = 0, ouvert = 0;
+        for (let t = 0; t < 400 * HZ; t++) { j.step(); for (const it of j.slotsOf[i]) { if (!it) continue; const k = TF.gestes.store(it, j.tick, false); if (it.phase !== P.WORK) { doit(k === 0, `palier ${n} : store baissé devant une cuvette qui passe`); ouvert++; } else { essais++; if (k === 1) ferme++; } } }
+        doit(essais && ouvert && ferme / essais > 0.75, `palier ${n} : store fermé ${(ferme / essais * 100).toFixed(0)} % de l'essai`); l.push((ferme / essais * 100).toFixed(0) + ' %');
+      }
+      const S = TF.gestes.STORE; for (const [x, z] of TF.GRID) { doit(S.large / 2 < 1.2 - 0.3, 'le store touche la personne voisine'); doit(S.haut - S.bas > 2.2 && x < 9 && z < 9, 'store trop court'); } return 'fermé ' + l.join(', ') + ' de l’essai';
+    },
+    'aucun cadran devant une personne au travail': () => {
+      const C = TF.cadrage, tete = 1.5; let pire = 99, n = 0;
+      for (const [w, H] of ECRANS) { const b = C.base(w, H); for (const z of [1, 1.6, 2.6]) { const ppm = b * z, k = Math.max(0.65, Math.min(1.25, z)), ecr = (x, y, q) => [(x * C.AXES.r[0] + q * C.AXES.r[2]) * ppm, (x * C.AXES.u[0] + y * C.AXES.u[1] + q * C.AXES.u[2]) * ppm];
+        TF.site.facilities.forEach(spec => { const fr = TF.frame(spec), large = spec.lane === 'L' || spec.lane === 'R'; for (let p = 0; p <= 5; p++) {
+          const gens = []; if (p < 5) for (const e of [-1.1, 1.1]) gens.push(['chantier', fr.world(e, p ? 8 : 2.6)]); if (p && spec.role !== 'gate') { if (spec.hidden) for (const e of [-1.5, 1.5]) gens.push(['poste', fr.world(e, 1.75)]); else for (const g of TF.GRID.slice(0, spec.levels[p - 1].slots)) gens.push(['poste', large ? fr.world(g[0], g[1] + 1.2) : fr.world(g[0] + Math.sign(g[0]) * 1.22, g[1])]); }
+          const cadrans = []; if (p < 5) cadrans.push([C.chantier(spec, p), 17 * k]); if (p && spec.batch) cadrans.push([C.cycle(spec, p), 14 * k]);
+          for (const [[u, y, v], r] of cadrans) { const q = fr.world(u, v), c = ecr(q[0], y, q[1]); for (const [quoi, g] of gens) { const a = ecr(g[0], 0, g[1]), h = ecr(g[0], tete, g[1]), d = Math.hypot(Math.max(0, Math.abs(c[0] - a[0]) - 0.34 * ppm), Math.max(0, a[1] - c[1], c[1] - h[1])) - r; n++; pire = Math.min(pire, d); doit(d >= 0, `${spec.id} ${p}, ${quoi} : cadran sur la personne de ${(-d).toFixed(1)} px en ${w} × ${H}, zoom ${z}`); } }
+        } }); } }
+      return `${n} cas, ${pire.toFixed(1)} px au plus près`;
+    },
+    'le fourgon du plombier vient par la route, se gare, repart, sans toucher un camion': () => {
+      const j = new TF.Session(TF.site, null, { unlimited: true }); let g = 9; const r = () => (g = g * 16807 % 2147483647) / 2147483647; Object.assign(j.state, { zones: 3, parking: 10, goal: TF.site.goals.length }); j.state.facilities.forEach(f => { f.level = f.speed = f.fare = 5; }); run(j, 400);
+      const v = new TF.gestes.Visite(false); let la = false, fin = 0, avant = null, pres = 99, visites = 0, etait = '', saut = 0, attente = 0, pire = 0;
+      for (let t = 0; t < 2400 * HZ; t++) {
+        if (t >= fin) { la = !la; fin = t + Math.round((la ? 20 + r() * 55 : 90 + r() * 60) * HZ); } j.step(); const o = j.state.vans.map(x => j.vanPose(x)); v.avancer(1 / HZ, la, (x, z) => o.every(q => Math.hypot(q.x - x, q.z - z) > 4)); const p = v.pose();
+        if (p) { for (const q of o) pres = Math.min(pres, Math.hypot(q.x - p.x, q.z - p.z)); if (avant) saut = Math.max(saut, Math.hypot(p.x - avant.x, p.z - avant.z)); else doit(p.z < -70, 'le fourgon apparaît sur la carte'); } else if (avant) doit(avant.z < -70, 'le fourgon disparaît sur la carte');
+        if (v.etat === 'la' && etait === 'vient') visites++; attente = p && avant && p.x === avant.x && p.z === avant.z && v.etat !== 'la' ? attente + 1 : 0; pire = Math.max(pire, attente); etait = v.etat; avant = p;
+      }
+      doit(visites > 8, visites + ' visites'); doit(saut < 0.6, `saut de ${saut.toFixed(2)} m`); doit(pres > 2.9, `fourgon à ${pres.toFixed(1)} m d'un camion`); doit(pire < 20 * HZ, 'fourgon arrêté ' + pire / HZ + ' s'); doit(new TF.gestes.Visite(true).pose().z === -4.4, 'offre reprise sans fourgon'); return `${visites} visites, ${pres.toFixed(1)} m au plus près, arrêt de ${(pire / HZ).toFixed(1)} s au plus`;
     },
     'une fiche montre tout son sujet, hauteur comprise': () => {
       const C = TF.cadrage, F = TF.site.facilities, l = [];

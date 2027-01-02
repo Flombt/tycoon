@@ -69,7 +69,9 @@ namespace ClesEnMain
             tenu = bas; return Images(2);
         }
         IEnumerator Clic(Vector2 p) { yield return Souris(p, false); yield return Souris(p, true); yield return Souris(p, false); yield return Images(2); }
-        IEnumerator Clic(VisualElement e, string nom) { if (e == null) { Dire(false, nom + " : introuvable"); yield break; } yield return Clic(e.worldBound.center); }
+        IEnumerator Clic(VisualElement e, string nom) { if (e == null) { Dire(false, nom + " : introuvable"); yield break; } yield return Montrer(e); yield return Clic(e.worldBound.center); }
+        // comme une personne : faire défiler la fiche quand le bouton est sous le bord de la fenêtre
+        IEnumerator Montrer(VisualElement e) { if (!j.hud.corps.contentContainer.Contains(e)) yield break; j.hud.corps.ScrollTo(e); yield return Images(2); }
         IEnumerator Touche(Key k) { InputSystem.QueueStateEvent(clavier, new KeyboardState(k)); yield return Images(2); InputSystem.QueueStateEvent(clavier, new KeyboardState()); yield return Images(2); }
         Vector2 Ecran(double x, double y, double z) { j.cam.Ecran(x, y, z, out double px, out double py); return new Vector2((float)px, (float)py); }
         Bouton B(string debut) => j.hud.racine.Query<Bouton>().Where(b => b.a != null && b.a.StartsWith(debut, StringComparison.Ordinal)).First();
@@ -88,7 +90,30 @@ namespace ClesEnMain
                 Dire(r.xMin >= c.xMin - 1 && r.xMax <= c.xMax + 1, nom + " : texte qui déborde « " + t.text + " »"); if (t.resolvedStyle.whiteSpace == WhiteSpace.NoWrap) Dire(Large(t) <= t.contentRect.width + 1.5f, nom + " : texte coupé « " + t.text + " »"); else Dire(t.worldBound.yMax <= c.yMax + 1.5f, nom + " : texte trop haut « " + t.text + " »");
             }
         }
-        IEnumerator Fiche(Page p, string nom) { j.hud.page = null; j.hud.Ouvrir(p); yield return Images(3); Mesurer(nom); }
+        // L'encre de chaque texte d'un bouton, jusqu'au bord visible et à l'icône la plus proche, en points.
+        float ecart = 1e9f; string ecartOu = ""; int ecarts; readonly Dictionary<string, float> serres = new Dictionary<string, float>();
+        static Rect Encre(TextElement t)
+        {
+            var a = Polices.ronde; var c = t.contentRect; var o = t.MeasureTextSize(t.text, c.width + .5f, VisualElement.MeasureMode.AtMost, 0, VisualElement.MeasureMode.Undefined); float s = t.resolvedStyle.fontSize / a.faceInfo.pointSize, haut = 0, bas = 0;
+            foreach (char k in t.text) if (a.characterLookupTable.TryGetValue(k, out var q) && q.glyph != null) { var m = q.glyph.metrics; haut = Math.Max(haut, m.horizontalBearingY); bas = Math.Min(bas, m.horizontalBearingY - m.height); }
+            int al = (int)t.resolvedStyle.unityTextAlign; float x = c.x + (al % 3 == 0 ? 0 : al % 3 == 1 ? (c.width - o.x) / 2 : c.width - o.x), y = c.y + (al / 3 == 0 ? 0 : al / 3 == 1 ? (c.height - o.y) / 2 : c.height - o.y), d = (a.faceInfo.ascentLine - haut) * s, e = (bas - a.faceInfo.descentLine) * s; var w = t.worldBound.position;
+            return new Rect(w.x + x, w.y + y + d, o.x, o.y - d - e);
+        }
+        void Ecarter(VisualElement racine, string nom)
+        {
+            foreach (var b in racine.Query<Bouton>().ToList())
+            {
+                if (float.IsNaN(b.layout.width) || b.layout.width < 1 || b.resolvedStyle.display == DisplayStyle.None) continue; VisualElement fond = b; while (fond.parent != null && fond.resolvedStyle.backgroundColor.a == 0 && fond.resolvedStyle.borderLeftWidth == 0 && fond.resolvedStyle.backgroundImage.texture == null) fond = fond.parent; var B0 = fond.worldBound; var icones = b.Query<Svg>().ToList().Where(i => i.layout.width > 0).Select(i => i.worldBound).ToList();
+                // un texte dans une icône (« ×2 » du ticket) est un dessin
+                foreach (var t in b.Query<TextElement>().ToList())
+                {
+                    if (string.IsNullOrWhiteSpace(t.text) || t.text.Contains("<") || t.GetFirstAncestorOfType<Svg>() != null) continue; var q = Encre(t); void Noter(float d, string quoi) { ecarts++; string ou = "« " + t.text + " » " + quoi; if (d < 6 && (!serres.TryGetValue(ou, out float vu) || d < vu)) serres[ou] = d; if (d < ecart) { ecart = d; ecartOu = nom + " « " + t.text + " » " + quoi; } }
+                    Noter(Math.Min(q.xMin - B0.xMin, B0.xMax - q.xMax), "au bord"); foreach (var i in icones) Noter(Math.Max(Math.Max(i.xMin - q.xMax, q.xMin - i.xMax), Math.Max(i.yMin - q.yMax, q.yMin - i.yMax)), "à l’icône");
+                }
+            }
+        }
+        void Ecarts() { if (ecarts == 0) return; Dire(ecarts > 100 && ecart >= 4, $"texte à {ecart:0.0} px : {ecartOu}"); notes.Add($"texte des boutons : {ecarts} écarts mesurés, {ecart:0.0} px au moins ({ecartOu})" + string.Concat(serres.OrderBy(x => x.Value).Take(8).Select(x => $"\n  {x.Value:0.0} {x.Key}"))); }
+        IEnumerator Fiche(Page p, string nom) { j.hud.page = null; j.hud.Ouvrir(p); yield return Images(3); Mesurer(nom); Ecarter(j.hud.dedans, nom); }
         static readonly (string t, string o)[] PAGES = { ("quartiers", null), ("carnet", "objectifs"), ("carnet", "activite"), ("carnet", "ville"), ("boutique", "pieces"), ("boutique", "couleurs"), ("boost", null), ("reglages", null), ("aide", null), ("effacer", null), ("partir", null) };
         // Le lieu tient entre les compteurs et le titre de la fiche, du toit aux portes.
         void Cadre(int i, string nom)
@@ -112,8 +137,9 @@ namespace ClesEnMain
         IEnumerator Toutes(string quand, bool photos)
         {
             foreach (var (t, o) in PAGES) { yield return Fiche(new Page { t = t, o = o }, quand + " " + t + " " + o); if (photos) { yield return new WaitForSecondsRealtime(.35f); yield return Photo(quand + "-" + t + (o != null ? "-" + o : "")); } }
-            for (int i = -1; i < Site.lieux.Length; i++) if (i < 0 || Site.lieux[i].quartier < j.s.e.quartiers) { j.hud.page = null; j.hud.Voir(i); yield return Images(3); Mesurer(quand + " lieu " + i); Cadre(i, quand + " lieu " + i); if (photos) { yield return new WaitForSecondsRealtime(1.1f); yield return Photo(quand + "-lieu-" + (i < 0 ? "parking" : Site.lieux[i].id)); } }
+            for (int i = -1; i < Site.lieux.Length; i++) if (i < 0 || Site.lieux[i].quartier < j.s.e.quartiers) { j.hud.page = null; j.hud.Voir(i); yield return Images(3); Mesurer(quand + " lieu " + i); Ecarter(j.hud.dedans, quand + " lieu " + i); Cadre(i, quand + " lieu " + i); if (photos) { yield return new WaitForSecondsRealtime(1.1f); yield return Photo(quand + "-lieu-" + (i < 0 ? "parking" : Site.lieux[i].id)); } }
             j.hud.Fermer(); j.cam.Rentrer(); yield return new WaitForSecondsRealtime(.4f);
+            foreach (bool actif in new[] { false, true }) { j.s.e.boost = actif ? j.s.e.tic + 5400 * Session.HZ : 0; j.hud.Poser(); yield return new WaitForSecondsRealtime(.3f); Ecarter(j.hud.bas, quand + " barre" + (actif ? ", gains doublés" : "")); } j.s.e.boost = 0; j.hud.Poser(); yield return Images(2);
         }
         void Grand(bool v) { j.reglages.grand = v; j.Appliquer(); }
 
@@ -123,7 +149,7 @@ namespace ClesEnMain
             // la fenêtre mesure bien, en points, ce que la commande demandait : sinon l'essai « petit écran » n'en serait pas un
             { var a = Environment.GetCommandLineArgs(); int w = Array.IndexOf(a, "-screen-width"), h = Array.IndexOf(a, "-screen-height"); if (w >= 0 && h >= 0) Dire(Math.Abs(j.cam.w - int.Parse(a[w + 1])) < 1 && Math.Abs(j.cam.h - int.Parse(a[h + 1])) < 1, $"taille réelle {j.cam.w}x{j.cam.h} points au lieu de {a[w + 1]}x{a[h + 1]}"); }
             if (part == "graisse") { j.hud.Ouvrir(new Page { t = "carnet", o = "objectifs" }); yield return new WaitForSecondsRealtime(.8f); yield return Photo("graisse"); yield break; } if (part == "vues") { yield return Vues(); yield break; } if (part == "ancienne") { yield return Ancienne(); yield break; } if (part == "intensif") { yield return Intensif(); yield break; } if (part == "" || part == "jeu") yield return Jeu(); if (part == "" || part == "essai") yield return Essai(); if (part == "" || part == "vitrine") yield return Vitrine();
-            Dire(j.son.jouees > 20 && j.son.niveau > 0, "son : " + j.son.jouees + " notes, crête " + j.son.niveau.ToString("0.000")); notes.Add("son : " + j.son.jouees + " notes, crête " + j.son.niveau.ToString("0.000")); notes.Add($"gestes : {reels} par la souris du système, {directs} envoyés à l’interface faute de focus"); notes.Add("durée : " + (Time.realtimeSinceStartup - t0).ToString("0") + " s");
+            Ecarts(); Dire(j.son.jouees > 20 && j.son.niveau > 0, "son : " + j.son.jouees + " notes, crête " + j.son.niveau.ToString("0.000")); notes.Add("son : " + j.son.jouees + " notes, crête " + j.son.niveau.ToString("0.000")); notes.Add($"gestes : {reels} par la souris du système, {directs} envoyés à l’interface faute de focus"); notes.Add("durée : " + (Time.realtimeSinceStartup - t0).ToString("0") + " s");
         }
         // Sens de la profondeur : pixels vers la droite pour 100 de montée.
         void Droite(string quand) { double v = Sens(); Dire(v > 26 && v < 31, "la vue monte vers la droite, " + quand + " : " + v.ToString("0.0")); }
@@ -154,13 +180,17 @@ namespace ClesEnMain
         IEnumerator Jeu()
         {
             var hud = j.hud; hud.Poser(); yield return Images(2); Dire(j.calque.Recouvrements() == 0, "cadrans qui se touchent au départ"); yield return Photo("depart");
+            // une partie neuve s'ouvre vide, et la première voiture est à l'écran en moins de cinq secondes de jeu
+            Dire(j.s.e.ventes == 0 && j.s.e.clients.All(c => c.ph == "trajet" || c.ph == "venir"), "l’agence neuve est vide"); bool Voit(Vehicule v) { if (v.t != "client" || double.IsNaN(v.x)) return false; var p = Ecran(v.x, .8, v.z); return p.x > 30 && p.x < j.cam.w - 30 && p.y > 70 && p.y < j.cam.h - 90; } while (j.s.e.tic < 300 && !j.s.e.vehicules.Any(Voit)) yield return null; Dire(j.s.e.tic < 5.5 * Session.HZ, "première voiture à " + (j.s.e.tic / (double)Session.HZ).ToString("0.0") + " s"); notes.Add("première voiture à l’écran : " + (j.s.e.tic / (double)Session.HZ).ToString("0.0") + " s de jeu"); yield return Photo("premiere-voiture");
             // le premier geste proposé : la bulle ouvre la fiche de l'agence sans rien dépenser
             var bulle = hud.racine.Q(null, "bulle-guide"); Dire(j.guide != null && bulle.resolvedStyle.display == DisplayStyle.Flex, "la bulle du premier achat est visible"); double bourse = j.s.e.pieces; yield return Clic(bulle, "bulle"); Dire(hud.page?.t == "lieu" && hud.page.i == 0 && j.s.e.pieces == bourse, "la bulle ouvre la fiche sans dépenser"); Dire(j.s.Deviser("equipe", 0).refus == "" || j.s.Deviser("equipe", 0).refus == null, "l’achat proposé est possible avec le solde de départ"); yield return new WaitForSecondsRealtime(.5f); hud.Fermer(); j.cam.Rentrer(); yield return new WaitForSecondsRealtime(.7f);
             // une vraie partie : toucher l'agence, vendre, recruter, maintenir, glisser, zoomer
             yield return Clic(Ecran(0, 3, 0)); Dire(hud.page?.t == "lieu" && hud.page.i == 0, "toucher l’agence ouvre sa fiche"); yield return new WaitForSecondsRealtime(1); yield return Photo("depart-agence"); yield return Clic(B("fermer"), "croix"); Dire(hud.page == null, "la croix ferme la fiche"); yield return new WaitForSecondsRealtime(.4f);
             Avancer(150); Dire(j.s.e.ventes > 0, "aucune vente en 150 s"); notes.Add("après 150 s : " + j.s.e.ventes + " ventes, " + j.s.e.pieces + " pièces"); yield return new WaitForSecondsRealtime(.4f); yield return Photo("guide");
-            hud.Voir(0); yield return new WaitForSecondsRealtime(.5f); int eq = j.s.e.equipe; double or = j.s.e.pieces; yield return Clic(B("achat:equipe"), "recruter"); Dire(j.s.e.equipe == eq + 1 && j.s.e.pieces < or, "recruter par un clic");
-            j.s.e.pieces = 60000; hud.Dessiner(true); yield return Images(3); int ho = j.s.e.honoraires; var bh = B("achat:honoraires"); yield return Souris(bh.worldBound.center, false); yield return Souris(bh.worldBound.center, true); yield return new WaitForSecondsRealtime(1.2f); yield return Souris(ou, false); Dire(j.s.e.honoraires >= ho + 3, "maintenir répète l’achat (" + (j.s.e.honoraires - ho) + ")");
+            hud.Voir(0); yield return new WaitForSecondsRealtime(.5f); int eq = j.s.e.equipe, ob = j.s.e.objectif; double or = j.s.e.pieces, prix = j.s.Deviser("equipe", 0).prix, vendu = j.s.e.ventes; yield return Clic(B("achat:equipe"), "recruter");
+            // la prime de l’objectif (500) dépasse le prix (450) et peut tomber dans les mêmes images
+            Dire(j.s.e.equipe == eq + 1, "recruter par un clic"); Dire(j.s.e.ventes != vendu || j.s.e.pieces <= or - prix + (j.s.e.objectif > ob ? Site.objectifs[ob].prime : 0) + 1, "recruter se paie " + prix + " : " + or + " puis " + j.s.e.pieces);
+            j.s.e.pieces = 60000; hud.Dessiner(true); yield return Images(3); int ho = j.s.e.honoraires; var bh = B("achat:honoraires"); yield return Montrer(bh); yield return Souris(bh.worldBound.center, false); yield return Souris(bh.worldBound.center, true); yield return new WaitForSecondsRealtime(1.2f); yield return Souris(ou, false); Dire(j.s.e.honoraires >= ho + 3, "maintenir répète l’achat (" + (j.s.e.honoraires - ho) + ")");
             foreach (string a in new[] { "achat:niveau:0" }) { yield return Clic(B(a), a); Dire(j.s.e.lieux[0].fin != 0, "agrandir l’agence lance un chantier"); } yield return new WaitForSecondsRealtime(.3f); yield return Photo("chantier");
             // tirer la fiche vers le bas
             var ti = hud.racine.Q("poignee").worldBound.center; yield return Souris(ti, false); yield return Souris(ti, true); for (int k = 1; k <= 6; k++) yield return Souris(ti + new Vector2(0, k * 20), true); yield return Souris(ou, false); Dire(hud.page == null, "tirer la fiche vers le bas la ferme"); yield return new WaitForSecondsRealtime(.4f);

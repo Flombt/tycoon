@@ -18,7 +18,7 @@ namespace Orbitri
     public sealed class Job { public long Id, From, Until; public int V; }
     public sealed class Item { public long Id, K, B; public int T, V, F, W; public double S, O; }
     public sealed class Good { public long Id, C, B; public int T; public double U, O; }
-    public sealed class Bay { public int St, Left; public long Until, Next; public int Full = -1; public long Grab = -1; }
+    public sealed class Bay { public int St, Left; public long Until, Next; public int Full = -1, Way = -1; public long Grab = -1; }
     public struct Cargo { public int T; public long At; }
     public sealed class Pad { public int St, N; public long Until, Cash, Last, Next; public List<Cargo> Load = new List<Cargo>(); }
     public sealed class WreckState { public int St, Left; public long Until, Next; }
@@ -52,7 +52,7 @@ namespace Orbitri
                 s.Lines[i] = new LineState { Level = i == 0 ? 1 : 0, Speed = 1, Fare = 1 };
                 s.Lines[i].Slots.Add(null);
             }
-            s.Bays.Add(new Bay { Until = 30 });
+            s.Bays.Add(new Bay { Until = site.Dock.First, Way = site.Dock.Travel });
             s.Pads.Add(new Pad());
             return s;
         }
@@ -104,7 +104,9 @@ namespace Orbitri
             p.Close(']').Open("bays", '[');
             foreach (var b in Bays)
             {
-                p.Open('{').N("st", b.St).N("until", b.Until).N("left", b.Left).N("next", b.Next);
+                p.Open('{').N("st", b.St).N("until", b.Until);
+                if (b.Way >= 0) p.N("way", b.Way);
+                p.N("left", b.Left).N("next", b.Next);
                 if (b.Full >= 0) p.N("full", b.Full);
                 if (b.Grab >= 0) p.N("grab", b.Grab);
                 p.Close('}');
@@ -198,7 +200,7 @@ namespace Orbitri
             s.Bays = n.List("bays").ConvertAll(v =>
             {
                 var b = new Node(v, "quais");
-                return new Bay { St = b.I("st"), Until = b.L("until"), Left = b.I("left"), Next = b.L("next"), Full = b.Has("full") ? b.I("full") : -1, Grab = b.Has("grab") ? b.L("grab") : -1 };
+                return new Bay { St = b.I("st"), Until = b.L("until"), Left = b.I("left"), Next = b.L("next"), Full = b.Has("full") ? b.I("full") : -1, Way = b.Has("way") ? b.I("way") : -1, Grab = b.Has("grab") ? b.L("grab") : -1 };
             });
             s.Pads = n.List("pads").ConvertAll(v =>
             {

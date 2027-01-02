@@ -1,0 +1,10 @@
+{
+  "titre": "Générer le rapport interactif partageable et la grille de reprise",
+  "controle": "15 essais de test_audit en mode courant et isolé. Vérifier les sept fichiers, la grille utilisée par un second projet, le refus de réécrire la référence, les champs locaux et les coordonnées personnelles. Relire le texte avant toute transmission.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-capitalisation/SKILL.md",
+    "IDLE_GAME_FACTORY/usine/__main__.py",
+    "IDLE_GAME_FACTORY/usine/audit.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_audit.py"
+  ]
+}

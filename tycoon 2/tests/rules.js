@@ -16,7 +16,7 @@
     const n = s.site.facilities.length, reserved = new Array(n).fill(0), active = new Array(n).fill(0), away = {};
     for (const v of s.state.visitors) {
       if (v.next >= 0) reserved[v.next]++;
-      if (v.goal >= 0) { if (v.phase === 'marche' || v.phase === 'file') reserved[v.goal]++; else if (v.phase !== 'sortie') active[v.goal]++; }
+      if (v.goal >= 0) { if (v.phase === 'marche' || v.phase === 'file') reserved[v.goal]++; else if (v.phase !== 'sortie' && v.phase !== 'retrait') active[v.goal]++; }
       if (v.car >= 0) away[v.car] = (away[v.car] || 0) + 1;
       need(s.onPath(v), 'visiteur ' + v.id + ' hors des chemins');
       need(s.tick - v.since < 400 * HZ, 'visiteur ' + v.id + ' immobile en ' + v.phase + ' vers ' + v.goal);
@@ -311,28 +311,40 @@
     return 'au plus près ' + least.toFixed(2) + ' m (' + who + '), sortie allongée de ' + slow.toFixed(1) + ' s au plus';
   });
 
-  check('la navette sert toutes ses places à la descente et à la montée, sans surnombre', () => {
+  check('la navette dépose rarement, ramène tous ceux qui attendent et ne s’arrête jamais pour rien', () => {
     const told = [];
+    let least = 1e9;
     site.parking.levels.forEach((l, k) => {
       if (!l.shuttleSeats) return;
       const st = S.fresh(site);
-      st.parkingLevel = st.shuttleLevel = k + 1; st.nextCarAt = 1e9; st.shuttleAt = 20 * HZ; st.goal = site.goals.length;
+      st.parkingLevel = st.shuttleLevel = k + 1; st.nextCarAt = 1e9; st.shuttleAt = 20 * HZ; st.goal = site.goals.length; st.opening = false;
       const s = new S(site, st);
-      for (let n = 0; n < 30; n++) Object.assign(s.newcomer(site.parking.shuttleNode, -1), { paid: true, goal: -1, phase: 'navette', leaving: true });
-      s.restore();
-      let down = 0, up = 0;
-      for (let t = 0; t < l.shuttleSeconds * HZ; t++) {
-        const next = s.state.nextVisitor, before = s.state.visitors.filter(v => v.phase === 'navette').map(v => v.id);
+      let open = false, down = 0, up = 0, before = 0, last = -1e9, drops = 0, empty = 0, full = 0;
+      for (let t = 0; t < 1200 * HZ; t++) {
+        // Trois vagues de retours, plus nombreuses que les places ; le reste du temps, personne n'attend.
+        if (t === 100 * HZ || t === 400 * HZ || t === 800 * HZ) for (let n = 0; n < 35; n++) Object.assign(s.newcomer(site.parking.shuttleNode, -1), { paid: true, goal: -1, phase: 'navette', leaving: true });
+        const next = s.state.nextVisitor, ids = s.state.visitors.filter(v => v.phase === 'navette').map(v => v.id);
         s.step();
-        const came = s.state.nextVisitor - next, here = new Set(s.state.visitors.map(v => v.id)), left = before.filter(id => !here.has(id)).length;
-        const bus = s.shuttle(s.tick * S.STEP);
-        need(!came && !left || bus && Math.abs(bus.at.x - site.parking.shuttleX) < .05, 'niveau ' + (k + 1) + ' : portes ouvertes en roulant');
+        const came = s.state.nextVisitor - next, here = new Set(s.state.visitors.map(v => v.id)), left = ids.filter(id => !here.has(id)).length, bus = s.shuttle(s.tick * S.STEP);
+        const stopped = !!bus && Math.abs(bus.at.x - site.parking.shuttleX) < .05;
+        need(!came && !left || stopped, 'niveau ' + (k + 1) + ' : portes ouvertes en roulant');
+        if (stopped && !open) { down = up = 0; before = ids.length; }
         down += came; up += left;
+        if (came && down === came) { least = Math.min(least, s.tick - last); last = s.tick; drops++; }
+        if (!stopped && open) {
+          if (!down && !up) empty++;
+          need(down <= l.shuttleSeats && (!down || down >= Math.min(l.shuttleSeats, 15) / 2 - 1), 'niveau ' + (k + 1) + ' : ' + down + ' descentes pour ' + l.shuttleSeats + ' places');
+          need(up <= l.shuttleSeats && up >= Math.min(l.shuttleSeats, before), 'niveau ' + (k + 1) + ' : ' + up + ' montées, ' + before + ' attendaient');
+          if (up === l.shuttleSeats) full++;
+        }
+        open = stopped;
       }
-      need(down === l.shuttleSeats && up === l.shuttleSeats, 'niveau ' + (k + 1) + ' : ' + l.shuttleSeats + ' places, ' + down + ' descentes et ' + up + ' montées');
-      told.push(l.shuttleSeats);
+      need(!empty, 'niveau ' + (k + 1) + ' : ' + empty + ' arrêts pour rien');
+      need(drops >= 2 && full >= 2, 'niveau ' + (k + 1) + ' : ' + drops + ' déposes, ' + full + ' retours pleins');
+      told.push(drops);
     });
-    return 'places ' + told.join(', ');
+    need(least >= 180 * HZ, 'deux déposes à ' + (least / HZ).toFixed(0) + ' s');
+    return 'déposes en vingt minutes ' + told.join(', ') + ', jamais à moins de ' + (least / HZ).toFixed(0) + ' s';
   });
 
   check('la chorale garde son programme et ne se fait pas attendre', () => {
@@ -360,7 +372,7 @@
     return 'repart ' + times.map(t => t.toFixed(1)).join(', ') + ' min après la dernière descente';
   });
 
-  check('les gains doublés passent à la saison suivante, et la mise en place n’en consomme pas', () => {
+  check('les gains doublés passent à la saison suivante, et l’ouverture n’en consomme pas', () => {
     const s = S.complete(site, 100);
     s.showcase = s.unlimited = false;
     s.state.coins = 1e6;
@@ -371,7 +383,7 @@
     need(s.startSeason(), 'saison');
     need(s.boostLeft === left && left > 0, 'il restait ' + Math.round(left / HZ) + ' s, il reste ' + Math.round(s.boostLeft / HZ) + ' s');
     need(!s.canBoost(old), 'un devis de l’hiver passé tient encore');
-    need(Object.keys(seen).join() === 'saison', 'la mise en place s’entend : ' + JSON.stringify(seen));
+    need(Object.keys(seen).join() === 'saison', 'l’ouverture s’entend : ' + JSON.stringify(seen));
     const again = S.read(site, s.write());
     need(again.boostLeft === left, 'reprise');
     run(s, 10);
@@ -392,20 +404,178 @@
     return before.length + ' choix avant, ' + after.length + ' juste après, ' + added.size + ' nouveaux dans la minute';
   });
 
-  check('la première image est vivante : une coupe de sapin et une voiture qui roule', () => {
-    const live = s => s.state.visitors.some(v => v.goal >= 0 && v.goal !== s.gate && (v.phase === 'usage' || v.phase === 'assis')) && s.state.cars.some(c => c.phase !== 'garee' && Math.abs(s.carPose(c, s.tick * S.STEP).at.x) < 12);
-    const look = (s, name) => { for (let k = 0; k < 2 * HZ; k++) { need(live(s), name + ' : image vide après ' + (k / HZ).toFixed(1) + ' s'); s.step(); } };
-    look(new S(site), 'partie neuve');
-    let ok = 0;
+  // ---------------------------------------------------------------- mise à jour du 1er janvier 2027
+  check('une partie neuve et un nouvel hiver ouvrent prêts et vides, la première voiture arrive aussitôt', () => {
+    const look = (s, name) => {
+      const t0 = s.tick, cars = [];
+      need(!s.state.visitors.length && !s.state.cars.length && !s.state.served && !s.state.trees || s.state.season > 0, name + ' : déjà joué');
+      need(!s.state.visitors.length && !s.state.cars.length && s.state.facilities.every(f => f.served === 0 && !f.runUntil && f.sales.every(v => !v)), name + ' : pas vide');
+      let whole = 0, known = s.state.nextCar, dry = 0, longest = 0;
+      for (let k = 1; k <= 240 * HZ; k++) {
+        s.step();
+        if (s.state.nextCar > known) { known = s.state.nextCar; cars.push(k / HZ); dry = 0; }
+        if (s.held < site.parking.levels[0].stalls) longest = Math.max(longest, ++dry / HZ); else dry = 0;
+        if (!whole && s.state.cars.some(c => Math.abs(s.carPose(c, s.tick * S.STEP).at.x) < 9)) whole = k / HZ;
+      }
+      need(whole > .3 && whole < 5, name + ' : première voiture après ' + whole.toFixed(1) + ' s');
+      const gaps = cars.slice(1).map((v, k) => v - cars[k]), later = gaps.slice(1);
+      need(cars.length >= 4 && Math.max(...later) - Math.min(...later) > 2 && longest <= 45, name + ' : ' + longest.toFixed(0) + ' s sans arrivée, intervalles ' + gaps.map(v => v.toFixed(0)).join(', '));
+      return whole;
+    };
+    const s = new S(site);
+    need(s.tick === 0 && s.state.coins === site.startingCoins, 'du temps a passé avant la première image');
+    const first = look(s, 'partie neuve');
+    let worst = first;
     for (const seed of [77, 991, 31415, 5, 6, 7]) {
-      const s = S.complete(site, 20);
-      s.showcase = s.unlimited = false;
-      s.state.seed = seed;
-      need(s.startSeason(), 'saison');
-      look(s, 'nouvel hiver, tirage ' + seed);
-      ok++;
+      const w = S.complete(site, 20);
+      w.showcase = w.unlimited = false;
+      w.state.seed = seed;
+      const t = w.tick;
+      need(w.startSeason(), 'saison');
+      need(w.tick === t, 'l’hiver a déjà commencé');
+      worst = Math.max(worst, look(w, 'nouvel hiver, tirage ' + seed));
     }
-    return 'partie neuve et ' + ok + ' nouveaux hivers';
+    return 'au milieu de la route après ' + first.toFixed(1) + ' s, ' + worst.toFixed(1) + ' s au pire sur six hivers';
+  });
+
+  check('sans rien acheter, chaque service ouvert vend avant trois minutes', () => {
+    let worst = 0;
+    for (const seed of [2463534242, 77, 991, 31415]) {
+      const st = S.fresh(site);
+      st.seed = seed;
+      const s = new S(site, st);
+      const open = site.facilities.map((f, i) => i).filter(i => site.facilities[i].openLevel > 0);
+      let t = 0;
+      while (open.some(i => !s.state.facilities[i].served)) { s.step(); need(++t < 180 * HZ, 'tirage ' + seed + ' : ' + open.filter(i => !s.state.facilities[i].served).map(i => site.facilities[i].id) + ' n’a rien vendu'); }
+      worst = Math.max(worst, t / HZ);
+    }
+    return 'dernière première vente à ' + worst.toFixed(0) + ' s';
+  });
+
+  check('le premier achat proposé rapporte plus que de ne rien acheter, et coûte plus que ne laisse un client', () => {
+    const told = [];
+    for (const seed of [2463534242, 77, 991, 31415]) {
+      const earned = buys => {
+        const st = S.fresh(site);
+        st.seed = seed;
+        const s = new S(site, st);
+        run(s, 180);
+        const from = s.state.earned;
+        if (buys) need(s.buy(s.quote('level', at('filet'))), 'achat');
+        run(s, 600);
+        return s.state.earned - from;
+      };
+      const none = earned(false), filet = earned(true);
+      need(filet > none * 1.05, 'tirage ' + seed + ' : ' + filet + ' pièces avec, ' + none + ' sans');
+      told.push('+' + Math.round((filet / none - 1) * 100) + ' %');
+    }
+    const s = new S(site), one = site.facilities[s.gate].fare + site.facilities[at('epicea')].fare;
+    for (const k of ['level', 'speed', 'fare']) site.facilities.forEach((f, i) => { const o = s.quote(k, i); if (f.openLevel || k === 'level' && f.zone === 0) need(o.cost >= one * 1.5, f.id + ' ' + k + ' à ' + o.cost + ' pour ' + one + ' pièces par client'); });
+    return told.join(', ') + ' dans les dix minutes';
+  });
+
+  check('une visite a une fin : rien de nouveau après l’heure, la file se quitte à pied, chaque place se rend une fois', () => {
+    let quits = 0, longest = 0, left = 0;
+    for (const [level, seed] of [[1, 5], [3, 77], [10, 991]]) {
+      const s = level === 10 ? S.complete(site, 300) : (() => { const st = S.fresh(site); st.parkingLevel = st.shuttleLevel = level; st.zones = level > 1 ? 2 : 1; st.facilities.forEach((f, i) => { if (site.facilities[i].zone < st.zones) f.level = Math.max(f.level, level > 1 ? 2 : 1); }); return new S(site, st); })();
+      s.state.seed = seed;
+      const was = new Map();
+      for (let k = 0; k < 1500 * HZ; k++) {
+        s.step();
+        for (const v of s.state.visitors) {
+          const o = was.get(v.id), p = s.where(v).at;
+          if (o) {
+            // Après l'échéance, aucune activité nouvelle : ni réservation, ni file. Le sapin déjà coupé passe encore au filet.
+            if (o.over && v.goal >= 0 && v.goal !== o.goal && site.facilities[v.goal].role !== 'pack' && v.car !== -2) throw new Error('visiteur ' + v.id + ' réserve ' + site.facilities[v.goal].id + ' après sa visite');
+            if (v.phase === 'retrait' || o.phase === 'retrait') { const d = Math.hypot(p.x - o.x, p.z - o.z); need(d < .12, 'un saut de ' + d.toFixed(2) + ' m en quittant la file'); }
+            if (v.phase === 'retrait' && o.phase !== 'retrait') { quits++; need(o.phase === 'file', 'quitte ' + o.phase); }
+          }
+          was.set(v.id, { goal: v.goal, phase: v.phase, over: s.over(v), x: p.x, z: p.z });
+        }
+        if (k % 30 === 0) { const now = new Set(s.state.visitors.map(v => v.id)); for (const id of was.keys()) if (!now.has(id)) { was.delete(id); left++; } for (const v of s.state.visitors) if (v.car !== -2) longest = Math.max(longest, (s.tick - v.born) / HZ / s.visit); }
+        if (k % 150 === 0) sound(s);
+      }
+    }
+    need(quits > 0, 'personne n’a quitté de file');
+    need(longest < 1.9, 'une visite dure ' + longest.toFixed(2) + ' fois sa durée');
+    return left + ' visites finies, ' + quits + ' files quittées, au plus ' + longest.toFixed(2) + ' fois la durée prévue';
+  });
+
+  check('chacun repart dans sa voiture, portière ouverte, et elle attend le dernier', () => {
+    let gone = 0, doors = 0;
+    for (const level of [1, 4, 10]) {
+      const s = level === 10 ? S.complete(site, 100) : (() => { const st = S.fresh(site); st.parkingLevel = st.shuttleLevel = level; return new S(site, st); })(), size = new Map(), back = new Map();
+      for (let k = 0; k < 1200 * HZ; k++) {
+        const before = s.state.visitors.filter(v => v.phase === 'parking'), state = new Map(s.state.cars.map(c => [c.id, c.phase])), known = new Set(s.state.visitors.map(v => v.id));
+        s.step();
+        const here = new Set(s.state.visitors.map(v => v.id));
+        for (const v of before) if (!here.has(v.id)) { back.set(v.car, (back.get(v.car) || 0) + 1); need(s.doorOpen(s.carById.get(v.car)) || s.tick - s.carById.get(v.car).until <= 1, 'monte portière fermée'); doors++; }
+        for (const v of s.state.visitors) if (v.car >= 0 && !known.has(v.id)) { size.set(v.car, (size.get(v.car) || 0) + 1); need(s.doorOpen(s.carById.get(v.car)), 'descend portière fermée'); doors++; }
+        for (const c of s.state.cars) {
+          if (c.phase !== 'garee') need(!s.doorOpen(c), 'roule portière ouverte');
+          if (c.phase === 'part' && state.get(c.id) === 'garee') { gone++; if (size.get(c.id) === c.group) need(back.get(c.id) === c.group, 'voiture ' + c.id + ' part avec ' + back.get(c.id) + ' sur ' + c.group); }
+        }
+      }
+    }
+    need(gone > 60, 'trop peu de départs : ' + gone);
+    return gone + ' départs, ' + doors + ' passages de portière';
+  });
+
+  check('les places se remplissent par rangées continues, et aucune place ouverte ne bouge', () => {
+    const P = site.parking;
+    P.levels.forEach((l, k) => {
+      const open = l.places.map(id => P.spots.find(q => q.id === id)), rows = new Map();
+      if (k) need(P.levels[k - 1].places.every((id, j) => id === l.places[j]), 'niveau ' + (k + 1) + ' : une place a changé');
+      for (const q of open) { if (!rows.has(q.z)) rows.set(q.z, []); rows.get(q.z).push(q); }
+      const list = [...rows.keys()];
+      list.forEach((z, r) => {
+        const row = rows.get(z), xs = row.map(q => q.x).sort((a, b) => a - b);
+        need(new Set(row.map(q => q.nose)).size === 1, 'niveau ' + (k + 1) + ' : deux sens dans une rangée');
+        need(r === list.length - 1 || row.length === P.spots.filter(q => q.z === z).length, 'niveau ' + (k + 1) + ' : une rangée s’ouvre avant que la précédente soit pleine');
+        for (let j = 1; j < xs.length; j++) need(xs[j] - xs[j - 1] < (xs[j - 1] < 0 && xs[j] > 0 ? 5.01 : 2.36), 'niveau ' + (k + 1) + ' : un trou dans la rangée');
+      });
+    });
+    return P.levels.map(l => l.stalls).join(', ') + ' places';
+  });
+
+  check('quand les entrées ferment, tout le monde rentre en moins de quinze minutes', () => {
+    const told = [];
+    for (const level of [1, 5, 10]) {
+      const s = level === 10 ? S.complete(site, 400) : (() => { const st = S.fresh(site); st.parkingLevel = st.shuttleLevel = level; st.zones = level > 1 ? 3 : 1; st.facilities.forEach((f, i) => { if (site.facilities[i].zone < st.zones) f.level = Math.max(f.level, 2); }); const q = new S(site, st); run(q, 500); return q; })(), n = s.state.visitors.length;
+      s.closed = true;
+      let t = 0;
+      while ((s.state.visitors.length || s.state.cars.length) && t < 900) { run(s, 1); t++; }
+      need(!s.state.visitors.length && !s.state.cars.length, 'niveau ' + level + ' : il reste ' + s.state.visitors.length + ' visiteurs et ' + s.state.cars.length + ' voitures');
+      sound(s);
+      told.push(n + ' en ' + (t / 60).toFixed(1) + ' min');
+    }
+    return told.join(', ');
+  });
+
+  if (globalThis.readFile) check('une partie du 31 décembre se rouvre : chacun garde sa place, et le parc continue', () => {
+    const told = [];
+    for (const name of ['depart', 'arret', 'approche']) {
+      const text = readFile('tests/anciennes/' + name + '.json'), old = JSON.parse(text), s = S.read(site, text), busy = old.cars.filter(c => c.phase !== 'part').map(c => c.id + ':' + c.stall).join();
+      need(s.state.coins === old.coins && s.state.visitors.length === old.visitors.length && s.state.cars.filter(c => c.phase !== 'part').map(c => c.id + ':' + c.stall).join() === busy, name + ' : contenu');
+      need(s.state.facilities.every((f, i) => f.level === old.facilities[i].level && f.served === old.facilities[i].served), name + ' : bâtiments');
+      const bus = s.shuttle(s.tick * S.STEP), twin = S.read(site, s.write());
+      need(bus && !!bus.stopped === (name === 'arret'), name + ' : navette');
+      let least = 9, who = '', here = bus.at, sent = 0;
+      const first = new Set(old.visitors.map(v => v.id)), n = s.state.nextVisitor;
+      for (let k = 0; k < 900 * HZ; k++) {
+        s.step();
+        if (k < 120 * HZ) twin.step();
+        if (k === 120 * HZ - 1) need(s.write() === twin.write(), name + ' : la reprise diverge');
+        if (k % 3 === 0) { const c = s.clearance(s.tick * S.STEP); if (c.gap < least) { least = c.gap; who = c.who; } }
+        if (k < 3 * HZ) { const b = s.shuttle(s.tick * S.STEP); need(b && Math.hypot(b.at.x - here.x, b.at.z - here.z) < .5, name + ' : la navette saute'); here = b.at; }
+        if (k % 150 === 0) sound(s);
+      }
+      for (const v of s.state.visitors) if (first.has(v.id)) sent++;
+      need(least > -.02, name + ' : contact de ' + least.toFixed(2) + ' m, ' + who);
+      need(s.state.nextVisitor > n + 20 && sent === 0, name + ' : ' + (s.state.nextVisitor - n) + ' arrivées, ' + sent + ' visiteurs d’avant encore là');
+      told.push(old.visitors.length + ' visiteurs et ' + old.cars.length + ' voitures');
+    }
+    return told.join(' ; ');
   });
 
   say(bad ? bad + ' épreuve(s) en échec' : 'Toutes les épreuves passent.');

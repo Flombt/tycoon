@@ -2,7 +2,7 @@
 (function (T) {
   'use strict';
   const S = T.SITE, R = T.Reseau, X = T.Session, M = T.M, F = T.Forme, Mo = T.Modeles, I = T.instance, IDX = X.IDX;
-  const { A, B, C, D, Z0, S1, S2 } = S.axes, PI = Math.PI;
+  const { A, B, C, D, Z0, S1, S2 } = S.axes, PI = Math.PI, LOTN = R.LOT.nord, LOTS = R.LOT.sud;
   const SAISONS = [
     { feuille: '#6fb544', herbe: '#93c95c', champ: ['#d9cf74', '#a9cc62', '#c7dc7c'] }, { feuille: '#e0903a', herbe: '#b3bf5a', champ: ['#d6b45c', '#b99a4e', '#cfc56d'] },
     { feuille: '#4fa86a', herbe: '#86c46e', champ: ['#cbd789', '#98c873', '#e2d57f'] }, { feuille: '#f0a7bd', herbe: '#9ccf70', champ: ['#e8dc8a', '#b5d67a', '#f1c9d3'] },
@@ -13,21 +13,38 @@
   const HAUTS = ['#e8574b', '#3f8fd0', '#f3b53a', '#52ad72', '#8a62c4', '#f08fb0', '#2fa6a6', '#f7f1e6', '#e07b39', '#44566e'], BAS = ['#3c4a66', '#6a5546', '#2f3a46', '#8b97a8', '#51617a', '#b99a72'];
   const AUTOS = ['#e5574a', '#3c86c6', '#f2f0ea', '#f1b63b', '#59aa7a', '#6f7c8c', '#8e67b8', '#2e3a48', '#e9a3a0', '#5cc0c4'];
   const de = (l, k) => l[k % l.length], alea = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const bois = (x, z) => Math.sin(x * .085 + 1.3) + Math.sin(z * .097 + x * .03 + .4) + Math.sin((x - z) * .051) * .8 + Math.sin(x * .21 - z * .17) * .35;
   const lisse = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  // Ce que fait quelqu'un debout : angle du bras gauche, du bras droit, rotation du corps, petit rebond. Sept gestes, puis deux pour le bureau.
+  const geste = (g, t, h) => {
+    const p = h % 97 * .31, v = .85 + h % 7 * .06, s = (f, d) => Math.sin(t * f * v + p + (d || 0));
+    switch (g) {
+      case 0: return [.06, -.04, s(.9) * .55, 0];                                                       // regarde autour de soi
+      case 1: return [.04, -1.4 + s(5) * .05, -.1 + s(.5) * .14, 0];                                    // consulte son téléphone
+      case 2: { const k = lisse(.1, .6, s(.8)); return [.08 + s(1.2) * .05, -.12 - 1.6 * k, .28 * k + s(.5, 1) * .12, 0]; }             // montre quelque chose
+      case 3: return [.5, .46, s(1.3) * .17, Math.abs(s(1.3)) * .03];                                   // mains dans le dos, se balance
+      case 4: return [-.75 + s(3.1) * .35, -.8 + s(3.7, 1.9) * .35, s(.7) * .22, 0];                    // parle avec les mains
+      case 5: { const k = lisse(.3, .7, s(.6)); return [-.1, -.3 - (2.3 + s(8) * .2) * k, s(.55) * .18 - .1, 0]; }   // salue
+      case 6: { const k = lisse(.55, .9, s(.5)); return [-.2 - 2.5 * k, .16 - 2.8 * k, .05 + s(.6, 2) * .16, .03 * k]; }  // s'étire
+      case 7: return [-1.02 + s(9) * .13, -1.02 + s(10.3, 2) * .13, s(.6) * .12, 0];                    // tape au clavier
+      default: return [-.55, -1.05 + s(2.2) * .28, .08 + s(.45) * .2, 0];                               // écrit, range ses papiers
+    }
+  };
+  const bras = (a, b) => Math.round(a * 100 + 400) * 1000 + Math.round(b * 100 + 400);
   const lin = hex => T.rgb(hex).map(v => Math.pow(v / 255, 1));
 
   class Ville {
     constructor(rendu) {
       this.r = rendu; this.decor = []; this.biens = []; this.suivi = new Map(); this.bonds = new Map(); this.particules = []; this.t = 0; this.heure = .08; this.lum = { t: 0 }; this.volumes = [];
-      this.nomEnseigne = ''; this.reduit = false; this.effets = true;
-      for (let k = 0; k < 6; k++) this.m('arbre' + k, () => Mo.arbre(k));
+      this.nomEnseigne = ''; this.marque = '#ff5a3c'; this.reduit = false; this.effets = true;
+      for (let k = 0; k < 8; k++) this.m('arbre' + k, () => Mo.arbre(k));
       for (let k = 0; k < 5; k++) this.m('personne' + k, () => Mo.personne(k));
       for (let k = 0; k < 4; k++) this.m('voiture' + k, () => Mo.voiture(k));
       this.m('camion', Mo.camion); this.m('tele', Mo.tele); this.m('car', Mo.autocar);
       for (const k in Mo.petits) this.m(k, Mo.petits[k]);
     }
     m(nom, f) { return this.r.maillages.get(nom) || this.r.maillage(nom, f()); }
-    enseigne(nom, couleur) { const k = nom + couleur; if (k === this.nomEnseigne) return; this.nomEnseigne = k; this.r.texte(Mo.signes(nom, couleur)); this.lum.marque = lin(couleur); }
+    enseigne(nom, couleur) { const k = nom + couleur; if (k === this.nomEnseigne) return; this.nomEnseigne = k; this.marque = couleur; this.r.texte(Mo.signes(nom, couleur)); this.lum.marque = lin(couleur); }
 
     // ---------------------------------------------------------------- sol
     sol(e) {
@@ -67,6 +84,7 @@
       for (const x of [l.entree, l.sortie]) { f.plat(x - 1.95, 17.6, x + 1.95, 24, .051, BIT, M.BITUME); for (let k = 0; k < 4; k++) f.plat(x - 1.6 + k * .9, 19.2, x - 1.15 + k * .9, 20.4, .063, TRAIT); }
       f.plat(-1.25, 20.6, 1.25, 25.5, .06, TROT, M.DALLE, .4); f.plat(-1.25, 30.3, 1.25, 37, .06, TROT, M.DALLE, .4); for (let k = 0; k < 5; k++) f.plat(-1.1, 25.8 + k * .95, 1.1, 26.25 + k * .95, .063, TRAIT);
       for (const s of [-1, 1]) for (let x = L.debut - 1.35; x <= l.demi + .01; x += L.pas) for (const [z0, z1] of [[21.2, 25.5], [30.3, 34.6]]) f.plat(s * x - .06, z0, s * x + .06, z1, .06, TRAIT);
+      for (let i = l.places; i < Math.ceil(l.places / 4) * 4; i++) { const p = R.place(i); f.plat(p.x - 1.22, p.nord ? 21.3 : 30.4, p.x + 1.22, p.nord ? 25.4 : 34.5, .064, BORD, 0, .5); f.plat(p.x - 1.06, p.nord ? 21.46 : 30.56, p.x + 1.06, p.nord ? 25.24 : 34.34, .072, sa.herbe, M.HERBE, .4); }
       for (const s of [-1, 1]) f.plat(s * (L.debut + bx) / 2 - .8, L.voie - .1, s * (L.debut + bx) / 2 + .8, L.voie + .1, .06, TRAIT);
       // îlot central : parvis, passage, jardin de la fontaine
       f.plat(-8.4, -8, 15, 5.6, .045, PAVE, M.DALLE, .6); f.plat(4.9, -15.2, 7.5, 5.6, .046, PAVE, M.DALLE); f.plat(-5, -15.4, 6, -8, .044, PAVE, M.DALLE, 1.2); f.plat(-15.2, 0, -8, 5.6, .044, T.nuance(sa.herbe, 1.12), M.HERBE, 1);
@@ -106,12 +124,20 @@
         return false;
       };
       const dedans = (x, z) => x > -30 && x < 30 && z > -48 && z < 40 || q > 1 && x > 14 && x < 70 && z > -46 && z < 10 || q > 2 && x > -70 && x < 0 && z > -53 && z < 10 || q > 3 && x > -30 && x < 70 && z > -92 && z < -30;
+      // Un paysage composé : le cœur des bois est dense, la lisière basse, les clairières ouvertes avec leurs rochers.
+      const planterArbre = (x, z, h, h2, b) => {
+        const sapins = Math.sin(x * .052 - 1) + Math.sin(z * .061 + 2) > .1, v = (h * 97 + h2 * 13) % 1;
+        const k = b < -.35 ? (v < .6 ? 3 : v < .85 ? 1 : 0) : sapins ? (v < .5 ? 2 : v < .88 ? 6 : 0) : v < .36 ? 0 : v < .58 ? 1 : v < .84 ? 7 : v < .93 ? 2 : 3;
+        p('arbre' + k, x, z, h * 6.28, { e: (b < -.35 ? .72 : .9 + Math.min(.28, Math.max(0, b) * .16)) + h2 * .42 });
+      };
       for (let gx = -150; gx < 150; gx += 4.3) for (let gz = -150; gz < 104; gz += 4.3) {
-        const h = alea(gx, gz), h2 = alea(gz, gx + 9), x = gx + (h - .5) * 3.4, z = gz + (h2 - .5) * 3.4, ville = dedans(x, z), clair = Math.sin(x * .07 + 1.3) + Math.sin(z * .083 + x * .02) + Math.sin((x - z) * .045);
-        if (ville ? h * 7.7 % 1 > .3 : Math.hypot(x, z + 20) > 74 ? clair < .15 : h2 < .1) continue;
-        if (occupe(x, z, ville ? .4 : 0)) continue;
-        const v = (h * 97 + h2 * 13) % 1, k = ville ? (v < .45 ? 3 : v < .8 ? 0 : 1) : v < .4 ? 0 : v < .62 ? 1 : v < .92 ? 2 : 3;
-        p('arbre' + k, x, z, h * 6.28, { e: (ville ? .72 : .92) + h2 * .5 });
+        const h = alea(gx, gz), h2 = alea(gz, gx + 9), x = gx + (h - .5) * 3.4, z = gz + (h2 - .5) * 3.4, ville = dedans(x, z);
+        if (ville) { if (h * 7.7 % 1 > .3 || occupe(x, z, .4)) continue; const v = (h * 97 + h2 * 13) % 1; p('arbre' + (v < .45 ? 3 : v < .8 ? 0 : 1), x, z, h * 6.28, { e: .72 + h2 * .5 }); continue; }
+        const b = bois(x, z);                               // moins de −0,9 : clairière ; plus de 0,4 : cœur du bois
+        if (b < -.9) { if (b < -1.35 && h < .1 && !occupe(x, z, 1.6)) p('rochers', x, z, h * 60, { e: .8 + h2 * .7 }); continue; }
+        if (b < -.35 && h2 < .3 || occupe(x, z, 0)) continue;
+        planterArbre(x, z, h, h2, b);
+        if (b > .4 && h < .42) { const x2 = x + 1.9 + h, z2 = z + (h2 - .5) * 2.4; if (!dedans(x2, z2) && !occupe(x2, z2, 0)) planterArbre(x2, z2, h2, h, b); }
       }
       // arbres et lampadaires le long des rues, à l'écart des places et des passages
       const quais = S.lieux.flatMap((l, i) => l.quartier < q ? l.quais || [] : []), portes = S.lieux.flatMap(l => l.quartier < q && l.unites ? l.unites.map(u => u.trottoir) : []), pas = R.bandes.filter(b => b.passage && b.q < q);
@@ -129,6 +155,7 @@
       p('parking', lot.entree - 2.9, 20.9, .1); p('barriere', lot.entree + 2.35, 20.8, 0, { ex: -.7, ey: .9, ez: .9 });
       for (let x = lot.entree; x <= lot.sortie + .1; x += 2.6) p('arbre3', x, 37.7, x, { e: .85 });
       for (const s of [-1, 1]) for (const z of [23.5, 28, 32.5]) p('arbre4', s * (lot.sortie + 3.1), z, z, { e: 1.1 }); for (const [x, z] of [[0, 23], [0, 33.4]]) { p('lampadaire', x + (z < 30 ? 1.02 : 0) * 0 - 1.05, z, PI / 2); this.lampes.push([x - 1, z]); }
+      for (let i = lot.places; i < Math.ceil(lot.places / 4) * 4; i++) { const q = R.place(i); for (const d of [-1.1, 1.1]) p(d < 0 ? 'arbre4' : 'arbre3', q.x, (q.nord ? LOTN : LOTS) + d, i, { e: d < 0 ? 1 : .8 }); }
       // jardin de la fontaine
       p('fontaine', 0, -11.5); for (const [x, z, y] of [[-3.8, -11.5, PI / 2], [3.6, -11.5, -PI / 2]]) p('banc', x, z, y); for (const [x, z] of [[-6.8, -13.6], [-6.6, -9.4], [10.5, -12.4], [13.6, -10.2], [12.8, -14], [-10.8, 3.2], [-13.4, 1.6]]) if (!(x < -8 && z < 0 && e.lieux[IDX.garage].niveau)) p('arbre0', x, z, x, { e: .8 }); p('lampadaire', 4.2, -8.6); this.lampes.push([4.2, -8.6]);
       if (!e.lieux[IDX.garage].niveau) for (const [x, z] of [[-13, -6], [-11, -9.5], [-13.4, -12.8]]) p('arbre1', x, z, x, { e: .85 });
@@ -159,7 +186,7 @@
       unique('agence', 'agence' + va, () => Mo.agence(va, -1, -3), -1, -3); unique('notaire', 'notaire' + vn, () => Mo.notaire(vn, 11, -3), 11, -3);
       for (let i = 0; i < e.bureaux.length; i++) p(0, this.m('bureau' + (va > 2 ? 3 : 1), () => Mo.bureau(va)), bs(i).x, .09, 3.05);
       if (vg) { const k = S.lieux[IDX.garage].niveaux[vg - 1].voitures; unique('garage', 'garage' + k, () => Mo.garage(k, -11, -8), -11, -8); }
-      V.push({ lieu: 0, cadre: [-7, 0, -7, 5, va < 2 ? 4.6 : va < 5 ? 7.4 : 10, 5] }, { lieu: 1, cadre: [7.6, 0, -7, 14.6, vn > 2 ? 8 : 6, 4] }, { lieu: -1, cadre: [R.lot(e.parking).entree - 2, 0, 21, R.lot(e.parking).sortie + 2, 1.2, 36] });
+      V.push({ lieu: 0, cadre: [-7, 0, -7, 5, [5.6, 8.1, 7.4, 7.4, 11][va - 1], 5] }, { lieu: 1, cadre: [7.6, 0, -7, 14.6, vn > 2 ? 8 : 6, 4] }, { lieu: -1, cadre: [R.lot(e.parking).entree - 2, 0, 21, R.lot(e.parking).sortie + 2, 1.2, 36] });
       e.lieux.forEach((s, i) => {
         const l = S.lieux[i]; if (l.quartier >= e.quartiers) return;
         const chantierDe = (w, h, d, x, y, z) => p(i, this.m('chantier' + w + h, () => Mo.chantier(w, h, d)), x, y, z);
@@ -210,7 +237,7 @@
     cadre(s, i) {
       if (i < 0) { const l = R.lot(s.e.parking); return [l.entree - 2, 0, 21, l.sortie + 2, 2.6, 36]; }
       const l = S.lieux[i], q = s.e.lieux[i], c = l.cadre.slice(), k = q.niveau + (q.fin ? 1 : 0), n = l.niveaux[Math.max(1, Math.min(l.niveaux.length, k)) - 1].places;
-      c[4] = { agence: [5, 7, 10, 10, 12.8][Math.max(1, k) - 1], notaire: k > 4 ? 11.6 : 8.9, tilleuls: 9.2, lilas: 7 + n * 2.7, garage: 3.3, pavillons: 5.9, lofts: 8.2, peniches: 5, villas: 6.5, tour: 11.2 + n * 3, chateau: 16.4 }[l.id];
+      c[4] = { agence: [5.9, 8.3, 10, 10, 14.3][Math.max(1, k) - 1], notaire: k > 4 ? 11.6 : 8.9, tilleuls: 9.2, lilas: 7 + n * 2.7, garage: 4, pavillons: 5.9, lofts: 8.2, peniches: 5, villas: 6.5, tour: 11.2 + n * 3, chateau: 16.4 }[l.id];
       c[0] -= .9; c[2] -= .3; c[3] += l.id === 'peniches' ? 4 : .7; c[5] += l.id === 'notaire' ? 5 : 1.9; return c;
     }
     bondir(lieu) { this.bonds.set(lieu, this.t); }
@@ -230,22 +257,31 @@
     lisser(id, x, z, yaw, dt, net) {
       let a = this.suivi.get(id); if (!a) this.suivi.set(id, a = { x, z, yaw });
       const k = 1 - Math.exp(-(net ? 40 : 10) * dt); a.vu = this.image; if (Math.hypot(a.x - x, a.z - z) > 4) { a.x = x; a.z = z; a.yaw = yaw; }
-      a.x += (x - a.x) * k; a.z += (z - a.z) * k; let d = yaw - a.yaw; d -= Math.round(d / (2 * PI)) * 2 * PI; a.yaw += d * (1 - Math.exp(-11 * dt)); return a;
+      const ax = a.x, az = a.z; a.x += (x - a.x) * k; a.z += (z - a.z) * k; a.pas = Math.hypot(a.x - ax, a.z - az) / Math.max(dt, .001); a.ph = ((a.ph || 0) + a.pas * dt * 4.1) % (2 * PI); let d = yaw - a.yaw; d -= Math.round(d / (2 * PI)) * 2 * PI; a.yaw += d * (1 - Math.exp(-11 * dt)); return a;
     }
     humain(modele, a, x, z, o, dx, dz) {
       const c = Math.cos(a.yaw), s = Math.sin(a.yaw); x = a.x + dx * c + dz * s; z = a.z + dz * c - dx * s;
       if (this.cam.visible(x, z, 2)) this.r.poser(this.m(modele), I(x, o.y || .05, z, a.yaw + (o.tour || 0), o));
     }
-    famille(c, x, z, yaw, marche, dt, pose) {
-      const a = this.lisser(c.id, x, z, yaw, dt, marche), h = c.air, ph = marche ? c.s * 4.1 : 0, dis = [[c.n > 1 ? -.36 : 0, 0], [.4, -.12], [0, marche ? -.85 : -.62]];
+    // `g` : premier geste de la famille quand elle attend. Deux voisins n'ont jamais le même.
+    famille(c, x, z, yaw, marche, dt, pose, g) {
+      const a = this.lisser(c.id, x, z, yaw, dt, marche), h = c.air, glisse = !marche && a.pas > .5, ph = marche ? c.s * 4.1 : glisse ? a.ph : 0, dis = [[c.n > 1 ? -.36 : 0, 0], [.4, -.12], [0, marche ? -.85 : -.62]], q = this.reduit ? 0 : this.t;
       for (let k = 0; k < c.n; k++) {
-        const g = Math.floor(h / (k * 7 + 1)), enfant = k === 2, o = { e: (enfant ? .78 : 1.16) - (k === 1 ? .05 : 0), phase: ph + k * 2.1, amp: marche ? .75 : 0, pose: pose || 0, t: [de(HAUTS, g), de(BAS, g >> 3), de(PEAUX, h >> 4), de(CHEVEUX, (g >> 2) + k)] };
+        const u = Math.floor(h / (k * 7 + 1)), enfant = k === 2, o = { e: (enfant ? .78 : 1.16) - (k === 1 ? .05 : 0), phase: ph + k * 2.1, amp: marche || glisse ? .75 : 0, pose: pose || 0, t: [de(HAUTS, u), de(BAS, u >> 3), de(PEAUX, h >> 4), de(CHEVEUX, (u >> 2) + k)] };
+        if (!marche && !glisse && !pose) { const m = geste((g + k) % 7, q, h + k * 31); o.bras = bras(m[0], m[1]); o.tour = m[2]; o.y = .05 + m[3]; }
         if (pose === 1 && !this.reduit) o.y = .05 + Math.abs(Math.sin(this.t * 7 + k)) * .22;
         this.humain('personne' + (enfant ? 0 : k === 1 ? 1 : (h >> 6) % 3), a, x, z, o, dis[k][0], dis[k][1]);
       }
       return a;
     }
-    conseiller(a, x, z, yaw, marche, dt, s) { const b = this.lisser('a' + a.id, x, z, yaw, dt, marche); this.humain('personne' + (3 + a.air % 2), b, x, z, { e: 1.16, phase: s * 4.1, amp: marche ? .75 : 0, y: .05, t: [0, '#34425c', de(PEAUX, a.air >> 3), de(CHEVEUX, a.air >> 5)] }, 0, 0); }
+    conseiller(a, x, z, yaw, marche, dt, s, g) { const b = this.lisser('a' + a.id, x, z, yaw, dt, marche), m = marche ? null : geste(g, this.reduit ? 0 : this.t, a.air + a.id * 13); this.humain('personne' + (3 + a.air % 2), b, x, z, { e: 1.16, phase: s * 4.1, amp: marche ? .75 : 0, bras: m ? bras(m[0], m[1]) : 0, tour: m ? m[2] : 0, y: .05 + (m ? m[3] : 0), t: [0, '#34425c', de(PEAUX, a.air >> 3), de(CHEVEUX, a.air >> 5)] }, 0, 0); }
+
+    // La portière du côté où la famille descend : elle s'ouvre et se ferme en une demi-seconde.
+    porte(v, a, ouverte, dt) {
+      const k = a.porte = Math.max(0, Math.min(1, (a.porte || 0) + (ouverte ? dt : -dt) * 2.2)); if (!k) return;
+      const car = v.t === 'car', dx = car ? -1.22 : .88, dz = car ? 4.1 : .72, c = Math.cos(a.yaw), s = Math.sin(a.yaw), t = v.t === 'agence' ? this.marque : car ? '#17a0a5' : de(AUTOS, v.air >> 2);
+      this.r.poser(this.m('portiere'), I(a.x + dx * c + dz * s, car ? 1.05 : .88, a.z + dz * c - dx * s, a.yaw + (car ? -1 : 1) * (PI / 2 - 1.15 * k * k * (3 - 2 * k)) + (car ? PI : 0), { ex: 1, ey: car ? 1.9 : 1, ez: 1, t: [t] }));
+    }
 
     dessiner(s, cam, dt, part) {
       const r = this.r, e = s.e, o = {}; this.cam = cam; this.image = (this.image || 0) + 1; cam.calculer(); this.adapter(s); this.eclairer(dt);
@@ -266,25 +302,27 @@
         else if (c.ph === 'bureau') { yaw = PI; pose = 0; } else if (c.ph === 'file' || c.ph === 'fileNotaire') yaw = c.ph === 'file' ? (c.s < 11.2 ? PI + .5 : PI) : (c.s < 2.8 ? PI : -PI / 2);
         else if (c.ph === 'doute') { yaw = 0; x += .2; z += .5; pose = c.humeur > 0 ? 1 : 0; } else continue;
         if (x === undefined) continue;
-        this.famille(c, x, z, yaw, marche, dt, c.ph === 'versNotaire' && c.s < 3.4 ? 1 : pose);
+        const g = (c.ph === 'file' || c.ph === 'fileNotaire' ? Math.round(c.s / X.ECART) : c.ph === 'bureau' ? c.bureau + 1 : c.id) * 3;
+        this.famille(c, x, z, yaw, marche, dt, c.ph === 'versNotaire' && c.s < 3.4 ? 1 : pose, g);
         const a = c.agent && equipe.get(c.agent);
         if (a && a.ph === 'suit') {                       // le conseiller ouvre la marche
-          if (c.pts) { R.situer(c.pts, Math.min(R.longueur(c.pts), c.s + 1.5), o); this.conseiller(a, o.x + o.dz * .5, o.z - o.dx * .5, Math.atan2(o.dx, o.dz), marche, dt, c.s + .4); }
-          else if (c.ph === 'doute') this.conseiller(a, x + 1.1, z - .1, -.9, false, dt, 0);
+          if (c.pts) { R.situer(c.pts, Math.min(R.longueur(c.pts), c.s + 1.5), o); this.conseiller(a, o.x + o.dz * .5, o.z - o.dx * .5, Math.atan2(o.dx, o.dz), marche, dt, c.s + .4, (g + 3) % 7); }
+          else if (c.ph === 'doute') this.conseiller(a, x + 1.1, z - .1, -.9, false, dt, 0, 4);
         }
       }
       for (const a of e.agents) {
         if (a.ph === 'suit') continue;
-        if (a.pts) { R.situer(a.pts, a.s + (a.att ? 0 : part * PASM), o); this.conseiller(a, o.x, o.z, Math.atan2(o.dx, o.dz), !a.att, dt, a.s); } else if (a.ph === 'bureau') this.conseiller(a, a.x, a.z, 0, false, dt, 0);
+        if (a.pts) { R.situer(a.pts, a.s + (a.att ? 0 : part * PASM), o); this.conseiller(a, o.x, o.z, Math.atan2(o.dx, o.dz), !a.att, dt, a.s, a.id % 7); } else if (a.ph === 'bureau') this.conseiller(a, a.x, a.z, 0, false, dt, 0, e.bureaux[a.bureau] && e.bureaux[a.bureau].client ? 7 : 8);
       }
       // le reste de l'équipe reste visible derrière les bureaux
-      let n = 0; for (const a of e.agents) if (a.ph === 'pause' && !a.pts && n < 3) this.conseiller(a, 3.9 - n * .9, 1.55, .3 - n * .3, false, dt, 0), n++;
+      let n = 0; for (const a of e.agents) if (a.ph === 'pause' && !a.pts && n < 3) this.conseiller(a, 3.9 - n * .9, 1.55, .3 - n * .3, false, dt, 0, [4, 1, 3][n]), n++;
       for (const v of e.vehicules) {
         const legs = v.legs[v.i] || v.legs[v.legs.length - 1]; let x = v.x, z = v.z, dx = v.dx, dz = v.dz;
         if (v.ph === 'route') { R.situer(legs[0], Math.min(R.longueur(legs[0]), v.s + v.v * part / 30), o); x = o.x; z = o.z; dx = legs[1] ? -o.dx : o.dx; dz = legs[1] ? -o.dz : o.dz; }
         const a = this.lisser('v' + v.id, x, z, Math.atan2(dx, dz), dt, true); if (!cam.visible(a.x, a.z, 9)) continue;
         const m = v.t === 'agence' ? 'voiture3' : v.t === 'camion' ? 'camion' : v.t === 'tele' ? 'tele' : v.t === 'car' ? 'car' : 'voiture' + v.air % 3;
         r.poser(this.m(m), I(a.x, .05, a.z, a.yaw, { t: [de(AUTOS, v.air >> 2)] }));
+        this.porte(v, a, s.portiere(v), dt);
         if (v.ph === 'route' && this.lum.nuit > .02) r.halos.push([a.x + Math.sin(a.yaw) * 2, .09, a.z + Math.cos(a.yaw) * 2, 5, .5, .42, .26, Math.atan2(Math.sin(a.yaw), Math.cos(a.yaw))]);
         if (v.ph === 'decharge') { const u = S.lieux[v.lieu].unites[v.unite], k = (this.t * .5) % 1, px = a.x + (u.trottoir[0] - a.x) * k, pz = a.z + (u.trottoir[1] - a.z) * k; r.poser(this.m('carton'), I(px, .3 + Math.sin(k * PI) * .9, pz, this.t * 2)); }
       }

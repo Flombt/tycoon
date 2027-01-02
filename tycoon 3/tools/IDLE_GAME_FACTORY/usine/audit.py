@@ -1,6 +1,7 @@
 """Bilan de production fondé sur les tentatives enregistrées et les constatations vérifiées."""
 from collections import Counter
 from html import escape, unescape
+from pathlib import Path
 import json
 import re
 import unicodedata
@@ -54,7 +55,7 @@ def verifier(audit):
                     or any(op.get(c) not in NIVEAUX for c in ("avant", "apres"))):
                 erreurs.append(f"{k} · nom, preuve et niveaux de l’opération attendus")
                 continue
-            nom = op["nom"].strip().casefold()
+            nom = _canonique(op["nom"])
             if nom in vus:
                 erreurs.append(f"{k} · opération en double · {nom}")
             vus.add(nom)
@@ -183,13 +184,28 @@ def _verifier_partage(titre, audit):
         raise Refus("Brouillon de partage à corriger", incidents)
 
 
+def _guide_public(racine, nom):
+    """Seuls le guide de production et ses renvois directs dans le kit sont citables."""
+    dossier = racine / "IDLE_GAME_FACTORY/.agents/skills"
+    guide = dossier / "idle-game-factory/SKILL.md"
+    if not re.fullmatch(r"(?:[a-z0-9-]+/SKILL|idle-game-factory/references/[a-z0-9-]+)\.md", nom):
+        return False
+    if guide.resolve() != guide or not guide.is_file():
+        return False
+    from . import skills
+    fichier = dossier / nom
+    return fichier == guide or fichier in skills.references(guide)
+
+
 def _source_publique(nom):
     # Le document est préparé localement pour docs/experiences/<jeu>/.
     # Aucune copie ni opération Git n'est effectuée ici.
     from . import equipe
     racine = equipe.RACINE.resolve()
     try:
-        equipe.responsable(nom)
+        prefixe = "IDLE_GAME_FACTORY/.agents/skills/"
+        if not (nom.startswith(prefixe) and _guide_public(racine, nom[len(prefixe):])):
+            equipe.responsable(nom)
         fichier = (racine / nom).resolve()
         relatif = fichier.relative_to(racine)
         if (relatif.as_posix() != nom or not fichier.is_file()
@@ -554,9 +570,9 @@ def _fiche(o):
 <a href="#{fragment}">Lien direct vers {_e(cle)}</a></div></details>"""
 
 
-def _html(p, audit, bilan):
+def _html(p, audit, bilan, *, partage=False):
     operations, avant, apres, etapes, alertes = bilan
-    titre = _e(p.concept.get("titre", p.d.name))
+    titre = _e(p.concept.get("titre", "la production" if partage else p.d.name))
     obs = audit["observations"]
     if operations:
         mesures = "".join(f'<div>{libelle}<br><b>{n}</b> / {len(operations)}</div>'
@@ -580,13 +596,21 @@ def _html(p, audit, bilan):
         f'<td>{duree:.1f} s</td><td>{_e(statut)}</td></tr>' for nom, departs, echecs, duree, statut in etapes)
     incidents = ("<ul>" + "".join(f'<li class="note">{_e(a)}</li>' for a in alertes) + "</ul>"
                  if alertes else "<p>Aucun incident enregistré.</p>")
+    onglet = '' if partage else '<a href="#journal">Journal</a>'
+    mention = "Rapport à partager · Sans journal de production" if partage else "Rapport local · Usage interne"
+    journal = "" if partage else f"""<section id="journal"><h2>Journal de production</h2>
+<p>Les durées des tâches simultanées se recouvrent. La commande <code>etat</code> vérifie si une étape doit être reprise.</p>
+<div class="groupe"><table aria-label="Étapes enregistrées"><thead><tr>
+<th scope="col">Étape</th><th scope="col">Départs</th><th scope="col">Échecs</th>
+<th scope="col">Temps cumulé</th><th scope="col">Dernier état</th></tr></thead><tbody>{lignes}</tbody>
+</table></div><h3>Incidents du journal</h3>{incidents}</section>"""
     return f"""<!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{titre} · Audit de production</title><style>{_STYLE}</style></head>
 <body id="debut"><header><a class="marque" href="#debut">Fabrique</a>
 <nav aria-label="Sommaire"><a href="#couverture">Couverture</a><a href="#constats">Constats</a>
-<a href="#journal">Journal</a></nav><button hidden id="impression">Tout imprimer</button></header>
+{onglet}</nav><button hidden id="impression">Tout imprimer</button></header>
 <main><div class="intro"><div><div class="rubrique">Audit de production</div><h1>{titre}</h1>
 <ul class="totaux" aria-label="Répartition des constats">{compteurs}</ul></div>
 <aside><h2>Opérations entièrement couvertes</h2>{comparaison}</aside></div>
@@ -602,23 +626,153 @@ def _html(p, audit, bilan):
 <label>Statut<select id="statut"><option value="">Tous les statuts</option>{statuts}</select></label>
 <button type="reset">Effacer</button><output aria-live="polite" id="resultats"></output></form>
 <div class="groupe">{fiches}</div></section>
-<section id="journal"><h2>Journal de production</h2>
-<p>Les durées des tâches simultanées se recouvrent. La commande <code>etat</code> vérifie si une étape doit être reprise.</p>
-<div class="groupe"><table aria-label="Étapes enregistrées"><thead><tr>
-<th scope="col">Étape</th><th scope="col">Départs</th><th scope="col">Échecs</th>
-<th scope="col">Temps cumulé</th><th scope="col">Dernier état</th></tr></thead><tbody>{lignes}</tbody>
-</table></div><h3>Incidents du journal</h3>{incidents}</section></main>
-<footer>Rapport local · Usage interne <a href="#debut">Retour en haut ↑</a></footer>
+{journal}</main>
+<footer>{mention} <a href="#debut">Retour en haut ↑</a></footer>
 <script>{_SCRIPT}</script></body></html>
 """
 
 
-def generer(p, *, partage=False):
+_A_REVOIR = "À vérifier dans cette production."
+
+
+def _canonique(texte):
+    """Ignorer les différences de casse, d'espacement et de composition Unicode."""
+    return " ".join(unicodedata.normalize("NFKC", texte).casefold().split())
+
+
+def _inventaire(audit):
+    verifier(audit)
+    operations = {}
+    for k in DOMAINES:
+        for i, op in enumerate(audit["couverture"].get(k, {}).get("operations", []), 1):
+            cle = k, _canonique(op["nom"])
+            if cle in operations:
+                raise Refus("Comparaison ambiguë", [f"{k} · opération {i} répétée après normalisation"])
+            operations[cle] = op
+    if not operations:
+        raise Refus("Comparaison sans opération", ["Renseigner les opérations de la grille de référence."])
+    return operations
+
+
+def reprendre(reference):
+    """Reprendre les questions et les niveaux antérieurs, jamais les conclusions du projet."""
+    suivant = base()
+    for (k, _), op in _inventaire(reference).items():
+        domaine = suivant["couverture"][k]
+        domaine["avant"] = reference["couverture"][k]["apres"]
+        domaine["operations"].append(dict(nom=op["nom"], avant=op["apres"], apres=NIVEAUX[0], preuve=_A_REVOIR))
+    return suivant
+
+
+def progression(reference, audit):
+    """Comparer un périmètre fixe. Seuls les libellés de la grille commune et les comptes sortent."""
+    ancien, actuel = _inventaire(reference), _inventaire(audit)
+    erreurs = []
+    for k in DOMAINES:
+        perdu = sum(cle[0] == k for cle in ancien.keys() - actuel.keys())
+        nouveau = sum(cle[0] == k for cle in actuel.keys() - ancien.keys())
+        if perdu or nouveau:
+            erreurs.append(f"{k} · {perdu} opération(s) manquante(s) et {nouveau} ajoutée(s). "
+                           "Vérifier le domaine et le nom, ou établir une nouvelle grille.")
+    compte = {k: Counter() for k in DOMAINES}
+    etapes = [Counter() for _ in range(3)]
+    transitions = Counter()
+    for numero, (cle, op) in enumerate(actuel.items(), 1):
+        if cle not in ancien:
+            continue
+        k = cle[0]
+        avant = ancien[cle]
+        a, b, c = avant["avant"], avant["apres"], op["apres"]
+        if op["avant"] != b:
+            erreurs.append(f"{k} · opération {numero} · le départ diffère du dernier état de référence")
+        preuve = _canonique(op["preuve"])
+        if c != NIVEAUX[0] and (preuve == _canonique(_A_REVOIR)
+                                 or (b != c and preuve == _canonique(avant["preuve"]))):
+            erreurs.append(f"{k} · opération {numero} · fournir une preuve actualisée")
+        for table, etat in zip(etapes, (a, b, c)):
+            table[etat] += 1
+        transitions[b, c] += 1
+        detail = compte[k]
+        detail["perimetre"] += 1
+        for debut, etat in zip(("origine", "reference", "actuel"), (a, b, c)):
+            detail[debut] += etat == "complet"
+        if c == NIVEAUX[0]:
+            detail["a_revoir"] += 1
+        elif b == NIVEAUX[0]:
+            detail["evaluees"] += 1
+        elif NIVEAUX.index(c) > NIVEAUX.index(b):
+            detail["progres"] += 1
+        elif b != c:
+            detail["reculs"] += 1
+        else:
+            detail["stables"] += 1
+    if erreurs:
+        raise Refus("Grilles non comparables", erreurs)
+
+    def ligne(cases):
+        return "| " + " | ".join(map(str, cases)) + " |"
+
+    lignes = ["# Évolution de la couverture", "",
+              f"Les trois relevés portent sur les mêmes {len(ancien)} opérations. "
+              "La couverture stricte compte les opérations complètes, sans pondération. "
+              "Elle ne mesure ni le temps gagné ni la qualité du jeu.", "",
+              "| Relevé | Complètes | Partielles | Absentes | Non évaluées | Couverture stricte |",
+              "| --- | ---: | ---: | ---: | ---: | ---: |"]
+    for nom, table in zip(("Origine", "Référence", "Actuel"), etapes):
+        taux = f"{100 * table['complet'] / len(ancien):.1f} %".replace(".", ",")
+        lignes.append(ligne([nom, *(table[e] for e in reversed(NIVEAUX)), taux]))
+    lignes += ["", "## Par domaine", "",
+               "Les trois colonnes de relevés comptent les opérations complètes. Les cinq dernières "
+               "décrivent le passage de la référence à la grille actuelle. Un point à revoir reste "
+               "non évalué. Une première évaluation ne compte ni comme gain ni comme recul.", "",
+               "| Domaine | Périmètre | Origine | Référence | Actuel | Progrès | Stables | Reculs | Premières évaluations | À revoir |",
+               "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    colonnes = "perimetre origine reference actuel progres stables reculs evaluees a_revoir".split()
+    domaines = [(DOMAINES[k], v) for k, v in compte.items()]
+    for nom, info in domaines + [("**Total**", sum(compte.values(), Counter()))]:
+        lignes.append(ligne([nom, *(info[k] for k in colonnes)]))
+    lignes += ["", "## Transitions", "", "Chaque ligne correspond au niveau de référence et chaque colonne au niveau actuel.", "",
+               "| Référence | Complet | Partiel | Absent | Non évalué |",
+               "| --- | ---: | ---: | ---: | ---: |"]
+    for b in reversed(NIVEAUX):
+        lignes.append(ligne([b.capitalize(), *(transitions[b, c] for c in reversed(NIVEAUX))]))
+    return "\n".join(lignes) + "\n"
+
+
+def _grille_publique(audit):
+    """Référence transférable. Ne pas propager les champs locaux ni les fiches privées."""
+    grille = base()
+    for nom, d in audit["couverture"].items():
+        cible = grille["couverture"][nom]
+        cible.update(avant=d["avant"], apres=d["apres"], limites=d["limites"])
+        cible["operations"] = [{k: op[k] for k in ("nom", "avant", "apres", "preuve")}
+                               for op in d.get("operations", [])]
+    return json.dumps(grille, ensure_ascii=False, indent=2) + "\n"
+
+
+def generer(p, *, partage=False, reference=None):
     source = p.f / "audit.json"
-    if not source.exists():
-        ecrire(source, base())
+    auto = p.f / "audit-reference.json"
+    grille = p.f / "AUDIT-grille.json"
+    if reference is None and auto.exists():
+        reference = auto
+    precedent = None
+    if reference is not None:
+        try:
+            chemin = Path(reference)
+            if (chemin.suffix.lower() != ".json" or (source.exists() and chemin.samefile(source))
+                    or (partage and grille.exists() and chemin.samefile(grille))):
+                raise ValueError
+            precedent = lire(chemin)
+            verifier(precedent)
+        except (ValueError, OSError, Refus) as exc:
+            raise Refus("Référence d’audit invalide", ["Choisir un fichier JSON d’audit distinct, lisible et valide."]) from exc
     try:
-        audit = lire(source)
+        audit = lire(source, base())
+        initialiser = not source.exists()
+        if precedent is not None and audit == base():
+            audit = reprendre(precedent)
+            initialiser = True
         bilan = _bilan(p, audit)
         texte = _markdown(p, audit, bilan)
         page = _html(p, audit, bilan)
@@ -627,12 +781,19 @@ def generer(p, *, partage=False):
     sortie = p.f / "AUDIT.md"
     fichiers = [(sortie, texte), (sortie.with_suffix(".html"), page),
                 (p.f / "AUDIT-chiffres.md", chiffres(audit))]
+    if precedent is not None:
+        fichiers.append((p.f / "AUDIT-progression.md", progression(precedent, audit)))
     if partage:
         from .garde_git import trace_personnelle
         extrait = _markdown(p, audit, bilan, partage=True)
-        if trace_personnelle(extrait.encode("utf-8")):
+        publics = [(p.f / "AUDIT-partage.md", extrait),
+                   (p.f / "AUDIT-partage.html", _html(p, audit, bilan, partage=True)),
+                   (grille, _grille_publique(audit))]
+        if any(trace_personnelle(contenu.encode("utf-8")) for _, contenu in publics):
             raise Refus("Chemin personnel dans les notes", ["Retirer les chemins du poste avant de préparer le partage."])
-        fichiers.append((p.f / "AUDIT-partage.md", extrait))
+        fichiers.extend(publics)
+    if initialiser:
+        ecrire(source, audit)
     for fichier, contenu in fichiers:
         temp = fichier.with_suffix(fichier.suffix + ".tmp")
         temp.write_text(contenu, encoding="utf-8", newline="\n")

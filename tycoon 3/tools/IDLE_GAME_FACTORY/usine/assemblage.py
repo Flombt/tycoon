@@ -10,7 +10,8 @@ VITESSE = {"entrance": "Caissiers", "activity": "Animateurs", "change": "Entreti
 TARIF = {"entrance": "Tarif", "activity": "Qualité", "change": "Casiers", "food": "Recettes", "drink": "Recettes", "toilet": "Confort",
          "rest": "Confort", "shop": "Collection"}
 SONS = {"entrance": "caisse", "activity": "activite", "change": "tissu", "food": "repas", "drink": "boisson", "toilet": "eau", "rest": "calme", "shop": "caisse"}
-NAVETTE = ((0, 0), (4, 60), (5, 56), (6, 52), (8, 50), (9, 48), (10, 46), (12, 44), (14, 42), (16, 40))     # (sièges, secondes) par niveau du parking
+NAVETTE = ((0, 0), (4, 44), (5, 43), (6, 42), (8, 41), (9, 40), (10, 40), (12, 39), (14, 38), (16, 38))     # (sièges, secondes) par niveau du parking : horaires de retour, admissions espacées dans le moteur
+INTERVALLE = (8, 34)      # secondes entre deux voitures : parking vide, parking presque plein
 CRANS = 4      # améliorations de personnel et de qualité par installation
 
 
@@ -83,6 +84,8 @@ def duree(i, k, facteur, places=()):
     for p in places:
         if p.get("mode") in ALLURE and len(p["ride"]) > 3 and not boucle(p):
             lent, vite = ALLURE[p["mode"]]
+            if str(p.get("prop") or "").startswith("kart"):
+                lent = max(lent, 3.0)         # un kart court : remplir la piste ne doit jamais le mettre au pas
             s = max(longueur(p) / (vite * rapide), min(longueur(p) / lent, s))
     return round(s, 1)
 
@@ -101,8 +104,11 @@ def cout_choix(concept):
 
 
 def affluence(c):
-    """assez de visiteurs pour que les attractions finies vivent, sans dépasser ce qu'un téléphone peut animer"""
-    return max(80, min(240, round(1.02 * sum(i["paliers"][-1]["places"] for i in c["installations"] if i["role"] == "activity"))))
+    """assez de visiteurs pour que les attractions finies vivent et que le dernier parking tourne, sans dépasser ce qu'un téléphone
+    peut animer. Un plafond trop bas laisse les voitures dehors et les navettes vides : il suit aussi les places de parking."""
+    activites = sum(i["paliers"][-1]["places"] for i in c.get("installations", []) if i.get("role") == "activity" and i.get("paliers"))
+    annonce = ((c.get("parking") or {}).get("terrain") or {}).get("visiteurs") or 0      # le parking est dimensionné dessus : le jeu aussi
+    return max(150, min(240, max(annonce, round(1.35 * activites))))
 
 
 def assembler(c, carte, fiches=None, prix=None):
@@ -122,6 +128,9 @@ def assembler(c, carte, fiches=None, prix=None):
         for k, q in enumerate(i["paliers"], 1):
             place = fiches.get(i["id"], {}).get(str(k)) or places_provisoires(i, q)
             s = duree(i, k, prix.get("durees", {}).get(i["id"], 1), place)
+            if niveaux:                       # agrandir sert toujours plus de monde, surtout au premier achat
+                avant = niveaux[-1]
+                s = max(MODES[i["mode"]][1], min(s, round(avant["seconds"] * q["places"] / avant["slots"] * (0.88 if k == 2 else 0.97), 1)))
             place = [dict(p, laps=tours(p, s)) for p in place]
             niveaux.append(dict(stage=q["nom"], benefit=q["apport"], cost=(cout.get("niveaux") or [0] * 10)[k - 1], slots=q["places"], queue=q["file"],
                                 seconds=s, headway=q.get("intervalle", MODES["circuit"][3]) if i["mode"] == "circuit" else MODES[i["mode"]][3],
@@ -152,11 +161,15 @@ def assembler(c, carte, fiches=None, prix=None):
     but = prix.get("objectifs") or objectifs(c)
     a = {**c.get("arrivees", {}), **prix.get("arrivees", {})}
     event = choix(c)
+    marche = c.get("promenade")
+    promenade = (dict(strollEvery=marche["frequence"], strollExtraSeconds=marche["supplement_s"])
+                 if marche else {})
     return dict(eventName=event["titre"], eventIcon=event["icone"], eventReason=event["raison"], schema=2, id=c["id"], title=c["titre"], theme=c["theme"], currency=c.get("monnaie", "pièces"), startingCoins=prix.get("depart", 100),
                 offlineLimitSeconds=7200, offlineRate=0.2, walkSpeed=1.48, maxVisitors=a.get("visiteurs", affluence(c)),
-                warmSeconds=a.get("avance", 80),
-                arrival=dict(carSeconds=a.get("cadence", 9), appealGain=a.get("attrait", 0.11), groupMin=1, groupMax=4),
+                arrival=dict(gapMin=a.get("intervalle", INTERVALLE)[0], gapMax=a.get("intervalle", INTERVALLE)[1], busShare=min(0.15, a.get("navette", 0.15)),
+                             appealGain=a.get("attrait", 0.11), groupMin=1, groupMax=4),
                 parking=dict(label=p.get("titre", "Parking"), x=pk["x"], z=pk["z"], roadZ=pk["route"], roadWidth=6.6, roadHalf=pk["demi"], carSpeed=7, lotSpeed=3.6,
                              coachNode=pk["excursion"], node=pk["noeud"], shuttleNode=pk["navette"], shuttleX=pk["arret"], **route, levels=paliers),
                 goods=[dict(id=b["id"], label=b["titre"], icon=b["icone"], color=b["couleur"], start=b["depart"], room=b["place"]) for b in c.get("biens", [])],
-                zones=zones, facilities=inst, nodes=carte["noeuds"], edges=carte["aretes"], goals=but, season=dict(incomePercent=50, pricePercent=7))
+                zones=zones, facilities=inst, nodes=carte["noeuds"], edges=carte["aretes"], goals=but,
+                season=dict(incomePercent=50, pricePercent=7), **promenade)

@@ -1,0 +1,255 @@
+{
+ "mode_d_emploi": {
+  "ecriture": "Une phrase propre au jeu par case. Une case vide, trop courte ou recopiée est refusée.",
+  "references": "3 planches du niveau attendu et 2 autres images du dépôt. retenu : 6 mots au moins.",
+  "regles": "Pour chaque skill lu, ce que ce jeu en applique : 6 mots au moins.",
+  "evenement": "2 idées, une seule retenue. L'idée retenue reprend le titre de « evenement » du concept. raison : 6 mots au moins.",
+  "rappel": "jalon : une phrase. ouvre : identifiant d'un bâtiment du concept, « parc » ou « parking ».",
+  "parking": "8 mots au moins : le terrain, puis pourquoi ce plan. À écrire après « usine parkings choisir <jeu> ».",
+  "batiments": "Une entrée par bâtiment, ajoutée dès que le concept est accepté. silhouette et toit_facade : 5 mots. objets : 3 noms différents. mouvement : 3 mots.",
+  "paysage": "avant : ce qui paraissait pauvre. change : ce qui a été réglé. 8 mots au moins chacun.",
+  "suivi": "du et au : départ et arrivée. images : 2 au moins, « suivi/07 » ou « revue/1-vehicule ». constat : 6 mots au moins.",
+  "limites": "Ce qui est vérifié et ce qui ne l'est pas : 4 mots au moins. plaisir : dire si une personne neuve a joué."
+ },
+ "references": [
+  {
+   "image": ".agents/skills/idle-game-factory/references/captures/qualite/office.png",
+   "retenu": "Un vrai petit bâtiment avec murs, porte, marches, cheminée et enseigne : le point d'accueil de l'usine suit ce modèle avec une frise en dents d'engrenage."
+  },
+  {
+   "image": ".agents/skills/idle-game-factory/references/captures/qualite/parking.png",
+   "retenu": "Deux rangées régulières face à une allée large, places toutes orientées pareil, jardinières et banc seulement au bord du trottoir."
+  },
+  {
+   "image": ".agents/skills/idle-game-factory/references/captures/qualite/paysage.png",
+   "retenu": "Des massifs d'arbres serrés séparés par de grandes clairières, et un gros rocher qui sert de repère de loin."
+  },
+  {
+   "image": ".agents/skills/idle-game-factory/references/captures/snowlift-130/accueil.png",
+   "retenu": "Une seule grande machine traverse l'écran de départ et explique le jeu : ici les chaudières de cuivre et leurs panaches jouent ce rôle."
+  },
+  {
+   "image": ".agents/skills/idle-game-factory/references/captures/snowlift-130/carte.png",
+   "retenu": "Les cadrans ronds restent petits au-dessus des clients servis et les façades restent lisibles derrière eux."
+  }
+ ],
+ "regles": {
+  "tycoon-initiative": "Les adaptations Mac, le décor de nuages et les réglages des ateliers sont gardés ; les vieilles parties doivent encore s'ouvrir.",
+  "tycoon-premiere-minute": "Bureau, chaufferie et cantine ouvrent vides et prêts ; chacun doit vendre avant trois minutes et le premier achat doit se rentabiliser.",
+  "tycoon-accueil": "Le parking de montagne est tracé en rangées continues et la première voiture arrive par la route en moins de cinq secondes.",
+  "tycoon-exploration": "Trois quartiers, le val, les ateliers et le quai du ciel, gardent chacun leur machine repère et des boucles de chemins.",
+  "tycoon-cycles": "Moulin et théâtre partent complets ou deux secondes après le dernier embarquement ; le cadran reste au-dessus du client servi."
+ },
+ "evenement": [
+  {
+   "idee": "Commande de rosée",
+   "raison": "Un dirigeable vient chercher des nuages pour un village assoiffé : cela prolonge la fabrication et se voit dans le ciel.",
+   "retenue": true
+  },
+  {
+   "idee": "Orage surprise sur l'usine",
+   "raison": "Spectaculaire, mais le Théâtre d'orage montre déjà des éclairs et l'événement ferait double emploi.",
+   "retenue": false
+  }
+ ],
+ "rappel": {
+  "jalon": "Le Moulin à nuages est assez financé pour filer le premier nuage.",
+  "ouvre": "moulin"
+ },
+ "parking": "Terrain de 48 sur 36 mètres : le verger aligne des rangées continues sous abris, de 8 places au départ à 56 au niveau 10. Les terrasses d'avant s'arrêtaient à 54 et laissaient un grand bitume nu au premier niveau.",
+ "batiments": {
+  "bureau": {
+   "silhouette": "Pavillon bas à guichets, puis porche sous une arche",
+   "toit_facade": "Toit à pans et fronton avec enseigne, murs bicolores",
+   "objets": [
+    "guichets",
+    "étagères",
+    "lanternes"
+   ],
+   "mouvement": "les guichetiers servent et le portillon s'ouvre"
+  },
+  "chaufferie": {
+   "silhouette": "Grosses chaudières rondes surmontées de hautes cheminées",
+   "toit_facade": "Dômes de cuivre rivetés, cerclages dorés et foyer ouvert",
+   "objets": [
+    "soufflets",
+    "manomètres",
+    "tuyaux"
+   ],
+   "mouvement": "les panaches de vapeur gonflent et les soufflets pompent"
+  },
+  "moulin": {
+   "silhouette": "Cuve ronde avec un nuage géant et des ailes",
+   "toit_facade": "Tour de bois et cuivre, ailes de toile tendue",
+   "objets": [
+    "cabestan",
+    "cuve à filer",
+    "réservoirs"
+   ],
+   "mouvement": "les ailes tournent et le nuage grossit"
+  },
+  "cantine": {
+   "silhouette": "Maisonnette à comptoir devenue halle à clocheton",
+   "toit_facade": "Toit à pans, auvent rayé et grande tasse au-dessus",
+   "objets": [
+    "comptoir",
+    "tasse",
+    "bols"
+   ],
+   "mouvement": "les cuisiniers servent derrière le comptoir"
+  },
+  "lavabos": {
+   "silhouette": "Rangée de cabines fermées sous un toit commun",
+   "toit_facade": "Portes pleines en bois, toit à deux pans",
+   "objets": [
+    "cabines",
+    "lavabos",
+    "miroirs"
+   ],
+   "mouvement": "les portes s'ouvrent puis se ferment"
+  },
+  "teinturerie": {
+   "silhouette": "Alignement de cuves colorées devant des cordes à nuages",
+   "toit_facade": "Douelles cerclées de cuivre et grands mâts de séchage",
+   "objets": [
+    "cuves de teinture",
+    "perches",
+    "cordes à linge"
+   ],
+   "mouvement": "les nuages tournent dans les bains de couleur"
+  },
+  "essai": {
+   "silhouette": "Grand tapis souple bordé de tours molles",
+   "toit_facade": "Tours colorées à toits pointus et sol dessiné",
+   "objets": [
+    "trampolines",
+    "toboggan",
+    "tunnels"
+   ],
+   "mouvement": "les visiteurs sautent et glissent sur le mou"
+  },
+  "limonade": {
+   "silhouette": "Petit kiosque étroit signalé par un grand gobelet orange",
+   "toit_facade": "Auvent coloré, comptoir de bois et fronton",
+   "objets": [
+    "tonneau de pluie",
+    "verres",
+    "comptoir"
+   ],
+   "mouvement": "le serveur remplit puis tend les verres"
+  },
+  "terrasse": {
+   "silhouette": "Plateforme basse couverte de transats et de voiles",
+   "toit_facade": "Voiles tendues sur mâts et plancher de bois",
+   "objets": [
+    "transats",
+    "parasols",
+    "jardinières"
+   ],
+   "mouvement": "les visiteurs s'allongent puis se relèvent"
+  },
+  "envol": {
+   "silhouette": "Très haute tour entourée d'un rail en spirale",
+   "toit_facade": "Cœur de tour en cuivre, consoles et flèche dorée",
+   "objets": [
+    "nacelles nuage",
+    "rail",
+    "quai d'embarquement"
+   ],
+   "mouvement": "les nacelles montent puis planent en rond"
+  },
+  "orage": {
+   "silhouette": "Large scène sous une toile face aux bancs",
+   "toit_facade": "Cadre de scène en volume et toile à pans",
+   "objets": [
+    "bancs",
+    "projecteurs",
+    "nuages d'orage"
+   ],
+   "mouvement": "les nuages grondent et lancent des éclairs"
+  },
+  "bocaux": {
+   "silhouette": "Boutique vitrée remplie de bocaux lumineux",
+   "toit_facade": "Façade à vitrines, toit à pans et fronton",
+   "objets": [
+    "bocaux",
+    "étagères",
+    "caisse"
+   ],
+   "mouvement": "les vendeurs tendent les bocaux aux clients"
+  },
+  "salon": {
+   "silhouette": "Maison de montagne devant une terrasse de tables",
+   "toit_facade": "Toit long avec cheminée, lucarnes et fronton",
+   "objets": [
+    "tables rondes",
+    "guirlandes",
+    "tonneaux"
+   ],
+   "mouvement": "les convives mangent assis et se relèvent"
+  }
+ },
+ "paysage": {
+  "avant": "Au zoom large, tout le nord était une nappe d'épicéas d'une seule couleur, de grands sols gris restaient nus à l'ouest et à l'est, et rien ne poussait à moins de 20 mètres du point 13 / 22, entre la cantine et le moulin.",
+  "change": "Nord et fond de carte éclaircis en bois mêlés de bouleaux pâles, prés et bosquets de tamaris roses, sol de prairie partout à la place des plaques grises, lisières par groupes, un buisson posé dans l'îlot vide : plus grand vide 13,1 mètres au lieu de 19,8."
+ },
+ "suivi": {
+  "visiteur": {
+   "du": "descente de la première voiture",
+   "au": "activité de la Chaufferie puis sortie",
+   "images": [
+    "suivi/03",
+    "suivi/05",
+    "suivi/09",
+    "suivi/19"
+   ],
+   "constat": "Les passagers de la voiture violette traversent au passage piéton, paient au guichet, rejoignent la Chaufferie, puis d'autres visiteurs repassent le passage vers le parking."
+  },
+  "voiture": {
+   "du": "arrivée par la route",
+   "au": "départ de sa place",
+   "images": [
+    "suivi/01",
+    "suivi/02",
+    "suivi/26",
+    "suivi/27"
+   ],
+   "constat": "La voiture violette quitte la route, se gare sur la première place, y reste environ deux minutes, puis repart vers la route en laissant la place libre."
+  },
+  "navette": {
+   "du": "arrivée au quai",
+   "au": "passage d'un second car",
+   "images": [
+    "revue/1-visite-navette",
+    "revue/1-visite-et-car"
+   ],
+   "constat": "Le car bleu et blanc s'arrête devant le passage piéton sans toucher le dirigeable voisin ; 248 positions contrôlées, aucun recouvrement."
+  },
+  "evenement": {
+   "du": "atterrissage du dirigeable",
+   "au": "envol après l'attente",
+   "images": [
+    "suivi/06",
+    "suivi/07",
+    "suivi/20"
+   ],
+   "constat": "Le dirigeable rayé se pose à l'arrêt, le bouton Prime apparaît à gauche, puis il pivote et s'élève quand l'offre se termine."
+  },
+  "attraction": {
+   "du": "embarquement au Moulin",
+   "au": "tour avec les passagers",
+   "images": [
+    "revue/3-ouverture-moulin",
+    "revue/6-cycle-orage",
+    "revue/6-cycle"
+   ],
+   "constat": "Le premier passager monte 65 secondes après l'ouverture ; au parc complet, le cadran du Moulin et celui du Théâtre avancent avec leurs passagers à bord pendant que la file suivante attend devant."
+  }
+ },
+ "limites": {
+  "rendu": "Vu sur ce Mac en 486×864, 390×844 et 360×640 ; aucun autre ordinateur essayé.",
+  "son": "Fichiers produits et contrôlés par l'usine, jamais écoutés par une personne.",
+  "telephone": "Aucun essai sur un vrai téléphone, ni au doigt ni sous Windows.",
+  "plaisir": "Aucune personne neuve n'a joué ; la durée vient de simulations."
+ }
+}

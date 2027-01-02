@@ -135,7 +135,7 @@ namespace Trone.Tests
             var j = Session.Complete(SITE); j.showcase = false; j.unlimited = false; j.state.wallet.gems = 77; j.state.boostThrough = j.Tick + 900 * HZ; int bruit = 0; j.On((k, _) => { if (k != "season") bruit++; });
             Doit(j.StartSeason() && j.state.season == 1 && j.state.wallet.gems == 77 && j.state.zones == 1 && j.Coins == SITE.startingCoins, "saison");
             Doit(j.Income(100) == 150 && !j.StartSeason(), "bonus de saison");
-            Doit(j.BoostLeft == 900 * HZ, $"gains doublés : {F(j.BoostLeft / (double)HZ, 0)} s gardées sur 900"); Doit(j.belt.Count > 0 && j.stock.Count > 0 && bruit == 0, $"réouverture : {j.belt.Count} pièces sur le tapis, {bruit} bruits");
+            Doit(j.BoostLeft == 900 * HZ, $"gains doublés : {F(j.BoostLeft / (double)HZ, 0)} s gardées sur 900"); Doit(j.state.items.Count == 0 && j.state.vans.Count == 0 && bruit == 0, $"réouverture : {j.state.items.Count} pièces, {bruit} bruits");
             var n = Session.Recommencer(j); Doit(n.BoostLeft == 900 * HZ && n.state.wallet.gems == 77 && n.state.season == 0 && n.Coins == SITE.startingCoins, "nouveau départ"); Run(j, 60); new Session(SITE, Copy(j.state));
             return null;
         }
@@ -166,11 +166,85 @@ namespace Trone.Tests
             Doit(l[0] == "10 70 true false true false false", "un seul réglage abîmé : " + l[0]); Doit(l[1] == "100 0 false false false false true", "valeurs hors bornes : " + l[1]); Doit(l[2] == l[3] && l[3] == l[4] && l[4] == "40 70 false false true false true", "texte illisible : " + l[2]);
             var relu = new Prefs { musique = 0, calme = true, offres = false }; Doit(Json.Write(Prefs.Relire(Json.Write(relu))) == Json.Write(relu), "réglages relus autrement"); return l[5];
         }
-        static string Premiere()
+        // Un camion entier entre les compteurs et la barre du bas, à la vue de départ.
+        static bool DansLaVue(Pose p, double w, double H)
         {
-            var j = new Session(SITE); int four = Array.FindIndex(SITE.facilities, f => f.id == "four"), n = 0;
-            for (; n < 10 * HZ; n++) { bool roule = j.state.vans.Exists(v => v.Phase != VanPhase.Wait && v.Phase != VanPhase.Dock && v.Phase != VanPhase.Ready && Math.Abs(j.VanPose(v).x + 0.6) < 14); if (j.state.facilities[four].runUntil == 0 || !roule || j.belt.Count == 0) break; j.Step(); }
-            Doit(n >= 1.5 * HZ, $"ensemble pendant {F(n / (double)HZ, 1)} s"); return $"ensemble pendant {F(n / (double)HZ, 1)} s";
+            var cam = new CameraRig(); cam.Taille(w, H, 1); cam.Recentrer(); cam.Avancer(1);
+            foreach (double a in new[] { -2.5, 2.5 }) foreach (int c in new[] { -1, 1 }) foreach (double h in new[] { 0, 2.6 })
+            {
+                var (x, y) = cam.Ecran(p.x + p.dx * a - p.dz * c, h, p.z + p.dz * a + p.dx * c);
+                if (x < 0 || x > w || y < Cadrage.HAUT || y > H - Cadrage.BAS) return false;
+            }
+            return true;
+        }
+        static string Neuve()
+        {
+            var j = new Session(SITE); var entier = new int[3]; var servi = new int[SITE.facilities.Length]; var debuts = new List<int>(); var vus = new HashSet<int>(); int vente = 0;
+            Doit(j.state.items.Count == 0 && j.state.vans.Count == 0 && j.Tick == 0, $"{j.state.items.Count} pièces et {j.state.vans.Count} camions déjà là"); j.On((k, _) => { if (k == "sale" && vente == 0) vente = j.Tick; });
+            for (int t = 1; t <= 1200 * HZ; t++)
+            {
+                j.Step(); foreach (var v in j.state.vans) if (vus.Add(v.id)) debuts.Add(t);
+                if (t <= 30 * HZ) for (int i = 0; i < 3; i++) if (entier[i] == 0 && j.state.vans.Exists(v => DansLaVue(j.VanPose(v), ECRANS[i][0], ECRANS[i][1]))) entier[i] = t;
+                for (int i = 0; i < servi.Length; i++) if (servi[i] == 0 && j.state.facilities[i].served > 0) servi[i] = t;
+            }
+            string E() => string.Join(", ", entier.Select(t => F(t / (double)HZ, 1)));
+            Doit(entier.All(t => t > 0 && t < 5 * HZ), "camion entier à l’écran : " + E() + " s"); Doit(vente > 0 && vente < 180 * HZ, $"première vente à {F(vente / (double)HZ, 0)} s");
+            for (int i = 0; i < servi.Length; i++) Doit(SITE.facilities[i].openLevel == 0 || servi[i] > 0 && servi[i] < 180 * HZ, $"{SITE.facilities[i].id} : rien avant {F(servi[i] / (double)HZ, 0)} s");
+            var e = debuts.Skip(1).Select((t, i) => t - debuts[i]).ToList(); int ecart = e.Max() - e.Min(); Doit(ecart >= 5 * HZ, $"arrivées trop régulières, {F(ecart / (double)HZ, 1)} s d'écart");
+            return $"camion à {E()} s, première vente à {F(vente / (double)HZ, 0)} s, {debuts.Count} arrivées espacées de {F(e.Min() / (double)HZ, 0)} à {F(e.Max() / (double)HZ, 0)} s";
+        }
+        static string PremierAchat()
+        {
+            (double g, double m) Suite(bool achat)
+            {
+                var j = new Session(SITE); if (achat) Doit(j.Buy(j.QuoteOf(Kind.Level, Array.FindIndex(SITE.facilities, f => f.id == "emaillage"))), "premier achat refusé");
+                Run(j, 180); double g = j.state.earned; Run(j, 120); return (g, (j.state.earned - g) / 2);
+            }
+            var a = Suite(false); var b = Suite(true); Doit(b.g > a.g && b.m > a.m, $"avec : {b.g} puis {b.m}, sans : {a.g} puis {a.m}");
+            return $"sans achat {Json.Number(a.g)} pièces puis {Json.Number(Js.Round(a.m))}/min, avec {Json.Number(b.g)} puis {Json.Number(Js.Round(b.m))}/min";
+        }
+        static string Trente()
+        {
+            var l = new List<string>();
+            foreach (var (nom, n, quai, zones, graine) in new (string, int, int, int, uint)[] { ("1", 1, 1, 1, 11), ("2", 2, 3, 1, 11), ("3", 3, 5, 2, 11), ("5", 5, 8, 3, 11), ("max", 5, 10, 3, 11), ("max bis", 5, 10, 3, 9182), ("petite usine, grand quai", 1, 9, 1, 77) })
+            {
+                var site = SITE.Copy(); var d = Session.Fresh(site); d.zones = zones; d.parking = quai; d.seed = graine; d.goal = site.goals.Length;
+                for (int i = 0; i < d.facilities.Length; i++) { var spec = site.facilities[i]; if (spec.zone < zones) { var f = d.facilities[i]; f.level = Math.Max(n, spec.openLevel); f.speed = f.fare = n; } }
+                var j = new Session(site, d, true); var vus = new Dictionary<int, int>(); var ventes = new Dictionary<int, int>(); int sejour = 0, sans = 0, depuis = 0, departs = 0, bouge = 0; bool dit = false;
+                j.On((k, x) =>
+                {
+                    if (k == "sale") ventes[x.van.id] = (ventes.TryGetValue(x.van.id, out int q) ? q : 0) + 1;
+                    if (k == "departure") { departs++; if (!dit) Doit(x.van.got > 0, $"niveau {nom} : camion reparti vide"); Doit(x.van.coming == 0 && (ventes.TryGetValue(x.van.id, out int q) ? q : 0) == x.van.got, $"niveau {nom} : camion parti avant sa dernière cuvette"); }
+                });
+                for (int t = 1; t <= 1800 * HZ; t++)
+                {
+                    if (nom == "3" && t == 900 * HZ) Doit(j.Buy(j.QuoteOf(Kind.Parking)), "quai non agrandi");
+                    j.Step(); bool arrivee = false, route = false;
+                    foreach (var v in j.state.vans)
+                    {
+                        if (!vus.ContainsKey(v.id)) { vus[v.id] = 0; arrivee = true; }
+                        if (v.Phase == VanPhase.Dock || v.Phase == VanPhase.Ready) { if (vus[v.id] == 0) vus[v.id] = t; sejour = Math.Max(sejour, t - vus[v.id]); } else route = true;
+                    }
+                    if (arrivee || j.state.vans.Count >= j.Dock().bays) depuis = t; if (t > 120 * HZ) sans = Math.Max(sans, t - depuis); if (j.state.parkingAt != 0 && route) bouge++;
+                }
+                string S(int t) => F(t / (double)HZ, 0);
+                Doit(sans <= 45 * HZ, $"niveau {nom} : {S(sans)} s sans arrivée malgré une porte libre"); Doit(sejour <= 210 * HZ, $"niveau {nom} : camion {S(sejour)} s à quai"); if (nom == "3") Doit(bouge > 0, "les travaux du quai arrêtent les camions");
+                // Plus d'argile : les camions emportent ce qui reste, puis tout le monde s'en va.
+                dit = true; site.trafic.ouverture = 1e9; int fin = 0;
+                while (fin < 1800 * HZ && (j.state.items.Count > 0 || j.state.vans.Count > 0)) { if (j.state.items.Count == 0) j.state.nextVanAt = j.Tick + 900000; j.Step(); fin++; }
+                Doit(fin <= 900 * HZ, $"niveau {nom} : encore {j.state.items.Count} pièces et {j.state.vans.Count} camions");
+                l.Add($"{nom} : {departs} départs, attente {S(sans)} s, à quai {S(sejour)} s, vidée en {S(fin)} s");
+            }
+            return string.Join(" ; ", l);
+        }
+        static string Sejours()
+        {
+            var j = Run(Riche(), 400); j.state.parking = 6; Run(j, 90); var s = Copy(j.state); var a = s.vans.Select(v => v.stay).ToList(); var T = SITE.trafic;
+            Doit(a.Count > 1 && a.Distinct().Count() == a.Count && a.All(x => x >= T.sejourMin * HZ && x <= T.sejourMax * HZ), "séjours : " + string.Join(", ", a));
+            Doit(new Session(SITE, s).state.vans.Select(v => v.stay).SequenceEqual(a), "séjour perdu");
+            var vieux = Json.Read<State>(System.Text.RegularExpressions.Regex.Replace(Json.Write(j.state), ",\"stay\":\\d+", "")); var k = new Session(SITE, vieux); Doit(k.state.vans.All(v => v.stay == T.sejourMin * HZ), "ancienne partie sans séjour");
+            var ids = k.state.vans.Select(v => v.id).ToList(); Run(k, 300); Doit(!k.state.vans.Exists(v => ids.Contains(v.id)), "camion d’une ancienne partie resté à quai");
+            var c = Yard.Bays; for (int i = 1; i < c.Length; i++) Doit(Math.Abs(c[i - 1] - c[i] - 3.4) < 1e-9, "portes du quai dispersées"); return string.Join(", ", a.Select(x => F(x / (double)HZ, 0))) + " s";
         }
         static string FilePleine()
         {
@@ -251,6 +325,77 @@ namespace Trone.Tests
             return $"{poses} posés, {omis} omis";
         }
 
+        // ------------------------------------------------------------------ gestes, cabines, cadrans, fourgon
+        static double[] Vec(Geste g, int n, double t, bool c) { var p = Gestes.Pose(g, n, t, c); return new[] { p.g0, p.g1, p.d0, p.d1, p.penche * 2, p.tourne, p.tete, p.pas }; }
+        static double Course(double[][] l) { double m = 0; for (int a = 0; a < l.Length; a += 8) for (int b = 0; b < l.Length; b += 8) for (int k = 0; k < 8; k++) m = Math.Max(m, Math.Abs(l[a][k] - l[b][k])); return m; }
+        static string Bouger()
+        {
+            const int N = 240; var noms = new HashSet<Geste>(); double plat = 9, copie = 0, calme = 0;
+            for (int i = 0; i < SITE.facilities.Length; i++)
+            {
+                var spec = SITE.facilities[i]; if (spec.role == "gate") continue; noms.Add(Gestes.Metier(spec, true)); int places = spec.hidden ? 2 : spec.levels[4].slots;
+                foreach (bool actif in new[] { true, false })
+                {
+                    var g = Gestes.Metier(spec, actif); double[][] Film(int k, bool c) { var o = new double[N][]; for (int q = 0; q < N; q++) o[q] = Vec(g, spec.hidden ? i + k * 2 : i * 7 + k, 50 + q / 10.0, c); return o; } double[][] avant = null;
+                    for (int k = 0; k < places; k++)
+                    {
+                        var vif = Film(k, false); double a = Course(vif), b = Course(Film(k, true)); Doit(a > 0.15, $"{spec.id} {k} figé : {F1(a, 2)}"); plat = Math.Min(plat, a); calme = Math.Max(calme, b / a); Doit(b < a * 0.6, $"{spec.id} {k} : mouvements réduits {F1(b, 2)} contre {F1(a, 2)}");
+                        if (k > 0) { int meme = 0; for (int q = 0; q < N; q++) { double e = 0; for (int v = 0; v < 8; v++) e += (vif[q][v] - avant[q][v]) * (vif[q][v] - avant[q][v]); if (Math.Sqrt(e) < 0.12) meme++; } copie = Math.Max(copie, meme / (double)N); Doit(meme < 0.1 * N, $"{spec.id} {k} et {k - 1} : même posture"); }
+                        avant = vif;
+                    }
+                }
+            }
+            Doit(noms.Count == 12, noms.Count + " gestes de métier"); return $"{noms.Count} gestes de métier, course ≥ {F1(plat, 2)}, voisins semblables {F1(copie * 100, 0)} % du temps au plus, mouvements réduits ≤ {F1(calme * 100, 0)} %";
+        }
+        static string Cabines()
+        {
+            var l = new List<string>();
+            for (int n = 1; n <= 5; n++)
+            {
+                var d = Session.Fresh(SITE); d.zones = 2; d.parking = 6; for (int i = 0; i < d.facilities.Length; i++) if (SITE.facilities[i].zone < 2) { d.facilities[i].level = n; d.facilities[i].speed = 1 + n % 5; }
+                var j = new Session(SITE, d, true); int e = j.Index("essai"), ferme = 0, essais = 0, ouvert = 0;
+                for (int t = 0; t < 400 * HZ; t++) { j.Step(); foreach (var it in j.slotsOf[e]) { if (it == null) continue; double k = Gestes.Store(it, j.Tick, false); if (it.Phase != Phase.Work) { Doit(k == 0, $"palier {n} : store baissé devant une cuvette qui passe"); ouvert++; } else { essais++; if (k == 1) ferme++; } } }
+                Doit(essais > 0 && ouvert > 0 && ferme / (double)essais > 0.75, $"palier {n} : store fermé {F1(ferme * 100.0 / essais, 0)} % de l'essai"); l.Add(F1(ferme * 100.0 / essais, 0) + " %");
+            }
+            foreach (var g in Geo.Grid) { Doit(Gestes.Large / 2 < 1.2 - 0.3, "le store touche la personne voisine"); Doit(Gestes.Haut - Gestes.Bas > 2.2 && g[0] < 9 && g[1] < 9, "store trop court"); } return "fermé " + string.Join(", ", l) + " de l’essai";
+        }
+        static string Degager()
+        {
+            const double tete = 1.5; double pire = 99; int n = 0; double[] R = CameraRig.R, U = CameraRig.U;
+            for (int s = 0; s < 3; s++) foreach (double z in new[] { 1, 1.6, 2.6 })
+            {
+                double w = ECRANS[s][0], H = ECRANS[s][1], ppm = Js.Clamp(Math.Min(w / 31.5, H / 42), 10, 26) * z, k = Math.Max(0.65, Math.Min(1.25, z)); (double x, double y) Ecr(double x, double y, double q) => ((x * R[0] + q * R[2]) * ppm, (x * U[0] + y * U[1] + q * U[2]) * ppm);
+                foreach (var spec in SITE.facilities)
+                {
+                    var fr = Frame.Of(spec); bool large = spec.lane == "L" || spec.lane == "R";
+                    for (int p = 0; p <= 5; p++)
+                    {
+                        var gens = new List<Pt>(); if (p < 5) foreach (double e in new[] { -1.1, 1.1 }) gens.Add(fr.World(e, p > 0 ? 8 : 2.6));
+                        if (p > 0 && spec.role != "gate") { if (spec.hidden) foreach (double e in new[] { -1.5, 1.5 }) gens.Add(fr.World(e, 1.75)); else for (int q = 0; q < spec.levels[p - 1].slots; q++) { var g = Geo.Grid[q]; gens.Add(large ? fr.World(g[0], g[1] + 1.2) : fr.World(g[0] + Math.Sign(g[0]) * 1.22, g[1])); } }
+                        var cadrans = new List<((double u, double y, double w) o, double r)>(); if (p < 5) cadrans.Add((Cadrage.Chantier(spec, p), 17 * k)); if (p > 0 && spec.batch) cadrans.Add((Cadrage.Cycle(spec, p), 14 * k));
+                        foreach (var (o, r) in cadrans)
+                        {
+                            var q = fr.World(o.u, o.w); var c = Ecr(q.x, o.y, q.z);
+                            foreach (var g in gens) { var a = Ecr(g.x, 0, g.z); var h = Ecr(g.x, tete, g.z); double d = Js.Hypot(Math.Max(0, Math.Abs(c.x - a.x) - 0.34 * ppm), Math.Max(0, Math.Max(a.y - c.y, c.y - h.y))) - r; n++; pire = Math.Min(pire, d); Doit(d >= 0, $"{spec.id} {p} : cadran sur la personne de {F1(-d, 1)} px en {w} × {H}, zoom {z}"); }
+                        }
+                    }
+                }
+            }
+            return $"{n} cas, {F1(pire, 1)} px au plus près";
+        }
+        static string Fourgon()
+        {
+            var j = new Session(SITE, null, true); long g = 9; double r() => (g = g * 16807 % 2147483647) / 2147483647.0; j.state.zones = 3; j.state.parking = 10; j.state.goal = SITE.goals.Length; foreach (var f in j.state.facilities) f.level = f.speed = f.fare = 5; for (int t = 0; t < 400 * HZ; t++) j.Step();
+            var v = new Visite(false); bool la = false; int fin = 0, visites = 0, attente = 0, arret = 0; Pose? avant = null; double pres = 99, saut = 0; string etait = "";
+            for (int t = 0; t < 2400 * HZ; t++)
+            {
+                if (t >= fin) { la = !la; fin = t + (int)Js.Round((la ? 20 + r() * 55 : 90 + r() * 60) * HZ); } j.Step(); var o = j.state.vans.ConvertAll(x => j.VanPose(x)); v.Avancer(1.0 / HZ, la, (x, z) => o.TrueForAll(q => Js.Hypot(q.x - x, q.z - z) > 4)); var p = v.Ou();
+                if (p is Pose b) { foreach (var q in o) pres = Math.Min(pres, Js.Hypot(q.x - b.x, q.z - b.z)); if (avant is Pose a) saut = Math.Max(saut, Js.Hypot(b.x - a.x, b.z - a.z)); else Doit(b.z < -70, "le fourgon apparaît sur la carte"); } else if (avant is Pose a) Doit(a.z < -70, "le fourgon disparaît sur la carte");
+                if (v.etat == "la" && etait == "vient") visites++; attente = p is Pose b2 && avant is Pose a2 && b2.x == a2.x && b2.z == a2.z && v.etat != "la" ? attente + 1 : 0; arret = Math.Max(arret, attente); etait = v.etat; avant = p;
+            }
+            Doit(visites > 8, visites + " visites"); Doit(saut < 0.6, $"saut de {F1(saut, 2)} m"); Doit(pres > 2.9, $"fourgon à {F1(pres, 1)} m d'un camion"); Doit(arret < 20 * HZ, "fourgon arrêté " + arret / HZ + " s"); Doit(new Visite(true).Ou().Value.z == -4.4, "offre reprise sans fourgon"); return $"{visites} visites, {F1(pres, 1)} m au plus près, arrêt de {F1(arret / (double)HZ, 1)} s au plus";
+        }
+
         static readonly (string nom, Func<string> f)[] epreuves =
         {
             ("tout acheter, image par image", () => { var j = Riche(); string r = Surveiller(j, 620, true); Doit(Economy.Offres(j).TrueForAll(o => o.Max), "achats incomplets"); return r; }),
@@ -263,10 +408,17 @@ namespace Trone.Tests
             ("nouvelle saison", Saison),
             ("une partie reliée deux fois ne s’entend qu’une fois", Reliee),
             ("réglages abîmés : chacun revient seul à l’origine", Reglages),
-            ("première image : le four tourne et un camion roule", Premiere),
+            ("partie neuve : prête et vide, puis un camion entier à l’écran en moins de 5 secondes", Neuve),
+            ("premier achat proposé : gagnant trois minutes plus tard", PremierAchat),
+            ("trente minutes à chaque niveau : les camions arrivent, chargent et repartent", Trente),
+            ("séjour des camions : tiré à l’arrivée, gardé par la sauvegarde, donné aux anciennes parties", Sejours),
             ("file pleine : le départ groupé emmène tout le monde", FilePleine),
             ("maximum, quatre histoires : rien ne bloque rien", Maximum),
             ("acheter ne fait jamais baisser la recette", Acheter),
+            ("personne n’est figé : chaque métier a son geste, deux voisins ne se copient pas, « Mouvements réduits » calme tout", Bouger),
+            ("banc d’essai : le store est baissé pendant l’essai, levé à l’entrée et à la sortie, jusqu’au dernier palier", Cabines),
+            ("aucun cadran devant une personne au travail", Degager),
+            ("le fourgon du plombier vient par la route, se gare, repart, sans toucher un camion", Fourgon),
             ("une fiche montre tout son sujet, hauteur comprise", Montrer),
             ("les cadrans ne se touchent pas et ne passent sous aucun bouton", Poser),
         };

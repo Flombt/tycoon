@@ -18,6 +18,21 @@ Une partie complète dure environ 2 h 40 en jouant activement, 4 h 10 en jouant 
 
 `unity/Jouer.command` lance le même jeu compilé avec Unity 6000.2.13f1 : mêmes règles, prix, textes, modèles et sons, avec sa propre sauvegarde. La version web reste la référence. Compilation, contrôles et ce qui n'a pas été vérifié : `unity/START_HERE.md`.
 
+## Mise à jour du 01/01/2027
+
+Points du dépôt `Flombt/tycoon` jusqu'à la révision `74f8ed7` (commit 116), revus et corrigés à l'identique dans les deux versions :
+
+- **Départ** : la station est prête et vide, rien n'est simulé avant la première image (40 secondes l'étaient). La première barge est à quai en 3,8 s, puis les arrivées sont irrégulières : 13 s en moyenne, plus espacées quand le tapis se remplit.
+- **Premier achat** : il fait toujours brûler moins de débris et en fait trier plus que l'attente.
+- **Barges** : chacune garde son couloir, à l'aller comme au retour. Elles se traversaient (410 croisements relevés en 15 minutes, Quai au niveau 10, aucun maintenant). Jamais plus de 31 s sans arrivée sur les 30 minutes simulées aux niveaux 1, 2, 3, 5 et 10.
+- **Enseigne** : le nom de la station est écrit sur l'entrée, accents compris, et suit le nom choisi dans les réglages. Rien ne le cache.
+- **Bâtiments** : la tour et l'Incinérateur ont un soubassement, des angles, des menuiseries et deux teintes ; la tour a une porte vitrée sous auvent. Un emplacement réservé marque chaque ligne à venir.
+- **Équipe** : sept gestes, chacun avec son rythme ; deux voisins à l'arrêt avaient la même pose 54 % du temps, moins de 1 % maintenant. « Réduire les animations » divise leurs mouvements par trois ; il n'y changeait rien.
+- **Espace** : groupes d'astéroïdes, satellite abandonné, stations en ruine et bancs de débris, du départ au niveau maximal.
+- **Boutons** : « Carnet » touchait presque le bord (3 px en texte agrandi) et « 100 % » touchait son anneau. Aux trois tailles contrôlées, les textes restent à 7,5 px au moins du bord et à 2 px au moins de l'anneau.
+
+La durée totale change de 1,7 % au plus. Les parties du 30/12, du 31/12 et du 01/01 s'ouvrent et continuent (`tests/partie-avant.txt`, `-2`, `-3`).
+
 ## Mise à jour du 31/12/2026
 
 Points du dépôt `Flombt/tycoon` jusqu'à la révision `3509947`, revus et corrigés à l'identique dans les deux versions :
@@ -55,7 +70,7 @@ Même arborescence et mêmes noms dans tous les tycoons web du dossier.
 | `js/ui/` | Interface : `hud`, `pages`, `icons` |
 | `js/audio/` | Sons et musique calculés |
 | `js/main.js` | Boucle de jeu, gestes, sauvegarde, assemblage |
-| `tests/` | Règles, économie, faces confondues |
+| `tests/` | Règles, économie, faces confondues, gestes |
 
 Les scripts sont classiques, pas des modules ES, car un navigateur refuse les modules ouverts depuis le disque.
 
@@ -77,6 +92,7 @@ Le dépôt décrit une fabrique de jeux Unity/C#. L'architecture et les règles 
 sh tests/run.sh rules
 sh tests/run.sh economy
 sh tests/run.sh faces
+sh tests/run.sh gestes
 ```
 
 Les tests utilisent le moteur JavaScript de macOS ; rien à installer.

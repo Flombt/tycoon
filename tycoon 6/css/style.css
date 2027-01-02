@@ -13,7 +13,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 svg{display:block;width:100%;height:100%}i{display:block;flex:none;width:calc(24px*var(--k));height:calc(24px*var(--k))}
 .nb{font-variant-numeric:tabular-nums;white-space:nowrap}
 
-.haut{position:absolute;top:calc(12px + var(--haut));left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.haut{position:absolute;top:calc(12px + var(--haut));left:14px;right:14px;display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:flex-start;gap:10px}
 .pilule{display:flex;align-items:center;gap:6px;height:calc(42px*var(--k));padding:0 13px 0 8px;border-radius:17px;background:var(--creme);border-bottom:4px solid var(--creme-bord);font-size:calc(17px*var(--k));font-weight:800;box-shadow:0 3px 8px #17284a2e}
 .bourse{display:flex;gap:7px;flex:none;margin-left:auto}.pilule .plus{width:calc(20px*var(--k));height:calc(20px*var(--k));padding:4px;border-radius:7px;background:var(--teal);color:#fff;margin-right:-5px}
 .but{min-width:0;max-width:210px;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;text-align:left;padding:5px 11px 6px 8px;border-radius:17px;background:var(--creme);border-bottom:4px solid var(--creme-bord);box-shadow:0 3px 8px #17284a2e;font-size:calc(12.5px*var(--k));font-weight:700;line-height:1.15}
@@ -73,5 +73,5 @@ svg{display:block;width:100%;height:100%}i{display:block;flex:none;width:calc(24
 .calme *{animation:none!important;transition:none!important}
 .panne{position:absolute;inset:0;display:grid;place-content:center;padding:30px;text-align:center;background:var(--creme);font-size:18px}
 .recouvre .bas,.recouvre .but,.recouvre .offre,.recouvre .rond,.recouvre .bulle{visibility:hidden}
-@media (max-width:440px){.bas{gap:6px;left:10px;right:10px}.haut{left:10px;right:10px;gap:7px}.bas button{font-size:calc(14px*var(--k))}.b-carnet i,.b-usine i{display:none}.ticket{padding:0 9px;gap:6px}.ticket i{width:26px;height:26px}.grand .ticket i{display:none}.acheter{min-width:calc(94px*var(--k))}.mesures strong{font-size:calc(15.5px*var(--k))}.but{font-size:11.5px}}
+@media (max-width:440px){.bas{gap:6px;left:10px;right:10px}.haut{left:10px;right:10px;gap:7px;flex-wrap:wrap}.but{flex:1 1 146px;margin-right:auto}.annonce{top:calc(118px + var(--haut))}.bas button{font-size:calc(14px*var(--k))}.b-carnet i,.b-usine i{display:none}.ticket{flex:1.45;padding:0 9px;gap:6px}.ticket i{width:26px;height:26px}.grand .ticket i{display:none}.grand .ticket{flex:1.15}.acheter{min-width:calc(94px*var(--k))}.mesures strong{font-size:calc(15.5px*var(--k))}.but{font-size:11.5px}}
 @media (max-height:480px){.fiche{max-height:86%}.grand .fiche{max-height:90%}}

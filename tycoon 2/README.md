@@ -17,6 +17,19 @@ Dans les réglages, « Argent illimité » ouvre une vallée d'essai enregistré
 
 Le même jeu existe en application Mac, dans `unity/` : double-cliquez sur `unity/Jouer.command`. Les règles, les prix et les bâtiments sont les mêmes ; l'accueil (repère du premier achat, prochaine étape, fiche Parc complète) et le paysage y sont plus riches. La partie est enregistrée à part et ne reprend pas celle du navigateur. `unity/START_HERE.md` dit où modifier, comment reconstruire, ce qui a été vérifié et ce qui ne l'a pas été. Un changement fait dans `js/` ne se reporte pas tout seul dans `unity/`.
 
+## Mise à jour du 1er janvier 2027
+
+D'après la révision `74f8ed7` du dépôt, dans les deux versions. Une partie commencée avant s'ouvre et continue, chaque visiteur et chaque voiture à sa place. Les prix n'ont pas changé ; une partie neuve commence avec 70 pièces au lieu de 60.
+
+- Une partie neuve ouvre prête et vide : la première voiture entre aussitôt, toute seule. Ceci remplace les visiteurs déjà présents du 31 décembre.
+- Une visite a une fin. Son heure passée, un visiteur termine ce qu'il fait, quitte la file à pied et rentre.
+- Chacun repart dans sa voiture, portière ouverte, et elle attend le dernier passager.
+- Les voitures ne cessent jamais d'arriver, même quand le parc est plein de monde. La navette se fait rare et ne s'arrête plus pour personne.
+- Les places de parking s'ouvrent par rangées continues depuis l'entrée.
+- L'accueil est un vrai bâtiment, qui s'enrichit à chaque niveau. Le nom de la vallée se lit sur l'arche.
+- Un cadran ne couvre plus l'employé ni une enseigne. Les toilettes ferment leur porte pendant l'usage. Personne n'est figé.
+- Autour de la vallée : bois denses, clairières, rochers groupés, sommets au loin.
+
 ## Mise à jour du 31 décembre 2026
 
 D'après la révision `3509947` du dépôt, dans les deux versions. Une partie commencée avant s'ouvre et continue ; les prix n'ont pas changé.
@@ -24,7 +37,6 @@ D'après la révision `3509947` du dépôt, dans les deux versions. Une partie c
 - Un chantier fini mais encore occupé affiche ce qu'il attend (« Derniers clients »), plus jamais « 100 % ».
 - Les voitures prêtes sortent du parking l'une après l'autre sans se chevaucher, et celles qui attendent depuis longtemps passent d'abord.
 - La navette remplit toutes ses places. Les gains ×2 déjà obtenus continuent après un nouvel hiver.
-- Une partie neuve montre tout de suite des visiteurs et des voitures.
 - L'ouverture et chaque fiche cadrent le bâtiment entier, sur grand comme sur petit écran (jusqu'à 360 × 640).
 - Un cadran d'attente ne passe plus sous un bouton ni devant un passager.
 - La fiche « Nouvel hiver » dit le bonus total et ce qui repart de zéro.
@@ -40,11 +52,11 @@ Même arborescence et mêmes noms dans tous les tycoons web du dossier.
 | `css/style.css` | Mise en forme |
 | `js/config/` | `site.js` : lieux, prix, objectifs, textes |
 | `js/core/` | Règles du jeu, sans affichage : `session` (partie), `visitors`, `traffic` (voitures et piétons), `economy`, `geometry` (tracés), `wallet` (flocons), `store` (sauvegarde) |
-| `js/view/` | Rendu 3D : `gl` (moteur), `models`, `world` (scène), `camera` |
+| `js/view/` | Rendu 3D : `gl` (moteur), `models`, `world` (scène), `paysage` (bois, clairières, rochers), `camera` |
 | `js/ui/` | Interface : `hud`, `pages`, `icons` |
 | `js/audio/` | Sons et musique calculés |
 | `js/main.js` | Boucle de jeu, gestes, sauvegarde, assemblage |
-| `tests/` | Règles (aussi dans `rules.html`), affichage (`page.js`, `faces.js`), économie, parking, `player.js` (joueur automatique), `driver.js` |
+| `tests/` | Règles (aussi dans `rules.html`), affichage (`page.js`, `faces.js`), économie, parking, cycle des visiteurs, anciennes parties (`anciennes/`), `player.js` (joueur automatique), `driver.js` |
 
 ## Ce qui vient du dépôt `Flombt/tycoon`
 
@@ -87,7 +99,11 @@ sh tests/run.sh economy
 sh tests/run.sh parking
 ```
 
-`page` contrôle les sons, le cadrage sur quatre tailles d'écran, les cadrans, les arbres, les faces qui scintillent, les accessoires dans le vide et les textes des fiches. `parking` mesure l'attente des voitures et des piétons : quatre tirages, plusieurs niveaux, puis 40 départs en même temps.
+```bash
+sh tests/run.sh cycle
+```
+
+`page` contrôle les sons, le cadrage sur quatre tailles d'écran, les cadrans, les arbres, les faces qui scintillent, les accessoires dans le vide et les textes des fiches. `parking` mesure l'attente des voitures et des piétons : quatre tirages, plusieurs niveaux, puis 40 départs en même temps. `cycle` joue trente minutes à cinq niveaux, puis ferme les entrées : arrivées, navette, durée des visites, temps pour que tout le monde sorte.
 
 `tests/driver.js` fait avancer le jeu à la main depuis la console du navigateur, pour vérifier l'affichage.
 

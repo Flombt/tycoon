@@ -15,13 +15,19 @@
           if (v.along >= this.walking(v).length) return this.arrive(v);
           break;
         case 'file': {
+          if (this.over(v)) { this.quitLine(v); break; }
           const line = this.lines[v.goal], rank = line.indexOf(v);
           let target = rank * PITCH;
           if (rank > 0) target = Math.max(target, line[rank - 1].along + PITCH * .92);
-          if (v.along > target) { const next = Math.max(target, v.along - step); v.walked += v.along - next; v.along = next; }
+          // Loin de la personne de devant, on presse le pas : personne ne traîne dans une file vide.
+          if (v.along > target) { const next = Math.max(target, v.along - step * (v.along - target > 2.5 ? 1.5 : 1)); v.walked += v.along - next; v.along = next; }
           if (rank === 0 && v.along <= .001) this.start(v);
           break;
         }
+        case 'retrait':
+          v.along += step; v.walked += step;
+          if (v.along >= this.queues[v.goal].length) { v.from = this.site.facilities[v.goal].door; this.leave(v); }
+          break;
         case 'acces':
           v.along += step; v.walked += step;
           if (v.along < this.set(v.goal, v.level).access[v.slot].length) break;
@@ -66,6 +72,8 @@
     arrive(v) {
       const s = this.state;
       v.from = v.to;
+      // Visite finie en chemin : on va au bout de son trajet, on rend sa place, puis on rentre.
+      if (!v.leaving && this.over(v)) { if (v.goal >= 0) this.reserved[v.goal]--; this.release(v); this.farewellTree(v); this.leave(v); return true; }
       if (v.goal >= 0) {
         v.phase = 'file';
         v.along = v._before = this.queues[v.goal].length;
@@ -192,12 +200,37 @@
       this.raise('vente', i, { coins: paid, visitor: v.id });
     },
 
+    // ---------------------------------------------------------------- une visite a une fin
+    // Elle est fixée à l'arrivée, propre à chaque famille, et suit la taille du parking : un petit se vide aussi vite qu'il se remplit.
+    get visit() { const a = this.site.arrival; return clamp(this.shuttleSpec.stalls * a.visitStall, a.visitMin, a.visitMax); },
+    budget(id) { return this.visit * (.85 + id * 37 % 36 * .01); },
+    deadline(v) { return v.car >= 0 ? this.carById.get(v.car).homeAt : v.born + ticks(this.budget(v.id)); },
+    over(v) { return v.car !== EXCURSION && this.tick >= this.deadline(v); },
+    // Les dernières minutes sont pour le sapin : plus d'activité, un arbre, son filet, la boutique.
+    late(v) { return v.car !== EXCURSION && this.tick >= this.deadline(v) - ticks(Math.min(this.site.arrival.lateSeconds, this.visit * .6)); },
+    release(v) { if (v.next >= 0) { this.reserved[v.next]--; v.next = -1; } },
+    // Quitter la file : on la remonte à pied, et sa réservation n'est rendue qu'une fois.
+    quitLine(v) {
+      const line = this.lines[v.goal];
+      line.splice(line.indexOf(v), 1);
+      this.reserved[v.goal]--;
+      this.release(v);
+      this.farewellTree(v);
+      v.phase = 'retrait';
+      v.since = this.tick;
+      v.leaving = true;
+    },
+    farewellTree(v) { if (!v.tree) v.mood = Math.max(0, v.mood - .2); },
+
     decide(v) {
       const s = this.state, elapsed = (s.tick - v.since) * STEP;
       v.hunger = Math.min(1.2, v.hunger + elapsed / 260);
       v.thirst = Math.min(1.2, v.thirst + elapsed / 190);
       v.relief = Math.min(1.2, v.relief + elapsed / 300);
       v.epoch = s.zones;
+      // La fin de la visite arrête les nouvelles activités, jamais celle qui est commencée.
+      if (this.over(v)) { this.release(v); this.farewellTree(v); this.leave(v); return; }
+      if (this.late(v)) v.wants = 0;
       if (!v.paid) {
         if (this.admitted(v)) { this.go(v, this.gate); return; }
         // Complet : on vient quand même jusqu'à l'accueil, puis on repart.
@@ -211,7 +244,7 @@
       if (v.relief > .95 || v.hunger > 1.05) v.mood = Math.max(0, v.mood - .06);
       if (best >= 0) { this.go(v, best); return; }
       if (!v.tree && v.tries++ < 3 && this.pauses.length) { this.wander(v); return; }
-      if (!v.tree) v.mood = Math.max(0, v.mood - .2);
+      this.farewellTree(v);
       this.leave(v);
     },
     admitted(v) { return this.reserved[this.gate] < this.queuePlaces(this.gate) && this.choose(v) >= 0; },
@@ -230,7 +263,7 @@
         if (r === 'pack') { if (!v.tree || v.net) continue; want = 2.6; }
         else if (r === 'shop') { if (seen || !v.tree && v.wants > 0) continue; want = 1; }
         else if (v.tree) continue;
-        else if (r === 'field') want = [1.08, 1.2, 1.6][spec.tree] + this.random() * .9;   // le sapin bleu vaut le détour, tout au fond
+        else if (r === 'field') want = [1.16, 1.2, 1.7][spec.tree] + this.random() * .9;   // le sapin bleu vaut le détour, tout au fond
         else if (r === 'activity') { if (v.wants <= 0 || seen) continue; want = 1.1 + .1 * spec.appeal * (1 + .08 * (f.level - 1)) + this.random() * .7; }
         else if (r === 'food') { if (v.hunger < .45) continue; want = v.hunger * 2.2; }
         else if (r === 'drink') { if (v.thirst < .4) continue; want = v.thirst * 2.1; }
@@ -267,7 +300,7 @@
       const s = this.state, id = ++s.nextVisitor;
       const v = {
         id, look: Math.floor(this.random() * 1000), car, goal: STROLL, slot: -1, level: 0, from: node, to: node, epoch: s.zones, fare: 0,
-        wants: 1 + Math.floor(this.random() * 4), tries: 0, next: -1, done: 0, until: 0, since: s.tick, ticket: 0, phase: 'marche', along: 0, aside: 0, walked: 0,
+        wants: 1 + Math.floor(this.random() * 4), tries: 0, next: -1, done: 0, until: 0, since: s.tick, born: s.tick, ticket: 0, phase: 'marche', along: 0, aside: 0, walked: 0,
         hunger: this.random() * .4, thirst: this.random() * .55, relief: this.random() * .4, mood: .42, tree: 0, net: false, paid: false, leaving: false, refused: false,
         _side: S.side(id), _before: 0
       };
@@ -295,6 +328,11 @@
         case 'file': {
           const q = this.queues[v.goal], h = q.heading(v.along);
           return { at: q.at(v.along), face: v.along < .3 ? P(0, 0, 1) : P(-h.x, 0, -h.z), pose: 'debout', moving: v.along < v._before - .001 };
+        }
+        case 'retrait': {
+          const q = this.queues[v.goal], h = q.heading(v.along), a = Math.min(q.length, v.along + .8), b = Math.max(0, v.along - .8), pa = q.at(a), pb = q.at(b), k = 1 / Math.max(.1, a - b);
+          const at = q.at(v.along), side = clamp(Math.min((this.tick - v.since) * this.step_, q.length - v.along) * .35, 0, .48);
+          return { at: P(at.x + (pa.z - pb.z) * k * side, 0, at.z - (pa.x - pb.x) * k * side), face: h, pose: 'marche', moving: true };
         }
         case 'acces': case 'sortie': {
           if (v.phase === 'sortie' && v.along === 0 && this.site.facilities[v.goal].batch) return this.seated(v, 1);

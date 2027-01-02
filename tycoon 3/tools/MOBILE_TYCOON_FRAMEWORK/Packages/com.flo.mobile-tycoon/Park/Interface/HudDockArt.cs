@@ -11,6 +11,7 @@ namespace MobileTycoon.Park
     internal static class HudDockArt
     {
         internal enum Kind { Journal, Trails, Bonus }
+        internal const float Stub = 37;      // the ticket is perforated here: its icon stays left, its text right
 
         public static void Draw(MeshGenerationContext ctx, VisualElement face, HudLayout layout,
             Kind kind, bool active = false)
@@ -28,7 +29,7 @@ namespace MobileTycoon.Park
             p.lineJoin = LineJoin.Round;
             p.lineCap = LineCap.Round;
             float mid = (h - 3) * .5f;
-            float cut = gold ? 37 : w * .5f;
+            float cut = gold ? Stub : w * .5f;
             void Shape(float offset, Color color, bool line)
             {
                 Vector2 P(float x, float y) => new Vector2(x, y + offset);

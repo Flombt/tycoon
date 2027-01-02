@@ -150,10 +150,10 @@ namespace Orbitri
         void Apply()
         {
             var o = Options; Hud?.Root.EnableInClassList("big", o.big); Hud?.Root.EnableInClassList("calm", o.calm); Dress.Rem = o.big ? 19.5f : 16;
-            World.Calm = o.calm; World.Particles = o.particles; Sound.Music = o.music; Sound.Effects = o.effects; Sound.Levels(); Game.State.Wallet.Quiet = !o.offers; if (Hud != null) Hud.Size((float)Cam.W, (float)Cam.H, Safe());
+            World.Calm = o.calm; World.Name = o.name; World.Particles = o.particles; Sound.Music = o.music; Sound.Effects = o.effects; Sound.Levels(); Game.State.Wallet.Quiet = !o.offers; if (Hud != null) Hud.Size((float)Cam.W, (float)Cam.H, Safe());
         }
         static string Name(string v) { v = Regex.Replace(v ?? "", @"\s+", " ").TrimStart(); if (v.Length > 18) v = v.Substring(0, 18); return v == "" ? "Orbitri" : v; }
-        public void Rename(string v) { Options.name = Name(v); Keep(); }
+        public void Rename(string v) { Options.name = Name(v); World.Name = Options.name; Keep(); }
         public void Level(string k, float v) { double n = Math.Round(v * 100) / 100; if (k == "music") Options.music = n; else Options.effects = n; Keep(); Apply(); }
 
         // ------------------------------------------------------------- taille de l'écran

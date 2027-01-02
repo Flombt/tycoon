@@ -10,7 +10,7 @@ namespace ClesEnMain
         {
             string ici = AppContext.BaseDirectory; while (!Directory.Exists(Path.Combine(ici, "Validation"))) ici = Path.GetDirectoryName(ici) ?? throw new DirectoryNotFoundException("Validation");
             int rates = 0;
-            foreach (string nom in new[] { "mise-a-jour/debut", "mise-a-jour/milieu", "mise-a-jour/autocar", "mise-a-jour-2026-12-31/debut", "mise-a-jour-2026-12-31/travaux", "mise-a-jour-2026-12-31/autocar" })
+            foreach (string nom in new[] { "mise-a-jour/debut", "mise-a-jour/milieu", "mise-a-jour/autocar", "mise-a-jour-2026-12-31/debut", "mise-a-jour-2026-12-31/travaux", "mise-a-jour-2026-12-31/autocar", "mise-a-jour-2027-01-01/debut", "mise-a-jour-2027-01-01/parking", "mise-a-jour-2027-01-01/autocar" })
             {
                 var m = new MagasinMemoire(); m.Ecrire("cles-en-main/" + nom + "/0", File.ReadAllText(Path.Combine(ici, "Validation", nom.Replace("/", "/sauvegardes-avant/") + ".txt")));
                 var s = new Archive(m, nom).Lire(e => new Session(e)); if (s == null) { rates++; Console.WriteLine("RATÉ  " + nom + " ne s’ouvre pas"); continue; }

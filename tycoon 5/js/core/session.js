@@ -12,7 +12,6 @@
       this.unlimited = false; this.showcase = false; this.quote2 = null;
       this.state = saved || Session.fresh(site);
       this.check();
-      if (!saved) this.warm();
     }
 
     static fresh(site) {
@@ -24,20 +23,9 @@
           pad: { level: 1, fare: 1, finish: 0 }, burner: { level: 1, finish: 0 },
         },
         lines: site.lines.map((l, i) => ({ level: i ? 0 : 1, speed: 1, fare: 1, finish: 0, hop: [], slots: [null], sold: zeros(BUCKETS), lost: zeros(BUCKETS) })),
-        belt: [], out: [], bays: [{ st: 0, until: 30, left: 0, next: 0 }], pads: [{ st: 0, until: 0, n: 0, cash: 0, last: 0, next: 0, cargo: [] }],
+        belt: [], out: [], bays: [{ st: 0, until: site.dock.first, way: site.dock.travel, left: 0, next: 0 }], pads: [{ st: 0, until: 0, n: 0, cash: 0, last: 0, next: 0, cargo: [] }],
         wreck: null, income: zeros(BUCKETS), wallet: W.create(),
       };
-    }
-
-    // Le premier écran montre une usine déjà en marche, sans rien avoir gagné.
-    warm() {
-      const s = this.state, coins = s.coins, find = s.findAt;
-      s.findAt = 1e9;
-      for (let i = this.site.warmSeconds * HZ; i > 0; i--) this.step();
-      s.coins = coins; s.findAt = s.tick + find;
-      s.earned = s.sorted = s.burnt = s.clean = 0; s.income.fill(0);
-      for (const l of s.lines) { l.sold.fill(0); l.lost.fill(0); }
-      s.goal = 0; this.start = s.tick; this.events.length = 0;
     }
 
     // « Tout au maximum » : l'usine terminée, à regarder. Jamais enregistrée.
@@ -47,7 +35,7 @@
       s.fac.dock.level = 10; s.fac.burner.level = 5;
       Object.assign(s.fac.scanner, { level: 5, speed: 10 }); Object.assign(s.fac.pad, { level: 5, fare: 10 });
       for (const l of s.lines) Object.assign(l, { level: 5, speed: 10, fare: 10 });
-      s.bays = [0, 1, 2, 3].map(i => ({ st: 0, until: 20 + 50 * i, left: 0, next: 0 }));
+      s.bays = [0, 1, 2, 3].map(i => ({ st: 0, until: 20 + 50 * i, way: site.dock.travel, left: 0, next: 0 }));
       s.pads = [0, 1, 2].map(() => ({ st: 0, until: 0, n: 0, cash: 0, last: 0, next: 0, cargo: [] }));
       const game = new Session(site, s);
       game.unlimited = game.showcase = true;
@@ -91,7 +79,7 @@
     // Les places suivent les niveaux ; ce qui est en cours continue sans être déplacé.
     fit() {
       const s = this.state, T = this.site;
-      while (s.bays.length < T.dock.bays[s.fac.dock.level - 1]) s.bays.push({ st: 0, until: s.tick + T.dock.travel, left: 0, next: 0 });
+      while (s.bays.length < T.dock.bays[s.fac.dock.level - 1]) s.bays.push({ st: 0, until: s.tick + T.dock.travel, way: T.dock.travel, left: 0, next: 0 });
       while (s.pads.length < T.pad.pads[s.fac.pad.level - 1]) s.pads.push({ st: 0, until: 0, n: 0, cash: 0, last: 0, next: 0, cargo: [] });
       for (const l of s.lines) while (l.level && l.slots.length < T.slots[l.level - 1]) l.slots.push(null);
     }
@@ -150,8 +138,14 @@
         else if (b.st === 1) {
           if (b.left > 0) { if (s.tick >= b.next && this.turn(i) && this.drop(this.plan.bay[i])) { b.left--; b.next = s.tick + D.drop; b.grab = s.tick; } }
           else { b.st = 2; b.until = s.tick + D.leave; }
-        } else if (b.st === 2 && s.tick >= b.until) { b.st = 0; b.until = s.tick + D.travel + D.rest; }
+        } else if (b.st === 2 && s.tick >= b.until) { const n = this.gap(); b.st = 0; b.until = s.tick + n; b.way = Math.min(D.travel, n); }
       });
+    }
+    // Les barges ne reviennent pas au métronome : l'écart est tiré au sort, et s'allonge quand le tapis est presque plein devant le Portique.
+    gap() {
+      const s = this.state, D = this.site.dock, P = this.plan, from = P.bay[s.bays.length - 1], full = (P.scan - from) / this.site.belt.gap;
+      const n = s.belt.reduce((k, b) => k + (b.s >= from && b.s <= P.scan), 0);
+      return D.gap[0] + Math.floor(this.random() * (D.gap[1] - D.gap[0] + 1)) + (n >= full * .9 ? D.crowd : 0);
     }
 
     // Chaque barge pose au pas du tapis. Si une barge d'aval attend depuis trop longtemps, celle-ci lui laisse sa place.
@@ -298,7 +292,8 @@
     scanRate(level = this.state.fac.scanner.level, speed = this.state.fac.scanner.speed) {
       const S = this.site.scanner; return S.rate * (1 + S.levelGain * (level - 1)) * (1 + S.speedGain * (speed - 1));
     }
-    seconds(i, speed = this.state.lines[i].speed) { return this.site.lines[i].sec / (1 + this.site.speedGain * (speed - 1)); }
+    // neuf pas de Cadence, du plus sensible au plus fin : le premier achat se voit tout de suite
+    seconds(i, speed = this.state.lines[i].speed) { const T = this.site; return T.lines[i].sec / (1 + T.speedGain * T.steps * ((speed - 1) / T.steps) ** T.speedCurve); }
     lineRate(i, level = this.state.lines[i].level || 1, speed = this.state.lines[i].speed) {
       return 60 * this.site.slots[level - 1] / this.seconds(i, speed);
     }
@@ -308,7 +303,7 @@
     }
     dockRate(level = this.state.fac.dock.level) {
       // entre deux chargements : départ, retour, accostage, puis le premier pas de tapis libre
-      const D = this.site.dock, n = D.load[level - 1], beat = this.site.belt.beat, wait = Math.ceil((D.leave + D.travel + D.rest + 9) / beat) * beat;
+      const D = this.site.dock, n = D.load[level - 1], beat = this.site.belt.beat, wait = Math.ceil((D.leave + (D.gap[0] + D.gap[1]) / 2 + 9) / beat) * beat;
       return D.bays[level - 1] * n * 60 * HZ / ((n - 1) * D.drop + wait);
     }
     padRate(level = this.state.fac.pad.level) {
@@ -324,7 +319,7 @@
     }
     burnPay() { return Math.round(this.site.burner.pay[this.state.fac.burner.level - 1] * (1 + this.state.season * this.site.season.income / 100)); }
 
-    get window() { const t = this.state.tick - (this.start || 0); return Math.max(20 * HZ, Math.min(t, (BUCKETS - 1) * BUCKET + this.state.tick % BUCKET)) / (60 * HZ); }
+    get window() { const t = this.state.tick; return Math.max(20 * HZ, Math.min(t, (BUCKETS - 1) * BUCKET + this.state.tick % BUCKET)) / (60 * HZ); }
     per(list) { return list.reduce((a, b) => a + b) / this.window; }
     get incomePerMinute() { return Math.round(this.per(this.state.income)); }
     get floor() { return 25; }
@@ -445,10 +440,8 @@
       const old = this.state, s = Session.fresh(this.site), left = Math.max(0, old.boost - old.tick);
       Object.assign(s, { season: old.season + 1, seed: old.seed, finds: old.finds, wallet: old.wallet, goal: old.goal, hand: old.hand, hint: 9, utc: old.utc, earned: 0 });
       Object.assign(s.wallet, { base: 0, away: 0, typical: 0 }); W.dismiss(s.wallet);
-      this.state = s; this.wkey = 0;
-      const { goal, hand, wallet } = s;
-      this.warm();
-      Object.assign(s, { goal, hand, wallet, boost: left && s.tick + left });     // les gains ×2 en cours suivent, sans que la mise en route les entame
+      this.state = s; this.wkey = 0; this.events.length = 0;
+      s.boost = left;     // les gains ×2 en cours suivent
       this.raise('season', { i: s.season });
       return true;
     }

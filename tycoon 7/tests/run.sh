@@ -3,7 +3,7 @@
 #   sh tests/run.sh rules                      règles du jeu (par défaut)
 #   sh tests/run.sh economy [profil] [heures]  partie complète d'un profil (tous : sh tests/all-profiles.sh)
 #   sh tests/run.sh prices                     barème recalculé, écrit sur la sortie
-#   sh tests/run.sh old-saves                  parties écrites avant les mises à jour des 30 et 31 décembre 2026
+#   sh tests/run.sh old-saves                  parties écrites avant les mises à jour des 30, 31 décembre 2026 et 1er janvier 2027
 #   sh tests/run.sh view                       cadrage, cadrans, décor, panneaux et passants, sans écran (40 s)
 cd "$(dirname "$0")/.." || exit 1
 JSC=/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc

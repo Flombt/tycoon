@@ -1,0 +1,7 @@
+{
+  "titre": "Miel en vol · donner du relief aux gaufres et au jus du verger",
+  "controle": "Les dix niveaux ont été construits puis vérifiés dans Blender, avec 70 vues individuelles et dix planches examinées. Lecture à taille réelle sans noms puis vérification des comptoirs dans Unity. Un lecteur reconnaît les deux familles de produits dès le premier niveau et au dernier. La variété précise du fruit reste incertaine.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/exemples/modeles/abeilles.py"
+  ]
+}

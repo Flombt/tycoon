@@ -3,6 +3,27 @@
   "1": {
    "exceptions": [
     {
+     "kind": "joint",
+     "objects": [
+      "Cuve",
+      "Mobile bain0"
+     ],
+     "box": [
+      [
+       -0.3548,
+       -1.5872,
+       0.7132
+      ],
+      [
+       0.2892,
+       -0.7603,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    },
+    {
      "kind": "walkable",
      "object": "Sol",
      "max_top": 0.143,
@@ -67,27 +88,6 @@
       ]
      ],
      "reason": "Séchoir est posé sur Sol, emboîtement de 13.0 cm en hauteur."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cuve",
-      "Mobile bain0"
-     ],
-     "box": [
-      [
-       -0.3548,
-       -1.5872,
-       0.7132
-      ],
-      [
-       0.2892,
-       -0.7603,
-       0.752
-      ]
-     ],
-     "reason": "le nuage trempe dans son bain de teinture",
-     "manuel": true
     }
    ],
    "nappes": [],
@@ -95,6 +95,48 @@
   },
   "2": {
    "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.001",
+      "Mobile bain0.001"
+     ],
+     "box": [
+      [
+       -1.9798,
+       -1.5872,
+       0.7132
+      ],
+      [
+       -1.3358,
+       -0.7603,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.002",
+      "Mobile bain1"
+     ],
+     "box": [
+      [
+       1.2289,
+       -1.6097,
+       0.6946
+      ],
+      [
+       2.0777,
+       -0.8152,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    },
     {
      "kind": "walkable",
      "object": "Sol.001",
@@ -200,21 +242,27 @@
       ]
      ],
      "reason": "Séchoir.001 est posé sur Sol.001, emboîtement de 13.0 cm en hauteur."
-    },
+    }
+   ],
+   "nappes": [],
+   "open_materials": {}
+  },
+  "3": {
+   "exceptions": [
     {
      "kind": "joint",
      "objects": [
-      "Cuve.001",
-      "Mobile bain0.001"
+      "Cuve.003",
+      "Mobile bain0.002"
      ],
      "box": [
       [
-       -1.9798,
+       -3.6048,
        -1.5872,
        0.7132
       ],
       [
-       -1.3358,
+       -2.9608,
        -0.7603,
        0.752
       ]
@@ -225,30 +273,45 @@
     {
      "kind": "joint",
      "objects": [
-      "Cuve.002",
-      "Mobile bain1"
+      "Cuve.004",
+      "Mobile bain1.001"
      ],
      "box": [
       [
-       1.2289,
-       -1.6097,
+       -0.3961,
+       -1.1897,
        0.6946
       ],
       [
-       2.0777,
-       -0.8152,
+       0.4527,
+       -0.3952,
        0.752
       ]
      ],
      "reason": "le nuage trempe dans son bain de teinture",
      "manuel": true
-    }
-   ],
-   "nappes": [],
-   "open_materials": {}
-  },
-  "3": {
-   "exceptions": [
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.005",
+      "Mobile bain2"
+     ],
+     "box": [
+      [
+       2.7805,
+       -1.4487,
+       0.6938
+      ],
+      [
+       3.7015,
+       -0.7192,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    },
     {
      "kind": "walkable",
      "object": "Sol.002",
@@ -304,8 +367,8 @@
      "box": [
       [
        -0.082,
-       1.815,
-       0.6903
+       1.8137,
+       0.6891
       ],
       [
        0.082,
@@ -313,7 +376,7 @@
        1.505
       ]
      ],
-     "reason": "Assemblage fixe de Conduites et Halle, épaisseur commune de 6.6 cm, hors des trajets."
+     "reason": "Assemblage fixe de Conduites et Halle, épaisseur commune de 6.7 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -438,62 +501,42 @@
     {
      "kind": "joint",
      "objects": [
-      "Fixations",
-      "Halle"
-     ],
-     "box": [
-      [
-       -1.7031,
-       1.778,
-       3.628
-      ],
-      [
-       1.7031,
-       1.812,
-       3.6831
-      ]
-     ],
-     "reason": "Assemblage fixe de Fixations et Halle, épaisseur commune de 3.0 cm, hors des trajets."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Fixations",
-      "enseigne"
-     ],
-     "box": [
-      [
-       -1.702,
-       1.728,
-       3.618
-      ],
-      [
-       1.702,
-       1.762,
-       3.6831
-      ]
-     ],
-     "reason": "Assemblage fixe de Fixations et enseigne, épaisseur commune de 3.0 cm, hors des trajets."
-    },
-    {
-     "kind": "joint",
-     "objects": [
       "Halle",
       "Sol.002"
      ],
      "box": [
       [
        -5.282,
-       1.814,
-       0.098
+       1.8137,
+       0.0937
       ],
       [
        5.282,
-       6.152,
+       6.172,
        0.144
       ]
      ],
-     "reason": "Halle est posé sur Sol.002, emboîtement de 4.2 cm en hauteur."
+     "reason": "Halle est posé sur Sol.002, emboîtement de 4.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Halle",
+      "enseigne"
+     ],
+     "box": [
+      [
+       -1.767,
+       1.746,
+       3.628
+      ],
+      [
+       1.767,
+       1.782,
+       4.0024
+      ]
+     ],
+     "reason": "Assemblage fixe de Halle et enseigne, épaisseur commune de 3.2 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -514,69 +557,6 @@
       ]
      ],
      "reason": "Séchoir.002 est posé sur Sol.002, emboîtement de 14.2 cm en hauteur."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cuve.003",
-      "Mobile bain0.002"
-     ],
-     "box": [
-      [
-       -3.6048,
-       -1.5872,
-       0.7132
-      ],
-      [
-       -2.9608,
-       -0.7603,
-       0.752
-      ]
-     ],
-     "reason": "le nuage trempe dans son bain de teinture",
-     "manuel": true
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cuve.004",
-      "Mobile bain1.001"
-     ],
-     "box": [
-      [
-       -0.3961,
-       -1.1897,
-       0.6946
-      ],
-      [
-       0.4527,
-       -0.3952,
-       0.752
-      ]
-     ],
-     "reason": "le nuage trempe dans son bain de teinture",
-     "manuel": true
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cuve.005",
-      "Mobile bain2"
-     ],
-     "box": [
-      [
-       2.7805,
-       -1.4487,
-       0.6938
-      ],
-      [
-       3.7015,
-       -0.7192,
-       0.752
-      ]
-     ],
-     "reason": "le nuage trempe dans son bain de teinture",
-     "manuel": true
     }
    ],
    "nappes": [
@@ -596,6 +576,90 @@
   },
   "4": {
    "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.006",
+      "Mobile bain0.003"
+     ],
+     "box": [
+      [
+       -5.2298,
+       -1.5872,
+       0.7132
+      ],
+      [
+       -4.5858,
+       -0.7603,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.007",
+      "Mobile bain1.002"
+     ],
+     "box": [
+      [
+       -2.0211,
+       -1.1897,
+       0.6946
+      ],
+      [
+       -1.1723,
+       -0.3952,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.008",
+      "Mobile bain2.001"
+     ],
+     "box": [
+      [
+       1.1555,
+       -1.4487,
+       0.6938
+      ],
+      [
+       2.0765,
+       -0.7192,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.009",
+      "Mobile bain3"
+     ],
+     "box": [
+      [
+       4.4119,
+       -0.9926,
+       0.6941
+      ],
+      [
+       5.3401,
+       -0.2923,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    },
     {
      "kind": "walkable",
      "object": "Sol.003",
@@ -805,46 +869,6 @@
     {
      "kind": "joint",
      "objects": [
-      "Fixations.001",
-      "Halle.001"
-     ],
-     "box": [
-      [
-       -1.703,
-       1.7973,
-       4.6501
-      ],
-      [
-       1.703,
-       1.8431,
-       4.6931
-      ]
-     ],
-     "reason": "Assemblage fixe de Fixations et Halle, épaisseur commune de 3.9 cm, hors des trajets."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Fixations.001",
-      "enseigne.001"
-     ],
-     "box": [
-      [
-       -1.6888,
-       1.7162,
-       4.6855
-      ],
-      [
-       1.6886,
-       1.762,
-       4.774
-      ]
-     ],
-     "reason": "Assemblage fixe de Fixations et enseigne, épaisseur commune de 4.2 cm, hors des trajets."
-    },
-    {
-     "kind": "joint",
-     "objects": [
       "Halle.001",
       "Sol.003"
      ],
@@ -852,15 +876,35 @@
       [
        -6.482,
        1.821,
-       0.098
+       0.0937
       ],
       [
        6.482,
-       6.152,
+       6.172,
        0.144
       ]
      ],
-     "reason": "Halle.001 est posé sur Sol.003, emboîtement de 4.2 cm en hauteur."
+     "reason": "Halle.001 est posé sur Sol.003, emboîtement de 4.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Halle.001",
+      "enseigne.001"
+     ],
+     "box": [
+      [
+       -1.767,
+       1.646,
+       4.373
+      ],
+      [
+       1.767,
+       1.782,
+       4.7401
+      ]
+     ],
+     "reason": "Assemblage fixe de Halle et enseigne, épaisseur commune de 13.2 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -881,90 +925,6 @@
       ]
      ],
      "reason": "Séchoir.003 est posé sur Sol.003, emboîtement de 14.2 cm en hauteur."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cuve.006",
-      "Mobile bain0.003"
-     ],
-     "box": [
-      [
-       -5.2298,
-       -1.5872,
-       0.7132
-      ],
-      [
-       -4.5858,
-       -0.7603,
-       0.752
-      ]
-     ],
-     "reason": "le nuage trempe dans son bain de teinture",
-     "manuel": true
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cuve.007",
-      "Mobile bain1.002"
-     ],
-     "box": [
-      [
-       -2.0211,
-       -1.1897,
-       0.6946
-      ],
-      [
-       -1.1723,
-       -0.3952,
-       0.752
-      ]
-     ],
-     "reason": "le nuage trempe dans son bain de teinture",
-     "manuel": true
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cuve.008",
-      "Mobile bain2.001"
-     ],
-     "box": [
-      [
-       1.1555,
-       -1.4487,
-       0.6938
-      ],
-      [
-       2.0765,
-       -0.7192,
-       0.752
-      ]
-     ],
-     "reason": "le nuage trempe dans son bain de teinture",
-     "manuel": true
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cuve.009",
-      "Mobile bain3"
-     ],
-     "box": [
-      [
-       4.4119,
-       -0.9926,
-       0.6941
-      ],
-      [
-       5.3401,
-       -0.2923,
-       0.752
-      ]
-     ],
-     "reason": "le nuage trempe dans son bain de teinture",
-     "manuel": true
     }
    ],
    "nappes": [
@@ -984,6 +944,111 @@
   },
   "5": {
    "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.010",
+      "Mobile bain0.004"
+     ],
+     "box": [
+      [
+       -6.8548,
+       -1.5872,
+       0.7132
+      ],
+      [
+       -6.2108,
+       -0.7603,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.011",
+      "Mobile bain1.003"
+     ],
+     "box": [
+      [
+       -3.6461,
+       -1.1897,
+       0.6946
+      ],
+      [
+       -2.7973,
+       -0.3952,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.012",
+      "Mobile bain2.002"
+     ],
+     "box": [
+      [
+       -0.4695,
+       -1.4487,
+       0.6938
+      ],
+      [
+       0.4515,
+       -0.7192,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.013",
+      "Mobile bain3.001"
+     ],
+     "box": [
+      [
+       2.7869,
+       -0.9926,
+       0.6941
+      ],
+      [
+       3.7151,
+       -0.2923,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cuve.014",
+      "Mobile bain4"
+     ],
+     "box": [
+      [
+       6.1429,
+       -1.5663,
+       0.6516
+      ],
+      [
+       6.8744,
+       -0.6555,
+       0.752
+      ]
+     ],
+     "reason": "le nuage trempe dans son bain de teinture",
+     "manuel": true
+    },
     {
      "kind": "walkable",
      "object": "Sol.004",
@@ -1233,46 +1298,6 @@
     {
      "kind": "joint",
      "objects": [
-      "Fixations.002",
-      "Halle.002"
-     ],
-     "box": [
-      [
-       -1.7031,
-       1.518,
-       5.698
-      ],
-      [
-       1.7031,
-       1.5622,
-       5.7345
-      ]
-     ],
-     "reason": "Assemblage fixe de Fixations et Halle, épaisseur commune de 3.2 cm, hors des trajets."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Fixations.002",
-      "enseigne.002"
-     ],
-     "box": [
-      [
-       -1.7004,
-       1.4278,
-       5.5384
-      ],
-      [
-       1.7009,
-       1.4958,
-       5.582
-      ]
-     ],
-     "reason": "Assemblage fixe de Fixations et enseigne, épaisseur commune de 4.0 cm, hors des trajets."
-    },
-    {
-     "kind": "joint",
-     "objects": [
       "Halle.002",
       "Sol.004"
      ],
@@ -1280,15 +1305,35 @@
       [
        -7.982,
        1.558,
-       0.098
+       0.0937
       ],
       [
        7.982,
-       6.152,
+       6.172,
        0.144
       ]
      ],
-     "reason": "Halle.002 est posé sur Sol.004, emboîtement de 4.2 cm en hauteur."
+     "reason": "Halle.002 est posé sur Sol.004, emboîtement de 4.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Halle.002",
+      "enseigne.002"
+     ],
+     "box": [
+      [
+       -1.1295,
+       1.3914,
+       5.7432
+      ],
+      [
+       1.13,
+       1.4043,
+       5.7568
+      ]
+     ],
+     "reason": "Assemblage fixe de Halle et enseigne, épaisseur commune de 0.9 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -1318,13 +1363,13 @@
      ],
      "box": [
       [
-       -8.162,
-       -5.912,
-       -0.005
+       -8.212,
+       -5.962,
+       -0.0053
       ],
       [
-       -7.938,
-       -5.688,
+       -7.888,
+       -5.638,
        0.132
       ]
      ],
@@ -1338,122 +1383,17 @@
      ],
      "box": [
       [
-       7.938,
-       -5.912,
-       -0.005
+       7.888,
+       -5.962,
+       -0.0053
       ],
       [
-       8.162,
-       -5.688,
+       8.212,
+       -5.638,
        0.132
       ]
      ],
      "reason": "lampadaire.003 est posé sur Sol.004, emboîtement de 13.3 cm en hauteur."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cuve.010",
-      "Mobile bain0.004"
-     ],
-     "box": [
-      [
-       -6.8548,
-       -1.5872,
-       0.7132
-      ],
-      [
-       -6.2108,
-       -0.7603,
-       0.752
-      ]
-     ],
-     "reason": "le nuage trempe dans son bain de teinture",
-     "manuel": true
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cuve.011",
-      "Mobile bain1.003"
-     ],
-     "box": [
-      [
-       -3.6461,
-       -1.1897,
-       0.6946
-      ],
-      [
-       -2.7973,
-       -0.3952,
-       0.752
-      ]
-     ],
-     "reason": "le nuage trempe dans son bain de teinture",
-     "manuel": true
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cuve.012",
-      "Mobile bain2.002"
-     ],
-     "box": [
-      [
-       -0.4695,
-       -1.4487,
-       0.6938
-      ],
-      [
-       0.4515,
-       -0.7192,
-       0.752
-      ]
-     ],
-     "reason": "le nuage trempe dans son bain de teinture",
-     "manuel": true
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cuve.013",
-      "Mobile bain3.001"
-     ],
-     "box": [
-      [
-       2.7869,
-       -0.9926,
-       0.6941
-      ],
-      [
-       3.7151,
-       -0.2923,
-       0.752
-      ]
-     ],
-     "reason": "le nuage trempe dans son bain de teinture",
-     "manuel": true
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cuve.014",
-      "Mobile bain4"
-     ],
-     "box": [
-      [
-       6.1429,
-       -1.5663,
-       0.6516
-      ],
-      [
-       6.8744,
-       -0.6555,
-       0.752
-      ]
-     ],
-     "reason": "le nuage trempe dans son bain de teinture",
-     "manuel": true
     }
    ],
    "nappes": [

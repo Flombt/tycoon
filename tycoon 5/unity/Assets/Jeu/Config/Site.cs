@@ -21,7 +21,8 @@ namespace Orbitri
         public string Name = "Le Quai";
         public int[] Bays = { 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 }, Load = { 6, 9, 8, 10, 13, 12, 14, 17, 16, 20 };
         public double[] Cost = { 60, 240, 750, 2400, 6000, 13000, 25000, 46000, 72000 };
-        public int Drop = 36, Travel = 105, Leave = 75, Rest = 24;
+        public int Drop = 36, Travel = 105, Leave = 75, First = 115, Crowd = 60;
+        public int[] Gap = { 60, 198 };
     }
 
     public sealed class ScannerSpec
@@ -59,7 +60,7 @@ namespace Orbitri
         public static readonly Site Main = new Site();
 
         public readonly string Id = "orbitri", Name = "Orbitri";
-        public readonly int Version = 1, StartingCoins = 20, WarmSeconds = 40, OfflineLimit = 7200;
+        public readonly int Version = 1, StartingCoins = 20, OfflineLimit = 7200;
         public readonly double OfflineRate = .2;
         public readonly BeltSpec Belt = new BeltSpec();
 
@@ -99,7 +100,7 @@ namespace Orbitri
         public readonly double[] LevelCost = { 1.6, 1.85 };
         public readonly int[] LevelWork = { 3, 5, 8, 12 };
         public readonly int Steps = 9;
-        public readonly double LevelGain = .3, FareGain = .15, SpeedGain = .1;
+        public readonly double LevelGain = .3, FareGain = .15, SpeedGain = .1, SpeedCurve = .6;
 
         public readonly DockSpec Dock = new DockSpec();
         public readonly ScannerSpec Scanner = new ScannerSpec();

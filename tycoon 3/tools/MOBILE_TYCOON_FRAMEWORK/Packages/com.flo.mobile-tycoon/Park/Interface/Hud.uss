@@ -103,7 +103,7 @@
    et remontent la commande de bonus à gauche de la pièce. */
 .nav-group { flex-direction: row; align-items: center; }
 .sign-post { display: none; }
-.menu { height: 46px; width: 84px; margin-right: 5px; }
+.menu { height: 46px; width: 93px; margin-right: 3px; }
 .menu .face, .bonus-toggle .face {
     border-width: 0;
     border-radius: 0;
@@ -120,11 +120,15 @@
     position: absolute;
     left: 10px;
     bottom: 12px;
-    width: 112px;
+    min-width: 112px;
     height: 50px;
 }
-.bonus-toggle .face { justify-content: flex-start; padding-left: 5px; }
-.bonus-labels { margin-left: 8px; align-items: center; width: 66px; }
+/* Le talon porte l'icône, sa largeur suit les pointillés (HudDockArt.Stub).
+   Les deux lignes se centrent dans tout le reste. Le ticket s'élargit avec son texte :
+   aucune largeur fixe, sinon un texte plus long revient sur l'icône. */
+.bonus-toggle .face { justify-content: flex-start; padding-left: 0; padding-right: 0; }
+.bonus-stub { align-items: center; justify-content: center; flex-shrink: 0; padding-left: 2px; }
+.bonus-labels { flex-grow: 1; flex-shrink: 0; align-items: stretch; justify-content: center; padding-left: 6px; padding-right: 6px; }
 .bonus-heading, .bonus-clock {
     color: #162d4d;
     font-size: 13px;
@@ -169,20 +173,16 @@
 .panneaux .menu { width: 108px; height: 47px; margin-top: 2px; margin-right: 0; }
 .panneaux .menu .face { padding-right: 13px; }
 .panneaux .menu-text { font-size: 15px; }
-.panneaux .bonus-toggle { top: 10px; bottom: auto; width: 126px; }
-.panneaux .bonus-labels { margin-left: 4px; width: 72px; }
+.panneaux .bonus-toggle { top: 10px; bottom: auto; }
 .panneaux .bonus-heading { font-size: 14px; }
 .large-type.forfait .menu { width: 75px; }
 .large-type.forfait .nav-symbol { display: none; }
 .large-type.forfait .menu-text { font-size: 16px; margin-left: 0; }
-.large-type.forfait .bonus-toggle { width: 130px; }
-.large-type.forfait .bonus-labels { width: 82px; }
+.large-type .bonus-toggle { min-width: 126px; }
 .large-type .bonus-heading { font-size: 16px; }
 .large-type .bonus-clock { font-size: 15px; }
 .large-type.panneaux .menu { width: 128px; }
 .large-type.panneaux .menu-text { font-size: 17px; }
-.large-type.panneaux .bonus-toggle { width: 140px; }
-.large-type.panneaux .bonus-labels { width: 86px; }
 .wide-amount.panneaux .bonus-toggle { top: 63px; }
 .wide-amount .bonus-indicator { position: absolute; left: 0; top: 51px; }
 .wide-amount .notices { top: 118px; }
@@ -224,7 +224,11 @@
     margin-left: 8px;
     flex-grow: 1;
     flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
     font-size: 16px;
+    /* Un nom de lieu long passe sur deux lignes, il n'est jamais coupé. */
+    white-space: normal;
     -unity-font-style: bold;
 }
 .back .face { padding-left: 9px; padding-right: 12px; }
@@ -254,15 +258,14 @@
 
 .narrow .dock, .narrow .top { left: 6px; right: 6px; }
 .narrow .bonus-toggle { left: 6px; }
-.narrow.forfait .menu { width: 74px; margin-right: 4px; }
-.narrow.forfait .menu-text { font-size: 12px; margin-left: 1px; }
-.narrow.forfait .bonus-toggle { width: 104px; }
-.narrow.forfait .bonus-labels { width: 60px; }
+.narrow.forfait .menu { width: 81px; margin-right: 3px; }
+.narrow.forfait .menu-text { font-size: 12px; margin-left: 3px; }
+.narrow .bonus-toggle { min-width: 105px; }
+.narrow .bonus-labels { padding-left: 5px; padding-right: 5px; }
+.narrow.large-type .bonus-toggle { min-width: 118px; }
 .narrow.forfait .bonus-heading { font-size: 12px; }
 .narrow.forfait.large-type .menu { width: 66px; }
 .narrow.forfait.large-type .menu-text { font-size: 14px; margin-left: 0; }
-.narrow.forfait.large-type .bonus-toggle { width: 120px; }
-.narrow.forfait.large-type .bonus-labels { width: 74px; }
 .narrow.forfait.large-type .bonus-heading { font-size: 14px; }
 .tight.forfait .menu, .tight.forfait.large-type .menu { width: 48px; }
 .tight.forfait .menu-text { display: none; }
@@ -478,9 +481,11 @@
     flex-basis: 0;
     min-width: 0;
     height: 54px;
-    margin-right: 7px;
+    margin-right: 2px;
 }
 .row-select .face {
+    /* Les chiffres gardent leur place et la marge fait partie de la surface de sélection. */
+    padding-right: 5px;
     border-width: 0;
     border-radius: 12px;
     justify-content: flex-start;
@@ -504,8 +509,10 @@
     margin-bottom: 3px;
 }
 .row-name { font-size: 15px; -unity-font-style: bold; }
+/* Nom long et valeur à décimales : le nom se resserre, la valeur reste entière. */
+.dense .row-name { font-size: 13px; }
 .current { flex-direction: row; align-items: center; margin-left: 6px; flex-shrink: 0; }
-.pass .row-value { margin-left: 2px; flex-shrink: 0; color: #122952; font-size: 13px; -unity-font-style: bold; }
+.pass .row-value { margin-left: 4px; flex-shrink: 0; color: #122952; font-size: 13px; -unity-font-style: bold; }
 .pass .row-value.fee { font-size: 15px; }
 .pass .next-counter {
     height: 21px;
@@ -887,6 +894,7 @@
     justify-content: center;
     align-items: center;
 }
+.bonus-buy .quote-price { margin-top: 4px; }
 .bonus-countdown { margin-bottom: 2px; }
 .bonus-clock-large { font-size: 28px; margin-left: 6px; -unity-font-style: bold; }
 .bonus-panel .duration-track { margin-bottom: 11px; }
@@ -934,6 +942,7 @@
     margin-bottom: 2px;
 }
 .large-type .row-name { font-size: 18px; }
+.large-type .current, .tight .current { margin-top: 3px; }
 .large-type .row-value, .large-type .row-value.fee, .large-type .next-counter { font-size: 16px; }
 .large-type .gauge { height: 25px; }
 .large-type .gauge-label { padding: 0 6px; }
@@ -958,8 +967,9 @@
 .narrow .mode .face { padding: 0 6px; }
 .narrow .portrait, .narrow .axis-art { width: 35px; height: 35px; margin-right: 4px; }
 .narrow .row-card { padding-left: 2px; padding-right: 3px; }
-.narrow .row-select { margin-right: 4px; }
+.narrow .row-select .face { padding-right: 4px; }
 .narrow .row-name { font-size: 14px; }
+.narrow .dense .row-name { font-size: 12px; }
 .narrow .gauge-label { padding: 0 5px; }
 .narrow .advice, .narrow .preview { white-space: normal; height: 36px; }
 .narrow .capacity { white-space: normal; }

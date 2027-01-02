@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 from .. import conception, parkings
-from ..commun import lire, Refus
+from ..commun import CAMERA, lire, Refus
 
 
 def digest(path):
@@ -21,7 +21,7 @@ def signature(obj):
     return hashlib.sha256(json.dumps(obj, sort_keys=True, ensure_ascii=False, allow_nan=False).encode()).hexdigest()
 
 
-def vue_initiale(carte, concept, yaw, niveaux=None, pitch=46):
+def vue_initiale(carte, concept, yaw, niveaux=None, pitch=CAMERA[0]):
     from ..carte import cadrage_depart
     return cadrage_depart(concept, carte, niveaux=niveaux, camera=(pitch, yaw))[2] * 864 / 486
 
@@ -57,6 +57,63 @@ def trajets(carte, nom, niveau):
     return paths
 
 
+def rayon_enveloppe(fiche):
+    """Disque horizontal conservateur de toutes les variantes et rotations.
+    Inclut parcelle, coins extrêmes, mobiles et trajets des sièges."""
+    def disque(a, b):
+        if len(a) != 3 or len(b) != 3 or not all(math.isfinite(x) for x in (*a, *b)):
+            raise ValueError("Enveloppe non finie")
+        return math.hypot(max(abs(a[0]), abs(b[0])), max(abs(a[2]), abs(b[2])))
+    if not all(math.isfinite(x) and x > 0 for x in fiche["footprint"]):
+        raise ValueError("Parcelle invalide")
+    r = math.hypot(*fiche["footprint"]) / 2
+    for v in fiche["niveaux"].values():
+        if not (v.get("boite") or v.get("volume")):
+            raise ValueError("Enveloppe de niveau absente")
+        for champ in ("boite", "volume"):
+            if champ not in v:
+                continue
+            a, b = v[champ]
+            r = max(r, disque(a, b))
+        for m in v.get("mobiles", []):
+            if m.get("volume") and m.get("pivot"):
+                a, b = m["volume"]
+                p = m["pivot"]
+                if len(p) != 3 or not all(math.isfinite(x) for x in p):
+                    raise ValueError("Pivot non fini")
+                # Le volume exporté est exprimé dans le repère du bâtiment.
+                # Mesurer autour du pivot pour couvrir une rotation complète.
+                disque(a, b)
+                r = max(r, math.hypot(p[0], p[2])
+                        + disque([x-y for x,y in zip(a,p)], [x-y for x,y in zip(b,p)]))
+        for place in v.get("places", []):
+            for champ in ("access", "ride", "leave"):
+                trajet = place.get(champ, [])
+                if len(trajet) % 3 or not all(math.isfinite(x) for x in trajet):
+                    raise ValueError("Trajet non fini ou incomplet")
+                for k in range(0, len(trajet), 3):
+                    r = max(r, math.hypot(trajet[k], trajet[k+2]))
+    if not math.isfinite(r):
+        raise ValueError("Enveloppe non finie")
+    return r
+
+
+def voisins_possibles(nom, obj, voisins, terrains, marge):
+    """Écarter uniquement les modèles dont les disques ne peuvent se toucher
+    sur la carte actuelle, tous niveaux et orientations confondus."""
+    a = terrains[nom]
+    r = rayon_enveloppe(obj)
+    if not math.isfinite(marge) or marge < 0:
+        raise ValueError("Marge de voisinage invalide")
+    def proche(k, q):
+        b = terrains[k]
+        d = math.hypot(a["x"] - b["x"], a["z"] - b["z"])
+        if not math.isfinite(d):
+            raise ValueError("Position de parcelle non finie")
+        return d <= r + rayon_enveloppe(q) + marge
+    return {k: q for k, q in voisins.items() if proche(k, q)}
+
+
 def parametrer(jeu, nom):
     root = Path(jeu).resolve()
     f = root/"Fabrique"
@@ -73,19 +130,22 @@ def parametrer(jeu, nom):
         return dict(footprint=[t["width"],t["depth"]], niveaux=info["niveaux"])
     def enveloppe(q):
         """Garder les fiches complètes pour le cadrage, seulement les volumes pour les contacts entre voisins."""
-        return dict(q, niveaux={n:{c:v[c] for c in ("boite","volume") if c in v} for n, v in q["niveaux"].items()})
+        return dict(q, niveaux={n:{c:v[c] for c in ("boite","volume","mobiles") if c in v} for n, v in q["niveaux"].items()})
     obj = fiche(nom)
     source = f/"Blender"/(nom+".blend")
     opt = lire(f/"Parametres3D"/(nom+".json"), {})
-    camera = opt.get("camera", [46, -11.5])
+    camera = opt.get("camera", list(CAMERA))
     voisins = {k:fiche(k) for k in batiments if k!=nom}
     ouverts = {k:(obj if k==nom else voisins[k])["niveaux"][str(i["ouvert"])]
                for k,i in batiments.items() if i.get("ouvert")}
+    # La liste est recalculée à chaque changement de carte, de taille ou de
+    # mouvement. Un bâtiment distant qui s'étend redevient un candidat.
+    proches = voisins_possibles(nom, obj, voisins, carte["terrains"], 2 * opt.get("tolerance", .01) + .1)
     cfg = dict(name=nom, **obj, title=batiments[nom]["titre"], sha256=digest(source),
                camera=camera, camera_height=opt.get("camera_height", vue_initiale(carte,concept,camera[1],ouverts,camera[0])),
                origin=[0,0,0], ground=0, step=5, budget=70000, budget_lod1=32000,
                radius=.22, height=1.55, tolerance=.01, weld=.00001,
-               neighbours={k:enveloppe(q) for k,q in voisins.items()}, levels={},
+               neighbours={k:enveloppe(q) for k,q in proches.items()}, levels={},
                exports={k:digest(root/"Assets/Jeu/Modeles"/f"{nom}_{k}.fbx") for k in obj["niveaux"]})
     for key in ("tolerance","radius","height","budget","budget_lod1","weld","camera_height"):
         val = opt.get(key,cfg[key])
@@ -166,6 +226,7 @@ def examiner(out,cfg):
     avis=lire(out/"vision.json") if (out/"vision.json").exists() else None
     if avis is not None:
         exiger(avis["stamp"]==stamp,"Relecture périmée. Mesures ou images modifiées.")
+        exiger_lecture(cfg["name"], avis["levels"])
         for r in avis["issues"]:
             exiger(r["image"] in par_n[str(r["level"])], "Image hors niveau")
     # Un risque hypothétique peut être clos par une contre-mesure positive
@@ -174,6 +235,7 @@ def examiner(out,cfg):
     if (out/"contre-mesures.json").is_file():
         suivi = lire(out/"contre-mesures.json")
         exiger(suivi["stamp"] == stamp, "Contre-mesures périmées")
+        exiger_justifications(cfg["name"], suivi["points"])
         par_id = {r["id"]:r for r in lignes}
         for ident, preuve in suivi["points"].items():
             r = par_id[ident]
@@ -191,6 +253,27 @@ def examiner(out,cfg):
     bilan["closed"]=clos
     bilan.update(stamp=stamp,source=cfg["sha256"],version=cfg["stamp"])
     return bilan, par_n, stamp
+
+
+def exiger_lecture(nom, niveaux):
+    """« vu » engage : les sept vues ouvertes, et une note propre à ce niveau."""
+    notes = []
+    for k, q in niveaux.items():
+        if not isinstance(q, dict) or q.get("status") != "vu":
+            continue
+        vues = q.get("vues")
+        if not isinstance(vues, list) or set(map(str, vues)) != VUES:
+            raise ValueError(f"{nom} N{k} · « vues » doit citer les sept vues ouvertes : {', '.join(sorted(VUES))}")
+        notes.append(str(q.get("note", "")).strip().casefold())
+    if len(notes) != len(set(notes)):
+        raise ValueError(f"{nom} · la même note sert à deux niveaux : écrire ce qui se voit sur chacun")
+
+
+def exiger_justifications(nom, points):
+    """Un texte produit en série par un script ne prouve pas que les gros plans ont été ouverts."""
+    dits = [re.sub(r"[\W\d_]+", " ", str(p.get("justification", "")).casefold()).strip() for p in points.values() if isinstance(p, dict)]
+    if dits and max(map(dits.count, dits)) > 5:
+        raise ValueError(f"{nom} · une même justification ferme plus de cinq alertes : ouvrir les gros plans, ou corriger la cause")
 
 
 def exiger_voisins(metrics, cfg):

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace Vallee
 {
@@ -17,6 +19,7 @@ namespace Vallee
         static void Need(bool ok, string what) { if (!ok) throw new Exception(what); }
         static void Run(Session s, int seconds) { for (int i = seconds * HZ; i > 0; i--) s.Step(); }
         static string F(double v) => v.ToString("F2", Js.Inv);
+        static string N(double v) => v.ToString("F0", Js.Inv);
 
         // Chaque compteur est recompté depuis les visiteurs vivants.
         static void Sound(Session s)
@@ -28,7 +31,7 @@ namespace Vallee
             foreach (var v in s.state.visitors)
             {
                 if (v.next >= 0) reserved[v.next]++;
-                if (v.goal >= 0) { if (v.phase == Phase.marche || v.phase == Phase.file) reserved[v.goal]++; else if (v.phase != Phase.sortie) active[v.goal]++; }
+                if (v.goal >= 0) { if (v.phase == Phase.marche || v.phase == Phase.file) reserved[v.goal]++; else if (v.phase != Phase.sortie && v.phase != Phase.retrait) active[v.goal]++; }
                 if (v.car >= 0) away[v.car] = (away.TryGetValue(v.car, out int a) ? a : 0) + 1;
                 Need(s.OnPath(v), "visiteur " + v.id + " hors des chemins");
                 Need(s.Tick - v.since < 400 * HZ, "visiteur " + v.id + " immobile en " + v.phase + " vers " + v.goal);
@@ -395,36 +398,51 @@ namespace Vallee
                 return "au plus près " + F(least) + " m (" + who + "), sortie allongée de " + slow.ToString("F1", Js.Inv) + " s au plus";
             });
 
-            Check("la navette sert toutes ses places à la descente et à la montée, sans surnombre", () =>
+            Check("la navette dépose rarement, ramène tous ceux qui attendent et ne s’arrête jamais pour rien", () =>
             {
                 var told = new List<int>();
+                long least = 1000000000;
                 for (int k = 0; k < site.parking.levels.Length; k++)
                 {
                     var l = site.parking.levels[k];
                     if (l.shuttleSeats == 0) continue;
                     var st = Session.Fresh(site);
-                    st.parkingLevel = st.shuttleLevel = k + 1; st.nextCarAt = 1000000000; st.shuttleAt = 20 * HZ; st.goal = site.goals.Length;
-                    int node = site.parking.shuttleNode;
-                    for (int n = 0; n < 30; n++) st.visitors.Add(new Visitor { id = n + 1, car = -1, goal = -1, slot = -1, from = node, to = node, epoch = 1, next = -1, mood = .42, paid = true, leaving = true, phase = Phase.navette });
-                    st.nextVisitor = 30;
+                    st.parkingLevel = st.shuttleLevel = k + 1; st.nextCarAt = 1000000000; st.shuttleAt = 20 * HZ; st.goal = site.goals.Length; st.opening = false;
+                    int node = site.parking.shuttleNode, down = 0, up = 0, before = 0, drops = 0, empty = 0, full = 0;
+                    long last = -1000000000;
+                    bool open = false;
                     var s = new Session(site, st);
-                    int down = 0, up = 0;
-                    for (int t = 0; t < l.shuttleSeconds * HZ; t++)
+                    for (int t = 0; t < 1200 * HZ; t++)
                     {
+                        // Trois vagues de retours, plus nombreuses que les places ; le reste du temps, personne n'attend.
+                        if (t == 100 * HZ || t == 400 * HZ || t == 800 * HZ) for (int n = 0; n < 35; n++) { var v = s.Newcomer(node, -1); v.paid = true; v.goal = -1; v.phase = Phase.navette; v.leaving = true; }
                         long next = s.state.nextVisitor;
-                        var before = s.state.visitors.Where(v => v.phase == Phase.navette).Select(v => v.id).ToArray();
+                        var ids = s.state.visitors.Where(v => v.phase == Phase.navette).Select(v => v.id).ToArray();
                         s.Step();
                         int came = (int)(s.state.nextVisitor - next);
                         var here = new HashSet<long>(s.state.visitors.Select(v => v.id));
-                        int left = before.Count(id => !here.Contains(id));
+                        int left = ids.Count(id => !here.Contains(id));
                         var bus = s.Shuttle(s.Tick * Session.STEP);
-                        Need(came == 0 && left == 0 || bus != null && Math.Abs(bus.Value.at.x - site.parking.shuttleX) < .05, "niveau " + (k + 1) + " : portes ouvertes en roulant");
+                        bool stopped = bus != null && Math.Abs(bus.Value.at.x - site.parking.shuttleX) < .05;
+                        Need(came == 0 && left == 0 || stopped, "niveau " + (k + 1) + " : portes ouvertes en roulant");
+                        if (stopped && !open) { down = up = 0; before = ids.Length; }
                         down += came; up += left;
+                        if (came > 0 && down == came) { least = Math.Min(least, s.Tick - last); last = s.Tick; drops++; }
+                        if (!stopped && open)
+                        {
+                            if (down == 0 && up == 0) empty++;
+                            Need(down <= l.shuttleSeats && (down == 0 || down >= Math.Min(l.shuttleSeats, 15) / 2.0 - 1), "niveau " + (k + 1) + " : " + down + " descentes pour " + l.shuttleSeats + " places");
+                            Need(up <= l.shuttleSeats && up >= Math.Min(l.shuttleSeats, before), "niveau " + (k + 1) + " : " + up + " montées, " + before + " attendaient");
+                            if (up == l.shuttleSeats) full++;
+                        }
+                        open = stopped;
                     }
-                    Need(down == l.shuttleSeats && up == l.shuttleSeats, "niveau " + (k + 1) + " : " + l.shuttleSeats + " places, " + down + " descentes et " + up + " montées");
-                    told.Add(l.shuttleSeats);
+                    Need(empty == 0, "niveau " + (k + 1) + " : " + empty + " arrêts pour rien");
+                    Need(drops >= 2 && full >= 2, "niveau " + (k + 1) + " : " + drops + " déposes, " + full + " retours pleins");
+                    told.Add(drops);
                 }
-                return "places " + string.Join(", ", told);
+                Need(least >= 180 * HZ, "deux déposes à " + least / HZ + " s");
+                return "déposes en vingt minutes " + string.Join(", ", told) + ", jamais à moins de " + N(least / (double)HZ) + " s";
             });
 
             Check("la chorale garde son programme et ne se fait pas attendre", () =>
@@ -455,7 +473,7 @@ namespace Vallee
                 return "repart " + string.Join(", ", times.Select(t => t.ToString("F1", Js.Inv))) + " min après la dernière descente";
             });
 
-            Check("les gains doublés passent à la saison suivante, et la mise en place n’en consomme pas", () =>
+            Check("les gains doublés passent à la saison suivante, et l’ouverture n’en consomme pas", () =>
             {
                 var s = Session.Complete(site, 100);
                 s.showcase = s.unlimited = false;
@@ -469,7 +487,7 @@ namespace Vallee
                 Need(s.StartSeason(), "saison");
                 Need(s.BoostLeft == left && left > 0, "il restait " + left / HZ + " s, il reste " + s.BoostLeft / HZ + " s");
                 Need(!s.CanBoost(old), "un devis de l’hiver passé tient encore");
-                Need(string.Join(",", seen) == "saison", "la mise en place s’entend : " + string.Join(",", seen));
+                Need(string.Join(",", seen) == "saison", "l’ouverture s’entend : " + string.Join(",", seen));
                 Need(Session.Read(site, s.Write()).BoostLeft == left, "reprise");
                 Run(s, 10);
                 Need(s.BoostLeft == left - 10 * HZ, "il s’écoule ensuite");
@@ -497,22 +515,237 @@ namespace Vallee
                 return before.Count + " choix avant, " + after.Count + " juste après, " + added.Count + " nouveaux dans la minute";
             });
 
-            Check("la première image est vivante : une coupe de sapin et une voiture qui roule", () =>
+            // ---------------------------------------------------------------- mise à jour du 1er janvier 2027
+            Check("une partie neuve et un nouvel hiver ouvrent prêts et vides, la première voiture arrive aussitôt", () =>
             {
-                bool Live(Session s) => s.state.visitors.Any(v => v.goal >= 0 && v.goal != s.gate && (v.phase == Phase.usage || v.phase == Phase.assis)) && s.state.cars.Any(c => c.phase != CarPhase.garee && Math.Abs(s.CarPose(c, s.Tick * Session.STEP).at.x) < 12);
-                void Look(Session s, string name) { for (int k = 0; k < 2 * HZ; k++) { Need(Live(s), name + " : image vide après " + (k / (double)HZ).ToString("F1", Js.Inv) + " s"); s.Step(); } }
-                Look(new Session(site), "partie neuve");
-                int ok = 0;
+                double Look(Session s, string name)
+                {
+                    var cars = new List<double>();
+                    Need(s.state.visitors.Count == 0 && s.state.cars.Count == 0 && s.state.facilities.All(f => f.served == 0 && f.runUntil == 0 && f.sales.All(v => v == 0)), name + " : pas vide");
+                    double whole = 0, longest = 0;
+                    long known = s.state.nextCar;
+                    int dry = 0;
+                    for (int k = 1; k <= 240 * HZ; k++)
+                    {
+                        s.Step();
+                        if (s.state.nextCar > known) { known = s.state.nextCar; cars.Add(k / (double)HZ); dry = 0; }
+                        if (s.Held < site.parking.levels[0].stalls) longest = Math.Max(longest, ++dry / (double)HZ); else dry = 0;
+                        if (whole == 0 && s.state.cars.Any(c => Math.Abs(s.CarPose(c, s.Tick * Session.STEP).at.x) < 9)) whole = k / (double)HZ;
+                    }
+                    Need(whole > .3 && whole < 5, name + " : première voiture après " + F(whole) + " s");
+                    var gaps = cars.Skip(1).Select((v, k) => v - cars[k]).ToArray(); var later = gaps.Skip(1).ToArray();
+                    Need(cars.Count >= 4 && later.Max() - later.Min() > 2 && longest <= 45, name + " : " + N(longest) + " s sans arrivée, intervalles " + string.Join(", ", gaps.Select(N)));
+                    return whole;
+                }
+                var s = new Session(site);
+                Need(s.Tick == 0 && s.state.coins == site.startingCoins, "du temps a passé avant la première image");
+                double first = Look(s, "partie neuve"), worst = first;
                 foreach (uint seed in new uint[] { 77, 991, 31415, 5, 6, 7 })
                 {
-                    var s = Session.Complete(site, 20);
-                    s.showcase = s.unlimited = false;
-                    s.state.seed = seed;
-                    Need(s.StartSeason(), "saison");
-                    Look(s, "nouvel hiver, tirage " + seed);
-                    ok++;
+                    var w = Session.Complete(site, 20);
+                    w.showcase = w.unlimited = false;
+                    w.state.seed = seed;
+                    long t = w.Tick;
+                    Need(w.StartSeason(), "saison");
+                    Need(w.Tick == t, "l’hiver a déjà commencé");
+                    worst = Math.Max(worst, Look(w, "nouvel hiver, tirage " + seed));
                 }
-                return "partie neuve et " + ok + " nouveaux hivers";
+                return "au milieu de la route après " + first.ToString("F1", Js.Inv) + " s, " + worst.ToString("F1", Js.Inv) + " s au pire sur six hivers";
+            });
+
+            Check("sans rien acheter, chaque service ouvert vend avant trois minutes", () =>
+            {
+                double worst = 0;
+                foreach (uint seed in new uint[] { 2463534242, 77, 991, 31415 })
+                {
+                    var st = Session.Fresh(site);
+                    st.seed = seed;
+                    var s = new Session(site, st);
+                    var open = Enumerable.Range(0, site.facilities.Count).Where(i => site.facilities[i].openLevel > 0).ToArray();
+                    int t = 0;
+                    while (open.Any(i => s.state.facilities[i].served == 0)) { s.Step(); Need(++t < 180 * HZ, "tirage " + seed + " : " + string.Join(",", open.Where(i => s.state.facilities[i].served == 0).Select(i => site.facilities[i].id)) + " n’a rien vendu"); }
+                    worst = Math.Max(worst, t / (double)HZ);
+                }
+                return "dernière première vente à " + N(worst) + " s";
+            });
+
+            Check("le premier achat proposé rapporte plus que de ne rien acheter, et coûte plus que ne laisse un client", () =>
+            {
+                var told = new List<string>();
+                foreach (uint seed in new uint[] { 2463534242, 77, 991, 31415 })
+                {
+                    double Earned(bool buys)
+                    {
+                        var st = Session.Fresh(site);
+                        st.seed = seed;
+                        var s = new Session(site, st);
+                        Run(s, 180);
+                        double from = s.state.earned;
+                        if (buys) Need(s.Buy(s.Quote("level", site.Find("filet"))), "achat");
+                        Run(s, 600);
+                        return s.state.earned - from;
+                    }
+                    double none = Earned(false), filet = Earned(true);
+                    Need(filet > none * 1.05, "tirage " + seed + " : " + Js.Text(filet) + " pièces avec, " + Js.Text(none) + " sans");
+                    told.Add("+" + Js.Text(Js.Round((filet / none - 1) * 100)) + " %");
+                }
+                var q = new Session(site);
+                double one = site.facilities[q.gate].fare + site.facilities[site.Find("epicea")].fare;
+                foreach (string k in new[] { "level", "speed", "fare" }) for (int i = 0; i < site.facilities.Count; i++)
+                {
+                    var f = site.facilities[i]; var o = q.Quote(k, i);
+                    if (f.openLevel > 0 || k == "level" && f.zone == 0) Need(o.cost >= one * 1.5, f.id + " " + k + " à " + Js.Text(o.cost) + " pour " + Js.Text(one) + " pièces par client");
+                }
+                return string.Join(", ", told) + " dans les dix minutes";
+            });
+
+            // Un parc ordinaire : un niveau de parking, les terrains et les bâtiments déjà ouverts.
+            Session Usual(int level, int zones, int least)
+            {
+                var st = Session.Fresh(site);
+                st.parkingLevel = st.shuttleLevel = level; st.zones = zones;
+                if (least > 0) for (int i = 0; i < site.facilities.Count; i++) if (site.facilities[i].zone < zones) st.facilities[i].level = Math.Max(st.facilities[i].level, least);
+                return new Session(site, st);
+            }
+
+            Check("une visite a une fin : rien de nouveau après l’heure, la file se quitte à pied, chaque place se rend une fois", () =>
+            {
+                int quits = 0, left = 0;
+                double longest = 0;
+                foreach (var (level, seed) in new (int, uint)[] { (1, 5), (3, 77), (10, 991) })
+                {
+                    var s = level == 10 ? Session.Complete(site, 300) : Usual(level, level > 1 ? 2 : 1, level > 1 ? 2 : 1);
+                    s.state.seed = seed;
+                    var was = new Dictionary<long, (int goal, Phase phase, bool over, double x, double z)>();
+                    for (int k = 0; k < 1500 * HZ; k++)
+                    {
+                        s.Step();
+                        foreach (var v in s.state.visitors)
+                        {
+                            var p = s.Where(v).at;
+                            if (was.TryGetValue(v.id, out var o))
+                            {
+                                // Après l'échéance, aucune activité nouvelle : ni réservation, ni file. Le sapin déjà coupé passe encore au filet.
+                                Need(!(o.over && v.goal >= 0 && v.goal != o.goal && site.facilities[v.goal].role != "pack" && v.car != -2), "visiteur " + v.id + " réserve après sa visite");
+                                if (v.phase == Phase.retrait || o.phase == Phase.retrait) { double d = Js.Hypot(p.x - o.x, p.z - o.z); Need(d < .12, "un saut de " + F(d) + " m en quittant la file"); }
+                                if (v.phase == Phase.retrait && o.phase != Phase.retrait) { quits++; Need(o.phase == Phase.file, "quitte " + o.phase); }
+                            }
+                            was[v.id] = (v.goal, v.phase, s.Over(v), p.x, p.z);
+                        }
+                        if (k % 30 == 0)
+                        {
+                            var now = new HashSet<long>(s.state.visitors.Select(v => v.id));
+                            foreach (long id in was.Keys.ToArray()) if (!now.Contains(id)) { was.Remove(id); left++; }
+                            foreach (var v in s.state.visitors) if (v.car != -2) longest = Math.Max(longest, (s.Tick - v.born) / (double)HZ / s.Visit);
+                        }
+                        if (k % 150 == 0) Sound(s);
+                    }
+                }
+                Need(quits > 0, "personne n’a quitté de file");
+                Need(longest < 1.9, "une visite dure " + F(longest) + " fois sa durée");
+                return left + " visites finies, " + quits + " files quittées, au plus " + F(longest) + " fois la durée prévue";
+            });
+
+            Check("chacun repart dans sa voiture, portière ouverte, et elle attend le dernier", () =>
+            {
+                int gone = 0, doors = 0;
+                foreach (int level in new[] { 1, 4, 10 })
+                {
+                    var s = level == 10 ? Session.Complete(site, 100) : Usual(level, 1, 0);
+                    Dictionary<long, int> size = new Dictionary<long, int>(), back = new Dictionary<long, int>();
+                    int Of(Dictionary<long, int> d, long id) => d.TryGetValue(id, out int n) ? n : 0;
+                    for (int k = 0; k < 1200 * HZ; k++)
+                    {
+                        var before = s.state.visitors.Where(v => v.phase == Phase.parking).Select(v => (v.id, v.car)).ToArray();
+                        var state = s.state.cars.ToDictionary(c => c.id, c => c.phase);
+                        var known = new HashSet<long>(s.state.visitors.Select(v => v.id));
+                        s.Step();
+                        var here = new HashSet<long>(s.state.visitors.Select(v => v.id));
+                        Car By(long id) => s.state.cars.First(c => c.id == id);
+                        foreach (var v in before) if (!here.Contains(v.id)) { back[v.car] = Of(back, v.car) + 1; var c = By(v.car); Need(s.DoorOpen(c) || s.Tick - c.until <= 1, "monte portière fermée"); doors++; }
+                        foreach (var v in s.state.visitors) if (v.car >= 0 && !known.Contains(v.id)) { size[v.car] = Of(size, v.car) + 1; Need(s.DoorOpen(By(v.car)), "descend portière fermée"); doors++; }
+                        foreach (var c in s.state.cars)
+                        {
+                            if (c.phase != CarPhase.garee) Need(!s.DoorOpen(c), "roule portière ouverte");
+                            if (c.phase == CarPhase.part && state.TryGetValue(c.id, out var p) && p == CarPhase.garee) { gone++; if (Of(size, c.id) == c.group) Need(Of(back, c.id) == c.group, "voiture " + c.id + " part avec " + Of(back, c.id) + " sur " + c.group); }
+                        }
+                    }
+                }
+                Need(gone > 60, "trop peu de départs : " + gone);
+                return gone + " départs, " + doors + " passages de portière";
+            });
+
+            Check("les places se remplissent par rangées continues, et aucune place ouverte ne bouge", () =>
+            {
+                var P = site.parking;
+                for (int k = 0; k < P.levels.Length; k++)
+                {
+                    string at = "niveau " + (k + 1);
+                    var places = P.levels[k].places;
+                    if (k > 0) Need(P.levels[k - 1].places.SequenceEqual(places.Take(P.levels[k - 1].places.Length)), at + " : une place a changé");
+                    var rows = places.Select(id => P.spots.First(q => q.id == id)).GroupBy(q => q.z).ToList();
+                    for (int r = 0; r < rows.Count; r++)
+                    {
+                        var xs = rows[r].Select(q => q.x).OrderBy(x => x).ToArray();
+                        Need(rows[r].Select(q => q.nose).Distinct().Count() == 1, at + " : deux sens dans une rangée");
+                        Need(r == rows.Count - 1 || xs.Length == P.spots.Count(q => q.z == rows[r].Key), at + " : une rangée s’ouvre avant que la précédente soit pleine");
+                        for (int j = 1; j < xs.Length; j++) Need(xs[j] - xs[j - 1] < (xs[j - 1] < 0 && xs[j] > 0 ? 5.01 : 2.36), at + " : un trou dans la rangée");
+                    }
+                }
+                return string.Join(", ", P.levels.Select(l => l.stalls)) + " places";
+            });
+
+            Check("quand les entrées ferment, tout le monde rentre en moins de quinze minutes", () =>
+            {
+                var told = new List<string>();
+                foreach (int level in new[] { 1, 5, 10 })
+                {
+                    Session s;
+                    if (level == 10) s = Session.Complete(site, 400); else { s = Usual(level, level > 1 ? 3 : 1, 2); Run(s, 500); }
+                    int n = s.state.visitors.Count, t = 0;
+                    s.closed = true;
+                    while ((s.state.visitors.Count > 0 || s.state.cars.Count > 0) && t < 900) { Run(s, 1); t++; }
+                    Need(s.state.visitors.Count == 0 && s.state.cars.Count == 0, "niveau " + level + " : il reste " + s.state.visitors.Count + " visiteurs et " + s.state.cars.Count + " voitures");
+                    Sound(s);
+                    told.Add(n + " en " + (t / 60.0).ToString("F1", Js.Inv) + " min");
+                }
+                return string.Join(", ", told);
+            });
+
+            string folder = new[] { "../tests/anciennes", "tests/anciennes", "../../tests/anciennes" }.FirstOrDefault(Directory.Exists);
+            Check("une partie du 31 décembre se rouvre : chacun garde sa place, et le parc continue", () =>
+            {
+                Need(folder != null, "parties anciennes introuvables");
+                var told = new List<string>();
+                foreach (string name in new[] { "depart", "arret", "approche" })
+                {
+                    string text = File.ReadAllText(Path.Combine(folder, name + ".json"));
+                    Session s = Session.Read(site, text), twin = Session.Read(site, s.Write());
+                    // Ce que dit le fichier, lu sans passer par la session.
+                    int people = Regex.Matches(text, "\"mood\":").Count, cars = Regex.Matches(text, "\"stall\":").Count;
+                    double coins = double.Parse(Regex.Match(text, "\"coins\":([0-9.]+)").Groups[1].Value, Js.Inv);
+                    Need(s.state.coins == coins && s.state.visitors.Count == people && s.state.cars.Count == cars, name + " : contenu, " + people + " et " + cars);
+                    foreach (Match m in Regex.Matches(text, "\\{\"id\":([0-9]+),\"stall\":([0-9]+)")) Need(s.state.cars.Any(c => c.id == long.Parse(m.Groups[1].Value) && c.stall == int.Parse(m.Groups[2].Value)), name + " : une voiture a changé de place");
+                    var bus = s.Shuttle(s.Tick * Session.STEP);
+                    Need(bus != null && bus.Value.stopped == (name == "arret"), name + " : navette");
+                    double least = 9; string who = ""; P here = bus.Value.at;
+                    var first = new HashSet<long>(s.state.visitors.Select(v => v.id));
+                    long n = s.state.nextVisitor;
+                    for (int k = 0; k < 900 * HZ; k++)
+                    {
+                        s.Step();
+                        if (k < 120 * HZ) twin.Step();
+                        if (k == 120 * HZ - 1) Need(s.Write() == twin.Write(), name + " : la reprise diverge");
+                        if (k % 3 == 0) { var c = s.Clearance(s.Tick * Session.STEP); if (c.gap < least) { least = c.gap; who = c.who; } }
+                        if (k < 3 * HZ) { var b = s.Shuttle(s.Tick * Session.STEP); Need(b != null && Js.Hypot(b.Value.at.x - here.x, b.Value.at.z - here.z) < .5, name + " : la navette saute"); here = b.Value.at; }
+                        if (k % 150 == 0) Sound(s);
+                    }
+                    int sent = s.state.visitors.Count(v => first.Contains(v.id));
+                    Need(least > -.02, name + " : contact de " + F(least) + " m, " + who);
+                    Need(s.state.nextVisitor > n + 20 && sent == 0, name + " : " + (s.state.nextVisitor - n) + " arrivées, " + sent + " visiteurs d’avant encore là");
+                    told.Add(people + " visiteurs et " + cars + " voitures");
+                }
+                return string.Join(" ; ", told);
             });
 
             Console.WriteLine(bad > 0 ? bad + " épreuve(s) en échec" : "Toutes les épreuves passent.");

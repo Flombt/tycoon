@@ -27,7 +27,8 @@ MATIERES = {
     'portuaire':  (('bois', 'sombre', 'tronc', 'bois', 'clair', None), ('clair', 'bois', 'panneau2', 'clair', 'creme', 'ivoire'), ('calcaire3', 'calcaire2', 'calcaire2', 'calcaire3', 'clair', 'bleu')),
     'futuriste':  (('calcaire2', 'calcaire', 'calcaire4', 'calcaire2', 'calcaire3', 'ivoire'), ('calcaire3', 'ivoire', 'calcaire4', 'calcaire3', 'vitre2', 'turquoise'), ('calcaire3', 'ivoire', 'ardoise', 'calcaire', 'vitre2', 'turquoise')),
     'orbital':    (('acier', 'argent', 'ardoise', 'acier', 'argent', 'orange'), ('calcaire4', 'ivoire', 'ardoise', 'acier', 'argent', 'turquoise'), ('calcaire4', 'ivoire', 'nuit', 'ardoise', 'argent', 'turquoise')),
-    'vegetalise': (('gravier', 'bois', 'beton3', 'gravier2', 'sable', 'creme'), ('gazon2', 'bois', 'gravier2', 'gazon2', 'sable', 'clair'), ('gazon2', 'clair', 'gravier', 'gazon', 'panneau3', 'ivoire')),
+    # La clairière est aménagée dès l'ouverture. Le portique puis les haies marquent les deux progrès suivants.
+    'vegetalise': (('gazon2', 'clair', 'gravier2', 'gazon', 'panneau3', 'ivoire'),) * 3,
 }
 FLANCS = {'terrasses': 'calcaire2', 'montagnard': 'roche', 'souterrain': 'beton2', 'etages': 'beton2', 'portuaire': 'calcaire4', 'orbital': 'acier'}
 BLOCS = {'terrasses': ('calcaire3', 'calcaire2', 'sable'), 'montagnard': ('calcaire4', 'roche', 'calcaire2')}
@@ -255,16 +256,21 @@ def dessus(l, z, D, m):
     sol_, bord, voie, place, allee, _ = m; C = l.C; ici = [p for p in l.N.places if abs(p.z - z) < .03]; rects = [BASE._coins(p.x, p.y, p.ax, p.ay, .06) for p in ici]
     rects = [[(p.x + p.ax * 1.52 * i + p.ay * .98 * j, p.y + p.ay * 1.52 * i - p.ax * .98 * j) for i, j in ((1, 1), (1, -1), (-1, -1), (-1, 1))] for p in ici]
     dans_ = lambda x, y: min((max(abs((x - p.x) * p.ax + (y - p.y) * p.ay) - 1.52, abs((x - p.x) * p.ay - (y - p.y) * p.ax) - .98) for p in ici if abs(p.x - x) + abs(p.y - y) < 3.4), default=9.)
-    dedans = D + (.16 if l.n > 1 else .3)
+    amenage = l.n > 1 or l.fam == 'vegetalise'
+    dedans = D + (.16 if amenage else .3)
     couches = [(np.maximum(l.champ(z, .02, places=False, pied=False), dedans), voie)]
     couches.append((dans_, place))
-    if l.n > 1 or l.fam == 'vegetalise': couches.append((np.maximum(l.champ(z, voies=False, places=False), dedans), allee))
+    if amenage: couches.append((np.maximum(l.champ(z, voies=False, places=False), dedans), allee))
     couches.append((dedans, sol_)); surface_une(C, D, z, couches, bord, rects)
 
 
 def marquage(l):
     m = l.m[5]
     if not m: return
+    vegetalise = l.fam == 'vegetalise'
+    largeur = .14 if vegetalise else .08
+    axe = .12 if vegetalise else .07
+    echelle = 1.3 if vegetalise else 1
     with part('Sol marquage'):
         for R_ in l.N.rangees():
             for k, p in enumerate(R_):
@@ -273,24 +279,23 @@ def marquage(l):
                 for c in (1, -1):
                     if c == sg: continue
                     if l.fam == 'orbital': continue
-                    largeur = .13 if l.fam == 'vegetalise' and l.n == 1 else .08
                     trait((p.x + n_[0] * 1.02 * c - p.ax * 1.5, p.y + n_[1] * 1.02 * c - p.ay * 1.5), (p.x + n_[0] * 1.02 * c + p.ax * 1.5, p.y + n_[1] * 1.02 * c + p.ay * 1.5), largeur, p.z + .012, m)
                 if l.fam == 'orbital':
                     for c in (1, -1):
                         for d in (1.45, -1.4): trait((p.x + n_[0] * .9 * c + p.ax * d, p.y + n_[1] * .9 * c + p.ay * d), (p.x + n_[0] * .45 * c + p.ax * d, p.y + n_[1] * .45 * c + p.ay * d), .12, p.z + .012, m)
-        if l.n < 3: return
+        if l.n < 3 and not vegetalise: return
         vu = set()
         for a, b, w, v in l.lanes:                                     # flèches et axe en pointillés
             L_ = math.dist(a[:2], b[:2]); u = ((b[0] - a[0]) / L_, (b[1] - a[1]) / L_)
             if L_ > 4:
                 for i in range(int(L_ / 1.7)):
                     t = (i + .5) * 1.7; q = (a[0] + u[0] * t, a[1] + u[1] * t)
-                    if not v.unique and l.jeu_pied(q) > .9: trait(q, (q[0] + u[0] * .8, q[1] + u[1] * .8), .07, a[2] + .012, m)
+                    if not v.unique and l.jeu_pied(q) > .9: trait(q, (q[0] + u[0] * .8, q[1] + u[1] * .8), axe, a[2] + .012, m)
                 for t in ([L_ * .5] if L_ < 12 else [L_ * .28, L_ * .72]):
                     e = 1.0 if v.double else .75 if not v.unique else 0; cap = math.degrees(math.atan2(u[0], u[1])); q = (a[0] + u[0] * t, a[1] + u[1] * t)
                     if l.jeu_pied(q) > 1.1:
-                        GP.fleche(q[0] + u[1] * e, q[1] - u[0] * e, cap, a[2], m)
-                        if e: GP.fleche(q[0] - u[1] * e + u[0] * 1.4, q[1] + u[0] * e + u[1] * 1.4, cap + 180, a[2], m)
+                        GP.fleche(q[0] + u[1] * e, q[1] - u[0] * e, cap, a[2], m, echelle)
+                        if e: GP.fleche(q[0] - u[1] * e + u[0] * 1.4, q[1] + u[0] * e + u[1] * 1.4, cap + 180, a[2], m, echelle)
         for a, b in l.pas.values():                                    # zébras où une marche coupe une voie
             d = math.dist(a[:2], b[:2])
             if d < 1.2: continue
@@ -352,7 +357,13 @@ def ruban(l, L, w, m):
     """voie en pente : pleine tant qu'elle est basse, en dalle sur poteaux ensuite, murets là où rien ne passe"""
     Q = [V(p) for p in lisse_rampe(L)]; k = len(Q); S = []
     for i in range(k): t = Q[min(i + 1, k - 1)] - Q[max(i - 1, 0)]; S.append(V((t.y, -t.x, 0)).normalized())
-    A, B = [p + s_ * (w + .14) for p, s_ in zip(Q, S)], [p - s_ * (w + .14) for p, s_ in zip(Q, S)]; mur = FLANCS.get(l.fam, 'ivoire'); bas_ = lambda p: -.1 if l.fam != 'etages' or p.z < 1.0 else p.z - .3
+    def bord(p, u):
+        """le muret déborde de 14 cm, sauf là où une voiture se gare ou quelqu'un marche tout contre"""
+        return next((d for d in (.14, .08, .02, -.04, -.10) if l.jeu(*(p + u * (w + d)).xy, .1, p.z + .3) > .05), -.10)
+    def rive(c):
+        d = [min(bord(Q[i].lerp(Q[j], t), S[i] * c) for j in (max(i - 1, 0), i, min(i + 1, k - 1)) for t in (0, .33, .66, 1)) for i in range(k)]
+        return [p + s_ * c * (w + e) for p, s_, e in zip(Q, S, d)]
+    A, B = rive(1), rive(-1); mur = FLANCS.get(l.fam, 'ivoire'); bas_ = lambda p: -.1 if l.fam != 'etages' or p.z < 1.0 else p.z - .3
     with part('Rampe'):
         emit(A + B, [(i, i + 1, k + i + 1, k + i) for i in range(k - 1)], m, sens=(0, 0, 1), detail=0)
         for C_, c in ((A, 1), (B, -1)):
@@ -610,7 +621,11 @@ ABRIS = {'etendu': 'panneau', 'souterrain': 'pergola', 'etages': 'panneau', 'ter
 
 
 def couvertures(l):
-    n = l.n; part_ = {6: .16, 7: .26, 8: .42, 9: .56, 10: .68}.get(n, .18 if n == 5 and l.fam == 'montagnard' else 0); total = len(l.N.places) * part_; fait = 0
+    n = l.n; part_ = {6: .16, 7: .26, 8: .42, 9: .56, 10: .68}.get(n, .18 if n == 5 and l.fam == 'montagnard' else 0); lot = 6
+    if l.fam in ('portuaire', 'futuriste', 'orbital', 'terrasses'):      # peu ou pas de jardin pour montrer le progrès : l'abri s'allonge à chaque niveau, trois places à la fois
+        part_ = {4: .12, 5: .22, 6: .32, 7: .40, 8: .45, 9: .64, 10: .78}.get(n, 0); lot = 3
+        if l.fam == 'terrasses' and n > 5: part_ = {6: .28, 7: .48, 8: .62, 9: .70, 10: .80}[n]
+    total = len(l.N.places) * part_; fait = 0
     if not part_: return
     # une rangée couverte le reste quand le parking grandit : on classe sur le plan final
     ordre = sorted(l.N.rangees(), key=lambda R_: (sum(p.ay for p in R_) / len(R_) < -.25, min(p.ordre for p in R_)))
@@ -621,8 +636,9 @@ def couvertures(l):
         if z < -1: sorte = 'pergola'
         else: sorte = ABRIS[l.fam]; sorte = l.st['abri'] if l.fam in ('etendu', 'etages') else sorte
         if sum(p.ay for p in R_) / len(R_) < -.25 and sorte != 'pergola': sorte = 'pergola' if l.fam in ('terrasses', 'vegetalise', 'etendu', 'etages') else sorte
-        for k in range(0, len(R_), 6):
-            q = R_[k:k + 6]
+        for k in range(0, len(R_), lot):
+            if lot == 3 and fait >= total: break
+            q = R_[k:k + lot] if R_[0].ordre < R_[-1].ordre else R_[max(0, len(R_) - k - lot):len(R_) - k]      # du premier ouvert au dernier : un abri posé ne se déplace plus
             if len(q) > 1 and couvrir(l, q, sorte): fait += len(q)
 
 
@@ -642,10 +658,12 @@ def bornes(l):
 # ------------------------------------------------------------------ accès : portail, passage piéton, éclairage
 def portail(l):
     """un seul portail pour la route, un seul pour les piétons, dans la matière du jeu"""
-    n = l.n; y = 4.55; h = 2.75 + .05 * n; x0, x1 = AXE - 2.42, AXE + 2.42; fam = l.fam; mat = l.st['matiere']
+    n = l.n; h = 2.75 + .05 * n; d10 = l.dix      # placé une fois pour toutes : il ne bouge pas quand le parking grandit
+    large = lambda x, yy: min(q.jeu(x, yy + e, 0, 3) for q in (l, d10) for e in (-.2, 0, .2))
+    y, ecarts = max(((yy, c) for yy in (4.55, 4.85, 5.15) for c in (2.42, 2.34, 2.26, 2.5, 2.6, 2.7, 2.16)), key=lambda q: (min(.34, large(AXE - q[1], q[0]), large(AXE + q[1], q[0])), -abs(q[1] - 2.42) - (q[0] - 4.55) * .1)); x0, x1 = AXE - 2.42, AXE + 2.42; fam = l.fam; mat = l.st['matiere']
     etage = any(z > SOL + HAUTEUR_DALLE and l.C.lire(D, AXE + c, 4.4) < .7 for z, D in l.haut for c in (-2.4, 0, 2.4))
     if n > 1 and not etage:
-        c = max((2.42, 2.34, 2.26, 2.5, 2.6, 2.7), key=lambda c: (min(.42, l.jeu(AXE - c, y, 0, 3), l.jeu(AXE + c, y, 0, 3)), -abs(c - 2.42))); x0, x1 = AXE - c, AXE + c; fin = min(.55, 2 * min(l.jeu(x0, y, 0, 3), l.jeu(x1, y, 0, 3)) - .06)
+        x0, x1 = AXE - ecarts, AXE + ecarts; fin = max(.16, min(.55, 2 * min(large(x0, y), large(x1, y)) - .06))
     if n == 1 or etage:
         rustique = fam not in ('futuriste', 'orbital', 'souterrain'); x = next((x for x in (-7.0, -7.6, -6.8, -8.4, -1.4, -1.0, -.4, 1.0) if min(l.jeu(x + c, 4.9, 0, 2) for c in (-.6, 0, .6)) > .16), None)
         if x is not None:
@@ -667,7 +685,7 @@ def portail(l):
               tube([(x0 - .4, y, h), (x1 + .4, y, h)], .14, 'tronc', 8)
               if n > 4: [poutre((AXE + c * 2.9, y - .45, h + .28), (AXE, y - .45, h + .95), .5, .08, NEIGE if l.neige else l.a, 0) for c in (-1, 1)]; [poutre((AXE + c * 2.9, y + .3, h + .28), (AXE, y + .3, h + .95), .7, .08, NEIGE if l.neige else l.a, 0) for c in (-1, 1)]
           else:
-              for x in (x0, x1): box((x, y, h / 2), (.3, .3, h), 'ivoire', b=.02, detail=0); box((x, y, .4), (min(.42, fin), .42, .8), l.a, b=.02, detail=0)
+              for x in (x0, x1): box((x, y, h / 2), (min(.3, fin), .3, h), 'ivoire', b=.02, detail=0); box((x, y, .4), (min(.42, fin), .42, .8), l.a, b=.02, detail=0)
               box((AXE, y, h + .1), (5.5, .4, .3), l.a if n > 4 else 'ivoire', b=.03, detail=0)
               if n > 5: box((AXE, y, h + .3), (5.9, .9, .1), 'ivoire', b=.02, detail=0)
     if not etage: t = {'orbital': 'DOCK', 'portuaire': 'PARKING DU PORT' if n > 6 else 'PARKING'}.get(fam, 'PARKING'); enseigne(t, 2.6 if len(t) < 9 else 3.9, .5, fond, lum=n > 4, at=(AXE, y - .26, h - .28 if fam not in ('futuriste', 'orbital') else h - .52))
@@ -725,13 +743,13 @@ def parterres(l):
     if l.fam != 'souterrain' or l.n < 3: return
     d = l.dix; r = random.Random(l.st['graine'] + 9); P = [(float(x), float(y)) for x in np.arange(d.w + 2.2, d.e - 2, .7) for y in np.arange(d.s + 2.2, BORD - 2, .7)]; r.shuffle(P)
     for x, y in P:
-        if len(l.massifs) >= 3 * (l.n - 2): break
+        if len(l.massifs) >= 2 * (l.n - 2) - (l.n > 8) * 2: break      # assez pour fleurir le jardin, sans dépasser ce qu'un téléphone dessine
         q = 1.5 if len(l.massifs) % 3 == 0 else 1.1
         if d.C.lire(d.toit_(), x, y) > -q - .5 or min(d.jeu(x, y, 0, 1.5), l.jeu(x, y, 0, 1.5)) < q + .15 or math.dist((x, y), l.rep[:2]) < l.rep[2] + q + .1 or any(math.dist((x, y), m[:2]) < m[2] + q + .45 for m in l.massifs) or l.sol_en(x, y) is None or l.C.lire(l.toit, x, y) > -q - .3: continue
         l.massifs.append((x, y, q)); k = len(l.massifs); t = (('rose', 'ivoire'), ('citron', 'orange'), ('violet', 'rose'))[k % 3]
         with part('Massif rond'):
             prisme(cercle(x, y, q, 14), -.05, .24, 'calcaire3', 'gazon', b=.02)
-            for i in range(9 if q > 1.3 else 7): a = TAU * i / (9 if q > 1.3 else 7); touffe(V((x + q * .72 * math.cos(a), y + q * .72 * math.sin(a), .34)), .24, FEU, i, (1.1, 1.1, .7)); boule((x + q * .72 * math.cos(a), y + q * .72 * math.sin(a) - .08, .58), .13, t[i % 2], 5, 3)
+            for i in range(8 if q > 1.3 else 6): a = TAU * i / (8 if q > 1.3 else 6); touffe(V((x + q * .72 * math.cos(a), y + q * .72 * math.sin(a), .34)), .24, FEU, i, (1.1, 1.1, .7)); boule((x + q * .72 * math.cos(a), y + q * .72 * math.sin(a) - .08, .58), .13, t[i % 2], 5, 3)
             touffe(V((x, y, .55)), q * .36, FEU, k, (1, 1, 1.1)); [boule((x + .3 * q * math.cos(a), y + .3 * q * math.sin(a), .55 + .4 * q), .13, t[0], 5, 3) for a in (0, 2.1, 4.2)]
 
 
@@ -761,8 +779,10 @@ def arbre(l, x, y, z, h, seed):
 
 def plantations(l):
     """arbres et massifs dans les vides, jamais devant une voiture garée ni sur un passage"""
-    n = l.n; r = random.Random(l.st['graine']); fam = l.fam; riche = {'vegetalise': 1.15, 'terrasses': 1.15, 'etendu': 1.0, 'souterrain': 1.15, 'montagnard': .95, 'etages': .8, 'futuriste': .9, 'portuaire': 0, 'orbital': 0}[fam]; quota = int(riche * (3 + 2.1 * n)) + 5 * (fam == 'futuriste' and n > 7); menus = int(riche * (6 + 3.4 * n)); pris = [(l.rep[0], l.rep[1], l.rep[2])] + [(x, y, q + .3) for x, y, q in l.massifs]
+    n = l.n; r = random.Random(l.st['graine']); fam = l.fam; riche = {'vegetalise': 1.15, 'terrasses': 1.15, 'etendu': 1.0, 'souterrain': 1.0, 'montagnard': .95, 'etages': .8, 'futuriste': .9, 'portuaire': 0, 'orbital': 0}[fam]; quota = int(riche * (3 + 2.1 * n)) + 5 * (fam == 'futuriste' and n > 7); menus = int(riche * (6 + 3.4 * n)); pris = [(l.rep[0], l.rep[1], l.rep[2])] + [(x, y, q + .3) for x, y, q in l.massifs]
     if not riche: return
+    # Au premier niveau, le jeu pose son bitume sur un parking plat (ParkArrival.Forecourt) : rien ne pousse au travers.
+    if n == 1 and fam in ('terrasses', 'montagnard', 'etendu', 'etages', 'futuriste') and not l.rampes and len(l.paliers) == 1: return
     cases = [(x + r.uniform(-.4, .4), y + r.uniform(-.4, .4), r.random(), r.randrange(99)) for x in np.arange(l.dix.w + .5, l.dix.e, 1.0) for y in np.arange(l.dix.s + .5, BORD - .3, 1.0)]; r.shuffle(cases)
     for x, y, t, g in cases:
         x, y = float(x), float(y); z = l.sol_en(x, y)
@@ -940,7 +960,13 @@ def r_grand_arbre(l, x, y, z, r, n):
 
 def r_serre(l, x, y, z, r, n):
     """serre d'accueil : une nef de verre qui se remplit de plantes"""
-    q = r * .7; h = 1.2; bloc(x - q, x + q, y - q * .85, y + q * .85, z - .05, z + .3, 'calcaire2'); [touffe(V((x + q * a, y + q * b, z + .65)), .36, FEU, k, (1, 1, 1.1)) for k, (a, b) in enumerate(((-.55, .2), (0, -.25), (.5, .25)))]
+    q = r * .7; h = 1.2
+    if n < 5:      # avant la verrière, un potager fini : trois bacs plantés, jamais une dalle en attente
+        for k, yy in enumerate((-.56, 0, .56)):
+            bloc(x - q, x + q, y + q * yy - q * .20, y + q * yy + q * .20, z - .05, z + .42, 'bois', b=.03); bloc(x - q + .09, x + q - .09, y + q * yy - q * .20 + .09, y + q * yy + q * .20 - .09, z + .40, z + .47, 'terre', b=0)
+            for j in range(5): touffe(V((x + q * (-.74 + .37 * j), y + q * yy, z + .62)), .27, FEU, k + j, (1, 1, 1.15)); j % 2 and boule((x + q * (-.74 + .37 * j), y + q * yy - .06, z + .92), .12, ('rose', 'citron', 'orange')[k], 8, 6)
+        return
+    bloc(x - q, x + q, y - q * .85, y + q * .85, z - .05, z + .3, 'calcaire2'); [touffe(V((x + q * a, y + q * b, z + .65)), .36, FEU, k, (1, 1, 1.1)) for k, (a, b) in enumerate(((-.55, .2), (0, -.25), (.5, .25)))]
     if n < 5: return
     A = [(-q * math.cos(math.pi * i / 8), h + q * .8 * math.sin(math.pi * i / 8)) for i in range(9)]; A = [(-q, .3)] + A + [(q, .3)]
     for yy in np.linspace(y - q * .85, y + q * .85, 3 + (n > 7) * 2): tube([(x + a, yy, z + b) for a, b in A], .045, 'ivoire', 5)

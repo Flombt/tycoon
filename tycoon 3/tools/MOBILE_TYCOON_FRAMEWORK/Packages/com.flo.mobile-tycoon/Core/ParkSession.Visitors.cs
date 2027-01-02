@@ -15,17 +15,29 @@ namespace MobileTycoon.Park
                     if (v.along >= Walking(v).Length) return Arrive(v);
                     break;
                 case Phase.Queue:
+                    if (Done(v)) { QuitQueue(v); break; }
                     var line = lines[v.goal];
                     int rank = line.IndexOf(v);
+                    if (v.File == 0) v.File = rank > 0 && line[rank - 1].File != 0 ? -line[rank - 1].File : 1;
                     float target = rank * Pitch;
                     if (rank > 0) target = MathF.Max(target, line[rank - 1].along + Pitch * .92f);
                     if (v.along > target)
                     {
-                        float next = MathF.Max(target, v.along - step);
+                        // Nobody dawdles in an empty line: far from the person ahead, the walk is brisk.
+                        float next = MathF.Max(target, v.along - step * (v.along - target > 2.5f ? 1.55f : 1));
                         v.walked += v.along - next;
                         v.along = next;
                     }
                     if (rank == 0 && v.along <= .001f) Start(v);
+                    break;
+                case Phase.QueueExit:
+                    v.along += step;
+                    v.walked += step;
+                    if (v.along >= queues[v.goal].Length)
+                    {
+                        v.from = Site.facilities[v.goal].door;
+                        Leave(v);
+                    }
                     break;
                 case Phase.Access:
                     v.along += step;
@@ -62,7 +74,12 @@ namespace MobileTycoon.Park
                 case Phase.Pause:
                     // `along` is the distance stepped aside from the crossing, there and back.
                     v.along = MathF.Min(.9f, MathF.Min(v.along + step, (v.until - Tick) * step));
-                    if (Tick >= v.until) Decide(v);
+                    if (Tick >= v.until)
+                    {
+                        if (!v.leaving || v.goal != Stroll) Decide(v);
+                        else if (Site.nodes[v.from].rejoinPlusOne > 0) Walk(v, Site.nodes[v.from].rejoinPlusOne - 1);
+                        else Leave(v); // The optional stop was removed from the site after the save.
+                    }
                     break;
                 case Phase.Kerb: Kerb(v); break;
                 case Phase.Lot: return Cross(v);
@@ -81,9 +98,18 @@ namespace MobileTycoon.Park
         bool Arrive(Visitor v)
         {
             v.from = v.to;
+            // Finish the current path: never teleport a guest back to the last node.
+            if (!v.leaving && Done(v))
+            {
+                if (v.goal >= 0) reserved[v.goal]--;
+                ReleaseNext(v);
+                Leave(v);
+                return true;
+            }
             if (v.goal >= 0)
             {
                 v.phase = Phase.Queue;
+                v.File = 0;
                 v.along = v.Before = queues[v.goal].Length;
                 v.since = Tick;
                 v.ticket = ++state.ticket;
@@ -100,6 +126,11 @@ namespace MobileTycoon.Park
             }
             if (v.goal == Stroll)
             {
+                if (v.leaving && Site.nodes[v.from].rejoinPlusOne == 0)
+                {
+                    Leave(v);
+                    return true;
+                }
                 v.phase = Phase.Pause;
                 v.along = 0;
                 v.until = Tick + Ticks(3 + 4 * Random());
@@ -248,13 +279,65 @@ namespace MobileTycoon.Park
             Raise(new ParkEvent(ParkEventKind.Sale, i, paid, v.id));
         }
 
+        // A visit has an end: once its time is over, whoever has had a ride goes home after what they are doing.
+        // The length follows the car park, so that a small one empties as fast as it fills.
+        bool Done(Visitor v)
+        {
+            if (v.car == Excursion) return false;
+            var car = v.car >= 0 ? CarOf(v) : null;
+            return car != null ? car.home || car.homeAt > 0 && Tick >= car.homeAt :
+                Tick - v.born >= Ticks(VisitBudget(v.id));
+        }
+
+        float Visit => Math.Clamp(Lot.stalls * 13f, 105, 300);
+
+        // Stable group durations: identical on reload, distinct between families.
+        float VisitBudget(int id) => Visit * (.85f + (id * 37L % 36) * .01f);
+
+        void ReleaseNext(Visitor v)
+        {
+            if (v.next < 0) return;
+            reserved[v.next]--;
+            v.next = -1;
+        }
+
+        void QuitQueue(Visitor v)
+        {
+            lines[v.goal].Remove(v);
+            reserved[v.goal]--;
+            ReleaseNext(v);
+            v.phase = Phase.QueueExit;
+            v.since = Tick;
+            v.leaving = true;
+        }
+
+        // Every guest wants what the park really offers, each activity once.
+        int Program()
+        {
+            int open = 0;
+            for (int i = 0; i < state.facilities.Length; i++)
+                if (Site.facilities[i].role == "activity" && state.facilities[i].level > 0) open++;
+            return open <= 1 ? 1 : open == 2 ? 1 + (int)(Random() * 2) : 2 + (int)(Random() * (open > 4 ? 2 : 1.5f));
+        }
+
+        bool Untried(Visitor v)
+        {
+            for (int i = 0; i < state.facilities.Length; i++)
+                if (Site.facilities[i].role == "activity" && state.facilities[i].level > 0 && (v.done & 1L << i) == 0) return true;
+            return false;
+        }
+
         void Decide(Visitor v)
         {
             float elapsed = (Tick - v.since) * StepSeconds;
-            v.hunger = MathF.Min(1.2f, v.hunger + elapsed / 260);
+            // Appetites follow the length of a visit: a guest who stays a few minutes still gets hungry once.
+            v.hunger = MathF.Min(1.2f, v.hunger + elapsed / 190);
             v.thirst = MathF.Min(1.2f, v.thirst + elapsed / 190);
-            v.relief = MathF.Min(1.2f, v.relief + elapsed / 300);
+            v.relief = MathF.Min(1.2f, v.relief + elapsed / 230);
             v.epoch = state.zones;
+            // A deadline ends admissions, not a ride already under way. Even an
+            // unpaid guest or a promised next activity must be able to go home.
+            if (Done(v)) { ReleaseNext(v); Leave(v); return; }
             if (!v.paid)
             {
                 if (Admitted(v)) { Go(v, gate); return; }
@@ -271,6 +354,8 @@ namespace MobileTycoon.Park
                 Walk(v, Site.facilities[v.goal].door);
                 return;
             }
+            if (v.wants > 0 && !Untried(v)) v.wants = 0;
+            if (v.wants <= 0 && Site.strollEvery > 0 && TryStroll(v)) return;
             int best = Choose(v);
             if (v.relief > .95f || v.hunger > 1.05f) v.mood = MathF.Max(0, v.mood - .06f);
             if (best >= 0) { Go(v, best); return; }
@@ -302,28 +387,34 @@ namespace MobileTycoon.Park
                 switch (spec.role)
                 {
                     case "activity":
-                        if (v.wants <= 0) continue;
+                        if (v.wants <= 0 || seen) continue;
                         if (Missing(v, spec.requires)) continue;
-                        // Everyone wants the star attraction, but tries what is close and new first.
-                        want = (1.1f + .1f * spec.appeal * (1 + .08f * (state.facilities[i].level - 1))) * (seen ? .4f : 1) + Random() * .7f;
+                        // Everyone wants the star attraction, but tries what is close first.
+                        want = 1.1f + .1f * spec.appeal * (1 + .08f * (state.facilities[i].level - 1)) + Random() * .7f;
                         break;
                     case "change":
                         if (seen || v.wants <= 0) continue;
                         want = 2.4f;
                         break;
-                    case "food": want = v.hunger < .45f ? -1 : v.hunger * 2.2f; break;
+                    case "food": want = v.hunger < .35f ? -1 : v.hunger * 2.4f; break;
                     case "drink": want = v.thirst < .45f ? -1 : v.thirst * 1.9f; break;
                     case "toilet": want = v.relief < .55f ? -1 : v.relief * 2.3f; break;
-                    case "rest": if (seen) continue; want = v.wants <= 1 ? .9f : .4f; break;
+                    case "rest": if (seen) continue; want = v.wants <= 1 ? 1.3f : .6f; break;
+                    case "shop":
+                        if (seen) continue;
+                        // Some visitors plan a souvenir after their first stop, not after their deadline.
+                        want = v.paid && (v.done & ~(1L << gate)) != 0 && v.id % 3 == 1 ? 2.4f : v.wants <= 0 ? 1.1f : .3f;
+                        break;
                     default: if (seen) continue; want = v.wants <= 0 ? 1.1f : .3f; break;
                 }
                 if (want < 0) continue;
                 var path = network.Path(v.from, spec.door, v.epoch);
                 if (path == null) continue;
                 float wait = 60f * reserved[i] / MathF.Max(1, PerMinute(i));
-                float score = want - path.Length / reach - wait / 70 + Random() * .55f;
+                float score = want - path.Length / (spec.role == "activity" ? reach : reach * 1.4f) - wait / 70 + Random() * .55f;
+                if (spec.role != "activity" && seen) score -= .45f;
                 if (spec.role != "activity") { if (score > top) { top = score; best = i; } continue; }
-                int people = Expected(i) + (seen ? 1000 : 0);
+                int people = Expected(i);
                 if (people < crowd || people == crowd && score > tie) { crowd = people; tie = score; fun = i; }
             }
             return fun >= 0 && tie > top ? fun : best;
@@ -359,11 +450,64 @@ namespace MobileTycoon.Park
             Leave(v);
         }
 
+        int ExitNode(Visitor v) => v.car == Excursion ? Site.parking.coachNode :
+                                  v.car >= 0 ? Site.parking.node : Site.parking.shuttleNode;
+
+        // Bookings and planned rides come first. The walk can replace an
+        // optional extra stop, never a service that is already reserved.
+        // The saved pair (leaving, Stroll) distinguishes this walk from Wander.
+        bool TryStroll(Visitor v)
+        {
+            if (v.phase != Phase.Leave || v.goal < 0 || v.goal == gate || v.fare <= 0 ||
+                v.car == Excursion || ArrivalsClosed || v.id % Site.strollEvery != 0 || strolls.Count == 0)
+                return false;
+            // Only independent shuttle riders can extend their visit without
+            // holding a parking space or making the rest of their group wait.
+            if (v.car >= 0) return false;
+            int exit = ExitNode(v), zone = Site.facilities[v.goal].zone;
+            var direct = network.Path(v.from, exit, v.epoch);
+            if (direct == null) return false;
+            // The outward walk, pause and crossing must all finish before
+            // the guest's original deadline. The final leg goes straight home.
+            long available = v.born + Ticks(VisitBudget(v.id)) - Tick;
+            float beforeHome = step * (available - 7 * Hz - 2);
+            if (beforeHome <= 0) return false;
+            // Reserve the entire 3–7 s pause and one rounding tick per walk.
+            float limit = direct.Length + step * ((Site.strollExtraSeconds - 7) * Hz - 3);
+            float best = float.PositiveInfinity;
+            int destination = -1;
+            bool Uses(int from, int to, int edge)
+            {
+                foreach (int i in network.Edges(from, to, v.epoch)) if (i == edge) return true;
+                return false;
+            }
+            foreach (var s in strolls)
+            {
+                if (s.zone != zone || v.from == s.stop) continue;
+                var outward = network.Path(v.from, s.stop, v.epoch);
+                var crossing = network.Path(s.stop, s.rejoin, v.epoch);
+                var home = network.Path(s.rejoin, exit, v.epoch);
+                if (outward == null || crossing == null || home == null) continue;
+                float length = outward.Length + crossing.Length + home.Length;
+                if (outward.Length + crossing.Length > beforeHome || length > limit || length >= best) continue;
+                // Crossing the same edge twice would turn the walk into a U-turn.
+                if (Uses(v.from, s.stop, s.edge) || !Uses(s.stop, s.rejoin, s.edge) ||
+                    Uses(s.rejoin, exit, s.edge)) continue;
+                best = length;
+                destination = s.stop;
+            }
+            if (destination < 0) return false;
+            v.leaving = true;
+            v.goal = Stroll;
+            Walk(v, destination);
+            return true;
+        }
+
         void Leave(Visitor v)
         {
             v.leaving = true;
             v.goal = Depart;
-            Walk(v, v.car == Excursion ? Site.parking.coachNode : v.car >= 0 ? Site.parking.node : Site.parking.shuttleNode);
+            Walk(v, ExitNode(v));
         }
 
         void Walk(Visitor v, int node)
@@ -381,6 +525,16 @@ namespace MobileTycoon.Park
             public readonly string Pose;
             public readonly bool Moving;
             public Stance(P3 at, P3 facing, string pose, bool moving) { At = at; Facing = facing; Pose = pose; Moving = moving; }
+        }
+
+        // A queue of people, not of pawns: each stands a little aside and looks a little elsewhere,
+        // and everyone comes back to the line at both ends.
+        static float Loose(Visitor v, Line q) => MathF.Max(0, MathF.Min(1, MathF.Min(v.along, q.Length - v.along) / 1.2f));
+
+        static P3 Aside(Visitor v, Line q)
+        {
+            P3 h = q.Heading(v.along);
+            return new P3(h.z, 0, -h.x) * (v.File * (.06f + v.id * 29 % 4 * .02f) * Loose(v, q));
         }
 
         static P3 Compass(float cap)
@@ -406,7 +560,23 @@ namespace MobileTycoon.Park
                     return new Stance(path.At(v.along) + new P3(chord.z, 0, -chord.x) * (v.Side * MathF.Max(0, edge)), h, "marche", true);
                 }
                 case Phase.Queue:
-                    return new Stance(queues[v.goal].At(v.along), queues[v.goal].Heading(v.along) * -1, "debout", v.along < v.Before - .001f);
+                {
+                    var q = queues[v.goal];
+                    P3 h = q.Heading(v.along) * -1;
+                    bool advancing = v.along < v.Before - .001f;
+                    float turn = advancing ? 0 : ((v.id * 37) % 11 - 5) * .13f * Loose(v, q), c = MathF.Cos(turn), s = MathF.Sin(turn);
+                    return new Stance(q.At(v.along) + Aside(v, q),
+                        new P3(h.x * c + h.z * s, 0, h.z * c - h.x * s), "debout", advancing);
+                }
+                case Phase.QueueExit:
+                {
+                    var q = queues[v.goal];
+                    P3 h = q.Heading(v.along);
+                    float a = MathF.Min(q.Length, v.along + .8f), b = MathF.Max(0, v.along - .8f);
+                    P3 chord = (q.At(a) - q.At(b)) * (1 / MathF.Max(.1f, a - b));
+                    float edge = Math.Clamp(MathF.Min((Tick - v.since) * step, q.Length - v.along) * .35f, 0, .48f);
+                    return new Stance(q.At(v.along) + Aside(v, q) + new P3(chord.z, 0, -chord.x) * edge, h, "marche", true);
+                }
                 case Phase.Access:
                 {
                     var l = Set(v.goal, v.level).Access[v.slot];

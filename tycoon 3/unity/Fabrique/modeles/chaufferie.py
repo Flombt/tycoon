@@ -38,7 +38,7 @@ def chaufferie(n):
     for i in range(k):
         r, c = divmod(i, par); m = min(par, k - r * par); x, y = X(c, m), (yh if r == 0 else yb); soufflet(x, y, (C['a'], C['b'], C['c'])[(c + r) % 3])
         if rangs == 1:
-            A = [(-l / 4, couloir, z), (x, couloir if abs(x) < .1 else couloir + .5, z), (x, y - .6, z)]; B = [(x, y - .6, z), (x, couloir + .5, z), (l / 4, couloir, z)]
+            A = [(-l / 4, couloir, z), (x, couloir if abs(x) < .1 else couloir + .5, z), (x, y - .6, z)]; B = [(x, y - .6, z), (x, couloir + .5, z), (l / 4 - .13, couloir + .07, z)]
         elif r == 1: A = [(-l / 4, couloir, z), (x, couloir, z)]; B = [(x, couloir, z), (l / 4, couloir, z)]
         else: A = [(-l / 4, couloir, z), (-cote, couloir, z), (-cote, y - .85, z), (x, y - .85, z)]; B = [(x, y - .85, z), (cote, y - .85, z), (cote, couloir, z), (l / 4, couloir, z)]
         place((x, y, z), A, B, pose='travail', cap=0, mode='jeu')
@@ -80,7 +80,7 @@ def chaufferie(n):
         if n >= 4:
             with part('Passerelle'):
                 zz = 3.55; x1 = w - .3
-                for sg in (-1, 1): poteaux([(sg * x1, yc - 1.65), (sg * x1, p / 2 - .3)], 0, zz, C['bs'], .13)
+                for sg in (-1, 1): poteaux([(sg * x1, yc - 1.65)], 0, zz, C['bs'], .13)
                 poutre((-x1, yc - 1.72, zz - .1), (x1, yc - 1.72, zz - .1), .12, .22, C['a']); enseigne('CHAUFFERIE', 3.4, .56, C['nuit'], lum=True, at=(0, yc - 1.86, zz + .02))
                 guirlande((-x1, yc - 1.75, zz - .1), (x1, yc - 1.75, zz - .1), .45, 15)
         if n == 3: enseigne('CHAUFFERIE', 2.6, .46, C['nuit'], at=(0, yc - .05, 2.5))

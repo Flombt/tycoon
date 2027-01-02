@@ -5,21 +5,21 @@ using System.Linq;
 namespace Vallee
 {
     // Le paysage propre à la version Unity : cinq secteurs reconnaissables, et des clairières là où l'on construira.
-    // Rien ici ne touche aux règles. World.cs l'ajoute à la forêt du web ; sans lui, l'image est celle du web, et Tests/ les compare.
+    // Rien ici ne touche aux règles. Paysage.cs, commun avec le web, décide où sont les forêts, leurs lisières et les clairières ; ici on choisit
+    // les essences. World.cs l'ajoute à la forêt du web ; sans lui, l'image est celle du web, et Tests/ les compare.
     public static class Nature
     {
         const double PI = Math.PI;
         // Jusqu'où va la forêt : un peu plus loin que la vue la plus large, dans tous les sens.
         const double X0 = -150, X1 = 170, Z0 = -150, Z1 = 150;
         // La forêt du web s'arrête là ; au-delà, le décor est posé une fois pour toutes.
-        const double IX0 = -92, IX1 = 112, IZ0 = -92, IZ1 = 92;
+        const double IX0 = -104, IX1 = 128, IZ0 = -96, IZ1 = 100;
         const double LAKE_X = 90, LAKE_Z = 22, LAKE_W = 44, LAKE_D = 62;
         // Au sud de cette ligne les voitures n'existent pas encore : la caméra ne la montre jamais.
         public const double SOUTH = -94;
 
         static double Rnd(double n, double k) { double v = Math.Sin(n * 127.1 + k * 311.7) * 43758.5453; return v - Math.Floor(v); }
-        // De grandes taches lentes, pour que les essences poussent par bosquets.
-        static double Patch(double x, double z) => (Math.Sin(x * .11 + 1.3) + Math.Sin(z * .13 + x * .05) + Math.Sin((x + z) * .071 + 4)) / 3;
+        static double Patch(double x, double z) => Paysage.Patch(x, z);
 
         enum Sector { futaie, bouleaux, lac, sommets, coupe }
         static Sector Of(double x, double z)
@@ -44,29 +44,12 @@ namespace Vallee
             new Mark { mesh = "renne", x = -29, z = -33, yaw = .7, k = 1, free = 4.4 }, new Mark { mesh = "renne", x = -31.6, z = -35.4, yaw = 2.2, k = 1.08, free = 4 },
             new Mark { mesh = "renne", x = -27.4, z = -37, yaw = -1, k = .82, free = 3.6 }
         };
-        // Trois rangs de sommets au nord, de plus en plus hauts, qui laissent passer la forêt entre eux.
-        static readonly (double x, double z, double w, double h)[] PEAKS = Range();
-        static (double x, double z, double w, double h)[] Range()
-        {
-            var all = new List<(double, double, double, double)>();
-            foreach (var (z, step, w, h) in new[] { (91.0, 19.0, 13.0, 8.5), (106.0, 17.0, 19.0, 14.0), (124.0, 18.0, 25.0, 20.0), (143.0, 20.0, 29.0, 25.0) })
-                for (double x = X0; x < X1; x += step)
-                {
-                    int n = 900 + all.Count;
-                    // Le premier rang s'ouvre par endroits : la chaîne avance et recule.
-                    if (z < 95 && Rnd(n, 41) < .4) continue;
-                    double k = .8 + Rnd(n, 42) * .45;
-                    all.Add((x + (Rnd(n, 43) - .5) * 8, z + (Rnd(n, 44) - .5) * 7, w * k, h * k * (.85 + Rnd(n, 45) * .3)));
-                }
-            return all.ToArray();
-        }
-
         static bool InLake(double x, double z, double more) { double a = (x - LAKE_X) / (LAKE_W / 2 + more), b = (z - LAKE_Z) / (LAKE_D / 2 + more); return a * a + b * b < 1 + Patch(x, z) * .1; }
-        static bool Taken(double x, double z)
+        // La place du lac et des repères : rien n'y pousse, aucun rocher ne s'y pose.
+        public static bool Taken(double x, double z)
         {
             if (InLake(x, z, 1.4)) return true;
             foreach (var m in MARKS) if (Js.Hypot(m.x - x, m.z - z) < m.free) return true;
-            foreach (var p in PEAKS) if (Js.Hypot(p.x - x, p.z - z) < p.w * .43) return true;
             return false;
         }
 
@@ -76,19 +59,35 @@ namespace Vallee
             double p = Patch(x, z);
             switch (where)
             {
-                case Sector.bouleaux: return r < .46 ? ("bouleau", 1.12) : r < .62 ? ("foret-b", .9) : r < .76 ? ("meleze", 1) : r < .92 ? ("buisson", .3) : ("roc", .32);
-                case Sector.lac: return r < .3 ? ("foret-c", .8) : r < .5 ? ("bouleau", .9) : r < .68 ? ("foret-a", .92) : r < .82 ? ("buisson", .32) : r < .94 ? ("roc", .36) : ("meleze", .9);
-                case Sector.sommets: return r < .34 ? ("foret-b", 1.16) : r < .62 ? ("meleze", 1.06) : r < .8 ? ("roc", .3 + q * .34) : r < .94 ? ("foret-a", .8) : ("buisson", .28);
-                case Sector.coupe: return r < .28 ? ("foret-c", .5 + q * .5) : r < .52 ? ("foret-a", 1) : r < .66 ? ("souche-neige", .3) : r < .82 ? ("foret-b", 1.05) : r < .92 ? ("buisson", .3) : ("meleze", .9);
+                case Sector.bouleaux: return r < .48 ? ("bouleau", 1.12) : r < .68 ? ("foret-b", .9) : r < .84 ? ("meleze", 1) : ("foret-a", .95);
+                case Sector.lac: return r < .36 ? ("foret-c", .8) : r < .58 ? ("bouleau", .9) : r < .84 ? ("foret-a", .92) : ("meleze", .9);
+                case Sector.sommets: return r < .42 ? ("foret-b", 1.16) : r < .74 ? ("meleze", 1.06) : ("foret-a", .8);
+                case Sector.coupe: return r < .34 ? ("foret-c", .5 + q * .5) : r < .62 ? ("foret-a", 1) : r < .86 ? ("foret-b", 1.05) : ("meleze", .9);
             }
-            if (p > .34) return r < .4 ? ("meleze", 1) : r < .72 ? ("foret-b", 1.02) : r < .9 ? ("foret-a", 1) : ("buisson", .3);
-            if (p < -.34) return r < .42 ? ("bouleau", 1.05) : r < .74 ? ("foret-c", .95) : r < .88 ? ("foret-a", 1) : ("roc", .3);
-            return r < .4 ? ("foret-a", 1) : r < .64 ? ("foret-b", 1.05) : r < .8 ? ("foret-c", .95) : r < .87 ? ("meleze", 1) : r < .95 ? ("buisson", .32) : ("roc", .3);
+            if (p > .34) return r < .46 ? ("meleze", 1) : r < .8 ? ("foret-b", 1.02) : ("foret-a", 1);
+            if (p < -.34) return r < .48 ? ("bouleau", 1.05) : r < .82 ? ("foret-c", .95) : ("foret-a", 1);
+            return r < .44 ? ("foret-a", 1) : r < .7 ? ("foret-b", 1.05) : r < .88 ? ("foret-c", .95) : ("meleze", 1);
+        }
+        // La forêt est dense et haute ; sa lisière, basse, mêle buissons et jeunes arbres, et garde les souches là où l'on coupe.
+        static (string kind, double size) Compose(Paysage.Plant? plant, double x, double z, double r, double q)
+        {
+            if (!(plant is Paysage.Plant g)) return (null, 0);
+            var where = Of(x, z);
+            if (g.zone == 0) return (q < .6 ? "buisson" : "foret-c", g.size);
+            if (g.zone == 1 && r < .3) return ("buisson", .24 + q * .12);
+            if (g.zone == 1 && where == Sector.coupe && r > .8) return ("souche-neige", .3);
+            var (kind, size) = Pick(where, x, z, r, q);
+            return (kind, size * g.size);
         }
         // Une future parcelle : une clairière basse, qui annonce déjà son quartier et se défriche au premier coup de pelle.
-        static (string kind, double size) Glade(int zone, double r, double q)
+        static (string kind, double size) Glade(int zone, double r, double q, bool heap)
         {
             if (r > .62) return (null, 0);
+            var (kind, size) = Low(zone, r, q);
+            return kind == "roc" && !heap ? (null, 0) : (kind, size);          // les rochers se tiennent en tas
+        }
+        static (string kind, double size) Low(int zone, double r, double q)
+        {
             switch (zone)
             {
                 case 0: return r < .24 ? ("foret-c", .26 + q * .2) : r < .42 ? ("souche-neige", .3) : ("buisson", .26);
@@ -99,13 +98,13 @@ namespace Vallee
         }
 
         // Ce que devient un arbre de la forêt du web : une autre essence, une clairière, ou rien.
-        public static (string kind, double size) Tree(Site site, double x, double z, int n)
+        public static (string kind, double size) Tree(Site site, double x, double z, int n, Paysage.Plant? plant)
         {
             if (Taken(x, z)) return (null, 0);
             double r = Rnd(n, 6), q = Rnd(n, 7), edge = Patch(x * 3, z * 3) * .9;
             foreach (var f in site.facilities)
-                if (Math.Abs(x - f.x) < f.w / 2 + .4 + edge && z > f.z - 3 - edge && z < f.z + f.d + .4 + edge) return Glade(f.zone, r, q);
-            return Pick(Of(x, z), x, z, r, q);
+                if (Math.Abs(x - f.x) < f.w / 2 + .4 + edge && z > f.z - 3 - edge && z < f.z + f.d + .4 + edge) return Glade(f.zone, r, q, Patch(x * 4, z * 4) > .1);
+            return Compose(plant, x, z, r, q);
         }
 
         // Tout ce que personne ne défrichera jamais.
@@ -131,11 +130,11 @@ namespace Vallee
                     if (x > IX0 - 1 && x < IX1 && z > IZ0 - 1 && z < IZ1) continue;
                     double px = x + (Rnd(n, 11) - .5) * 2, pz = z + (Rnd(n, 12) - .5) * 1.9;
                     if (Taken(px, pz) || ends.Any(e => pz < -90 && Math.Abs(px - e.from.x - (pz - e.from.z) * (e.to.x - e.from.x) / (e.to.z - e.from.z)) < 5.4)) continue;
-                    var (kind, size) = Pick(Of(px, pz), px, pz, Rnd(n, 13), Rnd(n, 14));
+                    var (kind, size) = Compose(Paysage.Grow(px, pz, n), px, pz, Rnd(n, 13), Rnd(n, 14));
+                    if (kind == null) continue;
                     double h = (2.8 + Rnd(n, 15) * 2.2) * size, w = h * 1.05;
                     In(kind).Add(px, 0, pz, Rnd(n, 16) * 2 * PI, w, h, w);
                 }
-            for (int i = 0; i < PEAKS.Length; i++) { var p = PEAKS[i]; In(i % 2 == 0 ? "sommet-a" : "sommet-b").Add(p.x, -.2, p.z, i * 1.7, p.w, p.h, p.w); }
             foreach (var m in MARKS) In(m.mesh).Add(m.x, .01, m.z, m.yaw, m.k, m.k, m.k);
 
             // Le lac gelé : une rive claire, la glace, des fissures, des roseaux tout autour.
@@ -157,23 +156,6 @@ namespace Vallee
         }
 
         // ---------------------------------------------------------------- modèles, à la façon de Models.cs : hauteur 1 pour ce qui pousse
-        static Model Peak(Model m, int seed, string low, string high)
-        {
-            const int n = 9;
-            P Ring(int i, double r, double y, int k) { i %= n; double a = (i + (Rnd(i + seed, k) - .5) * .5) / n * 2 * PI, q = r * (.8 + Rnd(i + seed, k + 1) * .4); return new P(Math.Cos(a) * q, y * (.84 + Rnd(i + seed, k + 2) * .32), Math.Sin(a) * q); }
-            P top = new P((Rnd(seed, 50) - .5) * .12, 1, (Rnd(seed, 51) - .5) * .12), o = new P(0, .1, 0);
-            for (int i = 0; i < n; i++)
-            {
-                P a = Ring(i, .5, 0, 31), b = Ring(i + 1, .5, 0, 31), c = Ring(i, .33, .38, 34), d = Ring(i + 1, .33, .38, 34), e = Ring(i, .17, .7, 37), f = Ring(i + 1, .17, .7, 37);
-                string tone = i % 2 == 0 ? low : high;
-                // Les versants sud sont plus dégagés, les creux gardent leur neige.
-                bool snowy = Rnd(i + seed, 40) < .4;
-                m.Face(new[] { a, b, d }, snowy ? Tones.snow : tone, snowy ? Model.SNOW : 0, o).Face(new[] { a, d, c }, tone, 0, o);
-                m.Face(new[] { c, d, f }, Tones.snow, Model.SNOW, o).Face(new[] { c, f, e }, i % 3 == 0 ? high : Tones.snow, i % 3 == 0 ? 0 : Model.SNOW, o);
-                m.Face(new[] { e, f, top }, Tones.snow, Model.SNOW, o);
-            }
-            return m;
-        }
         static Model Birch(Model m)
         {
             const string bark = "#f1ede4", mark = "#5b5450";
@@ -231,7 +213,6 @@ namespace Vallee
                 for (int i = 0; i < 9; i++) { double a = i * 2.4, r = .1 + i * .045, x = Math.Cos(a) * r, z = Math.Sin(a) * r, h = .7 + i % 4 * .12; m.Bar(new P(x, 0, z), new P(x * 1.5, h, z * 1.5), .022, i % 2 == 0 ? "#c9a964" : "#b8934f"); if (i % 3 == 0) m.Box(x * 1.5, h - .06, z * 1.5, .07, .2, .07, Tones.dark); }
                 return m;
             }),
-            ("sommet-a", m => Peak(m, 3, "#8592a6", "#9aa7ba")), ("sommet-b", m => Peak(m, 19, "#7d8ba1", "#93a1b5")),
             ("cabane", Hut), ("guet", Tower), ("grumes", Logs), ("ecriteau", Sign),
             ("piquet", m => m.Box(0, 0, 0, .1, .7, .1, Tones.wood).Box(0, .5, 0, .13, .14, .13, Tones.red))
         };

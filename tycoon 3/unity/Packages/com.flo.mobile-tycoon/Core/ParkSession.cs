@@ -75,27 +75,6 @@ namespace MobileTycoon.Park
             Pave();
             Restore();
             Survey();
-            if (saved == null) Warm();
-        }
-
-        bool warming;
-        void Warm()
-        {
-            // These ticks position the first visitors. They are not elapsed play time.
-            int remaining = BoostTicksLeft;
-            state.boostThrough = 0;
-            warming = true;
-            try { for (int i = Site.warmSeconds * Hz; i > 0; i--) Step(); }
-            finally
-            {
-                warming = false;
-                state.boostThrough = remaining == 0 ? 0 : Tick + remaining;
-            }
-            state.coins = Site.startingCoins;
-            state.earned = 0;
-            state.served = state.goal = state.full = state.lost = 0;
-            Array.Clear(state.income, 0, Buckets);
-            foreach (var f in state.facilities) { f.served = 0; Array.Clear(f.sales, 0, Buckets); }
         }
 
         // Everything built and improved, to look at the end of the game. Never meant to be saved.
@@ -121,7 +100,7 @@ namespace MobileTycoon.Park
 
         static ParkState NewState(ParkSpec site)
         {
-            var s = new ParkState { site = site.id, coins = site.startingCoins, nextCarAt = Hz / 2 };
+            var s = new ParkState { site = site.id, coins = site.startingCoins, opening = true, busSkips = true, nextBusArrival = Ticks(BusArrivalDelay) };
             s.facilities = Array.ConvertAll(site.facilities, f => new FacilityState { id = f.id, level = f.openLevel });
             s.stocks = Array.ConvertAll(site.goods, g => g.start);
             s.made = new long[site.goods.Length];
@@ -189,7 +168,7 @@ namespace MobileTycoon.Park
         }
 
         static int Ticks(float seconds) => Math.Max(1, (int)MathF.Round(seconds * Hz));
-        void Raise(ParkEvent e) { if (!warming) Changed?.Invoke(e); }
+        void Raise(ParkEvent e) => Changed?.Invoke(e);
 
         public void Step()
         {
@@ -210,7 +189,6 @@ namespace MobileTycoon.Park
                 if (Advance(all[i])) i++;
                 else all.RemoveAt(i);
             }
-            if (warming) return;
             if (state.tick % Hz == 0) Goals();
             if (state.tick % (120 * Hz) == 0) Wallet.SampleIncome((long)IncomePerMinute,MinuteFloor);
         }
@@ -324,17 +302,16 @@ namespace MobileTycoon.Park
             state.parkingAt = state.shuttleAt = 0;
             state.visitors.Clear();
             state.cars.Clear();
-            state.nextCarAt = Tick + Hz;
+            state.nextCarAt = Tick;
+            state.openedAt = state.nextCar;      // each season opens with its own first families
+            state.busTurn = state.busLoad = 0;
+            state.busSkips = true;
+            state.nextBusArrival = Tick + Ticks(BusArrivalDelay);
+            state.opening = true;
             Array.Clear(state.income, 0, Buckets);
             Restore();
             Survey();
-            int served = state.served, goal = state.goal;
-            long earned = state.earned;
-            Warm();
             state.wallet.queue = pending;
-            state.served = served;
-            state.goal = goal;
-            state.earned = earned;
             Raise(new ParkEvent(ParkEventKind.Season, state.season));
             return true;
         }
@@ -362,6 +339,18 @@ namespace MobileTycoon.Park
             return credit;
         }
 
+        // A car on a place, or a guest on a path, that the current map does not have.
+        bool Redrawn()
+        {
+            if (state.cars == null || state.visitors == null || state.facilities == null || state.site != Site.id ||
+                state.parkingLevel < 1 || state.parkingLevel > Site.parking.levels.Length) return false;
+            foreach (var c in state.cars) if (c != null && !stalls[state.parkingLevel - 1].ContainsKey(c.stall)) return true;
+            foreach (var v in state.visitors)
+                if (v != null && v.epoch >= 1 && v.epoch <= Site.zones.Length && ((uint)v.from >= network.Count ||
+                    (uint)v.to >= network.Count || network.Path(v.from, v.to, v.epoch) == null)) return true;
+            return false;
+        }
+
         void Restore()
         {
             void Need(bool ok, string what) { if (!ok) throw new FormatException("Sauvegarde incompatible · " + what); }
@@ -378,6 +367,15 @@ namespace MobileTycoon.Park
             {
                 state.schema = ParkState.CurrentSchema;
                 state.wallet = new Tycoon.Commerce.GuestWallet();
+            }
+            if (Redrawn())
+            {
+                // The map was drawn again since: the places and paths of that day no longer exist. Everything
+                // earned and built is kept, the people of the day have gone home, new ones are on the road.
+                state.visitors.Clear();
+                state.cars.Clear();
+                state.returned = state.delivered;
+                foreach (var f in state.facilities) if (f != null) { f.boardAt = f.runUntil = 0; f.draining = false; }
             }
             // Added after the first games: an older save simply starts with a fresh stock.
             if (state.stocks == null || state.stocks.Length != Site.goods.Length) state.stocks = Array.ConvertAll(Site.goods, g => g.start);
@@ -412,6 +410,8 @@ namespace MobileTycoon.Park
             {
                 Need(c != null && stalls[state.parkingLevel - 1].ContainsKey(c.stall) && !away.ContainsKey(c.id), "voiture");
                 away[c.id] = 0;
+                // Additive fields: older saves retain their actual guests, but not an endless stay.
+                if (c.phase == CarPhase.Parked && c.homeAt == 0) c.homeAt = c.since + Ticks(VisitBudget(c.id));
             }
             foreach (var v in state.visitors)
             {
@@ -451,6 +451,11 @@ namespace MobileTycoon.Park
                     (state.coachEnd == 0 || (passengers == 0 && state.wallet.queue == 0 && state.coachEnd > Tick)), "excursion");
             else Need(state.coachEnd == 0 && passengers == 0 &&
                 (state.wallet.queue == 0 || HasEvent), "réservation du car");
+            // Saved before visits had an end: theirs starts counting now.
+            foreach (var v in state.visitors) if (v.born == 0) v.born = Tick;
+            if (state.nextBusArrival == 0) state.nextBusArrival = Tick + Ticks(BusArrivalDelay);
+            if (state.opening && state.cars.Count == 0 && state.visitors.Count == 0) state.busSkips = true;
+            if (Lot.shuttleSeats > 0 && state.busTurn < Turn(Tick)) Dispatch(Turn(Tick));
             // The car waits for the people who really left it, whatever the file says.
             foreach (var c in state.cars) c.away = away[c.id];
             foreach (var l in lines) l.Sort((a, b) => a.ticket.CompareTo(b.ticket));

@@ -1,0 +1,25 @@
+{
+  "titre": "Ranger les places côte à côte sur les vingt-sept plans de parking",
+  "controle": "Plans contrôlés à tous les niveaux, manœuvres suivies tous les dix centimètres, puis épreuves de circulation en trois tailles. Contre-épreuve : les vingt-sept anciens plans sont refusés. Vingt-sept modèles reconstruits avec trois habillages, aucun obstacle sur les trajets. Images de référence refaites. Vus en rendu Blender, pas dans une partie.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/parkings/etages.jpg",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/parkings/etendu.jpg",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/parkings/familles.jpg",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/parkings/futuriste.jpg",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/parkings/montagnard.jpg",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/parkings/orbital.jpg",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/parkings/portuaire.jpg",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/parkings/souterrain.jpg",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/parkings/terrasses.jpg",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/captures/parkings/vegetalise.jpg",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/parking.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-parking/SKILL.md",
+    "IDLE_GAME_FACTORY/atelier/parkings3d.py",
+    "IDLE_GAME_FACTORY/usine/parkings/catalogue.py",
+    "IDLE_GAME_FACTORY/usine/parkings/controle.py",
+    "IDLE_GAME_FACTORY/usine/parkings/selection.py",
+    "IDLE_GAME_FACTORY/usine/parkings/trace.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_parkings.py",
+    "IDLE_GAME_FACTORY/validation/parkings/EssaiParkings.cs"
+  ]
+}

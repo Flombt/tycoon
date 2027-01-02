@@ -15,7 +15,7 @@ from pathlib import Path
 
 from atelier.traces import GABARIT
 
-from . import carte, conception, direction, economie, modeles, parkings, plateforme, references, scelles, unity
+from . import carte, conception, demarche, direction, economie, modeles, parkings, paysage, plateforme, references, regard, scelles, unity
 from .premiere_image import REFERENCE as REFERENCE_ACCUEIL
 from .commun import JEUX, USINE, Refus, dire, ecrire, empreinte, lire
 
@@ -29,8 +29,9 @@ ETAPES = {   # nom : (ce qu'elle garantit, étapes préalables)
     "economie": ("progression gratuite simulée sur les profils de joueur", ("carte", "modeles")),
     "epreuves": ("personne figé, places libérées, sauvegardes sûres", ("economie",)),
     "compilation": ("projet Unity assemblé et exécutable produit", ("epreuves", "sons", "modeles")),
+    "paysage": ("scénario commun.json joué au zoom large, recette réglée pour ce jeu", ("compilation",)),
     "revue": ("gestes, fiches, tailles d'écran, reprise et fluidité dans le vrai jeu", ("compilation",)),
-    "livraison": ("jeu final, sans outil de contrôle", ("revue",)),
+    "livraison": ("jeu final, sans outil de contrôle", ("paysage", "revue")),
 }
 
 
@@ -56,30 +57,42 @@ class Production:
     # ---------------------------------------------------------------- empreintes
     def cle(self, etape):
         amont = []
+        fige = self.etat.get("paquet_fige", False)
         for e in ETAPES[etape][1]:
+            # La validation du concept précède toujours ces étapes. Leurs clés
+            # suivent leurs propres entrées : un changement de prix ne régénère
+            # ni la carte, ni les modèles, ni les fichiers audio.
+            if e == "concept" and etape in ("carte", "modeles", "sons"):
+                continue
+            if fige and e == "paysage":      # un ancien jeu garde ses preuves d'origine
+                continue
             precedent = self.etat["etapes"].get(e, {})
             # La simulation consomme les places et les trajets, pas les détails de surface.
             if etape == "economie" and e == "modeles" and precedent.get("cle", "?") != "?":
                 amont.append(modeles.places(self.d))
                 continue
             amont.append((precedent.get("cle", "?"), sorted(precedent.get("sorties", {}).items())))
-        fige = self.etat.get("paquet_fige", False)
         moteur = unity.paquet_jeu(self.d, fige) / "Core"
         source = {
             "concept": lambda: [empreinte(self.f / "concept.json", ICI / "conception.py", USINE / "atelier/escales.py",
                                           USINE / "atelier/traces.py", USINE / "atelier/themes.py",
                                           USINE / "atelier/noyau/palette.py", ICI / "parkings/selection.py")] + ([empreinte(self.f / "parking.json")] if self._neuf() else []),
-            "carte": lambda: [empreinte(ICI / "carte.py", ICI / "commun.py", USINE / "atelier/themes.py")] + self._plans(),
-            "modeles": lambda: sorted(modeles.attendus(self.concept, self.d).values()) + [empreinte(ICI / "modeles.py")],
-            "sons": lambda: [empreinte(ICI / "audio.py"), repr(self.concept.get("sons"))],
-            "economie": lambda: [empreinte(ICI / "economie.py", ICI / "assemblage.py", *economie.sources_banc(moteur))] + self._plans(),
+            "carte": lambda: [empreinte(ICI / "carte.py", ICI / "commun.py", ICI / "parking.py",
+                                       USINE / "atelier/themes.py"), carte.entrees(self.concept)] + self._plans(),
+            "modeles": lambda: sorted(modeles.attendus(self.concept, self.d).items()) + [
+                self.concept.get("ambiance"), empreinte(ICI / "modeles.py", ICI / "unity.py")],
+            "sons": lambda: [empreinte(ICI / "audio.py"), self.concept.get("id"),
+                             self.concept.get("ambiance", {}).get("palette"), self.concept.get("sons")],
+            "economie": lambda: [empreinte(ICI / "economie.py", ICI / "assemblage.py", *economie.sources_banc(moteur)),
+                                 self.concept] + self._plans(),
             "epreuves": lambda: [empreinte(*economie.sources_banc(moteur), ICI / "preuves.py")],
             "compilation": lambda: unity.sources_compilation(self.d, fige),
+            "paysage": lambda: [empreinte(ICI / "paysage.py"), paysage.sources()],
             "revue": lambda: [empreinte(ICI / "preuves.py", ICI / "comparaison.py",
                                          ICI / "maquettes.py", ICI / "previsualisation.py",
                                          ICI / "direction.py", ICI / "premiere_image.py", REFERENCE_ACCUEIL),
                               direction.signature(self.f)],
-            "livraison": lambda: [],
+            "livraison": lambda: [] if fige else [empreinte(ICI / "regard.py"), regard.signature(self.f)],
         }[etape]()
         import hashlib
         return hashlib.sha256(repr((etape, amont, source)).encode()).hexdigest()[:16]
@@ -98,6 +111,8 @@ class Production:
         return [empreinte(ICI / "parkings")] if self._neuf() else []
 
     def faite(self, etape):
+        if etape == "paysage" and self.etat.get("paquet_fige"):
+            return True
         e = self.etat["etapes"].get(etape, {})
         return e.get("statut") == "faite" and e.get("cle") == self.cle(etape) and self._present(etape)
 
@@ -106,6 +121,10 @@ class Production:
 
     def _present(self, etape):
         attendues = self.etat["etapes"].get(etape, {}).get("sorties")
+        if etape in ("epreuves", "livraison") and not self.etat.get("paquet_fige"):
+            # Le rapport approfondi reste distinct du cache normal des sept scénarios.
+            if economie.reprise_circulation(self.f):
+                return False
         if etape == "revue":
             dossier = self.f / "revue"
             for nom in ("revue.json", "1-accueil.png", "premiere-image.html", "premiere-image.json"):
@@ -147,6 +166,10 @@ class Production:
         k = carte.generer(self.concept)
         ecrire(self.f / "carte.json", k)
         carte.dessin(k, self.f / "carte.svg", self.concept)
+        # Préparer la recette artistique dès le plan ; conserver toute retouche
+        # existante. La validation en jeu reste à faire après compilation.
+        if not (self.d / "ProjectSettings").exists():
+            unity.amorcer_paysage(self.concept, self.d)
         return k["mesures"]
 
     def _modeles(self):
@@ -165,11 +188,15 @@ class Production:
         return {k: b[k] for k in ("duree_h", "premier_achat_s", "zones_min", "attente_max_s", "profils")}
 
     def _epreuves(self):
-        from .preuves import verifier_sorties
+        from .preuves import verifier_promenades, verifier_sorties
         mesures = economie.eprouver(self.f)
-        erreurs = verifier_sorties(lire(self.f / "Site.json"), mesures, self.etat.get("paquet_fige"))
+        site = lire(self.f / "Site.json")
+        erreurs = verifier_sorties(site, mesures, self.etat.get("paquet_fige"))
         if erreurs:
             raise Refus("Sorties de groupe à reprendre", erreurs)
+        erreurs = verifier_promenades(site, mesures, self.etat.get("paquet_fige"), self.concept)
+        if erreurs:
+            raise Refus("Circulation à reprendre", erreurs)
         return mesures
 
     def _compilation(self):
@@ -186,8 +213,11 @@ class Production:
         unity.compiler(self.d, essais=True)
         return dict(secondes=round(time.time() - t), **({"paysage": True} if compose else {}))
 
+    def _paysage(self):
+        return paysage.jouer(self.d, self.concept)
+
     def _revue(self):
-        from .preuves import confronter_ouverture, revue_complete, verifier_captures
+        from .preuves import confronter_ouverture, lire_masques, revue_complete, verifier_captures
         r = unity.reviser(self.d)
         if not revue_complete(r):
             raise Refus("Revue partielle ou sans mesures", ["Recompiler le lecteur de revue et rejouer le parcours complet."])
@@ -201,12 +231,19 @@ class Production:
         erreurs = verifier_captures(self.d, site, brutes, fige)
         if erreurs:
             raise Refus("Vues de revue à reprendre", erreurs)
+        if not fige and (masques := lire_masques(brutes)):
+            dire("  5-guichet · employés à examiner derrière les cadrans · " + ", ".join(masques))
         from . import previsualisation
         previsualisation.mesurer(self, fige=fige)
         direction.mesurer(self, brutes, fige=fige)
         return dict(verifie=r["verifie"], mesures=mesures)
 
     def _livraison(self):
+        if not self.etat.get("paquet_fige"):
+            if economie.reprise_circulation(self.f):
+                raise Refus("Circulation à reprendre", ["Rejouer les trente cas avant livraison."])
+            demarche.exiger(self, *ETAPES)
+            regard.exiger(self.d)      # un défaut visible bloque, quels que soient les autres résultats
         unity.compiler(self.d, garder=True)
         plateforme.ecrire_lanceur(self.d)
         guide(self.d, self.concept, self.etat)
@@ -217,6 +254,12 @@ class Production:
             return
         t = time.time()
         cle = self.cle(etape)
+        ancien = self.etat["etapes"].get(etape, {})
+        if (etape == "economie" and ancien.get("statut") == "à corriger"
+                and ancien.get("cle") == cle
+                and str(ancien.get("titre", "")).startswith(("Économie non validée après", "Première minute à corriger avant calibrage"))):
+            raise Refus("Économie inchangée", ["Lire le diagnostic précédent et corriger les entrées avant une nouvelle simulation.",
+                                                   *ancien.get("defauts", [])])
         self.noter(etape, "en cours", cle=cle)
         try:
             mesures = getattr(self, "_" + etape)() or {}
@@ -224,6 +267,7 @@ class Production:
             if not sorties:
                 raise Refus("Étape sans résultat", [etape])
         except Refus as e:
+            self._rappeler(etape, e)
             self.noter(etape, "à corriger", cle=cle, secondes=round(time.time() - t, 1), titre=e.titre, defauts=e.defauts[:40])
             raise
         except Exception as e:
@@ -234,13 +278,32 @@ class Production:
         self.noter(etape, "faite", cle=cle, sorties=sorties, mesures=mesures, secondes=round(time.time() - t, 1))
         dire(f"{etape:12} {time.time() - t:5.0f} s  {ETAPES[etape][0]}")
 
+    def _rappeler(self, etape, refus):
+        """trois refus identiques d'affilée : le réglage essayé n'est pas la cause"""
+        suite = 0
+        journal = self.f / "historique.jsonl"
+        for ligne in reversed(journal.read_text(encoding="utf-8", errors="replace").splitlines() if journal.is_file() else []):
+            try:
+                q = json.loads(ligne)
+            except ValueError:
+                continue
+            if not isinstance(q, dict) or q.get("etape") != etape or q.get("statut") == "en cours":
+                continue
+            if q.get("titre") != refus.titre or _nu(q.get("defauts")) != _nu(refus.defauts[:40]):
+                break
+            suite += 1
+        if suite >= 2:
+            refus.__init__(refus.titre, [f"MÊME REFUS {suite + 1} FOIS. Ne plus changer de valeur au hasard : lire le rapport de l'étape, trouver la cause, puis changer la structure (places, files, trajets, forme)."] + refus.defauts)
+
     def produire(self, jusque="livraison"):
         from . import lots
         with lots.production(self.d), Verrou(self.f):
             # Un autre lot a pu se terminer depuis la création de cet objet.
             self._charger()
             ordre = list(ETAPES)[:list(ETAPES).index(jusque) + 1]
+            demarche.exiger(self, "concept")
             self.executer("concept")
+            demarche.exiger(self, *(e for e in ("carte", "modeles") if e in ordre))
             # Carte, modèles et sons n'écrivent jamais les mêmes fichiers : ils avancent ensemble.
             ensemble = [e for e in ("carte", "modeles", "sons") if e in ordre and not self.faite(e)]
             erreurs = []
@@ -256,7 +319,13 @@ class Production:
                     from .qa3d.dossier import exiger_validation
                     exiger_validation(self.d, self.concept)
                 if e not in ("concept", "carte", "modeles", "sons"):
+                    demarche.exiger(self, e)
                     self.executer(e)
+
+
+def _nu(defauts):
+    """un défaut sans ses chiffres : la même faute mesurée deux fois reste la même faute"""
+    return sorted({"".join(c for c in str(d) if not c.isdigit()) for d in defauts or [] if not str(d).startswith("MÊME REFUS")})
 
 
 class Verrou:
@@ -341,6 +410,7 @@ def nouveau(identifiant, demande, ou=None):
         raise Refus("Ce projet existe déjà", [f'Consulter son état avec python -m usine etat "{d}"']) from e
     ecrire(f / "demande.json", dict(demande=demande, date=datetime.now().strftime("%d/%m/%Y %H:%M")))
     ecrire(f / "audit.json", audit.base())
+    demarche.completer(f)
     return d
 
 
@@ -365,10 +435,15 @@ def resume(p, livrer=False):
     """l'état tient en quelques lignes : c'est tout ce qu'une nouvelle conversation doit lire"""
     L = [f"{p.concept.get('titre') or p.d.name} · {p.d}"]
     if not p.concept:
+        L += [f"  ! preuve « {nom} » avant {e} · {d[0]}" for e, nom, d in demarche.manques(p, ("concept",))]
         L.append("  concept à écrire dans Fabrique/concept.json (demande dans Fabrique/demande.json)")
         return "\n".join(L)
-    suite = None
+    suite, preuves_dues = None, {}
+    for e, nom, d in demarche.manques(p):
+        preuves_dues.setdefault(e, []).append((nom, d))
     for e in ETAPES:
+        if preuves_dues.get(e):
+            L += [f"  ! preuve « {nom} » avant {e} · {d[0]}" for nom, d in preuves_dues[e]]
         q = p.etat["etapes"].get(e, {})
         ok = suite is None and p.faite(e)
         if not ok and suite is None:
@@ -406,6 +481,6 @@ Progression complète calculée : {b.get('duree_h', '?')} h pour un joueur actif
 
 ## Non vérifié
 
-- Aucun essai sur téléphone, aucun APK (à demander explicitement).
-- L'intérêt du jeu dans la durée se juge en jouant.
+""" + "\n".join(f"- {k} : {v}" for k, v in lire(dossier / demarche.FICHE, {}).get("limites", {}).items() if v) + """
+- Aucun APK sans demande explicite.
 """, encoding="utf-8")

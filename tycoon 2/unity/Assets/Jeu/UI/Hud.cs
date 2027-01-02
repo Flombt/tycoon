@@ -57,6 +57,7 @@ namespace Vallee
         Color fond, bas, tranche;
         float epais, flou, chute, noir;
         bool drawn, two, edge;
+        public bool Drawn => drawn;
         public static bool outlined;
 
         public Node()
@@ -393,7 +394,8 @@ namespace Vallee
                 bool sleigh = w.offer == "traineau";
                 mid.Add(Box("touche appel", I("picto", sleigh ? "traineau" : "bonnet"), Box("pile", T("", sleigh ? "Cadeau du ciel" : "La chorale"), T("petit-texte", sleigh ? "+ " + Fmt.Nombre(w.offerCash) : Wallet.CoachSize + " visiteurs", 700))).Do("page:" + w.offer));
             }
-            var step = !s.showcase && !open && g.follow == 0 ? Pages.Etape(s) : null;
+            // Tant que personne n'est descendu de voiture, le repère suffit : la carte cacherait l'allée par où entre la première.
+            var step = !s.showcase && !open && g.follow == 0 && s.state.nextVisitor > 0 ? Pages.Etape(s) : null;
             if (step != null) mid.Add(step);
             var hint = g.Hint();
             if (hint.text != null && !open && note == null) mid.Add(hint.free ? Box("zone-bulle", Box("bulle libre", T("", hint.text, 600))) : Box("bulle", T("", hint.text, 600), I("pointe", "pointe")));

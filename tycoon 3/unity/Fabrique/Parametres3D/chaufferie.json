@@ -3,6 +3,27 @@
   "1": {
    "exceptions": [
     {
+     "kind": "joint",
+     "objects": [
+      "Marmite",
+      "Mobile panache"
+     ],
+     "box": [
+      [
+       -0.2312,
+       2.8735,
+       3.2237
+      ],
+      [
+       0.072,
+       3.2967,
+       3.7236
+      ]
+     ],
+     "reason": "le panache s'échappe de la marmite",
+     "manuel": true
+    },
+    {
      "kind": "walkable",
      "object": "Sol.001",
      "max_top": 0.232,
@@ -147,27 +168,6 @@
       ]
      ],
      "reason": "Assemblage fixe de Sol et Source, épaisseur commune de 0.0 cm, hors des trajets."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Marmite",
-      "Mobile panache"
-     ],
-     "box": [
-      [
-       -0.2312,
-       2.8735,
-       3.2237
-      ],
-      [
-       0.072,
-       3.2967,
-       3.7236
-      ]
-     ],
-     "reason": "le panache s'échappe de la marmite",
-     "manuel": true
     }
    ],
    "nappes": [
@@ -187,6 +187,27 @@
   },
   "2": {
    "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Cheminées",
+      "Mobile panache0"
+     ],
+     "box": [
+      [
+       2.3466,
+       3.7466,
+       5.358
+      ],
+      [
+       2.6534,
+       4.0534,
+       5.422
+      ]
+     ],
+     "reason": "le panache sort de la cheminée : le nuage naît dans le conduit",
+     "manuel": true
+    },
     {
      "kind": "walkable",
      "object": "Sol.002",
@@ -312,27 +333,6 @@
       ]
      ],
      "reason": "Structure.001 est posé sur Sol.002, emboîtement de 2.2 cm en hauteur."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cheminées",
-      "Mobile panache0"
-     ],
-     "box": [
-      [
-       2.3466,
-       3.7466,
-       5.358
-      ],
-      [
-       2.6534,
-       4.0534,
-       5.422
-      ]
-     ],
-     "reason": "le panache sort de la cheminée : le nuage naît dans le conduit",
-     "manuel": true
     }
    ],
    "nappes": [],
@@ -340,6 +340,27 @@
   },
   "3": {
    "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Cheminées.001",
+      "Mobile panache0.001"
+     ],
+     "box": [
+      [
+       -0.2645,
+       3.6355,
+       5.8895
+      ],
+      [
+       0.2645,
+       4.1645,
+       6.222
+      ]
+     ],
+     "reason": "le panache sort de la cheminée : le nuage naît dans le conduit",
+     "manuel": true
+    },
     {
      "kind": "walkable",
      "object": "Sol.003",
@@ -394,17 +415,17 @@
      ],
      "box": [
       [
-       -1.302,
+       -1.367,
        3.284,
-       2.268
+       2.203
       ],
       [
-       -0.8838,
-       3.402,
-       2.732
+       -0.8805,
+       3.422,
+       2.797
       ]
      ],
-     "reason": "Assemblage fixe de Chaudière et enseigne, épaisseur commune de 11.4 cm, hors des trajets."
+     "reason": "Assemblage fixe de Chaudière et enseigne, épaisseur commune de 13.4 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -454,17 +475,17 @@
      ],
      "box": [
       [
-       0.8838,
+       0.8805,
        3.284,
-       2.268
+       2.203
       ],
       [
-       1.302,
-       3.402,
-       2.732
+       1.367,
+       3.422,
+       2.797
       ]
      ],
-     "reason": "Assemblage fixe de Chaudière et enseigne, épaisseur commune de 11.4 cm, hors des trajets."
+     "reason": "Assemblage fixe de Chaudière et enseigne, épaisseur commune de 13.4 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -555,16 +576,16 @@
      "box": [
       [
        -6.127,
-       -4.812,
-       -0.002
+       -4.832,
+       -0.007
       ],
       [
-       -6.063,
-       -4.388,
+       -6.0555,
+       -4.373,
        0.132
       ]
      ],
-     "reason": "jardiniere.002 est posé sur Sol.003, emboîtement de 13.0 cm en hauteur."
+     "reason": "jardiniere.002 est posé sur Sol.003, emboîtement de 13.5 cm en hauteur."
     },
     {
      "kind": "joint",
@@ -574,38 +595,17 @@
      ],
      "box": [
       [
-       6.063,
-       -4.812,
-       -0.002
+       6.0555,
+       -4.832,
+       -0.007
       ],
       [
        6.127,
-       -4.388,
+       -4.373,
        0.132
       ]
      ],
-     "reason": "jardiniere.003 est posé sur Sol.003, emboîtement de 13.0 cm en hauteur."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cheminées.001",
-      "Mobile panache0.001"
-     ],
-     "box": [
-      [
-       -0.2645,
-       3.6355,
-       5.8895
-      ],
-      [
-       0.2645,
-       4.1645,
-       6.222
-      ]
-     ],
-     "reason": "le panache sort de la cheminée : le nuage naît dans le conduit",
-     "manuel": true
+     "reason": "jardiniere.003 est posé sur Sol.003, emboîtement de 13.5 cm en hauteur."
     }
    ],
    "nappes": [
@@ -625,6 +625,27 @@
   },
   "4": {
    "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Cheminées.002",
+      "Mobile panache0.002"
+     ],
+     "box": [
+      [
+       -0.5312,
+       3.5551,
+       6.3605
+      ],
+      [
+       0.2873,
+       4.3587,
+       7.122
+      ]
+     ],
+     "reason": "le panache sort de la cheminée : le nuage naît dans le conduit",
+     "manuel": true
+    },
     {
      "kind": "walkable",
      "object": "Sol.004",
@@ -785,7 +806,7 @@
       ],
       [
        4.167,
-       5.267,
+       1.767,
        0.144
       ]
      ],
@@ -799,17 +820,17 @@
      ],
      "box": [
       [
-       -1.692,
+       -1.767,
        1.568,
        3.338
       ],
       [
-       1.692,
-       1.592,
+       1.767,
+       1.612,
        3.562
       ]
      ],
-     "reason": "Assemblage fixe de Passerelle et enseigne, épaisseur commune de 2.0 cm, hors des trajets."
+     "reason": "Assemblage fixe de Passerelle et enseigne, épaisseur commune de 4.0 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -830,27 +851,6 @@
       ]
      ],
      "reason": "Structure.003 est posé sur Sol.004, emboîtement de 3.4 cm en hauteur."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cheminées.002",
-      "Mobile panache0.002"
-     ],
-     "box": [
-      [
-       -0.5312,
-       3.5551,
-       6.3605
-      ],
-      [
-       0.2873,
-       4.3587,
-       7.122
-      ]
-     ],
-     "reason": "le panache sort de la cheminée : le nuage naît dans le conduit",
-     "manuel": true
     }
    ],
    "nappes": [
@@ -870,6 +870,90 @@
   },
   "5": {
    "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Chaudière.007",
+      "Cheminées.003"
+     ],
+     "box": [
+      [
+       -1.9528,
+       2.758,
+       0.078
+      ],
+      [
+       1.9528,
+       4.2893,
+       5.1653
+      ]
+     ],
+     "reason": "la cheminée sort de sa chaudière",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cheminées.003",
+      "Mobile panache0.003"
+     ],
+     "box": [
+      [
+       -2.2188,
+       3.6812,
+       6.7475
+      ],
+      [
+       -1.7812,
+       4.1188,
+       6.922
+      ]
+     ],
+     "reason": "le panache sort de la cheminée : le nuage naît dans le conduit",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cheminées.003",
+      "Mobile panache1"
+     ],
+     "box": [
+      [
+       1.7812,
+       3.6812,
+       6.7475
+      ],
+      [
+       2.2188,
+       4.1188,
+       6.922
+      ]
+     ],
+     "reason": "le panache sort de la cheminée : le nuage naît dans le conduit",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cheminées.003",
+      "Mobile panache2"
+     ],
+     "box": [
+      [
+       -0.2188,
+       3.1312,
+       6.5475
+      ],
+      [
+       0.2188,
+       3.5688,
+       6.722
+      ]
+     ],
+     "reason": "le panache sort de la cheminée : le nuage naît dans le conduit",
+     "manuel": true
+    },
     {
      "kind": "walkable",
      "object": "Sol.005",
@@ -1004,17 +1088,17 @@
      ],
      "box": [
       [
-       -0.3318,
+       -0.3693,
        1.474,
-       3.288
+       3.223
       ],
       [
-       0.3318,
-       1.567,
+       0.3693,
+       1.612,
        3.4496
       ]
      ],
-     "reason": "Assemblage fixe de Chaudière et enseigne, épaisseur commune de 8.9 cm, hors des trajets."
+     "reason": "Assemblage fixe de Chaudière et enseigne, épaisseur commune de 13.4 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -1090,7 +1174,7 @@
       ],
       [
        5.017,
-       5.267,
+       1.767,
        0.144
       ]
      ],
@@ -1104,17 +1188,17 @@
      ],
      "box": [
       [
-       -1.692,
+       -1.767,
        1.568,
        3.338
       ],
       [
-       1.692,
-       1.592,
+       1.767,
+       1.612,
        3.562
       ]
      ],
-     "reason": "Assemblage fixe de Passerelle et enseigne, épaisseur commune de 2.0 cm, hors des trajets."
+     "reason": "Assemblage fixe de Passerelle et enseigne, épaisseur commune de 4.0 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -1135,90 +1219,6 @@
       ]
      ],
      "reason": "Structure.004 est posé sur Sol.005, emboîtement de 3.4 cm en hauteur."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Chaudière.007",
-      "Cheminées.003"
-     ],
-     "box": [
-      [
-       -1.9528,
-       2.758,
-       0.078
-      ],
-      [
-       1.9528,
-       4.2893,
-       5.1653
-      ]
-     ],
-     "reason": "la cheminée sort de sa chaudière",
-     "manuel": true
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cheminées.003",
-      "Mobile panache0.003"
-     ],
-     "box": [
-      [
-       -2.2188,
-       3.6812,
-       6.7475
-      ],
-      [
-       -1.7812,
-       4.1188,
-       6.922
-      ]
-     ],
-     "reason": "le panache sort de la cheminée : le nuage naît dans le conduit",
-     "manuel": true
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cheminées.003",
-      "Mobile panache1"
-     ],
-     "box": [
-      [
-       1.7812,
-       3.6812,
-       6.7475
-      ],
-      [
-       2.2188,
-       4.1188,
-       6.922
-      ]
-     ],
-     "reason": "le panache sort de la cheminée : le nuage naît dans le conduit",
-     "manuel": true
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cheminées.003",
-      "Mobile panache2"
-     ],
-     "box": [
-      [
-       -0.2188,
-       3.1312,
-       6.5475
-      ],
-      [
-       0.2188,
-       3.5688,
-       6.722
-      ]
-     ],
-     "reason": "le panache sort de la cheminée : le nuage naît dans le conduit",
-     "manuel": true
     }
    ],
    "nappes": [

@@ -12,6 +12,7 @@ var Usine = Usine || {};
     root: [-5, -7],                 // entrée du parc de livraison
     feeder: -5, arrive: -9, depart: -16, south: -23, eastColumn: 42,
     pickup: [-7.5, -16],            // remise des clés
+    door: [-7.4, -15.2], brink: -14.97, // portière côté clients, et bord de la voie où l'on marche jusqu'à elle
     metro: [-38, -23], counter: [-19.5, -20.5], coach: [-27, -25.4],
     home: -24.2, aside: -25,        // trottoir du retour, et aller de ceux qui renoncent de loin
     road: -30, west: -17, circuitWest: -32
@@ -106,6 +107,13 @@ var Usine = Usine || {};
     spot(n) { return [-7.4 + n % 10 * .72, n < 10 ? -14.25 : -12.75]; }
     toSpot(j, n) {
       return this.keep(`s${j}.${n}`, () => { const [x, z] = this.desk(j), e = this.spot(n); return Line.rounded([[x, z], [x, -16.6], [-12.3, -16.6], [-12.3, -13.5], [e[0], -13.5], e], .4); });
+    }
+    // Jusqu'à la portière, par le bord de la voie ; la deuxième rangée contourne la première par l'ouest.
+    toDoor(n) {
+      return this.keep('b' + n, () => {
+        const [x, z] = this.spot(n), [dx, dz] = Plan.door, k = Plan.brink;
+        return Line.rounded(n >= 10 ? [[x, z], [x, -13.5], [-8.15, -13.5], [-8.15, k], [dx, k], Plan.door] : Math.abs(x - dx) < .1 ? [[x, z], [dx, dz]] : [[x, z], [x, k], [dx, k], Plan.door], .2);
+      });
     }
     // Le retour longe la file sans la couper : du tronçon qui monte au comptoir, on s'écarte d'abord vers l'est.
     // Départ arrondi au décimètre : le chemin ne dépend pas de qui l'a pris avant.

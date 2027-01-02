@@ -1,0 +1,16 @@
+{
+  "titre": "Lier les deux formulaires aux questions et contrôler les cabines avant assemblage",
+  "controle": "99 tests d’audit, regard, preuves et installations. Refus des libellés équivalents dès la première grille et des stores groupés dans le concept et le site. Retirer la série ou changer une question invalide les deux formats. Conserver les anciens formulaires détaillés sur paquet figé. La revue de 52 vues du dernier Verger reste valide.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-capitalisation/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/audit.py",
+    "IDLE_GAME_FACTORY/usine/preuves.py",
+    "IDLE_GAME_FACTORY/usine/regard.py",
+    "IDLE_GAME_FACTORY/usine/unity.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_audit.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_demarche.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_preuves.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_vol.py"
+  ]
+}

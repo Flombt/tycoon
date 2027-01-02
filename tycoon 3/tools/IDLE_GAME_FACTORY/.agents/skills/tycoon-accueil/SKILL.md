@@ -13,7 +13,7 @@ Comparer un achat avant et après à la taille du joueur. Vérifier les élémen
 
 ## Choisir une implantation réalisable
 
-La [bibliothèque de parkings](../tycoon-parking/SKILL.md) choisit le plan pendant l’étape `concept`. Lui décrire le terrain réel dans `parking.terrain` : relief, largeur, profondeur, visiteurs attendus. Lire ensuite la raison du choix et les trois plans suivants avec `python -m usine parkings choisir JEU`.
+La [bibliothèque de parkings](../tycoon-parking/SKILL.md) choisit le plan pendant l’étape `concept`. Lui décrire le terrain réel dans `parking.terrain` : relief, largeur, profondeur, visiteurs attendus. Lire ensuite la raison du choix et les trois plans suivants avec `python -B -m usine parkings choisir <jeu>`, une fois le concept écrit.
 
 Comparer les modules réellement disponibles avec le site. Pour chaque famille candidate, relever les dimensions des dix niveaux, la capacité, les raccords de voirie, la place pour manœuvrer, la hauteur, le relief, les obstacles et l’espace restant pour la dernière extension. Éliminer les candidats incompatibles avant de choisir la silhouette la plus juste.
 
@@ -30,7 +30,7 @@ Le terrain passe avant le thème. Imposer un plan avec `parking.modele` quand le
 
 Concevoir la route avec le parking et le paysage. Réserver son extension, faire arriver la voie depuis une limite crédible, raccorder les entrées, sorties et arrêts. Éviter la bande droite qui coupe toute la scène. Suivre la périphérie ou le relief quand c’est praticable. Aucun bout de route ni apparition de véhicule au dézoom. Garder le passage piéton court, visible et protégé. Aligner le tracé, les trajectoires et les réservations. Vérifier la descente, l’encaissement, le retour au véhicule et la sortie.
 
-Le pilote lance la mission `accueil` du [plan d’équipe](../idle-game-factory/references/equipe.md). Remettre le choix motivé du module, les emprises initiale et maximale, une vue de l’entrée dès le niveau 1 et une trace du changement de niveau le plus risqué avec une voiture déjà garée. Lors d’une extension souterraine, vérifier le passage des rampes et la continuité de la place réservée. Suivre les [contrôles de circulation](../idle-game-factory/references/parking.md) et la [revue 3D](../../../validation/qa3d/README.md).
+Si le travail est réparti, le pilote lance la mission `accueil` du [plan d’équipe](../idle-game-factory/references/equipe.md). Remettre le choix motivé du module, les emprises initiale et maximale, une vue de l’entrée dès le niveau 1 et une trace du changement de niveau le plus risqué avec une voiture déjà garée. Lors d’une extension souterraine, vérifier le passage des rampes et la continuité de la place réservée. Suivre les [contrôles de circulation](../idle-game-factory/references/parking.md) et la [revue 3D](../../../validation/qa3d/README.md).
 
 ## Première carte sur un profil neuf
 
@@ -40,13 +40,39 @@ Réserver le passage avant de semer le décor. Aligner chemin piéton, traversé
 
 Toucher l’office sur la carte, retrouver chacune des installations une fois, les ouvertes avant les projets, et vérifier les conditions des futures zones. Revenir d’une fiche sans frais. L’office ne s’améliore pas. Dans un mini-test, montrer les capacités et achats disponibles du scénario. Comparer les captures du lecteur et rejouer le [contrôle de départ](../../../validation/premiere-partie/README.md).
 
+## Ouverture d’une partie neuve
+
+Lire dans l’ordre `1-ouverture`, `1-premiere-voiture`, `1-premiers-visiteurs`. Distinguer la création, la première carrosserie entièrement à l’écran (au plus 5 s) et la prise de vue. La revue exige une voiture sur la chaussée avant la descente, avec une marge de 10 % du cadre et un petit côté projeté d’au moins 8 px. Vérifier le sens des flèches et l’accès à l’office. Sur un parking dont le modèle fournit le parvis, le P doit rester visible en face du portail à tous les niveaux sans ajouter un îlot provisoire dans l’herbe.
+
+Sur les dix niveaux, contrôler les 1 800 pas avant la prise de vue. Compter les pas avec au moins une paire à moins de 9 m. Conserver le minimum et la distance à l’instant de la capture. Une photo à 9 000 mm indique le plafond du calcul, y compris sans paire proche. Un niveau entier sans rapprochement ne démontre aucun croisement. Ces distances en simulation complètent la relecture des vues du passage piéton.
+
+Le parc est prêt et vide : bâtiments ouverts, aucun visiteur, aucune voiture garée, aucune recette. La première voiture entre par la route en moins de cinq secondes, se gare, puis dépose ses passagers. Les suivantes arrivent à intervalles irréguliers, plus longs quand le parking se remplit, réglables par `arrivees.intervalle` du concept. Une sauvegarde reprend exactement où elle s’est arrêtée.
+
+Ne jamais simuler une activité avant la première image pour la rendre vivante : ni préparation cachée, ni visiteur posé d’avance, ni voiture déjà garée. L’envie d’entrer vient des bâtiments, du paysage et de l’arrivée elle-même.
+
+### Cycle complet des visiteurs et véhicules
+
+Le moteur commun `ParkSession` est la seule source du cycle, jamais un préchauffage, un script de décor ou un compteur indépendant. Le tick zéro doit être réellement dessiné vide ; la voiture arrive ensuite. Le mode explicite « tout au maximum » et la reprise d’une sauvegarde sont distincts et ne changent pas la première partie.
+
+Chaque voiture réserve sa place, rejoint la place, s'immobilise, ouvre sa portière puis dépose un groupe identifié un passager après l'autre. Le groupe conserve le même identifiant de voiture jusqu'au retour. La durée de visite dépend du parking et varie de façon déterministe entre les familles ; elle est fixée au stationnement et conservée après sauvegarde. Lorsque l'échéance ou la saturation invite au départ, on termine l'activité en cours mais n'en réserve pas de nouvelle. Le visiteur à pied termine son segment, celui en file remonte jusqu'au chemin en libérant une seule réservation. Les promesses de place inutilisées sont libérées. Le retour passe par le vrai trottoir, traverse selon les créneaux libres, rejoint sa propre portière, et la voiture ne part qu'après le dernier passager. Pas de disparition dans le parc, de changement de véhicule ni de rotation artificielle des voitures. Les tribunes ne créent pas un public indépendant lorsque personne n'a payé son entrée.
+
+**Navette régulière rare :** aucune admission avant 180 secondes de partie, puis au moins 180 à 205 secondes entre les décisions d'admission, soit environ un nouveau groupe toutes les trois à quatre minutes aux horaires existants. Un véhicule de retour passe plus tôt si des visiteurs attendent ; ne jamais retarder ces retours pour respecter le délai d'admission. La capacité et les créneaux de circulation restent ceux du parking. Le car spécial volontaire de 50 visiteurs est un autre mécanisme : ne pas le rendre automatique, ni le confondre avec la navette.
+
+Un car ne s’arrête que s’il dépose ou reprend quelqu’un. Chaque visiteur a une visite bornée, rentre et libère sa place de parking. La simulation accélérée de trente minutes aux niveaux 1, 2, 3, 5, 10 et parc complet, avec une graine fixe et une seconde au parc complet (7 cas), bloque la livraison : 45 secondes au plus sans arrivée, aucun arrêt vide, aucun visiteur sans fin, un parking qui se libère. Résultats dans `Fabrique/circulation.json`. Pour un changement du moteur de circulation ou un défaut dépendant des graines, appliquer le contrôle approfondi (`usine circulation-complete <jeu>`, 30 cas). Le contrôle court `cycle-visiteurs` suit précisément la première voiture (arrivée, stationnement, chaque passager, retour, départ, réutilisation de la place), la sortie de file et sa reprise, et la navette aux niveaux 2 et maximal. Ce témoin court est également inclus dans le contrôle `circuler` obligatoire ; ne pas relancer toute la matrice pour un détail cosmétique. Inspecter ensuite l’ouverture, une portière, la file qui se vide et un départ sur la vraie caméra Unity ; les mesures du moteur ne constituent pas une preuve visuelle.
+
+Au terme de chaque scénario, vérifier aussi les promeneurs, la dernière navette et les déposes en cours. La portée choisie, les sept ou trente relevés, les capacités et les seuils sont recoupés à la [relecture](../idle-game-factory/references/essais.md). Garder les dixièmes de seconde quand un dépassement est proche du seuil.
+
+## Office
+
+L’office est un vrai bâtiment dès le départ : murs, porte, fenêtres, toit en volume, enseigne et accessoires accordés au lieu. Jamais une dalle sous une toile. Il se voit sur le premier écran, se touche, ne coûte rien et ne s’améliore pas. Le style vient de la palette, ou de `ambiance.office` dans le [concept](../idle-game-factory/references/concept.md). La capture `1-office.png` se compare au niveau attendu.
+
 ## Composer la première image
 
 Avant de réserver les volumes, dessiner la scène de départ en portrait. Donner au paysage un motif qui identifie le thème sans texte. Lier cette silhouette à la première activité et au parcours. Distinguer par la toiture, les matériaux et la fonction le guichet, le second commerce et le point d’information. Préserver leurs accès sous les compteurs. Une grande surface uniforme demande une justification visible, par exemple un bassin navigable.
 
 Aménager les emprises libres avec des jardins ou des infrastructures réversibles. Libérer chaque parcelle au début des travaux et vérifier l’emprise maximale, les chemins et le niveau suivant. Adapter bordures, îlots, éclairage, bancs, panneaux et marquages aux places et au thème. Garder les rampes et l’eau visibles. Ne jamais présenter des places de décor comme une capacité disponible.
 
-Le paquet Park compose ces éléments dans `ParkPanorama` et `ParkArrival`. Pour une nouvelle famille, concevoir un relief, un geste animé et des accessoires propres au site. Relire le décor de repli avant de l’accepter. Sur partie neuve, décaler les premières arrivées pendant la mise en route et conserver les coûts, le solde de départ et les trajets réels. Reprendre directement une sauvegarde existante. Contrôler à l’écran les visiteurs et l’attraction en service, les mouvements des véhicules, puis les trois encaissements séparés. Distinguer toute animation de décor de la simulation.
+Le paquet Park compose ces éléments dans `ParkPanorama` et `ParkArrival`. Pour une nouvelle famille, concevoir un relief, un geste animé et des accessoires propres au site. Relire le décor de repli avant de l’accepter. Appliquer l’[ouverture d’une partie neuve](#ouverture-dune-partie-neuve). Reprendre directement une sauvegarde existante, sans rien rejouer. Contrôler à l’écran la première voiture, ses passagers, puis les encaissements séparés. Distinguer toute animation de décor de la simulation.
 
 Comparer la capture initiale au jeu de ski et à la version précédente, avec les commandes visibles. Examiner aussi un écran étroit. La grille de contraste aide à repérer les zones à revoir. La densité seule ne valide ni la composition, ni les occultations, ni la qualité des modèles. Appliquer la [recette visuelle](../../../validation/premiere-partie/README.md) aux jeux, copies, entraînements et scénarios courts.
 
@@ -58,10 +84,7 @@ Du bas de l’écran vers le fond du parc, la carte monte vers le haut à droite
 
 ## Donner envie de poursuivre la visite
 
-1. Montrer dès la première seconde une activité reconnaissable en mouvement, ses clients et son accès. Choisir un relief, un bâtiment ou un ouvrage qui fait comprendre le thème même en masquant le titre. Laisser au joueur le temps de regarder et la liberté de toucher la carte.
-2. Exposer une décision qu’il peut prendre avec son solde de départ. Montrer le bénéfice réel, par exemple une place supplémentaire. Le repère ouvre la fiche sans débit, le bouton d’achat y indique le prix. Après l’achat, laisser finir le cycle en cours, vérifier le changement visible et le nouveau débit de visiteurs.
-3. Donner une raison de continuer. Dans l’office, afficher après les équipements ouverts la prochaine attraction, avec son prix ou le quartier requis. Pour un réseau, montrer ce que le prochain trajet ou le prochain équipement permettra. Rattacher la promesse au contenu jouable du lieu, sans fenêtre imposée ni récompense fictive.
-4. Faire essayer une partie neuve sans donner la solution. Noter ce que la personne a compris, la première action qu’elle a choisie et ce qu’elle aimerait débloquer ensuite. Si l’un des trois manque, revoir le plan ou le retour visuel et refaire l’essai. Distinguer cette observation des contrôles automatiques et d’une mesure de rétention.
+Suivre les quatre points de [la première minute](../tycoon-premiere-minute/SKILL.md#donner-envie-de-poursuivre-la-visite).
 
 ## Rapprocher la maquette de la capture
 
@@ -82,3 +105,4 @@ Au terme de `usine produire <jeu> --jusque revue`, ouvrir `Fabrique/revue/direct
 Les deux rapports sont relus à partir des chiffres bruts et des pixels des images. Ne pas modifier une maquette pour qu’elle concorde avec le lecteur après coup.
 
 Les deux vues d’ouverture complémentaires sont `1-accueil-390x844.png` et `1-accueil-360x640.png`. Le rapport vérifie leurs dimensions et les associe aux mesures de caméra. Sur un paquet figé antérieur à ces deux essais, conserver le relevé disponible. Le CSV du parc accompagne `4-panorama.png` et non la vue du parking `4-parc-complet.png`.
+

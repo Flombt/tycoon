@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -57,6 +58,8 @@ namespace MobileTycoon.Park
     internal sealed class HudControl : VisualElement
     {
         public readonly VisualElement Face;
+        // Drawn lines and notches the text must stay clear of, in the coordinates of the face.
+        internal readonly List<Func<Rect>> Ornaments = new List<Func<Rect>>();
         readonly Action action;
         readonly Func<bool> begin;
         readonly Action<bool> end;

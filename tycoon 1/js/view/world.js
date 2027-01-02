@@ -5,9 +5,12 @@ var Usine = Usine || {};
 (function (U) {
   'use strict';
   const { Mesh, Line, rgb, mix, Models } = U, Plan = U.Layout.Plan, PARC = U.Layout.PARC;
-  const Ground = '#7fc159', Concrete = '#d6cbb6', Kerb = '#f0eadc', Asphalt = '#5b6672', White = '#fffaf0', Dark = '#2b3440', Glass = '#7cc4e0', Cream = '#f6ecd9', Steel = '#8a97a4', Gold = '#ffc233';
+  const Ground = '#7fc159', Concrete = '#d6cbb6', Kerb = '#f0eadc', Asphalt = '#5b6672', White = '#fffaf0', Dark = '#2b3440', Glass = '#7cc4e0', Cream = '#f6ecd9', Steel = '#8a97a4', Gold = '#ffc233', Sand = '#e6d5b5';
   const ROAD = .1, TAU = Math.PI * 2;
   const mod = (a, n) => ((a % n) + n) % n, noise = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+
+  const Trades = ['visser', 'contrôler', 'marteler', 'polir', 'guider', 'porter'], Pauses = ['attendre', 'regarder', 'téléphoner', "s'étirer", 'consulter'], Waiters = ['téléphoner', 'regarder', 'consulter', 'attendre', 'saluer'];
+  const Iron = rgb('#aeb8c2'), Paper = rgb('#fffdf4'), Slate = rgb('#2b3440'), Orange = rgb('#ff8a2a'), clamp01 = v => Math.max(0, Math.min(1, v));
 
   class World {
     constructor(gl, site) {
@@ -15,11 +18,12 @@ var Usine = Usine || {};
       this.models = Models.build(gl);
       this.chunks = new Map(); this.keys = {};
       this.particles = [];
+      this.manners = new Map(); this.lastManner = 0; this.drivers = new Map(); this.handed = 0; this.ajar = 0;
       this.colors = site.facilities.map(f => rgb(f.color));
       this.depth = site.facilities.map(() => 0);
       this.pops = new Map();
-      this.trees = this.forest();
       this.road = Line.rounded([[62, -86], [56, -48], [38, -30], [-61, -30], [-81.6, -47], [-88, -86]], 9);
+      this.trees = this.forest();
       this.atlas = this.letters();
     }
 
@@ -36,6 +40,11 @@ var Usine = Usine || {};
       const s = g.state, site = this.site;
       let changed = this.chunk('nature', 1, () => this.nature());
       changed = this.chunk('land', s.zones, () => this.land(s.zones)) || changed;
+      changed = this.chunk('meadow', s.zones, () => this.meadow(s.zones)) || changed;
+      const works = s.facilities.map((f, i) => g.slots(i) + '.' + f.level + (g.building(i) ? 'b' : '')).join() + '/' + s.zones;
+      changed = this.chunk('lots', works, () => this.lots(g)) || changed;
+      changed = this.chunk('yard', works + '/' + g.stallCount + (s.parkingAt ? 'b' : '') + '/' + this.late(g), () => this.yard(g)) || changed;
+      changed = this.chunk('glade', g.level(g.batch) > 0, () => g.level(g.batch) ? this.glade() : null) || changed;
       changed = this.chunk('lanes', s.facilities.map((f, i) => g.slots(i)).join() + '/' + g.stallCount, () => this.lanes(g)) || changed;
       changed = this.chunk('parc', g.stallCount, () => this.parc(g.stallCount, s.parkingLevel)) || changed;
       site.facilities.forEach((f, i) => {
@@ -43,12 +52,14 @@ var Usine = Usine || {};
         this.depth[i] = f.role === 'station' ? g.slots(i) * site.bay - .95 : 0;
         changed = this.chunk('f' + i, st.level + '.' + st.fare, () => !st.level ? null : f.role === 'showroom' ? this.showroom(f, g.slots(i), st.level, st.fare) : f.role === 'batch' ? this.circuit(f, g.slots(i), st.level, st.fare) : this.station(f, g.slots(i), st.level, st.fare)) || changed;
       });
+      const called = ((s.name || '').trim() || site.title).toUpperCase(); if (called !== this.called) { this.called = called; this.title(called); changed = true; }
       if (changed) { this.gl.fixed = [...this.chunks.values()]; this.signs(g); }
     }
 
     nature() {
-      const m = new Mesh().paint(Ground).face([[-170, 0, -130], [150, 0, -130], [150, 0, 130], [-170, 0, 130]], [0, 1, 0]);
+      const m = new Mesh().paint(Ground).face([[-230, 0, -210], [210, 0, -210], [210, 0, 210], [-230, 0, 210]], [0, 1, 0]);
       for (let k = 0; k < 90; k++) m.paint(k % 2 ? '#8ac963' : '#77b952').disc(-105 + noise(k, 1) * 190, .008 + k * .0002, -70 + noise(k, 2) * 135, 2.5 + noise(k, 3) * 5, 22);
+      this.country(m);
       // Route, trottoir, passage vers la station de métro.
       m.paint('#e4dccb').ribbon(this.road, 8.2, .03).paint(Asphalt).ribbon(this.road, 6.4, .045).paint(White).dashes(this.road, .13, .055, 1.6, 1.7);
       m.paint('#e4dccb').slab(-14, -36.2, 18, -30, .02, .01, 1.6).paint(Asphalt).slab(-13, -35.6, 17, -31, .02, .018, 1.4);
@@ -139,11 +150,12 @@ var Usine = Usine || {};
       // Halle
       const h = 2.1 + level * .26, w = 8.7, d = 2.7 + level * .12, zc = back + .2 + d / 2;
       m.paint(Cream).box(0, .06, zc, w, h, d, .1).paint(tone).box(0, .06, zc, w + .1, .5, d + .1, .06).box(0, h - .16, zc, w + .16, .26, d + .16, .06);
+      m.paint(Sand); for (let k = 0; k <= 4; k++) m.box(-w / 2 + .18 + k * (w - .36) / 4, .5, back + .19, .3, h - .66, .09, .02); for (const e of [-1, 1]) for (let k = 0; k < 2; k++) m.box(e * w / 2, .5, zc - d / 4 + k * d / 2, .09, h - .66, .34, .02);
       const teeth = level >= 4 ? 5 : level >= 2 ? 4 : 3, tw = (w - .3) / teeth, th = .62 + level * .1;
       for (let k = 0; k < teeth; k++) {
         const x = -w / 2 + .15 + k * tw, flip = dir > 0;
         const p = flip ? [[x, h + .06], [x + tw, h + .06], [x + tw, h + .1], [x + .12, h + th]] : [[x, h + .06], [x + tw, h + .06], [x + tw - .12, h + th], [x, h + .1]];
-        m.paint(mix(tone, '#ffffff', .12)).extrude(p, d / 2 - .1, .04, zc);
+        m.paint(k % 2 ? mix(tone, '#1c2430', .1) : mix(tone, '#ffffff', .12)).extrude(p, d / 2 - .1, .04, zc);
         m.paint(Glass, { gloss: 1, glow: .08 }); const gx = flip ? x + .02 : x + tw - .02; m.box(gx, h + .2, zc, .06, th - .3, d - .7, .02);
       }
       // Portes et vitres de façade
@@ -152,8 +164,8 @@ var Usine = Usine || {};
         const x = (k - (doors - 1) / 2) * 2.55;
         m.paint(deep).box(x, .06, back + .2, 1.75, 1.35, .1, .04).paint(Steel); for (let j = 0; j < 4; j++) m.box(x, .16 + j * .29, back + .15, 1.55, .2, .05, .02);
       }
-      m.paint(tone).box(0, h - .82, back + .08, 5.6 + f.sign.length * .12, 1.02, .22, .08).paint(White).box(0, h - .74, back - .03, 5.4 + f.sign.length * .12, .86, .04, .02);
-      this.signAt = this.signAt || {}; this.signAt[f.id] = { x: f.x, y: h - .31, z: f.z + back - .07, w: 5.1 + f.sign.length * .12, h: .74 };
+      m.paint(tone).box(0, h - .9, back + .08, 5.6 + f.sign.length * .12, 1.2, .22, .08).paint(White).box(0, h - .82, back - .03, 5.4 + f.sign.length * .12, 1.04, .04, .02);
+      this.signAt = this.signAt || {}; this.signAt[f.id] = { x: f.x, y: h - .3, z: f.z + back - .07, w: 5.1 + f.sign.length * .12, h: .92 };
       this.crown(m, f, level, w, h, zc, d);
       for (let k = 0; k < fare - 1; k++) this.planter(m, -3.6 + k * 2.4, .06, -1.75, 1.25, k);
       if (fare > 4) for (const x of [-4.35, 4.35]) m.paint(Gold, { gloss: 1 }).cylinder(x, .06, back - .1, .07, 2.4, 8).sphere(x, 2.56, back - .1, .16, .16, 10);
@@ -196,13 +208,31 @@ var Usine = Usine || {};
       const m = new Mesh().at(f.x, .06, f.z), t = f.color, w = 13, front = -3.5, back = 4.4, h = 2.9 + level * .16;
       m.paint('#f7f1e3').slab(-w / 2, front, w / 2, back, 0, .03, .4).paint(mix(t, '#ffffff', .72)).slab(-w / 2 + .5, front + .5, w / 2 - .5, back - .3, .03, .004, .3);
       m.paint('#e8c46e').slab(-.85, front - 1.9, .85, front + 2.6, .034, .006, .1);                             // tapis vers les guichets
-      // Fond vitré, auvent au nord seulement : la caméra voit l'intérieur.
+      // Un vrai bâtiment, ouvert comme une maison de poupée : quatre murs, une entrée, une sortie, un toit en volume sur le salon.
       m.paint(Cream).box(0, 0, back, w, h, .3, .08).paint(t).box(0, 0, back - .06, w + .1, .4, .34, .05);
       m.paint(Glass, { gloss: 1, glow: .1 }); for (let k = 0; k < 6; k++) m.box(-5.3 + k * 2.12, .55, back - .17, 1.85, h - 1.7, .06, .03);
       m.paint(White).box(0, h, back - .7, w + .7, .2, 2.2, .09).paint(t).box(0, h + .02, back - 1.82, w + .8, .3, .16, .06);
-      for (const x of [-w / 2 + .1, w / 2 - .1]) { m.paint(t).box(x, 0, back - 1.7, .2, h, .2, .05).paint(Cream).box(x, 0, back / 2 + .2, .16, .8, back - .3, .05).paint(Glass, { gloss: 1 }).box(x, .8, back / 2 + 1.3, .06, h - 1.3, back - 2.8, .02); }
-      const sw = 6.6; m.paint(t).box(0, h + .22, back - 1.2, sw + .3, 1.16, .26, .1).paint(White).box(0, h + .32, back - 1.35, sw, .96, .04, .02);
-      this.signAt = this.signAt || {}; this.signAt[f.id] = { x: f.x, y: .06 + h + .8, z: f.z + back - 1.39, w: sw - .4, h: .8 };
+      m.paint(mix(t, '#ffffff', .1)).frustum(0, h + .2, back - .62, w + .5, 2, 1.15, w - 1.6, .5, 0).paint(mix(t, '#1c2430', .22)); for (let k = 0; k < 7; k++) m.beam([-5.4 + k * 1.8, h + 1.34, back - .62], [-6 + k * 2, h + .24, back + .36], .09);
+      m.paint(White).box(0, h + 1.33, back - .62, w - 1.4, .1, .62, .04);
+      // Murs de côté : pleins en bas, vitrés en haut, deux teintes. À l'est, la porte par où l'on rejoint sa voiture.
+      const wall = (x, z0, z1) => {
+        const zc = (z0 + z1) / 2, d = z1 - z0; m.paint(Cream).box(x, 0, zc, .18, 1, d, .04).paint(Sand).box(x, 0, zc, .22, .34, d + .02, .03).paint(Glass, { gloss: 1, glow: .08 }).box(x, 1, zc, .07, h - 1.3, d - .1, .02).paint(t).box(x, h - .32, zc, .2, .32, d, .04);
+        for (const z of [z0, z1]) m.paint(White).box(x, 0, z, .24, h, .2, .05);
+      }, side = w / 2 - .1;
+      wall(-side, front + .1, -.2); wall(-side, -.2, back - .1); wall(side, front + .1, -2.45); wall(side, -.75, back - .1);
+      m.paint(t).box(side, 2.1, -1.6, .26, h - 2.1, 1.7, .05);
+      // Façade : muret et vitrine basse, pour voir les guichets, et le portique d'entrée avec l'enseigne.
+      for (const e of [-1, 1]) {
+        const xc = e * (w / 2 + 1.5) / 2, half = w / 2 - 1.5; m.paint(Cream).box(xc, 0, front + .1, half, .5, .18, .04).paint(Sand).box(xc, 0, front + .08, half, .2, .22, .03).paint(Glass, { gloss: 1, glow: .08 }).box(xc, .5, front + .1, half - .1, .42, .06, .02).paint(White).box(xc, .9, front + .1, half, .08, .14, .02);
+        m.paint(t).box(e * 1.5, 0, front + .1, .26, 2.5, .3, .05).paint('#e8c46e').box(e * 1.5, 0, front + .1, .34, .24, .38, .04);
+        if (level >= 2) m.paint(Dark).box(e * 1.5, 1.7, front - .12, .1, .24, .14, .03).paint('#fff3c4', { glow: .9 }).sphere(e * 1.5, 1.66, front - .16, .1, .12, 8);
+      }
+      const sw = 6.9; m.paint(t).box(0, 2.42, front + .1, sw + .2, 1.18, .3, .08).paint(White).box(0, 2.49, front - .06, sw, 1.04, .04, .02);
+      this.signAt = this.signAt || {}; this.signAt[f.id] = { x: f.x, y: 3.07, z: f.z + front - .1, w: sw - .3, h: .92 };
+      // Le nom du lieu, sur le toit : c'est lui qu'on lit d'abord.
+      const nw = 10.4; for (const x of [-3.6, 3.6]) m.paint(Steel).box(x, h + .2, back - 1.3, .12, .5, .12, .02);
+      m.paint('#ffbe2e').box(0, h + .42, back - 1.5, nw + .24, 1.42, .2, .1).paint('#123f4a').box(0, h + .53, back - 1.62, nw, 1.2, .04, .03);
+      this.signAt.lieu = { x: f.x, y: h + 1.19, z: f.z + back - 1.66, w: nw - .5, h: 1.02 };
       for (let j = 0; j < desks; j++) {
         const x = this.site.facilities.length ? -24.6 + j * 2 - f.x : 0;
         m.paint('#ffffff').box(x, .03, .55, 1.5, .62, .5, .1).paint(t).box(x, .1, .29, 1.3, .4, .05, .02).paint('#e8c46e').box(x, .64, .55, 1.6, .06, .6, .03).paint(Dark).box(x + .35, .7, .62, .34, .26, .04, .02).paint('#7fe3ff', { glow: .6 }).box(x + .35, .73, .65, .28, .2, .01, .002);
@@ -211,7 +241,8 @@ var Usine = Usine || {};
       this.plates = []; for (let k = 0; k < Math.min(4, level); k++) { const x = -4.6 + k * 3.05; this.plates.push([f.x + x, f.z + 2.75]); m.paint(Steel).cylinder(x, .03, 2.75, 1.32, .14, 30).paint(White, { gloss: .8 }).cylinder(x, .17, 2.75, 1.24, .04, 30).paint(Gold, { glow: .35 }).cylinder(x, .12, 2.75, 1.34, .03, 30, 1.34, false); }
       for (let k = 0; k < fare - 1; k++) this.planter(m, (k < 2 ? -5.6 + k * 1.7 : 3.9 + (k - 2) * 1.7), 0, front + .1, 1.3, k + 1);
       if (level >= 3) for (const x of [-w / 2 - .05, w / 2 + .05]) { m.paint(Steel).cylinder(x, 0, front + .4, .06, 4.2, 8).paint(t, { sway: .5 }).box(x + .42, 2.5, front + .4, .75, 1.6, .05, .02).paint(Gold).sphere(x, 4.25, front + .4, .13, .13, 8); }
-      if (level >= 5) m.paint(Gold, { gloss: 1 }).box(0, h + 1.42, back - 1.2, sw + .5, .12, .34, .05).sphere(0, h + 1.8, back - 1.2, .32, .32, 14);
+      if (level >= 4) for (const x of [-5.9, 5.9]) m.paint(Glass, { gloss: 1, glow: .15 }).sphere(x, h + .35, back - .9, .55, .6, 12, 0, Math.PI / 2);
+      if (level >= 5) m.paint(Gold, { gloss: 1 }).box(0, h + 1.86, back - 1.5, nw + .4, .12, .3, .05).sphere(0, h + 2.2, back - 1.5, .28, .28, 14);
       return m;
     }
 
@@ -229,14 +260,17 @@ var Usine = Usine || {};
       m.paint('#d8433b').box(gx - 2.1, .06, gz, .3, 3.6, .3, .06).box(gx + 2.1, .06, gz, .3, 3.6, .3, .06).box(gx, 3.2, gz, 4.8, .9, .36, .1).paint(White).box(gx, 3.3, gz - .2, 4.4, .7, .04, .02);
       this.signAt = this.signAt || {}; this.signAt[f.id] = { x: gx, y: 3.65, z: gz - .24, w: 4, h: .6 };
       // Paddock au centre, tribune au nord, pneus dans les virages.
-      m.at(-62, 0, 15).paint(Cream).box(0, .06, 1.6, 10 + level, 2, 3, .12).paint(f.color).box(0, 2, 1.6, 10.3 + level, .28, 3.3, .08).paint(Dark); for (let k = 0; k < 4 + level; k++) m.box((k - (3 + level) / 2) * 1.6, .06, .08, 1.2, 1.4, .1, .03);
+      m.at(-62, 0, 15).paint(Cream).box(0, .06, 1.6, 10 + level, 2, 3, .12).paint(Sand).box(0, .06, 1.6, 10.1 + level, .5, 3.1, .05); for (let k = 0; k < 5 + level; k++) m.box((k - (4 + level) / 2) * 1.6, .06, .1, .24, 1.9, .1, .02); m.paint(f.color).box(0, 2, 1.6, 10.3 + level, .28, 3.3, .08).paint(Dark); for (let k = 0; k < 4 + level; k++) m.box((k - (3 + level) / 2) * 1.6, .06, .08, 1.2, 1.4, .1, .03);
       m.paint(Concrete).slab(-6.6, -3.2, 6.6, 0, .06, .02, .5);
       if (level >= 4) m.paint(Glass, { gloss: 1 }).box(0, 2.25, 1.8, 5, 1.1, 2, .1).paint(White).box(0, 3.35, 1.8, 5.5, .16, 2.4, .07);
       m.at(-60, 0, 28.6);
       if (level >= 3) {
         const len = 12 + (level - 3) * 5;
         for (let r = 0; r < 4; r++) m.paint(r % 2 ? '#e9e2d4' : '#d8cfbd').box(0, .06, r * .95, len, .45 + r * .5, .95, .04);
-        m.paint(f.color).box(0, 3.6, 2.6, len + .5, .16, 3.6, .07); for (let k = 0; k <= 4; k++) m.paint(Steel).cylinder(-len / 2 + .3 + k * (len - .6) / 4, .06, 3.9, .1, 3.6, 8);
+        // Fond et côtés fermés, toit à deux teintes : une tribune, pas un auvent.
+        m.paint(Cream).box(0, .06, 3.95, len + .3, 3.5, .2, .05).paint(Sand).box(0, .06, 3.84, len + .3, .9, .1, .03); for (const e of [-1, 1]) m.paint(Cream).box(e * (len / 2 + .1), .06, 2.4, .16, 2.3, 3.1, .04).paint(f.color).box(e * (len / 2 + .1), 2.3, 2.4, .2, .16, 3.2, .04);
+        for (let k = 0; k < len; k++) { const b = (len + .5) / len; m.paint(k % 2 ? '#f4ece0' : f.color).box(-len / 2 - .25 + (k + .5) * b, 3.72, 2.6, b, .14, 3.7, .02); }
+        m.paint(f.color).box(0, 3.56, .78, len + .5, .3, .14, .05); for (let k = 0; k <= 4; k++) m.paint(Steel).cylinder(-len / 2 + .3 + k * (len - .6) / 4, .06, 3.9, .1, 3.6, 8);
         this.crowd = { len, z: 28.6 };
       } else this.crowd = null;
       m.at();
@@ -262,6 +296,13 @@ var Usine = Usine || {};
       });
       return c;
     }
+    // Le nom du lieu occupe la colonne de droite de la planche de lettres ; il est redessiné quand on le change.
+    title(text) {
+      const x = this.atlas.getContext('2d'); let size = 54; x.clearRect(512, 0, 512, 74); x.textAlign = 'center'; x.textBaseline = 'middle';
+      do x.font = `900 ${size--}px "Avenir Next", "Nunito", "Trebuchet MS", system-ui, sans-serif`; while (x.measureText(text).width > 490);
+      x.fillStyle = '#fff6df'; x.fillText(text, 768, 42); const w = x.measureText(text).width + 12;
+      this.words.lieu = { u0: (768 - w / 2) / 1024, u1: (768 + w / 2) / 1024, v0: 6 / 1024, v1: 70 / 1024, ratio: w / 64 };
+    }
     signs(g) {
       const q = [], put = (id, s) => {
         const w = this.words[id]; let h = s.h * 1.32, l = h * w.ratio; if (l > s.w) { h *= s.w / l; l = s.w; }
@@ -269,23 +310,10 @@ var Usine = Usine || {};
         q.push(...a, ...b, ...c, ...a, ...c, ...d);
       };
       this.site.facilities.forEach((f, i) => { if (g.level(i) && this.signAt[f.id]) put(f.id, this.signAt[f.id]); });
+      if (this.signAt.lieu) put('lieu', this.signAt.lieu);
       put('parc', { x: -5, y: 2.72, z: -8.12, w: 2.9, h: .5 });
       this.gl.setSigns(q, this.atlas);
     }
-
-    forest() {
-      const list = [], base = [-46.5, 47, -35, -5.5];
-      for (let a = 0; a < 46; a++) for (let b = 0; b < 32; b++) {
-        const r = noise(a, b), x = -112 + a * 4.3 + (noise(b, a) - .5) * 3, z = -66 + b * 4.3 + (noise(a + 9, b + 5) - .5) * 3;
-        if (r < .3 || (x > base[0] && x < base[1] && z > base[2] && z < base[3])) continue;
-        if (this.nearRoad(x, z)) continue;
-        let zone = -1; this.site.zones.forEach((q, i) => q.land.forEach(l => { if (zone < 0 && x > l[0] - 1.4 && x < l[1] + 1.4 && z > l[2] - 1.4 && z < l[3] + 1.4) zone = i; }));
-        if (zone === 0) continue;
-        list.push({ x, z, zone, kind: Math.floor(noise(a * 3, b * 7) * 4), s: .8 + noise(b * 5, a) * .55, turn: r * TAU });
-      }
-      return list;
-    }
-    nearRoad(x, z) { if (!this.path) this.path = Line.rounded([[62, -86], [56, -48], [38, -30], [-61, -30], [-81.6, -47], [-88, -86]], 9); for (let d = 0; d < this.path.length; d += 2) { const p = this.path.point(d); if (Math.hypot(p[0] - x, p[1] - z) < 5.6) return true; } return false; }
 
     // ------------------------------------------------------------ à chaque image
     draw(g, t, dt, time, camera, o) {
@@ -294,12 +322,21 @@ var Usine = Usine || {};
       gl.begin();
       this.loop = g.layout.loop;
       this.sync(g);
-      for (const q of this.trees) if (q.zone < 0 || q.zone >= s.zones) if (near(q.x, q.z)) gl.put(m.trees[q.kind], q.x, 0, q.z, Math.cos(q.turn), Math.sin(q.turn), null, q.s);
+      this.drawCountry(s.zones, camera, o.still ? 0 : time);
 
-      for (const c of s.cars) { const p = g.placeCar(c, t); if (p && near(p.x, p.z)) Models.drawCar(gl, m, c, p.x, ROAD, p.z, p.dx, p.dz); }
+      this.still = !!o.still;
+      for (const v of s.clients) if (v.car) this.drivers.set(v.car, v.look);
+      for (const c of s.cars) {
+        const p = g.placeCar(c, t); if (!p || !near(p.x, p.z)) continue;
+        Models.drawCar(gl, m, c, p.x, ROAD, p.z, p.dx, p.dz);
+        if (c.phase === 'hand') this.boarding(g, c, p, t, dt); else if (c.phase === 'away' && !(c.parts & 32)) Models.drawDriver(gl, m, this.driver(c), p.x, ROAD, p.z, p.dx, p.dz);
+      }
+      if (this.drivers.size > 400) this.drivers.clear();
       for (const v of s.clients) {
         const p = g.placeClient(v, t); if (!p || !near(p.x, p.z)) continue;
-        Models.drawPerson(gl, m, v.look, p.x, .1, p.z, p.dx, p.dz, p.at, { moving: p.moving, bag: v.look % 4 === 0, lean: v.sad ? -.16 : 0, hop: v.phase === 'wait' ? Math.max(0, Math.sin(time * 5 + v.id)) * .07 : 0 });
+        const bag = v.look % 4 === 0;
+        if (p.moving) { Models.drawPerson(gl, m, v.look, p.x, .1, p.z, p.dx, p.dz, p.at, { moving: true, bag, lean: v.sad ? -.16 : 0 }); continue; }
+        this.body(v.look, p.x, .1, p.z, p.dx, p.dz, v.phase === 'desk' ? 'parler' : v.phase === 'wait' ? Waiters[v.spot % Waiters.length] : v.phase === 'board' ? 'regarder' : Waiters[this.manner(v.id)], v.id % 9973, time, { bag });
       }
       this.site.facilities.forEach((f, i) => { if (s.facilities[i].level && near(f.x, f.z + 5)) (f.role === 'showroom' ? this.salon(g, i, time) : f.role === 'batch' ? this.track(g, i, time) : this.work(g, i, f, time, dt, o)); });
       this.sites(g, time, near);
@@ -307,12 +344,51 @@ var Usine = Usine || {};
       this.dust(dt);
     }
 
+    // ------------------------------------------------------------ gestes
+    // Chacun a son geste, son rythme et son moment ; deux voisins ne tirent jamais le même. « Mouvements réduits » fige chacun dans sa pose.
+    body(look, x, y, z, dx, dz, kind, seed, time, o = {}) {
+      const q = (this.still ? 0 : time * (.75 + .5 * noise(seed, 7))) + noise(seed, 8) * 40, S = (k, p = 0) => Math.sin(q * k + p);
+      let a = 0, b = 0, lean = 0, turn = 0, hop = 0, tool = null;
+      switch (kind) {
+        case 'visser': b = 1.35 + .07 * S(15); a = .85 + .08 * S(1.1); lean = -.13 + .03 * S(1.3); tool = Iron; break;
+        case 'marteler': b = 1.1 + Math.abs(S(3)); a = .7; lean = -.08 - .05 * Math.abs(S(3, 1.2)); tool = Iron; break;
+        case 'contrôler': a = 1.2; b = 1.3 + .12 * S(5); turn = .55 * S(.8); tool = Paper; break;
+        case 'polir': a = 1.25 + .35 * S(3.6); b = 1.25 + .35 * S(3.6, 1.6); lean = -.17 + .05 * S(1.8); break;
+        case 'guider': b = 2.6 + .3 * S(4.4); a = .15 + .1 * S(1.2); turn = .25 * S(.9); break;
+        case 'porter': a = b = 1.5 + .45 * S(1.5); lean = -.02 - .08 * S(1.5); tool = Orange; break;
+        case 'téléphoner': b = 2 + .08 * S(1.7); a = .12 * S(1.1); turn = .3 * S(.6); lean = .02 * S(1.1); tool = Slate; break;
+        case 'consulter': a = S(.55) > 0 ? 1.45 : .15 + .1 * S(2); b = .12 * S(1.3); lean = -.03 + .03 * S(.9); turn = .2 * S(.5, 1); break;
+        case 'attendre': a = b = -.55 + .06 * S(1.4); lean = .04 + .035 * S(1.2); turn = .35 * S(.45); break;
+        case "s'étirer": { const u = Math.max(0, S(.7)); a = b = 2.9 * u * u; lean = .07 * u; turn = .15 * S(.5); break; }
+        case 'regarder': a = .1 * S(1.6); b = -.1 * S(1.6); turn = .75 * S(.7); hop = .015 * Math.max(0, S(2.1)); break;
+        case 'parler': b = .9 + .45 * S(2.9); a = .45 + .35 * S(2.1, 1); lean = -.04 + .03 * S(1.7); turn = .12 * S(1.1); break;
+        case 'taper': a = 1.3 + .1 * S(11); b = 1.3 + .1 * S(13, 1); lean = -.07 + .02 * S(.9); turn = .15 * S(.5); break;
+        case 'saluer': b = 2.5 + .35 * S(6); a = .1 * S(1.5); hop = .04 * Math.max(0, S(4)); break;
+      }
+      const c = Math.cos(turn), d = Math.sin(turn);
+      Models.drawPerson(this.gl, this.models, look, x, y, z, dx * c - dz * d, dz * c + dx * d, 0, Object.assign({ left: a, right: b, lean, hop, tool }, o));
+    }
+    manner(id) { if (this.manners.size > 300) this.manners.clear(); if (!this.manners.has(id)) this.manners.set(id, this.lastManner = (this.lastManner + 1 + id % 3) % Waiters.length); return this.manners.get(id); }
+    driver(c) { return this.drivers.has(c.id) ? this.drivers.get(c.id) : (c.buyer || 0) % 997; }
+    // La remise des clés : la portière s'ouvre à l'arrêt, le client monte, elle se referme, la voiture part.
+    boarding(g, c, p, t, dt) {
+      const gl = this.gl, m = this.models;
+      if (this.handed !== c.id) { this.handed = c.id; this.ajar = 0; }
+      const left = (c.until - g.tick - t + 1) / 15;                                                           // ouverte le temps de monter, puis refermée avant le départ
+      this.ajar = clamp01(this.ajar + (c.until && left < .56 ? -dt / .24 : dt / .16));
+      Models.drawDoor(gl, m, c, p.x, ROAD, p.z, p.dx, p.dz, this.ajar * this.ajar * (3 - 2 * this.ajar));
+      if (!c.until) return;
+      const q = Math.min(1, (1 - left) * 2.2);                          // le temps de s'asseoir
+      if (q < 1) Models.drawPerson(gl, m, this.driver(c), p.x + .1 * (1 - q) + p.dx * -.3 * q, .1 + .1 * Math.sin(q * Math.PI), p.z + .8 - .72 * q, 0, -1, q * .8, { moving: true });
+      else if (!(c.parts & 32)) Models.drawDriver(gl, m, this.driver(c), p.x, ROAD, p.z, p.dx, p.dz);
+    }
+
     // Les postes au travail.
     work(g, i, f, time, dt, o) {
       const gl = this.gl, m = this.models, st = g.state.facilities[i], n = g.slots(i), color = this.colors[i], bay = this.site.bay, dir = f.dir, y = .06;
       const crew = Math.min(n * 2, n - 1 + st.speed);
       for (let k = 0; k < n; k++) {
-        const c = g.taken[i][k], on = !!c && c.phase === 'work' && g.tick < c.until, p = on ? Math.min(1, (g.tick - c.since) / Math.max(1, c.until - c.since)) : 0, z = f.z + k * bay, x = f.x, beat = Math.sin(time * 9 + k * 2);
+        const c = g.taken[i][k], on = !!c && c.phase === 'work' && g.tick < c.until, p = on ? Math.min(1, (g.tick - c.since) / Math.max(1, c.until - c.since)) : 0, z = f.z + k * bay, x = f.x;
         const spark = (sx, sy, sz, tint, rate = 9) => { if (on && o.particles && Math.random() < dt * rate) this.spark(sx, sy, sz, tint); };
         if (f.id === 'chassis' || f.id === 'carrosserie' || f.id === 'vitrages') {
           const arms = f.id === 'vitrages' ? [-.95] : [-.95, .95];
@@ -338,7 +414,7 @@ var Usine = Usine || {};
         }
         for (let j = 0; j < 2; j++) if (k + j * n < crew) {
           const px = x + (j ? 1.78 : -1.78) * dir, pz = z + (f.id === 'soufflerie' ? .85 : 1.0);
-          Models.drawPerson(gl, m, i * 37 + k * 11 + j * 5, px, .08, pz, (j ? -1 : 1) * dir * .75, -.66, 0, { shirt: color, pants: [.25, .3, .38], helmet: f.id === 'peinture' ? [1, 1, 1] : [1, .78, .2], lean: on ? -.1 + beat * .07 : 0, hop: on ? 0 : Math.max(0, Math.sin(time * 2 + k)) * .02 });
+          this.body(i * 37 + k * 11 + j * 5, px, .08, pz, (j ? -1 : 1) * dir * .75, -.66, on || this.still ? Trades[(k * 2 + j + i) % Trades.length] : Pauses[(k * 2 + j + i) % Pauses.length], i * 101 + k * 13 + j * 7, time, { shirt: color, pants: [.25, .3, .38], helmet: f.id === 'peinture' ? [1, 1, 1] : [1, .78, .2] });
         }
       }
       if (f.id === 'chassis' && o.particles && Math.random() < dt * 1.6) { const l = g.level(i); this.puff(f.x - 3.4 + Math.floor(Math.random() * Math.min(3, l)) * .95, 4.6, f.z + this.depth[i] + 2.1, [.95, .95, .93], .5, 0, .9); }
@@ -348,7 +424,7 @@ var Usine = Usine || {};
       const gl = this.gl, m = this.models, n = g.slots(i);
       for (let j = 0; j < n; j++) {
         const v = g.taken[i][j], busy = v && v.phase === 'desk', [x] = g.layout.desk(j);
-        Models.drawPerson(gl, m, 401 + j * 13, x - .1, .1, -13.75, 0, -1, 0, { shirt: this.colors[i], pants: [.2, .24, .3], lean: busy ? Math.sin(time * 4 + j) * .05 : 0 });
+        this.body(401 + j * 13, x - .1, .1, -13.75, 0, -1, busy || this.still ? j % 2 ? 'taper' : 'parler' : Pauses[j * 2 % Pauses.length], 700 + j * 17, time, { shirt: this.colors[i], pants: [.2, .24, .3] });
       }
       (this.plates || []).forEach(([x, z], k) => {
         const a = time * .35 + k * 1.7, parts = g.state.facilities.reduce((q, f, j) => j < g.line && f.level ? q | 1 << j : q, 0);
@@ -359,10 +435,17 @@ var Usine = Usine || {};
     track(g, i, time) {
       const gl = this.gl, m = this.models, st = g.state.facilities[i], [gx, gz] = this.loop.point(28.2);
       const go = st.runUntil && g.tick - st.runFrom < 60;
-      Models.drawPerson(gl, m, 77, gx - 2.6, .08, gz - 1.1, 1, .4, 0, { shirt: [1, 1, 1], hop: go ? Math.abs(Math.sin(time * 9)) * .15 : 0 });
+      this.body(77, gx - 2.6, .08, gz - 1.1, 1, .4, go || this.still ? 'guider' : 'regarder', 77, time, { shirt: [1, 1, 1] });
       gl.put(m.chip, gx - 2.45, 1.5 + (go ? Math.sin(time * 14) * .25 : 0), gz - 1.1, 1, 0, go ? [.2, .75, .35] : [.9, .2, .2], .34, .26);
-      for (let k = 0; k < Math.min(st.speed + 1, 6); k++) Models.drawPerson(gl, m, 500 + k * 17, -66 + k * 1.7, .08, 13.2 - (k % 2) * .9, .2, -1, 0, { shirt: this.colors[i], helmet: [.95, .95, .95], pants: [.2, .24, .3] });
-      if (this.crowd) for (let k = 0; k < this.crowd.len * 1.5; k++) { const r = k % 4, x = -60 - this.crowd.len / 2 + .5 + noise(k, 3) * (this.crowd.len - 1); Models.drawPerson(gl, m, k * 29 + 3, x, .5 + r * .5, 28.6 + r * .95, 0, -1, 0, { hop: st.runUntil ? Math.max(0, Math.sin(time * 6 + k * 1.3)) * .16 : 0 }); }
+      for (let k = 0; k < Math.min(st.speed + 1, 6); k++) this.body(500 + k * 17, -66 + k * 1.7, .08, 13.2 - (k % 2) * .9, .2, -1, st.runUntil && !this.still ? Pauses[k % Pauses.length] : Trades[k % Trades.length], 500 + k, time, { shirt: this.colors[i], helmet: [.95, .95, .95], pants: [.2, .24, .3] });
+      // Dans la tribune, pas de spectateurs sortis de nulle part : les équipes de l'usine en pause, par couleur d'atelier.
+      if (this.crowd) {
+        const len = this.crowd.len; let teams = 0; for (let j = 0; j < g.line; j++) if (g.level(j)) teams++;
+        for (let k = 0; k < len * .9; k++) {
+          const r = k % 4, x = -60 - len / 2 + .7 + (Math.floor(k / 4) + .5 * (r % 2)) * 4 * (len - 1.4) / (len * .9);
+          this.body(k * 29 + 3, x, .5 + r * .5, 28.6 + r * .95, 0, -1, st.runUntil && !this.still ? ['saluer', "s'étirer", 'regarder'][(k + r) % 3] : Pauses[(k + r) % Pauses.length], 900 + k, time, { shirt: this.colors[Math.floor(k * 5 / 4) % Math.max(1, teams)], pants: [.2, .24, .3], helmet: k % 3 ? undefined : [1, .78, .2] });
+        }
+      }
     }
 
     // Chantiers : grue, caisses, cônes. Le bâtiment n'apparaît que terminé.
@@ -373,7 +456,7 @@ var Usine = Usine || {};
         gl.put(m.cable, x + Math.cos(a) * 2.6, 2.6, z + Math.sin(a) * 2.6, 1, 0, null, 1, 2.4); gl.put(m.crate, x + Math.cos(a) * 2.6, 2.1, z + Math.sin(a) * 2.6, 1, 0);
         for (let k = 0; k < 4; k++) gl.put(m.cone, x - w / 2 + k * w / 3, .07, z - 1.9, 1, 0);
         gl.put(m.crate, x + 1.5, .06, z - .4, .9, .4); gl.put(m.crate, x + 1.5, .6, z - .4, .8, -.5, null, .8);
-        for (let k = 0; k < 2; k++) Models.drawPerson(gl, m, 91 + k * 8, x - 1.5 + k * 3.6, .08, z - 1.2, k ? -1 : 1, 0, 0, { helmet: [1, .75, .15], shirt: [1, .5, .15], hop: Math.abs(Math.sin(time * 5 + k)) * .06 });
+        for (let k = 0; k < 2; k++) this.body(91 + k * 8, x - 1.5 + k * 3.6, .08, z - 1.2, k ? -1 : 1, 0, k ? 'guider' : 'marteler', 91 + k, time, { helmet: [1, .75, .15], shirt: [1, .5, .15] });
       };
       this.site.facilities.forEach((f, i) => { if (!g.building(i)) return; const z = f.role === 'showroom' ? f.z + 6 : f.role === 'batch' ? 20.5 : f.z + (g.level(i) ? this.depth[i] + 1.4 : 4); if (near(f.x, z)) crane(f.role === 'batch' ? -55 : g.level(i) ? f.x + 3.3 : f.x, z, 5); });
       if (g.state.parkingAt) crane(1 + Math.min(20, g.stallCount) * this.site.parking.stall + 1.5, -12, 4);
@@ -445,7 +528,7 @@ var Usine = Usine || {};
       const f = this.site.facilities[i], L = s.facilities[i].level, on = g.building(i), box = (x, z0, z1, y = 0) => [[f.x - x, y, f.z + z0], [f.x + x, y, f.z + z0], [f.x - x, y, f.z + z1], [f.x + x, y, f.z + z1]];
       const [cx, cy, cz] = this.crest(g, i), dial = on ? [[cx - 1, cy + (L ? 2.4 : 1.3), cz], [cx + 1, cy + (L ? 2.4 : 1.3), cz]] : [];
       if (f.role === 'batch') return (L ? [[-80, 0, 4.5], [-44, 0, 4.5], [-80, 0, 26], [-44, 0, 26], [-75.5, 4, 14], [-62, 5.4, 15]] : on ? [[-61, 0, 17], [-49, 0, 17], [-61, 0, 24], [-49, 0, 24]] : box(9.3, -1.5, 7)).concat(dial);
-      if (f.role === 'showroom') { const h = 3 + L * .16; return box(6.9, -4.4, 4.5).concat(box(6.9, 3, 4.4, h + .2), box(3.5, 3.1, 3.3, h + (L > 4 ? 2.2 : 1.5)), on ? [[f.x + 5.9, 6, f.z + 6]] : [], dial); }
+      if (f.role === 'showroom') { const h = 3 + L * .16; return box(6.9, -4.4, 4.5).concat(box(6.9, 3, 4.4, h + .2), box(5.4, 2.8, 3, h + (L > 4 ? 2.5 : 1.9)), on ? [[f.x + 5.9, 6, f.z + 6]] : [], dial); }
       if (!L) return box(4.8, -1.5, 7).concat(box(4, 5, 6, 1.6), on ? [[f.x - 2.7, 5.6, f.z + 4], [f.x + 2.7, 5.6, f.z + 4]] : [], dial);
       const back = this.depth[i] + .2, d = 2.7 + L * .12, h = 2.1 + L * .26;
       return box(4.8, -1.6, back + d).concat(box(4.5, back, back + d, h + .4), box(3.9, back + d / 2, back + d / 2, h + (L > 4 ? 2.8 : 2.3)), on ? [[f.x + 5.9, 5.6, f.z + this.depth[i] + 1.4]] : [], dial);
@@ -454,7 +537,7 @@ var Usine = Usine || {};
     crest(g, i) {
       const f = this.site.facilities[i], L = g.level(i);
       if (f.role === 'batch') return [-55, 5.6, 20.5];
-      if (f.role === 'showroom') return [f.x, 3 + L * .16 + 1.6, f.z + 3.2];
+      if (f.role === 'showroom') return [f.x, 3 + L * .16 + 1.9, f.z + 2.9];
       return L ? [f.x, 2.1 + L * .26 + .75 + L * .1, f.z + this.depth[i] + 1.6 + L * .06] : [f.x, 5.6, f.z + 4];
     }
     anchor(g, i) {

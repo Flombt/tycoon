@@ -5,12 +5,12 @@ using System.Linq;
 namespace Vallee
 {
     // Les noms sont ceux de la sauvegarde web : une partie se lit des deux côtés.
-    public enum Phase { marche, file, acces, assis, usage, sortie, pause, trottoir, parking, navette }
+    public enum Phase { marche, file, retrait, acces, assis, usage, sortie, pause, trottoir, parking, navette }
     public enum CarPhase { arrive, garee, part }
 
     public sealed class Visitor
     {
-        public long id, until, since, ticket;
+        public long id, until, since, born, ticket;
         public int look, goal, slot, level, from, to, epoch, wants, tries, next, done, tree;
         public long car;
         public double fare, along, aside, walked, hunger, thirst, relief, mood;
@@ -22,10 +22,11 @@ namespace Vallee
     }
     public sealed class Car
     {
-        public long id, since, until, nextDrop;
-        public int stall, look, group, toDrop, away, trees, kind = -1;
+        public long id, since, until, nextDrop, homeAt;   // homeAt : fin de la visite, -1 dans une partie d'avant les visites bornées
+        public int stall, look, group, toDrop, away, trees, wants, kind = -1;
         public bool net;
         public CarPhase phase;
+        public double door = -1;      // portière entrouverte : jamais enregistré, View/World.cs
     }
     public sealed class Works
     {
@@ -45,6 +46,10 @@ namespace Vallee
         public double coins, earned, lastUtc, served, trees, lost, full, rating = .45;
         public int season, zones = 1, goal, parkingLevel = 1, shuttleLevel = 1, hint, delivered, returned;
         public uint seed = 2463534242;
+        public bool opening = true, busSkips = true, dated;      // dated : partie d'avant les visites bornées, jamais enregistré
+        public long openedAt, carAt, busTurn, nextBusArrival = Session.BUS_GAP;
+        public double turnover;
+        public int busLoad;
         public double[] income = new double[Session.BUCKETS];
         public Wallet wallet = new Wallet();
         public List<Visitor> visitors = new List<Visitor>();
@@ -60,6 +65,7 @@ namespace Vallee
     public sealed partial class Session
     {
         public const int HZ = 30, BUCKETS = 12, BUCKET = 10 * HZ, DEPART = -1, STROLL = -2, WELCOME = -3, EXCURSION = -2, TRAVEL = 6 * HZ;
+        public const int BUS_GAP = 180 * HZ;                      // la navette dépose au plus une fois toutes les trois minutes
         public const double STEP = 1.0 / HZ, PITCH = .72;
         public static long Ticks(double s) => Math.Max(1, (long)Js.Round(s * HZ));
 
@@ -83,7 +89,7 @@ namespace Vallee
         public readonly int gate;
         public readonly List<Visitor> waiting = new List<Visitor>();
         public int openings;
-        public bool unlimited, showcase;
+        public bool unlimited, showcase, closed;                   // closed : entrées fermées, plus personne n'arrive, chacun finit sa visite
         public double reach = 55;
         public bool[] walked;
         public List<int> pauses = new List<int>();
@@ -117,12 +123,11 @@ namespace Vallee
             Pave();
             Restore();
             Survey();
-            if (saved == null) Warm();
         }
 
         public static State Fresh(Site site) => new State
         {
-            schema = site.schema, site = site.id, coins = site.startingCoins, nextCarAt = HZ / 2,
+            schema = site.schema, site = site.id, coins = site.startingCoins, 
             facilities = site.facilities.Select(f => new Works { id = f.id, level = f.openLevel }).ToArray()
         };
 
@@ -135,19 +140,21 @@ namespace Vallee
                 .Put("nextVisitor", s.nextVisitor).Put("nextCar", s.nextCar).Put("served", s.served).Put("trees", s.trees).Put("lost", s.lost).Put("full", s.full).Put("season", s.season)
                 .Put("zones", s.zones).Put("goal", s.goal).Put("parkingLevel", s.parkingLevel).Put("shuttleLevel", s.shuttleLevel).Put("parkingAt", s.parkingAt).Put("shuttleAt", s.shuttleAt)
                 .Put("nextCarAt", s.nextCarAt).Put("boostThrough", s.boostThrough).Put("seed", s.seed).Put("rating", s.rating).Put("hint", s.hint).Put("name", s.name)
-                .Put("coachArrival", s.coachArrival).Put("coachEnd", s.coachEnd).Put("nextPassenger", s.nextPassenger).Put("delivered", s.delivered).Put("returned", s.returned).Put("income", s.income);
+                .Put("coachArrival", s.coachArrival).Put("coachEnd", s.coachEnd).Put("nextPassenger", s.nextPassenger).Put("delivered", s.delivered).Put("returned", s.returned)
+                .Put("opening", s.opening).Put("openedAt", s.openedAt).Put("carAt", s.carAt).Put("turnover", s.turnover).Put("busTurn", s.busTurn).Put("busLoad", s.busLoad).Put("busSkips", s.busSkips)
+                .Put("nextBusArrival", s.nextBusArrival).Put("income", s.income);
             s.wallet.Write(w);
             w.Open("visitors", '[');
             foreach (var v in s.visitors)
                 w.Open().Put("id", v.id).Put("look", v.look).Put("car", v.car).Put("goal", v.goal).Put("slot", v.slot).Put("level", v.level).Put("from", v.from).Put("to", v.to).Put("epoch", v.epoch)
-                    .Put("fare", v.fare).Put("wants", v.wants).Put("tries", v.tries).Put("next", v.next).Put("done", v.done).Put("until", v.until).Put("since", v.since).Put("ticket", v.ticket)
+                    .Put("fare", v.fare).Put("wants", v.wants).Put("tries", v.tries).Put("next", v.next).Put("done", v.done).Put("until", v.until).Put("since", v.since).Put("born", v.born).Put("ticket", v.ticket)
                     .Put("phase", v.phase.ToString()).Put("along", v.along).Put("aside", v.aside).Put("walked", v.walked).Put("hunger", v.hunger).Put("thirst", v.thirst).Put("relief", v.relief)
                     .Put("mood", v.mood).Put("tree", v.tree).Put("net", v.net).Put("paid", v.paid).Put("leaving", v.leaving).Put("refused", v.refused).Close();
             w.Close(']').Open("cars", '[');
             foreach (var c in s.cars)
             {
                 w.Open().Put("id", c.id).Put("stall", c.stall).Put("look", c.look).Put("group", c.group).Put("toDrop", c.toDrop).Put("away", c.away).Put("trees", c.trees)
-                    .Put("phase", c.phase.ToString()).Put("since", c.since).Put("until", c.until).Put("nextDrop", c.nextDrop);
+                    .Put("phase", c.phase.ToString()).Put("since", c.since).Put("until", c.until).Put("nextDrop", c.nextDrop).Put("wants", c.wants).Put("homeAt", c.homeAt);
                 if (c.kind >= 0) w.Put("kind", c.kind).Put("net", c.net);
                 w.Close();
             }
@@ -168,11 +175,13 @@ namespace Vallee
                 zones = n.Int("zones"), goal = n.Int("goal"), parkingLevel = n.Int("parkingLevel"), shuttleLevel = n.Int("shuttleLevel"), parkingAt = n.Long("parkingAt"), shuttleAt = n.Long("shuttleAt"),
                 nextCarAt = n.Long("nextCarAt"), boostThrough = n.Long("boostThrough"), seed = (uint)n.Long("seed"), rating = n.Num("rating"), hint = n.Int("hint"), name = n.Str("name"),
                 coachArrival = n.Long("coachArrival"), coachEnd = n.Long("coachEnd"), nextPassenger = n.Long("nextPassenger"), delivered = n.Int("delivered"), returned = n.Int("returned"),
+                dated = !n.Has("opening"),
                 income = n.Nums("income").ToArray(), wallet = Wallet.Read(n.Obj("wallet")),
                 visitors = n.List("visitors").Select(v => new Visitor
                 {
                     id = v.Long("id"), look = v.Int("look"), car = v.Long("car"), goal = v.Int("goal"), slot = v.Int("slot"), level = v.Int("level"), from = v.Int("from"), to = v.Int("to"), epoch = v.Int("epoch"),
                     fare = v.Num("fare"), wants = v.Int("wants"), tries = v.Int("tries"), next = v.Int("next"), done = v.Int("done"), until = v.Long("until"), since = v.Long("since"), ticket = v.Long("ticket"),
+                    born = v.Has("born") ? v.Long("born") : n.Long("tick"),             // partie d'avant les visites bornées : leur temps commence maintenant
                     phase = Named<Phase>(v.Str("phase")), along = v.Num("along"), aside = v.Num("aside"), walked = v.Num("walked"), hunger = v.Num("hunger"), thirst = v.Num("thirst"), relief = v.Num("relief"),
                     mood = v.Num("mood"), tree = v.Int("tree"), net = v.Bool("net"), paid = v.Bool("paid"), leaving = v.Bool("leaving"), refused = v.Bool("refused")
                 }).ToList(),
@@ -180,6 +189,7 @@ namespace Vallee
                 {
                     id = c.Long("id"), stall = c.Int("stall"), look = c.Int("look"), group = c.Int("group"), toDrop = c.Int("toDrop"), away = c.Int("away"), trees = c.Int("trees"),
                     phase = Named<CarPhase>(c.Str("phase")), since = c.Long("since"), until = c.Long("until"), nextDrop = c.Long("nextDrop"),
+                    wants = c.Has("homeAt") ? c.Int("wants") : 0, homeAt = c.Has("homeAt") ? c.Long("homeAt") : -1,
                     kind = c.Has("kind") ? c.Int("kind") : -1, net = c.Has("net") && c.Bool("net")
                 }).ToList(),
                 facilities = n.List("facilities").Select(f => new Works
@@ -188,40 +198,16 @@ namespace Vallee
                     boardAt = f.Long("boardAt"), runUntil = f.Long("runUntil"), lanes = f.Longs("lanes").ToArray(), sales = f.Nums("sales").ToArray(), draining = f.Bool("draining")
                 }).ToArray()
             };
+            if (!s.dated)
+            {
+                s.opening = n.Bool("opening"); s.openedAt = n.Long("openedAt"); s.carAt = n.Long("carAt"); s.turnover = n.Num("turnover");
+                s.busTurn = n.Long("busTurn"); s.busLoad = n.Int("busLoad"); s.busSkips = n.Bool("busSkips"); s.nextBusArrival = n.Long("nextBusArrival");
+            }
             return new Session(site, s);
         }
         static E Named<E>(string text) where E : struct => Enum.TryParse(text, out E e) && Enum.IsDefined(typeof(E), e) ? e : throw new FormatException("Sauvegarde incompatible · étape « " + text + " »");
 
-        // La mise en place de la foule n'est pas du temps joué : ni bonus consommé, ni objectif, ni son. Elle se prolonge
-        // jusqu'à une première image vivante : un visiteur qui coupe son sapin et une voiture qui roule, ensemble.
-        bool warming;
-        void Warm()
-        {
-            var s = state;
-            long left = BoostLeft;
-            s.boostThrough = 0;
-            warming = true;
-            for (int i = (int)site.warmSeconds * HZ; i > 0; i--) Step();
-            for (int i = 180 * HZ; i > 0 && !Lively(); i--) Step();
-            warming = false;
-            s.boostThrough = left == 0 ? 0 : s.tick + left;
-            s.coins = site.startingCoins;
-            s.earned = s.served = s.trees = s.full = s.lost = 0;
-            s.goal = 0;
-            Array.Clear(s.income, 0, BUCKETS);
-            foreach (var f in s.facilities) { f.served = 0; Array.Clear(f.sales, 0, BUCKETS); }
-        }
-
-        // Vrai si, pendant les trois prochaines secondes, une activité tourne et une voiture roule devant l'entrée.
-        public bool Lively()
-        {
-            var s = state;
-            long end = s.tick + 3 * HZ;
-            if (!s.visitors.Any(v => v.phase == Phase.usage && v.goal != gate && v.until > end)) return false;
-            bool Seen(Car c, long tick) { double x = CarPose(c, tick * STEP).at.x; return x > -12 && x < 8; }
-            return s.cars.Any(c => c.phase != CarPhase.garee && c.until > end && Seen(c, s.tick) && Seen(c, s.tick + HZ) && Seen(c, s.tick + 2 * HZ) && Seen(c, end));
-        }
-
+        // Une partie neuve et un nouvel hiver ouvrent prêts et vides : rien n'est joué d'avance, la première voiture est déjà en route.
         // Tout construit et amélioré, pour regarder la fin du jeu. N'est jamais enregistré.
         public static Session Complete(Site site, int seconds = 240)
         {
@@ -292,7 +278,7 @@ namespace Vallee
         }
         public void On(Action<News> f) => listeners.Add(f);
         public void Silence() => listeners.Clear();
-        void Raise(News e) { if (warming) return; foreach (var f in listeners) f(e); }
+        void Raise(News e) { foreach (var f in listeners) f(e); }
         public long Tick => state.tick;
 
         public void Step()
@@ -313,7 +299,6 @@ namespace Vallee
             int keep = 0;
             for (int i = 0; i < all.Count; i++) { var v = all[i]; if (Advance(v)) all[keep++] = v; }
             all.RemoveRange(keep, all.Count - keep);
-            if (warming) return;
             if (s.tick % HZ == 0) Goals();
             if (s.tick % (120 * HZ) == 0) s.wallet.SampleIncome(Math.Floor(IncomePerMinute), MinuteFloor);
         }
@@ -357,7 +342,7 @@ namespace Vallee
             {
                 double appeal = 0;
                 for (int i = 0; i < state.facilities.Length; i++) { var f = state.facilities[i]; if (f.level > 0) appeal += site.facilities[i].appeal * (1 + .15 * (f.level - 1)); }
-                return (1 + site.appealGain * appeal) * (.65 + .5 * state.rating);
+                return (1 + site.arrival.appealGain * appeal) * (.65 + .5 * state.rating);
             }
         }
 
@@ -401,17 +386,18 @@ namespace Vallee
             s.facilities = fresh.facilities;
             s.zones = s.parkingLevel = s.shuttleLevel = 1;
             s.parkingAt = s.shuttleAt = 0;
-            s.nextCarAt = s.tick + HZ;
+            s.nextCarAt = s.tick;
+            s.opening = s.busSkips = true;
+            s.openedAt = s.nextCar;
+            s.turnover = 0;
+            s.busTurn = s.busLoad = 0;
+            s.nextBusArrival = s.tick + BUS_GAP;
             offered = null;                         // un prix montré l'hiver passé ne vaut plus
             s.visitors.Clear();
             s.cars.Clear();
             Array.Clear(s.income, 0, BUCKETS);
             Restore();
             Survey();
-            double served = s.served, trees = s.trees, earned = s.earned;
-            int goal = s.goal;
-            Warm();
-            s.served = served; s.trees = trees; s.earned = earned; s.goal = goal;
             s.wallet.queue = pending;
             Raise(new News { kind = "saison", index = s.season });
             return true;
@@ -499,7 +485,7 @@ namespace Vallee
             carById = new Dictionary<long, Car>();
             foreach (var c in s.cars)
             {
-                Need(Lot(s.parkingLevel).ContainsKey(c.stall) && !away.ContainsKey(c.id), "voiture");
+                Need(stalls.ContainsKey(c.stall) && !away.ContainsKey(c.id), "voiture");     // une place ouverte dans l'ancien ordre sert jusqu'au départ de sa voiture
                 away[c.id] = 0;
                 carById[c.id] = c;
             }
@@ -515,6 +501,7 @@ namespace Vallee
                 if (v.car >= 0) { Need(away.ContainsKey(v.car), "voiture du visiteur"); away[v.car]++; }
                 Need(v.phase != Phase.trottoir && v.phase != Phase.parking || v.car >= 0, "piéton du parking");
                 if (v.phase == Phase.trottoir) waiting.Add(v);
+                if (v.phase == Phase.retrait) Need(v.goal >= 0 && v.leaving, "file quittée");
                 if (v.next >= 0) { Need(s.facilities[v.next].level > 0, "place promise"); reserved[v.next]++; }
                 if (v.goal < 0) continue;
                 if (v.phase == Phase.sortie) Need(v.level > 0 && v.level <= site.facilities[v.goal].levels.Length && v.slot >= 0 && v.slot < site.facilities[v.goal].levels[v.level - 1].slots, "sortie");
@@ -533,9 +520,32 @@ namespace Vallee
             if (s.coachArrival > 0) Need(s.wallet.queue + s.delivered == Wallet.CoachSize, "excursion");
             else Need(s.coachEnd == 0 && passengers == 0, "retour du traîneau");
             foreach (var c in s.cars) c.away = away[c.id];   // la voiture attend ceux qui l'ont vraiment quittée
+            Upgrade();
             foreach (var l in lines) ByTicket(l);
             ByTicket(waiting);
             Array.Clear(rates, 0, rates.Length);
+        }
+        // Une partie d'avant le 1er janvier 2027 n'a ni fin de visite ni navette décidée à chaque tour. Ceux qui sont là gardent leur place
+        // et reçoivent une fin échelonnée ; la navette déjà en route finit son arrêt comme elle l'avait commencé.
+        static readonly int[] OLD_SEATS = { 0, 4, 6, 6, 8, 8, 10, 10, 12, 12 };
+        void Upgrade()
+        {
+            var s = state;
+            foreach (var c in s.cars) if (c.homeAt < 0) { c.wants = 0; c.homeAt = c.phase == CarPhase.garee ? Math.Max(c.since + Ticks(Budget(c.id)), s.tick + Ticks(30 + c.id * 37 % 36 * 4)) : 0; }
+            if (!s.dated) return;
+            s.dated = false;
+            // L'arrêt dure plus longtemps qu'avant : la navette à quai ou en route vers l'ouest garde son heure de départ.
+            var bus = ShuttleSpec;
+            long t = s.tick - s.shuttleAt, period = Ticks(bus.shuttleSeconds);
+            if (bus.shuttleSeats > 0 && t >= 0 && t % period < period - Ticks(busIn.seconds))
+                s.shuttleAt -= Ticks(Stay(bus)) - Ticks(Math.Max(3.5, OLD_SEATS[s.shuttleLevel - 1] * .6 + 1.2));
+            s.opening = s.busSkips = false;
+            s.openedAt = 0;
+            s.carAt = s.tick;
+            s.turnover = 0;
+            s.busTurn = Turn(s.tick);
+            s.busLoad = bus.shuttleSeats;
+            s.nextBusArrival = s.tick + BUS_GAP;
         }
         static void ByTicket(List<Visitor> l) { var sorted = l.OrderBy(v => v.ticket).ToArray(); l.Clear(); l.AddRange(sorted); }
 

@@ -342,7 +342,7 @@ def _frame(world, cfg, frame):
             else:
                 issue("SOL", o.name, "Objet en dessous du sol", min(o.points,key=lambda p:p.z),
                       f"Enfoncement de {depth*100:.2f} cm", "IMPORTANT",
-                      "Confirmer l’ancrage ou revoir la cote après accord.")
+                      "Confirmer l’ancrage ou revoir la cote.")
         for axis in (0,1):
             extent = footprint[axis]*.5
             v = max(o.points, key=lambda p:abs(p[axis]-origin[axis]))
@@ -372,7 +372,7 @@ def _frame(world, cfg, frame):
         if hidden:
             issue("CACHE", name, f"{hidden} entièrement dans une coque fermée", pts[0],
                   "100 % des sommets intérieurs, aucune intersection de surfaces", "IMPORTANT",
-                  "Vérifier la fonction de la pièce et demander accord avant tout retrait.")
+                  "Vérifier la fonction de la pièce avant tout retrait.")
             continue
         rule = next((r for r in rules if r["kind"]=="joint" and
                      set(r["objects"])=={a.name,b.name} and category=="traversée" and
@@ -383,7 +383,7 @@ def _frame(world, cfg, frame):
             continue
         issue("TRAVERSEE",name,"Intersection de surfaces à examiner",pts[0],
               f"{raw} couples de triangles BVH, {cuts} coupes franches", "IMPORTANT",
-              "Examiner la jonction puis demander accord pour toute modification.", category=="ambigu")
+              "Examiner la jonction puis la corriger dans le gabarit.", category=="ambigu")
 
     direct = sorted(supports)
     todo = list(supports)
@@ -438,7 +438,7 @@ def _frame(world, cfg, frame):
             if gap < -tol-EPS:
                 issue("PASSAGE", name, "Obstacle dans le gabarit du visiteur",dist[1],
                       f"Marge de {100*gap:.2f} cm pour un rayon de {100*radius:.1f} cm",
-                      "BLOQUANT", "Confirmer le gabarit et ajuster le trajet après accord.")
+                      "BLOQUANT", "Confirmer le gabarit et ajuster le trajet.")
             elif gap <= tol+EPS:
                 issue("MARGE", name, "Passage tangent au gabarit du visiteur", dist[1],
                       f"Marge latérale de {round(100*gap,2)+0:.2f} cm pour un rayon de {100*radius:.1f} cm",

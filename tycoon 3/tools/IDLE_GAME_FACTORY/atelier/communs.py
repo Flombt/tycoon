@@ -9,25 +9,52 @@ POSES.update(
     bouee=dict(LegL=(-78, 0, -8), LegR=(-78, 0, 8), ShinL=(30, 0, 0), ShinR=(30, 0, 0), Chest=(-30, 0, 0), ShoulderL=(-20, 48, 0), ShoulderR=(-20, -48, 0), ElbowL=(-30, 0, 0), ElbowR=(-30, 0, 0)),
     allonge=dict(LegL=(-86, 0, -4), LegR=(-86, 0, 4), ShinL=(4, 0, 0), ShinR=(4, 0, 0), Chest=(-40, 0, 0), ShoulderL=(-150, 0, 38), ShoulderR=(-20, 0, 6), ElbowL=(-95, 0, 0), ElbowR=(-30, 0, 0)),
     pilote=dict(LegL=(-80, 0, -6), LegR=(-80, 0, 6), ShinL=(38, 0, 0), ShinR=(38, 0, 0), ShoulderL=(-62, 0, 4), ShoulderR=(-62, 0, -4), ElbowL=(-24, 0, 0), ElbowR=(-24, 0, 0)),
+    tribune=dict(LegL=(-86, 0, -7), LegR=(-86, 0, 7), ShinL=(80, 0, 0), ShinR=(80, 0, 0), ShoulderL=(-34, 0, 3), ShoulderR=(-34, 0, -3), ElbowL=(-34, 0, 0), ElbowR=(-34, 0, 0), Chest=(5, 0, 0)),
+    applaudit=dict(ShoulderL=(-62, 0, 12), ShoulderR=(-62, 0, -12), ElbowL=(-58, 0, 24), ElbowR=(-58, 0, -24)),
+    acclame=dict(ShoulderL=(-158, 0, 40), ShoulderR=(-158, 0, -40), ElbowL=(-16, 0, 0), ElbowR=(-16, 0, 0), Neck=(-12, 0, 0)),
+    agite=dict(LegL=(-86, 0, -7), LegR=(-86, 0, 7), ShinL=(80, 0, 0), ShinR=(80, 0, 0), ShoulderL=(-34, 0, 3), ElbowL=(-34, 0, 0), ShoulderR=(-172, 0, -8), ElbowR=(-8, 0, 0)),
     cavalier=dict(LegL=(-48, 0, -26), LegR=(-48, 0, 26), ShinL=(52, 0, 0), ShinR=(52, 0, 0), ShoulderL=(-50, 0, 4), ShoulderR=(-50, 0, -4), ElbowL=(-40, 0, 0), ElbowR=(-40, 0, 0)))
+
+
+def _carrosserie(profil, demi, m, biseau=.07, flanc=None):
+    """caisse d'un seul tenant : profil (y, z) extrudé en largeur, arêtes hautes et basses adoucies, bas de caisse resserré"""
+    n = len(profil); cy = sum(q[0] for q in profil) / n; cz = sum(q[1] for q in profil) / n
+    R_ = [[(x, cy + (y - cy) * k, cz + (z - cz) * k) for y, z in profil] for x, k in ((-demi, 1 - biseau * 1.3), (-demi + biseau, 1), (demi - biseau, 1), (demi, 1 - biseau * 1.3))]
+    fs, ms = [tuple(range(n)), tuple(range(4 * n - 1, 3 * n - 1, -1))], [flanc or m] * 2
+    for s_ in range(3): fs += [(s_ * n + i, (s_ + 1) * n + i, (s_ + 1) * n + (i + 1) % n, s_ * n + (i + 1) % n) for i in range(n)]; ms += [m if s_ == 1 else clair(m)] * n
+    emit([q for r_ in R_ for q in r_], fs, ms, detail=0)
+
+
+def _roue(x, y, r, q, jante='argent', ep=.20):
+    """pneu à flanc, jante à cinq trous, passage de roue sombre"""
+    tube([(x - q * .02, y, r + .02), (x + q * .012, y, r + .02)], r * 1.20, 'anthracite', 14, False); tube([(x - q * (ep - .04), y, r), (x + q * .04, y, r)], r, 'noir', 14, False); tube([(x + q * .038, y, r), (x + q * .056, y, r)], r * .62, jante, 12, False); tube([(x + q * .054, y, r), (x + q * .068, y, r)], r * .20, 'anthracite', 8, False)
+    [box((x + q * .058, y + r * .40 * math.cos(a), r + r * .40 * math.sin(a)), (.012, r * .16, r * .16), 'anthracite', b=0, detail=1) for a in (TAU * i / 5 + .3 for i in range(5))]
 
 
 @module
 def voiture(m='corail', sorte=0):
-    """2,96 m, capot vers +Y. sorte : 0 berline, 1 break à galerie, 2 van (modèle du grand parking Via Ferrata)"""
-    van = sorte == 2; box((0, 0, .44), (1.48, 2.96, .40), m, b=.09, detail=0); box((0, 0, .27), (1.40, 2.86, .14), 'anthracite', b=0, detail=0)
-    y0, y1, t0, t1, h = (-1.42, 1.02, -1.36, .72, 1.42) if van else (-1.36, .62, -1.22, .22, 1.10) if sorte else (-1.12, .62, -.78, .22, 1.08)
-    if van: box((0, -.22, .72), (1.44, 2.44, .24), m, b=.05, detail=0)
-    z0 = .82 if van else .62
-    emit([(q * .66, y0, z0) for q in (-1, 1)] + [(q * .66, y1, z0) for q in (1, -1)] + [(q * .57, t0, h) for q in (-1, 1)] + [(q * .57, t1, h) for q in (1, -1)], [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)], 'vitre', detail=0)
-    box((0, (t0 + t1) / 2, h + .03), (1.2, t1 - t0 + .06, .08), m if sorte != 2 else 'ivoire', b=.02, detail=0)
+    """2,96 m, capot vers +Y. sorte : 0 citadine, 1 break à galerie, 2 van. Silhouette ronde, vitrages encadrés, phares et pare-chocs lisibles à la taille du jeu"""
+    van = sorte == 2; m2 = 'ivoire' if m != 'ivoire' else 'turquoise'; bas = 'anthracite'
+    if van: P = [(-1.46, .24), (-1.48, .62), (-1.45, .92), (1.06, .92), (1.32, .78), (1.46, .56), (1.47, .24)]
+    elif sorte: P = [(-1.46, .24), (-1.48, .56), (-1.42, .80), (.66, .80), (1.18, .73), (1.43, .60), (1.47, .24)]
+    else: P = [(-1.44, .24), (-1.48, .52), (-1.40, .72), (-1.10, .80), (.60, .80), (1.12, .74), (1.40, .62), (1.47, .24)]
+    _carrosserie(P, .74, m); box((0, 0, .25), (1.44, 2.78, .13), bas, b=.03, detail=0)
+    y0, y1, t0, t1, h = (-1.42, 1.04, -1.36, .70, 1.46) if van else (-1.38, .62, -1.24, .20, 1.16) if sorte else (-1.10, .62, -.80, .20, 1.16)
+    z0 = P[2][1] - .02; g = [(q * .665, y0, z0) for q in (-1, 1)] + [(q * .665, y1, z0) for q in (1, -1)] + [(q * .56, t0, h) for q in (-1, 1)] + [(q * .56, t1, h) for q in (1, -1)]
+    emit(g, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)], ['vitre', 'vitre', 'vitre2', 'vitre', 'vitre'], detail=0); G_ = [V(q) for q in g]
+    for a, b_ in ((0, 4), (1, 5), (2, 6), (3, 7)): poutre(G_[a], G_[b_], .09, .09, m, 0)      # montants
+    prisme(arrondi(rect(-.60, .60, t0 - .05, t1 + .06), .16, 3), h - .02, h + .075, m2 if sorte != 1 else m, m2 if sorte != 1 else m, b=.03)
     for q in (-1, 1):
-        box((q * .635, (t0 + t1) / 2 - .05, (z0 + h) / 2), (.06, .10, h - z0 + .02), m, rot=(0, -q * 11, 0), b=0, detail=0); box((q * .5, 1.485, .50), (.30, .03, .14), 'lueur', b=0, detail=0); box((q * .53, -1.485, .50), (.26, .03, .15), 'rouge', b=0, detail=0); box((q * .80, .52, .72), (.14, .10, .11), m, b=0)
-        for d in (-.92, .94): tube([(q * .56, d, .28), (q * .76, d, .28)], .28, 'noir', 10, False); tube([(q * .755, d, .28), (q * .775, d, .28)], .14, 'argent', 7, False)
-    box((0, 1.485, .40), (.66, .03, .10), 'noir', b=0)
+        ym = (t0 + t1) / 2 - .04; poutre((q * .665, ym, z0), (q * .565, ym, h), .07, .10, m, 0); van and poutre((q * .665, ym - .62, z0), (q * .565, ym - .62, h), .07, .08, m, 0)
+        tube([(q * .50, 1.42, .56), (q * .50, 1.485, .56)], .135, 'argent', 12, False); tube([(q * .50, 1.47, .56), (q * .50, 1.50, .56)], .105, 'lueur', 12, False); box((q * .56, -1.47, .58), (.22, .05, .20), 'rouge', b=.02, detail=0); box((q * .56, -1.49, .50), (.20, .03, .05), 'orange', b=0, detail=1)
+        tube([(q * .72, .56, z0 + .02), (q * .84, .60, z0 + .10)], .022, bas, 4); box((q * .85, .60, z0 + .13), (.10, .07, .14), m, b=.02); box((q * .746, -.42, z0 - .10), (.02, .16, .035), 'argent', b=0, detail=1); box((q * .742, -.02, .36), (.02, 2.0 if van else 1.5, .06), m2 if sorte != 1 else 'bois', b=0, detail=0)
+        for y in (-.92, .94): _roue(q * .70, y, .28, q)
+    box((0, 1.48, .34), (1.36, .10, .15), 'argent' if sorte != 2 else 'ivoire', b=.04, detail=0); box((0, -1.49, .34), (1.36, .10, .15), 'argent' if sorte != 2 else 'ivoire', b=.04, detail=0); box((0, 1.485, .56), (.62, .03, .13), 'noir', b=.01, detail=0); [box((0, 1.50, .53 + .055 * i), (.58, .015, .018), 'argent', b=0, detail=1) for i in range(2)]; [box((0, y, .36), (.36, .02, .10), 'ivoire', b=0, detail=1) for y in (1.54, -1.55)]
+    if sorte == 0: box((0, -1.18, .83), (.92, .05, .05), clair(m), b=.01, detail=1)
     if sorte == 1:
-        for q in (-1, 1): box((q * .48, -.5, h + .11), (.05, 1.3, .05), 'anthracite', b=0)
-        box((-.18, -.5, h + .19), (.5, 1.15, .14), 'corail2' if m != 'corail' else 'jaune', b=.03)
+        for q in (-1, 1): tube([(q * .47, t0 + .08, h + .12), (q * .47, t1 - .08, h + .12)], .025, 'argent', 5); [box((q * .47, y, h + .09), (.05, .05, .07), 'argent', b=0) for y in (t0 + .15, t1 - .15)]
+        [box((0, y, h + .13), (.98, .05, .03), 'argent', b=0) for y in (t0 + .28, t1 - .28)]; k2 = 'corail2' if m != 'corail' else 'jaune'; box((-.20, -.62, h + .24), (.44, .72, .20), k2, b=.05); box((-.20, -.62, h + .25), (.46, .06, .21), 'nuit', b=0); box((.22, -.45, h + .22), (.30, .50, .16), 'menthe', b=.05); tube([(.22, -.98, h + .22), (.22, -.80, h + .22)], .12, 'citron', 9)
+    if van: tube([(-.30, -1.0, h + .18), (-.30, .45, h + .18)], .025, 'argent', 5); extr([(x * .20, .0 + z * 1.55) for x, z in ((0, 0), (.8, .12), (1, .45), (.75, .8), (0, 1), (-.75, .8), (-1, .45), (-.8, .12))], .05, 'corail', at=(-.26, .58, h + .17), rot=(90, 0, 0)); extr([(x * .20, .0 + z * 1.45) for x, z in ((0, 0), (.8, .12), (1, .45), (.75, .8), (0, 1), (-.75, .8), (-1, .45), (-.8, .12))], .05, 'citron', at=(.24, .52, h + .17), rot=(90, 0, 0)); [box((0, y, h + .11), (1.0, .06, .05), 'argent', b=0) for y in (-.6, .2)]
 
 
 def mecontent():
@@ -45,13 +72,24 @@ def voiture_du_parc(m, sorte):
 
 
 def navette():
-    """minibus du parc, 6,2 m, capot vers +Y"""
-    a, b = s.C['b'], s.C['a']; prisme(arrondi(rect(-1.0, 1.0, -3.1, 3.1), .35, 4), .35, 1.25, a, b=.04); prisme(arrondi(rect(-.95, .95, -3.0, 2.95), .3, 4), 1.25, 2.0, 'vitre'); prisme(arrondi(rect(-1.0, 1.0, -3.1, 3.05), .35, 4), 2.0, 2.22, 'ivoire', b=.08)
-    [box((q * .97, y, 1.62), (.07, .12, .78), 'ivoire', b=0, detail=0) for q in (-1, 1) for y in (-2.4, -1.2, 0, 1.2, 2.3)]; box((0, 0, .95), (2.03, 5.6, .16), b, b=0, detail=0); box((0, 3.06, 2.1), (1.2, .1, .2), 'lueur', b=0)
+    """minibus du parc, 6,2 m, capot vers +Y : calandre ronde, vitrages encadrés, porte vitrée, bandeau au nom du parc et bagages"""
+    a, b = s.C['b'], s.C['a']; P = [(-3.05, .34), (-3.10, .80), (-3.05, 1.24), (2.86, 1.24), (3.06, 1.02), (3.12, .74), (3.10, .34)]; _carrosserie(P, 1.02, a, .05); box((0, 0, .36), (1.98, 5.9, .16), 'anthracite', b=.03, detail=0)
+    g = [(q * .97, -3.02, 1.22) for q in (-1, 1)] + [(q * .97, 2.86, 1.22) for q in (1, -1)] + [(q * .88, -2.95, 2.08) for q in (-1, 1)] + [(q * .88, 2.46, 2.08) for q in (1, -1)]; G_ = [V(q) for q in g]
+    emit(g, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)], ['vitre', 'vitre', 'vitre2', 'vitre', 'vitre'], detail=0); [poutre(G_[u], G_[v], .13, .13, 'ivoire', 0) for u, v in ((0, 4), (1, 5), (2, 6), (3, 7))]; poutre((0, 2.88, 1.22), (0, 2.48, 2.08), .06, .06, 'ivoire', 0)
+    prisme(arrondi(rect(-.96, .96, -3.06, 2.62), .32, 4), 2.04, 2.22, 'ivoire', 'ivoire', b=.07); prisme(arrondi(rect(-.70, .70, -2.1, .9), .2, 3), 2.20, 2.30, b, b, b=.03)
     for q in (-1, 1):
-        box((q * .65, 3.09, .72), (.32, .05, .18), 'lueur', b=0, detail=0); box((q * .7, -3.09, .72), (.28, .05, .18), 'rouge', b=0, detail=0)
-        for y in (-1.95, 1.95): tube([(q * .82, y, .38), (q * 1.03, y, .38)], .38, 'noir', 12, False); tube([(q * 1.02, y, .38), (q * 1.045, y, .38)], .2, 'argent', 8, False)
-    box((0, 3.1, .5), (1.5, .06, .16), 'anthracite', b=0)
+        [poutre((q * .975, y, 1.22), (q * .885, y, 2.08), .07, .10, 'ivoire', 0) for y in (-2.05, -1.10, -.15, .80, 1.75)]; box((q * 1.005, -.1, 1.02), (.05, 5.5, .15), b, b=.01, detail=0); box((q * 1.012, -.1, .90), (.04, 5.5, .04), 'ivoire', b=0, detail=0)
+        tube([(q * .66, 3.06, .78), (q * .66, 3.14, .78)], .20, 'argent', 14, False); tube([(q * .66, 3.12, .78), (q * .66, 3.155, .78)], .155, 'lueur', 14, False); box((q * .78, -3.09, .80), (.24, .05, .30), 'rouge', b=.02, detail=0); box((q * .78, -3.10, .60), (.22, .04, .08), 'orange', b=0, detail=0)
+        tube([(q * .98, 2.62, 1.45), (q * 1.20, 2.86, 1.62)], .028, 'anthracite', 5); box((q * 1.22, 2.88, 1.50), (.10, .08, .30), 'anthracite', b=.02)
+        for y in (-1.95, 1.95): _roue(q * .97, y, .40, q, 'ivoire', .24)
+    box((1.02, 2.28 - .02, 1.16), (.04, .74, 1.52), 'ivoire', b=.02, detail=0); [box((1.045, 2.26 + d_, 1.24), (.02, .29, 1.20), 'vitre2', b=0, detail=0) for d_ in (-.17, .17)]; box((1.06, 2.26, 1.05), (.03, .03, .5), 'or_', b=0)
+    box((0, 3.12, .46), (1.92, .12, .20), 'ivoire', b=.05, detail=0); box((0, -3.12, .46), (1.92, .12, .20), 'ivoire', b=.05, detail=0); box((0, 3.10, .80), (.86, .05, .26), 'nuit', b=.02, detail=0); [box((0, 3.13, .73 + .07 * i), (.80, .02, .025), 'argent', b=0) for i in range(3)]
+    box((0, 2.62, 2.28), (1.36, .16, .30), C_NUIT(), b=.03); texte('NAVETTE', (0, 2.71, 2.28), .17, 'lueur', (90, 0, 180)); box((0, -3.09, 1.02), (.7, .03, .12), 'ivoire', b=0)
+    for q in (-1, 1): tube([(q * .62, -2.05, 2.42), (q * .62, .85, 2.42)], .03, 'argent', 5); [box((q * .62, y, 2.36), (.05, .05, .14), 'argent', b=0) for y in (-1.95, -.6, .75)]
+    for x, y, w, d_, h, m_ in ((-.26, -1.55, .55, .80, .26, 'bois'), (.30, -1.45, .50, .62, .32, 'corail'), (-.22, -.60, .62, .66, .30, 'menthe'), (.32, -.55, .42, .86, .22, 'jaune')): box((x, y, 2.31 + h / 2), (w, d_, h), m_, b=.05); box((x, y, 2.31 + h / 2), (w + .02, .06, h + .02), 'nuit', b=0, detail=1)
+
+
+def C_NUIT(): return s.C['nuit']
 
 
 def chantier():
@@ -65,25 +103,18 @@ def chantier():
 
 
 def point_information():
-    """Pavillon compact d’accueil, dans la palette du lieu et face à l’arrivée."""
-    accent = s.C['a']
-    box((0, 0, .06), (3.24, 2.48, .12), 'beton', b=.04)
-    box((0, .98, 1.10), (2.92, .18, 1.96), 'ivoire', b=.03)
-    poteaux([(x, y) for x in (-1.38, 1.38) for y in (-.96, .96)], .12, 2.13, s.C['bs'], .14)
-    box((0, -.99, .61), (2.68, .42, .98), 'ivoire', b=.04)
-    box((0, -1.02, 1.11), (2.74, .52, .12), accent, b=.025)
-    box((0, 0, 2.23), (3.40, 2.62, .20), accent, b=.055)
-    enseigne('INFO', 1.48, .34, 'nuit', 'ivoire', at=(0, -1.28, 2.00))
-    cyl((0, 0, 2.327), .65, .046, 'bleu', 16)
-    box((0, -.10, 2.385), (.17, .50, .030), 'ivoire', b=.012)
-    box((0, .246, 2.385), (.17, .14, .030), 'ivoire', b=.012)
+    """L'office du parc : un vrai bâtiment, fini dès l'ouverture puisqu'il ne s'améliore jamais (offices.py)."""
+    import offices
+    offices.OBJETS.update(COMMUNS)
+    offices.office()
 
 
 def massif_fleuri():
-    prisme(galet(0, 0, .62, .42, 1, 14), -.02, .12, 'sable', 'terre2', b=.03); r = random.Random(4)
-    for i in range(14):
-        a, q = r.uniform(0, TAU), math.sqrt(r.random()) * .45; x, y = q * math.cos(a) * 1.15, q * math.sin(a) * .8; cyl((x, y, .1), .02, .2, 'feuille2', 4); boule((x, y, .34), .085, ('rose', 'citron', 'framboise', 'ivoire')[i % 4], 6, 4)
-        boule((x + .06, y, .16), .09, 'feuille', 5, 3)
+    """massif rond bordé de pierres : feuillage serré, fleurs de deux hauteurs, une touffe haute au centre"""
+    for i in range(13): a = TAU * i / 13; boule((.66 * math.cos(a), .47 * math.sin(a), .03), .12 + .02 * (i % 3), ('calcaire2', 'calcaire', 'calcaire4')[i % 3], 6, 4)
+    prisme(galet(0, 0, .60, .42, 1, 14), -.02, .10, 'terre2', 'feuille2'); r = random.Random(4); touffe((0, .06, .26), .26, FEU, 3); [touffe((.36 * math.cos(a), .24 * math.sin(a), .16), .19, FEU, i) for i, a in enumerate(TAU * v / 6 for v in range(6))]
+    for i in range(20):
+        a, q = r.uniform(0, TAU), math.sqrt(r.random()); x, y = q * math.cos(a) * .52, q * math.sin(a) * .36; boule((x, y, .30 + .22 * (1 - q) + r.uniform(0, .05)), r.uniform(.055, .08), ('rose', 'citron', 'framboise', 'ivoire')[i % 4], 6, 4)
 
 
 def bouees_():

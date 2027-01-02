@@ -27,9 +27,21 @@
     <DefineConstants>$(DefineConstants);ECONOMIE_SEULE</DefineConstants>
     <DefineConstants Condition="'$(OuverturePanorama)' == 'true'">$(DefineConstants);OUVERTURE_PANORAMA</DefineConstants>
   </PropertyGroup>
+  <!-- Les scénarios du cycle des familles ne s'appliquent pas à une copie
+       figée du paquet. Les autres épreuves sont conservées si disponibles. -->
+  <PropertyGroup Condition="'$(PaquetFige)' == 'true'">
+    <DefineConstants>$(DefineConstants);PAQUET_FIGE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(PaquetFige)' == 'true'">
+    <Compile Remove="Flux.cs" />
+  </ItemGroup>
+  <!-- L'amorce historique ne sert qu'à relire les paquets figés qui simulaient le parc avant l'ouverture. -->
+  <ItemGroup>
+    <Compile Remove="archives\**\*.cs" />
+  </ItemGroup>
   <ItemGroup Condition="'$(EconomieSeule)' == 'true'">
-    <Compile Remove="Epreuves.cs" />
-    <Compile Condition="'$(OuverturePanorama)' == 'true'" Include="$(CoreCommun)ParkSession.Opening.cs" />
+    <Compile Remove="Epreuves.cs;Flux.cs;ParkSession.ControleParking.cs" />
+    <Compile Condition="'$(OuverturePanorama)' == 'true'" Include="archives\ParkSession.Opening.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(Core)**\*.cs" />

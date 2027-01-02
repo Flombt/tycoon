@@ -14,6 +14,10 @@ Trois demandes de la personne : **personne ne traverse le décor**, **les modèl
 8. **Rien ne saute.** Un changement de phase commence exactement où la précédente finit, y compris le décalage de côté.
 9. **Les appuis suivent le déplacement simulé.** Pour une marche articulée à appuis calculés, placer le pied au sol dans le repère du monde jusqu’au lever et régler la cadence sur la distance parcourue. Vérifier le virage, l’arrêt et la reprise de file. Réinitialiser aussi les mémoires de pose et de regard quand une vue passe à un autre visiteur. [Témoin Snowlift](../../../../../Integrations/Snowlift/Visiteurs/README.md)
 
+## Cycle des familles : contrat persistant
+
+Le cycle complet et les cadences sont définis dans [Accueil](../../tycoon-accueil/SKILL.md#cycle-complet-des-visiteurs-et-véhicules). Un visiteur n'apparaît qu'après le stationnement de son véhicule, puis revient à ce même identifiant. Le groupe, les échéances et la réservation sont conservés à la reprise. Une file quittée se remonte en sens inverse, en se décalant progressivement sur le parvis, sans téléportation ni place fantôme. Les passagers d'une attraction terminent le cycle en cours, même au moment du départ. Le véhicule ne repart qu'une fois tous les passagers remontés. La portière anticipe le retour du piéton et se ferme avant le démarrage. Contrôler une sortie en pleine file, la disparition de son dernier passager à la portière et la réutilisation de sa place.
+
 ## Ce que les contrôles mesurent
 
 | Quand | Quoi |

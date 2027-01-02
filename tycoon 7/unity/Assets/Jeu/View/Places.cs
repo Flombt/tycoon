@@ -49,7 +49,11 @@ namespace ClesEnMain
             {
                 double p = (t - c.depuis) / (c.jusqua - c.depuis);
                 if (c.ph == "visite") { var U = Site.lieux[c.lieu].unites; var u = U[c.unite].cadran; Poser(u[0], u[1], u[2], Math.Min(r, Ecart(c.lieu, () => { var l = new List<double[]>(); foreach (var q in U) l.Add(q.cadran); return l; }) * cam.zoom / 2.24), p, "visite"); }
-                else if (c.ph == "bureau") Poser(c.x, 3, 3, Math.Min(r * .8, bs), p, "dossier");
+                else if (c.ph == "bureau")                         // entre la tête de l'employé et l'enseigne : il ne cache ni l'un ni l'autre
+                {
+                    cam.Ecran(c.x, 2.2, 2.1, out _, out double tete); cam.Ecran(c.x, 3.36, 1.22, out _, out double enseigne); double k = Math.Min(Math.Min(r * .8, bs), (tete - enseigne) / 2 - 1.5);
+                    if (Vu(c.x, 3, 3, out double a, out _)) { var m = k > 3 ? cam.Placer(a, tete - k * 1.1 - 1, k * 1.1, k * 2.4) : null; if (m != null) cadrans.Add(new Cadran { x = m[0], y = m[1], r = k, part = p, motif = k > 7 ? "dossier" : null }); else perdus++; }
+                }
                 else if (c.ph == "signe") { int k = e.signatures.IndexOf(c.id), n = e.signatures.Count; Poser(11 + (k - (n - 1) / 2.0) * 2.3, e.lieux[1].niveau > 2 ? 9.6 : 6.6, 1, Math.Min(r * .85, 2.2 * cam.zoom / 2.24), p, "signe"); }
             }
             // Une amélioration est possible : une pastille verte, sans texte.

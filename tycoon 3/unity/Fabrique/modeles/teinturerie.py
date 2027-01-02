@@ -39,7 +39,7 @@ def teinturerie(n):
         ec = 46 if m == 3 else 40
         for i in range(m):
             a = R(-90 + (i - (m - 1) / 2) * ec); px, py = x + (r + .52) * math.cos(a), y + (r + .52) * math.sin(a); cap = math.degrees(math.atan2(x - px, y - py))
-            place((px, py, z), [(-l / 4, couloir, z), (px, couloir, z)], [(px, couloir, z), (l / 4, couloir, z)], pose='travail', cap=cap, mode='jeu')
+            place((px, py, z), [(-l / 4, couloir, z), (px, couloir, z)], [(px, couloir, z), (l / 4 - .13, couloir + .07, z)], pose='travail', cap=cap, mode='jeu')
             tube([(px + (x - px) * .32, py + (y - py) * .32, .92), (px + (x - px) * .62, py + (y - py) * .62, .74)], .03, C['bo'], 6)
     # derrière : du simple fil à la halle vitrée
     if n == 1:
@@ -50,7 +50,10 @@ def teinturerie(n):
         h = (0, 0, 4.4, 5.0, 5.6)[n - 1]; x1 = (0, 0, 5.2, 6.4, 7.9)[n - 1]; y0, y1 = 1.9, p / 2 - .35
         with part('Halle'):
             murs(-x1, x1, y1 - .18, y1, .1, h, C['bs'], C['bo'], C['bm'])
-            poteaux([(-x1 + 2 * x1 * i / 4, y0) for i in range(5) if n != 5 or i != 2] + [(sg * x1, (y0 + y1) / 2) for sg in (-1, 1)], .1, h - .5 if n < 5 else h, 'ivoire', .16); poutre((-x1, y0, h - .55), (x1, y0, h - .55), .16, .26, C['a'])
+            poteaux([(-x1 + 2 * x1 * i / 4, y0) for i in range(5) if n != 5 or i != 2], .1, h - .5 if n < 5 else h, 'ivoire', .16)
+            ya, yb, za, zb = (y0 - .1, y0 + 1.9 if n == 3 else y1 + .1, h - (.45 if n < 5 else .4), h + (.35, 1.0, .8)[n - 3]); ym = min((y0 + y1) / 2, yb - .2)
+            poteaux([(sg * x1, ym) for sg in (-1, 1)], .1, za + (zb - za) * (ym - ya) / (yb - ya), 'ivoire', .16)      # les poteaux arrière portent la pente
+            poutre((-x1, y0, h - .55), (x1, y0, h - .55), .16, .26, C['a'])
             if n == 3: toile(-x1 - .1, x1 + .1, y0 - .1, y0 + 1.9, h - .45, h + .35, C['a'])
             if n == 4: toit_pente(-x1 - .1, x1 + .1, y0 - .1, y1 + .1, h - .45, h + 1.0, C['toit'], 'ivoire', joint=C['toitj'])
             if n == 5:

@@ -21,7 +21,7 @@
     constructor(racine, jeu) {
       this.r = racine; this.j = jeu; this.page = null; this.vu = -1;
       racine.append(...[
-        '<div class="haut"><button class="but" data-page="carnet"></button><div class="bourse"><button class="pilule" data-page="gains" aria-label="Joyaux"></button><div class="pilule" role="status" aria-label="Pièces"></div></div></div>',
+        '<div class="haut"><div class="bourse"><button class="pilule" data-page="gains" aria-label="Joyaux"></button><div class="pilule" role="status" aria-label="Pièces"></div></div><button class="but" data-page="carnet"></button></div>',
         `<div class="bas"><button class="ticket" data-page="gains"></button><button class="b-carnet" data-page="carnet">${ic('carnet')}Carnet</button><button class="b-usine" data-page="usine">${ic('usine')}Usine</button><button class="b-reglages" data-page="reglages" aria-label="Réglages">${ic('reglages')}</button></div>`,
         `<button class="rond" data-act="centrer" aria-label="Recentrer" hidden>${ic('viseur')}</button>`, '<div class="offre-zone"></div>', '<div class="bulle" hidden>Touche <b>👆</b></div>', '<div class="suivi" hidden></div>',
         `<section class="fiche" role="dialog" aria-modal="false" aria-label="Fiche" inert><div class="tete"><div class="onglet"></div><button class="fermer" data-act="fermer" aria-label="Fermer">${I.ferme}</button></div><div class="corps"></div></section>`,
@@ -101,7 +101,7 @@
     // Ce que les cadrans de la carte ne doivent pas toucher.
     masquer() {
       const r = this.j.monde.canvas.getBoundingClientRect(), e = this.e, a = this.a && this.a.isConnected ? this.a : null;      // plein : la fiche, qui cache ce qui est dessous
-      this.j.monde.obstacles = (this.page ? [e.fiche, a] : [e.offre.firstElementChild, e.bulle, e.rond, e.suivi, a]).filter(n => n && !n.hidden).map(n => [n, n.getBoundingClientRect()]).filter(q => q[1].width).map(([n, q]) => ({ x: q.left - r.left, y: q.top - r.top, w: q.width, h: q.height, plein: n === e.fiche }));
+      this.j.monde.obstacles = (this.page ? [e.fiche, a] : [e.but, e.offre.firstElementChild, e.bulle, e.rond, e.suivi, a]).filter(n => n && !n.hidden).map(n => [n, n.getBoundingClientRect()]).filter(q => q[1].width).map(([n, q]) => ({ x: q.left - r.left, y: q.top - r.top, w: q.width, h: q.height, plein: n === e.fiche }));
     }
     chaqueImage() {   // seule la bulle d'aide suit la caméra, image par image
       const j = this.j, b = this.e.bulle, vue = !j.s.state.hintSeen && !this.page && !j.s.showcase; if (b.hidden === vue) b.hidden = !vue; if (!vue) return;

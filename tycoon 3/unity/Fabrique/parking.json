@@ -1,35 +1,15 @@
 {
- "modele": "montagnard/paravalanche",
- "taille": "moyen",
- "note": 12.43,
+ "modele": "vegetalise/verger",
+ "taille": "grand",
  "raisons": [
-  "accordé au thème",
-  "terrain pente",
-  "33 places pour environ 140 visiteurs",
-  "36 × 36 m sur 48 × 36 m"
+  "demandé dans le concept"
  ],
- "ensuite": [
-  {
-   "modele": "montagnard/lacets",
-   "taille": "moyen",
-   "note": 11.77
-  },
-  {
-   "modele": "terrasses/restanques",
-   "taille": "moyen",
-   "note": 11.21
-  },
-  {
-   "modele": "terrasses/amphitheatre",
-   "taille": "grand",
-   "note": 10.75
-  }
- ],
+ "ensuite": [],
  "style": {
-  "graine": 69611,
+  "graine": 68868,
   "essence": "sapin",
   "matiere": "bois",
-  "couleurs": "bca",
-  "abri": "voile"
+  "couleurs": "cab",
+  "abri": "panneau"
  }
 }

@@ -25,13 +25,37 @@ def _rgb(valeur):
     return '%02X%02X%02X' % tuple(round(255 * v) for v in valeur[:3])
 
 
+OFFICES = ('chalet', 'mas', 'grange', 'paillote', 'adobe', 'pavillon', 'capsule')
+FRISES = ('damier', 'rayures', 'dents', 'losanges', 'unie')
+
+
 def retouches(ambiance):
-    return {nom: _rgb(v) for nom, v in ambiance.get('palette_retouches', {}).items()}
+    propres = {nom: _rgb(v) for nom, v in ambiance.get('palette_retouches', {}).items()}
+    return {**propres, **nuances(ambiance, propres)}
+
+
+def nuances(ambiance, propres):
+    """chaque rôle reçoit un ton clair et un ton foncé : bardeaux, lames et volumes ne sont plus d'une seule couleur unie"""
+    if __package__: from .noyau.palette import COUL, ROLES_NUANCES      # l'usine lit l'atelier comme un paquet, Blender comme un dossier
+    else: from noyau.palette import COUL, ROLES_NUANCES
+    c = couleurs(ambiance); teintes = {**COUL, **propres}; sortie = {}
+    for role in ROLES_NUANCES:
+        if c[role] not in teintes: continue      # le concept est refusé ailleurs, avec son explication
+        rgb = [int(teintes[c[role]][i:i + 2], 16) for i in (0, 2, 4)]
+        sortie[role + '_c'] = '%02X%02X%02X' % tuple(round(v + (255 - v) * (.35 if role == 'pave' else .20)) for v in rgb)
+        sortie[role + '_f'] = '%02X%02X%02X' % tuple(round(v * (.90 if role == 'pave' else .82)) for v in rgb)
+    return sortie
 
 
 # seule liste des plantes : l'atelier, la finition et la revue 3D la lisent ici
 PLANTES = ('palmier', 'cactus', 'feuillu', 'sapin', 'buisson', 'herbes', 'fougere')
 FAMILLES = dict(boutique='kiosque')      # gabarits qui donnent la même silhouette
+TOTEMS = ('cornet', 'burger', 'tasse', 'verre', 'sac', 'bouee', 'vague', 'etoile', 'gaufre', 'jus', 'bocal', 'cloche')
+
+
+def totem(i):
+    """Enseigne d'un kiosque ou d'une boutique, commune au concept et à la modélisation."""
+    return i.get('totem', 'sac' if i['role'] == 'shop' else 'cornet' if i['role'] == 'food' else 'tasse')
 
 
 def teinte(concept, i):

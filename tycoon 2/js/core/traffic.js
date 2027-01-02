@@ -6,8 +6,8 @@
   const BEAT = 3, LANE = 1.55, AXLE = .95, CAR = .85, BUS = 1.15, PERSON = .22, KERBS = .3;
   const LENGTH = 2.96, WIDTH = 1.48, BUS_LENGTH = 6.2, BUS_WIDTH = 2;
   // Une voiture prête passe avant les nouvelles après PRIORITY, un piéton après CROSSING ; au-delà de FIXED, une réservation ne recule plus.
-  const PRIORITY = ticks(12), CROSSING = ticks(20), FIXED = ticks(50), DROP = ticks(.6), BOARD = ticks(.4), DOORS = ticks(.3);
-  const stay = level => Math.max(3.5, Math.min(12, level.shuttleSeats) * .6 + 1.2);
+  const PRIORITY = ticks(12), CROSSING = ticks(20), FIXED = ticks(50), OVERDUE = ticks(18), WEARY = ticks(32), DROP = ticks(.6), BOARD = ticks(.4), DOORS = ticks(.3);
+  const stay = level => Math.max(3.5, level.shuttleSeats * .6 + 1.2);
   const row = rank => (rank >> 1) * .66, file = rank => .3 + rank % 2 * .62;
 
   // Un trajet à pied. Chacun tient sa droite, sauf entre deux voitures où il n'y a pas la place.
@@ -98,6 +98,7 @@
       this.busIn = new Course(new Line(pts.slice(0, cut).concat([stop])), () => 11, 11, 0, 2.6, 2.6);
       this.busOut = new Course(new Line([stop].concat(pts.slice(cut))), () => 11, 0, 11, 2.2, 2.6);
     },
+    stay(level) { return stay(level); },
     lot(level) { return this.lots[level - 1]; },
     stallOf(c) { return this.stalls.get(c.stall); },
     get shuttleSpec() { return this.site.parking.levels[this.state.shuttleLevel - 1]; },
@@ -112,10 +113,31 @@
       if (level.shuttleSeats <= 0) return null;
       const t = time - this.state.shuttleAt * STEP, period = level.shuttleSeconds, wait = stay(level);
       if (t < -this.busIn.seconds) return null;
+      // Un tour sans personne à déposer ni à reprendre n'a pas lieu. Les suivants sont attendus tant qu'ils ne sont pas décidés.
+      if (this.state.busSkips && this.turn(Math.floor(time * HZ + .01)) === this.state.busTurn) return null;
       const phase = t < 0 ? t + period : t % period;
       if (phase > period - this.busIn.seconds) return drive(this.busIn, phase - period + this.busIn.seconds, 1);
       if (phase < wait) return { at: this.busOut.line.at(0), nose: P(-1, 0, 0), stopped: true };
       return phase - wait < this.busOut.seconds ? drive(this.busOut, phase - wait, 1) : null;
+    },
+
+    // ---------------------------------------------------------------- une navette vient pour quelqu'un
+    // Le tour n va de son entrée sur la route à la suivante. Qui vient, et si elle vient, se décide juste avant.
+    turn(tick) { return Math.max(0, Math.floor((tick - this.state.shuttleAt + ticks(this.busIn.seconds)) / ticks(this.shuttleSpec.shuttleSeconds)) + 1); },
+    get busPlaces() {
+      const seats = this.shuttleSpec.shuttleSeats, most = this.site.maxVisitors;
+      return seats <= 0 ? 0 : Math.min(most - this.site.arrival.groupMax, Math.max(seats + Math.ceil(seats / 2) + 1, Math.floor(most * this.site.arrival.busShare)));
+    },
+    dispatch(turn) {
+      const s = this.state, seats = this.shuttleSpec.shuttleSeats;
+      let riders = 0, home = 0;
+      for (const v of s.visitors) { if (v.car === -1) riders++; if (v.phase === 'navette') home++; }
+      const room = Math.min(seats, this.busPlaces - riders), admit = !this.closed && !s.opening && s.tick >= s.nextBusArrival && room > 0;
+      s.busTurn = turn;
+      // Ceux qui rentrent gardent leur horaire ; seules les arrivées sont rares.
+      s.busLoad = admit ? Math.min(room, Math.ceil(seats * (.5 + .5 * this.random()))) : 0;
+      if (admit) s.nextBusArrival = s.tick + S.BUS_GAP + ticks(25 * this.random());
+      s.busSkips = s.busLoad === 0 && home === 0;
     },
 
     safe(trip, car) {
@@ -184,7 +206,11 @@
         }
       return at;
     },
-    setOff(c) { c.phase = 'part'; c.since = this.tick; c.until = this.tick + ticks(this.stallOf(c).away); },
+    setOff(c) {
+      const s = this.state, kept = (this.tick - c.since) * STEP;
+      s.turnover = this.turnover + (kept - this.turnover) * .12;
+      c.phase = 'part'; c.since = this.tick; c.until = this.tick + ticks(this.stallOf(c).away);
+    },
     // Personne ne s'engage à pied devant les deux premières réservations : sinon la foule qui rentre retient une voiture sans fin.
     yields(steps) {
       for (let k = 0; k < 2 && k < this.booked.length; k++) if (meet(steps, 1, this.tick, this.booked[k].trip, 4, this.booked[k].at, CAR + PERSON)) return false;
@@ -192,50 +218,103 @@
     },
 
     ready(c) { return c.phase === 'garee' && c.toDrop === 0 && c.away === 0 && this.tick > c.until + ticks(1.2); },
+    // Une place est libre dès que sa voiture recule ; la suivante ne vient que si sa voie le permet.
+    get held() { let n = 0; for (const c of this.state.cars) if (c.phase !== 'part') n++; return n; },
+    get motorists() { let n = 0; for (const v of this.state.visitors) if (v.car >= 0) n++; for (const c of this.state.cars) n += c.toDrop; return n; },
+    // Le parc ouvre vide : ses deux premières voitures se suivent, avec des familles entières.
+    get early() { return this.state.nextCar - this.state.openedAt < 2; },
+    // Le temps qu'une voiture garde sa place, appris de celles qui sont parties.
+    get turnover() { return this.state.turnover > 0 ? this.state.turnover : 40 + 2.2 * this.nearest[this.state.parkingLevel - 1][0].arrive.seconds + 1.2 * this.visit; },
+    // Ce que le parc attire le premier jour, pour comparer avec aujourd'hui.
+    get firstDay() {
+      if (!this._first) { let appeal = 0; for (const f of this.site.facilities) if (f.openLevel > 0) appeal += f.appeal * (1 + .15 * (f.openLevel - 1)); this._first = (1 + this.site.arrival.appealGain * appeal) * .875; }
+      return this._first;
+    },
+    // Les voitures viennent au rythme où les places se libèrent, à intervalles irréguliers, plus longs quand c'est presque plein.
+    nextGap() {
+      const a = this.site.arrival, stalls = this.site.parking.levels[this.state.parkingLevel - 1].stalls;
+      if (this.early) return Math.max(3, a.gapMin * (.7 + .3 * this.random()));
+      const family = (a.groupMin + a.groupMax) * .5, room = Math.min(Math.max(1, stalls * a.fill - 1), Math.max(1, this.site.maxVisitors - this.busPlaces) * .92 / family);
+      const full = clamp(this.held / room, 0, 1.15), least = Math.min(2.2, a.gapMin), eager = clamp(a.gapMin * this.firstDay / Math.max(.1, this.demand), least, a.gapMin);
+      let gap = Math.max(eager, this.turnover / room * (.7 + .36 * full));
+      if (this.held >= stalls * a.packed) gap = Math.max(gap, a.gapFull);          // les dernières places se donnent lentement : un grand parking continue de respirer
+      const luck = this.random();
+      return clamp(gap * (.78 + .44 * luck), least, a.gapMax * (.7 + .3 * luck));
+    },
+    // Presque plus de place : les familles arrivées depuis le plus longtemps terminent, quelques-unes à la fois.
+    sendHome() {
+      const s = this.state, soon = s.tick + ticks(45), stalls = this.site.parking.levels[s.parkingLevel - 1].stalls;
+      let oldest = null, going = 0;
+      for (const c of s.cars) {
+        if (c.phase !== 'garee' || c.toDrop > 0) continue;
+        if (c.homeAt <= soon || this.ready(c)) going++;
+        else if (s.tick >= c.since + ticks(Math.max(75, this.visit * this.site.arrival.visitKept)) && (!oldest || c.id < oldest.id)) oldest = c;
+      }
+      if (oldest && going < Math.max(2, Math.floor(stalls / 6)) + (this.held >= stalls ? 1 : 0)) oldest.homeAt = soon;
+    },
+    // Avance de la toute première voiture sur sa route : elle part une demi-seconde avant d'entrer dans la vue. La page dit ce que
+    // sa caméra montre (`sight`) ; sans page, la vue s'arrête à seize mètres de l'entrée.
+    approach(st) {
+      let t = 0;
+      for (; t < 30 * HZ; t += BEAT) { const q = drive(st.arrive, t * STEP, 1); if (this.sight ? this.sight(q.at, q.nose) : Math.abs(q.at.x) <= 16) break; }
+      return Math.max(0, Math.floor((t - ticks(.5)) / BEAT) * BEAT);
+    },
+
     arrivals() {
-      const s = this.state, now = s.tick, site = this.site, beat = now % BEAT === 0;
+      const s = this.state, now = s.tick, site = this.site, a = site.arrival, beat = now % BEAT === 0, stalls = site.parking.levels[s.parkingLevel - 1].stalls;
       // Un parking plein laisse d'abord sortir qui attend depuis longtemps ; un piéton patient passe avant les nouvelles voitures.
       let first = null, patient = null;
-      for (const c of s.cars) if (this.ready(c) && now > c.until + PRIORITY && (!first || c.until < first.until)) first = c;
+      const held = this.held, wait = held >= stalls ? ticks(3) : PRIORITY;    // la prochaine voiture attend justement cette place
+      for (const c of s.cars) if (this.ready(c) && now > c.until + wait && (!first || c.until < first.until)) first = c;
       const yields = !!first, turn = !yields || now % (2 * BEAT) === 0;
       for (const v of this.waiting) if (now > v.since + CROSSING && (!patient || v.since < patient.since)) patient = v;
-      const people = !!patient && (!first || patient.since < first.until);
+      const people = !!patient && (!first || patient.since < first.until), seats = site.maxVisitors - this.busPlaces;
+      // Entre deux départs, une voiture attendue depuis longtemps entre quand même : la route n'a jamais l'air fermée.
+      const due = !this.closed && now >= s.nextCarAt && (yields || people) && now > s.carAt + OVERDUE && held < stalls &&
+        (!first || now < first.until + WEARY) && this.motorists + a.groupMin <= seats;
       this.booked = [];
-      if (yields && turn && !people) this.empty();
-      if (beat && !yields && !people && now >= s.nextCarAt) {
-        const room = s.visitors.length < site.maxVisitors;
+      if (now % HZ === 0 && held >= stalls) this.sendHome();
+      if (yields && turn && !people && !due) this.empty();
+      if (!this.closed && beat && (!yields && !people || due) && now >= s.nextCarAt) {
+        const least = this.early ? Math.min(3, a.groupMax) : a.groupMin, group = due ? a.groupMin : least + Math.floor(this.random() * (a.groupMax - least + 1)), room = this.motorists + group <= seats;
         let any = false, place = null, tries = 0;
         if (room) for (const st of this.nearest[s.parkingLevel - 1]) {
           if (tries === 4) break;
-          if (s.cars.some(c => c.stall === st.id)) continue;
+          if (s.cars.some(c => c.stall === st.id && c.phase !== 'part')) continue;
           any = true;
           tries++;
           if (this.safe(st.arriving, true)) { place = st; break; }
         }
         if (place) {
-          const a = site.arrival, group = a.groupMin + Math.floor(this.random() * (a.groupMax - a.groupMin + 1));
-          const c = { id: ++s.nextCar, stall: place.id, look: Math.floor(this.random() * 6), group, toDrop: group, away: 0, trees: 0, phase: 'arrive', since: now, until: now + ticks(place.arrive.seconds), nextDrop: 0 };
+          const since = now - (s.opening ? this.approach(place) : 0);
+          s.opening = false;
+          const c = { id: ++s.nextCar, stall: place.id, look: Math.floor(this.random() * 6), group, toDrop: group, away: 0, trees: 0, phase: 'arrive', since, until: since + ticks(place.arrive.seconds), nextDrop: 0, wants: 1 + Math.floor(this.random() * 4), homeAt: 0 };
           s.cars.push(c);
           this.carById.set(c.id, c);
-          s.nextCarAt = now + Math.max(ticks(2.2), ticks(a.carSeconds / this.demand * (.75 + .5 * this.random())));
-        } else if (any) s.nextCarAt = now + 4 * BEAT;
-        else { if (room) s.full++; s.nextCarAt = now + ticks(2.5); }
+          s.carAt = now;
+          s.nextCarAt = now + ticks(this.nextGap());
+          if (this.held >= stalls * (s.turnover > 0 ? a.crowded : .5) || this.motorists >= seats * .75) this.sendHome();
+        } else if (any) s.nextCarAt = now + 2 * BEAT;
+        else { if (room) s.full++; this.sendHome(); s.nextCarAt = now + HZ; }
       }
       for (let i = 0; i < s.cars.length; i++) {
         const c = s.cars[i];
-        if (c.phase === 'arrive' && now >= c.until) { c.phase = 'garee'; c.until = now; c.nextDrop = now + ticks(.5); }
+        // La durée de la visite est fixée ici, une fois pour toutes.
+        if (c.phase === 'arrive' && now >= c.until) { c.phase = 'garee'; c.until = now; c.nextDrop = now + ticks(.5); c.homeAt = now + ticks(this.budget(c.id)); }
         else if (c.phase === 'garee' && c.toDrop > 0) {
-          if (yields || !beat || now < c.nextDrop || s.visitors.length >= site.maxVisitors + 12 || !this.safe(this.stallOf(c).walking, false)) continue;
+          if (yields || due || !beat || now < c.nextDrop || !this.safe(this.stallOf(c).walking, false)) continue;      // leurs places ont été gardées à l'entrée de la voiture
           c.nextDrop = now + ticks(.9);
           c.toDrop--; c.away++;
           c.until = now;
-          this.newcomer(site.parking.node, c.id).phase = 'parking';
+          const v = this.newcomer(site.parking.node, c.id);
+          v.phase = 'parking';
+          if (c.wants > 0) v.wants = c.wants;            // une famille partage son programme et revient ensemble
         } else if (this.ready(c)) {
-          if (!yields && !people && beat && (now / BEAT + c.id) % 6 === 0 && this.safe(this.stallOf(c).leaving, true)) this.setOff(c);
+          if (!yields && !people && !due && beat && (now / BEAT + c.id) % 6 === 0 && this.safe(this.stallOf(c).leaving, true)) this.setOff(c);
         } else if (c.phase === 'part' && now >= c.until) { this.carById.delete(c.id); s.cars.splice(i--, 1); }
       }
       // Au passage piéton on part deux par deux, dès que la voie est libre jusqu'à sa propre voiture.
-      if (beat && turn) for (let i = 0; i < this.waiting.length && i < 2; i++) {
+      if (beat && turn && !due) for (let i = 0; i < this.waiting.length && i < 2; i++) {
         const v = this.waiting[i], home = this.stallOf(this.carById.get(v.car)).returning;
         if (v.along > row(i) + .02 || !this.safe(home, false) || !this.yields(home)) continue;
         this.waiting.splice(i--, 1);
@@ -245,12 +324,22 @@
         v.from = v.to;
       }
       const level = this.shuttleSpec;
-      if (level.shuttleSeats <= 0 || now < s.shuttleAt) return;
+      if (level.shuttleSeats <= 0) return;
+      if (this.turn(now) > s.busTurn) this.dispatch(this.turn(now));
+      if (s.busSkips || now < s.shuttleAt) return;
       // Une occasion par place dans chaque sens : on descend dès l'arrêt, on monte jusqu'à la fermeture des portes.
       const phase = (now - s.shuttleAt) % ticks(level.shuttleSeconds), leave = ticks(stay(level)) - DOORS - phase;
       if (leave < 0) return;
-      if (phase % DROP === 0 && phase / DROP < level.shuttleSeats && s.visitors.length < site.maxVisitors) this.decide(this.newcomer(site.parking.shuttleNode, -1));
+      if (!this.closed && phase % DROP === 0 && phase / DROP < s.busLoad) this.decide(this.newcomer(site.parking.shuttleNode, -1));
       if (leave % BOARD === 0 && leave / BOARD < level.shuttleSeats) for (const v of s.visitors) if (v.phase === 'navette' && v.until === 0) { v.until = now; break; }
+    },
+
+    // Une portière reste ouverte pendant la descente, et s'ouvre avant que le passager qui revient ne l'atteigne.
+    doorOpen(c) {
+      if (c.phase !== 'garee') return false;
+      if (c.toDrop > 0 || this.tick < c.nextDrop) return true;
+      for (const v of this.state.visitors) if (v.car === c.id && v.phase === 'parking' && v.leaving && this.stallOf(c).home.line.length - v.along <= 1.4) return true;
+      return false;
     },
 
     // Un niveau s'ouvre dès la fin des travaux : aucune place existante ne bouge. Le nouvel horaire de la navette
@@ -264,6 +353,9 @@
       for (const v of s.visitors) if (v.phase === 'parking') { const st = this.stallOf(this.carById.get(v.car)); last = Math.max(last, v.since + Math.ceil((v.leaving ? st.home : st.walk).line.length / this.step_)); }
       s.shuttleLevel = s.parkingLevel;
       s.shuttleAt = Math.ceil((last + ticks(this.busIn.seconds + 1.5)) / BEAT) * BEAT;
+      s.busTurn = s.busLoad = 0;
+      s.busSkips = true;
+      this.busTick = -1;
     },
 
     cross(v) {

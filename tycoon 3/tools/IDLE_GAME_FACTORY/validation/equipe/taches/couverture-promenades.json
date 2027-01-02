@@ -1,0 +1,20 @@
+{
+  "titre": "Vérifier les allées réellement parcourues et proposer une halte de fin de visite",
+  "controle": "Comparer les indices de cinq cartes. Le moteur de 54a3f45 et la promenade facultative produisent 23 détours terminés, un en cours et 30 rechargements. Le parc aquatique historique échoue séparément au contrôle des transats avec et sans option. Garder ce refus.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/concept.md",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-exploration/SKILL.md",
+    "IDLE_GAME_FACTORY/banc/Banc.cs",
+    "IDLE_GAME_FACTORY/banc/Epreuves.cs",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/assemblage.py",
+    "IDLE_GAME_FACTORY/usine/carte.py",
+    "IDLE_GAME_FACTORY/usine/chaine.py",
+    "IDLE_GAME_FACTORY/usine/conception.py",
+    "IDLE_GAME_FACTORY/usine/preuves.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_promenades.py",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSession.Paths.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSession.Visitors.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSpec.cs"
+  ]
+}

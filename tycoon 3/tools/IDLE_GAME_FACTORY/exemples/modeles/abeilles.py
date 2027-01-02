@@ -9,7 +9,8 @@ from math import cos, sin, tau, pi
 import communs
 from vf import PILE
 from gabarits import (
-    allees_manege, box, boule, cyl, emit, employe, gabarit, loft, mobile, part, place, poutre, s, tube,
+    allees_manege, box, boule, cyl, emit, employe, enseigne_guichet, gabarit, loft, mobile, part, place, poutre,
+    montant_enseigne, point_a_lire, s, store_cabine, support_degage, texte, totem, tube,
 )
 
 
@@ -55,13 +56,6 @@ def pot(x, y, z, r):
     cyl((x, y, z + r * 1.78), r * .86, r * .3, 'framboise', 14, r * .9)
     if r > .26:
         boule((x, y - r * .96, z + r * .83), r * .33, 'teal', 8, 5, (1, .21, 1))
-
-
-def fruit(x, y, z, r):
-    boule((x, y, z), r, 'framboise', 11, 6, (1, 1, .94))
-    tube([(x, y, z + .6*r), (x + .14*r, y, z + 1.18*r)], .09*r, 'sombre')
-    boule((x + .36*r, y, z + 1.08*r), .4*r, 'feuille2', 8, 5, (1.32, .62, .32), rot=(0, -18, 30))
-    boule((x - .32*r, y - .76*r, z + .46*r), .125*r, 'panneau3', 7, 4, (1, .6, 1.35))
 
 
 def pommier(rose=False):
@@ -161,25 +155,16 @@ def toit(w, d, y, z, col, bord):
     return z + h + .275
 
 
-def gaufre(x, y, z, r):
-    # Palet croustillant, quadrillage et noisette de crème.
-    tube([(x,y+.11*r,z), (x,y-.11*r,z)], r, 'orange', 16)
-    for t in (-.6, -.2, .2, .6):
-        w = 1.89*r*math.sqrt(1-t*t)
-        box((x+t*r, y-.131*r, z), (.11*r, .075*r, w), 'jaune', b=0)
-        box((x, y-.16*r, z+t*r), (w, .072*r, .11*r), 'or_', b=0)
-    boule((x+.4*r,y-.26*r,z+.28*r),r*.33,'creme',9,5)
+PRODUITS = {'gaufres': 'gaufre', 'pomme': 'jus'}
 
 
 def symbole(nom, h, r):
     if nom == 'accueil':
         abeille(0, .35, h+.74*r, r)
-    if nom == 'pomme':
-        fruit(0, .35, h+.88*r, r)
+    if nom in PRODUITS:
+        totem(PRODUITS[nom], (0, .5, h), r + .21)
     if nom == 'comptoir':
         pot(0, .35, h, .83*r)
-    if nom == 'gaufres':
-        gaufre(0, .35, h+.92*r, r)
 
 
 def bac(x, y, m, d=.68):
@@ -219,12 +204,12 @@ def pavillon(n):
         for j, x in enumerate(rang(k,pas)):
             box((x-.246, front-.067, 1.048), (.36,.29,.26), 'nuit', b=.025)
             box((x-.246, front-.219, 1.077), (.235,.018,.105), 'menthe', b=0)
+            for dx in (-.08, 0, .08):
+                point_a_lire(f'caisse {j+1} ({dx:+.2f})', (x+cx-.246+dx, front-.228, 1.077))
             # La vitrine reste devant le store, sur la partie plane de la tablette.
             etal = front - .145
-            if nom == 'gaufres':
-                gaufre(x+.24,etal,1.105,.206)
-            elif nom == 'pomme':
-                fruit(x+.24,etal,1.102,.202)
+            if nom in PRODUITS:
+                totem(PRODUITS[nom], (x+.24, etal, .918), .206)
             elif nom == 'comptoir':
                 pot(x+.24,etal,.918,.179)
             else:
@@ -256,6 +241,20 @@ def pavillon(n):
         if entree:
             for v in PILE[-1].v:
                 v.x += cx
+    if entree:
+        # Le nom se lit au-dessus de l'abeille, même quand les cadrans des
+        # clients occupent la façade. Les deux appuis suivent le pan arrière.
+        fond_toit = cy + profondeur*.5
+        milieu, niveau = fond_toit-.16, sommet+1.43
+        hauteur, angle = 1.04+.04*n, 32
+        pente = (min(.91, .24*profondeur)+.01) / (profondeur*.5-.19)
+        with part('Montants du panneau'):
+            for cote in (-1, 1):
+                x = cx + cote*(largeur*.5-.71)
+                pied = h+.15+(fond_toit-milieu)*pente
+                montant_enseigne((x, milieu, niveau), hauteur, angle, pied, -math.degrees(math.atan(pente)))
+        enseigne_guichet(s.titre.upper(), (cx, milieu, niveau), min(largeur+.72, 7.88),
+                         hauteur, angle, fond='nuit')
     for cote in (-1,1):
         with part('Jardinière'):
             bac(cote*(s.l/2-.54), -1.27, 'framboise' if not entree else 'jaune', .81)
@@ -272,18 +271,21 @@ def pavillon_sanitaire(n):
         for x in rang(s.k, 1.35):
             box((x, 1.67, .93), (.92,.13,1.86), 'teal')
             box((x, 1.589, .865), (.78,.09,.133), 'ivoire')
-            # La chicane masque la place quand on la regarde de biais.
-            box((x-.477, -.412, 1.04), (.222,.104,2.08), 'creme')
-            place((x+.087,.43,0), [(x+.087,-1.47,0)], [(x+.087,-1.39,0)])
+            box((x, .48, .025), (1.21, 2.19, .05), 'ivoire', b=0)
+            box((x, -.93, .025), (1.345, .61, .05), 'creme', b=.012)
+            store_cabine((x, -.55, 2), 1.19, 'turquoise')
+            place((x+.087,.43,0), [(x+.087,-1.47,0)], [(x+.087,-1.39,0)], mode='cabine')
+        # Fermer le dessus des ouvertures même aux grands niveaux.
+        if h > 2.43:
+            box((0, -.55, (2.005+h-.415)/2), (1.35*s.k, .076, h-.42-2), 'teal')
         box((0, -.49, h-.21),(w-.39,.33,.41),'creme')
         haut = toit(w, 3.65, .674, h, 'turquoise', 'teal')
-        # Goutte bleue, assortie au pictogramme de la fiche.
-        cyl((0, .61, haut), .061, .31, 'bois')
-        boule((0, .61, haut+.44), .41, 'bleu', 12, 6)
-        # Pointe inclinée vers le fond pour garder la silhouette en plongée.
-        tube([(0,.71,haut+.53), (0,.979,haut+.809), (0,1.31,haut+1.018)],
-             [.36,.193,.018], 'bleu', 12)
-        boule((-.17,.276,haut+.62), .115, 'ivoire', 8,4)
+        # Le bandeau suit l’angle de la vue du joueur au lieu de présenter sa tranche.
+        for cote in (-1, 1):
+            box((cote*.66, .64, haut+.11), (.11, .11, .22), 'teal', b=.009)
+        box((0,.76,haut+.53), (1.94,.145,.97), 'ivoire', rot=(-28,0,0), b=.042)
+        box((0,.683,haut+.571), (1.80,.032,.84), 'bleu', rot=(-28,0,0), b=.013)
+        texte('WC', (0,.652,haut+.592), .91, 'ivoire', rot=(62,0,0))
         for x in rang(s.k, 1.35):
             # Plaque centrée sur la rive visible, au droit de la porte.
             box((x,-1.167,h+.051), (.476,.086,.226),'bleu',b=.008)
@@ -379,10 +381,13 @@ def piste(n, largeur, profondeur):
 def nacelle(xs, course, luxe=False):
     demilargeur = max(abs(x) for x in xs) + .47
     # Les deux extrémités latérales sont libres. Première place attribuée au fond.
-    for x in reversed(xs):
+    for rang_place, x in enumerate(reversed(xs)):
         a = demilargeur + .49
+        # Un voyageur salue pendant que son voisin regarde le paysage.
+        # Les deux poses gardent les pieds au même niveau, même à la descente.
+        pose = 'joie' if rang_place % 2 == 0 else 'debout'
         place([(x,0,.01),(x,0,course+.01),(x,0,.01)],
-              [(-a,-2.16,0),(-a,0,0)], [(a,0,0),(a,-2.16,0)], mode='elevation', cap=180)
+              [(-a,-2.16,0),(-a,0,0)], [(a,0,0),(a,-2.16,0)], mode='elevation', cap=180, pose=pose)
     w = demilargeur
     box((0,0,.004),(2*w,1.35,.008),'clair', b=0)
     for side in (-1,1):
@@ -517,10 +522,11 @@ def ronde(n):
     employe(-4.84,-3.93)
 
 
-def ombrelle(x, y, h, r, teinte, petales=False):
-    cyl((x,y+.77,0), .116, h+.16, 'feuille2' if petales else 'sombre', 10)
-    poutre((x,y+.77,h-.62),(x,y,h+.12),.132,.132,'bois')
-    cyl((x,y+.77,0),.24,.39,'teal',10,.205)
+def ombrelle(x, y, h, r, teinte, petales=False, visees=()):
+    axe = support_degage(x, .116, visees, (x-.52, x+.52))
+    cyl((axe,y+.77,0), .116, h+.16, 'feuille2' if petales else 'sombre', 10)
+    poutre((axe,y+.77,h-.62),(x,y,h+.12),.132,.132,'bois')
+    cyl((axe,y+.77,0),.24,.39,'teal',10,.205)
     if petales:
         for j in range(10):
             a = tau*j/10
@@ -542,16 +548,19 @@ def belvedere(n):
         h = 2.45 + .47*n
         # Un comptoir de pots ou des longues-vues, placés derrière la station.
         largeur = 2.46 + 1.38*n
+        postes = rang(s.k, .866)
+        ecart, rayon = .151, .142
+        visees = [] if champ else [(x+c*ecart, rayon) for x in postes for c in (-1, 1)]
         for sign in (-1,1):
             x = sign*(2.14+.069*n)
             teinte = ('rose' if sign == -1 else 'framboise') if champ else ('teal' if sign == -1 else 'or_')
-            ombrelle(x, 1.04, h+(sign+1)*.172, 1.39+.20*n, teinte, champ)
+            ombrelle(x, 1.04, h+(sign+1)*.172, 1.39+.20*n, teinte, champ, visees)
         box((0,.909,.499),(largeur,.143,.193),m)
         # Le fond du pot (diamètre 37,2 cm) repose entièrement sur la tablette.
         box((0,.906,.813),(largeur+.054,.48 if champ else .218,.14),'clair')
         for x in rang(n+2, (largeur-.18)/(n+1)):
             box((x,.917,.391),(.097,.109,.782),'bois',b=.017)
-        for j,x in enumerate(rang(s.k,.866)):
+        for j,x in enumerate(postes):
             if champ:
                 cyl((x,.903,.883),.186,.232,'ocre',10,.231)
                 cyl((x,.903,1.115),.254,.064,'panneau',10)
@@ -560,9 +569,9 @@ def belvedere(n):
             else:
                 cyl((x,.919,.883), .081,.291,'teal',8)
                 for side in (-1,1):
-                    xx = x+side*.151
+                    xx = x+side*ecart
                     tube([(xx,.665,1.124),(xx,1.13,1.307),(xx,1.273,1.361)],
-                         [.088,.118,.142], ['nuit']*10+['or_']*10+['nuit','or_'],10)
+                         [.088,.118,rayon], ['nuit']*10+['or_']*10+['nuit','or_'],10)
             place((x,.264,0), [(x-.15,-1.34,0)], [(x+.15,-1.35,0)], pose='travail',cap=0)
         if n >= 3:
             for side in (-1,1):

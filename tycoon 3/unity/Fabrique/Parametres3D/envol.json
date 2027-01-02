@@ -181,6 +181,27 @@
   "2": {
    "exceptions": [
     {
+     "kind": "joint",
+     "objects": [
+      "Consoles.001",
+      "Tour.001"
+     ],
+     "box": [
+      [
+       -1.012,
+       -0.5138,
+       0.4401
+      ],
+      [
+       1.131,
+       1.753,
+       5.2559
+      ]
+     ],
+     "reason": "les consoles sont scellées au cœur de la tour",
+     "manuel": true
+    },
+    {
      "kind": "walkable",
      "object": "Sol.009",
      "max_top": 0.209,
@@ -385,27 +406,6 @@
       ]
      ],
      "reason": "Assemblage fixe de Sommet et Tour, épaisseur commune de 5.0 cm, hors des trajets."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Consoles.001",
-      "Tour.001"
-     ],
-     "box": [
-      [
-       -1.012,
-       -0.5138,
-       0.4401
-      ],
-      [
-       1.131,
-       1.753,
-       5.2559
-      ]
-     ],
-     "reason": "les consoles sont scellées au cœur de la tour",
-     "manuel": true
     }
    ],
    "nappes": [
@@ -413,14 +413,37 @@
    ],
    "open_materials": {
     "Sommet.001": [
+     "VF a_c",
      "VF cobalt",
      "VF corail",
-     "VF creme"
+     "VF creme",
+     "VF pave_c"
     ]
    }
   },
   "3": {
    "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Consoles.002",
+      "Tour.002"
+     ],
+     "box": [
+      [
+       -1.2073,
+       -0.7197,
+       0.4393
+      ],
+      [
+       1.3312,
+       1.9261,
+       7.0955
+      ]
+     ],
+     "reason": "les consoles sont scellées au cœur de la tour",
+     "manuel": true
+    },
     {
      "kind": "walkable",
      "object": "Sol.014",
@@ -646,27 +669,6 @@
       ]
      ],
      "reason": "Assemblage fixe de Sommet et Tour, épaisseur commune de 0.0 cm, hors des trajets."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Consoles.002",
-      "Tour.002"
-     ],
-     "box": [
-      [
-       -1.2073,
-       -0.7197,
-       0.4393
-      ],
-      [
-       1.3312,
-       1.9261,
-       7.0955
-      ]
-     ],
-     "reason": "les consoles sont scellées au cœur de la tour",
-     "manuel": true
     }
    ],
    "nappes": [
@@ -674,13 +676,57 @@
    ],
    "open_materials": {
     "Structure": [
+     "VF a_c",
      "VF corail",
-     "VF creme"
+     "VF creme",
+     "VF pave_c"
     ]
    }
   },
   "4": {
    "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Consoles.003",
+      "Tour.003"
+     ],
+     "box": [
+      [
+       -1.4267,
+       -0.9774,
+       0.4383
+      ],
+      [
+       1.52,
+       2.1191,
+       8.5544
+      ]
+     ],
+     "reason": "les consoles sont scellées au cœur de la tour",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Mobile couronne.002",
+      "Sommet.003"
+     ],
+     "box": [
+      [
+       -1.052,
+       -0.3411,
+       11.9222
+      ],
+      [
+       1.052,
+       1.4658,
+       12.3801
+      ]
+     ],
+     "reason": "le nuage soufflé entoure la flèche du sommet",
+     "manuel": true
+    },
     {
      "kind": "walkable",
      "object": "Sol.019",
@@ -915,59 +961,17 @@
      ],
      "box": [
       [
-       -2.002,
-       -6.912,
-       2.3197
+       -2.067,
+       -6.827,
+       2.033
       ],
       [
-       2.002,
-       -6.808,
-       2.5253
+       2.067,
+       -6.788,
+       2.767
       ]
      ],
-     "reason": "Assemblage fixe de Structure et enseigne, épaisseur commune de 10.0 cm, hors des trajets."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Consoles.003",
-      "Tour.003"
-     ],
-     "box": [
-      [
-       -1.4267,
-       -0.9774,
-       0.4383
-      ],
-      [
-       1.52,
-       2.1191,
-       8.5544
-      ]
-     ],
-     "reason": "les consoles sont scellées au cœur de la tour",
-     "manuel": true
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Mobile couronne.002",
-      "Sommet.003"
-     ],
-     "box": [
-      [
-       -1.052,
-       -0.3411,
-       11.9222
-      ],
-      [
-       1.052,
-       1.4658,
-       12.3801
-      ]
-     ],
-     "reason": "le nuage soufflé entoure la flèche du sommet",
-     "manuel": true
+     "reason": "Assemblage fixe de Structure et enseigne, épaisseur commune de 3.5 cm, hors des trajets."
     }
    ],
    "nappes": [
@@ -976,8 +980,10 @@
    ],
    "open_materials": {
     "Structure.001": [
+     "VF a_c",
      "VF corail",
-     "VF creme"
+     "VF creme",
+     "VF pave_c"
     ],
     "enseigne": [
      "VF lueur"
@@ -986,6 +992,48 @@
   },
   "5": {
    "exceptions": [
+    {
+     "kind": "joint",
+     "objects": [
+      "Consoles.004",
+      "Tour.004"
+     ],
+     "box": [
+      [
+       -1.5891,
+       -1.146,
+       0.4385
+      ],
+      [
+       1.6775,
+       2.3019,
+       10.0935
+      ]
+     ],
+     "reason": "les consoles sont scellées au cœur de la tour",
+     "manuel": true
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Mobile couronne.003",
+      "Sommet.004"
+     ],
+     "box": [
+      [
+       -0.5798,
+       -0.1016,
+       13.3709
+      ],
+      [
+       0.5011,
+       1.1919,
+       13.6876
+      ]
+     ],
+     "reason": "le nuage soufflé entoure la flèche du sommet",
+     "manuel": true
+    },
     {
      "kind": "walkable",
      "object": "Sol.024",
@@ -1240,59 +1288,17 @@
      ],
      "box": [
       [
-       -2.002,
-       -7.312,
-       2.3197
+       -2.067,
+       -7.227,
+       2.133
       ],
       [
-       2.002,
-       -7.208,
-       2.5174
+       2.067,
+       -7.188,
+       2.8487
       ]
      ],
-     "reason": "Assemblage fixe de Structure et enseigne, épaisseur commune de 10.0 cm, hors des trajets."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Consoles.004",
-      "Tour.004"
-     ],
-     "box": [
-      [
-       -1.5891,
-       -1.146,
-       0.4385
-      ],
-      [
-       1.6775,
-       2.3019,
-       10.0935
-      ]
-     ],
-     "reason": "les consoles sont scellées au cœur de la tour",
-     "manuel": true
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Mobile couronne.003",
-      "Sommet.004"
-     ],
-     "box": [
-      [
-       -0.5798,
-       -0.1016,
-       13.3709
-      ],
-      [
-       0.5011,
-       1.1919,
-       13.6876
-      ]
-     ],
-     "reason": "le nuage soufflé entoure la flèche du sommet",
-     "manuel": true
+     "reason": "Assemblage fixe de Structure et enseigne, épaisseur commune de 3.5 cm, hors des trajets."
     }
    ],
    "nappes": [
@@ -1301,8 +1307,10 @@
    ],
    "open_materials": {
     "Structure.002": [
+     "VF a_c",
      "VF corail",
-     "VF creme"
+     "VF creme",
+     "VF pave_c"
     ],
     "enseigne.001": [
      "VF lueur"

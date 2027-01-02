@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &876845602
+--- !u!1 &1633054939
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,9 +127,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 876845605}
-  - component: {fileID: 876845604}
-  - component: {fileID: 876845603}
+  - component: {fileID: 1633054942}
+  - component: {fileID: 1633054941}
+  - component: {fileID: 1633054940}
   m_Layer: 0
   m_Name: Orbitri
   m_TagString: Untagged
@@ -137,13 +137,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &876845603
+--- !u!114 &1633054940
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 876845602}
+  m_GameObject: {fileID: 1633054939}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1fe4f969911474d76a7a4c04f736bd8a, type: 3}
@@ -164,13 +164,13 @@ MonoBehaviour:
   SavedNow: 0
   SaveFailed: 0
   Chosen: 
---- !u!20 &876845604
+--- !u!20 &1633054941
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 876845602}
+  m_GameObject: {fileID: 1633054939}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -215,13 +215,13 @@ Camera:
   m_OcclusionCulling: 0
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &876845605
+--- !u!4 &1633054942
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 876845602}
+  m_GameObject: {fileID: 1633054939}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -234,4 +234,4 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 876845605}
+  - {fileID: 1633054942}

@@ -43,7 +43,7 @@ Pour les rotations et les élévations, la revue du lecteur remplit les niveaux 
 2. Avec une capacité d’au moins trois, embarquer deux visiteurs à 0 puis 1,5 s. Vérifier l’absence de départ à 2 s et le départ au premier pas atteignant 3,5 s si personne d’autre ne monte. Contrôler la jauge du visiteur en caisse, la transition et la reprise avec le même identifiant.
 3. Aux niveaux 1 et 5, remplir la file puis vérifier que le premier départ emmène toutes les personnes présentes, dans la limite des places. Le contrôle `validation/premiere-partie/Cycles` rejoue ce cas.
 
-Le pilote utilise la mission `cycles` du [plan d’équipe](../idle-game-factory/references/equipe.md). Transmettre à `qa-cycles` les instants, la capacité, les identifiants, les états et les captures correspondantes. Obtenir une preuve de simulation et une preuve visuelle distinctes.
+Si le travail est réparti, le pilote utilise la mission `cycles` du [plan d’équipe](../idle-game-factory/references/equipe.md). Transmettre à `qa-cycles` les instants, la capacité, les identifiants, les états et les captures correspondantes. Obtenir une preuve de simulation et une preuve visuelle distinctes.
 
 ## Mesurer les sorties sans manquer un croisement
 
@@ -56,3 +56,11 @@ Le banc conserve les poses au pas et suit aussi le segment linéaire entre deux 
 Le lecteur de revue monte une partie jetable, avance après l’échéance et lit la jauge rendue, le texte et le bouton dans la fiche. Pour l’installation, vérifier `3-travaux-installation.png` puis `3-travaux-sortie.png`. Même à zéro place occupée, le dernier client peut encore sortir. Le chantier reste à 99 %. Pour le parking, la revue provoque un arrêt de navette ou cherche une voiture qui retarde réellement le passage au niveau supérieur. Une extension immédiate sans navette ni voiture bloquante n’a pas de preuve d’attente.
 
 Sur les captures `3-travaux-*-fin.png`, la barre mesure à nouveau le niveau courant divisé par le nombre de niveaux. L’essai fournit le prix du palier suivant et contrôle que l’amélioration redevient possible, sauf au maximum. Rapprocher ces vues des valeurs `travaux_*` de `revue.json` et du scénario de charge du banc. Le nombre de pas part du constat d’attente et non du début des travaux.
+
+## Lire le personnel derrière les cadrans
+
+Pour une entrée avec employés et postes de type `guichet`, examiner `5-guichet` à sa taille réelle, pendant une vente au dernier niveau. Le lecteur mesure les cadrans de cette entrée, à leur échelle d’affichage, et quatre repères par employé sur la pose rendue. Sous `masques du guichet`, la valeur de chaque poste additionne 1 pour la tête, 2 pour le torse, 4 pour la main gauche et 8 pour la droite lorsque le point projeté tombe sur le disque. Les postes suivent l’ordre des employés de la fiche. Le coin transparent et l’ombre ne comptent pas.
+
+La position horizontale du cadran suit toujours le client servi. Le lecteur calcule le dégagement vertical d’après la rangée fixe des employés proches, pour que chaque geste ne déplace pas la jauge. Il déduit l’espace déjà libéré par la réduction du cadran et borne la montée à l’enveloppe réservée au contrôle des enseignes. Un bouton ou un autre cadran peut forcer le retour à l’ancrage initial. Vérifier ce cas près des bords de l’écran.
+
+Exiger un paiement visible, tous les repères et un bilan cohérent. Un recouvrement signale où regarder. Zéro ne garantit ni que toute la silhouette est dégagée ni que le geste est lisible à un autre instant. Relire le visage et les mains sur la capture, puis comparer l’implantation des postes si la gêne est importante. Garder la jauge liée au client et conserver les résultats de la lecture indépendante.

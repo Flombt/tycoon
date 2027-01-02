@@ -12,15 +12,28 @@
     for (const e of c.querySelectorAll('.tete li b,.tete li small,h3,.dit p')) dire(e.scrollWidth <= e.clientWidth + 1, nom + ' : texte trop large « ' + e.textContent + ' »');
     dire(!/undefined|NaN|null|\[object/.test(c.innerHTML), nom + ' : valeur absente');
   };
+  // Écart entre chaque texte d'un bouton et ses voisins : les bords du bouton, ses icônes, ses autres textes.
+  const ecart = { min: 1e9, ou: '', vus: 0, pires: {} }, encre = document.createElement('canvas').getContext('2d');
+  const ecarter = (racine, nom) => {
+    for (const b of racine.querySelectorAll('button')) {
+      let fond = b; while (fond.parentElement && /, 0\)$|^transparent$/.test(getComputedStyle(fond).backgroundColor) && getComputedStyle(fond).borderLeftWidth === '0px' && getComputedStyle(fond).backgroundImage === 'none') fond = fond.parentElement; // une ligne sans cadre : le bord visible est celui de sa carte
+      const B = fond.getBoundingClientRect(); if (!b.getBoundingClientRect().width) continue; const textes = [], w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); let n;
+      while ((n = w.nextNode())) if (n.textContent.trim() && !n.parentElement.closest('svg')) { const g = document.createRange(); g.selectNodeContents(n); const o = getComputedStyle(n.parentElement); encre.font = o.font; const m = encre.measureText(n.textContent.trim()), a = m.fontBoundingBoxAscent - m.actualBoundingBoxAscent, d = m.fontBoundingBoxDescent - m.actualBoundingBoxDescent; // l'encre des lettres, pas la ligne
+        for (const q of g.getClientRects()) if (q.width) textes.push([{ left: q.left, right: q.right, top: q.top + a, bottom: q.bottom - d }, n]); }
+      const icones = [...b.querySelectorAll('svg,img')].map(i => i.getBoundingClientRect()).filter(i => i.width);
+      const noter = (d, quoi, n) => { ecart.vus++; if (d < 6) ecart.pires[nom + ' ' + n.textContent.trim().slice(0, 20) + ' ' + quoi] = +d.toFixed(1); if (d < ecart.min) { ecart.min = d; ecart.ou = nom + ' « ' + n.textContent.trim().slice(0, 24) + ' » ' + quoi; } };
+      for (const [q, n] of textes) { noter(Math.min(q.left - B.left, B.right - q.right), 'au bord', n); for (const i of icones) { const h = Math.max(i.left - q.right, q.left - i.right), v = Math.max(i.top - q.bottom, q.top - i.bottom); noter(Math.max(h, v), 'à l’icône', n); } }
+    }
+  };
   const toutes = quand => {
-    for (const p of [{ t: 'quartiers' }, { t: 'carnet', o: 'objectifs' }, { t: 'carnet', o: 'activite' }, { t: 'carnet', o: 'ville' }, { t: 'boutique', o: 'pieces' }, { t: 'boutique', o: 'couleurs' }, { t: 'boost' }, { t: 'reglages' }, { t: 'aide' }, { t: 'effacer' }, { t: 'partir' }]) { j.hud.page = null; j.hud.ouvrir(p); mesurer(quand + ' ' + p.t + ' ' + (p.o || '')); }
-    for (let i = -1; i < T.SITE.lieux.length; i++) if (i < 0 || T.SITE.lieux[i].quartier < j.s.e.quartiers) { j.hud.page = null; j.hud.voir(i); mesurer(quand + ' lieu ' + i); dehors(i, quand + ' lieu ' + i); }
+    for (const p of [{ t: 'quartiers' }, { t: 'carnet', o: 'objectifs' }, { t: 'carnet', o: 'activite' }, { t: 'carnet', o: 'ville' }, { t: 'boutique', o: 'pieces' }, { t: 'boutique', o: 'couleurs' }, { t: 'boost' }, { t: 'reglages' }, { t: 'aide' }, { t: 'effacer' }, { t: 'partir' }]) { j.hud.page = null; j.hud.ouvrir(p); mesurer(quand + ' ' + p.t + ' ' + (p.o || '')); ecarter($('#feuille'), quand + ' ' + p.t + ' ' + (p.o || '')); }
+    for (let i = -1; i < T.SITE.lieux.length; i++) if (i < 0 || T.SITE.lieux[i].quartier < j.s.e.quartiers) { j.hud.page = null; j.hud.voir(i); mesurer(quand + ' lieu ' + i); ecarter($('#feuille'), quand + ' lieu ' + i); dehors(i, quand + ' lieu ' + i); }
     j.hud.fermer();
   };
   const grand = v => { j.reglages.grand = v; j.appliquer(); };
   try {
     if (j.s.vitrine) j.vitrine(); if (!j.essai) j.profil(true); j.effacer();
-    for (const g of [false, true]) { grand(g); toutes(g ? 'début agrandi' : 'début'); for (const b of document.querySelectorAll('#bas button')) dire(b.scrollWidth <= b.clientWidth + 1 && b.offsetHeight >= 44, 'barre du bas : ' + b.textContent); }
+    for (const g of [false, true]) { grand(g); toutes(g ? 'début agrandi' : 'début'); for (const actif of [0, 5400]) { j.s.e.boost = actif ? j.s.e.tic + actif * 30 : 0; j.hud.affiche = -1; j.hud.poser(); ecarter(document, 'barre' + (actif ? ', gains doublés' : '') + (g ? ', agrandi' : '')); } j.s.e.boost = 0; for (const b of document.querySelectorAll('#bas button')) dire(b.scrollWidth <= b.clientWidth + 1 && b.offsetHeight >= 44, 'barre du bas : ' + b.textContent); }
     grand(false);
     // acheter par un vrai toucher
     j.hud.voir(0); const n = j.s.e.equipe, b = $('[data-a^="achat:equipe"]'); if (b) { presser(b); dire(j.s.e.equipe === n + 1, 'recruter par un toucher'); }
@@ -40,6 +53,7 @@
     // vitrine : tout au maximum, puis retour exact
     const avant = j.s.e.pieces, eq = j.s.e.equipe; j.vitrine(); for (const g of [false, true]) { grand(g); toutes(g ? 'vitrine agrandie' : 'vitrine'); } for (let k = 0; k < 900; k++) j.s.pas(); j.vitrine(); dire(j.s.e.equipe === eq && Math.abs(j.s.e.pieces - avant) < 1, 'la vitrine rend la partie');
   } catch (e) { r.rates.push('exception : ' + e.stack); }
+  dire(ecart.vus > 200 && ecart.min >= 4, 'texte à ' + ecart.min.toFixed(1) + ' px : ' + ecart.ou); r.ecart = ecart;
   j.effacer(); j.profil(false); Object.assign(j.reglages, reglages, { essai: false }); j.essai = false; j.garder(); j.appliquer(); j.hud.fermer();
   if (normale !== 'null') dire(Math.abs(j.s.e.pieces - JSON.parse(normale)) < 1, 'la partie normale est intacte');
   window.epreuveInterface = r; console.log('Interface : ' + r.ok + ' vérifications, ' + r.rates.length + ' ratée(s)', r.rates);

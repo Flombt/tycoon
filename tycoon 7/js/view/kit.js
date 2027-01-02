@@ -45,6 +45,19 @@
       this.face([X0, y1, Z0], [X1, y1, Z0], [X1, y1, Z1], [X0, y1, Z1], [0, 1, 0], haut || col, m);
       return this;
     }
+    // Un pan couvert par rangs, d'une arête à l'autre : deux nuances, comme des tuiles ou des ardoises.
+    pan(a, b, c, d, nn, col, m) {
+      const k = Math.max(3, Math.round(Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]) / .62)), v = (p, q, t) => [0, 1, 2].map(i => p[i] + (q[i] - p[i]) * t);
+      for (let i = 0; i < k; i++) this.face(v(a, d, i / k), v(b, c, i / k), v(b, c, (i + 1) / k), v(a, d, (i + 1) / k), nn, i % 2 ? nuance(col, .91) : col, m);
+    }
+    // Toit à quatre pans, couvert par rangs.
+    combles(x0, y0, z0, x1, y1, z1, dx, dz, col, m, haut) {
+      const h = y1 - y0, X0 = x0 + dx, X1 = x1 - dx, Z0 = z0 + dz, Z1 = z1 - dz, lz = Math.hypot(h, dz), lx = Math.hypot(h, dx);
+      this.pan([x0, y0, z1], [x1, y0, z1], [X1, y1, Z1], [X0, y1, Z1], [0, dz / lz, h / lz], col, m); this.pan([x0, y0, z0], [x1, y0, z0], [X1, y1, Z0], [X0, y1, Z0], [0, dz / lz, -h / lz], col, m);
+      this.pan([x1, y0, z0], [x1, y0, z1], [X1, y1, Z1], [X1, y1, Z0], [h / lx, dx / lx, 0], col, m); this.pan([x0, y0, z0], [x0, y0, z1], [X0, y1, Z1], [X0, y1, Z0], [-h / lx, dx / lx, 0], col, m);
+      this.face([X0, y1, Z0], [X1, y1, Z0], [X1, y1, Z1], [X0, y1, Z1], [0, 1, 0], haut || nuance(col, .94), haut ? 0 : m);
+      return this;
+    }
     // Toit à deux pans. axe « x » : faîtage est-ouest (on voit un grand pan) ; « z » : pignon sur rue.
     toit(x0, y0, z0, x1, h, z1, axe, d, col, mur, m, mm) {
       const e = .16;
@@ -52,7 +65,7 @@
         const zm = (z0 + z1) / 2, dz = (z1 - z0) / 2, l = Math.hypot(dz, h), k = d * h / dz;
         for (const s of [1, -1]) {
           const zb = zm + s * (dz + d), n = [0, dz / l, s * h / l];
-          this.face([x0 - d, y0 - k + e, zb], [x1 + d, y0 - k + e, zb], [x1 + d, y0 + h + e, zm], [x0 - d, y0 + h + e, zm], n, col, m);
+          this.pan([x0 - d, y0 - k + e, zb], [x1 + d, y0 - k + e, zb], [x1 + d, y0 + h + e, zm], [x0 - d, y0 + h + e, zm], n, col, m);
           this.face([x0 - d, y0 - k, zb], [x1 + d, y0 - k, zb], [x1 + d, y0 - k + e, zb], [x0 - d, y0 - k + e, zb], [0, 0, s], nuance(col, .82), m);
         }
         for (const [x, s] of [[x0, -1], [x1, 1]]) {
@@ -63,7 +76,7 @@
         const xm = (x0 + x1) / 2, dx = (x1 - x0) / 2, l = Math.hypot(dx, h), k = d * h / dx;
         for (const s of [1, -1]) {
           const xb = xm + s * (dx + d), n = [s * h / l, dx / l, 0];
-          this.face([xb, y0 - k + e, z0 - d], [xb, y0 - k + e, z1 + d], [xm, y0 + h + e, z1 + d], [xm, y0 + h + e, z0 - d], n, col, m);
+          this.pan([xb, y0 - k + e, z0 - d], [xb, y0 - k + e, z1 + d], [xm, y0 + h + e, z1 + d], [xm, y0 + h + e, z0 - d], n, col, m);
           this.face([xb, y0 - k, z1 + d], [xb, y0 - k + e, z1 + d], [xm, y0 + h + e, z1 + d], [xm, y0 + h, z1 + d], [0, 0, 1], '#f6efe0');
         }
         this.tri([x0, y0, z1], [x1, y0, z1], [xm, y0 + h, z1], [0, 0, 1], mur, mm); this.tri([x0, y0, z0], [x1, y0, z0], [xm, y0 + h, z0], [0, 0, -1], mur, mm);

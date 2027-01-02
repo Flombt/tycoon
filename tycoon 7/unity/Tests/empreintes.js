@@ -16,6 +16,6 @@
   for (let v = 1; v < 8; v++) { P('agence' + v, Mo.agence(v, -1, -3)); P('notaire' + v, Mo.notaire(v, 11, -3)); P('garage' + v, Mo.garage(v, -11, -8)); P('bureau' + v, Mo.bureau(v)); }
   for (const [l, h, p] of [[11, 3, 1.2], [6, 2.5, 1.2], [5, 2.8, 3], [4, 2.6, 1.6], [13, 2.7, 9], [12.4, 5.6, 11], [8, 2.8, 3], [4.6, 6, 5], [4.2, 6.4, 5], [5.8, 3.4, 5], [5.6, 5, 5], [7.2, 8, 5], [7, 8, 5], [4.4, 8, 5]]) P('chantier' + l + '/' + h, Mo.chantier(l, h, p));
   for (let k = 0; k < 5; k++) P('personne' + k, Mo.personne(k)); for (let k = 0; k < 4; k++) P('voiture' + k, Mo.voiture(k));
-  P('camion', Mo.camion()); P('tele', Mo.tele()); P('car', Mo.autocar()); for (let k = 0; k < 6; k++) P('arbre' + k, Mo.arbre(k));
+  P('camion', Mo.camion()); P('tele', Mo.tele()); P('car', Mo.autocar()); for (let k = 0; k < 8; k++) P('arbre' + k, Mo.arbre(k));
   for (const k in Mo.petits) P(k, Mo.petits[k]());
 })(globalThis.T);

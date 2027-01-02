@@ -30,11 +30,13 @@
     else if (a.kind === 'fare') s.facilities[a.i].fareCosts[a.n] = prix; else if (a.kind === 'zone') s.zones[a.i].cost = prix; else s.parking.levels[a.n].cost = prix;
   }
 
+  // Le barème est calculé et jugé sur une usine déjà en route, aux camions réguliers : le rythme d'une vraie partie ne change aucun prix. « economy » juge le vrai jeu.
+  const rodage = (s, secondes) => { s.warmSeconds = secondes; s.trafic = { ouverture: 0, avance: 0, ecart: 0, plein: 1, vide: 1, sejour: [0, 0] }; return s; };
   // Le joueur de référence achète dans l'ordre. Chaque prix est ce qu'il a gagné pendant l'attente voulue.
   function tarifer(base, heures, courbe) {
     const s = copy(base), o = ordre(s), n = o.length, debut = 7, poids = o.map((_, k) => ((k + 1) / n) ** courbe);
     const ampleur = Math.max(1, (heures * 3600 - debut * n) / poids.reduce((a, b) => a + b, 0));
-    s.startingCoins = 60; s.warmSeconds = 80;   // le barème garde sa mise en route d'origine : allonger l'ouverture ne change aucun prix
+    s.startingCoins = 60; rodage(s, 80);
     const j = new TF.Session(s), t0 = j.tick;
     let dernier = t0;
     o.forEach((a, k) => {
@@ -150,7 +152,7 @@
     prix() {
       let heures = 3, courbe = 1.1, best = null;
       for (let k = 0; k < 7; k++) {
-        const prix = tarifer(TF.site, heures, courbe), B = jouer(TF.poserPrix(copy(TF.site), prix)), d = juger(B);
+        const prix = tarifer(TF.site, heures, courbe), B = jouer(rodage(TF.poserPrix(copy(TF.site), prix), 106)), d = juger(B);
         if (!best || d.length < best.d.length) best = { d, prix, B };
         if (!d.length) break;
         if (d.some(x => x.includes('sans achat'))) { courbe = Math.max(0.6, courbe - 0.12); heures *= 0.93; } else if (d.some(x => x.includes('progression'))) heures *= B[0].fin / 60 < 1.5 ? 1.15 : 0.85; else courbe -= 0.08;
@@ -161,6 +163,6 @@
       print('if (TF.site) TF.poserPrix(TF.site, TF.prix);');
     },
     jouer() { const B = jouer(TF.site); B.forEach(b => print(JSON.stringify(b))); const d = juger(B); print(d.length ? 'DÉFAUTS\n' + d.join('\n') : 'Économie : aucune règle enfreinte'); return !d.length; },
-    offres, copy,
+    offres, copy, partie, juger,
   };
 })(globalThis.TF);

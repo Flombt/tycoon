@@ -53,6 +53,18 @@ namespace Usine
             return v.Count - 1;
         }
         int Vertex(in (double x, double y, double z) p, double nx, double ny, double nz) => Vertex(p.x, p.y, p.z, nx, ny, nz);
+        // Cases au sol (de « cell » mètres) couvertes par ce qui se trouve à hauteur de voiture : lu par l'épreuve.
+        internal HashSet<(int, int)> Footprint(double cell)
+        {
+            var set = new HashSet<(int, int)>();
+            for (int k = 0; k < i.Count; k += 3)
+            {
+                Point a = v[i[k]], b = v[i[k + 1]], d = v[i[k + 2]]; if (Math.Min(a.y, Math.Min(b.y, d.y)) > 1.6 || Math.Max(a.y, Math.Max(b.y, d.y)) < .1) continue;
+                double side = Math.Max(Js.Hypot(a.x - b.x, a.z - b.z), Math.Max(Js.Hypot(a.x - d.x, a.z - d.z), Js.Hypot(b.x - d.x, b.z - d.z))); int n = Math.Max(1, (int)Math.Ceiling(side / (cell * .75)));
+                for (int p = 0; p <= n; p++) for (int q = 0; p + q <= n; q++) { double u = (double)p / n, w = (double)q / n, r = 1 - u - w; set.Add(((int)Math.Floor((a.x * r + b.x * u + d.x * w) / cell), (int)Math.Floor((a.z * r + b.z * u + d.z * w) / cell))); }
+            }
+            return set;
+        }
         void Quad(int a, int b, int d, int e) { i.Add(a); i.Add(b); i.Add(d); i.Add(a); i.Add(d); i.Add(e); }
         void Tri(int a, int b, int d) { i.Add(a); i.Add(b); i.Add(d); }
 

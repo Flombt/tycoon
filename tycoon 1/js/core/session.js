@@ -8,6 +8,7 @@ var Usine = Usine || {};
   'use strict';
   const Hz = 30, Buckets = 12, BucketTicks = 10 * Hz, PARC = U.Layout.PARC;
   const BoostTicks = 30 * 60 * Hz, BoostMinimum = 150, Travel = 6 * Hz;
+  const Shut = .5;                                      // de la montée du client au départ, portière refermée
   const Room = .7, Hurry = 1.15, Crossing = -27.8;       // écart entre deux personnes ; pas d'un client qui a payé ; fin de la traversée devant le car
   const ticks = s => Math.max(1, Math.round(s * Hz));
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -27,32 +28,19 @@ var Usine = Usine || {};
       this.offered = null;
       this.state = saved || this.fresh();
       this.restore();
-      if (!saved && !options.cold) this.warm();
     }
 
+    // Une usine neuve est prête et vide : ni voiture, ni client. La première tôle arrive en une seconde et demie.
     fresh() {
       const s = this.site;
       return {
         schema: 1, site: s.id, name: null, tick: 0, coins: s.startingCoins, earned: 0, lastUtc: 0, ticket: 0,
-        served: 0, lost: 0, season: 0, zones: 1, goal: 0, parkingLevel: 1, parkingAt: 0, nextClientAt: Hz, boostThrough: 0,
+        served: 0, lost: 0, season: 0, zones: 1, goal: 0, parkingLevel: 1, parkingAt: 0, nextClientAt: Hz / 2, boostThrough: 0,
         seed: 2463534242, rating: .5, hintSeen: false, income: zeros(Buckets), wallet: new U.Wallet(),
         coachArrival: 0, coachEnd: 0, nextPassenger: 0, delivered: 0,
-        facilities: s.facilities.map(f => ({ id: f.id, level: f.openLevel, speed: 1, fare: 1, served: 0, finishAt: 0, draining: false, boardAt: 0, runFrom: 0, runUntil: 0, ready: zeros(12), sales: zeros(Buckets) })),
+        facilities: s.facilities.map(f => ({ id: f.id, level: f.openLevel, speed: 1, fare: 1, served: 0, finishAt: 0, draining: false, boardAt: 0, runFrom: 0, runUntil: 0, ready: zeros(12).fill(f.openLevel && f.role === 'station' ? ticks(1.5) : 0), sales: zeros(Buckets) })),
         cars: [], clients: []
       };
-    }
-
-    // L'usine ouvre avec des voitures déjà sur la chaîne.
-    // Rien ne s'annonce pendant cette mise en place : personne ne l'a vue.
-    warm() {
-      this.warming = true;
-      for (let i = this.site.warmSeconds * Hz; i > 0; i--) this.step();
-      this.warming = false;
-      const s = this.state;
-      s.coins = this.site.startingCoins; s.earned = s.served = s.lost = s.goal = 0;
-      s.income.fill(0);
-      s.facilities.forEach(f => { f.served = 0; f.sales.fill(0); });
-      s.wallet.typicalMinute = 0;
     }
 
     // Recommencer l'usine : tout repart, sauf les joyaux, le cadeau du jour et ce qui reste du bonus acheté.
@@ -65,7 +53,7 @@ var Usine = Usine || {};
 
     // « Tout au maximum » : l'usine terminée. Jamais enregistrée.
     static complete(site) {
-      const g = new FactorySession(site, null, { cold: true, unlimited: true }), s = g.state;
+      const g = new FactorySession(site, null, { unlimited: true }), s = g.state;
       g.showcase = true;
       s.zones = site.zones.length; s.parkingLevel = site.parking.levels.length; s.goal = site.goals.length; s.hintSeen = true; s.rating = .8;
       s.facilities.forEach((f, i) => { const p = site.facilities[i]; f.level = p.slots.length; f.speed = p.speedCosts.length + 1; f.fare = p.fareCosts.length + 1; });
@@ -74,7 +62,7 @@ var Usine = Usine || {};
     }
 
     on(fn) { this.listeners.push(fn); }
-    raise(kind, data) { if (this.warming) return; const e = Object.assign({ kind }, data); for (const f of this.listeners) f(e); }
+    raise(kind, data) { const e = Object.assign({ kind }, data); for (const f of this.listeners) f(e); }
     get tick() { return this.state.tick; }
     get coins() { return this.state.coins; }
     random() {
@@ -187,8 +175,9 @@ var Usine = Usine || {};
             if (c.until && s.tick >= c.until && (!this.lastAway || this.lastAway.phase !== 'away' || this.lastAway.a >= pitch)) {
               c.phase = 'away'; c.a = c.pa = 0; this.lastAway = c; this.outs.shift();
             } else if (!c.until) {
+              // Portière ouverte tant que son client n'est pas monté ; elle se referme, puis la voiture part.
               const b = this.clientById(c.buyer);
-              if (!b || b.phase === 'wait') { c.until = s.tick + ticks(.45); if (b) b.phase = 'gone'; }
+              if (!b || b.phase === 'board' && b.a >= this.layout.toDoor(b.spot).length) { c.until = s.tick + ticks(Shut); if (b) b.phase = 'gone'; }
             }
             break;
           case 'away':
@@ -261,7 +250,7 @@ var Usine = Usine || {};
     // La voiture quitte sa place quand elle est sûre de trouver son client à la remise : elle n'y arrête jamais les suivantes.
     toPickup(car) {
       const way = this.layout.fromStall(car.slot), pitch = this.site.pitch, b = this.clientById(car.buyer);
-      if (b && b.phase === 'spot-walk' && (this.layout.toSpot(b.desk, b.spot).length - b.a) / (this.site.walkSpeed * Hurry) > way.length / this.site.carSpeed) return;
+      if (b && b.phase === 'spot-walk' && (this.layout.toSpot(b.desk, b.spot).length - b.a + this.layout.toDoor(b.spot).length) / (this.site.walkSpeed * Hurry) > way.length / this.site.carSpeed) return;
       for (const o of this.outs) if (Math.abs(o.d - way.length) < pitch * .985) return;
       this.stalls[car.slot] = null;
       car.phase = 'out'; car.d = car.pd = way.length;
@@ -293,7 +282,8 @@ var Usine = Usine || {};
     arrivals() {
       const s = this.state;
       if (s.tick < s.nextClientAt) return;
-      s.nextClientAt = s.tick + ticks(60 / this.clientsPerMinute * (.6 + .8 * this.random()));
+      // Des écarts irréguliers, et plus longs quand la file est presque pleine.
+      s.nextClientAt = s.tick + ticks(60 / this.clientsPerMinute * (.6 + .8 * this.random()) * (this.queue.length >= this.queuePlaces * .75 ? 1.4 : 1));
       // File pleine : une partie des passants renonce de loin, les autres viennent voir et repartent fâchés.
       if (this.queue.length >= this.queuePlaces) { if (this.random() < .4) this.refuse(null); return; }
       this.enter(false);
@@ -302,7 +292,8 @@ var Usine = Usine || {};
       const s = this.state, way = this.layout.walkIn(coach);
       for (const o of this.queue) if (Math.abs(o.d - way.length) < .78) return false;
       if (coach && s.clients.some(v => v.phase === 'home' && this.ahead(v, 0)[0] > Crossing)) return false;
-      const v = { id: ++s.ticket, look: Math.floor(this.random() * 997), phase: 'queue', coach, d: way.length, a: 0, since: s.tick, until: 0, desk: -1, spot: -1, car: 0, sad: false, from: null };
+      const v = { id: ++s.ticket, look: Math.floor(this.random() * 997), phase: 'queue', coach, d: way.length, a: 0, since: s.tick, until: 0, desk: -1, spot: -1, car: 0, sad: false, from: null, stay: 0 };
+      v.stay = ticks(this.site.arrival.patience * (.8 + .4 * this.random()) * (coach ? 3 : 1));     // fixé à l'arrivée, propre à chacun
       s.clients.push(v);
       let at = this.queue.length;
       while (at > 0 && this.queue[at - 1].d > v.d) at--;
@@ -313,7 +304,7 @@ var Usine = Usine || {};
     refuse(v) {
       const s = this.state;
       let wait = 0;
-      if (!v) { wait = this.pause(this.layout.wayHome(null), 1, 'home'); v = { id: ++s.ticket, look: Math.floor(this.random() * 997), coach: false, d: 0, since: s.tick, until: 0, desk: -1, spot: -1, car: 0 }; s.clients.push(v); v.from = null; }
+      if (!v) { wait = this.pause(this.layout.wayHome(null), 1, 'home'); v = { id: ++s.ticket, look: Math.floor(this.random() * 997), coach: false, d: 0, since: s.tick, until: 0, desk: -1, spot: -1, car: 0, stay: 0 }; s.clients.push(v); v.from = null; }
       else { v.from = this.place(v); this.queue.splice(this.queue.indexOf(v), 1); }
       v.phase = 'home'; v.sad = true; v.a = -wait * this.site.walkSpeed / Hz;
       s.lost++;
@@ -330,6 +321,7 @@ var Usine = Usine || {};
       switch (v.phase) {
         case 'desk-walk': return L.toDesk(v.desk).point(v.a + k * step);
         case 'spot-walk': return L.toSpot(v.desk, v.spot).point(v.a + k * step * Hurry);
+        case 'board': return L.toDoor(v.spot).point(v.a + k * step * Hurry);
         default: return L.wayHome(v.from).point(v.a + k * step);
       }
     }
@@ -380,18 +372,38 @@ var Usine = Usine || {};
         }
       }
       if (s.tick % Hz === 0)
-        for (const v of this.queue.slice()) if (s.tick - v.since > this.site.arrival.patience * Hz * (v.coach ? 3 : 1) && !this.alighting && this.clear(this.layout.wayHome(this.place(v)), 0, 1, 'home')) this.refuse(v);
+        for (const v of this.queue.slice()) if (s.tick - v.since > v.stay && !this.alighting && this.clear(this.layout.wayHome(this.place(v)), 0, 1, 'home')) this.refuse(v);
       for (const v of s.clients) {
         v.pa = v.a;
         if (v.phase === 'desk-walk') {
           v.a += step;
           if (v.a >= this.layout.toDesk(v.desk).length) { v.phase = 'desk'; v.since = s.tick; v.until = s.tick + this.workTicks(this.shop); }
         } else if (v.phase === 'desk') { if (s.tick >= v.until) this.sell(v); }
-        else if (v.phase === 'spot-walk') { v.a += step * Hurry; if (v.a >= this.layout.toSpot(v.desk, v.spot).length) v.phase = 'wait'; }
+        else if (v.phase === 'spot-walk') { v.a += step * Hurry; if (v.a >= this.layout.toSpot(v.desk, v.spot).length) { v.phase = 'wait'; v.a = v.pa = 0; } }
         else if (v.phase === 'home') { v.a += step; if (v.a >= this.layout.wayHome(v.from).length) v.phase = 'gone'; }
-        if (v.phase === 'gone') { gone = true; if (v.spot >= 0) this.spots[v.spot] = 0; }
+        if (v.phase === 'gone') { gone = true; this.freeSpot(v); }
       }
+      this.boarding(step * Hurry);
       if (gone) s.clients = s.clients.filter(v => v.phase !== 'gone');
+    }
+
+    freeSpot(v) { if (v.spot >= 0 && this.spots[v.spot] === v.id) this.spots[v.spot] = 0; }
+    // Chacun rejoint sa voiture à pied, dans l'ordre où elles se présentent, pour l'atteindre quand elle s'arrête.
+    boarding(step) {
+      const pace = this.site.walkSpeed * Hurry;
+      let before = -1;                                                          // ce qu'il reste à marcher au client précédent
+      for (const c of this.outs) {
+        const v = this.clientById(c.buyer);
+        if (!v || v.phase === 'gone') continue;
+        const way = this.layout.toDoor(v.spot);
+        if (v.phase === 'wait') {
+          if (before >= 0 && way.length < before + .8 || way.length / pace < c.d / this.site.carSpeed || v.spot >= 10 && !this.clear(way, 0, Hurry, 'spot-walk')) return;
+          v.phase = 'board'; this.freeSpot(v);
+        }
+        if (v.phase !== 'board') return;
+        v.a = Math.max(v.a, Math.min(way.length, v.a + step, before < 0 ? way.length : way.length - before - .8));
+        before = way.length - v.a;
+      }
     }
 
     sell(v) {
@@ -408,7 +420,7 @@ var Usine = Usine || {};
       let n = this.spots.findIndex(x => !x);
       if (n < 0) n = this.spots.length - 1;
       this.spots[n] = v.id;
-      const way = this.layout.toSpot(v.desk, n), wait = this.pause(way, Hurry, 'spot-walk', 'desk-walk');
+      const way = this.layout.toSpot(v.desk, n), wait = this.pause(way, Hurry, 'spot-walk', 'desk-walk', 'board');
       v.spot = n; v.phase = 'spot-walk'; v.a = v.pa = -wait * this.site.walkSpeed * Hurry / Hz;
       this.raise('sale', { coins: cash, at: this.layout.desk(v.desk) });
     }
@@ -575,7 +587,6 @@ var Usine = Usine || {};
       old.wallet.queue = 0;
       this.state = next;
       this.restore();
-      this.warm();
       Object.assign(this.state, { served: old.served, earned: old.earned, goal: old.goal, boostThrough: boost ? this.tick + boost : 0 });   // le bonus reprend où il en était
       this.state.wallet.queue = queue;
       this.offered = null;
@@ -645,6 +656,8 @@ var Usine = Usine || {};
         if (v.phase === 'queue') this.queue.push(v);
         else if (v.phase === 'desk-walk' || v.phase === 'desk') { put(this.taken[this.shop], v.desk, v); need(s.cars.some(c => c.id === v.car && c.buyer === v.id), 'voiture promise'); }
         else if (v.phase === 'spot-walk' || v.phase === 'wait') this.spots[v.spot] = v.id;
+        if (v.phase === 'wait') v.a = v.pa = 0;                                                       // d'avant le 1er janvier : la marche du comptoir y restait comptée
+        if (v.stay === undefined) v.stay = ticks(this.site.arrival.patience * (v.coach ? 3 : 1));
       }
       this.queue.sort(near);
     }
@@ -690,6 +703,7 @@ var Usine = Usine || {};
         case 'spot-walk':
           if (v.a <= 0) { const [x, z] = L.desk(v.desk); return { x, z, dx: 0, dz: 1, moving: false, at: 0 }; }
           line = L.toSpot(v.desk, v.spot); at = Math.max(0, mix(v.pa, v.a)); break;
+        case 'board': line = L.toDoor(v.spot); at = mix(v.pa, v.a); moving = v.a - v.pa > 1e-4; if (!moving && at >= line.length - .01) { const [x, z] = line.point(at); return { x, z, dx: 0, dz: -1, moving, at: 0 }; } break;
         case 'wait': { const [x, z] = L.spot(v.spot); return { x, z, dx: 0, dz: -1, moving: false, at: 0 }; }
         case 'home': if (v.a < 0) return null; line = L.wayHome(v.from); at = Math.max(0, mix(v.pa, v.a)); break;
         default: return null;

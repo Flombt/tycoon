@@ -3,7 +3,7 @@
 // sh tests/run.sh prices > /tmp/prices.js && mv /tmp/prices.js js/config/prices.js
 const S = T.SITE, Session = T.Session, HZ = 30, I = Session.IDX;
 const a = globalThis.arguments || (typeof process !== 'undefined' ? process.argv.slice(2) : []);
-const DEBUT = +(a[0] || 13), FIN = +(a[1] || 110), COURBE = +(a[2] || .7), QUARTIER = +(a[3] || 1.3);
+const DEBUT = +(a[0] || 13), FIN = +(a[1] || 104), COURBE = +(a[2] || .7), QUARTIER = +(a[3] || 1.3);
 const plan = [], met = (pos, quoi, i, rang) => plan.push({ pos, quoi, i, rang });
 const suite = (quoi, i, positions, depart = 1) => positions.forEach((p, k) => met(p, quoi, i, k + depart));
 suite('equipe', I.agence, [.004, .03, .085, .16, .25, .34, .44, .54, .64, .75, .86]);
@@ -24,6 +24,9 @@ plan.sort((x, y) => x.pos - y.pos);
 const s = new Session(), prix = {}, gains = [];
 s.illimite = true;
 let sec = 0, vu = s.e.gagne;
+// Un achat coûte nettement plus qu'une seule vente (une fois et demie la vente moyenne du moment), sauf le tout premier.
+const ventes = [S.lieux[I.tilleuls].commission]; s.ecouter((t, d) => { if (t === 'vente') { ventes.push(d.gain); if (ventes.length > 12) ventes.shift(); } });
+const PREMIER = S.depart * .75, VENTES = +(a[4] || 1.5), vente = () => ventes.reduce((x, y) => x + y, 0) / ventes.length;
 const avancer = n => { for (let k = 0; k < n; k++) { for (let j = 0; j < HZ; j++) s.pas(); gains.push(s.e.gagne - vu); vu = s.e.gagne; sec++; } };
 const arr = v => { const p = Math.pow(10, Math.floor(Math.log10(v)) - 1); return Math.max(150, Math.round(v / p * 2) / 2 * p); };
 avancer(20);
@@ -32,6 +35,7 @@ for (const p of plan) {
   const l = p.quoi === 'parking' || p.quoi === 'quartier' ? null : S.lieux[p.i], c = p.quoi + (l ? ':' + l.id : '');
   const liste = prix[c] = prix[c] || [];
   let v = arr(rythme * attente * (p.quoi === 'quartier' ? QUARTIER : 1));
+  v = p === plan[0] ? PREMIER : Math.max(v, arr(VENTES * vente()));
   if (liste.length) v = Math.max(v, arr(liste[liste.length - 1] * 1.3));
   liste.push(v);
   avancer(Math.round(attente));

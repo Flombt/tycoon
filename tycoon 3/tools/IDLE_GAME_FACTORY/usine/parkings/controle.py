@@ -1,12 +1,13 @@
 """Contrôle statique de la bibliothèque : rien ici n'a besoin de Blender ni d'Unity.
 
 Il relit chaque niveau comme le moteur le jouera : trajets continus, pentes roulables, aucune voiture ni aucun piéton sur une
-place occupée, places qui ne bougent pas d'un niveau à l'autre, et deux configurations jamais superposables."""
+place occupée, places qui ne bougent pas d'un niveau à l'autre, et deux configurations jamais superposables. Il regarde aussi le
+rangement : une première rangée droite et d'un seul tenant près de l'entrée, puis jamais de place isolée à aucun niveau."""
 import math
 
 from .. import parking as base
 from . import catalogue as C
-from .trace import BORD, dist, heurts, marcheurs
+from .trace import BORD, DEPART, Ligne, dist, heurts, marcheurs
 
 PENTE_VOITURE, PENTE_PIETON = .30, 1.05
 
@@ -41,7 +42,7 @@ def niveau(ref, n, taille="moyen", manoeuvres=True):
                     d.append(f"{qui} place {p.id} : virage trop sec en ({b[0]:.1f}, {b[1]:.1f}) ({nom})")
                     break
         M = marcheurs(pied)
-        if any(dist(a[:2], b[:2]) > .42 for a, b in zip(M, M[1:]) if max(a[1], b[1]) < BORD - .3 and abs(M.index(b) - len(M) // 2) > 1):
+        if any(dist(a[:2], b[:2]) > .22 for a, b in zip(M, M[1:]) if max(a[1], b[1]) < BORD - .3 and abs(M.index(b) - len(M) // 2) > 1):
             d.append(f"{qui} place {p.id} : le piéton revient sur ses pas")
     d += etages_trop_proches(qui, N) + cabines_sur_une_allee(qui, N.trajets)
     if manoeuvres:
@@ -98,6 +99,7 @@ def configuration(ref):
         c = C.capacites(ref, taille)
         if any(b <= a for a, b in zip(c, c[1:])) or c[0] < 4:
             d.append(f"{ref} {taille} : capacités qui ne montent pas {c}")
+        d += rangement(ref, taille)
         if c[-1] < 24:
             d.append(f"{ref} {taille} : {c[-1]} places au niveau 10")
         a = {p.id: (p.x, p.y, p.z) for p in C.niveau(ref, 1, taille).places}
@@ -106,6 +108,53 @@ def configuration(ref):
             d.append(f"{ref} {taille} : une place se déplace en grandissant")
     # au niveau 10 de la plus grande taille, toutes les places sont là : les niveaux précédents en sont des parties
     return d + niveau(ref, 10, "grand")
+
+
+def alignees(places):
+    """groupes de places côte à côte, lus sur le terrain sans rien savoir de l'ordre d'ouverture : [[place, ...]]"""
+    def voisines(p, q):
+        dx, dy = q.x - p.x, q.y - p.y
+        e = math.hypot(dx, dy)
+        return (e < 3.3 and abs(p.z - q.z) < .3 and p.ax * q.ax + p.ay * q.ay > math.cos(math.radians(32))
+                and max(abs(dx * p.ax + dy * p.ay), abs(dx * q.ax + dy * q.ay)) < .62 * e)
+    reste, G = list(places), []
+    while reste:
+        g, bord = [reste.pop(0)], 0
+        while bord < len(g):
+            proches = [q for q in reste if voisines(g[bord], q)]
+            g += proches
+            reste = [q for q in reste if q not in proches]
+            bord += 1
+        G.append(g)
+    return G
+
+
+def rangement(ref, taille="moyen", entree=28.0):
+    """chaque niveau paraît terminé : rangées continues, aucune place seule, première rangée droite et proche du passage piéton"""
+    d, avant = [], {}
+    for n in range(1, 11):
+        N = C.niveau(ref, n, taille)
+        qui, G = f"{ref} {taille} niveau {n}", alignees(N.places)
+        if n == 1:
+            p = N.places[0]
+            if len(G) != 1:
+                d.append(f"{qui} : {len(G)} groupes de places, il en faut un seul, d'un seul tenant")
+            ecart = max(math.degrees(math.acos(max(-1, min(1, p.ax * q.ax + p.ay * q.ay)))) for q in N.places)
+            if ecart > 8:
+                d.append(f"{qui} : places tournées de {ecart:.0f}° les unes par rapport aux autres")
+            if len(N.places) < DEPART:
+                d.append(f"{qui} : {len(N.places)} places, il en faut au moins {DEPART} pour que des voitures arrivent sans cesse")
+            loin = min(Ligne(N.trajets[q.id][3]).l for q in N.places)
+            if loin > entree:
+                d.append(f"{qui} : la première place est à {loin:.0f} m à pied du passage piéton, {entree:.0f} m au plus")
+        for g in G:
+            if len(g) < 3:
+                d.append(f"{qui} : {len(g)} place(s) isolée(s) en ({g[0].x:.1f}, {g[0].y:.1f})")
+        ici = {p.id: (p.x, p.y, p.z, p.ax, p.ay) for p in N.places}
+        if any(ici.get(i) != q for i, q in avant.items()):
+            d.append(f"{qui} : une place existante a bougé ou disparu")
+        avant = ici
+    return d
 
 
 def _nuage(ref):
@@ -128,6 +177,30 @@ def ressemblances(mini=1.0):
     return [f"{a} et {b} : même plan à {e:.2f} m près" for i, a in enumerate(L) for b in L[i + 1:] if (e := ecart(a, b)) < mini]
 
 
+def _mesure(q):
+    return " ".join(q), C.mesurer(*q)
+
+
+def mesurer_plans():
+    """réécrire la table lue par le sélecteur, après un changement de plan"""
+    import concurrent.futures as cf
+    import json
+    from pathlib import Path
+    with cf.ProcessPoolExecutor(6) as ex:
+        t = dict(ex.map(_mesure, [(r, taille) for r in C.CONFIGS for taille in C.TAILLES], chunksize=3))
+    lignes = ",\n".join(f"  {json.dumps(k, ensure_ascii=False)}: {json.dumps(v)}" for k, v in t.items())
+    Path(__file__).with_name("mesures.json").write_text(f'{{"empreinte": "{C._sources()}", "mesures": {{\n{lignes}\n}}}}\n', encoding="utf-8", newline="\n")
+    return len(t)
+
+
+def table_a_jour():
+    """la table suit les plans, et une mesure refaite donne la même valeur"""
+    if len(C.table()) != len(C.CONFIGS) * len(C.TAILLES):
+        return ["usine/parkings/mesures.json ne correspond plus aux plans : python -B -m usine parkings mesurer"]
+    ref = sorted(C.CONFIGS)[len(C._sources()) % len(C.CONFIGS)]
+    return [] if C.mesurer(ref, "compact") == C.mesures(ref, "compact") else [f"mesure périmée · {ref}"]
+
+
 def controler(refs=None):
     """toutes les configurations, réparties sur quelques processus"""
     import concurrent.futures as cf
@@ -137,4 +210,4 @@ def controler(refs=None):
     with cf.ProcessPoolExecutor(6) as ex:
         ressemble = ex.submit(ressemblances)
         d = [x for q in ex.map(configuration, refs) for x in q]
-        return d + (ressemble.result() if len(refs) == len(C.CONFIGS) else [])
+        return d + (ressemble.result() + table_a_jour() if len(refs) == len(C.CONFIGS) else [])

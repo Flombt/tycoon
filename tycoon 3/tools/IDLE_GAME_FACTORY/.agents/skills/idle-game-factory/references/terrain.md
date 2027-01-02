@@ -2,6 +2,8 @@
 
 Trois demandes de la personne, valables pour tous les jeux.
 
+En [mode Qualité](production-rapide.md), dessiner l'identité des quartiers, leurs grandes masses et les vues d'ouverture, intermédiaire et maximale avant les modèles définitifs. Préparer la recette du paysage dès ce plan ; réserver ensuite 24 à 32 minutes à la composition, aux transitions, aux variantes d'objets, aux repères et à la vie du parc. Faire les corrections visibles pendant la création, sans ajouter de contrôle formel redondant.
+
 1. **Le terrain s'agrandit en même temps que les bâtiments.** Aucun emplacement prédéfini, aucune petite pancarte « + ». Le décor du lieu masque les futures implantations et recule à l’achat pour laisser place au bâtiment et à son accès.
 2. **Le sol est d'un seul tenant, fluide à l'œil.** Jamais des bandes de chemin posées les unes sur les autres : elles clignotent, laissent des bords au milieu des carrefours et faussent les collisions.
 3. **Des segments réguliers dans une carte non linéaire.** Le premier quartier reste compact. Une avenue axiale droite dessert les seuils des ailes latérales. Chaque quartier a sa boucle et sa propre promenade droite, avec des parvis nets. Garder les parcelles contiguës sur l’axe Z. Suivre [tycoon-exploration](../../tycoon-exploration/SKILL.md).
@@ -55,7 +57,7 @@ Une fois installé, **`Assets/Jeu/Donnees/Paysage.json` fait foi**. Reporter les
 ## Contrôles qui l'empêchent de revenir
 
 - Épreuves : trois ordres d'achat au hasard, chaque visiteur marche sur un chemin ouvert, un chemin ouvert ne se referme pas.
-- Paysage : `essayer.py jouer` avec le scénario `commun.json` du kit refuse un jeu sans paysage, un arbre qui fait plus de 45 % des arbres, un vide de plus de 18 m de rayon, une plante qui flotte, qui en traverse une autre ou qui masque un passage.
+- Paysage : `essayer.py jouer` avec le scénario `commun.json` du kit refuse un jeu sans paysage, un arbre qui fait plus de 32 % des arbres, un vide de plus de 14,5 m de rayon, une plante qui flotte, qui en traverse une autre ou qui masque un passage.
 - Revue en jeu : avant l'achat, le lieu est en forêt et ne répond pas au toucher ; après, la clairière et la porte sont reliées. Chaque marcheur a un chemin dessiné sous les pieds, au départ et parc complet.
 - À regarder soi-même : `2-terrain-avant.png`, `2-terrain-pendant.png`, `2-terrain-apres.png`, puis `5-vue-large.png` et `5-route.png`, où la route doit quitter le parc en tournant.
 

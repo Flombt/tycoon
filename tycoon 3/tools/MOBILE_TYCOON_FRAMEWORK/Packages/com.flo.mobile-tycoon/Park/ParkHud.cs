@@ -8,6 +8,13 @@ namespace MobileTycoon.Park
     public sealed class ServiceDial : VisualElement
     {
         public const float Diameter = 20;
+        static readonly Vector2 Center = new Vector2(10,9.5f);
+        const float OpaqueRadius = 9.1f;
+#if UNITY_EDITOR || PARK_REVIEW
+        internal int Counter;
+        internal bool CoversMark(Vector2 panelPoint) =>
+            (this.WorldToLocal(panelPoint) - Center).sqrMagnitude <= OpaqueRadius * OpaqueRadius;
+#endif
         public int Fraction { get; private set; }=-1;
         internal int Facility = -1;
         internal float SilhouetteTop;
@@ -32,14 +39,14 @@ namespace MobileTycoon.Park
         void Render(MeshGenerationContext ctx)
         {
             var p=ctx.painter2D;
-            var center=new Vector2(10,9.5f);
+            var center=Center;
             void Disc(Vector2 point,float size,Color32 color)
             {
                 p.BeginPath(); p.Arc(point,size,0,360); p.ClosePath();
                 p.fillColor=color; p.Fill();
             }
             Disc(new Vector2(10,10.45f),9.35f,new Color32(19,45,65,112));
-            Disc(center,9.1f,new Color32(255,251,232,255));
+            Disc(center,OpaqueRadius,new Color32(255,251,232,255));
             Disc(center,8.05f,new Color32(16,54,71,255));
             if(Fraction>0)
             {
@@ -127,7 +134,10 @@ namespace MobileTycoon.Park
             Icon(home.Face, HudSymbol.Locate, 26);
             bonusButton = Button(baseLayer, "bonus", "bonus-toggle", "Doubler les recettes", ShowBonus);
             bonusButton.Face.generateVisualContent += ctx => HudDockArt.Draw(ctx, bonusButton.Face, HudLayout.Forfait, HudDockArt.Kind.Bonus, lastBonus > 0);
-            Icon(bonusButton.Face, HudSymbol.Bonus, 28);
+            bonusButton.Ornaments.Add(() => new Rect(HudDockArt.Stub - 1, 0, 2, bonusButton.Face.layout.height));
+            var stub = Box(bonusButton.Face, "bonus-stub");
+            stub.style.width = HudDockArt.Stub;
+            Icon(stub, HudSymbol.Bonus, 28);
             var labels = Box(bonusButton.Face, "bonus-labels");
             Text(labels, "Gains ×2", "bonus-heading");
             bonusTime = Text(labels, "", "bonus-clock");
@@ -308,6 +318,14 @@ namespace MobileTycoon.Park
         }
 
 #if UNITY_EDITOR || PARK_REVIEW
+        internal IEnumerable<ServiceDial> ReviewCounterDials(int facility)
+        {
+            foreach (var dial in timers)
+                if (dial.Counter == facility && dial.panel != null && dial.visible &&
+                    dial.resolvedStyle.display != DisplayStyle.None && dial.resolvedStyle.opacity > 0 &&
+                    dial.worldBound.width > 0 && dial.worldBound.height > 0) yield return dial;
+        }
+
         // Read the real, laid-out element after a panel update, including UI scaling.
         internal bool TryCycleDial(int facility, out Rect bounds, out float fraction, out float silhouetteTop, out bool obstructed)
         {
@@ -330,6 +348,24 @@ namespace MobileTycoon.Park
         }
 #endif
 
+        // The workshop checks a 20-unit dial across a 360-unit panel out to
+        // 58 m. Stay in that envelope at every zoom, including the scale inset.
+        internal static float CounterLift(float rise, float unitsPerMetre, float scale)
+        {
+            const float size = ServiceDial.Diameter;
+            float inset = (1 - scale) * size * .5f;
+            float room = size * (58f / 360f) * unitsPerMetre - (size - inset);
+            return Mathf.Clamp(rise * unitsPerMetre - inset, 0, Mathf.Max(0, room));
+        }
+
+        bool DialFits(Rect footprint, int shown)
+        {
+            if (Reserved(footprint)) return false;
+            for (int j = 0; j < shown; j++)
+                if (footprint.Overlaps(timers[j].Footprint)) return false;
+            return true;
+        }
+
         void RefreshTimers(Camera lens)
         {
             int shown = 0;
@@ -339,6 +375,8 @@ namespace MobileTycoon.Park
                 Array.Clear(rides, 0, rides.Length);
                 var visitors = Sim.Visitors;
                 var up = lens.transform.up;
+                var right = lens.transform.right;
+                float unitsPerMetre = root.layout.width / host.View.Width;
                 var origin = baseLayer.worldBound.position;
                 // Open rides may have passengers standing higher than the platform.
                 for (int i = 0; i < visitors.Count; i++)
@@ -378,18 +416,23 @@ namespace MobileTycoon.Park
                     float scale = Mathf.Clamp(28f / host.View.Width, .62f, 1f);
                     var footprint = new Rect(origin.x + x, origin.y + y, size * scale, size * scale);
                     footprint.position += Vector2.one * (size * (1 - scale) * .5f);
-                    if (Reserved(footprint)) continue;
-                    bool covered = false;
-                    for (int j = 0; j < shown; j++)
+                    // Keep the customer's X and the actual payment time. If the
+                    // raised position meets the HUD, try the original one.
+                    float lift = cycle ? 0 : CounterLift(host.World.Crowd.CounterClearance(v.goal, at, right, up), unitsPerMetre, scale);
+                    var raised = footprint;
+                    raised.y -= lift;
+                    if (lift > 0 && y >= lift && DialFits(raised, shown))
                     {
-                        if (!footprint.Overlaps(timers[j].Footprint)) continue;
-                        covered = true;
-                        break;
+                        y -= lift;
+                        footprint = raised;
                     }
-                    if (covered) continue;
+                    else if (!DialFits(footprint, shown)) continue;
                     var dial = shown == timers.Count ? CreateTimer() : timers[shown];
                     shown++;
                     dial.Facility = cycle ? v.goal : -1;
+#if UNITY_EDITOR || PARK_REVIEW
+                    dial.Counter = cycle ? -1 : v.goal;
+#endif
                     dial.SilhouetteTop = origin.y + point.y;
                     dial.Footprint = footprint;
                     dial.style.scale = new Scale(new Vector3(scale, scale, 1));

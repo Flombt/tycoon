@@ -43,9 +43,14 @@ const s=document.getElementById('sheet').getBoundingClientRect(),q=document.getE
 try:
     # première image d'une partie neuve
     c.size(486, 864); c.open('index.html', .2); c.run('localStorage.clear(),1'); c.call('Page.reload'); time.sleep(.3)
-    a = c.run('T.game.session.items.map(i=>i.s)'); time.sleep(.15); b = c.run('({s:T.game.session.items.map(i=>i.s),n:T.game.audio.ctx?1:0,go:!!T.game.started})')
-    check('première image : un clavier est déjà sur le tapis et avance', a and b['s'] and b['s'][0] > a[0] and not b['go'], f'{a} puis {b["s"]}')
+    a = c.run('({n:T.game.session.items.length,g:T.game.session.halls[0],t:T.game.session.state.total,go:!!T.game.started,a:T.game.session.state.active})')
+    check('première image : usine prête et vide, rien de simulé en cachette', a['n'] == 0 and a['g'] < .3 and a['t'] == 0 and a['a'] < 1 and not a['go'], str(a))
     if out: c.shot(out + '/web-premiere-image.png')
+    for i in range(50):
+        b = c.run('({n:T.game.session.items.length,a:T.game.session.state.active,s:(T.game.session.items[0]||{}).s})')
+        if b['n']: break
+        time.sleep(.1)
+    check('premier boîtier sur le tapis en moins de 5 s', b['n'] > 0 and b['a'] < 5, str(b))
 
     # maintenir « Installer » : une machine, puis plus rien
     fresh(state='st.coins=1e6'); c.run("T.game.hud.show('usine'),1"); time.sleep(.4); hold('.row.fresh .buy', .75); a = levels(); time.sleep(1.2); b = levels()

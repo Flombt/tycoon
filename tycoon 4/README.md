@@ -67,19 +67,41 @@ sh tests/run.sh sounds
 sh tests/run.sh economy
 ```
 
-`economy` simule des parties complètes. Les tests utilisent le moteur JavaScript fourni avec macOS.
+```bash
+sh tests/run.sh debut
+```
+
+`economy` simule des parties complètes. `debut` chiffre les trois premières minutes et trente minutes d’arrivées. Les tests utilisent le moteur JavaScript fourni avec macOS.
 
 ```bash
 python3 unity/Tests/page.py /tmp/page
 ```
 
-Ouvre la page dans Chrome, sans fenêtre, et joue 39 contrôles : premier affichage, achat maintenu, sons doublés, textes, étiquettes et cadrage à six tailles, dont 360 × 640 et 390 × 844.
+Ouvre la page dans Chrome, sans fenêtre, et joue 40 contrôles : premier affichage, achat maintenu, sons doublés, textes, étiquettes et cadrage à six tailles, dont 360 × 640 et 390 × 844.
+
+```bash
+python3 unity/Tests/textes.py
+```
+
+Mesure l’écart entre le texte de chaque bouton et ce qui l’entoure, à 486 × 864, 390 × 844 et 360 × 640, texte normal et agrandi.
+
+## Mise à jour du 1er janvier 2027
+
+Révision du dépôt `Flombt/tycoon` lue : `74f8ed7` (commit 116). Les 16 points ont été passés en revue ; le détail est dans `unity/START_HERE.md`.
+
+- Une partie neuve commence vide : rien sur le tapis, aucune seconde simulée en cachette. Le premier boîtier sort à 2,4 s et se vend à 4,1 s. Une partie enregistrée reprend comme avant.
+- Les pièces ne collent plus aux prix dans les boutons.
+- Dans une fenêtre étroite, les boutons des halls se placent en dessous des compteurs, au lieu d’être cachés derrière.
+- Un clavier se reconnaît dès le boîtier nu : chaque touche à venir a sa place dessinée.
+- Au dernier palier, chaque machine garde sa couleur ; l’or va sur les garnitures.
+- Les petits employés ont quatre gestes et chacun son rythme. « Mouvements réduits » les calme.
+- Le web reçoit l’établi de la version Unity. Un casier de tri, des colis et, avec les halls, un clavier fini et une plaque de switches occupent le devant du bureau.
 
 ## Mise à jour du 31 décembre 2026
 
 Révision du dépôt `Flombt/tycoon` lue : `3509947`. Les 14 nouveautés ont été passées en revue ; le détail est dans `unity/START_HERE.md`.
 
-- Dès la première image, un clavier est déjà en route sur le tapis.
+- Dès la première image, un clavier est déjà en route sur le tapis (remplacé le 1er janvier : une partie neuve commence vide).
 - Maintenir « Installer » n’achète plus la machine suivante ni ses niveaux.
 - La frénésie et la jauge passent dans la nouvelle usine, et survivent à la fermeture.
 - Avant une nouvelle génération, le jeu annonce le bonus total et tout ce qui repart de zéro.
@@ -91,7 +113,7 @@ Révision du dépôt `Flombt/tycoon` lue : `3509947`. Les 14 nouveautés ont ét
 
 ## Version Unity
 
-Le même jeu, porté dans Unity 6000.2.13f1, se trouve dans `unity/`. Les règles, les prix et les sons sont ceux de la version web. Le décor, le guidage du premier achat, la liste complète des machines et la navigation avec Tab sont propres à Unity. Détails, contrôles et limites : `unity/START_HERE.md`.
+Le même jeu, porté dans Unity 6000.2.13f1, se trouve dans `unity/`. Les règles, les prix et les sons sont ceux de la version web. Le guidage du premier achat, la liste complète des machines et la navigation avec Tab sont propres à Unity. Détails, contrôles et limites : `unity/START_HERE.md`.
 
 - Jouer : double-clic sur `unity/Jouer.command` (Mac).
 - Recompiler : `sh unity/Tests/build.sh`.

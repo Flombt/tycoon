@@ -44,7 +44,10 @@
       for (const c of e.clients) {
         const p = (t - c.depuis) / (c.jusqua - c.depuis);
         if (c.ph === 'visite') { const U = S.lieux[c.lieu].unites; cadran(...U[c.unite].cadran, Math.min(r, this.ecart(c.lieu, cam, U.map(u => u.cadran)) * cam.zoom / 2.24), p, 'visite'); }
-        else if (c.ph === 'bureau') cadran(c.x, 3, 3, Math.min(r * .8, bs), p, 'dossier');
+        else if (c.ph === 'bureau') {                       // entre la tête de l'employé et l'enseigne : il ne cache ni l'un ni l'autre
+          const tete = cam.ecran(c.x, 2.2, 2.1)[1], k = Math.min(r * .8, bs, (tete - cam.ecran(c.x, 3.36, 1.22)[1]) / 2 - 1.5);
+          poser(c.x, 3, 3, a => { const m = k > 3 && cam.placer(a, tete - k * 1.1 - 1, k * 1.1, k * 2.4); if (m) this.cadran(m[0], m[1], k, p, k > 7 ? 'dossier' : null); else this.perdus++; });
+        }
         else if (c.ph === 'signe') { const k = e.signatures.indexOf(c.id), m = e.signatures.length; cadran(11 + (k - (m - 1) / 2) * 2.3, (e.lieux[1].niveau > 2 ? 9.6 : 6.6), 1, Math.min(r * .85, 2.2 * cam.zoom / 2.24), p, 'signe'); }
       }
       // Une amélioration est possible : une pastille verte, sans texte.

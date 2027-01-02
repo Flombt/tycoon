@@ -70,6 +70,15 @@ for (const [min, off] of [[0, false], [29, false], [30, true], [60, true], [120,
 { const s = fresh(), all = () => [...T.STATIONS.map((_, i) => s.quote('station', i)), s.quote('model'), s.quote('cadence'), s.quote('halls')].filter(q => q.available).length, a = all(); s.buy(s.quote('station', 0)); check('premier achat : un seul choix, puis rien de déverrouillé en bloc', a === 1 && all() === 0, [a, all()]); }
 { const busy = [[300, 10, 474, 60]], r = T.settle(280, 20, 100, 50, 486, 549, busy), f = T.settle(100, 200, 100, 50, 486, 549, busy); check('étiquette écartée des compteurs au plus près', r[0] === 280 && r[1] === 66 && f[0] === 100 && f[1] === 200, [r, f]); check('étiquette sans place', T.settle(0, 0, 100, 50, 120, 60, []) === null && T.settle(5, 5, 100, 40, 130, 60, [[0, 0, 130, 60]]) === null); }
 
+// partie neuve prête et vide, première vente, premier choix gagnant, arrivées sans arrêt
+{ const s = new T.Session(T.Session.fresh(7)); check('partie neuve : rien sur le tapis, jauge vide, aucune recette', s.items.length === 0 && s.halls[0] === 0 && s.state.total === 0 && s.state.active === 0, [s.items.length, s.halls[0], s.state.total]);
+  let land = 0, sold = 0; for (let t = 1; t <= 180 * T.HZ; t++) { s.step(); for (const e of s.drain()) { if (e.type === 'part' && !land) land = t / T.HZ; if (e.type === 'sell') sold++; } }
+  check('premier boîtier posé entre 1 et 5 s', land > 1 && land < 5, land); check('ventes avant trois minutes sans achat ni frappe', sold > 20, sold);
+  const paid = id => { const a = new T.Session(T.Session.fresh(7)); let q; for (let t = 0; t < 180 * T.HZ; t++) { a.step(); if (!q && (q = a.quote('station', id)).available) a.buy(q); else if (!q.available) q = null; } return a.state.total; };
+  check('à trois minutes, chaque premier achat rapporte plus que rien', [0, 1].every(i => paid(i) > s.state.total * 1.5), [s.state.total, paid(0), paid(1)]); }
+{ const s = fresh({ active: 12, coins: 40 }); check('une partie déjà commencée reprend telle quelle', s.halls[0] === 0.99 && s.state.coins === 40, s.halls[0]); }
+for (const [n, cad, halls] of [[1, 0, 1], [3, 4, 1], [8, 14, 3]]) { const s = fresh({ cadence: cad, halls }); for (let i = 0; i < n; i++) s.state.stations[i] = 1; let last = 0, gap = 0, old = 0; for (let t = 1; t <= 1800 * T.HZ; t++) { s.step(); for (const e of s.drain()) { if (e.type === 'spawn') { gap = Math.max(gap, t - last); last = t; } if (e.type === 'sell') old = Math.max(old, e.item.age); } } check('trente minutes sans arrêt des arrivées, ' + n + ' machine(s)', Math.max(gap, 1800 * T.HZ - last) / T.HZ < 5 && old < 45, [gap / T.HZ, old]); }
+
 // sauvegarde
 { const b = box(), st = new T.RevisionStore(b, 'x'); check('aucune partie', st.load(T.Session.open) === null);
   const s = fresh({ coins: 111 }); st.save(s.serialize()); s.state.coins = 222; st.save(s.serialize());

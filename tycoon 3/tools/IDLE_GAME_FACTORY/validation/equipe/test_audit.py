@@ -163,6 +163,96 @@ class Audit(unittest.TestCase):
         del v["operations"]  # les anciens journaux restent lisibles
         self.assertNotIn("Opérations documentées", audit.rapport(self.p, a))
 
+    def test_comparaison_par_operation_et_confidentialite(self):
+        ancien = audit.base()
+        ops = ancien["couverture"]["camera"]["operations"]
+        for a in audit.NIVEAUX:
+            for b in audit.NIVEAUX:
+                ops.append(dict(nom=f"Café   privé {len(ops)}", preuve="adresse@exemple.fr",
+                                avant="absent", apres=a))
+        actuel = audit.reprendre(ancien)
+        suivants = actuel["couverture"]["camera"]["operations"]
+        for i, op in enumerate(suivants):
+            op.update(apres=audit.NIVEAUX[i % 4], preuve=f"Contact interne {i}",
+                      nom=f"  CAFE\u0301 privé {i}  ")
+        suivants.reverse()
+        texte = audit.progression(ancien, actuel)
+        for marque in ("privé", "Café", "adresse@", "Contact interne"):
+            self.assertNotIn(marque, texte)
+        self.assertIn("| Origine | 0 | 0 | 16 | 0 | 0,0 % |", texte)
+        self.assertIn("| Référence | 4 | 4 | 4 | 4 | 25,0 % |", texte)
+        self.assertIn("| Actuel | 4 | 4 | 4 | 4 | 25,0 % |", texte)
+        self.assertIn("| **Total** | 16 | 0 | 4 | 4 | 3 | 3 | 3 | 3 | 4 |", texte)
+        for niveau in audit.NIVEAUX:
+            self.assertIn(f"| {niveau.capitalize()} | 1 | 1 | 1 | 1 |", texte)
+        suivants.reverse()
+        self.assertEqual(audit.progression(ancien, actuel), texte)
+
+    def test_reprise_depuis_la_reference_sur_grille_neuve_seulement(self):
+        ref = self.p.f / "audit-reference.json"
+        notes = self.p.f / "audit.json"
+        avant = audit.base()
+        avant["couverture"]["carte"].update(apres="partiel", limites="secret",
+            operations=[dict(nom="Accès", avant="absent", apres="complet", preuve="preuve privée")])
+        ecrire(ref, avant)
+        copie = ref.read_bytes()
+        ecrire(notes, audit.base())  # création normale d'un jeu
+        audit.generer(self.p, partage=True)
+        self.assertEqual(copie, ref.read_bytes())
+        neuf = json.loads(notes.read_bytes())
+        self.assertEqual(neuf["observations"], [])
+        self.assertNotIn("privée", str(neuf))
+        self.assertNotIn("secret", str(neuf))
+        self.assertEqual(neuf["couverture"]["carte"]["avant"], "partiel")
+        op, = neuf["couverture"]["carte"]["operations"]
+        self.assertEqual((op["nom"], op["avant"], op["apres"]), ("Accès", "complet", "non évalué"))
+        op.update(apres="partiel", preuve="Le niveau haut ne tient plus dans le cadre.")
+        ecrire(notes, neuf)
+        stable = notes.read_bytes()
+        audit.generer(self.p)
+        self.assertEqual(notes.read_bytes(), stable)
+        texte = (self.p.f / "AUDIT-progression.md").read_text(encoding="utf-8")
+        self.assertIn("| Carte et quartiers | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 0 |", texte)
+        self.assertNotIn("Accès", texte)
+        self.assertNotIn("niveau haut", texte)
+
+    def test_comparaison_refuse_derive_sans_remplacer_les_rapports(self):
+        ref = self.d / "ancien.json"
+        notes = self.p.f / "audit.json"
+        avant = audit.base()
+        a = dict(nom="Couleur du parc", avant="absent", apres="partiel", preuve="Lecture initiale")
+        b = dict(nom="Plan", avant="complet", apres="complet", preuve="Écran")
+        avant["couverture"]["carte"]["operations"] = [a, b]
+        ecrire(ref, avant)
+        audit.generer(self.p, reference=ref, partage=True)
+        def editions():
+            return {p: p.read_bytes() for p in self.p.f.glob("AUDIT*")
+                    if p.suffix in (".md", ".html") or p.name == "AUDIT-grille.json"}
+
+        sorties = editions()
+        self.assertEqual({p.name for p in sorties}, {
+            "AUDIT.html", "AUDIT.md", "AUDIT-progression.md", "AUDIT-chiffres.md",
+            "AUDIT-partage.md", "AUDIT-partage.html", "AUDIT-grille.json"})
+        ok = dict(a, avant="partiel", apres="complet", preuve="Mesure récente")
+        for essais in ([b], [ok, b, dict(a, nom="En plus")], [b, dict(ok, nom="Autre")],
+                       [ok, dict(b, nom="couleur   du parc")], [b, dict(ok, avant="complet")],
+                       [b, dict(ok, preuve=" LECTURE   INITIALE ")], [b, dict(ok, preuve=audit._A_REVOIR)]):
+            courant = audit.base()
+            courant["couverture"]["carte"]["operations"] = essais
+            ecrire(notes, courant)
+            with self.subTest(essais=essais), self.assertRaises(Refus):
+                audit.generer(self.p, reference=ref, partage=True)
+            self.assertEqual(sorties, editions())
+        vide = self.d / "vide.json"
+        ecrire(vide, audit.base())
+        for mauvais in (vide, notes, self.d / "inexistant.json", self.p.f / "AUDIT.md"):
+            with self.subTest(mauvais=mauvais), self.assertRaises(Refus):
+                audit.generer(self.p, reference=mauvais)
+        ecrire(ref, {"observations": "secret"})
+        with self.assertRaisesRegex(Refus, "invalide"):
+            audit.generer(self.p, reference=ref)
+        self.assertEqual(sorties, editions())
+
     def test_sommaire_markdown_meme_cible_que_dans_le_rapport_local(self):
         a = audit.base()
         for identifiant, statut in (("T-01", "vérifié"), ("Écran 2", "ouvert")):
@@ -219,6 +309,83 @@ class Audit(unittest.TestCase):
             audit.generer(self.p, partage=True)
         self.assertEqual(avant, public.read_text(encoding="utf-8"))
         audit.generer(self.p)  # La version locale reste disponible.
+
+    def test_guides_du_kit_uniquement_sur_renvoi_direct(self):
+        from unittest.mock import patch
+        prefixe = "IDLE_GAME_FACTORY/.agents/skills/"
+        guides = [prefixe + nom for nom in ("idle-game-factory/SKILL.md",
+                  "idle-game-factory/references/modeles.md", "tycoon-premiere-minute/SKILL.md")]
+        a = audit.base()
+        a["observations"].append(dict.fromkeys(audit.RUBRIQUES, "Justification") |
+                                 dict(id="G1", domaine="livraison", statut="vérifié", sources=guides))
+        ecrire(self.p.f / "audit.json", a)
+        audit.generer(self.p, partage=True)
+        sortie = self.p.f / "AUDIT-partage.md"
+        avant = sortie.read_bytes()
+        for g in guides:
+            self.assertIn(f"(../../../{g})", avant.decode("utf8"))
+        with patch("usine.skills.references", return_value=[]), self.assertRaises(Refus):
+            audit.generer(self.p, partage=True)
+        self.assertEqual(avant, sortie.read_bytes())
+        for source in ("../skills/tycoon-premiere-minute/SKILL.md", "tycoon-premiere-minute/notes.md",
+                       "idle-game-factory/references/../SKILL.md", "inconnu/SKILL.md"):
+            with self.subTest(source=source), self.assertRaises(Refus):
+                audit._source_publique(prefixe + source)
+
+    def test_nom_canonique_exige_meme_sans_reference(self):
+        a = audit.base()
+        op = dict(nom="Cadrer les écrans", avant="partiel", apres="complet", preuve="Mesure")
+        a["couverture"]["camera"]["operations"] = [op, dict(op, nom="  CADRER  les  e\u0301crans ")]
+        ecrire(self.p.f / "audit.json", a)
+        for partage in (False, True):
+            with self.assertRaises(Refus):
+                audit.generer(self.p, partage=partage)
+        self.assertFalse((self.p.f / "AUDIT-grille.json").exists())
+
+    def test_partage_html_et_grille_transportable(self):
+        notes = self.p.f / "audit.json"
+        self.p.concept.pop("titre", None)
+        self.p.noter("concept", "en cours")
+        self.p.noter("concept", "à corriger", titre="Origine réservée au poste", secondes=1.5)
+        a = audit.base()
+        a["prive"] = "Donnée inconnue"
+        action = dict(nom="Cadrer les vues", avant="partiel", apres="complet",
+                      preuve="Contrôle sur trois formats", prive="Donnée inconnue")
+        a["couverture"]["camera"].update(avant="absent", apres="partiel", limites="À apprécier",
+                                          operations=[action], prive="Donnée inconnue")
+        a["observations"].append(dict.fromkeys(audit.RUBRIQUES, "Détail du problème") |
+                                  dict(id="E1", domaine="camera", statut="vérifié", prive="Donnée inconnue"))
+        ecrire(notes, a)
+        fichiers = [self.p.f / nom for nom in ("AUDIT-partage.md", "AUDIT-partage.html", "AUDIT-grille.json")]
+        audit.generer(self.p)
+        self.assertFalse(any(f.exists() for f in fichiers))
+        audit.generer(self.p, partage=True)
+        sauvegarde = {f: f.read_bytes() for f in fichiers}
+        for contenu in sauvegarde.values():
+            for motif in ("Origine réservée au poste", self.d.name, "Donnée inconnue", "Temps cumulé"):
+                self.assertNotIn(motif.encode(), contenu)
+        page = Page(fichiers[1])
+        self.assertNotIn("journal", {a.get("id") for _, a in page.balises})
+        self.assertFalse(any(a.get("href") == "#journal" for a in page.attributs("a")))
+        self.assertIn("Détail du problème", "".join(page.texte))
+        self.assertTrue(page.attributs("form"))
+        reference = json.loads(fichiers[2].read_bytes())
+        audit.verifier(reference)
+        self.assertEqual(reference["observations"], [])
+        self.assertNotIn("Détail du problème", str(reference))
+        self.assertIn("Contrôle sur trois formats", str(reference))
+        self.assertEqual(audit.reprendre(reference), audit.reprendre(a))
+        suivant = chaine.Production(self.d / "suivant")
+        ecrire(suivant.f / "concept.json", {"titre": "Autre parc"})
+        audit.generer(suivant, partage=True, reference=fichiers[2])
+        self.assertEqual(json.loads((suivant.f / "audit.json").read_bytes()), audit.reprendre(a))
+        with self.assertRaises(Refus):
+            audit.generer(self.p, partage=True, reference=fichiers[2])
+        action["preuve"] = "destinataire@example.invalid"
+        ecrire(notes, a)
+        with self.assertRaises(Refus):
+            audit.generer(self.p, partage=True)
+        self.assertEqual(sauvegarde, {f: f.read_bytes() for f in fichiers})
 
     def test_chiffres_independants_de_tout_texte_prive(self):
         a = audit.base()

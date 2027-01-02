@@ -14,7 +14,7 @@
   <ItemGroup>
     <Compile Include="../Assets/Jeu/Config/*.cs" />
     <Compile Include="../Assets/Jeu/Core/*.cs" />
-    <Compile Include="../Assets/Jeu/View/Kit.cs;../Assets/Jeu/View/Models.cs;../Assets/Jeu/View/CameraRig.cs;../Assets/Jeu/View/Cadrage.cs" />
+    <Compile Include="../Assets/Jeu/View/Kit.cs;../Assets/Jeu/View/Gestes.cs;../Assets/Jeu/View/Models.cs;../Assets/Jeu/View/CameraRig.cs;../Assets/Jeu/View/Cadrage.cs" />
     <Compile Include="../Assets/Jeu/Audio/Synth.cs" />
   </ItemGroup>
 </Project>

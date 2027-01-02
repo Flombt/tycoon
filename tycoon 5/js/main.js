@@ -24,7 +24,7 @@
     back() { if (this.showcase) return; this.game.absence(now()); if (this.game.state.wallet.base && !this.hud.page) this.open('retour'); }
     save() { if (this.showcase) return true; this.game.state.utc = Math.max(this.game.state.utc, now()); return this.saved = this.store.save(this.game.state); }
     keep() { try { disk.setItem('orbitri.reglages', JSON.stringify(this.opt)); } catch (e) { /* rien à faire de plus */ } }
-    apply() { const o = this.opt, c = document.documentElement.classList; c.toggle('big', o.big); c.toggle('calm', o.calm); this.world.calm = o.calm; this.world.particles = o.particles; this.sound.music = o.music; this.sound.effects = o.effects; this.sound.levels(); this.game.state.wallet.quiet = !o.offers; }
+    apply() { const o = this.opt, c = document.documentElement.classList; c.toggle('big', o.big); c.toggle('calm', o.calm); this.world.calm = o.calm; this.world.name = o.name; this.world.particles = o.particles; this.sound.music = o.music; this.sound.effects = o.effects; this.sound.levels(); this.game.state.wallet.quiet = !o.offers; }
     option(k, v) { if (k === 'name') v = v.replace(/\s+/g, ' ').trimStart().slice(0, 18) || 'Orbitri'; this.opt[k] = v; this.keep(); this.apply(); }
     resize() { const w = innerWidth, h = innerHeight, r = Math.min(2, devicePixelRatio || 1) * (this.thin || 1); this.w = w; this.h = h; this.stage.size(w, h, r); this.over.size(w, h, Math.min(2, devicePixelRatio || 1)); this.cam.size(w, h); if (this.hud && this.hud.page && this.hud.page.name === 'fiche') this.frameIt(this.hud.page.what); }
 

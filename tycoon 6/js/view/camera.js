@@ -8,6 +8,9 @@
   const cadrage = {
     AXES, cp, versSol, HAUT, BAS, depart: [0, 9.5],
     base: (w, h) => clamp(Math.min(w / 31.5, h / 42), 10, 26),
+    // Où se posent les cadrans d'un atelier : au-dessus de la machine, jamais devant ceux qui y travaillent. [le long du tapis, hauteur, vers le fond]
+    chantier: (spec, n) => !n ? [0, 6.6, 5] : spec.lane === 'B' ? [0, 5, 2] : [0, 4.9, 10],      // l'atelier royal tourne le dos à la route : son cadran passe côté tapis
+    cycle: (spec, n) => spec.hidden ? [0, 4.6 + n * 0.62, 5] : [0, 4 + n * 0.3, 9.9],
     // L'emprise d'un sujet : le rectangle d'écran, en mètres autour de son point au sol, qui contient tout, hauteur comprise.
     vide: () => ({ x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 }),
     ajouter(b, x, y, z, m = 0) {
@@ -17,8 +20,8 @@
     atelier(spec, frame, n, travaux) {
       const b = cadrage.vide(), v = TF.modeles.atelier(spec, Math.max(1, n)), c = frame.o[1], s = frame.o[0], pose = (u, y, w, m) => { const q = frame.world(u, w); cadrage.ajouter(b, q[0] - frame.x, y, q[1] - frame.z, m); };
       for (let k = 0; k < v.length; k += 10) cadrage.ajouter(b, v[k] * c + v[k + 2] * s, v[k + 1], -v[k] * s + v[k + 2] * c);
-      if (spec.batch) pose(0, spec.hidden ? 4.6 + n * 0.62 : 3, 5, 1);                       // le cadran, au plus haut
-      if (travaux) pose(0, 3.6, n ? 9.4 : 5, 1.2);
+      if (spec.batch) pose(...cadrage.cycle(spec, n), 1);                       // le cadran, au plus haut
+      if (travaux) pose(...cadrage.chantier(spec, n), 1.2);
       if (spec.role === 'gate') for (const x of [3.4, 13]) for (const z of [0, 7.6]) for (const y of [0, 1.8]) cadrage.ajouter(b, x - frame.x, y, z - frame.z);      // le stock et ses porteurs
       return b;
     },

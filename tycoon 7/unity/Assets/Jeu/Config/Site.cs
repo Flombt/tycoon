@@ -42,7 +42,6 @@ namespace ClesEnMain
         public const int schema = 1;
         public const string id = "cles-en-main", titre = "Clés en Main";
         public const double depart = 600, marche = 2.8, absenceMax = 7200, absenceTaux = .2;
-        public const int chauffe = 70;
 
         // Une nouvelle ville reprend le plan, change les saisons et ajoute 50 % aux commissions.
         public static readonly string[] villes = { "Saint-Aubin", "Valmoré", "Port-Lanoy", "Montfleury", "Aigueblanche", "Beaulieu-le-Vieux" };

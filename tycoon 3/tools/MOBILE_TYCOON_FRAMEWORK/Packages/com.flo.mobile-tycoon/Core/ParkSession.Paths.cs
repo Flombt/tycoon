@@ -9,6 +9,7 @@ namespace MobileTycoon.Park
     {
         bool[] walked;
         int[] firsts, pauses;
+        List<(int stop, int rejoin, int edge, int zone)> strolls;
         public int Openings { get; private set; }        // changes each time the network does
         public bool Walked(int edge) => walked[edge];
         public bool Raised(int i) => state.facilities[i].level > 0 || Building(i);
@@ -16,6 +17,9 @@ namespace MobileTycoon.Park
 
         void Survey()
         {
+            // A construction site already needs access. Its scenic walk opens only
+            // once all the buildings of the district have actually opened.
+            if (firsts == null && Site.strollEvery > 0) Changed += CheckStrolls;
             firsts ??= Firsts();
             walked = new bool[Site.edges.Length];
             var ends = new List<int> { Site.parking.node, Site.parking.shuttleNode };
@@ -24,20 +28,70 @@ namespace MobileTycoon.Park
             for (int i = 0; i < Site.facilities.Length; i++)
                 if (Raised(i)) { End(Site.facilities[i].door); End(Site.facilities[i].leave); }
             for (int k = 0; k < state.zones; k++) End(firsts[k]);
+            void MarkPaths(int previous)
+            {
+                // Walks that began before a land was bought keep their own way: older networks stay open too.
+                for (int zones = 1; zones <= state.zones; zones++)
+                    for (int a = 0; a < ends.Count; a++)
+                        for (int b = a < previous ? previous : 0; b < ends.Count; b++)
+                            foreach (int e in network.Edges(ends[a], ends[b], zones)) walked[e] = true;
+            }
             var idle = new List<int>();
             for (int known = 0; known != ends.Count;)
             {
+                MarkPaths(known);
                 known = ends.Count;
-                // Walks that began before a land was bought keep their own way: older networks stay open too.
-                for (int zones = 1; zones <= state.zones; zones++)
-                    for (int a = 0; a < known; a++)
-                        for (int b = 0; b < known; b++)
-                            foreach (int e in network.Edges(ends[a], ends[b], zones)) walked[e] = true;
                 idle.Clear();
                 for (int i = 0; i < Site.nodes.Length; i++) if (Site.nodes[i].pause && Reached(i)) { idle.Add(i); End(i); }
             }
+            // Keep the ordinary waiting places independent of end-of-visit detours.
             pauses = idle.ToArray();
+            if (Site.strollEvery > 0)
+            {
+                int previous = ends.Count;
+                strolls ??= new List<(int, int, int, int)>();
+                strolls.Clear();
+                for (int i = 0; i < Site.edges.Length; i++)
+                {
+                    var e = Site.edges[i];
+                    int stop = Site.nodes[e.a].rejoinPlusOne == e.b + 1 ? e.a :
+                               Site.nodes[e.b].rejoinPlusOne == e.a + 1 ? e.b : -1;
+                    if (stop < 0 || !DistrictReady(e.zone)) continue;
+                    int rejoin = Site.nodes[stop].rejoinPlusOne - 1;
+                    End(stop);
+                    End(rejoin);
+                    strolls.Add((stop, rejoin, i, e.zone));
+                }
+                if (ends.Count > previous) MarkPaths(previous);
+            }
+            // A saved walk must stay on the ground even after the optional
+            // stops have been removed. Keep only the route in progress and
+            // its way home, without making new waiting places available.
+            foreach (var v in state.visitors)
+            {
+                if (!v.leaving || v.phase != Phase.Walk && v.phase != Phase.Pause) continue;
+                if (v.phase == Phase.Walk)
+                    foreach (int i in network.Edges(v.from, v.to, v.epoch)) walked[i] = true;
+                if (v.goal != Stroll) continue;
+                int stop = v.phase == Phase.Walk ? v.to : v.from;
+                if (Site.nodes[stop].rejoinPlusOne == 0)
+                    foreach (int i in network.Edges(stop, ExitNode(v), v.epoch)) walked[i] = true;
+            }
             Openings++;
+        }
+
+        void CheckStrolls(ParkEvent e)
+        {
+            if (e.Kind == ParkEventKind.Opened && e.Upgrade == Upgrade.Level &&
+                state.facilities[e.Index].level == 1 && DistrictReady(Site.facilities[e.Index].zone)) Survey();
+        }
+
+        bool DistrictReady(int zone)
+        {
+            if (zone >= state.zones) return false;
+            for (int i = 0; i < Site.facilities.Length; i++)
+                if (Site.facilities[i].zone == zone && state.facilities[i].level == 0) return false;
+            return true;
         }
 
         bool Reached(int node)

@@ -44,13 +44,20 @@ namespace Vallee
         public List<Stall> spots;
         public ParkingLevel[] levels;
     }
+    // gap : secondes entre deux voitures ; fill, crowded, packed : part du parking visée, où l'on commence à rentrer, où l'on ralentit ;
+    // visit : durée d'une visite, par place de parking et bornée ; visitKept : part toujours accordée ; lateSeconds : gardées pour le sapin.
+    public sealed class Arrival
+    {
+        public double gapMin, gapMax, gapFull, fill, crowded, packed, busShare, visitStall, visitMin, visitMax, visitKept, lateSeconds, appealGain;
+        public int groupMin, groupMax;
+    }
     public sealed class Site
     {
         public int schema;
         public string id, title, eventName;
-        public double startingCoins, offlineLimitSeconds, offlineRate, walkSpeed, warmSeconds;
-        public int maxVisitors, groupMin, groupMax, incomePercent, pricePercent;
-        public double carSeconds, appealGain;
+        public double startingCoins, offlineLimitSeconds, offlineRate, walkSpeed;
+        public int maxVisitors, incomePercent, pricePercent;
+        public Arrival arrival;
         public Zone[] zones;
         public List<Facility> facilities;
         public List<PathNode> nodes;

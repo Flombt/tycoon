@@ -1,0 +1,12 @@
+{
+  "titre": "Adapter le portique au bureau sans empiéter sur les allées",
+  "controle": "Sur Miel en vol, la sortie du bureau élargi empêchait de placer le montant. Après correction, la revue Unity passe les 24 cas géométriques, dont la position historique, le décalage, le terrain trop court et le passage impossible. Le lecteur garde le seuil antérieur pour un moteur figé. Les 88 tests ciblés de preuves, de concept et de démarche passent.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-exploration/SKILL.md",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/preuves.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_preuves.py",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkPanorama.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/WalkClearance.cs"
+  ]
+}

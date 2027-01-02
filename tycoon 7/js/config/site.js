@@ -19,7 +19,7 @@
 
   const SITE = {
     schema: 1, id: 'cles-en-main', titre: 'Clés en Main',
-    depart: 600, marche: 2.8, absenceMax: 7200, absenceTaux: .2, chauffe: 70,
+    depart: 600, marche: 2.8, absenceMax: 7200, absenceTaux: .2,
     axes: { A, B, C, D, Z0, S1, S2, TROTTOIR, POCHE },
 
     quartiers: [

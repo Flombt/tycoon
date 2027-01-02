@@ -69,7 +69,15 @@ def bonbonne():
     cyl((0, 0, 1.1), .08, .26, 'or_', 8); cyl((0, 0, 1.34), .2, .05, 'corail', 12)
 
 
+def arbre_rose(h=3.4, seed=0):
+    """le feuillage d'aurore du plateau, dans le parc comme autour : tronc clair, houppes à facettes, jamais deux pareilles"""
+    a = random.Random(seed + 31); cyl((0, 0, 0), .15, h * .52, 'ardoise', 7, .09)
+    for dx, dy, z, r, m in ((0, 0, .80, .36, 'rose'), (-.26, .05, .62, .27, 'rose'), (.27, -.04, .60, .29, 'rose'), (.06, -.24, .52, .23, 'corail'), (.05, .25, .68, .25, 'rose')):
+        boule((dx * h + a.uniform(-.08, .08), dy * h, z * h), r * h * a.uniform(.84, 1.0), m, 7, 4, (1, 1, .86))
+
+
 communs.COMMUNS.update({
+    'arbre-rose': lambda: arbre_rose(3.5, 0), 'arbre-rose-bas': lambda: arbre_rose(2.5, 5),
     'cumulus': lambda: cumul(1.42, 1.7, 1), 'cumulus-haut': lambda: cumul(1.45, 2.6, 4, 2), 'cumulus-bas': lambda: cumul(.66, .6, 7),
     'manche-a-air': manche_a_air, 'bonbonne': bonbonne})
 

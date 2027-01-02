@@ -156,7 +156,8 @@ namespace Orbitri
         }
         public static void Write(VisualElement e, string cls)
         {
-            foreach (string c in cls.Split(' ')) if (type.TryGetValue(c, out var t)) { e.style.fontSize = t.rem * Rem; e.style.unityFontDefinition = Font(t.weight); return; }
+            foreach (string c in cls.Split(' ')) if (type.TryGetValue(c, out var t)) { e.style.fontSize = c != "percent" ? t.rem * Rem : cls.Contains("full") ? 11 : Math.Min(14, t.rem * Rem);   // le pourcentage reste dans son anneau
+                e.style.unityFontDefinition = Font(t.weight); return; }
         }
 
         // un élément ne sert qu'à un usage : Unity affiche mal (« Assertion failed ») une ligne recyclée en case de trouvaille

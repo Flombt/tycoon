@@ -21,26 +21,26 @@ SOURCES = {
     "qa-geometrie": "u/qa3d/geometrie.py f/validation/qa3d/comparer_imports.py",
     "qa-collisions": "u/qa3d/collisions.py",
     "qa-compatibilite": "u/qa3d/compatibilite.py",
-    "qa-vision": "u/qa3d/vues.py u/premiere_image.py u/direction.py",
+    "qa-vision": "u/qa3d/vues.py u/premiere_image.py u/direction.py u/regard.py",
     "qa-chef": "u/qa3d/chef.py",
     "concepteur": "u/conception.py u/premier_jeu.py f/exemples/*.json Futurs_jeux/*/Fabrique/concept.json",
-    "direction-artistique": "a/themes.py a/communs.py u/maquettes.py u/previsualisation.py v/DemoArt/** p/Runtime/VisualTheme.cs p/Park/ParkPanorama.cs "
+    "direction-artistique": "a/themes.py a/communs.py a/facades.py a/offices.py u/maquettes.py u/previsualisation.py v/DemoArt/** p/Runtime/VisualTheme.cs p/Park/ParkPanorama.cs "
                             "p/Park/Shaders/ParkGlass.shader p/Park/Shaders/ParkPalette.shader p/Park/Shaders/ParkWater.shader",
     "evenements": "a/escales.py a/heliport.py Integrations/Snowlift/Heliport/**",
     "audio-jeu": "u/audio.py p/Park/ParkLoudness.cs p/Park/ParkSound.cs",
     "modeleur": "KIT_BILLETTERIE/Sources/*.py KIT_RESTAURATION/Sources/*.py "
-                "KIT_PAYSAGE/Sources/** a/reperes_mecaniques.py Futurs_jeux/*/Fabrique/modeles/*.py f/exemples/modeles/*.py "
-                 "a/noyau/** a/finition.py a/batir.py a/gabarits.py a/traces.py a/attractions.py u/modeles.py u/aide_atelier.py",
+                "KIT_PAYSAGE/Sources/** a/reperes_mecaniques.py a/habitants.py Futurs_jeux/*/Fabrique/modeles/*.py f/exemples/modeles/*.py "
+                 "a/noyau/** a/finition.py a/batir.py a/ecarts.py a/gabarits.py a/traces.py a/attractions.py u/modeles.py u/aide_atelier.py",
     "terrain-parking": "f/exemples/paysages/*.json Futurs_jeux/*/Fabrique/Paysage.json "
                        "u/carte.py u/parking.py u/parkings/** a/grand_parking.py a/parkings3d.py p/Park/ParkGround.cs p/Park/ParkArrival.cs "
                        "p/Park/Shaders/ParkGround.shader p/Park/Shaders/ParkMarks.shader p/Park/Shaders/ParkLandscape.shader "
                        "p/Park/Landscape/LandscapeLand.cs p/Park/Landscape/LandscapePlan.cs p/Park/Landscape/LandscapeSpec.cs p/Park/Landscape/LandscapeMark.cs "
-                       "p/Park/Landscape/ParkScenery.cs KIT_PAYSAGE/Configurations/** KIT_PAYSAGE/installer.py",
+                       "p/Park/Landscape/ParkScenery.cs KIT_PAYSAGE/Configurations/** KIT_PAYSAGE/installer.py KIT_PAYSAGE/compositions.py",
     "flux-visiteurs": "p/Core/Mechanics/** p/Core/Course.cs p/Core/Crowd.cs p/Core/Geometry.cs p/Core/Network.cs p/Core/ParkSession.Paths.cs "
                       "p/Core/ParkSession.Traffic.cs p/Core/ParkSession.Visitors.cs p/Runtime/RoadPath.cs",
-    "animation-visiteurs": "p/Park/ParkCrowd.cs p/Park/Shaders/ParkCrowd.shader p/Runtime/VisitorVisual.cs p/Park/ParkMeshes.cs "
+    "animation-visiteurs": "p/Park/ParkCrowd.cs p/Park/ParkAudience.cs p/Park/Shaders/ParkCrowd.shader p/Runtime/VisitorVisual.cs p/Park/ParkMeshes.cs "
                           "Integrations/Snowlift/Visiteurs/Blender/**",
-    "simulation-economie": "u/economie.py p/Core/ParkSession.Opening.cs p/Core/ParkSession.Economy.cs p/Core/ParkSession.Production.cs p/Runtime/TycoonSession.cs "
+    "simulation-economie": "u/economie.py p/Core/ParkSession.Economy.cs p/Core/ParkSession.Production.cs p/Runtime/TycoonSession.cs "
                            "p/Runtime/FixedStepper.cs f/validation/commerce/equilibre.py",
     "commerce-retour": "p/Core/GuestWallet.cs p/Core/ParkSession.Commerce.cs p/Park/Commerce/StoreServices.cs "
                        "t/Commerce/PlayCommerce.cs t/Commerce/installer.py t/Commerce/serveur/service.py t/Commerce/serveur/requirements.txt",
@@ -48,7 +48,7 @@ SOURCES = {
     "interface-son": "p/Park/Mechanics/** p/Park/ParkHud*.cs p/Runtime/TycoonHud.cs "
                      "p/Runtime/WorldGestures.cs p/Runtime/TycoonCamera.cs p/Park/Interface/** p/Park/Commerce/Trade*.cs "
                      "p/Park/Commerce/Resources/** v/UI/** MOBILE_TYCOON_FRAMEWORK/Assets/UI?Toolkit/**",
-    "integration-unity": "u/premiere_minute.py u/assemblage.py u/unity.py u/plateforme.py u/poste.py u/essai.py p/Park/ParkCatalog.cs p/Park/ParkGame.cs "
+    "integration-unity": "u/premiere_minute.py u/assemblage.py u/unity.py u/plateforme.py u/paysage.py u/poste.py u/essai.py p/Park/ParkCatalog.cs p/Park/ParkGame.cs "
                          "p/Park/ParkGeometry.cs p/Park/ParkWorld.cs p/Runtime/SiteDefinition.cs p/Runtime/TycoonGame.cs "
                          "p/Runtime/TycoonWorld.cs p/Editor/** p/Core/ParkSpec.cs p/Core/*.asmdef p/Park/*.asmdef "
                          "p/Core/Notifications/** u/telephone.py p/Park/ParkPhoneProbe.cs "
@@ -59,8 +59,8 @@ SOURCES = {
     "qualite-tests": "u/comparaison.py u/planche_premiere_partie.py f/validation/premier-prompt/** f/validation/mecaniques/** "
                      "f/banc/** f/validation/premiere-partie/Cycles/** f/validation/**/test_*.py f/validation/equipe/controle_*.py "
                      "f/validation/notifications/ReminderPolicyTest.java "
-                     "u/controle.py u/references.py u/preuves.py u/coherence.py "
-                     "f/validation/unity/verifier_archive_windows.py p/Park/ParkReview.cs p/Park/ParkReview.Works.cs p/Park/ParkReview.Districts.cs p/Park/WalkClearance.cs p/Park/Landscape/LandscapeReview.cs v/Tests/** "
+                     "u/controle.py u/references.py u/preuves.py u/demarche.py u/coherence.py "
+                     "f/validation/unity/verifier_archive_windows.py p/Park/ParkReview.cs p/Park/ParkReview.Works.cs p/Park/ParkReview.Districts.cs p/Park/ParkReview.Opening.cs p/Park/WalkClearance.cs p/Park/Landscape/LandscapeReview.cs v/Tests/** "
                      "v/Editor/TycoonChecks.cs t/Commerce/test_*.py t/Commerce/serveur/test_*.py "
                      ".github/workflows/controle-kit.yml",
     "pilote": "u/qa3d/__init__.py u/qa3d/__main__.py u/qa3d/analyser.py u/qa3d/dossier.py u/qa3d/declarer.py p/Core/ParkSession.cs f/defauts.json u/__init__.py u/__main__.py u/commun.py u/chaine.py u/skills.py u/equipe.py u/lots.py u/garde_git.py u/audit.py u/scelles.py Futurs_jeux/*/Fabrique/audit.json",
@@ -77,6 +77,7 @@ ETAPES = {
     "economie": ("simulation-economie", "commerce-retour"),
     "epreuves": ("qualite-tests", "sauvegardes"),
     "compilation": ("integration-unity", "performance"),
+    "paysage": ("terrain-parking", "regard-exterieur"),
     "revue": ("regard-exterieur", "qualite-tests"),
     "livraison": ("livraison", "integration-unity"),
 }

@@ -15,8 +15,8 @@ namespace Vallee
         const double AXLE = .95, CAR = .85, BUS = 1.15, PERSON = .22, KERBS = .3, BUS_LENGTH = 6.2, BUS_WIDTH = 2;
         public const double CAR_LENGTH = 2.96, CAR_WIDTH = 1.48;
         // Une voiture prête passe avant les nouvelles après PRIORITY, un piéton après CROSSING ; au-delà de FIXED, une réservation ne recule plus.
-        static readonly long PRIORITY = Ticks(12), CROSSING = Ticks(20), FIXED = Ticks(50), DROP = Ticks(.6), BOARD = Ticks(.4), DOORS = Ticks(.3);
-        static double Stay(ParkingLevel level) => Math.Max(3.5, Math.Min(12, level.shuttleSeats) * .6 + 1.2);
+        static readonly long PRIORITY = Ticks(12), CROSSING = Ticks(20), FIXED = Ticks(50), OVERDUE = Ticks(18), WEARY = Ticks(32), DROP = Ticks(.6), BOARD = Ticks(.4), DOORS = Ticks(.3);
+        static double Stay(ParkingLevel level) => Math.Max(3.5, level.shuttleSeats * .6 + 1.2);
         static double Row(int rank) => (rank >> 1) * .66;
         static double File(int rank) => .3 + rank % 2 * .62;
 
@@ -169,10 +169,37 @@ namespace Vallee
             if (level.shuttleSeats <= 0) return null;
             double t = time - state.shuttleAt * STEP, period = level.shuttleSeconds, wait = Stay(level);
             if (t < -busIn.seconds) return null;
+            // Un tour sans personne à déposer ni à reprendre n'a pas lieu. Les suivants sont attendus tant qu'ils ne sont pas décidés.
+            if (state.busSkips && Turn((long)Math.Floor(time * HZ + .01)) == state.busTurn) return null;
             double phase = t < 0 ? t + period : t % period;
             if (phase > period - busIn.seconds) return DriveOn(busIn, phase - period + busIn.seconds, 1);
             if (phase < wait) return new Drive { at = busOut.line.At(0), nose = new P(-1, 0, 0), stopped = true };
             return phase - wait < busOut.seconds ? DriveOn(busOut, phase - wait, 1) : (Drive?)null;
+        }
+
+        // ---------------------------------------------------------------- une navette vient pour quelqu'un
+        // Le tour n va de son entrée sur la route à la suivante. Qui vient, et si elle vient, se décide juste avant.
+        long Turn(long tick) => Math.Max(0, (long)Math.Floor((tick - state.shuttleAt + Ticks(busIn.seconds)) / (double)Ticks(ShuttleSpec.shuttleSeconds)) + 1);
+        int BusPlaces
+        {
+            get
+            {
+                int seats = ShuttleSpec.shuttleSeats, most = site.maxVisitors;
+                return seats <= 0 ? 0 : Math.Min(most - site.arrival.groupMax, Math.Max(seats + (seats + 1) / 2 + 1, (int)Math.Floor(most * site.arrival.busShare)));
+            }
+        }
+        void Dispatch(long turn)
+        {
+            var s = state;
+            int seats = ShuttleSpec.shuttleSeats, riders = 0, home = 0;
+            foreach (var v in s.visitors) { if (v.car == -1) riders++; if (v.phase == Phase.navette) home++; }
+            int room = Math.Min(seats, BusPlaces - riders);
+            bool admit = !closed && !s.opening && s.tick >= s.nextBusArrival && room > 0;
+            s.busTurn = turn;
+            // Ceux qui rentrent gardent leur horaire ; seules les arrivées sont rares.
+            s.busLoad = admit ? Math.Min(room, (int)Math.Ceiling(seats * (.5 + .5 * Random()))) : 0;
+            if (admit) s.nextBusArrival = s.tick + BUS_GAP + Ticks(25 * Random());
+            s.busSkips = s.busLoad == 0 && home == 0;
         }
 
         bool Safe(float[] trip, bool car)
@@ -279,7 +306,12 @@ namespace Vallee
                 }
             return at;
         }
-        void SetOff(Car c) { c.phase = CarPhase.part; c.since = Tick; c.until = Tick + Ticks(StallOf(c).away); }
+        void SetOff(Car c)
+        {
+            double kept = (Tick - c.since) * STEP;
+            state.turnover = Turnover + (kept - Turnover) * .12;
+            c.phase = CarPhase.part; c.since = Tick; c.until = Tick + Ticks(StallOf(c).away);
+        }
         // Personne ne s'engage à pied devant les deux premières réservations : sinon la foule qui rentre retient une voiture sans fin.
         bool Yields(float[] steps)
         {
@@ -288,65 +320,135 @@ namespace Vallee
         }
 
         bool Ready(Car c) => c.phase == CarPhase.garee && c.toDrop == 0 && c.away == 0 && Tick > c.until + Ticks(1.2);
+        // Une place est libre dès que sa voiture recule ; la suivante ne vient que si sa voie le permet.
+        public int Held { get { int n = 0; foreach (var c in state.cars) if (c.phase != CarPhase.part) n++; return n; } }
+        int Motorists { get { int n = 0; foreach (var v in state.visitors) if (v.car >= 0) n++; foreach (var c in state.cars) n += c.toDrop; return n; } }
+        // Le parc ouvre vide : ses deux premières voitures se suivent, avec des familles entières.
+        bool Early => state.nextCar - state.openedAt < 2;
+        // Le temps qu'une voiture garde sa place, appris de celles qui sont parties.
+        double Turnover => state.turnover > 0 ? state.turnover : 40 + 2.2 * nearest[state.parkingLevel - 1][0].arrive.seconds + 1.2 * Visit;
+        // Ce que le parc attire le premier jour, pour comparer avec aujourd'hui.
+        double firstDay;
+        double FirstDay
+        {
+            get
+            {
+                if (firstDay == 0) { double appeal = 0; foreach (var f in site.facilities) if (f.openLevel > 0) appeal += f.appeal * (1 + .15 * (f.openLevel - 1)); firstDay = (1 + site.arrival.appealGain * appeal) * .875; }
+                return firstDay;
+            }
+        }
+        // Les voitures viennent au rythme où les places se libèrent, à intervalles irréguliers, plus longs quand c'est presque plein.
+        double NextGap()
+        {
+            var a = site.arrival;
+            int lot = site.parking.levels[state.parkingLevel - 1].stalls;
+            if (Early) return Math.Max(3, a.gapMin * (.7 + .3 * Random()));
+            double family = (a.groupMin + a.groupMax) * .5, room = Math.Min(Math.Max(1, lot * a.fill - 1), Math.Max(1, site.maxVisitors - BusPlaces) * .92 / family);
+            double full = Js.Clamp(Held / room, 0, 1.15), least = Math.Min(2.2, a.gapMin), eager = Js.Clamp(a.gapMin * FirstDay / Math.Max(.1, Demand), least, a.gapMin);
+            double gap = Math.Max(eager, Turnover / room * (.7 + .36 * full));
+            if (Held >= lot * a.packed) gap = Math.Max(gap, a.gapFull);          // les dernières places se donnent lentement : un grand parking continue de respirer
+            double luck = Random();
+            return Js.Clamp(gap * (.78 + .44 * luck), least, a.gapMax * (.7 + .3 * luck));
+        }
+        // Presque plus de place : les familles arrivées depuis le plus longtemps terminent, quelques-unes à la fois.
+        void SendHome()
+        {
+            var s = state;
+            long soon = s.tick + Ticks(45);
+            int lot = site.parking.levels[s.parkingLevel - 1].stalls, going = 0;
+            Car oldest = null;
+            foreach (var c in s.cars)
+            {
+                if (c.phase != CarPhase.garee || c.toDrop > 0) continue;
+                if (c.homeAt <= soon || Ready(c)) going++;
+                else if (s.tick >= c.since + Ticks(Math.Max(75, Visit * site.arrival.visitKept)) && (oldest == null || c.id < oldest.id)) oldest = c;
+            }
+            if (oldest != null && going < Math.Max(2, lot / 6) + (Held >= lot ? 1 : 0)) oldest.homeAt = soon;
+        }
+        // Avance de la toute première voiture sur sa route : elle part une demi-seconde avant d'entrer dans la vue. La page dit ce que
+        // sa caméra montre (`sight`) ; sans page, la vue s'arrête à seize mètres de l'entrée.
+        public Func<P, P, bool> sight;
+        long Approach(Bay st)
+        {
+            long t = 0;
+            for (; t < 30 * HZ; t += BEAT) { var q = DriveOn(st.arrive, t * STEP, 1); if (sight != null ? sight(q.at, q.nose) : Math.Abs(q.at.x) <= 16) break; }
+            return Math.Max(0, (long)Math.Floor((t - Ticks(.5)) / (double)BEAT) * BEAT);
+        }
+
         void Arrivals()
         {
             var s = state;
+            var a = site.arrival;
             long now = s.tick;
             bool beat = now % BEAT == 0;
+            int all = site.parking.levels[s.parkingLevel - 1].stalls, held = Held;
             // Un parking plein laisse d'abord sortir qui attend depuis longtemps ; un piéton patient passe avant les nouvelles voitures.
             Car first = null;
             Visitor patient = null;
-            foreach (var c in s.cars) if (Ready(c) && now > c.until + PRIORITY && (first == null || c.until < first.until)) first = c;
+            long wait = held >= all ? Ticks(3) : PRIORITY;    // la prochaine voiture attend justement cette place
+            foreach (var c in s.cars) if (Ready(c) && now > c.until + wait && (first == null || c.until < first.until)) first = c;
             bool yields = first != null, turn = !yields || now % (2 * BEAT) == 0;
             foreach (var v in waiting) if (now > v.since + CROSSING && (patient == null || v.since < patient.since)) patient = v;
             bool people = patient != null && (first == null || patient.since < first.until);
+            int seats = site.maxVisitors - BusPlaces;
+            // Entre deux départs, une voiture attendue depuis longtemps entre quand même : la route n'a jamais l'air fermée.
+            bool due = !closed && now >= s.nextCarAt && (yields || people) && now > s.carAt + OVERDUE && held < all && (first == null || now < first.until + WEARY) && Motorists + a.groupMin <= seats;
             booked.Clear();
-            if (yields && turn && !people) Empty();
-            if (beat && !yields && !people && now >= s.nextCarAt)
+            if (now % HZ == 0 && held >= all) SendHome();
+            if (yields && turn && !people && !due) Empty();
+            if (!closed && beat && (!yields && !people || due) && now >= s.nextCarAt)
             {
-                bool room = s.visitors.Count < site.maxVisitors, any = false;
+                int least = Early ? Math.Min(3, a.groupMax) : a.groupMin, group = due ? a.groupMin : least + (int)Math.Floor(Random() * (a.groupMax - least + 1));
+                bool room = Motorists + group <= seats, any = false;
                 Bay place = null;
                 int tries = 0;
                 if (room)
                     foreach (var st in nearest[s.parkingLevel - 1])
                     {
                         if (tries == 4) break;
-                        if (s.cars.Exists(c => c.stall == st.id)) continue;
+                        if (s.cars.Exists(c => c.stall == st.id && c.phase != CarPhase.part)) continue;
                         any = true;
                         tries++;
                         if (Safe(st.arriving, true)) { place = st; break; }
                     }
                 if (place != null)
                 {
-                    int group = site.groupMin + (int)Math.Floor(Random() * (site.groupMax - site.groupMin + 1));
-                    var c = new Car { id = ++s.nextCar, stall = place.id, look = (int)Math.Floor(Random() * 6), group = group, toDrop = group, phase = CarPhase.arrive, since = now, until = now + Ticks(place.arrive.seconds) };
+                    long since = now - (s.opening ? Approach(place) : 0);
+                    s.opening = false;
+                    var c = new Car { id = ++s.nextCar, stall = place.id, look = (int)Math.Floor(Random() * 6), group = group, toDrop = group, phase = CarPhase.arrive, since = since, until = since + Ticks(place.arrive.seconds) };
+                    c.wants = 1 + (int)Math.Floor(Random() * 4);
                     s.cars.Add(c);
                     carById[c.id] = c;
-                    s.nextCarAt = now + Math.Max(Ticks(2.2), Ticks(site.carSeconds / Demand * (.75 + .5 * Random())));
+                    s.carAt = now;
+                    s.nextCarAt = now + Ticks(NextGap());
+                    if (Held >= all * (s.turnover > 0 ? a.crowded : .5) || Motorists >= seats * .75) SendHome();
                 }
-                else if (any) s.nextCarAt = now + 4 * BEAT;
-                else { if (room) s.full++; s.nextCarAt = now + Ticks(2.5); }
+                else if (any) s.nextCarAt = now + 2 * BEAT;
+                else { if (room) s.full++; SendHome(); s.nextCarAt = now + HZ; }
             }
             for (int i = 0; i < s.cars.Count; i++)
             {
                 var c = s.cars[i];
-                if (c.phase == CarPhase.arrive && now >= c.until) { c.phase = CarPhase.garee; c.until = now; c.nextDrop = now + Ticks(.5); }
+                // La durée de la visite est fixée ici, une fois pour toutes.
+                if (c.phase == CarPhase.arrive && now >= c.until) { c.phase = CarPhase.garee; c.until = now; c.nextDrop = now + Ticks(.5); c.homeAt = now + Ticks(Budget(c.id)); }
                 else if (c.phase == CarPhase.garee && c.toDrop > 0)
                 {
-                    if (yields || !beat || now < c.nextDrop || s.visitors.Count >= site.maxVisitors + 12 || !Safe(StallOf(c).walking, false)) continue;
+                    if (yields || due || !beat || now < c.nextDrop || !Safe(StallOf(c).walking, false)) continue;      // leurs places ont été gardées à l'entrée de la voiture
                     c.nextDrop = now + Ticks(.9);
                     c.toDrop--; c.away++;
                     c.until = now;
-                    Newcomer(site.parking.node, c.id).phase = Phase.parking;
+                    var v = Newcomer(site.parking.node, c.id);
+                    v.phase = Phase.parking;
+                    if (c.wants > 0) v.wants = c.wants;            // une famille partage son programme et revient ensemble
                 }
                 else if (Ready(c))
                 {
-                    if (!yields && !people && beat && (now / BEAT + c.id) % 6 == 0 && Safe(StallOf(c).leaving, true)) SetOff(c);
+                    if (!yields && !people && !due && beat && (now / BEAT + c.id) % 6 == 0 && Safe(StallOf(c).leaving, true)) SetOff(c);
                 }
                 else if (c.phase == CarPhase.part && now >= c.until) { carById.Remove(c.id); s.cars.RemoveAt(i--); }
             }
             // Au passage piéton on part deux par deux, dès que la voie est libre jusqu'à sa propre voiture.
-            if (beat && turn)
+            if (beat && turn && !due)
                 for (int i = 0; i < waiting.Count && i < 2; i++)
                 {
                     var v = waiting[i];
@@ -359,12 +461,23 @@ namespace Vallee
                     v.from = v.to;
                 }
             var level = ShuttleSpec;
-            if (level.shuttleSeats <= 0 || now < s.shuttleAt) return;
+            if (level.shuttleSeats <= 0) return;
+            if (Turn(now) > s.busTurn) Dispatch(Turn(now));
+            if (s.busSkips || now < s.shuttleAt) return;
             // Une occasion par place dans chaque sens : on descend dès l'arrêt, on monte jusqu'à la fermeture des portes.
             long phase = (now - s.shuttleAt) % Ticks(level.shuttleSeconds), leave = Ticks(Stay(level)) - DOORS - phase;
             if (leave < 0) return;
-            if (phase % DROP == 0 && phase / DROP < level.shuttleSeats && s.visitors.Count < site.maxVisitors) Decide(Newcomer(site.parking.shuttleNode, -1));
+            if (!closed && phase % DROP == 0 && phase / DROP < s.busLoad) Decide(Newcomer(site.parking.shuttleNode, -1));
             if (leave % BOARD == 0 && leave / BOARD < level.shuttleSeats) foreach (var v in s.visitors) if (v.phase == Phase.navette && v.until == 0) { v.until = now; break; }
+        }
+
+        // Une portière reste ouverte pendant la descente, et s'ouvre avant que le passager qui revient ne l'atteigne.
+        public bool DoorOpen(Car c)
+        {
+            if (c.phase != CarPhase.garee) return false;
+            if (c.toDrop > 0 || Tick < c.nextDrop) return true;
+            foreach (var v in state.visitors) if (v.car == c.id && v.phase == Phase.parking && v.leaving && StallOf(c).home.line.length - v.along <= 1.4) return true;
+            return false;
         }
 
         // Un niveau s'ouvre dès la fin des travaux : aucune place existante ne bouge. Le nouvel horaire de la navette
@@ -380,6 +493,9 @@ namespace Vallee
                 if (v.phase == Phase.parking) { var st = StallOf(carById[v.car]); last = Math.Max(last, v.since + (long)Math.Ceiling((v.leaving ? st.home : st.walk).line.length / step)); }
             s.shuttleLevel = s.parkingLevel;
             s.shuttleAt = (long)Math.Ceiling((last + Ticks(busIn.seconds + 1.5)) / (double)BEAT) * BEAT;
+            s.busTurn = s.busLoad = 0;
+            s.busSkips = true;
+            busTick = -1;
         }
 
         bool Cross(Visitor v)

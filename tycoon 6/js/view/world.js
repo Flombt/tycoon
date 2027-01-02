@@ -2,7 +2,7 @@
 (function (TF) {
   'use strict';
   const { mat, mul, Scene, modeles, PHASE: P, VAN: V, HZ, clamp, lerp } = TF;
-  const { AXES, cp, versSol, depart: DEPART } = TF.cadrage;
+  const { AXES, cp, versSol, depart: DEPART } = TF.cadrage, { STORE } = TF.gestes;
   const rgb = h => TF.hex(h), ease = t => 1 - (1 - t) ** 3, back = t => { const c = 1.9, u = t - 1; return 1 + (c + 1) * u * u * u + c * u * u; };
   const EMAUX = [0xFAF8F3, 0xFAF8F3, 0xFAF8F3, 0xBDEBD9, 0xF9C9D8, 0xBFDDF9, 0xFBEBA6].map(rgb), SIEGES = [0xC58A4E, 0x3B7DD8, 0xF07A9A, 0xFAF8F3, 0x2FB08A, 0x8662E8, 0xF2A93B].map(rgb), MOTIFS = [0x2F86F0, 0xE5484D, 0x13A39A, 0x8662E8, 0xFF8A30].map(rgb);
   const PEAUX = [0xF6CFAE, 0xE3AC82, 0xB97C56, 0x8A5A3C, 0xF2C09A].map(rgb), CAMIONS = [0x2F86F0, 0xFF8A30, 0x18AD74, 0xE5484D, 0x13A39A, 0xF2B233].map(rgb);
@@ -32,8 +32,8 @@
       let s = 77; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
       this.nature = [];
       for (let z = -64; z < 104; z += 2.7) for (let x = -80; x < 92; x += 2.7) {
-        const px = x + (r() - 0.5) * 2.2, pz = z + (r() - 0.5) * 2.2, a = r(), b = r(), c = r(), bois = Math.sin(px * 0.11 + 1.3) + Math.sin(pz * 0.13 - 0.7) + Math.sin((px + pz) * 0.07);
-        const kind = a < 0.30 + bois * 0.16 ? (b < 0.55 ? 'arbreA' : 'arbreB') : a < 0.62 ? 'buisson' : a < 0.74 ? 'fleur' : a < 0.765 ? 'rocher' : null;
+        const px = x + (r() - 0.5) * 2.2, pz = z + (r() - 0.5) * 2.2, a = r(), b = r(), c = r();
+        const kind = TF.gestes.plante(px, pz, a, b);
         if (!kind || route(px, pz) < (kind[0] === 'a' ? 1.9 : 1) || dist(px, pz, YARD, 1.2) < 1.8) continue;
         this.nature.push({ kind, x: px, z: pz, s: (kind[0] === 'a' ? 0.85 : 0.75) + c * 0.55, ry: b * 6.3, c: kind === 'fleur' ? FLEURS[c * 4 | 0] : kind === 'rocher' ? [1, 1, 1] : VERTS[c * 5 | 0], k: 0, on: false });
       }
@@ -41,7 +41,7 @@
 
     // ------------------------------------------------------------------ liaison à une partie
     lier(session) {
-      this.s = session; this.pos = new Map(); this.vans = new Map(); this.port = []; this.sols = new Map(); this.sauts = []; this.poussieres = []; this.suivi = 0; this.neuf = true;
+      this.s = session; this.pos = new Map(); this.vans = new Map(); this.port = []; this.sols = new Map(); this.sauts = []; this.poussieres = []; this.suivi = 0; this.neuf = true; this.visite = new TF.gestes.Visite(session.state.wallet.offer === 'prime');
       for (const m of this.ateliers) if (m) this.scene.free(m.mesh);
       this.ateliers = []; this.capture(); this.capture();
       session.on(this.oreille = this.oreille || ((kind, d) => this.evenement(kind, d)));
@@ -133,7 +133,7 @@
       if (change) for (const a of this.nature) { a.on = !l.some(o => dist(a.x, a.z, o.r) < (a.kind[0] === 'a' ? 1.7 : 0.9)); if (this.neuf) a.k = a.on ? 1 : 0; }
       this.neuf = false;
       const p = TF.yard, bays = this.s.dock().bays;
-      return { count: n, yard: YARD, bays: [...p.bays.map((x, k) => k < bays ? x : -99), this.s.state.wallet.offer === 'prime' ? p.guest : -99] };
+      return { count: n, yard: YARD, bays: [...p.bays.map((x, k) => k < bays ? x : -99), this.visite.etat ? p.guest : -99] };
     }
 
     // ------------------------------------------------------------------ une image
@@ -153,14 +153,13 @@
       }
       const v = st.zones - 1; S.add(this.belts[v], mat(0, 0, 0)); if (v && s.belt.some(i => i.epoch < v)) S.add(this.belts[v - 1], mat(0, -0.004, 0));
       { const l = TF.belts[v], pas = 0.8; for (let d = (tick / HZ * s.site.beltSpeed) % pas; d < l.length; d += pas) { const q = l.at(d); if (vu(q.x, q.z, 1)) S.add(D.latte, mat(q.x, 0.505, q.z, Math.atan2(q.dx, q.dz))); } }
-      S.add(D.fontaine, mat(0, 0, 12.2)); for (const z of [6.2, 18.4, 24.4]) S.add(D.bac, mat(0, 0, z));
+      S.add(D.fontaine, mat(0, 0, 12.2)); S.add(D['accueil' + st.zones], mat(0, 0, 26.6)); for (const z of [6.2, 18.4]) S.add(D.bac, mat(0, 0, z));
       if (v > 0) for (const z of [35.8, 41.6, 47.4]) S.add(D.bac, mat(0, 0, z)); if (v > 1) for (const x of [8.5, 17, 25.5, 33]) S.add(D.bac, mat(x, 0, 55.75));
       for (const [x, z] of [[1.3, 21.4], [1.3, 9], ...(v > 0 ? [[-1.3, 38.7], [1.3, 44.5]] : []), ...(v > 1 ? [[12.7, 55.7], [29, 55.7]] : [])]) S.add(D.lampe, mat(x, 0, z));
       for (let b = 0; b < s.dock().bays; b++) S.add(D.quai, mat(TF.yard.bays[b], 0, -1.25));
       if (this.particules && !calme && Math.random() < dt * 26) { const a = Math.random() * 6.28; this.semerPoussiere({ mesh: 'goutte', x: 0, y: 1.75, z: 12.1, vx: Math.cos(a) * 1.5, vz: Math.sin(a) * 1.5, vy: 2.9, g: 9, vie: 0.8, s: 0.17 }); }
 
-      this.dessinerAteliers(dt, tick, vu, calme); this.dessinerPieces(tick, vu, calme); this.dessinerCamions(alpha, vu); this.promeneurs(t, v);
-      if (st.wallet.offer === 'prime') { const x = TF.yard.guest, z = -4.4; S.add(this.fourgon, mat(x, calme ? 0 : Math.abs(Math.sin(t * 3)) * 0.05, z, Math.PI)); this.personne(x + 1.6, z - 1.2, Math.PI, rgb(0x13A39A), rgb(0xFFCE52), 3, 'salut', t); }
+      this.dessinerAteliers(dt, tick, vu, calme); this.dessinerPieces(tick, vu, calme); this.dessinerCamions(alpha, vu); this.promeneurs(t, v); this.plombier(dt, t, calme);
       for (let i = this.poussieres.length - 1; i >= 0; i--) {
         const p = this.poussieres[i]; p.age += dt; if (p.age >= p.vie) { this.poussieres.splice(i, 1); continue; }
         p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.y < 0.05 && p.g) { p.y = 0.05; p.vy *= -0.3; }
@@ -182,21 +181,22 @@
         }
         if (f.finishAt && voir) {
           const q = fr.world(0, f.level ? 10 : 5), g = f.level ? 1 : 1.35; S.add(this.d.echafaud, mat(q[0], 0, q[1], ry, g));
-          for (const [k, e] of [[0, -1.1], [1, 1.1]]) { const p = fr.world(e, (f.level ? 8 : 2.6)); this.personne(p[0], p[1], Math.atan2(q[0] - p[0], q[1] - p[1]), rgb(0xFF8A30), rgb(0xFFCE52), k, 'marteau', t + k * 0.4); }
+          for (const [k, e] of [[0, -1.1], [1, 1.1]]) { const p = fr.world(e, (f.level ? 8 : 2.6)); this.personne(p[0], p[1], Math.atan2(q[0] - p[0], q[1] - p[1]), rgb(0xFF8A30), rgb(0xFFCE52), k, 'marteau', t); }
           if (this.particules && Math.random() < dt * 9) this.semerPoussiere({ mesh: 'boule', x: q[0] + (Math.random() - 0.5) * 4, y: 0.4, z: q[1] + (Math.random() - 0.5) * 3, vy: 0.9, vie: 0.9, s: 0.7, gonfle: 1, c: [0.93, 0.89, 0.81] });
         }
         if (!f.level || !voir) return;
         const tenue = rgb(TENUES[spec.id]), casque = rgb(0xFFCE52);
         if (i === s.gate) { this.manutention(tenue, casque, t); return; }
         if (spec.hidden) {
-          const actif = f.runUntil > 0; for (const e of [-1, 1]) { const p = fr.world(e * 1.5, 1.75); this.personne(p[0], p[1], ry, tenue, casque, i + e + 1, actif ? 'pelle' : 'repos', t + e); }
+          const actif = f.runUntil > 0; for (const e of [-1, 1]) { const p = fr.world(e * 1.5, 1.75); this.personne(p[0], p[1], ry, tenue, casque, i + e + 1, TF.gestes.metier(spec, actif), t); }
           if (actif && this.particules && Math.random() < dt * 9) { const q = fr.world(0, 4.7); this.semerPoussiere({ mesh: 'boule', x: q[0] + (Math.random() - 0.5) * 0.5, y: 3.6 + f.level * 0.62, z: q[1], vy: 1.5, vx: 0.45, vie: 2.4, s: 1.05, gonfle: 1.1, c: [0.95, 0.94, 0.93] }); }
           return;
         }
         const large = spec.lane === 'L' || spec.lane === 'R';
         for (let k = 0; k < s.slots(i); k++) {
           const g = TF.GRID[k], p = large ? fr.world(g[0], g[1] + 1.2) : fr.world(g[0] + Math.sign(g[0]) * 1.22, g[1]), q = fr.world(g[0], g[1]), it = s.slotsOf[i][k], actif = it && it.phase === P.WORK;
-          this.personne(p[0], p[1], Math.atan2(q[0] - p[0], q[1] - p[1]) * 0.8 + Math.PI * 0.2 * Math.sign(q[0] - p[0] || 1), tenue, casque, i * 7 + k, actif ? spec.batch ? 'pousse' : 'travail' : 'repos', t + k * 0.7);
+          this.personne(p[0], p[1], Math.atan2(q[0] - p[0], q[1] - p[1]) * 0.8 + Math.PI * 0.2 * Math.sign(q[0] - p[0] || 1), tenue, casque, i * 7 + k, TF.gestes.metier(spec, actif), t);
+          if (spec.id === 'essai') { const q = fr.world(g[0] + STORE.avant, g[1]), e = TF.gestes.store(it, tick, calme); S.add(this.d.store, mat(q[0], STORE.haut, q[1], ry, 1, 0, 0, 0.12 + (STORE.haut - STORE.bas - 0.12) * e, 1)); }
           if (actif && this.particules) {
             const n = { essai: 14, dorure: 5, jets: 7, emaillage: 5, royal: 3 }[spec.id] || 0;
             if (n && Math.random() < dt * n) { const eau = spec.id === 'essai' || spec.id === 'jets', a = Math.random() * 6.28; this.semerPoussiere({ mesh: eau ? 'goutte' : 'eclat', x: q[0], y: 1.35, z: q[1] - 0.1, vx: Math.cos(a) * 0.9, vz: Math.sin(a) * 0.9, vy: eau ? 3.2 : 1.8, g: 7, vie: 0.7, s: eau ? 0.15 : 0.12, c: spec.id === 'emaillage' ? [0.6, 0.93, 0.95] : [1, 0.84, 0.36] }); }
@@ -230,23 +230,26 @@
     }
 
     personne(x, z, ry, tenue, casque, n, geste, t) {
-      const S = this.scene, h = this.h, w = geste === 'marche' ? Math.sin(t * 9) : 0, bob = geste === 'marche' ? Math.abs(Math.cos(t * 9)) * 0.05 : Math.sin(t * 2.4 + n) * 0.012, B = mat(x, 0.02 + bob, z, ry, 1), at = (m, a, ...c) => S.add(m, mul(B, a), ...c);
-      const bras = { travail: [-1.15 + Math.sin(t * 9) * 0.35, -1.15 - Math.sin(t * 9) * 0.35], marteau: [-1.5 + Math.sin(t * 10) * 0.8, -0.5], pelle: [-0.9 + Math.sin(t * 4) * 0.4, -0.9 + Math.sin(t * 4) * 0.4], pousse: [-1.4, -1.4 + Math.sin(t * 6) * 0.15], salut: [-2.7 + Math.sin(t * 8) * 0.25, -0.1], porte: [-1.35, -1.35], marche: [w * 0.6, -w * 0.6], repos: [Math.sin(t + n) * 0.06, -0.06] }[geste];
-      at(h.jambe, mat(-0.13, 0.45, 0, 0, 1, w * 0.6)); at(h.jambe, mat(0.13, 0.45, 0, 0, 1, -w * 0.6)); at(h.corps, mat(0, 0, 0), ...tenue);
-      at(h.bras, mat(-0.33, 0.9, 0, 0, 1, bras[0], 0.12), ...tenue); at(h.bras, mat(0.33, 0.9, 0, 0, 1, bras[1], -0.12), ...tenue);
-      const T = mat(0, 1.19, 0.01, Math.sin(t * 0.7 + n * 2) * 0.16, 1); at(h.tete, T, ...PEAUX[n * 3 % 5]); at(h.casque, T, ...casque);
+      const S = this.scene, h = this.h, p = TF.gestes.pose(geste, n, t, this.s.state.reducedMotion), B = mat(x, 0.02 + p.bob, z, ry + p.tourne, 1), H = mul(B, mat(0, 0.45, 0, 0, 1, p.penche)), at = (m, b, a, ...c) => S.add(m, mul(b, a), ...c);
+      at(h.jambe, B, mat(-0.13, 0.45, 0, 0, 1, p.pas)); at(h.jambe, B, mat(0.13, 0.45, 0, 0, 1, -p.pas)); at(h.corps, H, mat(0, -0.45, 0), ...tenue);
+      at(h.bras, H, mat(-0.33, 0.45, 0, 0, 1, p.g[0], p.g[1]), ...tenue); at(h.bras, H, mat(0.33, 0.45, 0, 0, 1, p.d[0], p.d[1]), ...tenue);
+      const T = mat(0, 0.74, 0.01, p.tete, 1); at(h.tete, H, T, ...PEAUX[n * 3 % 5]); at(h.casque, H, T, ...casque);
     }
     manutention(tenue, casque, t) {
       for (let k = 0; k < this.s.slots(this.s.gate); k++) {
         const o = this.port[k]; if (!o) continue;
         const { a, b } = o, x = lerp(a.x, b.x, this.alpha), z = lerp(a.z, b.z, this.alpha), ry = b.busy ? Math.atan2(b.dx, b.dz) : Math.PI, d = b.loaded ? 0.55 : 0;
-        this.personne(x - Math.sin(ry) * d, z - Math.cos(ry) * d, ry, tenue, casque, k + 40, b.loaded ? 'porte' : b.busy ? 'marche' : 'repos', t + k);
+        this.personne(x - Math.sin(ry) * d, z - Math.cos(ry) * d, ry, tenue, casque, k + 40, b.loaded ? 'porte' : b.busy ? 'marche' : 'repos', t);
       }
     }
     promeneurs(t, v) {   // contrôleurs de ligne, dans l'allée centrale
       if (this.s.state.reducedMotion) return;
-      const l = [[-1.35, 5, 29, 0], [1.75, 15.5, 29, 9]]; if (v) l.push([-1.5, 33.5, 50, 4], [1.6, 33.5, 50, 15]);
-      for (const [x, z0, z1, d] of l) { const L = (z1 - z0) * 2, q = (t * 1.15 + d * 3) % L, va = q < L / 2; this.personne(x + (va ? 0 : 0.42), va ? z0 + q : z1 - (q - L / 2), va ? 0 : Math.PI, rgb(0xF6F4EE), rgb(0x2F86F0), d, 'marche', t + d); }
+      const l = [[-1.35, 5, 22.8, 0], [1.75, 15.5, 22.8, 9]]; if (v) l.push([-1.5, 33.5, 50, 4], [1.6, 33.5, 50, 15]);
+      for (const [x, z0, z1, d] of l) { const L = (z1 - z0) * 2, q = (t * 1.15 + d * 3) % L, va = q < L / 2; this.personne(x + (va ? 0 : 0.42), va ? z0 + q : z1 - (q - L / 2), va ? 0 : Math.PI, rgb(0xF6F4EE), rgb(0x2F86F0), d, 'marche', t); }
+    }
+    plombier(dt, t, calme) {   // il arrive par la route, se gare, salue, et repart par la route
+      const o = [...this.vans.values()].map(v => v.b); this.visite.avancer(Math.min(dt, 0.1), this.s.state.wallet.offer === 'prime', (x, z) => o.every(q => Math.hypot(q.x - x, q.z - z) > 4)); const q = this.visite.pose(); if (!q) return;
+      const la = this.visite.etat === 'la'; this.scene.add(this.fourgon, mat(q.x, la && !calme ? Math.abs(Math.sin(t * 3)) * 0.05 : 0, q.z, Math.atan2(q.dx, q.dz))); if (la && this.visite.depuis > 0.5) this.personne(q.x + 1.6, q.z - 1.2, Math.PI, rgb(0x13A39A), rgb(0xFFCE52), 4, 'salut', t);
     }
     dessinerCamions(alpha, vu) {
       for (const { a, b, v } of this.vans.values()) {
@@ -266,8 +269,8 @@
       const k = clamp(this.cam.ppm / this.base, 0.65, 1.25);
       s.state.facilities.forEach((f, i) => {
         const spec = s.site.facilities[i]; if (!f.finishAt && !f.runUntil) return;
-        const q = s.frames[i].world(0, f.finishAt && f.level ? 9.4 : 5), e = this.ecran(q[0], spec.hidden && !(f.finishAt && f.level) ? 4.4 + f.level * 0.62 : 3.6, q[1]);
-        if (f.finishAt) cadran(e.x, e.y, s.buildProgress(i), 17 * k); if (f.runUntil && !(f.finishAt && !f.level)) { const o = s.frames[i].world(0, 5), d = this.ecran(o[0], spec.hidden ? 4.6 + f.level * 0.62 : 3, o[1]), T = TF.ticks(s.seconds(i, f.level, f.speed)); cadran(d.x, d.y, clamp(1 - (f.runUntil - tick) / T, 0, 1), 14 * k); }
+        const au = ([u, y, w]) => { const q = s.frames[i].world(u, w); return this.ecran(q[0], y, q[1]); }, e = au(TF.cadrage.chantier(spec, f.level));
+        if (f.finishAt) cadran(e.x, e.y, s.buildProgress(i), 17 * k); if (f.runUntil && !(f.finishAt && !f.level)) { const d = au(TF.cadrage.cycle(spec, f.level)), T = TF.ticks(s.seconds(i, f.level, f.speed)); cadran(d.x, d.y, clamp(1 - (f.runUntil - tick) / T, 0, 1), 14 * k); }
       });
       if (s.state.parkingAt) { const b = Math.min(5, s.dock().bays), e = this.ecran(TF.yard.bays[b], 1.4, -4.4); cadran(e.x, e.y, s.parkingProgress(), 17 * k); }
       TF.cadrage.placer(l, this.w, this.H, this.obstacles).forEach(peindre);

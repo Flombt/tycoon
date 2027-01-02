@@ -87,12 +87,13 @@ namespace Thock
         {
             this.state = state;
             rng = new Mulberry(state.seed);
-            ResetHalls();
+            ResetHalls(state.active == 0);
             combo = state.combo;
             frenzy = Num.Clamp(state.frenzy, 0, Site.FRENZY.seconds);        // un bonus lancé survit à la fermeture
             exit = ExitTarget();
         }
-        void ResetHalls() { for (int h = 0; h < 3; h++) halls[h] = 0.99 - h / 3.0; }
+        // Une usine neuve ouvre vide : le moule se remplit sous les yeux, rien n'est déjà en route. Une partie reprise moule tout de suite.
+        void ResetHalls(bool empty) { for (int h = 0; h < 3; h++) halls[h] = empty && h == 0 ? 0 : 0.99 - h / 3.0; }
 
         // ---- sauvegarde : même JSON que la version web ----
         public static Session Open(string body)
@@ -427,7 +428,7 @@ namespace Thock
             n.coins = 0; n.plates = o.plates + gain; n.generation = o.generation + 1; n.drone = o.drone;
             state = n;
             items.Clear(); combo = 0; droneLeft = 0; exit = ExitTarget();
-            ResetHalls();
+            ResetHalls(true);
             Emit(new Ev { type = "prestige", gain = gain });
             return true;
         }

@@ -26,10 +26,10 @@
 #next Txt { --lh: 1.2; --face: 0; } #next .price { color: #6d7a7d; }
 #next.ok { color: #fff; --fill: #3fae62; --drop: 4; --drop-color: #2a7f45; --soft: 0; --ring: 4; --ring-color: rgba(141, 255, 183, 0.5); } #next.ok .price { color: #fff; }
 #drone { position: absolute; left: 0; top: 0; padding: 8px 13px; --fill: #ffc93c; --round: 13; --drop: 4; --drop-color: #c98f12; --soft: 16; --soft-y: 8; --soft-color: rgba(20, 40, 44, 0.25); }
-#tools { position: absolute; left: 12px; top: 10px; flex-direction: row; align-items: center; }
+#tools { position: absolute; left: 12px; top: 10px; flex-direction: row; align-items: center; } #tools.bas { top: 66px; } #tools.parti { translate: -1000px 0; }
 .tool { min-width: 44px; height: 44px; align-items: center; justify-content: center; margin-right: 6px; --fill: #fff6e3; --round: 13; --drop: 4; --drop-color: #cbb88f; }
 .tool.on { color: #fff; --fill: #0f7d77; --drop-color: #0a5a56; }
-.price { flex-direction: row; align-items: center; } .price Txt { --face: 0; } .price Ico { --em: 1; }
+.price { flex-direction: row; align-items: center; } .price Txt { --face: 0; } .price Ico { --em: 1; margin-right: 4px; }
 
 /* mot, combo, frénésie */
 #strip { position: absolute; left: 0; height: 52px; padding: 0 12px; flex-direction: row; align-items: center; }
@@ -70,9 +70,9 @@
 .cap { width: 46px; height: 46px; margin-right: 10px; padding-bottom: 5px; flex-shrink: 0; align-items: center; justify-content: center; color: #fff; --round: 12; --inset: 6; --inset-color: rgba(0, 0, 0, 0.2); --shine: rgba(255, 255, 255, 0.3); } .cap Ico { width: 24px; height: 24px; }
 .mid { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; } .name { flex-direction: row; justify-content: space-between; align-items: center; } .name .b { -unity-text-align: middle-left; flex-shrink: 1; } .name .em { --em: 0.8; color: #6d7a7d; margin-left: 6px; }
 .bar { height: 7px; border-radius: 5px; background-color: #e2d3b0; margin: 5px 0 4px; overflow: hidden; } .bar-fill { height: 100%; width: 0; border-radius: 5px; background-color: #37b899; transition: width 0.18s; } .fresh .bar { display: none; }
-.fact { flex-direction: row; flex-wrap: wrap; justify-content: space-between; color: #4c5c60; } .fact Txt { --em: 0.8; --lh: 1.25; margin-right: 6px; } Ico.vers { width: 11px; height: 11px; margin: 0 6px 0 0; } .ligne { flex-direction: row; align-items: center; } .fact .gold { color: #a8700c; margin-right: 0; }
+.fact { flex-direction: row; flex-wrap: wrap; justify-content: space-between; color: #4c5c60; } .fact Txt { --em: 0.8; --lh: 1.25; margin-right: 6px; } Ico.vers { width: 11px; height: 11px; margin: 0 6px 0 0; } .ligne { flex-direction: row; align-items: center; flex-shrink: 1; max-width: 100%; } .ligne Txt { flex-shrink: 1; -unity-text-align: middle-left; } .fact .gold { color: #a8700c; margin-right: 0; }
 .buy { flex-shrink: 0; min-width: 104px; min-height: 48px; margin-left: 10px; padding: 6px 10px 8px; align-items: center; justify-content: center; color: #fff; --fill: #3fae62; --round: 13; --drop: 5; --drop-color: #2a7f45; }
-.buy .verb { --em: 0.86; --lh: 1.18; --face: 0; } .buy .price Txt { --em: 0.963; --lh: 1.18; --face: 0; } .buy .price Ico { --em: 0.963; }
+.buy .verb { --em: 0.86; --lh: 1.18; --face: 0; } .buy .price Txt { --em: 0.963; --lh: 1.18; --face: 0; } .buy .price Ico { --em: 0.963; } .buy .price { margin-top: 1px; }
 .buy.gem { --fill: #1b9fb8; --drop-color: #0f6f85; } .buy.grey { --fill: #7b898c; --drop-color: #566366; } .buy.off { color: #f6f6f0; --fill: #aeb4ad; --drop-color: #8b928b; } .buy.max { color: #fff; --fill: #dba32a; --drop-color: #a87710; }
 .buy.wide { width: 100%; margin-left: 0; } .buy.wide .verb { --em: 1.05; } .buy.wide .price Txt { --em: 1.176; } .buy.wide .price Ico { --em: 1.176; }
 .buy.down, .buy:active { translate: 0 4px; --drop: 1; } .buy.gem:active { --drop: 1; } .buy.grey:active { --drop: 1; } .buy.off.down, .buy.off:active { --drop: 1; } .buy.max.down { --drop: 1; }

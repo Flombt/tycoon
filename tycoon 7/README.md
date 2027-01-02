@@ -1,6 +1,6 @@
 # Clés en Main
 
-Un tycoon d'agence immobilière en 3D, dérivé du dépôt [Flombt/tycoon](https://github.com/Flombt/tycoon) (à jour de sa révision `3509947`, 31 décembre 2026). Il tourne dans un navigateur, sans installation, dépendance ni téléchargement.
+Un tycoon d'agence immobilière en 3D, dérivé du dépôt [Flombt/tycoon](https://github.com/Flombt/tycoon) (à jour de sa révision `74f8ed7`, commit 116, 1er janvier 2027). Il tourne dans un navigateur, sans installation, dépendance ni téléchargement.
 
 ## Jouer
 
@@ -24,7 +24,7 @@ Mode d'emploi, rangement, contrôles, écarts avec le web et points non vérifi�
 
 ## Le jeu
 
-Une famille se gare, attend un conseiller, visite un bien, puis signe chez le notaire. La commission tombe à la signature. Le bien vendu est remis en vente après l'emménagement.
+Une partie neuve s'ouvre sur une agence prête et vide ; la première voiture arrive en moins de cinq secondes. Une famille se gare, attend un conseiller, visite un bien, puis signe chez le notaire. La commission tombe à la signature. Le bien vendu est remis en vente après l'emménagement.
 
 - **Quatre quartiers** : le Bourg, les Jardins, le Lac et les Hauteurs. La forêt recule à chaque ouverture.
 - **Huit ensembles à vendre**, des maisons de ville au château. Chacun a trois axes : nombre de biens, standing (commission) et coup de cœur (chance de vente).
@@ -90,7 +90,7 @@ sh tests/run.sh view
 sh tests/all-profiles.sh 6
 ```
 
-La première commande lance les 24 épreuves du moteur. La deuxième contrôle ce que montre l'écran à quatre tailles : lieux et cadrans jamais cachés, arbres stables, faces qui ne scintillent pas, panneaux visibles, passants qui ne traversent rien. La troisième fait jouer cinq profils pendant six heures de jeu simulées. `sh tests/run.sh old-saves` rouvre six parties écrites avant les mises à jour des 30 et 31 décembre 2026.
+La première commande lance les 30 épreuves du moteur, dont trente minutes simulées à cinq niveaux : clients, voitures, autocar et parking ne se bloquent jamais. La deuxième fait 24 contrôles de ce que montre l'écran à quatre tailles : lieux et cadrans jamais cachés, conseillers et enseigne visibles derrière les cadrans, personne de figé, arbres stables, faces qui ne scintillent pas, panneaux visibles, passants qui ne traversent rien, première voiture à l'écran en moins de cinq secondes. La troisième fait jouer cinq profils pendant six heures de jeu simulées. `sh tests/run.sh old-saves` rouvre neuf parties écrites avant les mises à jour des 30 et 31 décembre 2026 et du 1er janvier 2027.
 
 `tests/ui.js` parcourt toute l'interface dans le jeu ouvert (mode d'emploi en tête du fichier). `tests/view.html` affiche un endroit précis de la ville, par exemple `tests/view.html?complet=1&x=-58&z=-18&heure=.8`. Ces deux pages demandent un serveur local.
 
@@ -104,4 +104,4 @@ La première commande lance les 24 épreuves du moteur. La deuxième contrôle c
 
 - Pas encore essayé sur un vrai téléphone : seulement aux tailles d'écran correspondantes.
 - La sauvegarde reste dans le navigateur utilisé. Vider ses données l'efface.
-- Les prix ont été réglés par simulation, pas par des joueurs. Une ville complète demande environ 100 minutes de jeu actif (99 à 106 selon la façon de jouer).
+- Les prix ont été réglés par simulation, pas par des joueurs. Une ville complète demande environ 100 minutes de jeu actif (96 à 106 selon la façon de jouer).

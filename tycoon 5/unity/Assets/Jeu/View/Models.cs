@@ -260,7 +260,7 @@ namespace Orbitri
   // ------------------------------------------------------------------ incinérateur : l'objet arrive par −z
     ["burner"] = L => {
     var k = K(); var w = 1.9 + L * .1; var h = 1.35 + L * .16;
-    k.Cube(0, 0, 1.3, w, .24, 2.7, C.Dark, .2, .06).Cube(0, .2, 1.45, w - .2, h, 2.1, "#D8D3C9", .25, .16).Cube(0, .2 + h * .62, 1.45, w - .14, .2, 2.16, C.Orange, .35, .04);
+    k.Cube(0, 0, 1.3, w, .24, 2.7, C.Dark, .2, .06).Cube(0, .2, 1.45, w - .2, h, 2.1, "#D8D3C9", .25, .16).Cube(0, .2 + h * .62, 1.45, w - .14, .2, 2.16, C.Orange, .35, .04).Cube(0, .2, 1.45, w - .15, .3, 2.15, "#AFA698", .25, .05).Cube(0, .17 + h, 1.45, w - .5, .1, 1.8, "#B7AC9C", .25, .04);
     k.Cube(0, .25, .4, 1.25, 1, .34, C.Dark, .4, .1).Cube(0, .4, .24, .92, .62, .05, "#FF8A2A", 2.5, .03).Cube(0, 1.02, .22, .95, .1, .1, C.Ink, .3, .02);
     void chimney(double x, double z, double H, double r) => k.Cyl(x, .2 + h, z, r, H, C.Hull, .3, 16, r * .82).Cyl(x, .2 + h + H * .6, z, r * .92, .16, C.Orange, .4, 16).Cyl(x, .16 + h + H, z, r * .98, .16, C.Dark, .3, 16);
     foreach (var q in Chimneys[L - 1]) chimney(q[0], q[1], q[2], q[3]);
@@ -274,9 +274,13 @@ namespace Orbitri
   // ------------------------------------------------------------------ quai : tour de contrôle (10 niveaux), grue, barge
     ["tower"] = L => {
     var k = K(); var F = (L + 1) / 2; var h = .9 + F * .62;
-    k.Cube(0, 0, 0, 2, .3, 2, C.Dark, .2, .06).Cube(0, .3, 0, 1.5, h, 1.5, C.Hull, .3, .12);
+    k.Cube(0, 0, 0, 2, .3, 2, C.Dark, .2, .06).Cube(0, .3, 0, 1.5, h, 1.5, C.Hull, .3, .12).Cube(0, .3, 0, 1.57, .2, 1.57, "#B3A999", .25, .04);
+    foreach (var x in new[] { -.7, .7 }) foreach (var z in new[] { -.7, .7 }) k.Cube(x, .3, z, .2, h, .2, C.Hull2, .3, .03);                         // montants d'angle
+    // entrée, côté quai : marches, porte vitrée, auvent
+    k.Cube(0, 0, -1.12, .8, .15, .34, C.Hull2, .3, .03).Cube(0, .3, -.77, .66, .74, .08, C.Teal, .4, .03).Cube(0, .34, -.81, .46, .62, .04, "#234A57", .95, .01).Cube(0, .34, -.835, .03, .62, .02, C.Hull, .4, 0).Cube(0, 1.06, -.93, .86, .07, .36, C.Orange, .4, .02);
     for (int i = 0; i < F; i++) k.Cube(0, .62 + i * .62, 0, 1.53, .24, 1.1, "#FFD79A", 1.5, .02).Cube(0, .62 + i * .62, 0, 1.1, .24, 1.53, "#FFD79A", 1.5, .02);
-    k.Cube(0, .3 + h, 0, 1.9, .14, 1.9, C.Orange, .4, .05).Lathe(0, .44 + h, 0, new[] { V(.78, 0), V(.92, .5), V(.86, .56), V(0, .62) }, "#5FC9DC", .95, 8).Cyl(0, 1.04 + h, 0, .7, .12, C.Hull, .4, 8);
+    k.Cube(0, .24 + h, 0, 1.76, .1, 1.76, "#C9591C", .35, .03).Cube(0, .3 + h, 0, 1.9, .14, 1.9, C.Orange, .4, .05).Lathe(0, .44 + h, 0, new[] { V(.78, 0), V(.92, .5), V(.86, .56), V(0, .62) }, "#5FC9DC", .95, 8).Cyl(0, 1.04 + h, 0, .78, .1, C.Orange, .4, 8).Cyl(0, 1.12 + h, 0, .56, .08, C.Hull, .4, 8);
+    for (int i = 0; i < 8; i++) k.In(0, .44 + h, 0, i * P / 4).Rod(V(.79, 0, 0), V(.93, .5, 0), .03, C.Hull, .4, 6).Out();
     var y = 1.16 + h; k.Rod(V(.3, y, .2), V(.3, y + .6 + L * .08, .2), .03, C.Steel); beacon(k, .3, y + .56 + L * .08, .2, "#FF6A4D");
     if (L >= 2) k.Cube(-1.05, .3, .4, .5, .7, 1, C.Steel, .4, .05).Cube(-1.05, 1, .4, .54, .08, 1.04, C.Orange, .4, .02);
     if (L >= 4) k.Cube(.2, .3, 1.1, 1.3, .9, .6, C.Hull2, .3, .06).Cube(.2, 1.2, 1.1, 1.36, .08, .66, C.Orange, .4, .02);
@@ -342,6 +346,82 @@ namespace Orbitri
     ["wing"] = _ => { var k = K(); k.Cyl(0, -.5, 0, .22, .6, C.Steel, .5, 12); for (int i = 0; i < 3; i++) k.In(-1.6 - i * 2.35, 0, 0).Cells(2.2, 3.2, 4, 6, "#2F55D6").Out().Cube(-1.6 - i * 2.35 + 1.17, -.06, 0, .12, .14, 3.3, C.Hull, .3, .02); k.Cube(-3.6, -.1, 0, 7.3, .1, .2, C.Steel, .5, .02); return k; },
     ["tank"] = _ => { var k = K(); k.Cyl(0, 0, 0, .62, .2, C.Dark, .3, 20).Cyl(0, .2, 0, .52, 1.3, C.Hull, .4, 20).Ball(0, 1.5, 0, .52, C.Hull, .4, 18, 0, .7).Ring(0, .6, 0, .53, .05, C.Teal, .4, 22, 6).Ring(0, 1.1, 0, .53, .05, C.Teal, .4, 22, 6); return k; },
     ["forklift"] = _ => K().Cube(0, .16, 0, .7, .4, 1.1, C.Orange, .4, .08).Cube(0, .5, .2, .6, .1, .5, C.Dark, .3, .03).Cube(-.25, .5, -.1, .06, .7, .06, C.Dark).Cube(.25, .5, -.1, .06, .7, .06, C.Dark).Cube(-.25, .5, .5, .06, .7, .06, C.Dark).Cube(.25, .5, .5, .06, .7, .06, C.Dark).Cube(0, 1.18, .2, .66, .07, .76, C.Hull, .3, .02).Cube(0, .1, -.62, .5, 1, .08, C.Steel, .5, .01).Cube(-.16, .1, -.95, .08, .05, .7, C.Steel, .5, 0).Cube(.16, .1, -.95, .08, .05, .7, C.Steel, .5, 0).Cyl(-.36, 0, -.3, .02, .02, C.Dark).Cube(-.36, .02, -.32, .12, .3, .3, C.Ink, .2, .06).Cube(.36, .02, -.32, .12, .3, .3, C.Ink, .2, .06).Cube(-.36, .02, .32, .12, .3, .3, C.Ink, .2, .06).Cube(.36, .02, .32, .12, .3, .3, C.Ink, .2, .06),
+  // variantes de bord de piste : mêmes emprises, silhouettes différentes
+    ["pins"] = _ => { var k = K(); k.Cube(0, 0, 0, 1.5, .34, 2.6, C.Hull2, .3, .08).Cube(0, .3, 0, 1.3, .06, 2.4, "#5B4030", .05, 0); foreach (var (x, z, h, c, d) in new[] { (-.25, -.85, 1.5, "#2F8F5B", "#46A870"), (.28, -.1, 1.15, "#3C9E62", "#58BB7F"), (-.2, .75, 1.75, "#27804F", "#3F9F69") }) k.Cyl(x, .3, z, .07, .3, "#7A5334", .1, 8).Lathe(x, .5, z, new[] { V(0, 0), V(.4, .04), V(.16, h * .55) }, c, .1, 10).Lathe(x, .5 + h * .36, z, new[] { V(0, 0), V(.31, .04), V(0, h * .64) }, d, .1, 10); for (int i = 0; i < 5; i++) k.Ball(.42 - (i % 2) * .1, .4, -1 + i * .5, .1, i % 2 != 0 ? "#6AD493" : "#9BE2A4", .1, 7); return k; },
+    ["potager"] = _ => { var k = K(); k.Cube(0, 0, 0, 1.5, .3, 2.6, "#B98A5E", .2, .05).Cube(0, .27, 0, 1.34, .06, 2.44, "#4E3729", .05, 0); for (int r = 0; r < 3; r++) for (int i = 0; i < 6; i++) { double x = -.42 + r * .42, z = -1 + i * .4; if (r == 1) k.Ball(x, .42, z, .15, "#8CD67A", .1, 8, -1, .8).Ball(x, .5, z, .08, "#C5EE9A", .1, 6); else k.Lathe(x, .32, z, new[] { V(.03, 0), V(.13, .24), V(0, .34) }, r != 0 ? "#3DA968" : "#57BD70", .1, 7).Ball(x + .07, .44, z - .05, .06, r != 0 ? "#FF6B4A" : "#FFD257", .4, 6); } return k; },
+    ["silo"] = _ => { var k = K(); k.Cyl(0, 0, 0, .62, .2, C.Dark, .3, 20).Cyl(0, .2, 0, .44, 2.1, "#DCE6EE", .4, 20).Lathe(0, 2.3, 0, new[] { V(.44, 0), V(.2, .34), V(0, .36) }, "#3E7FD1", .5, 20).Cyl(0, .5, 0, .46, .3, "#3E7FD1", .4, 20).Cyl(0, 1.5, 0, .455, .12, "#3E7FD1", .4, 20); for (int i = 0; i < 7; i++) k.Cube(0, .35 + i * .28, -.5, .26, .04, .05, C.Steel, .5, 0); foreach (int s in Sides) k.Cube(s * .14, .25, -.5, .03, 1.9, .05, C.Steel, .5, 0); return k.Pipe(new[] { V(.4, .45, .2), V(.62, .45, .2), V(.62, .1, .2) }, .07, C.Orange, .4); },
+    ["pile"] = _ => K().Cube(0, 0, 0, .8, .62, .8, "#C79A62", .15, .03).Cube(0, .2, 0, .82, .08, .82, "#8F6A3E", .15, .01).In(.03, .62, .02, .35).Cube(0, 0, 0, .62, .5, .62, "#7F8FA6", .3, .05).Cube(0, .18, 0, .64, .1, .64, C.Teal, .35, .02).Out().In(-.02, 1.12, 0, -.2).Cube(0, 0, 0, .4, .3, .4, "#E9E2D4", .3, .04).Cube(0, .1, 0, .42, .06, .42, C.Orange, .35, .01).Out(),
+  // emplacement réservé à une ligne : tracé au sol à sa couleur, plots et panneau
+    ["lot"] = i => {
+    var k = K(); var c = LINE[i]; var z = i == 6 ? 4.4 : 1.6; k.Cube(.4, 0, 0, 3.9, .03, z * 2 - .1, "#59647A", .15, 0);
+    foreach (var x in new[] { -1.6, 2.4 }) foreach (int s in Sides) { int q = x < 0 ? 1 : -1; k.Cube(x + q * .35, .03, s * z, .8, .03, .1, c, .3, 0).Cube(x, .03, s * (z - .35), .1, .03, .8, c, .3, 0).Cyl(x + q * .3, .03, s * (z - .3), .17, .05, C.Dark, .2, 10).Lathe(x + q * .3, .08, s * (z - .3), new[] { V(.13, 0), V(.08, .18), V(.08, .18, C.White), V(.05, .3, C.White), V(.05, .3), V(0, .42) }, C.Orange, .2, 10); }
+    k.Cyl(.4, .03, -z + .5, .05, .9, C.Steel, .5, 8).In(.4, .82, -z + .44, 0, 1, .5).Cube(0, 0, 0, 1.1, .62, .07, C.Hull, .3, .03).Cube(0, .07, -.045, .94, .48, .03, c, .5, .01).Cube(0, .14, -.07, .1, .34, .02, C.White, .4, 0).Cube(0, .26, -.07, .34, .1, .02, C.White, .4, 0).Out();
+    return k.In(1.3, .03, .5, .3).Cube(0, 0, 0, .9, .1, .7, "#8F6A3E", .1, .02).Cube(-.1, .1, 0, .5, .36, .5, "#7F8FA6", .3, .04).Cube(-.1, .2, 0, .52, .1, .52, c, .3, .02).Out();
+  },
+
+  // ------------------------------------------------------------------ autour de la station
+    ["rock"] = v => {
+    var k = K(); string a = new[] { "#8D8478", "#7C7A85", "#94806C" }[v], b = new[] { "#6E675F", "#605F6B", "#756352" }[v], d = new[] { "#A79D8F", "#9896A2", "#AE9A84" }[v];
+    k.In(0, 0, 0, v * 1.3, V(1.15, .8, .95), .2).Ball(0, 0, 0, 1, a, .05, 9).Out().In(.62, .2, -.3, v, V(1, .8, 1.1)).Ball(0, 0, 0, .6, d, .05, 8).Out().In(-.6, -.12, .36, 1 + v, V(1.1, .85, 1)).Ball(0, 0, 0, .66, b, .05, 8).Out().Ball(.1, -.4, .5, .55, b, .05, 8).Ball(-.25, .45, -.35, .42, d, .05, 7);
+    foreach (var (x, y, z, r) in new[] { (.1, .74, .1, .2), (-.62, .42, -.05, .13), (.7, .62, -.45, .14) }) k.In(x, y, z, 0, 1, 0, x * -.6).Cyl(0, 0, 0, r, .05, b, .05, 9).Out();
+    if (v == 2) foreach (var (x, z, h, r) in new[] { (.1, -.75, .9, .5), (-.2, -.7, .6, -.3), (.38, -.62, .55, .9) }) k.In(x, .25, z, r, 1, -.55).Lathe(0, 0, 0, new[] { V(.1, 0), V(.14, h * .7), V(0, h) }, "#67E0D2", 1.25, 6).Out();
+    return k;
+  },
+    ["relic"] = _ => {
+    var k = K(); k.In(0, 0, 0, 0, 1, 0, P / 2).Lathe(0, -2, 0, new[] { V(0, 0), V(.9, 0), V(1, .2), V(1, 2.9), V(.8, 3.2), V(.8, 4), V(.66, 4), V(.66, 3.4), V(0, 3.3) }, "#B8AFA0", .3, 18).Cyl(0, -1.2, 0, 1.04, .3, "#8B6F52", .3, 18).Cyl(0, .2, 0, 1.03, .16, "#7D8794", .3, 18).Out();
+    k.Cube(-.4, 1, 0, .5, .3, .5, C.Steel, .4, .04).Cyl(-.4, 1.25, 0, .07, .7, C.Steel, .5, 8).In(-.4, 2, 0, .8, 1, -.8).Lathe(0, 0, 0, new[] { V(0, 0), V(.6, .14), V(1, .5), V(.94, .52), V(.5, .22), V(0, .08) }, C.Hull2, .3, 20).Out();
+    k.In(-.3, 0, 1.1, .1, 1, .12).Cube(0, 0, .3, .16, .1, .7, C.Steel).In(0, .04, 2.1).Cells(1.5, 2.8, 3, 5, "#33488F").Out().Out(); return k.In(-.3, 0, -1.1, -.25, 1, -.5).Cube(0, 0, -.3, .16, .1, .7, C.Steel).In(0, .04, -1.5).Cells(1.5, 1.6, 3, 3, "#33488F").Out().Out();
+  },
+    ["anneau"] = _ => {
+    var k = K(); k.Ring(0, 0, 0, 7, .5, "#A9A79F", .3, 44, 9, .68).Ring(0, .1, 0, 7, .42, "#8C6A4E", .3, 44, 8, .2).Ball(0, 0, 0, 1.3, "#BDB8AC", .3, 18).Cyl(0, 1, 0, .6, 1.1, "#7D8794", .4, 14).Cyl(0, 2.1, 0, .1, 1.5, C.Steel, .5, 8);
+    for (int i = 0; i < 4; i++) { double a = .25 + i * 1.25, x = Cos(a), z = Sin(a); k.Rod(V(x * 1.1, 0, z * 1.1), V(x * 6.8, 0, z * 6.8), .16, "#7D8794", .4); k.In(x * 7, -.7, z * 7, -a).Cube(0, 0, 0, 1.5, 1.4, 1.9, i % 2 != 0 ? "#C9C2B4" : "#9AA3AF", .3, .2).Cube(0, 1.2, 0, .9, .4, 1.2, "#8C6A4E", .3, .06).Cube(.76, .5, 0, .04, .3, 1.2, "#FFC98A", 1.3, 0).Out(); }
+    return k;
+  },
+    ["bouee"] = _ => K().Lathe(0, -.5, 0, new[] { V(0, 0), V(.3, .2), V(.42, .5), V(.3, .72), V(0, .76) }, C.Orange, .4, 14).Ring(0, 0, 0, .42, .07, C.Hull, .4, 18, 6).Cyl(0, .22, 0, .06, .5, C.Steel, .5, 8).Ball(0, .8, 0, .14, "#8CF7EA", 2.2, 10),
   };
+
+  // ------------------------------------------------------------------ enseigne : le nom de la station en diodes, 5 × 7 points par lettre
+  static readonly Dictionary<char, string> glyphs = new Dictionary<char, string> {
+    ['A'] = "EHHVHHH", ['B'] = "UHHUHHU", ['C'] = "EHGGGHE", ['D'] = "UHHHHHU", ['E'] = "VGGUGGV", ['F'] = "VGGUGGG", ['G'] = "EHGNHHF", ['H'] = "HHHVHHH", ['I'] = "E44444E",
+    ['J'] = "72222IC", ['K'] = "HIKOKIH", ['L'] = "GGGGGGV", ['M'] = "HRLLHHH", ['N'] = "HHPLJHH", ['O'] = "EHHHHHE", ['P'] = "UHHUGGG", ['Q'] = "EHHHLID", ['R'] = "UHHUKIH",
+    ['S'] = "FGGE11U", ['T'] = "V444444", ['U'] = "HHHHHHE", ['V'] = "HHHHHA4", ['W'] = "HHHLLLA", ['X'] = "HHA4AHH", ['Y'] = "HHHA444", ['Z'] = "V1248GV", ['0'] = "EHJLPHE",
+    ['1'] = "4C4444E", ['2'] = "EH1248V", ['3'] = "V2421HE", ['4'] = "26AIV22", ['5'] = "VGU11HE", ['6'] = "68GUHHE", ['7'] = "V124888", ['8'] = "EHHEHHE", ['9'] = "EHHF12C",
+    ['-'] = "000V000", ['.'] = "00000CC", [','] = "0000C48", ['!'] = "4444404", ['?'] = "EH12404", ['\''] = "C480000", [':'] = "0CC0CC0", ['&'] = "CIK8LID", ['+'] = "044V440",
+    ['/'] = "0124800", ['#'] = "AAVAVAA", ['*'] = "04LELA0", ['('] = "2488842", [')'] = "8422248", ['='] = "00V0V00", ['%'] = "OP248J3", ['_'] = "000000V",
+  };
+  static readonly Dictionary<char, string> marks = new Dictionary<char, string> { ['\u0300'] = "84", ['\u0301'] = "24", ['\u0302'] = "4A", ['\u0303'] = "DI", ['\u0308'] = "0A", ['\u030a'] = "4A", ['\u030c'] = "A4" };
+  sealed class Letter { public string Rows, Top; public bool Low; }
+  static int Bits(char c) => c <= '9' ? c - '0' : c - 'A' + 10;
+  // lettres prêtes à poser : sept rangées, plus deux au-dessus pour un accent et une dessous pour une cédille
+  // lettres accentuées écrites en toutes lettres : la décomposition Unicode n'est pas présente sur toutes les plateformes
+  const string ACCENTED = "ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝĆĈČĎĚĜĢĤĨĴĶĹĻĽŃŅŇŔŖŘŚŜŞŠŢŤŨŮŴŶŸŹŽ",
+               PLAIN    = "AAAAAACEEEEIIIINOOOOOUUUUYCCCDEGGHIJKLLLNNNRRRSSSSTTUUWYYZZ",
+               ACCENT   = "01234570124012430123401241126662723271761761761276763522416", MARKS = "\u0300\u0301\u0302\u0303\u0308\u030a\u030c\u0327";
+  static List<Letter> Letters(string name)
+  {
+    var o = new List<Letter>(); string t = name.Replace('’', '\'').Replace('‘', '\'').Replace("œ", "OE").Replace("Œ", "OE").Replace("æ", "AE").Replace("Æ", "AE").Replace("ß", "SS").ToUpperInvariant();
+    for (int i = 0; i < ACCENTED.Length; i++) t = t.Replace(ACCENTED[i].ToString(), PLAIN[i].ToString() + MARKS[ACCENT[i] - '0']);
+    try { t = t.Normalize(System.Text.NormalizationForm.FormD); } catch (ArgumentException) { /* caractère coupé : les lettres lisibles restent */ }
+    foreach (char c in t)
+    {
+      var last = o.Count > 0 ? o[o.Count - 1] : null;
+      if (marks.TryGetValue(c, out string top)) { if (last != null && last.Rows != null) last.Top = top; }
+      else if (c == '\u0327') { if (last != null && last.Rows != null) last.Low = true; }
+      else if (c == ' ') o.Add(new Letter()); else if (glyphs.TryGetValue(c, out string rows)) o.Add(new Letter { Rows = rows });
+    }
+    while (o.Count > 0 && o[0].Rows == null) o.RemoveAt(0); while (o.Count > 0 && o[o.Count - 1].Rows == null) o.RemoveAt(o.Count - 1); return o;
+  }
+  public static Kit Sign(string name)
+  {
+    var L = Letters(name); if (L.Count == 0) L = Letters(Site.Main.Name);
+    var k = K(); int up = L.Exists(l => l.Top != null) ? 2 : 0, down = L.Exists(l => l.Low) ? 1 : 0, cols = -1; foreach (var l in L) cols += l.Rows != null ? 6 : 4;
+    double p = Min(.16, Min(8.0 / cols, 1.26 / (7 + up + down))), w = Max(4.4, cols * p + .7), h = 1.56;
+    foreach (int s in Sides) k.Cube(s * (w / 2 - .5), 0, .62, .34, .9, .4, C.Dark, .3, .05).Cube(s * (w / 2 - .5), 0, .1, .5, .16, 1.5, C.Hull2, .3, .04);
+    k.In(0, .2, -.4, 0, 1, .72).Cube(0, 0, .1, w, h, .2, C.Hull, .35, .07).Cube(0, .1, -.01, w - .2, h - .2, .06, C.Ink, .5, .02).Cube(0, h - .03, .1, w + .1, .1, .3, C.Orange, .4, .03).Cube(0, -.04, .1, w + .1, .08, .28, C.Teal, .4, .03);
+    void row(double at, double y1, int v) { for (int a = 0; a < 5; a++) if ((v & 16 >> a) != 0) { int b = a; while (b < 4 && (v & 16 >> b + 1) != 0) b++; k.Cube(at + (a + b + 1) * p / 2, y1 + p * .07, -.055, (b - a + 1) * p - p * .14, p * .86, .05, "#FFE2AE", 1.9, 0); a = b; } }
+    double x = -cols * p / 2, y = h / 2 - (7 + up + down) * p / 2;
+    foreach (var l in L) { if (l.Rows != null) { for (int r = 0; r < 7; r++) row(x, y + (down + 6 - r) * p, Bits(l.Rows[r])); if (l.Top != null) for (int r = 0; r < 2; r++) row(x, y + (down + 8 - r) * p, Bits(l.Top[r])); if (l.Low) row(x, y, 4); } x += (l.Rows != null ? 6 : 4) * p; }
+    k.Out(); foreach (int s in Sides) beacon(k, s * (w / 2 - .1), 1.28, .78, "#8CF7EA"); return k;
+  }
   }
 }

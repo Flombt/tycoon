@@ -105,12 +105,12 @@ namespace ClesEnMain
             }
             var blocs = new List<Bloc>();
             void B(string cle, string fond, string encre, string texte, int corps, bool s = false, string bord = null) => blocs.Add(new Bloc { cle = cle, fond = C(fond), encre = C(encre), texte = texte, corps = corps, serif = s, bord = bord });
-            B("enseigne", "#fffaf0", marque, string.IsNullOrEmpty(nom) ? "Clés en Main" : nom, 92);
+            B("enseigne", "#fffaf0", marque, string.IsNullOrEmpty(nom) ? "Clés en Main" : nom, 140);
             B("vendre", "#fffaf0", marque, "À VENDRE", 104, false, marque); B("vendu", "#1f9d63", "#ffffff", "VENDU", 118, false, "#bdf0d2");
             B("notaire", "#24344c", "#f6cf73", "NOTAIRE", 74, true); B("garage", marque, "#ffffff", "GARAGE", 78);
             B("lilas", "#6d4a94", "#fff3da", "LES LILAS", 74, true); B("horizon", "#14364c", "#c9f3ff", "HORIZON", 80);
             B("parking", "#2166c4", "#ffffff", "P", 132); B("demenage", "#f4b63f", "#5a3410", "DÉMÉNAGEMENTS", 62);
-            B("tele", "#ffffff", "#d23a4b", "TV 7", 84); B("car", "#fff6de", "#0e7f86", "PORTES OUVERTES", 68); B("manufacture", "#7c3f2c", "#ffe9c8", "LA MANUFACTURE", 66, true);
+            B("tele", "#ffffff", "#d23a4b", "TV 7", 84); B("car", "#fff6de", "#0e7f86", "PORTES OUVERTES", 68);
             // toutes les lettres d'abord : la planche d'une police peut être refaite en cours de route
             for (int essai = 0; essai < 3; essai++) { refaire = false; foreach (var b in blocs) (b.serif ? serif : ronde).RequestCharactersInTexture(b.texte, b.corps, FontStyle.Bold); if (!refaire) break; }
             var avant = RenderTexture.active; Graphics.SetRenderTarget(signes); GL.Clear(false, true, Color.clear);
@@ -122,11 +122,11 @@ namespace ClesEnMain
                 if (b.bord != null) { GL.Color(C(b.bord)); Rect(x + 6, y + 6, w - 12, 12); Rect(x + 6, y + hb - 18, w - 12, 12); Rect(x + 6, y + 6, 12, hb - 12); Rect(x + w - 18, y + 6, 12, hb - 12); }
                 GL.End();
                 var p = b.serif ? serif : ronde; float l = 0; foreach (char c in b.texte) if (p.GetCharacterInfo(c, out var i, b.corps, FontStyle.Bold)) l += i.advance;
-                float e = Math.Min(1, (w - 56) / Math.Max(1, l)), px = x + w / 2 - l * e / 2, py = y + hb / 2 + 5 + b.corps * (b.serif ? .30f : .325f);
+                float e = Math.Min(1, (w - 56) / Math.Max(1, l)), ht = e < .6f ? .8f : 1, px = x + w / 2 - l * e / 2, py = y + hb / 2 + 5 + b.corps * ht * (b.serif ? .30f : .325f);
                 lettres.SetFloat("_Lettres", 1); lettres.mainTexture = p.material.mainTexture; lettres.SetPass(0); GL.Begin(GL.QUADS); GL.Color(b.encre);
                 foreach (char c in b.texte)
                 {
-                    if (!p.GetCharacterInfo(c, out var i, b.corps, FontStyle.Bold)) continue; float x0 = px + i.minX * e, x1 = px + i.maxX * e, y0 = py - i.maxY, y1 = py - i.minY; px += i.advance * e;
+                    if (!p.GetCharacterInfo(c, out var i, b.corps, FontStyle.Bold)) continue; float x0 = px + i.minX * e, x1 = px + i.maxX * e, y0 = py - i.maxY * ht, y1 = py - i.minY * ht; px += i.advance * e;
                     GL.TexCoord(i.uvTopLeft); GL.Vertex3(x0, y0, 0); GL.TexCoord(i.uvTopRight); GL.Vertex3(x1, y0, 0); GL.TexCoord(i.uvBottomRight); GL.Vertex3(x1, y1, 0); GL.TexCoord(i.uvBottomLeft); GL.Vertex3(x0, y1, 0);
                 }
                 GL.End();

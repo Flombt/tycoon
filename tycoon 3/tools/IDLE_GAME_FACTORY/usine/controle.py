@@ -245,9 +245,23 @@ def tests_atelier():
         modeles.blender()
     except Refus as e:
         return [f"atelier non vérifié : {e}"]
-    r = subprocess.run([sys.executable, "-B", "-m", "unittest", "-q", "test_finition", "test_declarer", "test_modeles_propres", "test_reperes", "test_reprise"],
-                       cwd=USINE / "validation/equipe", capture_output=True, encoding="utf-8", errors="replace", timeout=400)
-    return [l for l in r.stderr.splitlines() if "Error" in l or l.startswith("FAIL")][:6] or ["tests de l'atelier en échec"] if r.returncode else []
+    # Un processus par lot : les plus longs, dans Blender, avancent ensemble.
+    long = "test_finition.Finition.test_exemples"
+    lots = [[long], ["test_finition", "-k", "*.test_[!e]*"],
+            ["test_declarer", "test_modeles_propres", "test_reperes", "test_reprise", "test_vol"]]
+    lances = [subprocess.Popen([sys.executable, "-B", "-m", "unittest", "-q", *lot], cwd=USINE / "validation/equipe", stdout=subprocess.DEVNULL,
+                               stderr=subprocess.PIPE, encoding="utf-8", errors="replace") for lot in lots]
+    defauts = []
+    for lot, p in zip(lots, lances):
+        try:
+            texte = p.communicate(timeout=1200)[1]
+        except subprocess.TimeoutExpired:
+            p.kill()
+            defauts.append(f"{lot[0]} · plus de vingt minutes : PC trop chargé, relancer seul")
+            continue
+        if p.returncode:
+            defauts += [l for l in texte.splitlines() if "Error" in l or l.startswith("FAIL")][:6] or [f"{lot[0]} en échec"]
+    return defauts
 
 
 def tout():

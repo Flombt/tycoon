@@ -245,6 +245,9 @@
   // ------------------------------------------------------------------ parking
   const LOT = { nord: 23.3, voie: 27.9, sud: 32.5, bord: sud, fond: 35.9, pas: 2.7, debut: 2.95 };
   const place = i => { const k = i >> 2, s = i & 1 ? -1 : 1; return { x: s * (LOT.debut + k * LOT.pas), nord: (i & 2) === 0 }; };
+  // Les n places ouvertes, rangée nord puis rangée sud, chacune de l'entrée vers la sortie.
+  const rangs = [];
+  const rangees = n => rangs[n] || (rangs[n] = Array.from({ length: n }, (_, i) => i).sort((a, b) => { const p = place(a), q = place(b); return q.nord - p.nord || p.x - q.x; }));
   function lot(niveau) {
     const n = T.SITE.parking.places[niveau - 1], col = Math.ceil(n / 4), demi = LOT.debut + (col - 1) * LOT.pas + 1.35;
     return { places: n, demi, entree: -(demi + 2.6), sortie: demi + 2.6 };
@@ -392,6 +395,6 @@
 
   T.Reseau = {
     longueur, situer, net, pieton, PORTES, bandes, CARREFOURS, RUES, chaussee, manoeuvre, coupes, lointain, RAYON,
-    LOT, place, lot, garer, reculer, quitter, descendre, BOX, allerBien, rentrer, livrer, escale, passer, nord, sud
+    LOT, place, rangees, lot, garer, reculer, quitter, descendre, BOX, allerBien, rentrer, livrer, escale, passer, nord, sud
   };
 })(globalThis.T);

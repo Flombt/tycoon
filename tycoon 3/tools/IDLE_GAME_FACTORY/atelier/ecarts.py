@@ -73,3 +73,50 @@ def obstacles(col, sol=False):
         if o.type != 'MESH' or (o.name.split('.')[0] == 'Sol') != sol: continue
         b = len(vs); vs += [o.matrix_world @ v.co for v in o.data.vertices]; fs += [tuple(b + k for k in f.vertices) for f in o.data.polygons]
     return BVHTree.FromPolygons([tuple(v) for v in vs], fs) if fs else None
+
+
+def separer(col, jeu=.0006, eps=2e-5):
+    """deux pièces empilées ne partagent jamais le même coin : chacune garde un jeu d'un demi-millimètre, invisible à l'écran"""
+    from mathutils.kdtree import KDTree
+    for o in col.objects:
+        if o.type != 'MESH' or len(o.data.vertices) < 8: continue
+        me = o.data; pere = list(range(len(me.vertices)))
+
+        def racine(i):
+            while pere[i] != i: pere[i] = pere[pere[i]]; i = pere[i]
+            return i
+        for e in me.edges:
+            a, b = racine(e.vertices[0]), racine(e.vertices[1])
+            if a != b: pere[max(a, b)] = min(a, b)
+        ile = [racine(i) for i in range(len(pere))]
+        if len(set(ile)) < 2: continue
+        arbre = KDTree(len(ile)); P = [v.co.copy() for v in me.vertices]; [arbre.insert(p, i) for i, p in enumerate(P)]; arbre.balance()
+        # la pièce posée en second se retire vers son propre centre
+        q = {i for i, p in enumerate(P) for _, j, _ in arbre.find_range(p, eps) if ile[j] < ile[i]}
+        if not q: continue
+        if me.users > 1: o.data = me = me.copy()
+        somme = {}
+        for i, p in enumerate(P):
+            c = somme.setdefault(ile[i], [V((0, 0, 0)), 0]); c[0] += p; c[1] += 1
+        for i in q:
+            c, n = somme[ile[i]]; d = c / n - P[i]
+            if d.length > jeu * 2: me.vertices[i].co = P[i] + d.normalized() * jeu
+        me.update()
+
+
+def poser(col, maxi=.11, prise=.004):
+    """un meuble posé touche le sol : les tables et jardinières restées un peu au-dessus descendent de ce qui manque"""
+    from mathutils import Matrix
+    from mathutils.bvhtree import BVHTree
+    O = [o for o in col.objects if o.type == 'MESH' and len(o.data.vertices)]; A = {}
+    for o in O: A[o.name] = BVHTree.FromPolygons([tuple(o.matrix_world @ v.co) for v in o.data.vertices], [tuple(p.vertices) for p in o.data.polygons])
+    for o in O:
+        if o.name.startswith('Mobile') or o.name.split('.')[0] == 'Sol': continue
+        P = [o.matrix_world @ v.co for v in o.data.vertices]; bas = min(p.z for p in P)
+        if not .02 < bas < .6: continue
+        if any(n != o.name and A[o.name].overlap(b) for n, b in A.items()): continue      # déjà scellé dans une autre pièce
+        trous = [h[3] - .05 for p in P if p.z < bas + .012 for n, b in A.items() if n != o.name and (h := b.ray_cast(p + V((0, 0, .05)), V((0, 0, -1)), .05 + maxi))[0]]
+        if not trous and bas < .11: trous = [bas]      # à cheval sur l'herbe
+        if trous and min(trous) > .0005:      # la forme descend, son origine ne bouge pas
+            if o.data.users > 1: o.data = o.data.copy()
+            m = o.matrix_world; o.data.transform(Matrix.Translation(m.to_3x3().inverted() @ V((0, 0, -(min(trous) + prise))))); o.data.update()

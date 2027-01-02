@@ -2,7 +2,7 @@
 
 Double-cliquer sur `Jouer.command`, ou ouvrir `Builds/Mac/Tycoon.app`. Rien à installer pour jouer.
 
-Mêmes règles, prix, textes, modèles, interface et sons que la version web du dossier parent. À jour de la révision `3509947` du dépôt `Flombt/tycoon` (31 décembre 2026). La sauvegarde est à part, dans `~/Library/Application Support/com.flo.tycoon.cles_en_main/` : la partie commencée dans le navigateur n'est pas reprise.
+Mêmes règles, prix, textes, modèles, interface et sons que la version web du dossier parent. À jour de la révision `74f8ed7` du dépôt `Flombt/tycoon` (commit 116, 1er janvier 2027). La sauvegarde est à part, dans `~/Library/Application Support/com.flo.tycoon.cles_en_main/` : la partie commencée dans le navigateur n'est pas reprise.
 
 ## Dossiers
 
@@ -44,13 +44,13 @@ DOTNET_ROOT=~/.dotnet ~/.dotnet/dotnet run -c Release --project Tests -- all-pro
 DOTNET_ROOT=~/.dotnet ~/.dotnet/dotnet run -c Release --project Tests -- prices
 ```
 
-Vue et campagne : lieux et cadrans jamais cachés à quatre tailles d'écran, sens de la profondeur, rien sur les routes, aucune grande zone nue :
+Vue et campagne : lieux et cadrans jamais cachés à quatre tailles d'écran, conseillers et enseigne visibles derrière les cadrans, personne de figé, première voiture en moins de cinq secondes, sens de la profondeur, rien sur les routes, aucune grande zone nue :
 
 ```sh
 DOTNET_ROOT=~/.dotnet ~/.dotnet/dotnet run -c Release --project Tests -- vue
 ```
 
-Six parties écrites par les versions d'avant les 30 et 31 décembre 2026, rouvertes puis jouées dix minutes (même sortie que `sh tests/run.sh old-saves` côté web) :
+Neuf parties écrites par les versions d'avant les 30 et 31 décembre 2026 et le 1er janvier 2027, rouvertes puis jouées dix minutes (même sortie que `sh tests/run.sh old-saves` côté web) :
 
 ```sh
 DOTNET_ROOT=~/.dotnet ~/.dotnet/dotnet run -c Release --project Tests -- old-saves
@@ -62,11 +62,13 @@ Comparaison avec le web (modèles, ville, textes des fiches), sans lancer Unity 
 sh Tests/comparer.sh
 ```
 
-Parties jouées toutes seules dans le jeu compilé, avec images dans `Logs/scenario/` : une vraie partie et sa reprise, le bac à sable, la vitrine, les vues de la ville à tous les zooms, un essai intensif de 40 s contre le gel et une partie de la veille :
+Parties jouées toutes seules dans le jeu compilé, avec images dans `Logs/scenario/` : une vraie partie et sa reprise, le bac à sable, la vitrine, les vues de la ville à tous les zooms, un essai intensif de 40 s contre le gel et deux parties de la veille :
 
 ```sh
 sh Tests/scenario.sh
 ```
+
+Quand d'autres jeux attendent l'écran, un seul tour pour les huit parties : `python3 "../../tycoon 3/tools/PORT_UNITY/tour.py" ecran env TOUR=1 sh Tests/scenario.sh`.
 
 Dans une petite fenêtre, en points réels (le scénario vérifie la taille obtenue) :
 
@@ -74,7 +76,7 @@ Dans une petite fenêtre, en points réels (le scénario vérifie la taille obte
 sh Tests/scenario.sh Logs/petit 360 640
 ```
 
-Derniers résultats, le 31 décembre 2026 : 24 épreuves de règles réussies, barème, cinq profils et six anciennes parties identiques au web, 221 modèles, 9 images de ville et 159 pages identiques, aucune zone nue de 16 m ni objet sur les routes. Le scénario en sept parties passe sans raté en 486 × 864 et en 360 × 640 points réels (4 283 contrôles à chaque taille), reprise de partie et partie de la veille comprises. Essai contre le gel : environ 190 000 modèles recréés en 40 s, image la plus longue 93 ms. Ville complète : 117 et 118 images par seconde, environ 1 ms de calcul par image. Captures avant et après : `Validation/mise-a-jour-2026-12-31/`.
+Derniers résultats, le 1er janvier 2027 : 30 épreuves de règles réussies, barème, cinq profils et neuf anciennes parties identiques au web, 225 modèles, 9 images de ville et 159 pages identiques, aucune zone nue de 16 m ni objet sur les routes. Le scénario en huit parties passe sans raté en 486 × 864 et en 360 × 640 points réels (4 290 contrôles à chaque taille), reprise de partie et deux parties de la veille comprises. Texte des boutons : 4,1 points au moins jusqu'à l'icône ou au bord. Essai contre le gel : environ 186 000 modèles recréés en 40 s, image la plus longue 108 ms. Ville complète : 117 et 118 images par seconde (111 pour la version d'avant, le même jour), environ 1 ms de calcul par image. Captures avant et après : `Validation/mise-a-jour-2027-01-01/`.
 
 ## Écarts avec la version web
 

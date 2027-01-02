@@ -5,36 +5,102 @@
     {
      "kind": "walkable",
      "object": "Sol",
-     "max_top": 0.052,
-     "reason": "Surface foulée par les visiteurs, haute de 5 cm. Le contrôle des pieds reste actif."
+     "max_top": 0.067,
+     "reason": "Surface foulée par les visiteurs, haute de 6 cm. Le contrôle des pieds reste actif."
     },
     {
      "kind": "seat",
      "object": "transat",
-     "max_top": 0.7224,
+     "max_top": 0.7824,
      "reach": 0.8,
      "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
     },
     {
      "kind": "seat",
      "object": "transat.001",
-     "max_top": 0.7224,
+     "max_top": 0.7824,
      "reach": 0.8,
      "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
     },
     {
      "kind": "seat",
      "object": "transat.002",
-     "max_top": 0.7224,
+     "max_top": 0.7824,
      "reach": 0.8,
      "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
     },
     {
      "kind": "seat",
      "object": "transat.003",
-     "max_top": 0.7224,
+     "max_top": 0.7824,
      "reach": 0.8,
      "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
+    },
+    {
+     "kind": "ground",
+     "object": "Sol",
+     "max_depth": 0.014,
+     "reason": "Pied ancré de 1.2 cm dans le terrain, sans vide visible sous la pièce."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol",
+      "Structure"
+     ],
+     "box": [
+      [
+       -1.637,
+       1.6977,
+       0.058
+      ],
+      [
+       1.637,
+       1.7623,
+       0.067
+      ]
+     ],
+     "reason": "Structure est posé sur Sol, emboîtement de 0.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol",
+      "parasol"
+     ],
+     "box": [
+      [
+       -1.832,
+       1.9493,
+       0.055
+      ],
+      [
+       -1.368,
+       2.3907,
+       0.067
+      ]
+     ],
+     "reason": "parasol est posé sur Sol, emboîtement de 0.8 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol",
+      "parasol.001"
+     ],
+     "box": [
+      [
+       1.368,
+       1.9493,
+       0.055
+      ],
+      [
+       1.832,
+       2.3907,
+       0.067
+      ]
+     ],
+     "reason": "parasol.001 est posé sur Sol, emboîtement de 0.8 cm en hauteur."
     },
     {
      "kind": "joint",
@@ -46,15 +112,15 @@
       [
        -2.471,
        1.368,
-       -0.002
+       0.058
       ],
       [
        -1.886,
        2.332,
-       0.052
+       0.067
       ]
      ],
-     "reason": "transat est posé sur Sol, emboîtement de 5.0 cm en hauteur."
+     "reason": "transat est posé sur Sol, emboîtement de 0.5 cm en hauteur."
     },
     {
      "kind": "joint",
@@ -66,15 +132,15 @@
       [
        -1.321,
        1.368,
-       -0.002
+       0.058
       ],
       [
        -0.736,
        2.332,
-       0.052
+       0.067
       ]
      ],
-     "reason": "transat.001 est posé sur Sol, emboîtement de 5.0 cm en hauteur."
+     "reason": "transat.001 est posé sur Sol, emboîtement de 0.5 cm en hauteur."
     },
     {
      "kind": "joint",
@@ -86,15 +152,15 @@
       [
        0.729,
        1.368,
-       -0.002
+       0.058
       ],
       [
        1.314,
        2.332,
-       0.052
+       0.067
       ]
      ],
-     "reason": "transat.002 est posé sur Sol, emboîtement de 5.0 cm en hauteur."
+     "reason": "transat.002 est posé sur Sol, emboîtement de 0.5 cm en hauteur."
     },
     {
      "kind": "joint",
@@ -106,27 +172,39 @@
       [
        1.879,
        1.368,
-       -0.002
+       0.058
       ],
       [
        2.464,
        2.332,
-       0.052
+       0.067
       ]
      ],
-     "reason": "transat.003 est posé sur Sol, emboîtement de 5.0 cm en hauteur."
+     "reason": "transat.003 est posé sur Sol, emboîtement de 0.5 cm en hauteur."
     }
    ],
-   "nappes": [],
-   "open_materials": {}
+   "nappes": [
+    "parasol",
+    "parasol.001"
+   ],
+   "open_materials": {
+    "parasol": [
+     "VF corail",
+     "VF creme"
+    ],
+    "parasol.001": [
+     "VF cobalt",
+     "VF creme"
+    ]
+   }
   },
   "2": {
    "exceptions": [
     {
      "kind": "walkable",
      "object": "Sol.001",
-     "max_top": 0.1474,
-     "reason": "Surface foulée par les visiteurs, haute de 15 cm. Le contrôle des pieds reste actif."
+     "max_top": 0.142,
+     "reason": "Surface foulée par les visiteurs, haute de 14 cm. Le contrôle des pieds reste actif."
     },
     {
      "kind": "seat",
@@ -171,6 +249,32 @@
      "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
     },
     {
+     "kind": "ground",
+     "object": "Sol.001",
+     "max_depth": 0.0151,
+     "reason": "Pied ancré de 1.3 cm dans le terrain, sans vide visible sous la pièce."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.001",
+      "Structure.001"
+     ],
+     "box": [
+      [
+       -1.637,
+       -0.5523,
+       0.098
+      ],
+      [
+       1.257,
+       3.152,
+       0.132
+      ]
+     ],
+     "reason": "Structure.001 est posé sur Sol.001, emboîtement de 3.0 cm en hauteur."
+    },
+    {
      "kind": "joint",
      "objects": [
       "Sol.001",
@@ -178,29 +282,165 @@
      ],
      "box": [
       [
-       2.538,
-       -1.915,
-       -0.0046
+       -2.6887,
+       2.728,
+       0.123
+      ],
+      [
+       -1.348,
+       3.1553,
+       0.1369
+      ]
+     ],
+     "reason": "jardiniere est posé sur Sol.001, emboîtement de 1.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.001",
+      "jardiniere.002"
+     ],
+     "box": [
+      [
+       1.3771,
+       2.154,
+       0.123
       ],
       [
        2.717,
-       -1.491,
-       0.1474
+       2.6319,
+       0.1379
       ]
      ],
-     "reason": "jardiniere est posé sur Sol.001, emboîtement de 14.8 cm en hauteur."
+     "reason": "jardiniere.002 est posé sur Sol.001, emboîtement de 1.1 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.001",
+      "jardiniere.003"
+     ],
+     "box": [
+      [
+       1.348,
+       2.728,
+       0.123
+      ],
+      [
+       2.6896,
+       3.1553,
+       0.1379
+      ]
+     ],
+     "reason": "jardiniere.003 est posé sur Sol.001, emboîtement de 1.1 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.001",
+      "parasol.002"
+     ],
+     "box": [
+      [
+       -1.832,
+       1.9493,
+       0.125
+      ],
+      [
+       -1.368,
+       2.3907,
+       0.132
+      ]
+     ],
+     "reason": "parasol.002 est posé sur Sol.001, emboîtement de 0.3 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.001",
+      "parasol.003"
+     ],
+     "box": [
+      [
+       -1.832,
+       -0.3007,
+       0.125
+      ],
+      [
+       -1.368,
+       0.1407,
+       0.132
+      ]
+     ],
+     "reason": "parasol.003 est posé sur Sol.001, emboîtement de 0.3 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure.001",
+      "enseigne"
+     ],
+     "box": [
+      [
+       -1.257,
+       3.053,
+       2.573
+      ],
+      [
+       1.257,
+       3.112,
+       3.102
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et enseigne, épaisseur commune de 5.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure.001",
+      "parasol.002"
+     ],
+     "box": [
+      [
+       -1.257,
+       3.053,
+       2.2154
+      ],
+      [
+       -1.2236,
+       3.0783,
+       2.3368
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et parasol, épaisseur commune de 2.1 cm, hors des trajets."
     }
    ],
-   "nappes": [],
-   "open_materials": {}
+   "nappes": [
+    "enseigne",
+    "parasol.002",
+    "parasol.003"
+   ],
+   "open_materials": {
+    "enseigne": [
+     "VF ivoire"
+    ],
+    "parasol.002": [
+     "VF corail",
+     "VF creme"
+    ],
+    "parasol.003": [
+     "VF cobalt",
+     "VF creme"
+    ]
+   }
   },
   "3": {
    "exceptions": [
     {
      "kind": "walkable",
      "object": "Sol.002",
-     "max_top": 0.1471,
-     "reason": "Surface foulée par les visiteurs, haute de 15 cm. Le contrôle des pieds reste actif."
+     "max_top": 0.142,
+     "reason": "Surface foulée par les visiteurs, haute de 14 cm. Le contrôle des pieds reste actif."
     },
     {
      "kind": "seat",
@@ -259,34 +499,252 @@
      "reason": "Le visiteur s'assied ici. Seul son dernier pas est retiré, le reste du trajet est mesuré."
     },
     {
+     "kind": "ground",
+     "object": "Sol.002",
+     "max_depth": 0.0151,
+     "reason": "Pied ancré de 1.3 cm dans le terrain, sans vide visible sous la pièce."
+    },
+    {
      "kind": "joint",
      "objects": [
       "Sol.002",
-      "Structure"
+      "Structure.002"
      ],
      "box": [
       [
        -3.237,
        -1.637,
-       0.128
+       0.098
       ],
       [
        3.237,
-       3.137,
-       0.1471
+       3.152,
+       0.1376
       ]
      ],
-     "reason": "Structure est posé sur Sol.002, emboîtement de 1.5 cm en hauteur."
+     "reason": "Structure.002 est posé sur Sol.002, emboîtement de 3.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.002",
+      "jardiniere.001"
+     ],
+     "box": [
+      [
+       -3.115,
+       2.728,
+       0.123
+      ],
+      [
+       -1.76,
+       3.1553,
+       0.132
+      ]
+     ],
+     "reason": "jardiniere.001 est posé sur Sol.002, emboîtement de 0.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.002",
+      "jardiniere.006"
+     ],
+     "box": [
+      [
+       1.76,
+       2.728,
+       0.123
+      ],
+      [
+       3.115,
+       3.1563,
+       0.132
+      ]
+     ],
+     "reason": "jardiniere.006 est posé sur Sol.002, emboîtement de 0.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.002",
+      "parasol.004"
+     ],
+     "box": [
+      [
+       -1.832,
+       1.9493,
+       0.125
+      ],
+      [
+       -1.368,
+       2.3907,
+       0.132
+      ]
+     ],
+     "reason": "parasol.004 est posé sur Sol.002, emboîtement de 0.3 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.002",
+      "parasol.005"
+     ],
+     "box": [
+      [
+       1.368,
+       1.9493,
+       0.125
+      ],
+      [
+       1.832,
+       2.3907,
+       0.132
+      ]
+     ],
+     "reason": "parasol.005 est posé sur Sol.002, emboîtement de 0.3 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.002",
+      "parasol.006"
+     ],
+     "box": [
+      [
+       -1.832,
+       -0.3007,
+       0.125
+      ],
+      [
+       -1.368,
+       0.1407,
+       0.132
+      ]
+     ],
+     "reason": "parasol.006 est posé sur Sol.002, emboîtement de 0.3 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.002",
+      "parasol.007"
+     ],
+     "box": [
+      [
+       1.368,
+       -0.3007,
+       0.125
+      ],
+      [
+       1.832,
+       0.1407,
+       0.132
+      ]
+     ],
+     "reason": "parasol.007 est posé sur Sol.002, emboîtement de 0.3 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure.002",
+      "enseigne.001"
+     ],
+     "box": [
+      [
+       -1.257,
+       3.053,
+       2.573
+      ],
+      [
+       1.257,
+       3.112,
+       3.102
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et enseigne, épaisseur commune de 5.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure.002",
+      "parasol.004"
+     ],
+     "box": [
+      [
+       -1.257,
+       3.053,
+       2.2154
+      ],
+      [
+       -1.2236,
+       3.0783,
+       2.3368
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et parasol, épaisseur commune de 2.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Structure.002",
+      "parasol.005"
+     ],
+     "box": [
+      [
+       1.2236,
+       3.053,
+       2.2154
+      ],
+      [
+       1.257,
+       3.0783,
+       2.3368
+      ]
+     ],
+     "reason": "Assemblage fixe de Structure et parasol, épaisseur commune de 2.1 cm, hors des trajets."
     }
    ],
-   "nappes": [],
-   "open_materials": {}
+   "nappes": [
+    "enseigne.001",
+    "parasol.004",
+    "parasol.005",
+    "parasol.006",
+    "parasol.007"
+   ],
+   "open_materials": {
+    "enseigne.001": [
+     "VF ivoire"
+    ],
+    "parasol.004": [
+     "VF corail",
+     "VF creme"
+    ],
+    "parasol.005": [
+     "VF cobalt",
+     "VF creme"
+    ],
+    "parasol.006": [
+     "VF cobalt",
+     "VF creme"
+    ],
+    "parasol.007": [
+     "VF creme",
+     "VF or_"
+    ]
+   }
   },
   "4": {
    "exceptions": [
     {
      "kind": "walkable",
      "object": "Sol.003",
+     "max_top": 0.2387,
+     "reason": "Surface foulée par les visiteurs, haute de 24 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.005",
      "max_top": 0.142,
      "reason": "Surface foulée par les visiteurs, haute de 14 cm. Le contrôle des pieds reste actif."
     },
@@ -362,95 +820,135 @@
     },
     {
      "kind": "ground",
-     "object": "Sol.003",
-     "max_depth": 0.0148,
+     "object": "Sol.005",
+     "max_depth": 0.0154,
      "reason": "Pied ancré de 1.3 cm dans le terrain, sans vide visible sous la pièce."
     },
     {
      "kind": "joint",
      "objects": [
-      "Assise",
-      "Sol.003"
+      "Assise.003",
+      "Sol.005"
      ],
      "box": [
       [
        -3.812,
-       -0.462,
+       -0.5745,
        0.128
       ],
       [
        -3.738,
-       -0.388,
-       0.1379
+       1.6245,
+       0.1366
       ]
      ],
-     "reason": "Assise est posé sur Sol.003, emboîtement de 0.6 cm en hauteur."
+     "reason": "Assise.003 est posé sur Sol.005, emboîtement de 0.5 cm en hauteur."
     },
     {
      "kind": "joint",
      "objects": [
-      "Assise",
-      "Structure.001"
+      "Assise.003",
+      "Structure.003"
      ],
      "box": [
       [
        -3.802,
-       -1.6041,
-       0.3399
+       -1.6043,
+       0.3396
       ],
       [
-       -3.748,
-       1.9291,
+       1.6835,
+       2.6543,
        0.932
       ]
      ],
-     "reason": "Assemblage fixe de Assise et Structure, épaisseur commune de 5.0 cm, hors des trajets."
+     "reason": "Assemblage fixe de Assise et Structure, épaisseur commune de 58.8 cm, hors des trajets."
     },
     {
      "kind": "joint",
      "objects": [
       "Bar du solarium",
-      "transat.018"
+      "Sol.004"
      ],
      "box": [
       [
-       -3.517,
-       2.498,
-       0.298
+       -4.897,
+       1.878,
+       0.098
       ],
       [
-       -3.033,
-       2.5521,
-       0.8524
+       -3.993,
+       2.382,
+       0.2166
       ]
      ],
-     "reason": "Assemblage fixe de Bar du solarium et transat, épaisseur commune de 5.0 cm, hors des trajets."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Bar du solarium",
-      "transat.019"
-     ],
-     "box": [
-      [
-       -2.467,
-       2.498,
-       0.298
-      ],
-      [
-       -2.073,
-       2.5521,
-       0.8524
-      ]
-     ],
-     "reason": "Assemblage fixe de Bar du solarium et transat, épaisseur commune de 5.0 cm, hors des trajets."
+     "reason": "Assemblage fixe de Bar du solarium et Sol, épaisseur commune de 11.5 cm, hors des trajets."
     },
     {
      "kind": "joint",
      "objects": [
       "Sol.003",
-      "Structure.001"
+      "Sol.005"
+     ],
+     "box": [
+      [
+       -3.791,
+       0.918,
+       -0.0071
+      ],
+      [
+       3.7907,
+       3.032,
+       0.1376
+      ]
+     ],
+     "reason": "Sol.005 est posé sur Sol.003, emboîtement de 14.1 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.003",
+      "Treille"
+     ],
+     "box": [
+      [
+       -3.732,
+       0.973,
+       -0.0063
+      ],
+      [
+       3.732,
+       2.977,
+       0.2387
+      ]
+     ],
+     "reason": "Treille est posé sur Sol.003, emboîtement de 24.1 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.004",
+      "parasol.010"
+     ],
+     "box": [
+      [
+       -4.677,
+       2.2793,
+       -0.005
+      ],
+      [
+       -4.213,
+       2.702,
+       0.099
+      ]
+     ],
+     "reason": "Assemblage fixe de Sol et parasol, épaisseur commune de 10.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.005",
+      "Structure.003"
      ],
      "box": [
       [
@@ -460,22 +958,169 @@
       ],
       [
        3.812,
-       3.137,
-       0.1379
+       2.687,
+       0.1376
       ]
      ],
-     "reason": "Structure.001 est posé sur Sol.003, emboîtement de 0.6 cm en hauteur."
+     "reason": "Structure.003 est posé sur Sol.005, emboîtement de 0.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.005",
+      "Treille"
+     ],
+     "box": [
+      [
+       -3.732,
+       0.973,
+       -0.002
+      ],
+      [
+       3.732,
+       2.977,
+       0.132
+      ]
+     ],
+     "reason": "Treille est posé sur Sol.005, emboîtement de 13.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.005",
+      "jardiniere.005"
+     ],
+     "box": [
+      [
+       -2.2075,
+       2.728,
+       0.123
+      ],
+      [
+       -0.8525,
+       3.152,
+       0.132
+      ]
+     ],
+     "reason": "jardiniere.005 est posé sur Sol.005, emboîtement de 0.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.005",
+      "jardiniere.008"
+     ],
+     "box": [
+      [
+       0.8525,
+       2.728,
+       0.123
+      ],
+      [
+       2.2075,
+       3.152,
+       0.132
+      ]
+     ],
+     "reason": "jardiniere.008 est posé sur Sol.005, emboîtement de 0.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.005",
+      "parasol.008"
+     ],
+     "box": [
+      [
+       -2.982,
+       -0.3007,
+       0.125
+      ],
+      [
+       -2.518,
+       0.1407,
+       0.132
+      ]
+     ],
+     "reason": "parasol.008 est posé sur Sol.005, emboîtement de 0.3 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.005",
+      "parasol.009"
+     ],
+     "box": [
+      [
+       1.368,
+       -0.3007,
+       0.125
+      ],
+      [
+       1.832,
+       0.1407,
+       0.132
+      ]
+     ],
+     "reason": "parasol.009 est posé sur Sol.005, emboîtement de 0.3 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Treille",
+      "enseigne.002"
+     ],
+     "box": [
+      [
+       -1.547,
+       0.773,
+       2.828
+      ],
+      [
+       1.547,
+       0.797,
+       2.932
+      ]
+     ],
+     "reason": "Assemblage fixe de Treille et enseigne, épaisseur commune de 2.0 cm, hors des trajets."
     }
    ],
-   "nappes": [],
-   "open_materials": {}
+   "nappes": [
+    "enseigne.002",
+    "parasol.008",
+    "parasol.009",
+    "parasol.010"
+   ],
+   "open_materials": {
+    "enseigne.002": [
+     "VF ivoire"
+    ],
+    "parasol.008": [
+     "VF cobalt",
+     "VF creme"
+    ],
+    "parasol.009": [
+     "VF creme",
+     "VF or_"
+    ],
+    "parasol.010": [
+     "VF cobalt",
+     "VF creme"
+    ]
+   }
   },
   "5": {
    "exceptions": [
     {
      "kind": "walkable",
-     "object": "Sol.004",
-     "max_top": 0.1474,
+     "object": "Sol.006",
+     "max_top": 0.2387,
+     "reason": "Surface foulée par les visiteurs, haute de 24 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.007",
+     "max_top": 0.1471,
      "reason": "Surface foulée par les visiteurs, haute de 15 cm. Le contrôle des pieds reste actif."
     },
     {
@@ -565,28 +1210,108 @@
     {
      "kind": "joint",
      "objects": [
-      "Bar du solarium.001",
-      "transat.028"
+      "Lanternes",
+      "Treille.001"
      ],
      "box": [
       [
-       -3.617,
-       2.498,
-       0.298
+       -4.1539,
+       1.008,
+       2.4987
       ],
       [
-       -3.033,
-       2.5521,
-       0.8524
+       4.1539,
+       1.092,
+       2.914
       ]
      ],
-     "reason": "Assemblage fixe de Bar du solarium et transat, épaisseur commune de 5.0 cm, hors des trajets."
+     "reason": "Assemblage fixe de Lanternes et Treille, épaisseur commune de 8.0 cm, hors des trajets."
     },
     {
      "kind": "joint",
      "objects": [
-      "Sol.004",
-      "Structure.002"
+      "Sol.006",
+      "Sol.007"
+     ],
+     "box": [
+      [
+       -4.366,
+       0.918,
+       -0.0059
+      ],
+      [
+       4.366,
+       3.032,
+       0.1471
+      ]
+     ],
+     "reason": "Sol.007 est posé sur Sol.006, emboîtement de 14.9 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.006",
+      "Treille.001"
+     ],
+     "box": [
+      [
+       -4.307,
+       0.973,
+       -0.006
+      ],
+      [
+       4.307,
+       2.977,
+       0.2387
+      ]
+     ],
+     "reason": "Treille.001 est posé sur Sol.006, emboîtement de 24.1 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.006",
+      "jardiniere.007"
+     ],
+     "box": [
+      [
+       -1.542,
+       2.768,
+       0.123
+      ],
+      [
+       -1.5155,
+       3.0277,
+       0.2366
+      ]
+     ],
+     "reason": "jardiniere.007 est posé sur Sol.006, emboîtement de 11.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.006",
+      "jardiniere.011"
+     ],
+     "box": [
+      [
+       1.5155,
+       2.768,
+       0.123
+      ],
+      [
+       1.542,
+       3.029,
+       0.2379
+      ]
+     ],
+     "reason": "jardiniere.011 est posé sur Sol.006, emboîtement de 11.1 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.007",
+      "Structure.004"
      ],
      "box": [
       [
@@ -596,81 +1321,189 @@
       ],
       [
        4.387,
-       3.137,
-       0.1474
+       2.687,
+       0.1471
       ]
      ],
-     "reason": "Structure.002 est posé sur Sol.004, emboîtement de 1.5 cm en hauteur."
+     "reason": "Structure.004 est posé sur Sol.007, emboîtement de 1.5 cm en hauteur."
     },
     {
      "kind": "joint",
      "objects": [
-      "Sol.004",
-      "Voiles"
+      "Sol.007",
+      "Treille.001"
      ],
      "box": [
       [
-       -4.197,
-       3.053,
+       -4.307,
+       0.973,
        -0.002
       ],
       [
-       4.197,
-       3.147,
+       4.307,
+       2.977,
        0.132
       ]
      ],
-     "reason": "Voiles est posé sur Sol.004, emboîtement de 13.0 cm en hauteur."
+     "reason": "Treille.001 est posé sur Sol.007, emboîtement de 13.0 cm en hauteur."
     },
     {
      "kind": "joint",
      "objects": [
-      "Sol.004",
-      "jardiniere.005"
+      "Sol.007",
+      "jardiniere.007"
      ],
      "box": [
       [
-       4.1315,
-       -1.992,
-       -0.0061
+       -2.8775,
+       2.728,
+       0.123
+      ],
+      [
+       -1.5225,
+       3.152,
+       0.132
+      ]
+     ],
+     "reason": "jardiniere.007 est posé sur Sol.007, emboîtement de 0.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.007",
+      "jardiniere.011"
+     ],
+     "box": [
+      [
+       1.5225,
+       2.728,
+       0.123
+      ],
+      [
+       2.8775,
+       3.152,
+       0.132
+      ]
+     ],
+     "reason": "jardiniere.011 est posé sur Sol.007, emboîtement de 0.5 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.007",
+      "lampadaire"
+     ],
+     "box": [
+      [
+       -4.442,
+       -1.6164,
+       -0.0049
+      ],
+      [
+       -4.388,
+       -1.3836,
+       0.099
+      ]
+     ],
+     "reason": "lampadaire est posé sur Sol.007, emboîtement de 10.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.007",
+      "lampadaire.001"
+     ],
+     "box": [
+      [
+       4.388,
+       -1.6164,
+       -0.0053
       ],
       [
        4.442,
-       -1.6758,
-       0.1474
+       -1.3836,
+       0.099
       ]
      ],
-     "reason": "jardiniere.005 est posé sur Sol.004, emboîtement de 15.0 cm en hauteur."
+     "reason": "lampadaire.001 est posé sur Sol.007, emboîtement de 10.0 cm en hauteur."
     },
     {
      "kind": "joint",
      "objects": [
-      "Structure.002",
-      "Voiles"
+      "Sol.007",
+      "parasol.011"
      ],
      "box": [
       [
-       -4.197,
-       3.073,
-       0.3007
+       -2.982,
+       -0.3007,
+       0.125
       ],
       [
-       4.197,
-       3.127,
-       0.9446
+       -2.518,
+       0.1407,
+       0.132
       ]
      ],
-     "reason": "Assemblage fixe de Structure et Voiles, épaisseur commune de 5.0 cm, hors des trajets."
+     "reason": "parasol.011 est posé sur Sol.007, emboîtement de 0.3 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.007",
+      "parasol.012"
+     ],
+     "box": [
+      [
+       1.368,
+       -0.3007,
+       0.125
+      ],
+      [
+       1.832,
+       0.1407,
+       0.132
+      ]
+     ],
+     "reason": "parasol.012 est posé sur Sol.007, emboîtement de 0.3 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Treille.001",
+      "enseigne.003"
+     ],
+     "box": [
+      [
+       -1.311,
+       0.773,
+       3.028
+      ],
+      [
+       1.311,
+       0.797,
+       3.132
+      ]
+     ],
+     "reason": "Assemblage fixe de Treille et enseigne, épaisseur commune de 2.0 cm, hors des trajets."
     }
    ],
    "nappes": [
-    "Voiles"
+    "enseigne.003",
+    "parasol.011",
+    "parasol.012"
    ],
    "open_materials": {
-    "Voiles": [
+    "enseigne.003": [
+     "VF ivoire"
+    ],
+    "parasol.011": [
      "VF cobalt",
-     "VF corail",
      "VF creme"
+    ],
+    "parasol.012": [
+     "VF creme",
+     "VF or_"
     ]
    }
   }

@@ -57,6 +57,7 @@
     // Un seul abonné par partie : revenir à une partie déjà écoutée ne double pas ses sons.
     listen() {
       this.session.listeners.length = 0;
+      this.session.sight = (at, nose) => this.camera.shows(at, nose, S.CAR_LENGTH / 2);
       this.session.on(e => {
         if (e.kind === 'vente') this.sound.fx('vente');
         else if (e.kind === 'ouvert') { this.sound.fx('ouvert'); }
@@ -170,7 +171,7 @@
       c.show(shape, area, c.portrait ? Math.min(c.h, 19) : c.h);
     }
     followOne(index) {
-      const all = this.session.state.visitors, v = all.filter(o => o.goal === index && o.phase !== 'sortie').pop() || all.find(o => o.phase === 'marche') || all[0];
+      const all = this.session.state.visitors, v = all.filter(o => o.goal === index && o.phase !== 'sortie' && o.phase !== 'retrait').pop() || all.find(o => o.phase === 'marche') || all[0];
       if (!v) return;
       this.follow = v.id;
       this.ui.close();
@@ -181,6 +182,7 @@
       if (!v) return '';
       const place = i => this.site.facilities[i].label;
       if (v.phase === 'usage' || v.phase === 'assis') return place(v.goal);
+      if (v.phase === 'retrait') return 'Quitte la file';
       if (v.phase === 'file') return 'File · ' + place(v.goal);
       if (v.goal >= 0) return 'Vers · ' + place(v.goal);
       return v.leaving ? (v.tree ? 'Rentre avec son sapin' : 'Rentre') : 'Se promène';
@@ -287,7 +289,7 @@
       const p = this.pen, d = this.pixel, c = this.camera;
       p.setTransform(d, 0, 0, d, 0, 0);
       p.clearRect(0, 0, c.width, c.height);
-      for (const { x, y, r, t } of T.placeDials(c, this.world.dials, this.ui.solid)) {
+      for (const { x, y, r, t } of T.placeDials(c, this.world.dials, this.ui.solid, this.world.signs())) {
         const ring = (q, f) => { p.fillStyle = f; p.beginPath(); p.arc(x, y, q, 0, 7); p.fill(); };
         p.fillStyle = 'rgba(16,54,71,.25)'; p.beginPath(); p.arc(x, y + 1.6, r + .6, 0, 7); p.fill();
         ring(r, '#fffbe8'); ring(r * .8, '#103647');

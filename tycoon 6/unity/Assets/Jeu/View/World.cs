@@ -6,7 +6,6 @@ using UnityEngine;
 
 namespace Trone
 {
-    public enum Geste { Repos, Travail, Marteau, Pelle, Pousse, Salut, Porte, Marche }
     public sealed class Touche { public string kind; public int index = -1; }
 
     public sealed partial class Monde
@@ -56,7 +55,7 @@ namespace Trone
         Session s; double t, alpha; bool neuf; string cles;
         Dictionary<int, Suivie> pos; Dictionary<int, Roulant> vans; List<Porte> port; Dictionary<string, double> sols; readonly Dictionary<int, double> sauts = new Dictionary<int, double>();
         Silhouette[] ateliers = new Silhouette[0]; Dictionary<string, int> bit;
-        readonly List<int> morts = new List<int>();
+        readonly List<int> morts = new List<int>(); Visite visite;
 
         public Monde(Camera camera, Material material)
         {
@@ -75,8 +74,8 @@ namespace Trone
             long g = 77; double r() => (g = g * 16807 % 2147483647) / 2147483647.0;
             for (double z = -64; z < 104; z += 2.7) for (double x = -80; x < 92; x += 2.7)
             {
-                double px = x + (r() - 0.5) * 2.2, pz = z + (r() - 0.5) * 2.2, a = r(), b = r(), c = r(), bois = Math.Sin(px * 0.11 + 1.3) + Math.Sin(pz * 0.13 - 0.7) + Math.Sin((px + pz) * 0.07);
-                string kind = a < 0.30 + bois * 0.16 ? (b < 0.55 ? "arbreA" : "arbreB") : a < 0.62 ? "buisson" : a < 0.74 ? "fleur" : a < 0.765 ? "rocher" : null;
+                double px = x + (r() - 0.5) * 2.2, pz = z + (r() - 0.5) * 2.2, a = r(), b = r(), c = r();
+                string kind = Gestes.Plante(px, pz, a, b);
                 bool arbre = kind != null && kind[0] == 'a';
                 if (kind == null || Route(px, pz) < (arbre ? 1.9 : 1) || Dist(px, pz, YARD, 1.2) < 1.8 || Paysage.Bord(px, pz) < (arbre ? 1.6 : 0.4)) continue;
                 kind = Essence(kind, px, pz, c);
@@ -85,8 +84,8 @@ namespace Trone
             // Au-delà, une forêt plus claire : le recul le plus large ne montre jamais le bord du monde.
             for (double z = -108; z < 152; z += 3.7) for (double x = -112; x < 134; x += 3.7)
             {
-                double px = x + (r() - 0.5) * 3, pz = z + (r() - 0.5) * 3, a = r(), c = r(); if (px > -81.5 && px < 93.5 && pz > -65.5 && pz < 105.5 || a > 0.62 || Route(px, pz) < 2 || Paysage.Bord(px, pz) < 1.6) continue;
-                string kind = Essence(a < 0.2 ? "arbreA" : a < 0.36 ? "arbreB" : "buisson", px, pz, c); nature.Add(new Plante { kind = kind, arbre = kind != "buisson", x = px, z = pz, s = 0.9 + c * 0.6, ry = a * 9, c = Teinte(kind, c) });
+                double px = x + (r() - 0.5) * 3, pz = z + (r() - 0.5) * 3, a = r(), c = r(); if (px > -81.5 && px < 93.5 && pz > -65.5 && pz < 105.5 || Route(px, pz) < 2 || Paysage.Bord(px, pz) < 1.6) continue;
+                string kind = Gestes.Plante(px, pz, a, c); if (kind == null) continue; kind = Essence(kind, px, pz, c); nature.Add(new Plante { kind = kind, arbre = kind != "buisson" && kind != "fleur" && kind != "rocher" && kind != "souche", x = px, z = pz, s = 0.9 + c * 0.6, ry = a * 9, c = Teinte(kind, c) });
             }
         }
 
@@ -103,7 +102,7 @@ namespace Trone
         // ------------------------------------------------------------------ liaison à une partie
         public void Lier(Session session)
         {
-            s = session; pos = new Dictionary<int, Suivie>(); vans = new Dictionary<int, Roulant>(); port = new List<Porte>(); sols = new Dictionary<string, double>(); sauts.Clear(); poussieres.Clear(); cam.suivi = 0; neuf = true;
+            s = session; pos = new Dictionary<int, Suivie>(); vans = new Dictionary<int, Roulant>(); port = new List<Porte>(); sols = new Dictionary<string, double>(); sauts.Clear(); poussieres.Clear(); cam.suivi = 0; neuf = true; visite = new Visite(s.state.wallet.offer == "prime");
             foreach (var m in ateliers) if (m != null) scene.Free(m.mesh);
             ateliers = new Silhouette[s.site.facilities.Length]; bit = s.site.facilities.Select((f, i) => (f.id, 1 << i)).ToDictionary(e => e.id, e => e.Item2); Capture(); Capture();
             session.On(Evenement);
@@ -195,7 +194,7 @@ namespace Trone
             neuf = false;
             int bays = s.Dock().bays; var portes = new float[7];
             for (int k = 0; k < 6; k++) portes[k] = k < bays ? (float)Yard.Bays[k] : -99;
-            portes[6] = s.state.wallet.offer == "prime" ? (float)Yard.Guest : -99;
+            portes[6] = visite.etat != "" ? (float)Yard.Guest : -99;
             return new Sol { count = n, yard = new Vector4((float)YARD[0], (float)YARD[1], (float)YARD[2], (float)YARD[3]), bays = portes };
         }
 
@@ -216,15 +215,14 @@ namespace Trone
             }
             int v = st.zones - 1; S.Add(belts[v], Mat.At(0, 0, 0)); if (v > 0 && s.belt.Exists(i => i.epoch < v)) S.Add(belts[v - 1], Mat.At(0, -0.004, 0));
             { var l = Geo.Belts[v]; const double pas = 0.8; var latte = d["latte"]; for (double q = tick / Session.HZ * s.site.beltSpeed % pas; q < l.length; q += pas) { var w = l.At(q); if (c.Vu(w.x, w.z, 1)) S.Add(latte, Mat.At(w.x, 0.505, w.z, Math.Atan2(w.dx, w.dz))); } }
-            S.Add(decors["trone"], Mat.At(0, 0, 12.2)); DessinerPaysage(calme); var bac = d["bac"]; foreach (double z in new[] { 6.2, 18.4, 24.4 }) S.Add(bac, Mat.At(0, 0, z));
+            S.Add(decors["trone"], Mat.At(0, 0, 12.2)); DessinerPaysage(calme); var bac = d["bac"]; S.Add(d["accueil" + st.zones], Mat.At(0, 0, 26.6)); foreach (double z in new[] { 6.2, 18.4 }) S.Add(bac, Mat.At(0, 0, z));
             if (v > 0) foreach (double z in new[] { 35.8, 41.6, 47.4 }) S.Add(bac, Mat.At(0, 0, z)); if (v > 1) foreach (double x in new[] { 8.5, 17, 25.5, 33 }) S.Add(bac, Mat.At(x, 0, 55.75));
             void Lampe(double x, double z) => S.Add(d["lampe"], Mat.At(x, 0, z));
             Lampe(1.3, 21.4); Lampe(1.3, 9); if (v > 0) { Lampe(-1.3, 38.7); Lampe(1.3, 44.5); } if (v > 1) { Lampe(12.7, 55.7); Lampe(29, 55.7); }
             for (int b = 0; b < s.Dock().bays; b++) S.Add(d["quai"], Mat.At(Yard.Bays[b], 0, -1.25));
             if (particules && !calme && Alea() < dt * 26) { double a = Alea() * 6.28; SemerPoussiere(new Poussiere { mesh = d["goutte"], x = 0, y = 2.2, z = 12.05, vx = Math.Cos(a) * 1.35, vz = Math.Sin(a) * 1.35, vy = 3.1, g = 9, vie = 0.8, s = 0.17 }); }
 
-            DessinerAteliers(dt, calme); DessinerPieces(tick, calme); DessinerCamions(); Promeneurs(v);
-            if (st.wallet.offer == "prime") { double x = Yard.Guest, z = -4.4; S.Add(fourgon, Mat.At(x, calme ? 0 : Math.Abs(Math.Sin(t * 3)) * 0.05, z, Math.PI)); Personne(x + 1.6, z - 1.2, Math.PI, TEAL, CASQUE, 3, Geste.Salut, t); }
+            DessinerAteliers(dt, calme); DessinerPieces(tick, calme); DessinerCamions(); Promeneurs(v); Plombier(dt, calme);
             for (int i = poussieres.Count - 1; i >= 0; i--)
             {
                 var o = poussieres[i]; o.age += dt; if (o.age >= o.vie) { poussieres.RemoveAt(i); continue; }
@@ -250,7 +248,7 @@ namespace Trone
                 if (f.finishAt != 0 && voir)
                 {
                     var q = fr.World(0, f.level > 0 ? 10 : 5); double g = f.level > 0 ? 1 : 1.35; scene.Add(d["echafaud"], Mat.At(q.x, 0, q.z, ry, g));
-                    for (int k = 0; k < 2; k++) { var o = fr.World(k == 0 ? -1.1 : 1.1, f.level > 0 ? 8 : 2.6); Personne(o.x, o.z, Math.Atan2(q.x - o.x, q.z - o.z), ORANGE, CASQUE, k, Geste.Marteau, t + k * 0.4); }
+                    for (int k = 0; k < 2; k++) { var o = fr.World(k == 0 ? -1.1 : 1.1, f.level > 0 ? 8 : 2.6); Personne(o.x, o.z, Math.Atan2(q.x - o.x, q.z - o.z), ORANGE, CASQUE, k, Geste.Marteau, t); }
                     if (particules && Alea() < dt * 9) SemerPoussiere(new Poussiere { mesh = d["boule"], x = q.x + (Alea() - 0.5) * 4, y = 0.4, z = q.z + (Alea() - 0.5) * 3, vy = 0.9, vie = 0.9, s = 0.7, gonfle = 1, c = new Rgb(0.93, 0.89, 0.81) });
                 }
                 if (f.level == 0 || !voir) continue;
@@ -258,7 +256,7 @@ namespace Trone
                 if (i == s.gate) { Manutention(tenue); continue; }
                 if (spec.hidden)
                 {
-                    bool chauffe = f.runUntil > 0; for (int e = -1; e <= 1; e += 2) { var o = fr.World(e * 1.5, 1.75); Personne(o.x, o.z, ry, tenue, CASQUE, i + e + 1, chauffe ? Geste.Pelle : Geste.Repos, t + e); }
+                    bool chauffe = f.runUntil > 0; for (int e = -1; e <= 1; e += 2) { var o = fr.World(e * 1.5, 1.75); Personne(o.x, o.z, ry, tenue, CASQUE, i + e + 1, Gestes.Metier(spec, chauffe), t); }
                     if (chauffe && particules && Alea() < dt * 9) { var q = fr.World(0, 4.7); SemerPoussiere(new Poussiere { mesh = d["boule"], x = q.x + (Alea() - 0.5) * 0.5, y = 3.6 + f.level * 0.62, z = q.z, vy = 1.5, vx = 0.45, vie = 2.4, s = 1.05, gonfle = 1.1, c = new Rgb(0.95, 0.94, 0.93) }); }
                     continue;
                 }
@@ -267,7 +265,8 @@ namespace Trone
                 {
                     var g = Geo.Grid[k]; Pt o = large ? fr.World(g[0], g[1] + 1.2) : fr.World(g[0] + Math.Sign(g[0]) * 1.22, g[1]), q = fr.World(g[0], g[1]); var it = s.slotsOf[i][k]; bool actif = it != null && it.Phase == Phase.Work;
                     double cote = q.x - o.x; cote = cote > 0 ? 1 : cote < 0 ? -1 : 1;
-                    Personne(o.x, o.z, Math.Atan2(q.x - o.x, q.z - o.z) * 0.8 + Math.PI * 0.2 * cote, tenue, CASQUE, i * 7 + k, actif ? spec.batch ? Geste.Pousse : Geste.Travail : Geste.Repos, t + k * 0.7);
+                    Personne(o.x, o.z, Math.Atan2(q.x - o.x, q.z - o.z) * 0.8 + Math.PI * 0.2 * cote, tenue, CASQUE, i * 7 + k, Gestes.Metier(spec, actif), t);
+                    if (spec.id == "essai") { var b = fr.World(g[0] + Gestes.Avant, g[1]); scene.Add(d["store"], Mat.At(b.x, Gestes.Haut, b.z, ry, 1, 0, 0, 0.12 + (Gestes.Haut - Gestes.Bas - 0.12) * Gestes.Store(it, s.Tick + alpha, calme), 1)); }
                     if (!actif || !particules) continue;
                     int n = spec.id == "essai" ? 14 : spec.id == "dorure" ? 5 : spec.id == "jets" ? 7 : spec.id == "emaillage" ? 5 : spec.id == "royal" ? 3 : 0;
                     if (n > 0 && Alea() < dt * n)
@@ -308,36 +307,30 @@ namespace Trone
 
         void Personne(double x, double z, double ry, Rgb tenue, Rgb casque, int n, Geste geste, double t)
         {
-            var S = scene; bool marche = geste == Geste.Marche; double w = marche ? Math.Sin(t * 9) : 0, bob = marche ? Math.Abs(Math.Cos(t * 9)) * 0.05 : Math.Sin(t * 2.4 + n) * 0.012, g, b; var B = Mat.At(x, 0.02 + bob, z, ry, 1);
-            switch (geste)
-            {
-                case Geste.Travail: g = -1.15 + Math.Sin(t * 9) * 0.35; b = -1.15 - Math.Sin(t * 9) * 0.35; break;
-                case Geste.Marteau: g = -1.5 + Math.Sin(t * 10) * 0.8; b = -0.5; break;
-                case Geste.Pelle: g = b = -0.9 + Math.Sin(t * 4) * 0.4; break;
-                case Geste.Pousse: g = -1.4; b = -1.4 + Math.Sin(t * 6) * 0.15; break;
-                case Geste.Salut: g = -2.7 + Math.Sin(t * 8) * 0.25; b = -0.1; break;
-                case Geste.Porte: g = b = -1.35; break;
-                case Geste.Marche: g = w * 0.6; b = -w * 0.6; break;
-                default: g = Math.Sin(t + n) * 0.06; b = -0.06; break;
-            }
-            Maille jambe = h["jambe"], bras = h["bras"];
-            S.Add(jambe, B * Mat.At(-0.13, 0.45, 0, 0, 1, w * 0.6)); S.Add(jambe, B * Mat.At(0.13, 0.45, 0, 0, 1, -w * 0.6)); S.Add(h["corps"], B, tenue);
-            S.Add(bras, B * Mat.At(-0.33, 0.9, 0, 0, 1, g, 0.12), tenue); S.Add(bras, B * Mat.At(0.33, 0.9, 0, 0, 1, b, -0.12), tenue);
-            var T = B * Mat.At(0, 1.19, 0.01, Math.Sin(t * 0.7 + n * 2) * 0.16, 1); S.Add(h["tete"], T, PEAUX[n * 3 % 5]); S.Add(h["casque"], T, casque);
+            var S = scene; var p = Gestes.Pose(geste, n, t, s.state.reducedMotion); var B = Mat.At(x, 0.02 + p.bob, z, ry + p.tourne, 1); var H = B * Mat.At(0, 0.45, 0, 0, 1, p.penche); Maille jambe = h["jambe"], bras = h["bras"];
+            S.Add(jambe, B * Mat.At(-0.13, 0.45, 0, 0, 1, p.pas)); S.Add(jambe, B * Mat.At(0.13, 0.45, 0, 0, 1, -p.pas)); S.Add(h["corps"], H * Mat.At(0, -0.45, 0), tenue);
+            S.Add(bras, H * Mat.At(-0.33, 0.45, 0, 0, 1, p.g0, p.g1), tenue); S.Add(bras, H * Mat.At(0.33, 0.45, 0, 0, 1, p.d0, p.d1), tenue);
+            var T = H * Mat.At(0, 0.74, 0.01, p.tete, 1); S.Add(h["tete"], T, PEAUX[n * 3 % 5]); S.Add(h["casque"], T, casque);
         }
         void Manutention(Rgb tenue)
         {
             for (int k = 0; k < s.Slots(s.gate) && k < port.Count; k++)
             {
                 Porteur a = port[k].a, b = port[k].b; double x = Js.Lerp(a.x, b.x, alpha), z = Js.Lerp(a.z, b.z, alpha), ry = b.busy ? Math.Atan2(b.dx, b.dz) : Math.PI, q = b.loaded ? 0.55 : 0;
-                Personne(x - Math.Sin(ry) * q, z - Math.Cos(ry) * q, ry, tenue, CASQUE, k + 40, b.loaded ? Geste.Porte : b.busy ? Geste.Marche : Geste.Repos, t + k);
+                Personne(x - Math.Sin(ry) * q, z - Math.Cos(ry) * q, ry, tenue, CASQUE, k + 40, b.loaded ? Geste.Porte : b.busy ? Geste.Marche : Geste.Repos, t);
             }
         }
         void Promeneurs(int v)      // contrôleurs de ligne, dans l'allée centrale
         {
             if (s.state.reducedMotion) return;
-            void Un(double x, double z0, double z1, int k) { double l = (z1 - z0) * 2, q = (t * 1.15 + k * 3) % l; bool va = q < l / 2; double z = va ? z0 + q : z1 - (q - l / 2); Personne(x < 0 ? Contourner(x + (va ? 0 : 0.42), z) : x + (va ? 0 : 0.42), z, va ? 0 : Math.PI, BLOUSE, BLEU, k, Geste.Marche, t + k); }
-            Un(-1.35, 5, 29, 0); Un(1.75, 15.5, 29, 9); if (v > 0) { Un(-1.5, 33.5, 50, 4); Un(1.6, 33.5, 50, 15); }
+            void Un(double x, double z0, double z1, int k) { double l = (z1 - z0) * 2, q = (t * 1.15 + k * 3) % l; bool va = q < l / 2; double z = va ? z0 + q : z1 - (q - l / 2); Personne(x < 0 ? Contourner(x + (va ? 0 : 0.42), z) : x + (va ? 0 : 0.42), z, va ? 0 : Math.PI, BLOUSE, BLEU, k, Geste.Marche, t); }
+            Un(-1.35, 5, 22.8, 0); Un(1.75, 15.5, 22.8, 9); if (v > 0) { Un(-1.5, 33.5, 50, 4); Un(1.6, 33.5, 50, 15); }
+        }
+        void Plombier(double dt, bool calme)      // il arrive par la route, se gare, salue, et repart par la route
+        {
+            bool Libre(double x, double z) { foreach (var o in vans.Values) if (Js.Hypot(o.b.x - x, o.b.z - z) <= 4) return false; return true; }
+            visite.Avancer(Math.Min(dt, 0.1), s.state.wallet.offer == "prime", Libre); if (!(visite.Ou() is Pose q)) return; bool la = visite.etat == "la";
+            scene.Add(fourgon, Mat.At(q.x, la && !calme ? Math.Abs(Math.Sin(t * 3)) * 0.05 : 0, q.z, Math.Atan2(q.dx, q.dz))); if (la && visite.depuis > 0.5) Personne(q.x + 1.6, q.z - 1.2, Math.PI, TEAL, CASQUE, 4, Geste.Salut, t);
         }
         void DessinerCamions()
         {
@@ -358,9 +351,9 @@ namespace Trone
             for (int i = 0; i < s.frames.Length; i++)
             {
                 var f = s.state.facilities[i]; var spec = s.site.facilities[i]; if (f.finishAt == 0 && f.runUntil == 0) continue;
-                bool agrandit = f.finishAt != 0 && f.level > 0; var q = s.frames[i].World(0, agrandit ? 9.4 : 5);
-                if (f.finishAt != 0) Poser(cam.Ecran(q.x, spec.hidden && !agrandit ? 4.4 + f.level * 0.62 : 3.6, q.z), s.BuildProgress(i), 17 * k);
-                if (f.runUntil != 0 && !(f.finishAt != 0 && f.level == 0)) { var o = s.frames[i].World(0, 5); int T = Session.Ticks(s.Seconds(i, f.level, f.speed)); Poser(cam.Ecran(o.x, spec.hidden ? 4.6 + f.level * 0.62 : 3, o.z), Js.Clamp(1 - (f.runUntil - tick) / T, 0, 1), 14 * k); }
+                (double x, double y) Au((double u, double y, double w) o) { var q = s.frames[i].World(o.u, o.w); return cam.Ecran(q.x, o.y, q.z); }
+                if (f.finishAt != 0) Poser(Au(Cadrage.Chantier(spec, f.level)), s.BuildProgress(i), 17 * k);
+                if (f.runUntil != 0 && !(f.finishAt != 0 && f.level == 0)) { int T = Session.Ticks(s.Seconds(i, f.level, f.speed)); Poser(Au(Cadrage.Cycle(spec, f.level)), Js.Clamp(1 - (f.runUntil - tick) / T, 0, 1), 14 * k); }
             }
             if (s.state.parkingAt != 0) Poser(cam.Ecran(Yard.Bays[Math.Min(5, s.Dock().bays)], 1.4, -4.4), s.ParkingProgress(), 17 * k);
             cadrans = Cadrage.Placer(cadrans, cam.w, cam.H, obstacles);

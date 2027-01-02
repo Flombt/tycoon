@@ -31,7 +31,6 @@ namespace Orbitri
         public State State;
         public bool Unlimited, Showcase;
         BoostQuote quote2;
-        long start;
         int wkey;
         double[] wval;
 
@@ -40,20 +39,6 @@ namespace Orbitri
             Site = site; Plan = new Plan(site);
             State = saved ?? State.Fresh(site);
             Check();
-            if (saved == null) Warm();
-        }
-
-        // Le premier écran montre une usine déjà en marche, sans rien avoir gagné.
-        void Warm()
-        {
-            var s = State;
-            long coins = s.Coins, find = s.FindAt;
-            s.FindAt = 1000000000;
-            for (int i = Site.WarmSeconds * HZ; i > 0; i--) Step();
-            s.Coins = coins; s.FindAt = s.Tick + find;
-            s.Earned = s.Sorted = s.Burnt = s.Clean = 0; Array.Clear(s.Income, 0, BUCKETS);
-            foreach (var l in s.Lines) { Array.Clear(l.Sold, 0, BUCKETS); Array.Clear(l.Lost, 0, BUCKETS); }
-            s.Goal = 0; start = s.Tick; Events.Clear();
         }
 
         // « Tout au maximum » : l'usine terminée, à regarder. Jamais enregistrée.
@@ -65,7 +50,7 @@ namespace Orbitri
             s.Dock.Level = 10; s.Burner.Level = 5; s.Scanner.Level = 5; s.Scanner.Speed = 10; s.Pad.Level = 5; s.Pad.Fare = 10;
             foreach (var l in s.Lines) { l.Level = 5; l.Speed = l.Fare = 10; }
             s.Bays.Clear(); s.Pads.Clear();
-            for (int i = 0; i < 4; i++) s.Bays.Add(new Bay { Until = 20 + 50 * i });
+            for (int i = 0; i < 4; i++) s.Bays.Add(new Bay { Until = 20 + 50 * i, Way = site.Dock.Travel });
             for (int i = 0; i < 3; i++) s.Pads.Add(new Pad());
             var game = new Session(site, s) { Unlimited = true, Showcase = true };
             for (int i = 110 * HZ; i > 0; i--) game.Step();
@@ -111,7 +96,7 @@ namespace Orbitri
             }
         }
 
-        void Works()
+        public void Works()
         {
             void End(Facility f, int what)
             {
@@ -127,7 +112,7 @@ namespace Orbitri
         void Fit()
         {
             var s = State;
-            while (s.Bays.Count < Site.Dock.Bays[s.Dock.Level - 1]) s.Bays.Add(new Bay { Until = s.Tick + Site.Dock.Travel });
+            while (s.Bays.Count < Site.Dock.Bays[s.Dock.Level - 1]) s.Bays.Add(new Bay { Until = s.Tick + Site.Dock.Travel, Way = Site.Dock.Travel });
             while (s.Pads.Count < Site.Pad.Pads[s.Pad.Level - 1]) s.Pads.Add(new Pad());
             foreach (var l in s.Lines) while (l.Level > 0 && l.Slots.Count < Site.Slots[l.Level - 1]) l.Slots.Add(null);
         }
@@ -220,8 +205,18 @@ namespace Orbitri
                     if (b.Left > 0) { if (s.Tick >= b.Next && Turn(i) && Drop(Plan.Bay[i])) { b.Left--; b.Next = s.Tick + D.Drop; b.Grab = s.Tick; } }
                     else { b.St = 2; b.Until = s.Tick + D.Leave; }
                 }
-                else if (b.St == 2 && s.Tick >= b.Until) { b.St = 0; b.Until = s.Tick + D.Travel + D.Rest; }
+                else if (b.St == 2 && s.Tick >= b.Until) { int n = Gap(); b.St = 0; b.Until = s.Tick + n; b.Way = Math.Min(D.Travel, n); }
             }
+        }
+        // Les barges ne reviennent pas au métronome : l’écart est tiré au sort, et s’allonge quand le tapis est presque plein devant le Portique.
+        public int Gap()
+        {
+            var s = State;
+            var D = Site.Dock;
+            double from = Plan.Bay[s.Bays.Count - 1], full = (Plan.Scan - from) / Site.Belt.Gap;
+            int n = 0;
+            foreach (var b in s.Belt) if (b.S >= from && b.S <= Plan.Scan) n++;
+            return D.Gap[0] + (int)Math.Floor(Random() * (D.Gap[1] - D.Gap[0] + 1)) + (n >= full * .9 ? D.Crowd : 0);
         }
 
         // L'épave : arrivée, déchargement réel, départ. St 0 approche, 1 découpe, 2 départ.
@@ -404,7 +399,8 @@ namespace Orbitri
         public double ScanRate() => ScanRate(State.Scanner.Level, State.Scanner.Speed);
         public double ScanRate(int level, int speed) => Site.Scanner.Rate * (1 + Site.Scanner.LevelGain * (level - 1)) * (1 + Site.Scanner.SpeedGain * (speed - 1));
         public double Seconds(int i) => Seconds(i, State.Lines[i].Speed);
-        public double Seconds(int i, int speed) => Site.Lines[i].Sec / (1 + Site.SpeedGain * (speed - 1));
+        // neuf pas de Cadence, du plus sensible au plus fin : le premier achat se voit tout de suite
+        public double Seconds(int i, int speed) => Site.Lines[i].Sec / (1 + Site.SpeedGain * Site.Steps * Math.Pow((speed - 1) / (double)Site.Steps, Site.SpeedCurve));
         public double LineRate(int i) => LineRate(i, Math.Max(1, State.Lines[i].Level), State.Lines[i].Speed);
         public double LineRate(int i, int level, int speed) => 60 * Site.Slots[level - 1] / Seconds(i, speed);
         public long Fare(int i) => Fare(i, Math.Max(1, State.Lines[i].Level), State.Lines[i].Fare);
@@ -418,7 +414,7 @@ namespace Orbitri
         {
             // entre deux chargements : départ, retour, accostage, puis le premier pas de tapis libre
             var D = Site.Dock;
-            int n = D.Load[level - 1], beat = Site.Belt.Beat, wait = (D.Leave + D.Travel + D.Rest + 9 + beat - 1) / beat * beat;
+            int n = D.Load[level - 1], beat = Site.Belt.Beat, wait = (int)Math.Ceiling((D.Leave + (D.Gap[0] + D.Gap[1]) / 2.0 + 9) / beat) * beat;
             return D.Bays[level - 1] * n * 60 * HZ / (double)((n - 1) * D.Drop + wait);
         }
         public double PadRate() => PadRate(State.Pad.Level);
@@ -441,7 +437,7 @@ namespace Orbitri
         public long BurnPay() => BurnPay(State.Burner.Level);
         public long BurnPay(int level) => (long)Js.Round(Site.Burner.Pay[level - 1] * (1 + State.Season * Site.Season.Income / 100.0));
 
-        double Window => Math.Max(20 * HZ, Math.Min(State.Tick - start, (BUCKETS - 1) * BUCKET + State.Tick % BUCKET)) / (double)(60 * HZ);
+        double Window => Math.Max(20 * HZ, Math.Min(State.Tick, (BUCKETS - 1) * BUCKET + State.Tick % BUCKET)) / (double)(60 * HZ);
         public double Per(long[] list) { long n = 0; foreach (long v in list) n += v; return n / Window; }
         public long IncomePerMinute => (long)Js.Round(Per(State.Income));
         public long Floor => 25;
@@ -603,10 +599,8 @@ namespace Orbitri
             var s = State.Fresh(Site); long left = Math.Max(0, old.Boost - old.Tick);
             s.Season = old.Season + 1; s.Seed = old.Seed; s.Finds = old.Finds; s.Wallet = old.Wallet; s.Goal = old.Goal; s.Hand = old.Hand; s.Hint = 9; s.Utc = old.Utc;
             s.Wallet.Base = s.Wallet.Away = s.Wallet.Typical = 0; s.Wallet.Dismiss();
-            State = s; wkey = 0;
-            int goal = s.Goal; long hand = s.Hand;
-            Warm();
-            s.Goal = goal; s.Hand = hand; s.Boost = left > 0 ? s.Tick + left : 0;     // les gains ×2 en cours suivent, sans que la mise en route les entame
+            State = s; wkey = 0; Events.Clear();
+            s.Boost = left;     // les gains ×2 en cours suivent
             Raise(new Event { Type = "season", I = s.Season });
             return true;
         }

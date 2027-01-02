@@ -97,7 +97,7 @@
       if (++this.sauve >= 10) this.sauver();
     }
     marquer() {                                          // pastilles vertes : ce qu'on peut améliorer maintenant
-      const R = this.reperes = [], s = this.s, e = s.e; if (s.illimite) return;
+      const R = this.reperes = [], s = this.s, e = s.e; this.guide = null; if (s.illimite) return;
       if (e.equipe === 1 && e.gagne < 4000 && !e.lieux.some(l => l.a > 1 || l.b > 1)) { this.guide = s.devis('equipe', 0).refus ? null : { x: -1, y: 5, z: 0 }; return; } this.guide = null;
       S.lieux.forEach((l, i) => { if (l.quartier < e.quartiers && !e.lieux[i].fin && this.pret(i)) { const v = this.ville.volumes.find(k => k.lieu === i), c = (v || l).cadre; if (e.lieux[i].niveau) R.push({ x: l.role === 'bien' ? Math.min(...e.unites[i].map((u, k) => l.unites[k].porte[0])) : c[0] + 1.5, y: Math.min(c[4], 8) + .6, z: (c[2] + c[5]) / 2 }); else R.push({ x: (c[0] + c[3]) / 2, y: .6, z: c[5] }); } });
       if (this.pret(-1)) { const k = T.Reseau.lot(e.parking); R.push({ x: k.sortie - 1, y: .8, z: 33 }); }

@@ -8,13 +8,15 @@ namespace Vallee
     static class Copy
     {
         // Des parties enregistrées par une version plus ancienne s'ouvrent, se jouent une demi-heure et se réenregistrent.
+        // Un fichier écrit par le jeu commence par une ligne d'en-tête : révision et somme de contrôle.
+        static string Body(string raw) => raw.StartsWith("VALLEE ") ? raw.Substring(raw.IndexOf('\n') + 1) : raw;
         public static int Resume(string[] files)
         {
             var site = SiteMap.Make();
             int bad = 0;
             for (int n = 1; n < files.Length; n++)
             {
-                string t = File.ReadAllText(files[n]), r;
+                string t = Body(File.ReadAllText(files[n])), r;
                 try
                 {
                     var s = Session.Read(site, t);

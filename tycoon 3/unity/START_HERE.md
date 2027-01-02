@@ -10,15 +10,16 @@ Une manufacture de cuivre et de toile claire, perchée au-dessus de la mer de nu
 
 ## Vérifié dans le jeu compilé
 
+- Ouverture · parc prêt et vide, première voiture puis premiers passagers
 - Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran
 - Vue haut droite · ouverture · 28 px à droite pour 100 px de montée
-- Simulation à la capture · 1 véhicule(s) en mouvement, 2 en activité
-- Ouverture · 7 visiteurs, 4 ensembles, 2 mécanisme(s)
+- Simulation à la capture · 0 véhicule(s) en mouvement, 1 en activité
+- Mise en route · 12 visiteurs, 3 ensembles, 2 mécanisme(s)
 - Activité et service payants ouverts dès le départ
-- Premier pas · circulation et attraction actives ensemble
-- bureau · 5 passages en 180 s · 20 pièces · première vente à 12.8 s
-- chaufferie · 24 passages en 180 s · 120 pièces · première vente à 7.4 s
-- cantine · 7 passages en 180 s · 35 pièces · première vente à 61.4 s
+- Premier pas · parc prêt, sans visiteur ni voiture garée
+- bureau · 13 passages en 180 s · 52 pièces · première vente à 45.7 s
+- chaufferie · 9 passages en 180 s · 45 pièces · première vente à 77.7 s
+- cantine · 1 passage en 180 s · 5 pièces · première vente à 162.8 s
 - Prochaine attraction · Moulin à nuages
 - Point d’information visible et cliquable, fiche de l’entrée, retour au répertoire et solde intact
 - Tout ce qui est ouvert au départ, parking compris, tient sur le premier écran
@@ -70,46 +71,52 @@ Une manufacture de cuivre et de toile claire, perchée au-dessus de la mer de nu
 - Passagers en mouvement · Moulin à nuages
 - Passagers en mouvement · Théâtre d'orage
 - Fluidité mesurée sur ce PC avec le parc complet
-- cas géométriques de passage : 20.0
-- paysage_accueil_x : -3.4
-- paysage_accueil_z : -2.6
-- paysage_accueil_largeur : 43.4
-- paysage_accueil_elements : 0.0
-- paysage_accueil_visibles : 0.0
+- premiere_voiture_s : 0.1
+- premiere_voiture_ecran_s : 2.6
+- premiere_voiture_vue_s : 3.3
+- premiere_voiture_marge_pct : 10.2
+- premiere_voiture_taille_px : 30.8
+- premiers_visiteurs_s : 11.7
+- cas géométriques de passage : 24.0
+- paysage_accueil_x : 3.1
+- paysage_accueil_z : -5.9
+- paysage_accueil_largeur : 41.0
+- paysage_accueil_elements : 19239.0
+- paysage_accueil_visibles : 16771.0
 - haut_bureau : 0.6
-- haut_chaufferie : 0.8
-- haut_cantine : 0.7
-- amorce_pas : 3510.0
-- premiere_vente_pas_bureau : 385.0
-- premiere_vente_pas_chaufferie : 222.0
-- premiere_vente_pas_cantine : 1842.0
+- haut_chaufferie : 0.9
+- haut_cantine : 0.8
+- amorce_pas : 0.0
+- premiere_vente_pas_bureau : 1370.0
+- premiere_vente_pas_chaufferie : 2330.0
+- premiere_vente_pas_cantine : 4883.0
 - lumiere_initiale : 1.0
 - lumiere_douce : 0.8
 - lumiere_forte : 1.2
-- portrait_390_844_x : -3.3
-- portrait_390_844_z : -2.9
-- portrait_390_844_largeur : 43.4
+- portrait_390_844_x : 3.2
+- portrait_390_844_z : -6.2
+- portrait_390_844_largeur : 41.0
 - portrait_390_844_haut_bureau : 0.6
-- portrait_390_844_haut_chaufferie : 0.7
-- portrait_390_844_haut_cantine : 0.6
-- portrait_360_640_x : -3.4
-- portrait_360_640_z : -2.6
-- portrait_360_640_largeur : 43.4
+- portrait_390_844_haut_chaufferie : 0.8
+- portrait_390_844_haut_cantine : 0.7
+- portrait_360_640_x : 3.1
+- portrait_360_640_z : -5.9
+- portrait_360_640_largeur : 41.0
 - portrait_360_640_haut_bureau : 0.6
-- portrait_360_640_haut_chaufferie : 0.8
-- portrait_360_640_haut_cantine : 0.7
+- portrait_360_640_haut_chaufferie : 0.9
+- portrait_360_640_haut_cantine : 0.8
 - visite_navette_niveau : 2.0
-- visite_navette_pas : 1800.0
-- visite_navette_positions : 262.0
+- visite_navette_pas : 1320.0
+- visite_navette_positions : 248.0
 - visite_navette_recouvrements : 0.0
-- visite_navette_ecart_px : 169.5
-- visite_arrivee_images : 239.0
-- visite_depart_images : 400.0
-- visite_recouvrements : 71.0
+- visite_navette_ecart_px : 178.4
+- visite_arrivee_images : 268.0
+- visite_depart_images : 418.0
+- visite_recouvrements : 103.0
 - visite_cadrages : 7.0
-- visite_ecart_px : 3.5
-- Largeur après un cran 1 : 36.3
-- Largeur après un cran 120 : 36.3
+- visite_ecart_px : 1.1
+- Largeur après un cran 1 : 34.2
+- Largeur après un cran 120 : 34.2
 - commandes_texte_486_normal : 15.0
 - molette réglages · 486×864 · avant : 0.0
 - molette réglages · 486×864 · aller : 72.0
@@ -142,11 +149,11 @@ Une manufacture de cuivre et de toile claire, perchée au-dessus de la mer de nu
 - molette réglages · 360×640 texte agrandi · dérive caméra m : 0.0
 - fiches contrôlées : 48.0
 - commandes_formats : 6.0
-- commandes_cibles : 402.0
-- commandes_points : 2010.0
+- commandes_cibles : 404.0
+- commandes_points : 2020.0
 - commandes_defilement : 107.0
-- commandes_libelles : 1161.0
-- commandes_agrandis : 576.0
+- commandes_libelles : 1163.0
+- commandes_agrandis : 577.0
 - travaux_installation_niveau : 1.0
 - travaux_installation_limite : 5.0
 - travaux_installation_cycle : 1.0
@@ -160,15 +167,97 @@ Une manufacture de cuivre et de toile claire, perchée au-dessus de la mer de nu
 - travaux_parking_attente_pct : 99.0
 - travaux_parking_pas : 272.0
 - travaux_parking_fin_pct : 30.0
-- ouverture tout au maximum ms : 1389.0
+- ouverture tout au maximum ms : 1441.0
 - 3-ouverture-moulin · passagers : 1.0
+- 3-ouverture-moulin · attente en secondes : 65.3
 - 3-ouverture-orage · passagers : 1.0
-- visiteurs du parc complet : 93.0
+- 3-ouverture-orage · attente en secondes : 179.3
+- visiteurs du parc complet : 134.0
+- parking_vue_N1_pas : 1800.0
+- parking_vue_N1_pas_proches : 1121.0
+- parking_vue_N1_minimum_mm : 89.5
+- parking_vue_N1_capture_mm : 9000.0
+- parking_vue_N2_pas : 1800.0
+- parking_vue_N2_pas_proches : 1569.0
+- parking_vue_N2_minimum_mm : 89.5
+- parking_vue_N2_capture_mm : 1868.9
+- parking_vue_N3_pas : 1800.0
+- parking_vue_N3_pas_proches : 1734.0
+- parking_vue_N3_minimum_mm : 89.5
+- parking_vue_N3_capture_mm : 114.8
+- parking_vue_N4_pas : 1800.0
+- parking_vue_N4_pas_proches : 1631.0
+- parking_vue_N4_minimum_mm : 89.5
+- parking_vue_N4_capture_mm : 3516.6
+- parking_vue_N5_pas : 1800.0
+- parking_vue_N5_pas_proches : 1800.0
+- parking_vue_N5_minimum_mm : 89.5
+- parking_vue_N5_capture_mm : 668.3
+- parking_vue_N6_pas : 1800.0
+- parking_vue_N6_pas_proches : 1800.0
+- parking_vue_N6_minimum_mm : 89.5
+- parking_vue_N6_capture_mm : 114.7
+- parking_vue_N7_pas : 1800.0
+- parking_vue_N7_pas_proches : 1729.0
+- parking_vue_N7_minimum_mm : 89.5
+- parking_vue_N7_capture_mm : 537.0
+- parking_vue_N8_pas : 1800.0
+- parking_vue_N8_pas_proches : 1800.0
+- parking_vue_N8_minimum_mm : 89.4
+- parking_vue_N8_capture_mm : 109.6
+- parking_vue_N9_pas : 1800.0
+- parking_vue_N9_pas_proches : 1800.0
+- parking_vue_N9_minimum_mm : 89.5
+- parking_vue_N9_capture_mm : 582.3
+- parking_vue_N10_pas : 1800.0
+- parking_vue_N10_pas_proches : 1800.0
+- parking_vue_N10_minimum_mm : 89.5
+- parking_vue_N10_capture_mm : 90.7
+- équipe bureau · en place : 5.0
+- équipe bureau · travail animé : 5.0
+- équipe bureau · gestes distincts : 5.0
+- équipe chaufferie · en place : 1.0
+- équipe chaufferie · travail animé : 1.0
+- équipe chaufferie · gestes distincts : 1.0
+- équipe moulin · en place : 1.0
+- équipe moulin · travail animé : 1.0
+- équipe moulin · gestes distincts : 1.0
+- équipe cantine · en place : 5.0
+- équipe cantine · travail animé : 5.0
+- équipe cantine · gestes distincts : 5.0
+- équipe teinturerie · en place : 1.0
+- équipe teinturerie · travail animé : 1.0
+- équipe teinturerie · gestes distincts : 1.0
+- équipe limonade · en place : 5.0
+- équipe limonade · travail animé : 5.0
+- équipe limonade · gestes distincts : 5.0
+- équipe envol · en place : 1.0
+- équipe envol · travail animé : 1.0
+- équipe envol · gestes distincts : 1.0
+- équipe orage · en place : 1.0
+- équipe orage · travail animé : 1.0
+- équipe orage · gestes distincts : 1.0
+- équipe bocaux · en place : 5.0
+- équipe bocaux · travail animé : 5.0
+- équipe bocaux · gestes distincts : 5.0
+- équipe salon · en place : 2.0
+- équipe salon · travail animé : 2.0
+- équipe salon · gestes distincts : 2.0
+- équipe bureau · mode réduit : 5.0
+- équipe chaufferie · mode réduit : 1.0
+- équipe moulin · mode réduit : 1.0
+- équipe cantine · mode réduit : 5.0
+- équipe teinturerie · mode réduit : 1.0
+- équipe limonade · mode réduit : 5.0
+- équipe envol · mode réduit : 1.0
+- équipe orage · mode réduit : 1.0
+- équipe bocaux · mode réduit : 5.0
+- équipe salon · mode réduit : 2.0
 - paysage_parc_x : 0.0
 - paysage_parc_z : 75.7
 - paysage_parc_largeur : 123.6
-- paysage_parc_elements : 0.0
-- paysage_parc_visibles : 0.0
+- paysage_parc_elements : 19239.0
+- paysage_parc_visibles : 15717.0
 - quartier_1_batiments : 5.0
 - quartier_1_cadres : 5.0
 - quartier_1_masques : 0.0
@@ -187,23 +276,41 @@ Une manufacture de cuivre et de toile claire, perchée au-dessus de la mer de nu
 - quartier_3_largeur : 47.5
 - quartier_3_marge_px : 8.2
 - quartier_3_debord_px : 0.0
-- 6-cycle · passagers : 3.0
-- 6-cycle-orage · passagers : 6.0
+- masques du guichet · cadrans : 1.0
+- masques du guichet · poste 1 : 0.0
+- masques du guichet · poste 2 : 0.0
+- masques du guichet · poste 3 : 0.0
+- masques du guichet · poste 4 : 0.0
+- masques du guichet · poste 5 : 0.0
+- masques du guichet · repères : 20.0
+- masques du guichet · postes signalés : 0.0
+- 6-cycle · passagers : 2.0
+- 6-cycle · attente en secondes : 1.0
+- 6-cycle-orage · passagers : 1.0
+- 6-cycle-orage · attente en secondes : 5.7
+- 6-cabines-lavabos-1 · stores fermés : 2.0
+- 6-cabines-lavabos-1 · stores ouverts : 2.0
+- 6-cabines-lavabos-5 · stores fermés : 8.0
+- 6-cabines-lavabos-5 · stores ouverts : 8.0
 - allées contrôlées sous le relief : 10.0
-- couples pièce fixe hors relief et allée : 75.0
+- couples pièce fixe hors relief et allée : 50.0
 - couples rotation et allée : 20.0
-- image moyenne ms · vue proche : 0.5
-- image 95e centile ms · vue proche : 0.6
-- image moyenne ms · vue large : 0.6
-- image 95e centile ms · vue large : 0.6
-- mémoire Mo : 252.0
-- lots de foule : 11.0
-- sons joués : 52.0
+- images de croissance contrôlées : 337.0
+- image moyenne ms · vue proche : 1.2
+- image 95e centile ms · vue proche : 1.5
+- image moyenne ms · vue large : 1.3
+- image 95e centile ms · vue large : 1.5
+- mémoire Mo : 292.0
+- lots de foule : 48.0
+- sons joués : 51.0
 - rendu hors écran : 0.0
 
-Progression complète calculée : 3.63 h pour un joueur actif.
+Progression complète calculée : 3.7 h pour un joueur actif.
 
 ## Non vérifié
 
-- Aucun essai sur téléphone, aucun APK (à demander explicitement).
-- L'intérêt du jeu dans la durée se juge en jouant.
+- rendu : Vu sur ce Mac en 486×864, 390×844 et 360×640 ; aucun autre ordinateur essayé.
+- son : Fichiers produits et contrôlés par l'usine, jamais écoutés par une personne.
+- telephone : Aucun essai sur un vrai téléphone, ni au doigt ni sous Windows.
+- plaisir : Aucune personne neuve n'a joué ; la durée vient de simulations.
+- Aucun APK sans demande explicite.

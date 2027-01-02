@@ -6,7 +6,7 @@
 cd "$(dirname "$0")/.." || exit 1
 JSC=/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc
 CORE="js/config/site.js js/core/geometry.js js/core/wallet.js js/core/store.js js/core/session.js js/core/economy.js"
-VUE="js/view/gl.js js/view/kit.js js/view/models.js js/view/camera.js"
+VUE="js/view/gl.js js/view/kit.js js/view/gestes.js js/view/models.js js/view/camera.js"
 T=${1:-rules}
 case "$T" in
   rules) APPEL='TF.eprouver();' ;;

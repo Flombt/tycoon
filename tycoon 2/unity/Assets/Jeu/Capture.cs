@@ -131,6 +131,52 @@ namespace Vallee
                 texts++; if (over > .6f && spilled.Add(l.text + " · " + Mathf.RoundToInt(Root.worldBound.width))) { failures++; Note($"ÉCHEC   « {l.text} » sort de son cadre de {over:0} points (image {name})"); }
             });
         }
+        // Une voiture tout entière à l'écran, sans bouton dessus : ses quatre coins et son toit.
+        bool Whole(Car c)
+        {
+            var p = g.session.CarPose(c, g.session.Tick * Session.STEP); var room = Root.worldBound; double x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+            foreach (double a in new[] { -1, 1 }) foreach (double b in new[] { -.75, .75 }) foreach (double y in new[] { 0, 1.35 })
+            {
+                var q = g.camera.Project(p.at.x + p.nose.x * a * Session.CAR_LENGTH / 2 + p.nose.z * b, y, p.at.z + p.nose.z * a * Session.CAR_LENGTH / 2 - p.nose.x * b);
+                if (q.x < 0 || q.y < 0 || q.x > room.width || q.y > room.height) return false;
+                x0 = Math.Min(x0, q.x); x1 = Math.Max(x1, q.x); y0 = Math.Min(y0, q.y); y1 = Math.Max(y1, q.y);
+            }
+            foreach (var b in g.ui.solid) if (x1 > b.x0 && x0 < b.x1 && y1 > b.y0 && y0 < b.y1) return false;
+            return true;
+        }
+        int seenButtons; float nearIcon, nearEdge; readonly List<string> touched = new List<string>();
+        // L'encre d'un texte : sa largeur mesurée, placée selon son alignement ; en hauteur, sans le vide au-dessus et au-dessous des lettres.
+        static Rect Ink(Label l)
+        {
+            var box = l.contentRect; var size = l.MeasureTextSize(l.text, box.width + 1, VisualElement.MeasureMode.AtMost, 0, VisualElement.MeasureMode.Undefined);
+            float w = Mathf.Min(size.x, box.width), h = Mathf.Min(size.y, Mathf.Max(box.height, size.y)); int a = (int)l.resolvedStyle.unityTextAlign;
+            float x = box.x + (box.width - w) * (a % 3) / 2f, y = box.y + (box.height - h) * (a / 3) / 2f;
+            var at = l.LocalToWorld(new Vector2(x, y + h * .18f));
+            return new Rect(at.x, at.y, w, h * .64f);
+        }
+        // Le « ×2 » et le « Aa » font partie de leur icône.
+        static bool Drawn(VisualElement e) { for (; e != null; e = e.parent) if (e is Node n && n.from?.kind == "icon") return true; return false; }
+        void Buttons(string where)
+        {
+            Root.Query<Node>().ForEach(n =>
+            {
+                if (n.from?.act == null && !n.ClassListContains("pilule") || n.worldBound.width < 2 || n.resolvedStyle.opacity < .1f) return;
+                var inks = n.Query<Label>().ToList().Where(l => !string.IsNullOrEmpty(l.text) && l.worldBound.width > 1 && !Drawn(l)).Select(Ink).ToList();
+                if (inks.Count == 0) return;
+                seenButtons++;
+                float edge = 99, icon = 99;
+                // Une zone touchable sans fond ni trait n'a pas de bord visible : c'est celui du cadre qui la porte.
+                VisualElement frame = n; while (frame.parent != null && !(frame is Node painted && painted.Drawn) && frame.resolvedStyle.backgroundColor.a < .05f && frame.resolvedStyle.borderLeftWidth < .5f) frame = frame.parent;
+                var r = frame.worldBound;
+                foreach (var k in inks)
+                {
+                    edge = Mathf.Min(edge, k.xMin - r.xMin, r.xMax - k.xMax, Mathf.Min(k.yMin - r.yMin, r.yMax - k.yMax));
+                    n.Query<Node>().ForEach(o => { if (o == n || o.from == null || o.from.kind != "icon" && !o.ClassListContains("point") || o.worldBound.width < 1) return; var b = o.worldBound; icon = Mathf.Min(icon, Mathf.Max(Mathf.Max(b.xMin - k.xMax, k.xMin - b.xMax), Mathf.Max(b.yMin - k.yMax, k.yMin - b.yMax))); });
+                }
+                nearEdge = Mathf.Min(nearEdge, edge); nearIcon = Mathf.Min(nearIcon, icon);
+                if (edge < 3.5f || icon < 3) { string t = $"{where} « {string.Join(" ", n.Query<Label>().ToList().Select(l => l.text)).Trim()} » bord {edge.ToString("0.0", Js.Inv)} icône {icon.ToString("0.0", Js.Inv)}"; if (!touched.Contains(t)) touched.Add(t); }
+            });
+        }
         static readonly string[] cadres = { "achat", "neutre", "touche", "pilule", "carte", "ligne", "mesure", "reglage" };
         readonly HashSet<string> spilled = new HashSet<string>();
         int texts;
@@ -154,14 +200,39 @@ namespace Vallee
             Hold(true);
             g.Swap(new Session(g.site));
             clock = 0; g.Rewind(0, true);
-            Check("la première image montre une activité et un véhicule en marche", g.session.Lively());
+            Check("une partie neuve s’ouvre vide", g.session.state.visitors.Count == 0 && g.session.state.cars.Count == 0);
             yield return Still("00-ouverture", 1 / 30.0);
-            yield return Still("01-depart", 20);
+            double whole = 0;
+            for (int i = 1; i <= 150 && whole == 0; i++) { Advance(1 / 30.0); if (g.session.state.cars.Any(Whole)) whole = i / 30.0; }
+            Check($"la première voiture est tout entière à l’écran, sans rien dessus, après {whole:0.0} s", whole > 0 && whole < 5);
+            yield return Still("00-voiture", 0);
+            yield return Still("01-depart", 20 - whole);
             yield return Still("02-une-minute", 40);
             g.camera.h = 99; g.camera.Pan(0, 0); yield return Still("02-recul", 1); g.camera.Home();
             g.ui.Open("parc"); yield return Still("03-parc", 1); g.ui.Close();
             g.Show(0); yield return Still("04-accueil", 3); g.ui.Close();
             foreach (string p in new[] { "carnet", "parking", "double", "flocons", "reglages", "effacer", "aide", "saison" }) { g.ui.Open(p); yield return Still("05-" + p, .2); g.ui.Close(); }
+            // L'accueil à chaque niveau, les sanitaires à leurs deux bouts, et une portière ouverte.
+            for (int l = 1; l <= 5; l++)
+            {
+                var part = Session.Complete(g.site, 0); foreach (var b in part.state.facilities) b.level = l; part = Session.Read(g.site, part.Write()); g.Swap(part); g.ui.Silence(); g.Rewind(clock, true);
+                var desk = g.site.facilities[0]; g.camera.Go(desk.x, desk.z + 2, 8); yield return Still("25-accueil-" + l, 45);
+                if (l != 1 && l != 5) continue;
+                var wc = g.site.facilities.Find(o => o.mode == "cabine"); g.camera.Go(wc.x, wc.z + 1, 6); yield return Still("25-toilettes-" + l, 4);
+            }
+            for (int i = 0; i < 4000 && !g.session.state.cars.Any(c => c.door > .95); i++) Advance(1 / 30.0);
+            var car = g.session.state.cars.Find(c => c.door > .95);
+            Check("une portière s’ouvre", car != null);
+            if (car != null) { var p = g.session.CarPose(car, g.session.Tick * Session.STEP).at; g.camera.Go(p.x, p.z, 5); yield return Still("25-portiere", .8); }
+            // À mi-partie : deux terrains, des bâtiments au niveau 2 ou 3.
+            {
+                var start = Session.Fresh(g.site); start.zones = 2; start.parkingLevel = start.shuttleLevel = 4; start.coins = 900; start.goal = 6;
+                for (int i = 0; i < g.site.facilities.Count; i++) if (g.site.facilities[i].zone < 2) start.facilities[i].level = 3 - g.site.facilities[i].zone;
+                var half = new Session(g.site, start); for (int i = 0; i < 300 * Session.HZ; i++) half.Step();
+                g.Swap(half); g.ui.Silence(); g.Rewind(clock, true); g.camera.Home(); yield return Still("26-mi-partie", 4);
+                g.camera.x = 0; g.camera.z = 22; g.camera.h = 99; g.camera.Pan(0, 0); yield return Still("26-mi-partie-large", 1); g.camera.Home();
+            }
+            g.Swap(new Session(g.site)); g.ui.Silence(); g.Rewind(clock, true);
             g.ToggleShowcase(); g.ui.Silence(); g.Rewind(clock);
             yield return Still("06-complet", 4);
             g.camera.Go(0, 30, 40); yield return Still("07-large", 12);
@@ -178,10 +249,12 @@ namespace Vallee
             g.Erase();
             yield return Wait(.6f);
             Check("aucun message au chargement ni au premier dessin : " + early.Count, early.Count == 0 && errors == 0 && !log.Any(t => t.Contains("font")));
-            Check("une partie neuve commence avec 60 pièces", g.session.state.coins == 60);
+            Check("une partie neuve commence avec 70 pièces", g.session.state.coins == 70);
+            for (int k = 0; k < 100 && Root.Q(className: "etape") == null; k++) yield return Wait(.1f);
+            Check("la carte de la prochaine étape arrive avec la première famille", Root.Q(className: "etape") != null && g.session.state.nextVisitor > 0);
             Check("une prochaine étape est affichée, avec son prix", Find("batiment:") != null && Pages.Etape(g.session).Words().Any(t => t == Fmt.Nombre(g.session.Quote("level", Pages.Next(g.session).index).cost)));
             int aim = g.ui.Target();
-            Check("le repère montre un achat possible avec 60 pièces : " + (aim < 0 ? "rien" : g.site.facilities[aim].label), aim >= 0 && g.session.Quote("level", aim).cost <= 60);
+            Check("le repère montre un achat possible avec 70 pièces : " + (aim < 0 ? "rien" : g.site.facilities[aim].label), aim >= 0 && g.session.Quote("level", aim).cost <= 70);
             yield return Shot("10-repere");
             double purse = g.session.state.coins; long sales = 0;
             g.session.On(e => { if (e.kind == "vente") sales++; });
@@ -284,6 +357,29 @@ namespace Vallee
             string mine = g.session.Write();
             var again = new RevisionStore(new FolderDisk(Path.Combine(folder, "sauvegarde")), "vallee/normale").Load(t => Session.Read(g.site, t));
             Check("la partie relue est identique, au caractère près", again != null && again.Write() == mine);
+
+            // Le texte de chaque bouton, à trois tailles, normal et agrandi, avec et sans gains doublés : ni icône, ni bord, ni pastille touchés.
+            foreach (var (w, h) in new[] { (486, 864), (390, 844), (360, 640) })
+            {
+                Screen.SetResolution((int)(w * main.panel.scale), (int)(h * main.panel.scale), false);
+                yield return Wait(1.2f);
+                g.Erase(); g.ui.Silence(); g.session.state.coins = 5000;
+                seenButtons = 0; nearIcon = nearEdge = 99; touched.Clear();
+                foreach (bool grand in new[] { false, true }) foreach (bool boost in new[] { false, true })
+                {
+                    g.settings.grand = grand; g.ui.Look(g.settings);
+                    g.session.state.boostThrough = boost ? g.session.Tick + 1700 * Session.HZ : 0;
+                    string tag = $"{w} {(grand ? "agrandi" : "normal")}{(boost ? " bonus" : "")}";
+                    g.ui.Close(); g.ui.Update(); yield return Wait(.15f); Buttons(tag + " carte");
+                    foreach (string p in new[] { "parc", "parking", "carnet", "saison", "double", "flocons", "reglages", "aide", "batiment:0", "batiment:1", "batiment:2" })
+                    {
+                        var bit = p.Split(':'); g.ui.Open(bit[0], bit.Length > 1 ? int.Parse(bit[1]) : -1); yield return Wait(.35f); Buttons(tag + " " + p);
+                    }
+                    g.ui.Close(); yield return Wait(.1f); yield return Shot("27-boutons-" + tag.Replace(' ', '-'));
+                }
+                g.settings.grand = false; g.ui.Look(g.settings); g.session.state.boostThrough = 0;
+                Check($"à {w} × {h}, {seenButtons} boutons : icône ou pastille à {nearIcon.ToString("0.0", Js.Inv)} points au moins, bord à {nearEdge.ToString("0.0", Js.Inv)}" + (touched.Count > 0 ? " ; " + string.Join(" ; ", touched.Take(6)) : ""), seenButtons > 100 && touched.Count == 0);
+            }
 
             // Petits écrans : l'ouverture, puis la fiche du plus grand objet, sans rien de caché ni de recouvert.
             foreach (var (w, h) in new[] { (390, 844), (360, 640) })

@@ -12,6 +12,10 @@ Chercher d'abord le symptôme dans [defauts.json](../../../../defauts.json) : `p
 | Sol, chemins, forêt | [terrain.md](terrain.md), `Core/ParkSession.Paths.cs` et `Park/ParkGround.cs` |
 | Voitures, piétons, navette | [parking.md](parking.md) : trajets dans `usine/parking.py`, circulation dans `Core/ParkSession.Traffic.cs` |
 | Contact ou traversée | [deplacements.md](deplacements.md) |
+| Paysage | recette `Assets/Jeu/Donnees/Paysage.json`, vues de `Fabrique/paysage/`, puis recompiler |
+| Revue 3D | gabarit ou pièce nommés, refaire `analyser` pour ce seul bâtiment. Vue non lue : l’ouvrir et compléter `vision.json` |
+| Regard extérieur | la source du défaut décrit, puis captures et jugement à refaire. Jamais le constat |
+| Preuves | `Fabrique/demarche.json`, cases nommées dans le refus |
 | Compilation | message C# du journal `Fabrique/unity-revue.log` |
 | Revue | interface et rendu, dossier `Park/` du paquet. Gestes ignorés ou boutons introuvables d'un coup : le PC était trop chargé, relancer sans autre fabrication à côté |
 
@@ -25,7 +29,7 @@ Chercher d'abord le symptôme dans [defauts.json](../../../../defauts.json) : `p
 
 ## Après trois échecs sur le même défaut
 
-Changer d'approche plutôt que de réglage : simplifier le bâtiment, changer de mode ou de gabarit. Si le jeu reste bloqué, livrer la dernière version qui passait et dire précisément ce qui manque.
+La chaîne affiche « MÊME REFUS 3 FOIS ». Changer d'approche plutôt que de réglage : places, files, mode ou gabarit. En économie, fixer les places avant les prix. Si le jeu reste bloqué, ne rien livrer et dire précisément ce qui manque.
 
 ## Ajouter une mécanique
 

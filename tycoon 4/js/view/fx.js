@@ -2,13 +2,15 @@
 (function (T) {
   'use strict';
   T.Fx = class {
-    constructor(canvas) { this.c = canvas; this.x = canvas.getContext('2d'); this.coins = []; this.texts = []; this.paper = []; this.rings = []; }
+    constructor(canvas) { this.c = canvas; this.x = canvas.getContext('2d'); this.coins = []; this.texts = []; this.paper = []; this.rings = []; this.busy = []; }
     resize(w, h, dpr) { this.c.width = w * dpr; this.c.height = h * dpr; this.dpr = dpr; this.w = w; this.h = h; }
     fly(from, to, n, done, gem) {
       if (!T.prefs.particles) { done && done(0); return; }
       for (let i = 0; i < n && this.coins.length < 90; i++) { const a = Math.random() * 6.28, r = 20 + Math.random() * 46; this.coins.push({ x: from[0], y: from[1], mx: from[0] + Math.cos(a) * r * 1.6, my: from[1] + Math.sin(a) * r - 40, to, t: -i * 0.035, d: 0.62 + Math.random() * 0.2, i, done, gem }); }
     }
     text(p, value, size = 18, color = '#fff6d8') { if (this.texts.length > 26) this.texts.shift(); this.texts.push({ x: p[0] + (Math.random() - 0.5) * 14, y: p[1], value, size, color, t: 0 }); }
+    // Le montant d'une vente ordinaire s'efface le temps de passer sur une étiquette ou un compteur : il ne recouvre jamais leur texte
+    covers(t, y) { const a = t.value.length * t.size * 0.42 + 2, b = t.size * 0.8; return t.size < 20 && this.busy.some(r => t.x + a > r[0] && t.x - a < r[2] && y + b > r[1] && y - b < r[3]); }
     ring(p, color) { this.rings.push({ x: p[0], y: p[1], color, t: 0 }); }
     confetti(n = 110, colors = ['#ffd23c', '#ff5f7e', '#3fd0c0', '#5b8cff', '#fff4dd']) {
       if (!T.prefs.particles) return;
@@ -29,7 +31,7 @@
         return true;
       });
       x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
-      keep(this.texts, t => { t.t += dt; if (t.t > 0.95) return false; if (veil) return true; const k = t.t / 0.95, s = t.size * (k < 0.12 ? 0.5 + k / 0.12 * 0.65 : 1.15 - Math.min(0.15, (k - 0.12) * 1.2)); x.globalAlpha = k > 0.65 ? (1 - k) / 0.35 : 1; x.font = '800 ' + s + 'px ' + T.FONT; const y = t.y - 58 * (1 - (1 - k) ** 2); x.lineWidth = s * 0.24; x.strokeStyle = 'rgba(28,38,44,.85)'; x.strokeText(t.value, t.x, y); x.fillStyle = t.color; x.fillText(t.value, t.x, y); return true; });
+      keep(this.texts, t => { t.t += dt; if (t.t > 0.95) return false; if (veil) return true; const k = t.t / 0.95, s = t.size * (k < 0.12 ? 0.5 + k / 0.12 * 0.65 : 1.15 - Math.min(0.15, (k - 0.12) * 1.2)); x.globalAlpha = k > 0.65 ? (1 - k) / 0.35 : 1; x.font = '800 ' + s + 'px ' + T.FONT; const y = t.y - 58 * (1 - (1 - k) ** 2); if (this.covers(t, y)) return true; x.lineWidth = s * 0.24; x.strokeStyle = 'rgba(28,38,44,.85)'; x.strokeText(t.value, t.x, y); x.fillStyle = t.color; x.fillText(t.value, t.x, y); return true; });
       x.globalAlpha = 1;
       keep(this.paper, p => { p.t += dt; if (p.t > 3 || p.y > this.h + 20) return false; p.vy += 900 * dt; p.vx *= 1 - 1.6 * dt; p.vy *= 1 - 1.2 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.w * dt; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.scale(1, Math.cos(p.t * 9 + p.w)); x.fillStyle = p.c; x.beginPath(); x.roundRect(-p.s / 2, -p.s / 2, p.s, p.s, 2.5); x.fill(); x.restore(); return true; });
     }

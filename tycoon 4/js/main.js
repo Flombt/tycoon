@@ -27,10 +27,7 @@
       this.session = this.store.load(T.Session.open) || new T.Session(T.Session.fresh(Date.now()));
       this.session.unlimited = this.mode === 'essai';
       this.back = this.mode === 'partie' ? this.session.returnFrom(Date.now()) : null;
-      this.warm();
     }
-    // Dès la première image, un clavier est en route sur le tapis. Un bonus en cours n'est pas entamé.
-    warm() { if (this.session.frenzy > 0) return; for (let t = 0; t < 0.6; t += T.STEP) this.session.step(); for (const e of this.session.drain()) this.quiet(e); }
     quiet(e) { const w = this.world; if (!w) return; if (e.type === 'sell') w.kick('sale' + e.item.hall); else if (e.type === 'part') { e.item.hit = w.time; w.kick('hit' + e.item.hall + e.station); } }
     save() {
       if (this.mode === 'max' || this.foreign) return false;
@@ -51,7 +48,7 @@
       } else this.loadSession();
       this.adopt(); if (this.back && this.started) this.welcome(this.back);
     }
-    reset() { if (this.mode === 'max') return this.switchMode('partie'); this.store.clear(); this.session = new T.Session(T.Session.fresh(Date.now())); this.session.unlimited = this.mode === 'essai'; this.warm(); this.adopt(); this.hud.close(); this.save(); }
+    reset() { if (this.mode === 'max') return this.switchMode('partie'); this.store.clear(); this.session = new T.Session(T.Session.fresh(Date.now())); this.session.unlimited = this.mode === 'essai'; this.adopt(); this.hud.close(); this.save(); }
     savePrefs() { try { box.setItem('thock.reglages', JSON.stringify(T.prefs)); } catch (e) { /* stockage plein */ } document.body.classList.toggle('large', T.prefs.large); document.body.classList.toggle('calm', T.prefs.calm); this.audio.volumes(); }
     day() { return new Date().toISOString().slice(0, 10); }
 
@@ -82,11 +79,12 @@
       for (const e of this.session.drain()) if (this.started) this.react(e); else this.quiet(e);   // l'usine tourne dès l'écran titre, sans bruit
       this.glow += ((this.session.frenzy > 0 ? 1 : 0) - this.glow) * (1 - Math.exp(-dt * 6));
       const s = this.session, inset = { left: 14, right: 14, top: this.rect.short ? 8 : this.wide ? 26 : 62, bottom: this.rect.short ? 50 : this.rect.free < 620 ? 112 : 66 };
+      if (this.hud.low && !this.hud.open && !this.wide && !this.rect.short) inset.top = 116;                 // sous la bande des halls
       if (this.hud.open && !this.wide && !this.rect.short) inset.bottom = this.viewWorld.h - (this.rect.h - this.rect.dock - this.sheet) + 12;   // l'usine reste entière au-dessus de la fiche
       this.world.update(dt, this.viewWorld, inset); this.deck.update(dt, this.viewDeck);
       this.world.build(this.stepper.alpha); this.deck.build(s, this.kitColors, this.world.w);
       this.gl.begin(this.world.w, this.glow); this.gl.draw(this.world.scene, this.world.cam, this.px(this.viewWorld)); this.gl.draw(this.deck.scene, this.deck.cam, this.px(this.viewDeck)); this.gl.finish();
-      this.fx.draw(dt, this.hud.blocked); this.hud.frame(dt); this.tags();
+      this.hud.frame(dt); this.tags(); this.fx.draw(dt, this.hud.blocked);
       if ((this.uiIn -= dt) <= 0) { this.uiIn = 0.15; this.hud.refresh(); }
       if (this.started && (this.saveIn -= dt) <= 0) this.save();
       this.audio.warm(); if (this.started) this.audio.pump(s.frenzy > 0);
@@ -97,7 +95,7 @@
 
     // étiquettes posées sur la scène : prochaine machine, drone. Elles s'écartent des compteurs, des boutons et l'une de l'autre.
     tags() {
-      const s = this.session, n = s.opened, cam = this.world.cam, tag = $('#next'), d = $('#drone'), busy = this.blocks();
+      const s = this.session, n = s.opened, cam = this.world.cam, tag = $('#next'), d = $('#drone'), busy = this.fx.busy = this.blocks();
       if (n < 8 && this.world.focus === 0 && this.started && (this.wide || !this.hud.open)) { const p = this.world.stationPoint(n), o = T.STATIONS[n]; if (this.tagFor !== n + (s.unlimited ? 'x' : '')) { this.tagFor = n + (s.unlimited ? 'x' : ''); tag.innerHTML = `<b>${o.name}</b><strong>${s.unlimited ? 'Offert' : T.ICONS.coin + T.coins(o.open)}</strong>`; } p[1] = 0; p[0] += Math.sin(cam.yaw) * 1.5; p[2] += Math.cos(cam.yaw) * 1.5; this.place(tag, cam.project(p), 0, busy); tag.classList.toggle('ok', s.unlimited || s.state.coins >= o.open); } else tag.hidden = true;
       if (this.started && s.droneLeft > 0 && this.world.drone > 0.6) { const q = this.world.dronePoint(); q[1] += 1.7; const t = T.ICONS.coin + T.coins(Math.max(T.DRONE.floor, s.rate * T.DRONE.seconds)); if (d.dataset.t !== t) d.innerHTML = d.dataset.t = t; this.place(d, cam.project(q), 1, busy); } else d.hidden = true;
     }

@@ -8,6 +8,7 @@
   const PANTS = ['#3d4a5e', '#5b4b46', '#2f3a4b', '#6a5a7a', '#47604f'].map(hex), SKIN = ['#ffd9bd', '#f0bd97', '#c98f66', '#8f5d3f', '#e8ab82'].map(hex), HAIR = ['#4a2f22', '#8a5a33', '#d9a55a', '#26201e', '#a34a2c', '#9a9a9a'].map(hex);
   const CARS = ['#e0523f', '#3b8fd1', '#f3f5f8', '#f2b43c', '#38a07a', '#7a8798'].map(hex), SEATS = ['#e0523f', '#2f9a6c', '#3b8fd1', '#f2b43c', '#8a63c9', '#e2718f'].map(hex);
   const PATH = hex('#d9c6a4'), EDGE = hex('#b7a27e'), ROAD = hex('#5a6675'), LOT = hex('#66727f'), WHITE = hex('#f3f6fa'), WARM = [1, .66, .3];
+  const CABIN = ['#cf4334', '#2fa59a'].map(hex);
   const JOBS = { caisse: '#cf4334', bucheron: '#c8402f', emballeur: '#2f8a5f', serveur: '#8a4a32', artisan: '#2f8a5f', vendeur: '#cf4334', gardien: '#2fa59a', forain: '#7a4fb5', moniteur: '#2f80c9', chef: '#f3f5f8', verrier: '#4d5d73', 'chef-gare': '#24415c', noel: '#cf4334', guide: '#cf4334' };
 
   class World {
@@ -17,8 +18,9 @@
       this.batches = new Map();
       this.halos = engine.batch(null);
       for (const n of T.models.names) engine.upload(n, T.models.simple(n));
+      engine.upload('enseigne', T.models.name(session.site.title));
       this.fixed = {};
-      for (const n of ['sol', 'tapis', 'neige', 'dalle', 'disque', 'lampe', 'kiosque', 'porte', 'banc', 'bonhomme', 'rocher', 'foret-a', 'foret-b', 'foret-c']) this.fixed[n] = engine.batch(engine.meshes.get(n), true, !['sol', 'tapis', 'neige', 'dalle', 'disque'].includes(n));
+      for (const n of ['sol', 'tapis', 'neige', 'dalle', 'disque', 'lampe', 'kiosque', 'porte', 'banc', 'bonhomme', 'rocher', 'foret-a', 'foret-b', 'foret-c', 'massif', 'bloc', 'sommet-a', 'sommet-b', 'enseigne']) this.fixed[n] = engine.batch(engine.meshes.get(n), true, !['sol', 'tapis', 'neige', 'dalle', 'disque'].includes(n));
       this.bind(session);
     }
     bind(session) {
@@ -43,14 +45,21 @@
       });
     }
 
-    // ---------------------------------------------------------------- la forêt : une grille dérangée, toujours la même
+    // ---------------------------------------------------------------- la forêt : une grille très dérangée, que paysage.js compose
     seed() {
       this.trees = [];
-      let n = 0;
-      for (let x = -92; x < 112; x += 2.55) for (let z = -92; z < 92; z += 2.4) {
-        n++;
-        this.trees.push({ x: x + (rnd(n, 1) - .5) * 1.7, z: z + (rnd(n, 2) - .5) * 1.6, h: 2.7 + rnd(n, 3) * 2.1, k: rnd(n, 4) < .5 ? 'foret-a' : rnd(n, 4) < .82 ? 'foret-b' : 'foret-c', a: rnd(n, 5) * TAU, cut: 0 });
+      let n = 0, row = 0;
+      for (let x = -104; x < 128; x += 2.55) {
+        row++;
+        for (let z = -96 + (row % 2) * 1.2; z < 100; z += 2.4) {
+          n++;
+          const t = { x: x + (rnd(n, 1) - .5) * 2.5, z: z + (rnd(n, 2) - .5) * 2.3, h: 2.7 + rnd(n, 3) * 2.1, a: rnd(n, 5) * TAU, cut: 0 }, g = T.paysage.grow(t.x, t.z, n);
+          if (!g) continue;
+          t.k = g.k; t.h *= g.size;
+          this.trees.push(t);
+        }
       }
+      for (const r of T.paysage.crags()) this.trees.push(Object.assign(r, { cut: 0 }));
     }
     // La silhouette d'un bâtiment, avec ses pièces mobiles et les premiers de la file : ce que la caméra doit montrer entier.
     outline(i, plan) {
@@ -205,6 +214,7 @@
       const zebra = z => { for (let k = -2; k <= 2; k++) f.dalle.add(k * .62, .033, z, 0, .36, 1, z === -14 ? 6 : 4.4, 0, WHITE); };
       zebra(-14);
       for (const m of lot.modules) if (lot.deep < m) { f.dalle.add(0, .0296, m, 0, 3.2, 1, 4.8, 0, LOT); zebra(m); }
+      T.paysage.PEAKS.forEach((q, i) => f['sommet-' + (i % 2 ? 'b' : 'a')].add(q.x, -.2, q.z, i * 1.7, q.w, q.h, q.w));
       // Forêt.
       for (const t of this.trees) {
         let k = 1;
@@ -215,6 +225,8 @@
       for (const l of this.lamps) { const g = this.age(l.key, .8); if (g > 0) f.lampe.add(l.x, 0, l.z, 0, g, g, g); }
       f.kiosque.add(3.5, .03, -5.2, 0, 1.25, 1.25, 1.25);
       f.porte.add(0, 0, -3.9, 0);
+      f.enseigne.mesh = this.nameplate();
+      f.enseigne.add(0, 0, -3.9, 0);
       f.bonhomme.add(3.3, 0, 1.6, 2.7); f.bonhomme.add(-19.6, 0, -9.4, 2.6, .9, .9, .9);
       f.banc.add(9, .02, -6.2, Math.PI); f.banc.add(-13.4, .02, -6.3, Math.PI);
       for (const [x, z, k] of [[5.2, .8, 1], [-19, -7, 1.2], [15.4, -7.4, .9]]) f.rocher.add(x, 0, z, x, k, k, k);
@@ -222,6 +234,13 @@
       if (s.state.zones > 2) f.bonhomme.add(59.4, 0, 15, -1.9);
       if (s.state.zones > 3) f.banc.add(3.4, .02, 41.4, 0);
       this.growing = this.time < this.growUntil && !this.still;
+    }
+
+    // Le nom sur l'arche : celui que la personne a donné, sinon celui du lieu.
+    nameplate() {
+      const text = (this.s.state.name || '').trim() || this.site.title;
+      if (text !== this.named) { this.named = text; this.e.upload('enseigne', T.models.name(text)); }
+      return this.e.meshes.get('enseigne');
     }
 
     // ---------------------------------------------------------------- instances de chaque image
@@ -239,26 +258,40 @@
     // Une personne en neuf pièces : le pivot de chaque membre tourne, le reste suit.
     person(x, y, z, yaw, o) {
       const k = o.k, c = Math.cos(yaw), s = Math.sin(yaw), t = o.t, q = (dx, dy, dz) => [x + (dx * c + dz * s) * k, y + dy * k, z + (dz * c - dx * s) * k];
-      let legA = 0, legB = 0, armA = .06, armB = -.06, lean = 0, up = 0;
+      // Chacun a son geste (`way`) et son rythme (`T`) ; deux voisins n'ont jamais le même. « Mouvements réduits » garde la posture et la calme.
+      const own = Math.floor(Math.abs(o.id)), way = (own * 2 + Math.floor(own / 5)) % 5, soft = this.still ? .15 : 1, T = this.time * (.85 + own * 53 % 7 * .07) * (this.still ? .35 : 1) + own * 1.9;
+      let legA = 0, legB = 0, armA = .06, armB = -.06, lean = 0, up = 0, gaze = 0;
       if (o.pose === 'marche') { const a = Math.sin(t * 5.2 / k); legA = a * .62; legB = -legA; armA = -a * .55; armB = a * .55; up = Math.abs(Math.cos(t * 5.2 / k)) * .03; }
-      else if (o.pose === 'assis') { legA = legB = -1.45; up = -.36; armA = armB = -.55; }
-      else if (o.pose === 'travail') { legA = legB = -1.45; up = -.1; armA = -1.05 + Math.sin(this.time * 6 + o.id) * .25; armB = -1.05 - Math.sin(this.time * 6 + o.id) * .25; }
+      else if (o.pose === 'assis') { legA = legB = -1.45; up = -.36; armA = armB = -.55; gaze = Math.sin(T * .7) * .45 * soft;
+        if (way === 0) armA = -.85 + Math.sin(T * 2.6) * .32 * soft; else if (way === 1) { armB = -.9 + Math.sin(T * 2.1) * .28 * soft; lean = .05; }
+        else if (way === 2) lean = .03 + Math.sin(T * 1.3) * .06 * soft; else if (way === 3) { armA = -.5 - Math.max(0, Math.sin(T * .8)) * 1.7 * soft; } else { armA = -.75; armB = -.35 + Math.sin(T * 1.7) * .2 * soft; }
+      }
+      else if (o.pose === 'travail') { legA = legB = -1.45; up = -.1; armA = -1.05 + Math.sin(T * (5 + way * .6)) * .25 * soft; armB = -1.05 - Math.sin(T * (5 + way * .6) + way) * .25 * soft; gaze = Math.sin(T * .6) * .3 * soft; }
       else if (o.pose === 'scie') { lean = .42; armA = armB = -1.15 + Math.sin(this.time * 9 + o.id) * .32; }
       else if (o.pose === 'glisse') { const a = Math.sin(this.time * 3.4 + o.id); legA = a * .5; legB = -a * .5; armA = -.7 + a * .3; armB = -.7 - a * .3; lean = .16; }
-      else if (o.pose === 'monte') { legA = legB = -.55; armA = armB = -1; up = .02; }
-      else if (o.pose === 'sert') { armA = -.85 + Math.sin(this.time * 4 + o.id) * .3; armB = -.85 + Math.cos(this.time * 3.3 + o.id) * .3; }
-      else up = Math.sin(this.time * 1.7 + o.id) * .006;
+      else if (o.pose === 'monte') { legA = legB = -.55; armA = armB = -1; up = .02; gaze = Math.sin(T * .8) * .5 * soft; lean = Math.sin(T * 2.4) * .07 * soft; if (way === 1) armA = -2.3 + Math.sin(T * 6) * .35 * soft; else if (way === 3) armB = -2.1 + Math.sin(T * 5) * .3 * soft; else if (way === 4) armA = -.6; }
+      else if (o.pose === 'sert') { armA = -.85 + Math.sin(T * (3.2 + way * .5)) * .3 * soft; armB = (way % 2 ? -.5 : -.95) + Math.cos(T * (2.6 + way * .4)) * .28 * soft; gaze = Math.sin(T * .9) * .35 * soft; lean = way === 2 ? .1 : .02; }
+      else {
+        // Attendre dans le froid : changer de jambe, regarder autour, se frotter les mains, taper des pieds, faire signe.
+        up = Math.sin(T * 1.7) * .006;
+        gaze = Math.sin(T * (.5 + way * .09)) * .55 * soft;
+        if (way === 0) { const a = Math.sin(T * .8) * .5 * soft; legA = a * .2 + .06; legB = -a * .2; armA = .12 + a * .16; armB = -.12 - a * .1; }
+        else if (way === 1) { armA = -1.05 + Math.sin(T * 7) * .12 * soft; armB = -1.05 - Math.sin(T * 7) * .12 * soft; lean = .05; }
+        else if (way === 2) { legA = -Math.max(0, Math.sin(T * 4)) * .34 * soft; legB = -Math.max(0, -Math.sin(T * 4)) * .34 * soft; armA = .1; armB = -.3; }
+        else if (way === 3) { const u = Math.sin(T * .55); armA = u > .35 ? -.06 - (2.3 + Math.sin(T * 8) * .3) * Math.min(1, (u - .35) * 5) * soft : -.06; armB = .1; }
+        else { armB = -1.35 + Math.sin(T * .9) * .12 * soft; armA = -.1; lean = -.04; gaze *= .4; }
+      }
       if (o.tree) { armA = -2.2; armB = -2.2; }
       const hy = .5 + up, ln = Math.sin(lean), lc = Math.cos(lean);
-      const put = (name, dx, dy, dz, pitch, tint) => { const p = q(dx, dy, dz); this.get(name).add(p[0], p[1], p[2], yaw, k, k, k, pitch, tint); };
+      const put = (name, dx, dy, dz, pitch, tint, side) => { const p = q(dx, dy, dz); this.get(name).add(p[0], p[1], p[2], yaw + (side || 0), k, k, k, pitch, tint); };
       const spread = o.pose === 'monte' ? .17 : .085;
       put('jambe', -spread, hy, 0, legA, o.pants); put('jambe', spread, hy, 0, legB, o.pants);
       put('buste', 0, hy - .02, 0, lean, o.coat);
       const top = d => [hy - .02 + d * lc, d * ln], sh = top(.42), he = top(.49), ha = top(.73);
       put('bras', -.22, sh[0], sh[1], armA, o.coat); put('bras', .22, sh[0], sh[1], armB, o.coat);
-      put('tete', 0, he[0], he[1], lean * .4, o.skin);
-      put(o.cap || 'bonnet', 0, ha[0], ha[1], lean * .4, o.hat);
-      if (!o.beard) put('cheveux', 0, he[0] + .02, he[1], lean * .4, o.hair); else put('barbe', 0, he[0], he[1], 0);
+      put('tete', 0, he[0], he[1], lean * .4, o.skin, gaze);
+      put(o.cap || 'bonnet', 0, ha[0], ha[1], lean * .4, o.hat, gaze);
+      if (!o.beard) put('cheveux', 0, he[0] + .02, he[1], lean * .4, o.hair, gaze); else put('barbe', 0, he[0], he[1], 0, undefined, gaze);
       if (o.apron) put('tablier', 0, hy, .0, 0);
       if (o.skates) { put('patins', -.085, .02, 0, 0); put('patins', .085, .02, 0, 0); }
       if (o.saw) { const p = top(.18); put('scie', 0, p[0], .32 + Math.sin(this.time * 9 + o.id) * .12, 0); }
@@ -276,11 +309,13 @@
       const still = !!options.still;
       if (still !== this.still) { this.still = still; this.build(); }
       const raised = site.facilities.map((_, i) => s.raised(i)).join();
+      if (((st.name || '').trim() || site.title) !== this.named) this.build();
       if (s.openings !== this.opening || st.parkingLevel !== this.parkingSeen || raised !== this.raisedSeen) this.layout();
       else if (this.growing) this.build();
       for (const b of this.batches.values()) b.clear();
       this.halos.clear();
       this.dials = [];
+      this.crew = [];
       const alpha = options.alpha, now = (s.tick - 1 + alpha) * S.STEP;
 
       // Les positions simulées trente fois par seconde sont lissées entre deux pas.
@@ -291,7 +326,8 @@
       }
       this.buildings(now);
       for (const v of st.visitors) this.visitor(v, alpha, camera);
-      this.traffic(now);
+      this.cabins(dt);
+      this.traffic(now, dt);
       this.sleighs(now, options);
       for (let i = this.coins.length - 1; i >= 0; i--) {
         const c = this.coins[i], a = (this.time - c.t) / .8;
@@ -307,7 +343,7 @@
       this.e.render(camera.view, this.sun, list, this.halos, { time: this.time, flakes: options.flakes, pixel: options.pixel });
     }
     // Cinq minutes par journée, dont une petite moitié de soirée illuminée.
-    night(now, still) { if (still) return .16; return smooth((-Math.cos((now - 95) / 300 * TAU) + .05) / .9); }
+    night(now, still) { if (still) return .16; return smooth((-Math.cos((now + 25) / 300 * TAU) + .05) / .9); }
     light(n) {
       const dusk = Math.max(0, 1 - Math.abs(n - .42) / .42), d = [-.56, .78, -.42], l = Math.hypot(...d);
       const color = mix3([.66, .6, .5], [.10, .13, .25], n), sky = mix3([.5, .555, .65], [.21, .26, .43], n), bounce = mix3([.44, .46, .54], [.17, .19, .32], n);
@@ -336,7 +372,31 @@
       });
     }
     cycle(i, now) { const f = this.s.state.facilities[i]; if (!f.runUntil) return 0; const d = Math.max(1, Math.round(this.s.seconds(i, f.level, f.speed) * S.HZ)); return clamp((now * S.HZ - f.runUntil + d) / d, 0, 1); }
+    // La rangée où travaille l'équipe d'un bâtiment, aux pieds et à la tête : un cadran de client passe au-dessus, quel que soit le geste.
+    row(f) {
+      if (f.mode === 'guichet') return { z: .98, y: .02, top: 1.98 };
+      if (f.mode === 'poste') return f.job === 'noel' ? { z: f.d - 2.8, y: .3, top: 2.4 } : { z: f.d - 2.55, y: .12, top: 2.08 };
+      return null;
+    }
+    // Les enseignes : aucun cadran ne s'y pose. Chaque panneau est un rectangle debout.
+    signs() {
+      const s = this.s, r = [{ x: 0, z: -4, w: 3.05, y0: 3.86, y1: 6.34 }];
+      this.site.facilities.forEach((f, i) => {
+        const l = s.state.facilities[i].level, add = (x, z, w, y0, y1) => r.push({ x: f.x + x, z: f.z + z, w, y0, y1 });
+        if (!l) return;
+        if (f.id === 'accueil') add(0, 1.2, 2.45, T.hallHeight(l), T.hallHeight(l) + 1.06);
+        else if (f.mode === 'guichet') add(0, 1.75, .85, 4.3 + l * .24, 6 + l * .24);
+        else if (f.mode === 'champ') add(f.w * .1, 0, 1.35, 2.5, 3.3);
+        else if (f.mode === 'cabine') add(0, .3, .75, 3.6, 4.4);
+        else if (f.id === 'auberge') add(0, f.d - 2.2, 1.7, 4.75, 5.65);
+        else if (f.mode === 'poste') add(0, f.d - 1.5, .7, f.id === 'pere-noel' ? 6 : 4.3, f.id === 'pere-noel' ? 7.4 : 6);
+      });
+      // Le visage et le buste de chaque employé : un cadran monté au-dessus de sa rangée peut en rencontrer une autre.
+      for (const p of this.crew) r.push({ x: p.x, z: p.z, w: .2 * p.k, y0: p.y + .5 * p.k, y1: p.y + 1.5 * p.k });
+      return r;
+    }
     staff(f, x, z, yaw, id, o) {
+      this.crew.push({ x: f.x + x, y: o && o.y || .02, z: f.z + z, k: o && o.k || 1.28 });
       this.person(f.x + x, o && o.y || .02, f.z + z, yaw, Object.assign({ id: id + f.w, pose: 'sert', t: 0, k: 1.28, coat: hex(JOBS[f.job]), pants: PANTS[0], skin: SKIN[id * 3 % 5], hair: HAIR[id % 6], cap: 'casquette', hat: hex(JOBS[f.job]), apron: ['serveur', 'emballeur', 'artisan', 'verrier'].includes(f.job) }, o));
     }
     life(f, i, st, now) {
@@ -396,6 +456,22 @@
       } else if (f.mode === 'patin') this.halos.add(f.x, .09, f.z + f.d / 2, 9, 1, 1, 1, 0, [.55, .8, 1], .5);
       if (!this.still) { if (f.id === 'chocolat') this.smoke(f.x + 1.6, 5.3 + st.level * .2, f.z + 3.7, .8); if (f.id === 'gaufres') this.smoke(f.x - 2, 5.3 + st.level * .2, f.z + 3.9, .8); if (f.id === 'auberge') this.smoke(f.x + 3.6, 7.2, f.z + 8.8, 1); if (f.id === 'verrerie') this.smoke(f.x - 3.4, 6, f.z + 7.8, 1.1); }
     }
+    // Une cabine reste fermée pendant l'usage ; sa porte s'ouvre pour qui arrive ou repart, puis se referme derrière lui.
+    pass(v, z) { const d = z - this.site.facilities[v.goal].z; if (v.slot >= 0 && d > -1.15 && (v.phase !== 'file' && v.phase !== 'marche' && v.phase !== 'retrait')) (this.ajar = this.ajar || new Set()).add(v.goal * 64 + v.slot); }
+    cabins(dt) {
+      const s = this.s, ajar = this.ajar || new Set();
+      this.hinge = this.hinge || new Map();
+      this.site.facilities.forEach((f, i) => {
+        const l = s.state.facilities[i].level;
+        if (f.mode !== 'cabine' || !l) return;
+        f.levels[l - 1].places.forEach((p, k) => {
+          const key = i * 64 + k, want = ajar.has(key) ? 1 : 0, was = this.hinge.has(key) ? this.hinge.get(key) : want, now = this.still ? want : clamp(was + clamp(want - was, -dt * 3.5, dt * 3.5), 0, 1);
+          this.hinge.set(key, now);
+          this.get('battant').add(f.x + p.ride[0].x - .36, .205, f.z + .27, 1.75 * smooth(now), 1, 1, 1, 0, CABIN[k % 2]);
+        });
+      });
+      ajar.clear();
+    }
     smoke(x, y, z, k) { for (let j = 0; j < 4; j++) { const t = (this.time * .28 + j / 4 + x * .13) % 1, r = k * (.35 + t * .9) * (1 - Math.max(0, t - .7) / .3); this.get('fumee').add(x + t * .9, y + t * 2.6, z, j, r, r, r); } }
 
     visitor(v, alpha, camera) {
@@ -405,7 +481,7 @@
       if (v.phase === 'usage' && this.site.facilities[v.goal].role === 'field') v._saw = v.goal * 64 + v.slot;
       const far = Math.abs(a.at.x - b.at.x) + Math.abs(a.at.z - b.at.z) > 1.5, t = far ? 1 : alpha, x = mix(a.at.x, b.at.x, t), y = mix(a.at.y, b.at.y, t), z = mix(a.at.z, b.at.z, t);
       v._x = x; v._z = z; v._y = y;
-      if (b.pose === 'cache') return;
+      if (b.pose === 'cache') { if (b.progress < .03 || b.progress > .965) this.pass(v, z); return; }
       const want = Math.atan2(b.face.x, b.face.z);
       if (v._yaw === undefined) v._yaw = want;
       let turn = (want - v._yaw) % TAU; if (turn > Math.PI) turn -= TAU; if (turn < -Math.PI) turn += TAU;
@@ -417,15 +493,20 @@
       o.skates = b.pose === 'glisse';
       o.saw = b.pose === 'scie' && b.progress < .9;
       if (v.phase === 'assis' && b.pose === 'glisse') o.pose = 'debout';
+      if (v.goal >= 0 && this.site.facilities[v.goal].mode === 'cabine') this.pass(v, z);
       this.person(x, y + .02, z, v._yaw, o);
-      if (v.phase === 'usage' && !this.site.facilities[v.goal].batch) this.dials.push({ x, y: y + 1.85 * o.k, z, t: b.progress });
+      if (v.phase === 'usage' && !this.site.facilities[v.goal].batch) { const f = this.site.facilities[v.goal], row = this.row(f); this.dials.push({ x, y: y + 1.85 * o.k, z, t: b.progress, row: row && { z: f.z + row.z, y: row.y, top: row.top } }); }
     }
 
-    traffic(now) {
+    traffic(now, dt) {
       const s = this.s;
       for (const c of s.state.cars) {
         const p = s.carPose(c, now), yaw = Math.atan2(p.nose.x, p.nose.z);
         this.get('voiture').add(p.at.x, .03, p.at.z, yaw, 1, 1, 1, 0, CARS[c.look % 6]);
+        const open = s.doorOpen(c) ? 1 : 0;
+        c._door = this.still || c._door === undefined ? open : clamp(c._door + clamp(open - c._door, -dt * 3.2, dt * 3.2), 0, 1);
+        // Les passagers descendent à droite quand la voiture regarde l'entrée, à gauche dans l'autre sens : toujours vers l'est.
+        if (c._door > 0) { const e = p.nose.z >= 0 ? 1 : -1; this.get('portiere').add(p.at.x + p.nose.z * e * .75 + p.nose.x * .42, .35, p.at.z - p.nose.x * e * .75 + p.nose.z * .42, yaw - e * 1.15 * smooth(c._door), 1, 1, 1, 0, CARS[c.look % 6]); }
         for (let k = 0; k < Math.min(2, c.trees); k++) { const o = k ? .26 : c.trees > 1 ? -.26 : 0; this.get((c.net ? 'emballe' : 'sapin') + (c.kind || 0)).add(p.at.x + p.nose.z * o - p.nose.x * 1.25, 1.55, p.at.z - p.nose.x * o - p.nose.z * 1.25, yaw, 1.3, 2.3, 1.3, Math.PI / 2); }
         if (c.phase !== 'garee') this.halos.add(p.at.x + p.nose.x * 3, .06, p.at.z + p.nose.z * 3, 2.6, 1, 1, 1, 0, [1, .9, .65], .5);
       }

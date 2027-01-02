@@ -238,7 +238,8 @@ namespace Vallee
                         workSeconds = k == 0 ? 3 : 3 + k * 1.5, cost = Rond(k == 0 && f.openLevel != 0 ? 0 : (f.openLevel != 0 || k != 0 ? up : open) * (k != 0 ? curve[k] : 1)), places = places
                     };
                 }
-                double u = up * new[] { .55, .5, .42, .35 }[zone];
+                // Une amélioration coûte toujours nettement plus que ce que laisse un seul client (11 pièces au départ).
+                double u = f.up != 0 ? f.up : open * new[] { .55, .5, .42, .35 }[zone];
                 f.speedCosts = new[] { 1, 1.9, 3.6, 6.8 }.Select(k => Rond(u * k)).ToArray();
                 f.fareCosts = new[] { 1.2, 2.3, 4.6, 8.6 }.Select(k => Rond(u * k)).ToArray();
                 facilities.Add(f);
@@ -322,7 +323,7 @@ namespace Vallee
             });
             Add("train", 3, -34, 44, 16, 11, 4, new Facility
             {
-                label = "Petit train", unit = "voyages", role = "activity", mode = "train", batch = true, boardSeconds = 8, appeal = 4.4, fare = 44, cost = 9500,
+                label = "Petit train", unit = "voyages", role = "activity", mode = "train", batch = true, boardSeconds = 8, appeal = 5, fare = 44, cost = 9500,
                 n = I(6, 8, 10, 12, 14), s = D(34), q = I(8, 10, 13, 17, 21), headway = D(.4), icon = "train", job = "chef-gare", speedLabel = "Cheminots", fareLabel = "Billet"
             });
             Add("pere-noel", 3, 28.5, 44, 10.4, 8, 7.5, new Facility
@@ -392,9 +393,9 @@ namespace Vallee
                             walk = walk.ToArray()
                         });
                     }
-            var order = new List<int> { 0, 1, 2, 3, 10, 11, 12, 13, 4, 5, 14, 15, 6, 7, 16, 17, 8, 9, 18, 19 };
-            for (int i = 0; i < 20; i++) order.Add(order[i] + 20);
-            int[] counts = { 4, 6, 8, 10, 13, 16, 20, 26, 32, 40 }, seats = { 0, 4, 6, 6, 8, 8, 10, 10, 12, 12 }, every = { 0, 60, 58, 56, 54, 52, 50, 48, 46, 44 };
+            // Rangée par rangée depuis l'entrée : chaque niveau prolonge la dernière, puis ouvre sa voisine.
+            var order = spots.Select(q => q.id).ToList();
+            int[] counts = { 4, 6, 8, 10, 13, 16, 20, 26, 32, 40 }, seats = { 0, 22, 22, 24, 24, 26, 26, 28, 28, 30 }, every = { 0, 60, 58, 56, 54, 52, 50, 48, 46, 44 };
             double[] lotCost = { 0, 45, 130, 340, 900, 2400, 5000, 10000, 18000, 32000 };
             var parking = new Parking
             {
@@ -417,8 +418,14 @@ namespace Vallee
 
             return new Site
             {
-                schema = 1, id = "vallee-des-sapins", title = "Vallée des Sapins", startingCoins = 60, offlineLimitSeconds = 7200, offlineRate = .2, walkSpeed = 1.75,
-                maxVisitors = 170, warmSeconds = 110, carSeconds = 9, appealGain = .11, groupMin = 1, groupMax = 4, eventName = "La chorale du Grand Traîneau",
+                schema = 1, id = "vallee-des-sapins", title = "Vallée des Sapins", startingCoins = 70, offlineLimitSeconds = 7200, offlineRate = .2, walkSpeed = 1.75,
+                maxVisitors = 225,
+                arrival = new Arrival
+                {
+                    gapMin = 6, gapMax = 32, gapFull = 16, fill = 1, crowded = .9, packed = .95, busShare = .25,
+                    visitStall = 26, visitMin = 330, visitMax = 540, visitKept = .8, lateSeconds = 260, appealGain = .11, groupMin = 3, groupMax = 6
+                },
+                eventName = "La chorale du Grand Traîneau",
                 incomePercent = 50, pricePercent = 7, zones = zones, facilities = facilities, nodes = nodes, edges = edges, goals = goals, parking = parking
             };
         }

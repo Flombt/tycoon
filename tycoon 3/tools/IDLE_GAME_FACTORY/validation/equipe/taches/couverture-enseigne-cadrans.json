@@ -1,0 +1,16 @@
+{
+  "titre": "Dégager les enseignes de guichet des jauges et du second toit",
+  "controle": "Projeter les panneaux déclarés après finition. Vérifier les quinze postes des cinq paliers, les quatre raccords de trente montants et la reconstruction après changement de caméra. Préserver le portique des entrées non équipées. Comparer les vues en jeu et de profil.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/modeles.md",
+    "IDLE_GAME_FACTORY/atelier/batir.py",
+    "IDLE_GAME_FACTORY/atelier/gabarits.py",
+    "IDLE_GAME_FACTORY/defauts.json",
+    "IDLE_GAME_FACTORY/usine/modeles.py",
+    "IDLE_GAME_FACTORY/usine/unity.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_finition.py",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkCatalog.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkPanorama.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Park/ParkWorld.cs"
+  ]
+}

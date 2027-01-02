@@ -5,8 +5,28 @@
     {
      "kind": "walkable",
      "object": "Sol",
-     "max_top": 0.1474,
-     "reason": "Surface foulée par les visiteurs, haute de 15 cm. Le contrôle des pieds reste actif."
+     "max_top": 0.162,
+     "reason": "Surface foulée par les visiteurs, haute de 16 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabines",
+      "Murs"
+     ],
+     "box": [
+      [
+       -1.332,
+       1.708,
+       0.0437
+      ],
+      [
+       1.3331,
+       2.862,
+       2.355
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabines et Murs, épaisseur commune de 115.0 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -16,127 +36,37 @@
      ],
      "box": [
       [
-       -1.287,
-       1.673,
-       -0.002
-      ],
-      [
-       1.287,
-       2.847,
-       0.132
-      ]
-     ],
-     "reason": "Cabines est posé sur Sol, emboîtement de 13.0 cm en hauteur."
-    }
-   ],
-   "nappes": [],
-   "open_materials": {}
-  },
-  "2": {
-   "exceptions": [
-    {
-     "kind": "walkable",
-     "object": "Sol.001",
-     "max_top": 0.1471,
-     "reason": "Surface foulée par les visiteurs, haute de 15 cm. Le contrôle des pieds reste actif."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cabines.001",
-      "Sol.001"
-     ],
-     "box": [
-      [
-       -1.937,
-       1.673,
-       -0.002
-      ],
-      [
-       1.937,
-       2.847,
-       0.132
-      ]
-     ],
-     "reason": "Cabines.001 est posé sur Sol.001, emboîtement de 13.0 cm en hauteur."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cabines.001",
-      "enseigne"
-     ],
-     "box": [
-      [
-       -1.302,
-       1.544,
-       2.418
-      ],
-      [
-       1.302,
-       1.602,
-       2.616
-      ]
-     ],
-     "reason": "Assemblage fixe de Cabines et enseigne, épaisseur commune de 5.4 cm, hors des trajets."
-    }
-   ],
-   "nappes": [
-    "enseigne"
-   ],
-   "open_materials": {
-    "enseigne": [
-     "VF ivoire"
-    ]
-   }
-  },
-  "3": {
-   "exceptions": [
-    {
-     "kind": "walkable",
-     "object": "Sol.002",
-     "max_top": 0.114,
-     "reason": "Surface foulée par les visiteurs, haute de 11 cm. Le contrôle des pieds reste actif."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cabines.002",
-      "Fixations"
-     ],
-     "box": [
-      [
-       -2.587,
-       1.603,
-       2.302
-      ],
-      [
-       2.587,
-       1.6498,
-       2.362
-      ]
-     ],
-     "reason": "Assemblage fixe de Cabines et Fixations, épaisseur commune de 4.3 cm, hors des trajets."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cabines.002",
-      "Sol.002"
-     ],
-     "box": [
-      [
-       -2.587,
-       1.673,
+       -1.347,
+       1.588,
        -0.0063
       ],
       [
-       2.587,
-       2.847,
-       0.114
+       1.347,
+       2.862,
+       0.127
       ]
      ],
-     "reason": "Cabines.002 est posé sur Sol.002, emboîtement de 11.6 cm en hauteur."
+     "reason": "Cabines est posé sur Sol, emboîtement de 12.9 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabines",
+      "Équipement"
+     ],
+     "box": [
+      [
+       -1.327,
+       1.588,
+       1.853
+      ],
+      [
+       1.327,
+       1.602,
+       1.907
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabines et Équipement, épaisseur commune de 1.0 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -146,118 +76,417 @@
      ],
      "box": [
       [
-       -2.802,
-       1.2772,
-       2.3999
+       -1.258,
+       1.148,
+       2.2904
       ],
       [
-       2.802,
-       1.4002,
-       2.5958
+       0.668,
+       1.2843,
+       2.4146
       ]
      ],
-     "reason": "Assemblage fixe de Fixations et Toiture, épaisseur commune de 11.9 cm, hors des trajets."
+     "reason": "Assemblage fixe de Fixations et Toiture, épaisseur commune de 12.0 cm, hors des trajets."
     },
     {
      "kind": "joint",
      "objects": [
       "Fixations",
-      "enseigne.001"
+      "enseigne"
      ],
      "box": [
       [
-       -1.2881,
-       1.2565,
-       2.5089
+       -1.5137,
+       1.126,
+       1.847
       ],
       [
-       1.2881,
-       1.302,
-       2.5792
+       1.5137,
+       1.192,
+       2.357
       ]
      ],
-     "reason": "Assemblage fixe de Fixations et enseigne, épaisseur commune de 4.1 cm, hors des trajets."
+     "reason": "Assemblage fixe de Fixations et enseigne, épaisseur commune de 6.2 cm, hors des trajets."
     },
     {
      "kind": "joint",
      "objects": [
-      "Sol.002",
-      "jardiniere"
-     ],
-     "box": [
-      [
-       -0.434,
-       -2.372,
-       0.098
-      ],
-      [
-       0.434,
-       -1.916,
-       0.114
-      ]
-     ],
-     "reason": "jardiniere est posé sur Sol.002, emboîtement de 1.2 cm en hauteur."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Sol.002",
-      "jardiniere.002"
-     ],
-     "box": [
-      [
-       3.063,
-       -2.312,
-       -0.002
-      ],
-      [
-       3.837,
-       -1.888,
-       0.102
-      ]
-     ],
-     "reason": "jardiniere.002 est posé sur Sol.002, emboîtement de 10.0 cm en hauteur."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Sol.002",
+      "Fixations",
       "Équipement"
      ],
      "box": [
       [
-       2.476,
-       0.316,
-       0.098
+       -1.422,
+       1.198,
+       1.847
       ],
       [
-       3.822,
-       0.784,
-       0.114
+       1.422,
+       1.244,
+       1.882
       ]
      ],
-     "reason": "Équipement est posé sur Sol.002, emboîtement de 1.2 cm en hauteur."
+     "reason": "Assemblage fixe de Fixations et Équipement, épaisseur commune de 3.1 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Murs",
+      "Sol"
+     ],
+     "box": [
+      [
+       -1.5099,
+       1.708,
+       0.0437
+      ],
+      [
+       1.508,
+       2.942,
+       0.127
+      ]
+     ],
+     "reason": "Murs est posé sur Sol, emboîtement de 7.9 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol",
+      "Structure"
+     ],
+     "box": [
+      [
+       -1.2287,
+       -2.6255,
+       -0.009
+      ],
+      [
+       1.2167,
+       -0.7953,
+       0.162
+      ]
+     ],
+     "reason": "Structure est posé sur Sol, emboîtement de 16.7 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol",
+      "jardiniere"
+     ],
+     "box": [
+      [
+       -1.2245,
+       -0.0945,
+       0.093
+      ],
+      [
+       -0.7925,
+       0.4067,
+       0.107
+      ]
+     ],
+     "reason": "jardiniere est posé sur Sol, emboîtement de 1.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol",
+      "jardiniere.001"
+     ],
+     "box": [
+      [
+       1.0925,
+       -0.0945,
+       0.093
+      ],
+      [
+       1.2245,
+       0.4067,
+       0.107
+      ]
+     ],
+     "reason": "jardiniere.001 est posé sur Sol, emboîtement de 1.0 cm en hauteur."
     },
     {
      "kind": "joint",
      "objects": [
       "Toiture",
+      "enseigne"
+     ],
+     "box": [
+      [
+       -1.567,
+       1.123,
+       2.2471
+      ],
+      [
+       1.567,
+       1.192,
+       2.3722
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et enseigne, épaisseur commune de 6.5 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Toiture",
+    "enseigne"
+   ],
+   "open_materials": {
+    "Toiture": [
+     "VF pave_c"
+    ],
+    "enseigne": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "2": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.001",
+     "max_top": 0.162,
+     "reason": "Surface foulée par les visiteurs, haute de 16 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabines.001",
+      "Murs.001"
+     ],
+     "box": [
+      [
+       -1.997,
+       1.7026,
+       0.044
+      ],
+      [
+       1.982,
+       2.862,
+       2.399
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabines et Murs, épaisseur commune de 115.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabines.001",
+      "Sol.001"
+     ],
+     "box": [
+      [
+       -1.997,
+       1.588,
+       -0.0063
+      ],
+      [
+       1.997,
+       2.862,
+       0.127
+      ]
+     ],
+     "reason": "Cabines.001 est posé sur Sol.001, emboîtement de 12.9 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabines.001",
+      "Toiture.001"
+     ],
+     "box": [
+      [
+       -1.997,
+       1.553,
+       2.1201
+      ],
+      [
+       1.997,
+       2.862,
+       2.4091
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabines et Toiture, épaisseur commune de 28.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabines.001",
+      "Équipement.001"
+     ],
+     "box": [
+      [
+       -1.977,
+       1.588,
+       1.853
+      ],
+      [
+       1.977,
+       1.602,
+       1.907
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabines et Équipement, épaisseur commune de 1.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Murs.001",
+      "Sol.001"
+     ],
+     "box": [
+      [
+       -2.1655,
+       1.7026,
+       0.044
+      ],
+      [
+       2.1668,
+       2.946,
+       0.127
+      ]
+     ],
+     "reason": "Murs.001 est posé sur Sol.001, emboîtement de 7.9 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Murs.001",
+      "Toiture.001"
+     ],
+     "box": [
+      [
+       -2.1669,
+       1.843,
+       2.1201
+      ],
+      [
+       2.1666,
+       2.9252,
+       2.406
+      ]
+     ],
+     "reason": "Assemblage fixe de Murs et Toiture, épaisseur commune de 28.2 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.001",
+      "Structure.001"
+     ],
+     "box": [
+      [
+       -1.1731,
+       -2.6028,
+       -0.009
+      ],
+      [
+       1.2044,
+       -0.9747,
+       0.162
+      ]
+     ],
+     "reason": "Structure.001 est posé sur Sol.001, emboîtement de 16.7 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.001",
+      "jardiniere.002"
+     ],
+     "box": [
+      [
+       -2.0745,
+       -0.2945,
+       0.093
+      ],
+      [
+       -1.3925,
+       0.235,
+       0.107
+      ]
+     ],
+     "reason": "jardiniere.002 est posé sur Sol.001, emboîtement de 1.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.001",
+      "jardiniere.003"
+     ],
+     "box": [
+      [
+       1.3925,
+       -0.2945,
+       0.093
+      ],
+      [
+       2.0745,
+       0.235,
+       0.107
+      ]
+     ],
+     "reason": "jardiniere.003 est posé sur Sol.001, emboîtement de 1.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture.001",
       "enseigne.001"
      ],
      "box": [
       [
-       -1.2928,
-       1.2772,
-       2.468
+       -1.226,
+       1.003,
+       2.4551
       ],
       [
-       1.2929,
-       1.302,
-       2.5559
+       1.226,
+       1.072,
+       2.6022
       ]
      ],
-     "reason": "Assemblage fixe de Toiture et enseigne, épaisseur commune de 2.1 cm, hors des trajets."
+     "reason": "Assemblage fixe de Toiture et enseigne, épaisseur commune de 6.5 cm, hors des trajets."
     },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture.001",
+      "Équipement.001"
+     ],
+     "box": [
+      [
+       -2.072,
+       1.198,
+       1.8114
+      ],
+      [
+       2.072,
+       1.327,
+       1.907
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et Équipement, épaisseur commune de 9.2 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Toiture.001",
+    "enseigne.001"
+   ],
+   "open_materials": {
+    "Toiture.001": [
+     "VF creme",
+     "VF pave_c"
+    ],
+    "enseigne.001": [
+     "VF ivoire"
+    ]
+   }
+  },
+  "3": {
+   "exceptions": [
     {
      "kind": "joint",
      "objects": [
@@ -278,251 +507,290 @@
      ],
      "reason": "le buisson pousse dans sa jardinière",
      "manuel": true
+    },
+    {
+     "kind": "walkable",
+     "object": "Sol.002",
+     "max_top": 0.162,
+     "reason": "Surface foulée par les visiteurs, haute de 16 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabines.002",
+      "Murs.002"
+     ],
+     "box": [
+      [
+       -2.632,
+       1.708,
+       0.0437
+      ],
+      [
+       2.632,
+       2.862,
+       2.505
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabines et Murs, épaisseur commune de 115.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabines.002",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       -2.647,
+       1.5826,
+       -0.006
+      ],
+      [
+       2.647,
+       2.862,
+       0.127
+      ]
+     ],
+     "reason": "Cabines.002 est posé sur Sol.002, emboîtement de 12.9 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabines.002",
+      "Toiture.002"
+     ],
+     "box": [
+      [
+       -2.647,
+       1.553,
+       2.1965
+      ],
+      [
+       2.647,
+       2.862,
+       2.5091
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabines et Toiture, épaisseur commune de 30.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabines.002",
+      "Équipement.002"
+     ],
+     "box": [
+      [
+       -2.627,
+       1.588,
+       1.853
+      ],
+      [
+       2.627,
+       1.602,
+       1.907
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabines et Équipement, épaisseur commune de 1.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Murs.002",
+      "Sol.002"
+     ],
+     "box": [
+      [
+       -2.8169,
+       1.708,
+       0.0437
+      ],
+      [
+       2.819,
+       2.946,
+       0.127
+      ]
+     ],
+     "reason": "Murs.002 est posé sur Sol.002, emboîtement de 7.9 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Murs.002",
+      "Toiture.002"
+     ],
+     "box": [
+      [
+       -2.8169,
+       1.843,
+       2.1965
+      ],
+      [
+       2.8177,
+       2.964,
+       2.5091
+      ]
+     ],
+     "reason": "Assemblage fixe de Murs et Toiture, épaisseur commune de 30.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.002",
+      "Structure.002"
+     ],
+     "box": [
+      [
+       -1.2271,
+       -2.5643,
+       -0.009
+      ],
+      [
+       1.1802,
+       -1.2381,
+       0.162
+      ]
+     ],
+     "reason": "Structure.002 est posé sur Sol.002, emboîtement de 16.7 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.002",
+      "buisson.004"
+     ],
+     "box": [
+      [
+       -3.302,
+       1.3251,
+       -0.0092
+      ],
+      [
+       -2.8538,
+       2.0151,
+       0.1107
+      ]
+     ],
+     "reason": "buisson.004 est posé sur Sol.002, emboîtement de 11.6 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.002",
+      "jardiniere.004"
+     ],
+     "box": [
+      [
+       -2.9245,
+       -0.4945,
+       0.093
+      ],
+      [
+       -2.0425,
+       0.0316,
+       0.107
+      ]
+     ],
+     "reason": "jardiniere.004 est posé sur Sol.002, emboîtement de 1.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.002",
+      "jardiniere.005"
+     ],
+     "box": [
+      [
+       2.0425,
+       -0.4945,
+       0.093
+      ],
+      [
+       3.1575,
+       0.0316,
+       0.107
+      ]
+     ],
+     "reason": "jardiniere.005 est posé sur Sol.002, emboîtement de 1.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.002",
+      "Équipement.002"
+     ],
+     "box": [
+      [
+       2.4209,
+       0.323,
+       0.098
+      ],
+      [
+       3.6945,
+       0.7813,
+       0.1113
+      ]
+     ],
+     "reason": "Équipement.002 est posé sur Sol.002, emboîtement de 0.9 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture.002",
+      "enseigne.002"
+     ],
+     "box": [
+      [
+       -1.629,
+       1.003,
+       2.5704
+      ],
+      [
+       1.629,
+       1.072,
+       2.7022
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et enseigne, épaisseur commune de 6.5 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture.002",
+      "Équipement.002"
+     ],
+     "box": [
+      [
+       -2.722,
+       1.198,
+       1.8711
+      ],
+      [
+       2.722,
+       1.2435,
+       1.882
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et Équipement, épaisseur commune de 0.7 cm, hors des trajets."
     }
    ],
    "nappes": [
-    "Sol.002",
-    "enseigne.001"
+    "Toiture.002",
+    "enseigne.002"
    ],
    "open_materials": {
-    "Sol.002": [
-     "VF beton",
-     "VF gravier2",
-     "VF sable"
+    "Toiture.002": [
+     "VF creme",
+     "VF pave_c"
     ],
-    "enseigne.001": [
+    "enseigne.002": [
      "VF ivoire"
     ]
    }
   },
   "4": {
    "exceptions": [
-    {
-     "kind": "walkable",
-     "object": "Sol.003",
-     "max_top": 0.114,
-     "reason": "Surface foulée par les visiteurs, haute de 11 cm. Le contrôle des pieds reste actif."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cabines.003",
-      "Fixations.001"
-     ],
-     "box": [
-      [
-       -3.7086,
-       -0.587,
-       2.4667
-      ],
-      [
-       -2.9969,
-       -0.5446,
-       2.499
-      ]
-     ],
-     "reason": "Assemblage fixe de Cabines et Fixations, épaisseur commune de 2.8 cm, hors des trajets."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Cabines.003",
-      "Sol.003"
-     ],
-     "box": [
-      [
-       -3.747,
-       -0.587,
-       -0.0063
-      ],
-      [
-       3.237,
-       2.847,
-       0.114
-      ]
-     ],
-     "reason": "Cabines.003 est posé sur Sol.003, emboîtement de 11.6 cm en hauteur."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Fixations.001",
-      "Toiture.001"
-     ],
-     "box": [
-      [
-       -3.708,
-       -0.602,
-       2.548
-      ],
-      [
-       1.3031,
-       1.3331,
-       2.692
-      ]
-     ],
-     "reason": "Assemblage fixe de Fixations et Toiture, épaisseur commune de 14.0 cm, hors des trajets."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Fixations.001",
-      "enseigne.002"
-     ],
-     "box": [
-      [
-       -1.2876,
-       1.2669,
-       2.6613
-      ],
-      [
-       1.2876,
-       1.302,
-       2.732
-      ]
-     ],
-     "reason": "Assemblage fixe de Fixations et enseigne, épaisseur commune de 3.1 cm, hors des trajets."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Sol.003",
-      "jardiniere.003"
-     ],
-     "box": [
-      [
-       -0.434,
-       -2.372,
-       0.098
-      ],
-      [
-       0.434,
-       -1.916,
-       0.114
-      ]
-     ],
-     "reason": "jardiniere.003 est posé sur Sol.003, emboîtement de 1.2 cm en hauteur."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Sol.003",
-      "jardiniere.004"
-     ],
-     "box": [
-      [
-       -3.837,
-       -2.312,
-       -0.002
-      ],
-      [
-       -3.063,
-       -1.888,
-       0.102
-      ]
-     ],
-     "reason": "jardiniere.004 est posé sur Sol.003, emboîtement de 10.0 cm en hauteur."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Sol.003",
-      "jardiniere.005"
-     ],
-     "box": [
-      [
-       3.063,
-       -2.312,
-       -0.002
-      ],
-      [
-       3.837,
-       -1.888,
-       0.102
-      ]
-     ],
-     "reason": "jardiniere.005 est posé sur Sol.003, emboîtement de 10.0 cm en hauteur."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Sol.003",
-      "lampadaire"
-     ],
-     "box": [
-      [
-       -3.012,
-       -2.492,
-       -0.005
-      ],
-      [
-       -2.788,
-       -2.268,
-       0.102
-      ]
-     ],
-     "reason": "lampadaire est posé sur Sol.003, emboîtement de 10.3 cm en hauteur."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Sol.003",
-      "lampadaire.001"
-     ],
-     "box": [
-      [
-       2.788,
-       -2.492,
-       -0.005
-      ],
-      [
-       3.012,
-       -2.268,
-       0.102
-      ]
-     ],
-     "reason": "lampadaire.001 est posé sur Sol.003, emboîtement de 10.3 cm en hauteur."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Sol.003",
-      "Équipement.001"
-     ],
-     "box": [
-      [
-       2.476,
-       0.316,
-       0.098
-      ],
-      [
-       3.822,
-       0.784,
-       0.114
-      ]
-     ],
-     "reason": "Équipement.001 est posé sur Sol.003, emboîtement de 1.2 cm en hauteur."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Toiture.001",
-      "enseigne.002"
-     ],
-     "box": [
-      [
-       -1.302,
-       1.242,
-       2.548
-      ],
-      [
-       1.302,
-       1.302,
-       2.732
-      ]
-     ],
-     "reason": "Assemblage fixe de Toiture et enseigne, épaisseur commune de 5.6 cm, hors des trajets."
-    },
     {
      "kind": "joint",
      "objects": [
@@ -543,114 +811,178 @@
      ],
      "reason": "le buisson pousse dans sa jardinière",
      "manuel": true
-    }
-   ],
-   "nappes": [
-    "Sol.003",
-    "Toiture.001",
-    "enseigne.002"
-   ],
-   "open_materials": {
-    "Sol.003": [
-     "VF beton",
-     "VF gravier2",
-     "VF sable"
-    ],
-    "Toiture.001": [
-     "VF verre"
-    ],
-    "enseigne.002": [
-     "VF ivoire"
-    ]
-   }
-  },
-  "5": {
-   "exceptions": [
+    },
     {
      "kind": "walkable",
      "object": "Sol.004",
-     "max_top": 0.114,
-     "reason": "Surface foulée par les visiteurs, haute de 11 cm. Le contrôle des pieds reste actif."
+     "max_top": 0.127,
+     "reason": "Surface foulée par les visiteurs, haute de 12 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "ground",
+     "object": "Sol.003",
+     "max_depth": 0.0133,
+     "reason": "Pied ancré de 1.1 cm dans le terrain, sans vide visible sous la pièce."
     },
     {
      "kind": "joint",
      "objects": [
-      "Cabines.004",
-      "Fixations.002"
+      "Cabines.003",
+      "Murs.003"
      ],
      "box": [
       [
-       -3.7086,
-       -1.887,
-       2.5667
+       -3.2904,
+       1.7032,
+       0.0437
       ],
       [
-       -2.9969,
-       -1.8446,
-       2.5987
+       3.297,
+       2.862,
+       2.602
       ]
      ],
-     "reason": "Assemblage fixe de Cabines et Fixations, épaisseur commune de 2.8 cm, hors des trajets."
+     "reason": "Assemblage fixe de Cabines et Murs, épaisseur commune de 115.5 cm, hors des trajets."
     },
     {
      "kind": "joint",
      "objects": [
-      "Cabines.004",
+      "Cabines.003",
       "Sol.004"
      ],
      "box": [
       [
-       -3.747,
-       -1.887,
+       -3.762,
+       -0.647,
        -0.0063
       ],
       [
-       3.747,
-       2.847,
-       0.114
+       3.297,
+       2.862,
+       0.127
       ]
      ],
-     "reason": "Cabines.004 est posé sur Sol.004, emboîtement de 11.6 cm en hauteur."
+     "reason": "Cabines.003 est posé sur Sol.004, emboîtement de 12.9 cm en hauteur."
     },
     {
      "kind": "joint",
      "objects": [
-      "Fixations.002",
-      "Toiture.002"
+      "Cabines.003",
+      "Toiture.003"
      ],
      "box": [
       [
-       -3.708,
-       -1.902,
-       2.558
+       -3.752,
+       -0.647,
+       2.2728
       ],
       [
-       1.3034,
-       1.1231,
-       2.6897
+       3.297,
+       2.862,
+       2.6091
       ]
      ],
-     "reason": "Assemblage fixe de Fixations et Toiture, épaisseur commune de 12.8 cm, hors des trajets."
+     "reason": "Assemblage fixe de Cabines et Toiture, épaisseur commune de 33.2 cm, hors des trajets."
     },
     {
      "kind": "joint",
      "objects": [
-      "Fixations.002",
-      "enseigne.003"
+      "Cabines.003",
+      "Équipement.003"
      ],
      "box": [
       [
-       -1.302,
-       1.0569,
-       2.5273
+       -3.277,
+       1.588,
+       1.853
       ],
       [
-       1.302,
-       1.122,
-       2.572
+       3.277,
+       1.602,
+       1.907
       ]
      ],
-     "reason": "Assemblage fixe de Fixations et enseigne, épaisseur commune de 4.1 cm, hors des trajets."
+     "reason": "Assemblage fixe de Cabines et Équipement, épaisseur commune de 1.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Murs.003",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       -3.4669,
+       1.7032,
+       0.0437
+      ],
+      [
+       3.469,
+       2.946,
+       0.127
+      ]
+     ],
+     "reason": "Murs.003 est posé sur Sol.004, emboîtement de 7.9 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Murs.003",
+      "Toiture.003"
+     ],
+     "box": [
+      [
+       -3.4669,
+       1.843,
+       2.2728
+      ],
+      [
+       3.4677,
+       2.9636,
+       2.606
+      ]
+     ],
+     "reason": "Assemblage fixe de Murs et Toiture, épaisseur commune de 32.9 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.003",
+      "Sol.004"
+     ],
+     "box": [
+      [
+       -0.952,
+       -2.252,
+       -0.01
+      ],
+      [
+       0.952,
+       -1.448,
+       0.107
+      ]
+     ],
+     "reason": "Sol.003 est posé sur Sol.004, emboîtement de 11.3 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.003",
+      "Équipement.003"
+     ],
+     "box": [
+      [
+       -0.8825,
+       -2.2461,
+       -0.01
+      ],
+      [
+       0.8057,
+       -1.448,
+       0.162
+      ]
+     ],
+     "reason": "Assemblage fixe de Sol et Équipement, épaisseur commune de 16.8 cm, hors des trajets."
     },
     {
      "kind": "joint",
@@ -660,17 +992,17 @@
      ],
      "box": [
       [
-       -0.434,
-       -2.372,
-       0.098
+       -3.4745,
+       -2.3445,
+       0.093
       ],
       [
-       0.434,
-       -1.916,
-       0.114
+       -2.6925,
+       -1.8188,
+       0.107
       ]
      ],
-     "reason": "jardiniere.006 est posé sur Sol.004, emboîtement de 1.2 cm en hauteur."
+     "reason": "jardiniere.006 est posé sur Sol.004, emboîtement de 1.0 cm en hauteur."
     },
     {
      "kind": "joint",
@@ -680,37 +1012,17 @@
      ],
      "box": [
       [
-       -3.837,
-       -2.312,
-       -0.002
+       2.6925,
+       -2.3445,
+       0.093
       ],
       [
-       -3.063,
-       -1.888,
-       0.102
+       3.4745,
+       -1.8188,
+       0.107
       ]
      ],
-     "reason": "jardiniere.007 est posé sur Sol.004, emboîtement de 10.0 cm en hauteur."
-    },
-    {
-     "kind": "joint",
-     "objects": [
-      "Sol.004",
-      "jardiniere.008"
-     ],
-     "box": [
-      [
-       3.063,
-       -2.312,
-       -0.002
-      ],
-      [
-       3.837,
-       -1.888,
-       0.102
-      ]
-     ],
-     "reason": "jardiniere.008 est posé sur Sol.004, emboîtement de 10.0 cm en hauteur."
+     "reason": "jardiniere.007 est posé sur Sol.004, emboîtement de 1.0 cm en hauteur."
     },
     {
      "kind": "joint",
@@ -720,17 +1032,17 @@
      ],
      "box": [
       [
-       -3.012,
-       -2.492,
-       -0.005
+       -3.6386,
+       -2.502,
+       -0.0053
       ],
       [
-       -2.788,
-       -2.268,
-       0.114
+       -3.3446,
+       -2.3858,
+       0.072
       ]
      ],
-     "reason": "lampadaire.002 est posé sur Sol.004, emboîtement de 11.5 cm en hauteur."
+     "reason": "lampadaire.002 est posé sur Sol.004, emboîtement de 7.3 cm en hauteur."
     },
     {
      "kind": "joint",
@@ -740,56 +1052,359 @@
      ],
      "box": [
       [
-       2.788,
-       -2.492,
-       -0.005
+       3.3446,
+       -2.502,
+       -0.0053
       ],
       [
-       3.012,
-       -2.268,
-       0.114
+       3.6386,
+       -2.3858,
+       0.072
       ]
      ],
-     "reason": "lampadaire.003 est posé sur Sol.004, emboîtement de 11.5 cm en hauteur."
+     "reason": "lampadaire.003 est posé sur Sol.004, emboîtement de 7.3 cm en hauteur."
     },
     {
      "kind": "joint",
      "objects": [
-      "Toiture.002",
+      "Sol.004",
+      "Équipement.003"
+     ],
+     "box": [
+      [
+       -0.8723,
+       -2.2464,
+       -0.01
+      ],
+      [
+       3.6945,
+       0.777,
+       0.107
+      ]
+     ],
+     "reason": "Équipement.003 est posé sur Sol.004, emboîtement de 11.3 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture.003",
       "enseigne.003"
      ],
      "box": [
       [
-       -1.282,
-       1.068,
-       2.558
+       -1.837,
+       1.003,
+       2.698
       ],
       [
-       1.282,
-       1.102,
-       2.572
+       1.837,
+       1.072,
+       2.8022
       ]
      ],
-     "reason": "Assemblage fixe de Toiture et enseigne, épaisseur commune de 1.0 cm, hors des trajets."
+     "reason": "Assemblage fixe de Toiture et enseigne, épaisseur commune de 6.5 cm, hors des trajets."
     }
    ],
    "nappes": [
-    "Sol.004",
-    "Toiture.002",
+    "Toiture.003",
     "enseigne.003"
    ],
    "open_materials": {
-    "Sol.004": [
-     "VF beton",
-     "VF gravier2",
-     "VF sable"
-    ],
-    "Toiture.002": [
-     "VF corail",
-     "VF or_"
+    "Toiture.003": [
+     "VF creme",
+     "VF pave_c"
     ],
     "enseigne.003": [
-     "VF ivoire"
+     "VF lueur"
+    ]
+   }
+  },
+  "5": {
+   "exceptions": [
+    {
+     "kind": "walkable",
+     "object": "Sol.006",
+     "max_top": 0.127,
+     "reason": "Surface foulée par les visiteurs, haute de 12 cm. Le contrôle des pieds reste actif."
+    },
+    {
+     "kind": "ground",
+     "object": "Sol.005",
+     "max_depth": 0.0133,
+     "reason": "Pied ancré de 1.1 cm dans le terrain, sans vide visible sous la pièce."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabines.004",
+      "Murs.004"
+     ],
+     "box": [
+      [
+       -3.282,
+       1.7039,
+       0.044
+      ],
+      [
+       3.2913,
+       2.862,
+       2.702
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabines et Murs, épaisseur commune de 115.4 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabines.004",
+      "Sol.006"
+     ],
+     "box": [
+      [
+       -3.762,
+       -1.947,
+       -0.0063
+      ],
+      [
+       3.762,
+       2.862,
+       0.127
+      ]
+     ],
+     "reason": "Cabines.004 est posé sur Sol.006, emboîtement de 12.9 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabines.004",
+      "Toiture.004"
+     ],
+     "box": [
+      [
+       -3.762,
+       -1.947,
+       2.3489
+      ],
+      [
+       3.762,
+       2.862,
+       2.7091
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabines et Toiture, épaisseur commune de 35.6 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Cabines.004",
+      "Équipement.004"
+     ],
+     "box": [
+      [
+       -3.277,
+       1.588,
+       1.853
+      ],
+      [
+       3.277,
+       1.602,
+       1.907
+      ]
+     ],
+     "reason": "Assemblage fixe de Cabines et Équipement, épaisseur commune de 1.0 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Murs.004",
+      "Sol.006"
+     ],
+     "box": [
+      [
+       -3.4672,
+       1.7039,
+       0.044
+      ],
+      [
+       3.4683,
+       2.942,
+       0.127
+      ]
+     ],
+     "reason": "Murs.004 est posé sur Sol.006, emboîtement de 7.9 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Murs.004",
+      "Toiture.004"
+     ],
+     "box": [
+      [
+       -3.4672,
+       1.843,
+       2.3489
+      ],
+      [
+       3.4683,
+       2.9633,
+       2.7057
+      ]
+     ],
+     "reason": "Assemblage fixe de Murs et Toiture, épaisseur commune de 35.3 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.005",
+      "Sol.006"
+     ],
+     "box": [
+      [
+       -0.952,
+       -2.252,
+       -0.01
+      ],
+      [
+       0.952,
+       -1.448,
+       0.107
+      ]
+     ],
+     "reason": "Sol.005 est posé sur Sol.006, emboîtement de 11.3 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.005",
+      "Équipement.004"
+     ],
+     "box": [
+      [
+       -0.8907,
+       -2.2053,
+       -0.01
+      ],
+      [
+       0.9131,
+       -1.487,
+       0.162
+      ]
+     ],
+     "reason": "Assemblage fixe de Sol et Équipement, épaisseur commune de 16.8 cm, hors des trajets."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.006",
+      "jardiniere.008"
+     ],
+     "box": [
+      [
+       2.6925,
+       -2.3445,
+       0.093
+      ],
+      [
+       3.4745,
+       -1.815,
+       0.107
+      ]
+     ],
+     "reason": "jardiniere.008 est posé sur Sol.006, emboîtement de 1.0 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.006",
+      "lampadaire.004"
+     ],
+     "box": [
+      [
+       -3.6386,
+       -2.502,
+       -0.0053
+      ],
+      [
+       -3.3446,
+       -2.3858,
+       0.072
+      ]
+     ],
+     "reason": "lampadaire.004 est posé sur Sol.006, emboîtement de 7.3 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.006",
+      "lampadaire.005"
+     ],
+     "box": [
+      [
+       3.3446,
+       -2.502,
+       -0.0053
+      ],
+      [
+       3.6386,
+       -2.3858,
+       0.072
+      ]
+     ],
+     "reason": "lampadaire.005 est posé sur Sol.006, emboîtement de 7.3 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Sol.006",
+      "Équipement.004"
+     ],
+     "box": [
+      [
+       -0.8907,
+       -2.2026,
+       -0.01
+      ],
+      [
+       0.909,
+       -1.4885,
+       0.107
+      ]
+     ],
+     "reason": "Équipement.004 est posé sur Sol.006, emboîtement de 11.3 cm en hauteur."
+    },
+    {
+     "kind": "joint",
+     "objects": [
+      "Toiture.004",
+      "enseigne.004"
+     ],
+     "box": [
+      [
+       -1.837,
+       1.003,
+       2.798
+      ],
+      [
+       1.837,
+       1.072,
+       2.9022
+      ]
+     ],
+     "reason": "Assemblage fixe de Toiture et enseigne, épaisseur commune de 6.5 cm, hors des trajets."
+    }
+   ],
+   "nappes": [
+    "Toiture.004",
+    "enseigne.004"
+   ],
+   "open_materials": {
+    "Toiture.004": [
+     "VF creme",
+     "VF pave_c"
+    ],
+    "enseigne.004": [
+     "VF lueur"
     ]
    }
   }

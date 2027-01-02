@@ -35,18 +35,19 @@
         const way = this.network.path(site.facilities[this.gate].leave, f.door, site.zones.length);
         if (way) this.reach = Math.max(this.reach, way.length * .5);
       }
+      this.closed = false;                         // entrées fermées : plus personne n'arrive, chacun finit sa visite
       this.pave();
       this.restore();
       this.survey();
-      if (!saved) this.warm();
     }
 
     static fresh(site) {
       return {
         schema: site.schema, site: site.id, tick: 0, coins: site.startingCoins, earned: 0, lastUtc: 0, ticket: 0, nextVisitor: 0, nextCar: 0,
         served: 0, trees: 0, lost: 0, full: 0, season: 0, zones: 1, goal: 0, parkingLevel: 1, shuttleLevel: 1, parkingAt: 0, shuttleAt: 0,
-        nextCarAt: HZ / 2, boostThrough: 0, seed: 2463534242, rating: .45, hint: 0, name: '',
+        nextCarAt: 0, boostThrough: 0, seed: 2463534242, rating: .45, hint: 0, name: '',
         coachArrival: 0, coachEnd: 0, nextPassenger: 0, delivered: 0, returned: 0,
+        opening: true, openedAt: 0, carAt: 0, turnover: 0, busTurn: 0, busLoad: 0, busSkips: true, nextBusArrival: Session.BUS_GAP,
         income: new Array(BUCKETS).fill(0), wallet: new T.Wallet(), visitors: [], cars: [],
         facilities: site.facilities.map(f => ({
           id: f.id, level: f.openLevel, speed: 1, fare: 1, served: 0, finishAt: 0, readyAt: 0, boardAt: 0, runUntil: 0, lanes: [],
@@ -61,30 +62,7 @@
     }
     write() { return JSON.stringify(this.state, (k, v) => k[0] === '_' ? undefined : v); }
 
-    // La mise en place de la foule n'est pas du temps joué : ni bonus consommé, ni objectif, ni son. Elle se prolonge
-    // jusqu'à une première image vivante : un visiteur qui coupe son sapin et une voiture qui roule, ensemble.
-    warm() {
-      const s = this.state, left = this.boostLeft;
-      s.boostThrough = 0;
-      this.warming = true;
-      for (let i = this.site.warmSeconds * HZ; i > 0; i--) this.step();
-      for (let i = 180 * HZ; i > 0 && !this.lively(); i--) this.step();
-      this.warming = false;
-      s.boostThrough = left === 0 ? 0 : s.tick + left;
-      s.coins = this.site.startingCoins;
-      s.earned = s.served = s.trees = s.goal = s.full = s.lost = 0;
-      s.income.fill(0);
-      for (const f of s.facilities) { f.served = 0; f.sales.fill(0); }
-    }
-
-    // Vrai si, pendant les trois prochaines secondes, une activité tourne et une voiture roule devant l'entrée.
-    lively() {
-      const s = this.state, end = s.tick + 3 * HZ;
-      if (!s.visitors.some(v => v.phase === 'usage' && v.goal !== this.gate && v.until > end)) return false;
-      const seen = (c, tick) => { const x = this.carPose(c, tick * STEP).at.x; return x > -12 && x < 8; };
-      return s.cars.some(c => c.phase !== 'garee' && c.until > end && seen(c, s.tick) && seen(c, s.tick + HZ) && seen(c, s.tick + 2 * HZ) && seen(c, end));
-    }
-
+    // Une partie neuve et un nouvel hiver ouvrent prêts et vides : rien n'est joué d'avance, la première voiture est déjà en route.
     // Tout construit et amélioré, pour regarder la fin du jeu. N'est jamais enregistré.
     static complete(site, seconds) {
       const s = Session.fresh(site);
@@ -143,7 +121,7 @@
       return (x & 0xffffff) / 0x1000000;
     }
     on(f) { this.listeners.push(f); }
-    raise(kind, index, more) { if (this.warming) return; const e = Object.assign({ kind, index }, more); for (const f of this.listeners) f(e); }
+    raise(kind, index, more) { const e = Object.assign({ kind, index }, more); for (const f of this.listeners) f(e); }
     get tick() { return this.state.tick; }
 
     step() {
@@ -162,7 +140,6 @@
       let keep = 0;
       for (let i = 0; i < all.length; i++) { const v = all[i]; if (this.advance(v)) all[keep++] = v; }
       all.length = keep;
-      if (this.warming) return;
       if (s.tick % HZ === 0) this.goals();
       if (s.tick % (120 * HZ) === 0) s.wallet.sampleIncome(Math.floor(this.incomePerMinute), this.minuteFloor);
     }
@@ -229,16 +206,14 @@
       s.wallet.queue = 0;
       Object.assign(s, {
         coachArrival: 0, coachEnd: 0, nextPassenger: 0, delivered: 0, returned: 0, season: s.season + 1, coins: fresh.coins, facilities: fresh.facilities,
-        zones: 1, parkingLevel: 1, shuttleLevel: 1, parkingAt: 0, shuttleAt: 0, nextCarAt: s.tick + HZ
+        zones: 1, parkingLevel: 1, shuttleLevel: 1, parkingAt: 0, shuttleAt: 0, nextCarAt: s.tick,
+        opening: true, openedAt: s.nextCar, turnover: 0, busTurn: 0, busLoad: 0, busSkips: true, nextBusArrival: s.tick + Session.BUS_GAP
       });
       this.offered = null;                         // un prix montré l'hiver passé ne vaut plus
       s.visitors.length = s.cars.length = 0;
       s.income.fill(0);
       this.restore();
       this.survey();
-      const keep = { served: s.served, trees: s.trees, goal: s.goal, earned: s.earned };
-      this.warm();
-      Object.assign(s, keep);
       s.wallet.queue = pending;
       this.raise('saison', s.season);
       return true;
@@ -315,7 +290,7 @@
       const away = new Map();
       this.carById = new Map();
       for (const c of s.cars) {
-        need(c && c.stall >= 0 && this.lot(s.parkingLevel).has(c.stall) && !away.has(c.id), 'voiture');
+        need(c && this.stalls.has(c.stall) && !away.has(c.id), 'voiture');     // une place ouverte dans l'ancien ordre sert jusqu'au départ de sa voiture
         away.set(c.id, 0);
         this.carById.set(c.id, c);
       }
@@ -325,10 +300,12 @@
         need(v && v.from >= 0 && v.from < N && v.to >= 0 && v.to < N && v.goal >= WELCOME && v.goal < this.lines.length && v.next >= -1 && v.next < this.lines.length, 'visiteur');
         need(v.epoch >= 1 && v.epoch <= site.zones.length && this.network.path(v.from, v.to, v.epoch), 'trajet');
         need(v.along >= 0 && v.car >= EXCURSION, 'position');
+        if (v.born === undefined) v.born = s.tick;             // partie d'avant les visites bornées : leur temps commence maintenant
         v._before = v.along;
         v._side = Session.side(v.id);
         if (v.car === EXCURSION) { passengers++; need(v.phase !== 'navette', 'quai de retour'); }
         if (v.car >= 0) { need(away.has(v.car), 'voiture du visiteur'); away.set(v.car, away.get(v.car) + 1); }
+        if (v.phase === 'retrait') need(v.goal >= 0 && v.leaving, 'file quittée');
         need(v.phase !== 'trottoir' && v.phase !== 'parking' || v.car >= 0, 'piéton du parking');
         if (v.phase === 'trottoir') this.waiting.push(v);
         if (v.next >= 0) { need(s.facilities[v.next].level > 0, 'place promise'); this.reserved[v.next]++; }
@@ -348,10 +325,24 @@
       if (s.coachArrival > 0) need(s.wallet.queue + s.delivered === T.Wallet.K.CoachSize, 'excursion');
       else need(s.coachEnd === 0 && passengers === 0, 'retour du traîneau');
       for (const c of s.cars) c.away = away.get(c.id);   // la voiture attend ceux qui l'ont vraiment quittée
+      this.upgrade();
       const order = (a, b) => a.ticket - b.ticket;
       for (const l of this.lines) l.sort(order);
       this.waiting.sort(order);
       this.rates.length = 0;
+    }
+
+    // Une partie d'avant le 1er janvier 2027 n'a ni fin de visite ni navette décidée à chaque tour. Ceux qui sont là gardent leur place
+    // et reçoivent une fin échelonnée ; la navette déjà en route finit son arrêt comme elle l'avait commencé.
+    upgrade() {
+      const s = this.state;
+      for (const c of s.cars) if (c.homeAt === undefined) { c.wants = 0; c.homeAt = c.phase === 'garee' ? Math.max(c.since + ticks(this.budget(c.id)), s.tick + ticks(30 + c.id * 37 % 36 * 4)) : 0; }
+      if (s.opening !== undefined) return;
+      // L'arrêt dure plus longtemps qu'avant : la navette à quai ou en route vers l'ouest garde son heure de départ.
+      const bus = this.shuttleSpec, t = s.tick - s.shuttleAt, period = ticks(bus.shuttleSeconds);
+      if (bus.shuttleSeats > 0 && t >= 0 && t % period < period - ticks(this.busIn.seconds))
+        s.shuttleAt -= ticks(this.stay(bus)) - ticks(Math.max(3.5, [0, 4, 6, 6, 8, 8, 10, 10, 12, 12][s.shuttleLevel - 1] * .6 + 1.2));
+      Object.assign(s, { opening: false, openedAt: 0, carAt: s.tick, turnover: 0, busTurn: this.turn(s.tick), busLoad: this.shuttleSpec.shuttleSeats, busSkips: false, nextBusArrival: s.tick + Session.BUS_GAP });
     }
 
     // ---------------------------------------------------------------- un chemin existe quand quelqu'un a une raison d'y marcher
@@ -389,6 +380,7 @@
 
     static side(id) { return ((id * 37 % 11) / 10 - .5) * .9 + .32; }
   }
+  Session.BUS_GAP = 180 * HZ;                      // la navette dépose au plus une fois toutes les trois minutes
   Object.assign(Session, { HZ, BUCKETS, BUCKET, STEP, PITCH, DEPART, STROLL, WELCOME, EXCURSION, TRAVEL, ticks, clamp });
   T.Session = Session;
 })();

@@ -14,6 +14,8 @@
   // Circulation. Un véhicule est une suite de disques : rayon, puis distance du centre au disque de tête.
   const GABARIT = { car: [1.2, 3.8], camion: [1.05, 1.9], tele: [1.05, 1.5] }, AUTO = [.9, 1.2], MAILLE = .9, JEU = .15, FAMILLE = .6;
   const PATIENCE_AUTO = 12 * HZ, PATIENCE_PIED = 20 * HZ;   // au-delà, on passe avant ceux qui ne sont pas encore engagés
+  const PATIENCE = c => 95 + c.air % 31;            // secondes de file acceptées : propres à chaque famille, fixées à son arrivée
+  const PORTE = 18, ENTREE = -50;                    // pas pour fermer la portière ; d'où arrive la toute première voiture
   const ticks = s => Math.max(1, Math.round(s * HZ));
   const inverse = p => { const r = []; for (let i = p.length - 2; i >= 0; i -= 2) r.push(p[i], p[i + 1]); return r; };
   const o = {};
@@ -25,7 +27,7 @@
       this.ecouteurs = [];
       this.illimite = false; this.vitrine = false;
       this.offert = null; this.circulation();
-      if (etat) this.verifier(); else this.chauffer();
+      if (etat) this.verifier(); else this.preparer();
       this.compter();
     }
 
@@ -33,7 +35,7 @@
       const e = {
         schema: S.schema, site: S.id, nom: '', tic: 0, pieces: S.depart, gagne: 0, vu: 0, numero: 1, graine: 2463534242,
         ventes: 0, visites: 0, perdus: 0, complets: 0, ville: 0, quartiers: 1, objectif: 0, parking: 1, parkingFin: 0,
-        note: .5, equipe: 1, honoraires: 1, boost: 0, prochaine: 10, passage: 90, revenus: new Array(TRANCHES).fill(0),
+        note: .5, equipe: 1, honoraires: 1, boost: 0, prochaine: 8, passage: 360, revenus: new Array(TRANCHES).fill(0),
         lieux: S.lieux.map(l => ({ id: l.id, niveau: l.ouvert ? 1 : 0, a: 1, b: 1, fin: 0, debut: 0, ventes: 0, recettes: 0 })),
         unites: S.lieux.map(l => l.role === 'bien' && l.ouvert ? l.niveaux[0] : null).map(n => n ? Array.from({ length: n.places }, () => Session.unite()) : []),
         clients: [], agents: [], vehicules: [], bureaux: [{ agent: 0, client: 0 }], signatures: [0], car: null,
@@ -43,23 +45,17 @@
     }
     static unite() { return { e: 'libre', client: 0, depuis: 0, fin: 0, camion: 0 }; }
 
-    // Une ville ouvre avec ses premiers clients déjà en route.
-    chauffer() {
-      const e = this.e, but = e.quartiers > 1 ? 150 : S.chauffe;
-      this.embaucher(); this.muet = true;
-      for (let i = but * HZ; i > 0; i--) this.pas();
-      if (!this.vitrine) for (let i = 600 * HZ; i > 0 && !this.vivante(); i--) this.pas();
-      this.muet = false;
-      if (!this.vitrine) Object.assign(e, { pieces: S.depart, gagne: 0, ventes: 0, visites: 0, perdus: 0, complets: 0, objectif: 0, note: .5 });
-      e.revenus.fill(0);
-      for (const l of e.lieux) l.ventes = l.recettes = 0;
+    // Une ville neuve ouvre prête et vide : la conseillère est à son bureau, personne n'est encore arrivé.
+    preparer() {
+      const e = this.e; this.embaucher(); this.flotte();
+      const a = e.agents[0], w = BUREAU(0); a.ph = 'bureau'; a.bureau = 0; a.x = w.x; a.z = w.z; e.bureaux[0].agent = a.id;
     }
-
-    // La première image montre une activité commencée et un véhicule qui roule devant l'agence, pour deux secondes au moins.
-    vivante() {
-      const e = this.e, t = e.tic;
-      return e.clients.some(c => (c.ph === 'bureau' || c.ph === 'visite' || c.ph === 'signe') && t - c.depuis > 15 && c.jusqua - t > 2 * HZ)
-        && e.vehicules.some(v => v.ph === 'route' && !v.pret && v.v > 2.5 && Math.abs(v.x) < 13 && Math.abs(v.x + v.dx * v.v * 1.5) < 13 && v.z > 8 && v.z < 30);
+    // La vitrine « tout au maximum » montre au contraire une ville déjà pleine de monde.
+    peupler() {
+      const e = this.e; this.embaucher(); this.muet = true;
+      for (let i = 150 * HZ; i > 0; i--) this.pas();
+      this.muet = false; e.revenus.fill(0);
+      for (const l of e.lieux) l.ventes = l.recettes = 0;
     }
 
     // Tout construit, pour regarder la fin du jeu. Jamais enregistré.
@@ -75,7 +71,7 @@
       e.bureaux = Array.from({ length: 5 }, () => ({ agent: 0, client: 0 })); e.signatures = [0, 0, 0, 0, 0];
       const s = Object.create(Session.prototype);
       Object.assign(s, { e, ecouteurs: [], illimite: true, vitrine: true, offert: null }); s.circulation();
-      s.flotte(); s.chauffer(); s.compter();
+      s.flotte(); s.peupler(); s.compter();
       return s;
     }
 
@@ -152,8 +148,8 @@
         e.passage = e.tic + (libre ? ticks(5 + this.hasard() * 11) : HZ);
       }
       if (e.tic < e.prochaine) return;
-      e.prochaine = e.tic + ticks(60 / this.demande * (.65 + .7 * this.hasard()));
-      const place = this.placeLibre();
+      const place = this.placeLibre(), presque = this.garees() >= S.parking.places[e.parking - 1] * .8;      // presque plein : on vient moins souvent
+      e.prochaine = e.tic + ticks(60 / this.demande * (.65 + .7 * this.hasard()) * (presque ? 1.25 : 1));
       if (place < 0) { e.complets++; return; }
       // Un autocar arrêté passe d'abord : les familles en voiture patientent tant qu'il n'a pas vidé ses places.
       if (this.attendus() >= (!e.car || !e.car.arrive ? this.attenteMax : e.car.reste > 0 ? this.fileMax : this.attenteCar)) return;
@@ -161,12 +157,15 @@
       if (!this.entreeLibre(p)) { e.prochaine = e.tic + 12; return; }
       const v = this.vehicule('client', [[p, 0]]);
       v.place = place;
+      if (e.tic < HZ) { while (v.x < ENTREE) { v.s++; this.poser(v); } v.v = 8.5; }      // la toute première voiture entre aussitôt à l'écran
     }
     // Personne n'apparaît sur un véhicule qui vient d'entrer.
     entreeLibre(p) { return !this.e.vehicules.some(v => v.ph === 'route' && (v.x - p[0]) * (v.x - p[0]) + (v.z - p[1]) * (v.z - p[1]) < 200); }
+    garees() { let n = 0; for (const v of this.e.vehicules) if (v.t === 'client' && v.place >= 0) n++; return n; }
+    // Le parking se remplit par rangées continues, depuis l'entrée. Le numéro d'une place ne change jamais : une voiture garée ne bouge pas.
     placeLibre() {
       const pris = new Set(this.e.vehicules.filter(v => v.t === 'client' && v.place >= 0).map(v => v.place));
-      for (let i = 0; i < S.parking.places[this.e.parking - 1]; i++) if (!pris.has(i)) return i;
+      for (const i of R.rangees(S.parking.places[this.e.parking - 1])) if (!pris.has(i)) return i;
       return -1;
     }
     attendus() { let n = 0; for (const c of this.e.clients) if (c.ph === 'venir' || c.ph === 'rang' || c.ph === 'file') n++; for (const v of this.e.vehicules) if (v.t === 'client' && v.ph === 'route' && !v.sort) n++; return n; }
@@ -315,7 +314,7 @@
         if (v.ph !== 'route') continue;
         let z = null; for (let j = 0; j < this.nz; j++) if (this.zones[j].v === v) { z = this.zones[j]; break; }
         if (v.pret) {
-          if (!this.partir(v, z)) continue;
+          if (v.t !== 'camion' && v.t !== 'tele' && e.tic - v.pret < PORTE || !this.partir(v, z)) continue;
           v.pret = 0; if (v.t === 'client') v.liberer = e.tic + 90;
           if (!z) { z = this.zoneNeuve(); this.nz++; }
           this.zone(v, z);
@@ -388,6 +387,18 @@
       else if (v.t === 'car') { e.car.arrive = true; e.car.suivant = e.tic + 15; }
       else if (v.t === 'tele') this.dire('tele');
     }
+    // Portière d'un véhicule garé : ouverte tant que quelqu'un en descend ou y monte, fermée avant de rouler.
+    portiere(v) {
+      if (v.ph === 'route' || v.ph === 'parti') return false;
+      for (const c of this.e.clients) {
+        if (!c.pts) continue;
+        const sort = c.s < 2.4, monte = R.longueur(c.pts) - c.s < 2.4;
+        if (v.t === 'client') { if (c.auto === v.id && (c.ph === 'venir' && sort || c.ph === 'reprise' && monte)) return true; }
+        else if (v.t === 'car') { if (c.place === -2 && (c.ph === 'venir' && sort || c.ph === 'reprise' && monte)) return true; }
+        else if (c.voiture === v.id && (c.ph === 'approche' && sort || (c.ph === 'versVoiture' || c.ph === 'retourVoiture') && monte)) return true;
+      }
+      return false;
+    }
     flotte() {
       const e = this.e, n = e.lieux[GARAGE].niveau ? S.lieux[GARAGE].niveaux[e.lieux[GARAGE].niveau - 1].voitures : 0;
       let k = e.vehicules.filter(v => v.t === 'agence').length;
@@ -411,7 +422,7 @@
           const but = this.rang(c) * ECART;
           if (c.s > but) c.s = Math.max(but, c.s - PAS * .8);
           R.situer(FILES[c.ph === 'file' ? 'agence' : 'notaire'], c.s, o); c.x = o.x; c.z = o.z;
-          if (c.ph === 'file' && e.tic - c.depuis > ticks(110)) { this.decevoir(c); return true; }
+          if (c.ph === 'file' && e.tic - c.depuis > ticks(PATIENCE(c))) { this.decevoir(c); return true; }
           return true;
         }
         case 'bureau': if (e.tic >= c.jusqua) this.partirVisiter(c); return true;
@@ -786,8 +797,8 @@
       const e = this.e, double = Math.max(0, e.boost - e.tic), garde = { ville: e.ville + 1, ventes: e.ventes, gagne: e.gagne, objectif: e.objectif, nom: e.nom, portefeuille: e.portefeuille, vu: e.vu, visites: e.visites };
       garde.portefeuille.base = garde.portefeuille.absence = garde.portefeuille.typique = 0; P.refermer(garde.portefeuille);
       const n = Session.neuf(); n.graine = e.graine; n.ville = garde.ville;
-      this.e = n; this.chauffer(); Object.assign(this.e, garde);
-      if (double) this.e.boost = this.e.tic + double;       // la mise en place de la foule n'use pas les gains ×2
+      this.e = n; this.preparer(); Object.assign(this.e, garde);
+      if (double) this.e.boost = this.e.tic + double;
       this.dire('ville');
       return true;
     }
@@ -832,6 +843,6 @@
     }
   }
 
-  Object.assign(Session, { HZ, BUREAU, FILES, IDX, AGENCE, NOTAIRE, GARAGE, BIENS, ECART });
+  Object.assign(Session, { HZ, BUREAU, PATIENCE, FILES, IDX, AGENCE, NOTAIRE, GARAGE, BIENS, ECART });
   T.Session = Session;
 })(globalThis.T);

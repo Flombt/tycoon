@@ -44,6 +44,8 @@ namespace Vallee
             var m = new Mesh { count = bytes.Length / Model.STRIDE };
             m.vertices = new GraphicsBuffer(GraphicsBuffer.Target.Structured, GraphicsBuffer.UsageFlags.None, m.count, Model.STRIDE);
             m.vertices.SetData(bytes);
+            // Un maillage peut être remplacé : le nom écrit sur l'arche.
+            if (meshes.TryGetValue(name, out var old)) old.vertices.Dispose();
             meshes[name] = m;
         }
         Gpu Push(Batch b)
@@ -52,9 +54,9 @@ namespace Vallee
             if (g == null)
             {
                 b.gpu = g = new Gpu { block = new MaterialPropertyBlock() };
-                if (b.mesh != null) { g.mesh = meshes[b.mesh]; g.block.SetBuffer("_Vertices", g.mesh.vertices); }
                 owned.Add(g);
             }
+            if (b.mesh != null && g.mesh != meshes[b.mesh]) { g.mesh = meshes[b.mesh]; g.block.SetBuffer("_Vertices", g.mesh.vertices); }
             if (!b.dirty) return g;
             b.dirty = false;
             if (b.n == 0) return g;

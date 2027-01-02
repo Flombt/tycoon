@@ -35,7 +35,7 @@ class PremierJeu(unittest.TestCase):
         r = commande("demarrer", "--stdin", texte=phrase)
         self.assertEqual(r.returncode, 0, r.stderr)
         for texte in (phrase, "via-ferrata/depart.jpg", "RESEAUX-DE-TRANSPORT.md", "previsualiser <jeu>",
-                      "comparer <jeu> --jouer"):
+                      "comparer <jeu> --jouer", "mode Qualité (120 à 150 minutes", "69 à 90 minutes"):
             self.assertIn(texte, r.stdout)
         ski = commande("demarrer", "--reference", "ski", "--", phrase)
         self.assertIn("snowlift-130/accueil.png", ski.stdout)

@@ -13,7 +13,7 @@ namespace ClesEnMain.Tests
         {
             const int HZ = Session.HZ; var I = Session.IDX;
             double Arg(int k, double v) => a.Length > k ? double.Parse(a[k]) : v;
-            double DEBUT = Arg(1, 13), FIN = Arg(2, 110), COURBE = Arg(3, .7), QUARTIER = Arg(4, 1.3);
+            double DEBUT = Arg(1, 13), FIN = Arg(2, 104), COURBE = Arg(3, .7), QUARTIER = Arg(4, 1.3), PREMIER = Site.depart * .75, VENTES = Arg(5, 1.5);
             var plan = new List<Pas>();
             void Met(double pos, string quoi, int i, int rang) => plan.Add(new Pas { pos = pos, quoi = quoi, i = i, rang = rang });
             void Suite(string quoi, int i, params double[] v) { for (int k = 0; k < v.Length; k++) Met(v[k], quoi, i, k + 1); }
@@ -37,6 +37,9 @@ namespace ClesEnMain.Tests
             int sec = 0; double vu = s.e.gagne;
             void Avancer(int n) { for (int k = 0; k < n; k++) { for (int j = 0; j < HZ; j++) s.Pas(); gains.Add(s.e.gagne - vu); vu = s.e.gagne; sec++; } }
             double Arr(double v) { double p = Math.Pow(10, Math.Floor(Math.Log10(v)) - 1); return Math.Max(150, Js.Round(v / p * 2) / 2 * p); }
+            // Un achat coûte nettement plus qu'une seule vente (une fois et demie la vente moyenne du moment), sauf le tout premier.
+            var ventes = new List<double> { Site.lieux[I["tilleuls"]].commission }; s.Ecouter((t, d) => { if (t == "vente") { ventes.Add(d.gain); if (ventes.Count > 12) ventes.RemoveAt(0); } });
+            double Vente() { double x = 0; foreach (double g in ventes) x += g; return x / ventes.Count; }
             Avancer(20);
             foreach (var p in plan)
             {
@@ -46,6 +49,7 @@ namespace ClesEnMain.Tests
                 string c = p.quoi + (p.quoi == "parking" || p.quoi == "quartier" ? "" : ":" + Site.lieux[p.i].id);
                 int o = prix.FindIndex(x => x.Item1 == c); if (o < 0) { o = prix.Count; prix.Add((c, new List<double>())); }
                 var liste = prix[o].Item2; double v = Arr(rythme * attente * (p.quoi == "quartier" ? QUARTIER : 1));
+                v = p == plan[0] ? PREMIER : Math.Max(v, Arr(VENTES * Vente()));
                 if (liste.Count > 0) v = Math.Max(v, Arr(liste[liste.Count - 1] * 1.3));
                 liste.Add(v);
                 Avancer((int)Js.Round(attente));

@@ -10,7 +10,7 @@ namespace ClesEnMain
     // Ce que la ville demande au moteur de rendu (Gl.cs), et ce qu'elle lui confie.
     public sealed class Maillage { public string nom; public Forme forme; public double rayon; public bool sansOmbre; public object carte; public readonly List<Instance> lot = new List<Instance>(); }
     [StructLayout(LayoutKind.Sequential)]
-    public struct Instance { public float x, y, z, yaw, ex, ey, ez, lit, phase, amp, pose, vide; public uint t0, t1, t2, t3; }
+    public struct Instance { public float x, y, z, yaw, ex, ey, ez, lit, phase, amp, pose, bras; public uint t0, t1, t2, t3; }
     [StructLayout(LayoutKind.Sequential)]
     public struct Halo { public float x, y, z, taille, r, v, b, cap; }
     public sealed class Lumiere { public double t, nuit, force = 1; public double[] soleil, oeil, lumiere, ciel, sol, fond, marque = { 1, 1, 1 }, feuille = { 1, 1, 1 }; }
@@ -54,24 +54,44 @@ namespace ClesEnMain
         static string De(string[] l, int k) => l[k % l.Length];
         static double Alea(double x, double z) { double s = Math.Sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.Floor(s); }
         static double Lisse(double a, double b, double x) { double t = Math.Max(0, Math.Min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+        // Plus de zéro : un bois ; moins : une clairière. Une onde lente, pour de vraies masses.
+        static double Bois(double x, double z) => Math.Sin(x * .085 + 1.3) + Math.Sin(z * .097 + x * .03 + .4) + Math.Sin((x - z) * .051) * .8 + Math.Sin(x * .21 - z * .17) * .35;
+        // Ce que fait quelqu'un debout : angle du bras gauche, du bras droit, rotation du corps, petit rebond. Sept gestes, puis deux pour le bureau.
+        static (double g, double d, double tour, double y) Geste(int g, double t, int h)
+        {
+            double p = h % 97 * .31, v = .85 + h % 7 * .06, k; double S(double f, double d = 0) => Math.Sin(t * f * v + p + d);
+            switch (g)
+            {
+                case 0: return (.06, -.04, S(.9) * .55, 0);                                                       // regarde autour de soi
+                case 1: return (.04, -1.4 + S(5) * .05, -.1 + S(.5) * .14, 0);                                    // consulte son téléphone
+                case 2: k = Lisse(.1, .6, S(.8)); return (.08 + S(1.2) * .05, -.12 - 1.6 * k, .28 * k + S(.5, 1) * .12, 0);   // montre quelque chose
+                case 3: return (.5, .46, S(1.3) * .17, Math.Abs(S(1.3)) * .03);                                   // mains dans le dos, se balance
+                case 4: return (-.75 + S(3.1) * .35, -.8 + S(3.7, 1.9) * .35, S(.7) * .22, 0);                    // parle avec les mains
+                case 5: k = Lisse(.3, .7, S(.6)); return (-.1, -.3 - (2.3 + S(8) * .2) * k, S(.55) * .18 - .1, 0);   // salue
+                case 6: k = Lisse(.55, .9, S(.5)); return (-.2 - 2.5 * k, .16 - 2.8 * k, .05 + S(.6, 2) * .16, .03 * k);   // s'étire
+                case 7: return (-1.02 + S(9) * .13, -1.02 + S(10.3, 2) * .13, S(.6) * .12, 0);                    // tape au clavier
+                default: return (-.55, -1.05 + S(2.2) * .28, .08 + S(.45) * .2, 0);                               // écrit, range ses papiers
+            }
+        }
+        static double Bras(double a, double b) => Js.Round(a * 100 + 400) * 1000 + Js.Round(b * 100 + 400);
         static double[] Lin(string hex) { Rvb c = hex; return V(c.r / 255, c.v / 255, c.b / 255); }
 
         // Une instance : position, orientation, échelle, éclairage, animation, quatre teintes.
-        public static Instance I(double x, double y, double z, double yaw = 0, double e = 1, double ex = 0, double ey = 0, double ez = 0, double lit = 0, double phase = 0, double amp = 0, double pose = 0, string[] t = null)
+        public static Instance I(double x, double y, double z, double yaw = 0, double e = 1, double ex = 0, double ey = 0, double ez = 0, double lit = 0, double phase = 0, double amp = 0, double pose = 0, string[] t = null, double bras = 0)
         {
             uint T(int k) => t != null && k < t.Length && t[k] != null ? Rvb.Teinte(t[k]) : 0x00ffffffu;
-            return new Instance { x = (float)x, y = (float)y, z = (float)z, yaw = (float)yaw, ex = (float)(ex != 0 ? ex : e), ey = (float)(ey != 0 ? ey : e), ez = (float)(ez != 0 ? ez : e), lit = (float)lit, phase = (float)phase, amp = (float)amp, pose = (float)pose, t0 = T(0), t1 = T(1), t2 = T(2), t3 = T(3) };
+            return new Instance { x = (float)x, y = (float)y, z = (float)z, yaw = (float)yaw, ex = (float)(ex != 0 ? ex : e), ey = (float)(ey != 0 ? ey : e), ez = (float)(ez != 0 ? ez : e), lit = (float)lit, phase = (float)phase, amp = (float)amp, pose = (float)pose, bras = (float)bras, t0 = T(0), t1 = T(1), t2 = T(2), t3 = T(3) };
         }
 
         sealed class Decor { public Maillage m; public double x, z, r; public Instance f; }
         sealed class Bien { public Maillage m; public double x, z, r, ey; public int lieu, flotte = -1; public long vendu = -1; public Instance f; }
-        sealed class Suivi { public double x, z, yaw; public long vu; }
+        sealed class Suivi { public double x, z, yaw, ph, pas, porte; public long vu; }
         sealed class Rue { public bool h; public double a, b, k, d; }
         sealed class Particule { public string type, c; public double x, y, z, vx, vy, vz, t, vie, g, e, r; }
 
         readonly Rendu r; readonly List<Decor> decor = new List<Decor>(); readonly List<Bien> biens = new List<Bien>(); readonly Dictionary<long, Suivi> suivi = new Dictionary<long, Suivi>();
         readonly Dictionary<int, double> bonds = new Dictionary<int, double>(); readonly List<Particule> particules = new List<Particule>(); readonly System.Random hasard = new System.Random();
-        List<Rue> rues = new List<Rue>(); readonly List<double[]> lampes = new List<double[]>(); Saison saison; CameraRig cam; long image; string nomEnseigne = "", terrain, cleBiens;
+        List<Rue> rues = new List<Rue>(); readonly List<double[]> lampes = new List<double[]>(); Saison saison; CameraRig cam; long image; string nomEnseigne = "", marque = "#ff5a3c", terrain, cleBiens;
         public readonly List<Volume> volumes = new List<Volume>(); public readonly Lumiere lum = new Lumiere(); public double t, heure = .08; public bool reduit, effets = true;
 
         // `web` : la ville exacte du navigateur, pour les comparaisons. Sinon la campagne cultivée (Campagne.cs) et la lumière de la vue retournée.
@@ -79,14 +99,14 @@ namespace ClesEnMain
         public World(Rendu rendu, bool web = false)
         {
             r = rendu; this.web = web; if (!web) foreach (var k in campagne) Mo(k.Key, k.Value);
-            for (int k = 0; k < 6; k++) { int q = k; Mo("arbre" + k, () => Modeles.arbre(q)); }
+            for (int k = 0; k < 8; k++) { int q = k; Mo("arbre" + k, () => Modeles.arbre(q)); }
             for (int k = 0; k < 5; k++) { int q = k; Mo("personne" + k, () => Modeles.personne(q)); }
             for (int k = 0; k < 4; k++) { int q = k; Mo("voiture" + k, () => Modeles.voiture(q)); }
             Mo("camion", Modeles.camion); Mo("tele", Modeles.tele); Mo("car", Modeles.autocar);
             foreach (var k in Modeles.petits) Mo(k.Key, k.Value);
         }
         Maillage Mo(string nom, Func<Forme> f = null) => r.maillages.TryGetValue(nom, out var m) ? m : r.Envoyer(nom, f());
-        public void Enseigne(string nom, string couleur) { string k = nom + couleur; if (k == nomEnseigne) return; nomEnseigne = k; r.Texte(nom, couleur); lum.marque = Lin(couleur); }
+        public void Enseigne(string nom, string couleur) { string k = nom + couleur; if (k == nomEnseigne) return; nomEnseigne = k; marque = couleur; r.Texte(nom, couleur); lum.marque = Lin(couleur); }
 
         // ---------------------------------------------------------------- sol
         void Sol(Etat e)
@@ -155,11 +175,12 @@ namespace ClesEnMain
             for (int i = 0; i < e.lieux.Count; i++) if (e.lieux[i].niveau != 0) foreach (var k in Site.lieux[i].quais) { if (k.cap == 'o') Poche(k.x - 3.2, k.z - 1.15, k.x + 3.2, k.z + 1.2); else Poche(k.x - 1.2, k.z - 3.1, k.x + 1.2, k.z + 3.1); }
             Poche(-16.4, 7.95, -4, 10.1); Poche(7.4, 7.95, 16.6, 10.1);
             // parking
-            Layout.Lot(e.parking, out _, out double demi, out double entree, out double sortie); double bx = demi - 1.35;
+            Layout.Lot(e.parking, out int places, out double demi, out double entree, out double sortie); double bx = demi - 1.35;
             f.plat(entree - 2.4, 20.6, sortie + 2.4, 37.1, .032, TROT, M.DALLE, 1.6); f.plat(entree - 1.95, 21, sortie + 1.95, 34.8, .05, BIT, M.BITUME, 1.4);
             foreach (double x in V(entree, sortie)) { f.plat(x - 1.95, 17.6, x + 1.95, 24, .051, BIT, M.BITUME); for (int k = 0; k < 4; k++) f.plat(x - 1.6 + k * .9, 19.2, x - 1.15 + k * .9, 20.4, .063, TRAIT); }
             f.plat(-1.25, 20.6, 1.25, 25.5, .06, TROT, M.DALLE, .4); f.plat(-1.25, 30.3, 1.25, 37, .06, TROT, M.DALLE, .4); for (int k = 0; k < 5; k++) f.plat(-1.1, 25.8 + k * .95, 1.1, 26.25 + k * .95, .063, TRAIT);
             foreach (double s in V(-1, 1)) for (double x = Layout.LOT.debut - 1.35; x <= demi + .01; x += Layout.LOT.pas) foreach (var (z0, z1) in new[] { (21.2, 25.5), (30.3, 34.6) }) f.plat(s * x - .06, z0, s * x + .06, z1, .06, TRAIT);
+            for (int i = places; i < (places + 3) / 4 * 4; i++) { Layout.Place(i, out double px, out bool nord); f.plat(px - 1.22, nord ? 21.3 : 30.4, px + 1.22, nord ? 25.4 : 34.5, .064, BORD, 0, .5); f.plat(px - 1.06, nord ? 21.46 : 30.56, px + 1.06, nord ? 25.24 : 34.34, .072, sa.herbe, M.HERBE, .4); }
             foreach (double s in V(-1, 1)) f.plat(s * (Layout.LOT.debut + bx) / 2 - .8, Layout.LOT.voie - .1, s * (Layout.LOT.debut + bx) / 2 + .8, Layout.LOT.voie + .1, .06, TRAIT);
             // îlot central : parvis, passage, jardin de la fontaine
             f.plat(-8.4, -8, 15, 5.6, .045, PAVE, M.DALLE, .6); f.plat(4.9, -15.2, 7.5, 5.6, .046, PAVE, M.DALLE); f.plat(-5, -15.4, 6, -8, .044, PAVE, M.DALLE, 1.2); f.plat(-15.2, 0, -8, 5.6, .044, herbe.Nuance(1.12), M.HERBE, 1);
@@ -205,7 +226,7 @@ namespace ClesEnMain
         void Planter(Etat e)
         {
             decor.Clear(); lampes.Clear(); int q = e.quartiers;
-            Layout.Lot(e.parking, out _, out _, out double entree, out double sortie); var loin = new[] { Layout.Lointain(-1, 0), Layout.Lointain(1, 0) };
+            Layout.Lot(e.parking, out int places, out _, out double entree, out double sortie); var loin = new[] { Layout.Lointain(-1, 0), Layout.Lointain(1, 0) };
             var cadres = Site.lieux.Where((l, i) => l.quartier < q && (e.lieux[i].niveau != 0 || e.lieux[i].fin != 0)).Select(l => l.cadre).ToList();
             var allees = Site.lieux.Where(l => l.quartier < q).SelectMany(l => l.unites.Select(Pas)).ToList();       // là où marchent les visiteurs
             bool Occupe(double x, double z, double r0)
@@ -220,15 +241,29 @@ namespace ClesEnMain
                 return false;
             }
             bool Dedans(double x, double z) => x > -30 && x < 30 && z > -48 && z < 40 || q > 1 && x > 14 && x < 70 && z > -46 && z < 10 || q > 2 && x > -70 && x < 0 && z > -53 && z < 10 || q > 3 && x > -30 && x < 70 && z > -92 && z < -30;
+            // Un paysage composé : le cœur des bois est dense, la lisière basse, les clairières ouvertes avec leurs rochers.
+            void PlanterArbre(double x, double z, double h, double h2, double b)
+            {
+                bool sapins = Math.Sin(x * .052 - 1) + Math.Sin(z * .061 + 2) > .1; double v = (h * 97 + h2 * 13) % 1;
+                int k = b < -.35 ? (v < .6 ? 3 : v < .85 ? 1 : 0) : sapins ? (v < .5 ? 2 : v < .88 ? 6 : 0) : v < .36 ? 0 : v < .58 ? 1 : v < .84 ? 7 : v < .93 ? 2 : 3;
+                P("arbre" + k, x, z, h * 6.28, (b < -.35 ? .72 : .9 + Math.Min(.28, Math.Max(0, b) * .16)) + h2 * .42, y: web ? 0 : Math.Max(0, Hauteur(x, z) - .1), t: web ? null : Verdure(x, z));
+            }
             if (!web) Peupler(e);
             double bord = web ? 150 : 266.6, sud = web ? 104 : 207.2;       // la même grille, prolongée au-delà de ce que montre le zoom le plus large
             for (double gx = -bord; gx < bord; gx += 4.3) for (double gz = -bord; gz < sud; gz += 4.3)
             {
-                double h = Alea(gx, gz), h2 = Alea(gz, gx + 9), x = gx + (h - .5) * 3.4, z = gz + (h2 - .5) * 3.4, clair = Math.Sin(x * .07 + 1.3) + Math.Sin(z * .083 + x * .02) + Math.Sin((x - z) * .045); bool ville = Dedans(x, z);
-                if (ville ? h * 7.7 % 1 > .3 : Js.Hypot(x, z + 20) > 74 ? clair < .15 : h2 < .1) { if (!web && !Cultive(x, z, 1.5) && !Occupe(x, z, .2)) { if (ville || h2 > .22) Fleurir(x, z, h); else P("arbre" + (int)(h * 4), x, z, h * 6, .8 + h2, y: Hauteur(x, z) - .1, t: Verdure(x, z)); } continue; }
-                if (Occupe(x, z, ville ? .4 : 0) || !web && Cultive(x, z, 2.2)) continue;
-                double v = (h * 97 + h2 * 13) % 1; int k = ville ? (v < .45 ? 3 : v < .8 ? 0 : 1) : v < .4 ? 0 : v < .62 ? 1 : v < .92 ? 2 : 3;
-                if (web) P("arbre" + k, x, z, h * 6.28, (ville ? .72 : .92) + h2 * .5); else P("arbre" + k, x, z, h * 6.28, (ville ? .72 : .92) + h2 * .5, y: Math.Max(0, Hauteur(x, z) - .1), t: Verdure(x, z));
+                double h = Alea(gx, gz), h2 = Alea(gz, gx + 9), x = gx + (h - .5) * 3.4, z = gz + (h2 - .5) * 3.4;
+                void Pre() { if (!web && !Cultive(x, z, 1.5) && !Occupe(x, z, .2)) Fleurir(x, z, h); }
+                if (Dedans(x, z))
+                {
+                    if (h * 7.7 % 1 > .3) { Pre(); continue; } if (Occupe(x, z, .4) || !web && Cultive(x, z, 2.2)) continue;
+                    double v = (h * 97 + h2 * 13) % 1; P("arbre" + (v < .45 ? 3 : v < .8 ? 0 : 1), x, z, h * 6.28, .72 + h2 * .5, t: web ? null : Verdure(x, z)); continue;
+                }
+                double b = Bois(x, z);                          // moins de −0,9 : clairière ; plus de 0,4 : cœur du bois
+                if (b < -.9) { if (b < -1.35 && h < .1 && !Occupe(x, z, 1.6) && (web || !Cultive(x, z, 2.2))) P("rochers", x, z, h * 60, .8 + h2 * .7, y: web ? 0 : Hauteur(x, z), t: web ? null : Verdure(x, z)); else Pre(); continue; }
+                if (b < -.35 && h2 < .3) { Pre(); continue; } if (Occupe(x, z, 0) || !web && Cultive(x, z, 2.2)) continue;
+                PlanterArbre(x, z, h, h2, b);
+                if (b > .4 && h < .42) { double x2 = x + 1.9 + h, z2 = z + (h2 - .5) * 2.4; if (!Dedans(x2, z2) && !Occupe(x2, z2, 0) && (web || !Cultive(x2, z2, 2.2))) PlanterArbre(x2, z2, h2, h, b); }
             }
             // arbres et lampadaires le long des rues, à l'écart des places et des passages
             var quais = Site.lieux.Where(l => l.quartier < q).SelectMany(l => l.quais).ToList(); var portes = Site.lieux.Where(l => l.quartier < q).SelectMany(l => l.unites.Select(u => u.trottoir)).ToList(); var pas = Layout.bandes.Where(b => b.passage && b.q < q).ToList();
@@ -251,6 +286,7 @@ namespace ClesEnMain
             P("parking", entree - 2.9, 20.9, .1); P("barriere", entree + 2.35, 20.8, 0, 1, -.7, .9, .9);
             for (double x = entree; x <= sortie + .1; x += 2.6) P("arbre3", x, 37.7, x, .85);
             foreach (double s in V(-1, 1)) foreach (double z in V(23.5, 28, 32.5)) P("arbre4", s * (sortie + 3.1), z, z, 1.1);
+            for (int i = places; i < (places + 3) / 4 * 4; i++) { Layout.Place(i, out double px, out bool nord); foreach (double d in V(-1.1, 1.1)) P(d < 0 ? "arbre4" : "arbre3", px, (nord ? Layout.LOT.nord : Layout.LOT.sud) + d, i, d < 0 ? 1 : .8); }
             foreach (double z in V(23, 33.4)) { P("lampadaire", -1.05, z, PI / 2); lampes.Add(V(-1, z)); }
             // jardin de la fontaine
             P("fontaine", 0, -11.5); P("banc", -3.8, -11.5, PI / 2); P("banc", 3.6, -11.5, -PI / 2);
@@ -289,7 +325,7 @@ namespace ClesEnMain
             for (int i = 0; i < e.bureaux.Count; i++) B(0, Mo("bureau" + (va > 2 ? 3 : 1), () => Modeles.bureau(va)), Session.BureauX(i), .09, 3.05);
             if (vg != 0) { int k = Site.lieux[ig].niveaux[vg - 1].voitures; B(ig, Mo("garage" + k, () => Modeles.garage(k, -11, -8)), -11, 0, -8, lit: .8); }
             Layout.Lot(e.parking, out _, out _, out double entree, out double sortie);
-            Vol(0, -7, 0, -7, 5, va < 2 ? 4.6 : va < 5 ? 7.4 : 10, 5); Vol(1, 7.6, 0, -7, 14.6, vn > 2 ? 8 : 6, 4); Vol(-1, entree - 2, 0, 21, sortie + 2, 1.2, 36);
+            Vol(0, -7, 0, -7, 5, new[] { 5.6, 8.1, 7.4, 7.4, 11 }[va - 1], 5); Vol(1, 7.6, 0, -7, 14.6, vn > 2 ? 8 : 6, 4); Vol(-1, entree - 2, 0, 21, sortie + 2, 1.2, 36);
             for (int i = 0; i < e.lieux.Count; i++)
             {
                 var s = e.lieux[i]; var l = Site.lieux[i]; if (l.quartier >= e.quartiers) continue;
@@ -353,7 +389,7 @@ namespace ClesEnMain
         {
             if (i < 0) { Layout.Lot(s.e.parking, out _, out _, out double entree, out double sortie); return new[] { entree - 2, 0, 21, sortie + 2, 2.6, 36 }; }
             var l = Site.lieux[i]; var q = s.e.lieux[i]; var c = (double[])l.cadre.Clone(); int k = q.niveau + (q.fin != 0 ? 1 : 0), n = l.niveaux[Math.Max(1, Math.Min(l.niveaux.Length, k)) - 1].places;
-            c[4] = l.id switch { "agence" => new[] { 5, 7, 10, 10, 12.8 }[Math.Max(1, k) - 1], "notaire" => k > 4 ? 11.6 : 8.9, "tilleuls" => 9.2, "lilas" => 7 + n * 2.7, "garage" => 3.3, "pavillons" => 5.9, "lofts" => 8.2, "peniches" => 5, "villas" => 6.5, "tour" => 11.2 + n * 3, _ => 16.4 };
+            c[4] = l.id switch { "agence" => new[] { 5.9, 8.3, 10, 10, 14.3 }[Math.Max(1, k) - 1], "notaire" => k > 4 ? 11.6 : 8.9, "tilleuls" => 9.2, "lilas" => 7 + n * 2.7, "garage" => 4, "pavillons" => 5.9, "lofts" => 8.2, "peniches" => 5, "villas" => 6.5, "tour" => 11.2 + n * 3, _ => 16.4 };
             c[0] -= .9; c[2] -= .3; c[3] += l.id == "peniches" ? 4 : .7; c[5] += l.id == "notaire" ? 5 : 1.9; return c;
         }
         public IEnumerable<(int lieu, Maillage m, Instance f)> Biens() { foreach (var b in biens) yield return (b.lieu, b.m, b.f); }
@@ -377,26 +413,34 @@ namespace ClesEnMain
         {
             if (!suivi.TryGetValue(id, out var a)) suivi[id] = a = new Suivi { x = x, z = z, yaw = yaw };
             double k = 1 - Math.Exp(-(net ? 40 : 10) * dt); a.vu = image; if (Js.Hypot(a.x - x, a.z - z) > 4) { a.x = x; a.z = z; a.yaw = yaw; }
-            a.x += (x - a.x) * k; a.z += (z - a.z) * k; double d = yaw - a.yaw; d -= Js.Round(d / (2 * PI)) * 2 * PI; a.yaw += d * (1 - Math.Exp(-11 * dt)); return a;
+            double ax = a.x, az = a.z; a.x += (x - a.x) * k; a.z += (z - a.z) * k; a.pas = Js.Hypot(a.x - ax, a.z - az) / Math.Max(dt, .001); a.ph = (a.ph + a.pas * dt * 4.1) % (2 * PI); double d = yaw - a.yaw; d -= Js.Round(d / (2 * PI)) * 2 * PI; a.yaw += d * (1 - Math.Exp(-11 * dt)); return a;
         }
-        void Humain(string modele, Suivi a, double dx, double dz, double y, double e, double phase, double amp, double pose, string[] t)
+        void Humain(string modele, Suivi a, double dx, double dz, double y, double e, double phase, double amp, double pose, string[] t, double bras = 0, double tour = 0)
         {
             double c = Math.Cos(a.yaw), s = Math.Sin(a.yaw), x = a.x + dx * c + dz * s, z = a.z + dz * c - dx * s;
-            if (cam.Visible(x, z, 2)) r.Poser(Mo(modele), I(x, y, z, a.yaw, e, phase: phase, amp: amp, pose: pose, t: t));
+            if (cam.Visible(x, z, 2)) r.Poser(Mo(modele), I(x, y, z, a.yaw + tour, e, phase: phase, amp: amp, pose: pose, t: t, bras: bras));
         }
-        void Famille(Client c, double x, double z, double yaw, bool marche, double dt, int pose)
+        // `g0` : premier geste de la famille quand elle attend. Deux voisins n'ont jamais le même.
+        void Famille(Client c, double x, double z, double yaw, bool marche, double dt, int pose, int g0)
         {
-            var a = Lisser(c.id, x, z, yaw, dt, marche); int h = c.air; double ph = marche ? c.s * 4.1 : 0;
+            var a = Lisser(c.id, x, z, yaw, dt, marche); int h = c.air; bool glisse = !marche && a.pas > .5; double ph = marche ? c.s * 4.1 : glisse ? a.ph : 0;
             for (int k = 0; k < c.n; k++)
             {
-                int g = h / (k * 7 + 1); bool enfant = k == 2; double y = .05; if (pose == 1 && !reduit) y = .05 + Math.Abs(Math.Sin(t * 7 + k)) * .22;
+                int g = h / (k * 7 + 1); bool enfant = k == 2; double y = .05, bras = 0, tour = 0; if (!marche && !glisse && pose == 0) { var m = Geste((g0 + k) % 7, reduit ? 0 : t, h + k * 31); bras = Bras(m.g, m.d); tour = m.tour; y = .05 + m.y; } if (pose == 1 && !reduit) y = .05 + Math.Abs(Math.Sin(t * 7 + k)) * .22;
                 double dx = k == 0 ? (c.n > 1 ? -.36 : 0) : k == 1 ? .4 : 0, dz = k == 0 ? 0 : k == 1 ? -.12 : marche ? -.85 : -.62;
-                Humain("personne" + (enfant ? 0 : k == 1 ? 1 : (h >> 6) % 3), a, dx, dz, y, (enfant ? .78 : 1.16) - (k == 1 ? .05 : 0), ph + k * 2.1, marche ? .75 : 0, pose, L(De(HAUTS, g), De(BAS, g >> 3), De(PEAUX, h >> 4), De(CHEVEUX, (g >> 2) + k)));
+                Humain("personne" + (enfant ? 0 : k == 1 ? 1 : (h >> 6) % 3), a, dx, dz, y, (enfant ? .78 : 1.16) - (k == 1 ? .05 : 0), ph + k * 2.1, marche || glisse ? .75 : 0, pose, L(De(HAUTS, g), De(BAS, g >> 3), De(PEAUX, h >> 4), De(CHEVEUX, (g >> 2) + k)), bras, tour);
             }
         }
-        void Conseiller(Agent a, double x, double z, double yaw, bool marche, double dt, double s)
+        void Conseiller(Agent a, double x, double z, double yaw, bool marche, double dt, double s, int g)
         {
-            var b = Lisser(CONSEILLER + a.id, x, z, yaw, dt, marche); Humain("personne" + (3 + a.air % 2), b, 0, 0, .05, 1.16, s * 4.1, marche ? .75 : 0, 0, L(null, "#34425c", De(PEAUX, a.air >> 3), De(CHEVEUX, a.air >> 5)));
+            var b = Lisser(CONSEILLER + a.id, x, z, yaw, dt, marche); var m = marche ? default : Geste(g, reduit ? 0 : t, a.air + a.id * 13); Humain("personne" + (3 + a.air % 2), b, 0, 0, .05 + m.y, 1.16, s * 4.1, marche ? .75 : 0, 0, L(null, "#34425c", De(PEAUX, a.air >> 3), De(CHEVEUX, a.air >> 5)), marche ? 0 : Bras(m.g, m.d), m.tour);
+        }
+        // La portière du côté où la famille descend : elle s'ouvre et se ferme en une demi-seconde.
+        void Porte(Vehicule v, Suivi a, bool ouverte, double dt)
+        {
+            double k = a.porte = Math.Max(0, Math.Min(1, a.porte + (ouverte ? dt : -dt) * 2.2)); if (k == 0) return;
+            bool car = v.t == "car"; double dx = car ? -1.22 : .88, dz = car ? 4.1 : .72, c = Math.Cos(a.yaw), s = Math.Sin(a.yaw); string teinte = v.t == "agence" ? marque : car ? "#17a0a5" : De(AUTOS, v.air >> 2);
+            r.Poser(Mo("portiere"), I(a.x + dx * c + dz * s, car ? 1.05 : .88, a.z + dz * c - dx * s, a.yaw + (car ? -1 : 1) * (PI / 2 - 1.15 * k * k * (3 - 2 * k)) + (car ? PI : 0), 1, 1, car ? 1.9 : 1, 1, t: L(teinte)));
         }
 
         public void Dessiner(Session s, CameraRig camera, double dt, double part)
@@ -420,27 +464,29 @@ namespace ClesEnMain
                 else if (c.ph == "bureau") yaw = PI; else if (c.ph == "file") yaw = c.s < 11.2 ? PI + .5 : PI; else if (c.ph == "fileNotaire") yaw = c.s < 2.8 ? PI : -PI / 2;
                 else if (c.ph == "doute") { x += .2; z += .5; pose = c.humeur > 0 ? 1 : 0; } else continue;
                 if (double.IsNaN(x)) continue;
-                Famille(c, x, z, yaw, marche, dt, c.ph == "versNotaire" && c.s < 3.4 ? 1 : pose);
+                int g = (c.ph == "file" || c.ph == "fileNotaire" ? (int)Js.Round(c.s / Session.ECART) : c.ph == "bureau" ? c.bureau + 1 : c.id) * 3;
+                Famille(c, x, z, yaw, marche, dt, c.ph == "versNotaire" && c.s < 3.4 ? 1 : pose, g);
                 Agent a = null; if (c.agent != 0) foreach (var q in e.agents) if (q.id == c.agent) { a = q; break; }
                 if (a != null && a.ph == "suit")             // le conseiller ouvre la marche
                 {
-                    if (c.pts != null) { Layout.Situer(c.pts, Math.Min(Layout.Longueur(c.pts), c.s + 1.5), out o); Conseiller(a, o.x + o.dz * .5, o.z - o.dx * .5, Math.Atan2(o.dx, o.dz), marche, dt, c.s + .4); }
-                    else if (c.ph == "doute") Conseiller(a, x + 1.1, z - .1, -.9, false, dt, 0);
+                    if (c.pts != null) { Layout.Situer(c.pts, Math.Min(Layout.Longueur(c.pts), c.s + 1.5), out o); Conseiller(a, o.x + o.dz * .5, o.z - o.dx * .5, Math.Atan2(o.dx, o.dz), marche, dt, c.s + .4, (g + 3) % 7); }
+                    else if (c.ph == "doute") Conseiller(a, x + 1.1, z - .1, -.9, false, dt, 0, 4);
                 }
             }
             foreach (var a in e.agents)
             {
                 if (a.ph == "suit") continue;
-                if (a.pts != null) { Layout.Situer(a.pts, a.s + (a.att != 0 ? 0 : part * PASM), out o); Conseiller(a, o.x, o.z, Math.Atan2(o.dx, o.dz), a.att == 0, dt, a.s); } else if (a.ph == "bureau") Conseiller(a, a.x, a.z, 0, false, dt, 0);
+                if (a.pts != null) { Layout.Situer(a.pts, a.s + (a.att != 0 ? 0 : part * PASM), out o); Conseiller(a, o.x, o.z, Math.Atan2(o.dx, o.dz), a.att == 0, dt, a.s, a.id % 7); } else if (a.ph == "bureau") Conseiller(a, a.x, a.z, 0, false, dt, 0, a.bureau < e.bureaux.Count && e.bureaux[a.bureau].client != 0 ? 7 : 8);
             }
             // le reste de l'équipe reste visible derrière les bureaux
-            int n = 0; foreach (var a in e.agents) if (a.ph == "pause" && a.pts == null && n < 3) { Conseiller(a, 3.9 - n * .9, 1.55, .3 - n * .3, false, dt, 0); n++; }
+            int n = 0; foreach (var a in e.agents) if (a.ph == "pause" && a.pts == null && n < 3) { Conseiller(a, 3.9 - n * .9, 1.55, .3 - n * .3, false, dt, 0, n == 0 ? 4 : n == 1 ? 1 : 3); n++; }
             foreach (var v in e.vehicules)
             {
                 double x = v.x, z = v.z, dx = v.dx, dz = v.dz;
                 if (v.ph == "route") { var leg = v.i < v.legs.Length ? v.legs[v.i] : v.legs[v.legs.Length - 1]; Layout.Situer(leg.p, Math.Min(Layout.Longueur(leg.p), v.s + v.v * part / 30), out o); x = o.x; z = o.z; dx = leg.r != 0 ? -o.dx : o.dx; dz = leg.r != 0 ? -o.dz : o.dz; }
                 var a = Lisser(VOITURE + v.id, x, z, Math.Atan2(dx, dz), dt, true); if (!cam.Visible(a.x, a.z, 9)) continue;
                 r.Poser(Mo(v.t == "agence" ? "voiture3" : v.t == "camion" ? "camion" : v.t == "tele" ? "tele" : v.t == "car" ? "car" : "voiture" + v.air % 3), I(a.x, .05, a.z, a.yaw, t: L(De(AUTOS, v.air >> 2))));
+                Porte(v, a, s.Portiere(v), dt);
                 if (v.ph == "route" && lum.nuit > .02) Lueur(a.x + Math.Sin(a.yaw) * 2, .09, a.z + Math.Cos(a.yaw) * 2, 5, .5, .42, .26, Math.Atan2(Math.Sin(a.yaw), Math.Cos(a.yaw)));
                 if (v.ph == "decharge") { var u = Site.lieux[v.lieu].unites[v.unite]; double k = t * .5 % 1, px = a.x + (u.trottoir[0] - a.x) * k, pz = a.z + (u.trottoir[1] - a.z) * k; r.Poser(Mo("carton"), I(px, .3 + Math.Sin(k * PI) * .9, pz, t * 2)); }
             }

@@ -1,4 +1,5 @@
-// Barème calculé par Tests (« prices ») : ne pas modifier à la main.
+// Barème calculé par Tests (« prices »). Quatre prix relevés le 1er janvier 2027 pour qu'un achat vaille toujours au moins deux clients :
+// Moteurs (équipe 15 → 25), Showroom (niveau 2 : 16 → 25, équipe 12 → 25, qualité 17 → 30).
 using System.Collections.Generic;
 
 namespace Usine
@@ -17,7 +18,7 @@ namespace Usine
             facilities = new Dictionary<string, PriceRow>
             {
                 ["chassis"] = new PriceRow { levels = new long[] { 0, 13, 75, 270, 700 }, speed = new long[] { 40, 65, 100, 500 }, fare = new long[] { 30, 85, 270, 750 } },
-                ["moteurs"] = new PriceRow { levels = new long[] { 25, 30, 110, 310, 700 }, speed = new long[] { 15, 55, 140, 600 }, fare = new long[] { 25, 55, 230, 500 } },
+                ["moteurs"] = new PriceRow { levels = new long[] { 25, 30, 110, 310, 700 }, speed = new long[] { 25, 55, 140, 600 }, fare = new long[] { 25, 55, 230, 500 } },
                 ["carrosserie"] = new PriceRow { levels = new long[] { 45, 470, 850, 1700, 3200 }, speed = new long[] { 220, 550, 1600, 3000 }, fare = new long[] { 280, 650, 1500, 3200 } },
                 ["peinture"] = new PriceRow { levels = new long[] { 150, 330, 850, 1600, 3300 }, speed = new long[] { 170, 600, 1500, 3000 }, fare = new long[] { 230, 600, 1800, 3400 } },
                 ["habitacle"] = new PriceRow { levels = new long[] { 850, 1600, 3300, 6500, 11000 }, speed = new long[] { 1800, 3100, 6000, 8000 }, fare = new long[] { 1500, 2800, 6500, 9500 } },
@@ -26,7 +27,7 @@ namespace Usine
                 ["controle"] = new PriceRow { levels = new long[] { 4200, 7000, 12000, 17000, 25000 }, speed = new long[] { 6500, 9000, 13000, 24000 }, fare = new long[] { 6500, 10000, 15000, 23000 } },
                 ["soufflerie"] = new PriceRow { levels = new long[] { 12000, 16000, 27000, 35000, 44000 }, speed = new long[] { 15000, 22000, 29000, 40000 }, fare = new long[] { 15000, 25000, 35000, 46000 } },
                 ["circuit"] = new PriceRow { levels = new long[] { 15000, 18000, 28000, 37000, 45000 }, speed = new long[] { 13000, 22000, 33000, 44000 }, fare = new long[] { 16000, 24000, 35000, 43000 } },
-                ["showroom"] = new PriceRow { levels = new long[] { 0, 16, 130, 650, 1700 }, speed = new long[] { 12, 130, 280, 550 }, fare = new long[] { 17, 50, 360, 650 } },
+                ["showroom"] = new PriceRow { levels = new long[] { 0, 25, 130, 650, 1700 }, speed = new long[] { 25, 130, 280, 550 }, fare = new long[] { 30, 50, 360, 650 } },
             }
         };
     }

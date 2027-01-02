@@ -17,6 +17,7 @@
     if (b > .5 && b < 5.) {                            // bras et jambes : un seul angle, calculé ici
       float cote = (b < 1.5 || b > 3.5) ? 1. : -1., a = sin(i_anim.x)*i_anim.y*cote;
       if (b < 2.5) a = mix(a*.8, i_anim.z < 1.5 ? -2.75 + sin(u_t*9.+b)*.25 : -1.15, step(.5, i_anim.z));
+      if (b < 2.5 && i_anim.w > 0.) a = ((b < 1.5 ? floor(i_anim.w*.001) : mod(i_anim.w, 1000.))-400.)*.01;   // un geste à soi
       float py = a_e.y*.01, c = cos(a), s = sin(a), y = p.y-py;
       p.yz = vec2(py + y*c - p.z*s, y*s + p.z*c); n.yz = vec2(n.y*c - n.z*s, n.y*s + n.z*c);
     }
@@ -224,7 +225,7 @@
     const f = new Float32Array(FLOTS), u = new Uint32Array(f.buffer), e = o.e || 1;
     f[0] = x; f[1] = y; f[2] = z; f[3] = yaw || 0;
     f[4] = o.ex || e; f[5] = o.ey || e; f[6] = o.ez || e; f[7] = o.lit || 0;
-    f[8] = o.phase || 0; f[9] = o.amp || 0; f[10] = o.pose || 0; f[11] = 0;
+    f[8] = o.phase || 0; f[9] = o.amp || 0; f[10] = o.pose || 0; f[11] = o.bras || 0;
     const t = o.t || []; for (let k = 0; k < 4; k++) u[12 + k] = t[k] ? T.teinte(t[k]) : k === 0 && o.neutre ? 0 : 0x00ffffff;
     return f;
   };

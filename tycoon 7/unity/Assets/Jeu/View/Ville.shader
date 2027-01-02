@@ -27,6 +27,7 @@ Shader "Jeu/Ville"
             {
                 float cote = (b < 1.5 || b > 3.5) ? 1. : -1., a = sin(i.anim.x) * i.anim.y * cote;
                 if (b < 2.5) a = lerp(a * .8, i.anim.z < 1.5 ? -2.75 + sin(_Temps * 9. + b) * .25 : -1.15, step(.5, i.anim.z));
+                if (b < 2.5 && i.anim.w > 0.) a = ((b < 1.5 ? floor(i.anim.w * .001) : fmod(i.anim.w, 1000.)) - 400.) * .01;   // un geste à soi
                 float py = pivot * .01, c1 = cos(a), s1 = sin(a), y = p.y - py;
                 p.yz = float2(py + y * c1 - p.z * s1, y * s1 + p.z * c1); n.yz = float2(n.y * c1 - n.z * s1, n.y * s1 + n.z * c1);
             }

@@ -25,8 +25,71 @@ print('Premier écran');
   const g = new O.Session(S), s = g.state;
   test('départ sans gain caché', s.coins === S.startingCoins && s.earned === 0 && s.sorted === 0 && s.goal === 0);
   test('le solde de départ paie une première amélioration', s.coins >= g.quote('speed', 0).cost);
-  test('une usine déjà en marche', s.belt.length >= 4);
   test('un premier achat en moins de 20 s', (() => { for (let i = 0; i < 20; i++) { if (g.best.length) return true; run(g, 1); } })());
+}
+
+print('Partie neuve : prête et vide, puis première arrivée');
+{
+  const g = new O.Session(S), s = g.state, inside = () => s.belt.length + s.out.length + s.lines.reduce((n, l) => n + l.hop.length + l.slots.filter(x => x).length, 0) + s.pads.reduce((n, p) => n + p.n, 0);
+  test('rien en route, rien de simulé en cachette', s.tick === 0 && !inside() && s.seed === 20250305 && s.bays[0].st === 0 && s.bays[0].until > s.bays[0].way && !s.wreck);
+  test('la Presse, le Portique, l’Envol et l’Incinérateur sont prêts', s.lines[0].level === 1 && s.lines[0].slots.length === 1 && s.pads.length === 1 && s.pads[0].st === 0);
+  const at = {}; for (let i = 0; i < 180 * HZ; i++) { g.step(); for (const e of g.events) { const k = e.type + (e.type === 'made' ? e.t : ''); at[k] = at[k] || s.tick / HZ; } g.events.length = 0; }
+  test(`première barge à quai en moins de 5 s (${at.berth.toFixed(1)})`, at.berth < 5);
+  test(`sans rien acheter : premier objet recyclé à ${at.made0.toFixed(0)} s, première fusée vendue à ${at.launch.toFixed(0)} s, premier objet brûlé à ${at.burn.toFixed(0)} s`, Math.max(at.made0, at.launch, at.burn) < 180 && s.earned > 0);
+  // une nouvelle orbite commence de même, et une partie enregistrée reprend telle quelle
+  const h = O.Session.complete(S); h.showcase = false; h.leave(); test('une nouvelle orbite commence vide aussi', h.state.tick === 0 && !h.state.belt.length && !h.state.out.length && !h.events.filter(e => e.type !== 'season').length);
+  const k = new O.Session(S, copy(s)); test('une sauvegarde reprend telle quelle', JSON.stringify(k.state) === JSON.stringify(s));
+}
+
+print('Premier choix gagnant, prix des achats');
+{
+  const total = [0, 0];
+  for (const seed of [20250305, 7, 424242, 99991, 5, 77, 1234, 31337]) {
+    const [without, bought] = [0, 1].map(buy => { const g = new O.Session(S); g.state.seed = seed; if (buy) test('le premier achat est proposé au départ', g.buy(g.quote('speed', 0))); run(g, 180); return g.state; });
+    test(`à 180 s, le premier achat recycle plus et brûle moins, tirage ${seed} : ${without.earned} → ${bought.earned} pièces, ${without.burnt} → ${bought.burnt} brûlés`, bought.burnt < without.burnt && bought.sorted > without.sorted && bought.earned > without.earned * .97); total[0] += without.earned; total[1] += bought.earned;
+  }
+  test(`à 180 s, il rapporte plus en moyenne : ${total[0]} → ${total[1]} pièces sur huit tirages`, total[1] > total[0] * 1.01);
+  const g = rich(); let least = 1e9; g.state.zones = 4; S.lines.forEach((l, i) => { for (const k of ['level', 'speed', 'fare']) { const q = g.quote(k, i); if (q.cost > 0) least = Math.min(least, q.cost / g.fare(i)); } });
+  test(`un achat coûte au moins ${least.toFixed(1)} fois le gain d’un objet`, least >= 5);
+}
+
+print('Arrivées : irrégulières, jamais arrêtées ; la station se vide');
+for (const [dock, zones] of [[1, 1], [2, 1], [3, 2], [5, 3], [10, 4]]) for (const seed of dock === 10 ? [20250305, 7] : [20250305]) {
+  const k = Math.min(5, dock), g = O.Session.complete(S), s = g.state, born = {}, name = `quai ${dock}, tirage ${seed}`;
+  s.seed = seed; s.fac.dock.level = dock; s.fac.scanner.level = s.fac.pad.level = k; s.zones = zones; s.belt = []; s.out = [];
+  s.lines.forEach((l, i) => { const open = S.lines[i].zone < zones; Object.assign(l, { level: open ? k : 0, hop: [], slots: Array(open ? S.slots[k - 1] : 0).fill(null) }); });
+  s.pads = Array.from({ length: S.pad.pads[k - 1] }, () => ({ st: 0, until: 0, n: 0, cash: 0, last: 0, next: 0, cargo: [] })); s.bays = Array.from({ length: S.dock.bays[dock - 1] }, (_, i) => ({ st: 0, until: s.tick + 20 + 50 * i, left: 0, next: 0 }));
+  const all = () => s.belt.map(b => b.id).concat(s.out.map(o => o.id), ...s.lines.map(l => l.hop.map(h => h.id).concat(l.slots.filter(x => x).map(p => p.id))));
+  const was = s.bays.map(() => 0), ids = s.bays.map(() => 0); let gap = 0, last = s.tick, longest = 0, empty = 0; const gone = [];
+  for (let i = 0; i < 1800 * HZ; i++) {
+    g.step(); g.events.length = 0;
+    s.bays.forEach((b, j) => {
+      if (b.st === 1 && was[j] !== 1) { gone.push(s.tick - last); gap = Math.max(gap, s.tick - last); last = s.tick; ids[j] = b.left; }
+      if (b.st === 2 && was[j] !== 2 && ids[j] - b.left < 1) empty++;
+      was[j] = b.st;
+    });
+    for (const id of all()) { if (!(id in born)) born[id] = s.tick; longest = Math.max(longest, s.tick - born[id]); }
+  }
+  test(`${name} : ${(gap / HZ).toFixed(1)} s au plus sans arrivée en trente minutes`, gap <= 45 * HZ && gone.length > 90);
+  const few = new Set(gone); test(`${name} : arrivées irrégulières (${few.size} écarts différents)`, few.size > 25);
+  test(`${name} : aucune barge n’accoste pour rien`, empty === 0);
+  test(`${name} : aucun objet sans fin, ${(longest / HZ).toFixed(0)} s au plus`, longest < 180 * HZ);
+  s.bays.forEach(b => { b.st = 0; b.until = 1e12; }); let t = 0; while ((all().length || s.pads.some(p => p.n)) && t < 900 * HZ) { g.step(); g.events.length = 0; t++; }
+  test(`${name} : entrées arrêtées, tout est parti en ${(t / HZ).toFixed(0)} s`, t < 900 * HZ);
+}
+{
+  // presque plein : les barges s'espacent ; agrandir n'en arrête aucune ; les places s'ouvrent en rangée depuis l'entrée
+  const g = O.Session.complete(S), s = g.state, mean = () => { let n = 0; for (let i = 0; i < 400; i++) n += g.gap(); return n / 400; }, P = g.plan, C = S.belt;
+  s.belt = []; const calm = mean(); for (let u = P.scan; u > P.bay[3]; u -= C.gap) s.belt.push({ id: 1e6 + s.belt.length, t: 0, v: 0, s: u, o: u, k: 0, f: -1, b: 0, w: 0 }); test(`tapis plein : écart moyen ${(calm / HZ).toFixed(1)} → ${(mean() / HZ).toFixed(1)} s`, mean() > calm + 45);
+  const h = rich(), q = h.state; let last = 0, gap = 0, berths = 0;
+  for (let l = 1; l <= 10; l++) {
+    for (let i = 0; i < 60 * HZ; i++) { h.step(); for (const e of h.events) if (e.type === 'berth') { gap = Math.max(gap, q.tick - last); last = q.tick; berths++; } h.events.length = 0; }
+    if (l === 10) break;
+    h.buy(h.quote('level', 'dock')); for (const k of ['level', 'speed']) h.buy(h.quote(k, 'scanner'));
+    const at = JSON.stringify(q.bays); q.fac.dock.finish = q.tick; h.works(); test(`agrandir vers ${l + 1} ne déplace aucune barge`, q.fac.dock.level === l + 1 && at === JSON.stringify(q.bays.slice(0, JSON.parse(at).length)));
+  }
+  test(`les barges continuent pendant les travaux (${berths} accostages, ${(gap / HZ).toFixed(0)} s au plus entre deux)`, gap <= 45 * HZ);
+  const row = (list, step) => list.every((x, i) => !i || Math.abs(x - list[i - 1] - step) < 1e-9); test('quais et pas de tir ouverts en rangée, du plus près au plus loin', row(S.bays, -4.6) && row(S.pads, 5) && S.dock.bays.every((n, i) => !i || n >= S.dock.bays[i - 1]));
 }
 
 print('Débits, écarts, conservation');
@@ -150,7 +213,7 @@ print('Départ des capsules');
 
 print('Tri à la main');
 {
-  const g = new O.Session(S), s = g.state;
+  const g = run(new O.Session(S), 9), s = g.state;
   const it = s.belt.find(b => b.k), raw = s.belt.find(b => !b.k), coins = s.coins;
   if (raw) test('pas avant le portique', !g.salvage(raw.id));
   const got = g.salvage(it.id);
@@ -184,6 +247,10 @@ print('Sauvegarde');
   test('une partie du 31/12 s’ouvre telle quelle', t && t.coins === 6485050 && t.zones === 3 && t.sorted === 1101 && then.boostLeft === 1799 && then.worksLeft(2) === 11);
   run(then, 12); test('ses travaux se terminent, rien n’est perdu', t.lines[2].finish === 0 && then.boostLeft === 1787 && t.coins >= 6485050);
   run(then, 600); const n0 = t.id; run(then, 900); test(`elle suit les nouveaux débits (${((t.id - n0) / 15).toFixed(1)} par min)`, t.sorted > 1500 && (t.id - n0) / 15 > 100);
+  // partie du 01/01/2027, avant la station vide au départ et les arrivées irrégulières : barges à quai et en route
+  const near = { getItem: k => k === 'x.a' ? readFile('tests/partie-avant-3.txt') : null, setItem: () => { } }, now = new O.Store(near, 'x').load(s => new O.Session(S, s)), q = now && now.state;
+  test('une partie du 01/01 s’ouvre telle quelle, tapis et barges compris', q && q.coins === 39759177 && q.zones === 3 && q.sorted === 432 && q.belt.length === 28 && q.id === 622 && q.bays.length === 2);
+  run(now, 600); test('elle continue, les barges reviennent', q.sorted > 432 + 100 && q.id > 622 + 100 && q.coins > 39759177);
   const g = grow(rich(), 45), h = new O.Session(S, copy(g.state));
   run(g, 200); run(h, 200);
   test('la partie reprise suit exactement la même route', JSON.stringify(g.state) === JSON.stringify(h.state));

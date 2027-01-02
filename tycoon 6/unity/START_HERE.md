@@ -1,6 +1,6 @@
 # Trône & Cie, version Unity
 
-Le même jeu que `../index.html`, porté en C# : mêmes règles, prix, ateliers et sons. L'accueil et le paysage sont propres à cette version (voir les deux mises à jour plus bas). Projet Unity 6000.2.13f1 indépendant.
+Le même jeu que `../index.html`, porté en C# : mêmes règles, prix, ateliers et sons. Les jardins, les lointains et la bulle de départ sont propres à cette version. Projet Unity 6000.2.13f1 indépendant.
 
 ## Jouer
 
@@ -18,11 +18,11 @@ Double-clic sur `Jouer.command` (Mac, fenêtre portrait 486 × 864). La fenêtre
 |---|---|---|
 | `Assets/Jeu/Config/` | Ateliers, zones, textes, prix | `js/config/` |
 | `Assets/Jeu/Core/` | Règles, sans Unity | `js/core/` |
-| `Assets/Jeu/View/` | Modèles, scène, caméra, dessin (`Monde.shader`) ; `Cadrage.cs` : cadrage des fiches et place des cadrans ; `Systeme.cs` : pincement et « Réduire les animations » de macOS ; `Paysage.cs` : fontaine-trône, parcelles, jardins, repères lointains, sans équivalent web | `js/view/` |
+| `Assets/Jeu/View/` | Modèles, scène, caméra, dessin (`Monde.shader`) ; `Cadrage.cs` : cadrage des fiches et place des cadrans ; `Gestes.cs` : gestes des ouvriers, store du banc d'essai, plantations, fourgon du plombier ; `Systeme.cs` : pincement et « Réduire les animations » de macOS ; `Paysage.cs` : fontaine-trône, parcelles, jardins, repères lointains, sans équivalent web | `js/view/` |
 | `Assets/Jeu/UI/` | Interface ; mise en forme dans `Hud.uss` | `js/ui/`, `css/` |
 | `Assets/Jeu/Audio/` | Sons et musique calculés | `js/audio/` |
 | `Assets/Jeu/Main.cs` | Boucle, gestes, sauvegarde | `js/main.js` |
-| `Assets/Jeu/Capture.cs`, `Appuis.cs`, `Sauvegardes.cs` | Essais dans le jeu compilé | |
+| `Assets/Jeu/Capture.cs`, `Appuis.cs`, `Sauvegardes.cs`, `Marges.cs` | Essais dans le jeu compilé | |
 | `Assets/Jeu/Scene/` | Créé par `Editor/Build.cs`, ne pas modifier à la main | |
 
 Reconstruire le jeu, depuis ce dossier :
@@ -55,7 +55,7 @@ Dans le jeu compilé, avec une sauvegarde jetable (le jeu joue seul puis se ferm
 python3 "../../tycoon 3/tools/PORT_UNITY/tour.py" ecran "$PWD/Builds/Mac/Tycoon.app/Contents/MacOS/Trône _ Cie" -screen-fullscreen 0 -screen-width 486 -screen-height 864 -capture /tmp/trone
 ```
 
-Ajouter `-suite` pour vérifier la reprise de la partie, `-veille` pour l'arrêt de l'usine quand la fenêtre est réduite, `-intensif` pour l'essai de gel, `-appuis` pour chaque bouton appuyé dans les pires moments (cinq minutes environ), `-sauver` pour « Sauvegarder » à tous les instants et chacune de ses réponses (dix minutes), `-rejeu` pour les gestes de la panne du 30 décembre (six minutes), `-enchaine` pour sa cause seule (deux minutes), ou `-poses` pour les moments figés à comparer au web avec `Tests/comparer/` (images, place des textes, son).
+Ajouter `-suite` pour vérifier la reprise de la partie, `-veille` pour l'arrêt de l'usine quand la fenêtre est réduite, `-intensif` pour l'essai de gel, `-appuis` pour chaque bouton appuyé dans les pires moments (cinq minutes environ), `-sauver` pour « Sauvegarder » à tous les instants et chacune de ses réponses (dix minutes), `-rejeu` pour les gestes de la panne du 30 décembre (six minutes), `-enchaine` pour sa cause seule (deux minutes), `-marges` pour la place des textes dans les boutons (une demi-minute), ou `-poses` pour les moments figés à comparer au web avec `Tests/comparer/` (images, place des textes, son).
 
 ## Mise à jour du 30 décembre 2026
 
@@ -69,6 +69,29 @@ Ajouter `-suite` pour vérifier la reprise de la partie, `-veille` pour l'arrêt
 
 Aucun prix ni règle n'a changé. Images avant et après : `Validation/mise-a-jour/`.
 
+## Mise à jour du 1er janvier 2027
+
+Dépôt `Flombt/tycoon`, révision `74f8ed7`. Changements identiques sur le web et dans Unity, sauf mention. Aucun prix n'a changé ; la durée totale change de 4 % au plus selon la façon de jouer. Les réglages des camions sont dans `trafic` (`Config/Site.cs` et `js/config/site.js`).
+
+| | Avant | Après |
+|---|---|---|
+| Nouvelle partie | 11 cuvettes et un camion déjà là | vide ; camion entier à l'écran en 2,2 à 2,9 s, première vente à 50 s sans achat |
+| Arrivées | régulières | espacées de 53 à 94 s au départ, plus longues quand le quai est presque plein |
+| Camion le plus long à quai | 190 s mesurées, 642 possibles | 180 s au plus, durée tirée à l'arrivée et gardée par la sauvegarde |
+| Plus de nouvelles arrivées | les camions ne repartaient jamais | quai vide en 7 minutes au plus |
+| Cadran devant une personne au travail | jusqu'à 13 pixels cachés | 1,4 pixel de marge au moins, 2 682 cas |
+| Banc d'essai | ouvert pendant l'essai | store baissé 79 à 85 % de l'essai, levé à l'entrée et à la sortie |
+| Ouvriers | même balancement pour tous | 12 gestes de métier ; deux voisins semblables 6 % du temps au plus |
+| « Gains ×2 » à 360 de large (web) | 3 pixels avant l'entaille | 4,5 pixels au moins pour tout texte de bouton |
+| Objectif affiché, 126 cas par taille | coupé 40 fois à 390 de large, 85 à 360 | jamais : il passe sur une deuxième rangée |
+
+- **Maison de l'usine** : un bâtiment à l'enseigne « Trône & Cie », lisible à la vue de départ. Il gagne un étage avec le Hall Confort, un dôme et une horloge avec l'Aile Royale. L'expédition est un entrepôt qui s'agrandit à chaque niveau. Les autres ateliers restent des lignes ouvertes, pour qu'on voie les cuvettes.
+- **Plombier** : il arrive en fourgon par la route, se gare et repart, sans toucher un camion.
+- **Paysage** : bois denses, lisières, clairières fleuries et rochers groupés, avec moins d'objets qu'avant.
+- **« Mouvements réduits »** calme aussi les gestes.
+
+Images avant et après : `Validation/mise-a-jour-2027-01-01/`.
+
 ## Mise à jour du 31 décembre 2026
 
 Dépôt `Flombt/tycoon`, révision `3509947`. Changements identiques sur le web et dans Unity, sauf mention. Aucun prix n'a changé.
@@ -77,7 +100,7 @@ Dépôt `Flombt/tycoon`, révision `3509947`. Changements identiques sur le web 
 - **Sons et particules en double** (web) après « Tout au maximum », une nouvelle saison ou une image 3D rétablie : corrigé.
 - **Réglages abîmés** (Unity) : chaque réglage revient seul à l'origine, comme sur le web.
 - **Gains ×2** : le temps restant est gardé dans la nouvelle saison et après « Réinitialiser ».
-- **Première image** : 106 secondes d'usine jouées d'avance au lieu de 80 ; le four tourne et un camion roule ou charge aussitôt. La durée totale change de 0,2 %.
+- **Première image** : 106 secondes d'usine jouées d'avance (remplacé le 1er janvier 2027 : plus rien n'est joué d'avance).
 - **Cadrage des fiches** : le sujet entier tient entre les compteurs et la fiche. La vue de départ montre tout ce qui est ouvert.
 - **Cadrans** : jamais sous un bouton, un message ou un autre cadran. La bulle du premier achat désigne sa parcelle sans cacher de panneau.
 - **Icônes** : l'Expédition a son dessin, le quai garde le camion ; trois réglages ont une icône qui leur ressemble.
@@ -111,9 +134,10 @@ Vue une fois le 30 décembre : ni fiche, ni message après l'appui. Elle est rep
 | Jeu du 30 décembre | 117/234 | |
 | Jeu d'avant la première correction | 120/237 | 54/148 |
 | Après la première correction | 194/241 | 109/148 |
-| Aujourd'hui | 336/336 | 235/235 |
+| Fin du 31 décembre | 336/336 | 235/235 |
+| 1er janvier 2027, après la mise à jour | 312/312 | 233/233 |
 
-Les instants sont les mêmes ; les totaux montent parce que le bouton est maintenant à l'écran dès la première image. Aujourd'hui aussi : 336/336 en 390 × 844 et 310/310 en 360 × 640. Détail : `Validation/mise-a-jour-2026-12-31/sauvegarder-unity.txt` et `sauvegarder-web.txt`.
+Les instants sont les mêmes ; les totaux montent parce que le bouton est maintenant à l'écran dès la première image. Le 31 décembre aussi : 336/336 en 390 × 844 et 310/310 en 360 × 640. Le 1er janvier : 326/326 en 360 × 640 ; le total suit le nombre d'images affichées, donc la charge du Mac. Détail : `Validation/mise-a-jour-2026-12-31/sauvegarder-unity.txt` et `sauvegarder-web.txt`.
 
 ## Vérifié dans le jeu compilé
 
@@ -133,9 +157,11 @@ Scénario joué à la souris et au clavier simulés, sans échec ni erreur dans 
 - Partie écrite par la version d'avant la mise à jour : elle s'ouvre avec son nom, ses pièces et ses ateliers
 - Essai intensif : 110 000 et 129 000 tampons créés en 30 secondes, 115 et 135 parties ouvertes, aucun gel
 - Son : il repart quand la sortie audio est réinitialisée par programme
-- Scénario complet en 486 × 864, 390 × 844 et 360 × 640 le 31 décembre ; en 375 × 760 et 1280 × 800 avant cette mise à jour
+- Scénario complet puis reprise en 486 × 864, 390 × 844 et 360 × 640 le 1er janvier ; en 375 × 760 et 1280 × 800 avant le 31 décembre seulement
+- Place des textes dans les boutons aux trois mêmes tailles, texte normal et agrandi, bonus actif ou non : 56 000 mesures, aucun texte trop près
+- Chaque bouton appuyé dans les pires moments, le 1er janvier : tous répondent (`Validation/mise-a-jour-2027-01-01/appuis-unity.txt`)
 - « Sauvegarder » à tous les instants, images rapides, à dix et à quatre par seconde, puis ses huit réponses, sur le vrai disque
-- Partie écrite par la version d'avant le 31 décembre : elle s'ouvre et continue, dans Unity comme sur le web
+- Partie écrite par une version d'avant : elle s'ouvre et continue, dans Unity (partie du 30 décembre) comme sur le web (trois parties de la version du 31 décembre, 4, 60 et 120 minutes de jeu : tout est gardé, les camions déjà à quai repartent)
 
 ## Non vérifié
 
@@ -148,11 +174,11 @@ Scénario joué à la souris et au clavier simulés, sans échec ni erreur dans 
 
 ## Comparé au web
 
-- `rules` (16 épreuves) et `economy` (7 profils) : sorties identiques au caractère près ; `prices` : les 197 nombres sont identiques.
+- `rules` (23 épreuves) et `economy` (7 profils) : sorties identiques au caractère près ; `prices` : les 197 nombres sont identiques.
 - 46 états complets de la simulation identiques octet par octet.
-- 102 modèles, 1 499 232 sommets : aucun écart.
+- 106 modèles, 1 653 096 sommets : aucun écart.
 - 24 secondes de musique et d'effets : 0,01 % d'écart au plus avec Chrome.
-- 13 moments figés en 486 × 864, 375 × 760 et 1280 × 800 : mêmes cadrages, objets, textes et couleurs **avant** la mise à jour du 30 décembre 2026. Depuis, le paysage, la bulle de départ et la fiche Usine diffèrent volontairement ; les modèles, eux, n'ont pas changé.
+- 13 moments figés en 486 × 864, 375 × 760 et 1280 × 800 : mêmes cadrages, objets, textes et couleurs **avant** la mise à jour du 30 décembre 2026. Depuis, le paysage lointain, la bulle de départ et la fiche Usine diffèrent volontairement. Cette comparaison n'a pas été refaite.
 
 ## Écarts voulus ou connus
 

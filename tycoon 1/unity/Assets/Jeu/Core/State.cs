@@ -5,7 +5,7 @@ using System.Collections.Generic;
 namespace Usine
 {
     public enum CarPhase { Work, Flow, Access, Stock, Sold, Out, Hand, Away, Gone, Seat, Lap, Grid }
-    public enum ClientPhase { Queue, DeskWalk, Desk, SpotWalk, Wait, Home, Gone }
+    public enum ClientPhase { Queue, DeskWalk, Desk, SpotWalk, Wait, Home, Gone, Board }
 
     public sealed class Car
     {
@@ -18,7 +18,7 @@ namespace Usine
 
     public sealed class Client
     {
-        public long id, since, until, car;
+        public long id, since, until, car, stay;    // stay : patience, fixée à l'arrivée ; -1 quand la partie date d'avant
         public int look, desk = -1, spot = -1;
         public ClientPhase phase;
         public bool coach, sad;
@@ -52,7 +52,7 @@ namespace Usine
         public List<Client> clients = new List<Client>();
 
         static readonly string[] CarNames = { "work", "flow", "access", "stock", "sold", "out", "hand", "away", "gone", "seat", "lap", "grid" };
-        static readonly string[] ClientNames = { "queue", "desk-walk", "desk", "spot-walk", "wait", "home", "gone" };
+        static readonly string[] ClientNames = { "queue", "desk-walk", "desk", "spot-walk", "wait", "home", "gone", "board" };
 
         static int Named(string[] names, string v)
         {
@@ -83,7 +83,7 @@ namespace Usine
             foreach (var v in clients)
             {
                 w.Open('{').Field("id", v.id).Field("look", v.look).Field("phase", ClientNames[(int)v.phase]).Field("coach", v.coach).Field("d", v.d).Field("a", v.a).Field("since", v.since).Field("until", v.until)
-                    .Field("desk", v.desk).Field("spot", v.spot).Field("car", v.car).Field("sad", v.sad);
+                    .Field("desk", v.desk).Field("spot", v.spot).Field("car", v.car).Field("sad", v.sad).Field("stay", v.stay);
                 if (v.from is P2 p) w.Key("from").Open('[').Num(p.x).Num(p.z).Close(']').Close('}'); else w.Field("from", (string)null).Close('}');
             }
             return w.Close(']').Close('}').ToString();
@@ -138,7 +138,7 @@ namespace Usine
                 s.clients.Add(new Client
                 {
                     id = v.Whole("id"), look = v.Int("look"), phase = (ClientPhase)Named(ClientNames, v.Text("phase")), coach = v.Bool("coach"), d = v.Number("d"), a = v.Number("a"), since = v.Whole("since"), until = v.Whole("until"),
-                    desk = v.Int("desk"), spot = v.Int("spot"), car = v.Whole("car"), sad = v.Bool("sad"), from = from
+                    desk = v.Int("desk"), spot = v.Int("spot"), car = v.Whole("car"), sad = v.Bool("sad"), from = from, stay = v.ContainsKey("stay") ? v.Whole("stay") : -1
                 });
             }
             return s;

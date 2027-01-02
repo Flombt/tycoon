@@ -1,0 +1,85 @@
+Tu juges un jeu que tu n'as pas construit. Lecture seule, uniquement les captures ci-dessous.
+Les chemins partent du dossier regard communiqué par le pilote. Commence par ../revue/1-ouverture.png seul.
+Indique ce qui attire le regard et le premier geste naturel. Observe ensuite les images à leur taille réelle.
+Pour les vitrines, identifie chaque produit sur les petites silhouettes avant d'ouvrir le quartier et les gros plans.
+Compare aussi aux trois références attendu-*.png. Ne leur attribue pas de commentaire dans le JSON.
+
+Renvoie un seul objet JSON avec les champs suivants, sans modifier de fichier.
+"juge" vaut "regard-exterieur". "a_construit" vaut false si tu es indépendant.
+"serie" vaut "b497f738863024181035cd4e3951f59b93c9ea55f9eb130ef30e7a3c8287e834".
+"captures" associe chaque clé située avant la flèche à une phrase précise, une fois par clé.
+"points" est une liste de sept objets avec les champs "id", "verdict" ("conforme" ou "defaut") et "constat".
+Donne les faits observables par point. En cas de doute, réponds "defaut".
+
+paysage · Aux trois zooms, au départ et parc complet : vraies masses (forêts, lisières, clairières, rochers groupés, repères), modèles soignés, aucune grande surface vide sans raison, aucun élément répété comme un tampon, bords et coins de carte compris ? Chaque quartier a-t-il son repère et ses arbres accordés au lieu ? L’entrée ouvre-t-elle vers plusieurs directions ?
+5-paysage-depart-proche → ../revue/5-paysage-depart-proche.png
+5-paysage-depart-normal → ../revue/5-paysage-depart-normal.png
+5-paysage-depart-large → ../revue/5-paysage-depart-large.png
+5-paysage-complet-proche → ../revue/5-paysage-complet-proche.png
+5-paysage-complet-normal → ../revue/5-paysage-complet-normal.png
+5-paysage-complet-large → ../revue/5-paysage-complet-large.png
+5-vue-large → ../revue/5-vue-large.png
+4-panorama → ../revue/4-panorama.png
+paysage/complet-centre → ../paysage/complet-centre.png
+paysage/complet-nord-ouest → ../paysage/complet-nord-ouest.png
+paysage/complet-nord-est → ../paysage/complet-nord-est.png
+paysage/complet-sud-ouest → ../paysage/complet-sud-ouest.png
+paysage/complet-sud-est → ../paysage/complet-sud-est.png
+paysage/parcelle-apres → ../paysage/parcelle-apres.png
+2-terrain-avant → ../revue/2-terrain-avant.png
+2-terrain-pendant → ../revue/2-terrain-pendant.png
+2-terrain-apres → ../revue/2-terrain-apres.png
+attendu-paysage.png
+
+ouverture · Une partie neuve ouvre-t-elle avec des bâtiments prêts, aucun visiteur et un parking vide, puis une voiture qui arrive par la route et dépose ses passagers ?
+1-ouverture → ../revue/1-ouverture.png
+1-premiere-voiture → ../revue/1-premiere-voiture.png
+1-premiers-visiteurs → ../revue/1-premiers-visiteurs.png
+
+parking · Du niveau 1 au niveau 5, les places forment-elles des rangées continues, de même orientation, près de l’entrée, avec un espace libre d’un seul tenant ? Chaque niveau paraît-il terminé ? Du niveau 1 au niveau 10, le parking garde-t-il le même style, avec les mêmes arbres que le parc ?
+8-parking-01 → ../revue/8-parking-01.png
+8-parking-02 → ../revue/8-parking-02.png
+8-parking-03 → ../revue/8-parking-03.png
+8-parking-04 → ../revue/8-parking-04.png
+8-parking-05 → ../revue/8-parking-05.png
+8-parking-06 → ../revue/8-parking-06.png
+8-parking-07 → ../revue/8-parking-07.png
+8-parking-08 → ../revue/8-parking-08.png
+8-parking-09 → ../revue/8-parking-09.png
+8-parking-10 → ../revue/8-parking-10.png
+attendu-parking.png
+
+modeles · Chaque bâtiment, attraction, véhicule et personnage a-t-il une silhouette reconnaissable, une toiture et une façade travaillées, des matières distinctes et un aspect fini dès le niveau 1 ? Quel nom lis-tu à l’entrée, sur la vue initiale puis au guichet ? Rien ne s’enfonce ni ne flotte au bord des bassins, des pistes et des marches ? Si plusieurs comptoirs partagent un quartier, que vend chacun dès le niveau 1 et au dernier niveau ? Note le produit reconnu à taille réelle avant de consulter les gros plans ou de lire les noms.
+vitrine-3-1-n1 → vitrine-3-1-n1.png
+vitrine-3-1-n5 → vitrine-3-1-n5.png
+vitrine-3-2-n1 → vitrine-3-2-n1.png
+vitrine-3-2-n5 → vitrine-3-2-n5.png
+4-quartier-3 → 4-quartier-3.png
+vitrine-3-1-comptoir → vitrine-3-1-comptoir.png
+vitrine-3-2-comptoir → vitrine-3-2-comptoir.png
+1-accueil → ../revue/1-accueil.png
+2-fiche → ../revue/2-fiche.png
+4-parc-complet → ../revue/4-parc-complet.png
+6-pres → ../revue/6-pres.png
+7-vedette → ../revue/7-vedette.png
+5-guichet → ../revue/5-guichet.png
+attendu-office.png
+
+office · L’office est-il un vrai bâtiment (murs, porte, fenêtres, toit en volume, enseigne, accessoires) accordé au thème ?
+1-office → ../revue/1-office.png
+attendu-office.png
+
+public · Compare la vedette et les groupes embarqués, puis les figurants s’il y en a. Les corps, tenues et gestes sont-ils crédibles et variés, sans personne raide, superposée ou détachée de son support ? Une position commune imposée par le siège ou le manège est admise. Observe aussi le personnel aux guichets et sur les gros plans des comptoirs. Au guichet, quels visages et quelles mains restent visibles derrière les cadrans des clients servis ? Précise les postes concernés. Si le parc a des cabines, peut-on identifier leur usage et l’occupant est-il masqué pendant le service ?
+7-vedette → ../revue/7-vedette.png
+5-service-lavabos → ../revue/5-service-lavabos.png
+6-cabines-lavabos-1 → ../revue/6-cabines-lavabos-1.png
+6-cabines-lavabos-5 → ../revue/6-cabines-lavabos-5.png
+5-guichet → ../revue/5-guichet.png
+5-service-cantine → ../revue/5-service-cantine.png
+5-service-limonade → ../revue/5-service-limonade.png
+
+boutons · Aucun texte de bouton ne touche-t-il une icône, un bord ou une décoration, bonus actif et inactif, texte normal et agrandi ?
+8-ticket-normal-inactif → ../revue/8-ticket-normal-inactif.png
+8-ticket-normal-actif → ../revue/8-ticket-normal-actif.png
+8-ticket-grand-inactif → ../revue/8-ticket-grand-inactif.png
+8-ticket-grand-actif → ../revue/8-ticket-grand-actif.png

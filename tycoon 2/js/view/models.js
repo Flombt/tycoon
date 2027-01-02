@@ -7,6 +7,7 @@
     snow: '#f6f9fe', wood: '#a8734a', dark: '#6d4a35', plank: '#c79664', red: '#cf4334', green: '#2f8a5f', pine: '#2c6b52', cream: '#fff0d4',
     gold: '#ffc23d', light: '#ffd98a', stone: '#9aa5b4', slate: '#4d5d73', navy: '#24415c', ice: '#bfe6f5', white: '#ffffff', brick: '#a85a44', pink: '#f39c9c', teal: '#2fa59a'
   };
+  const shade = (c, k) => '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(c.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
   const BULBS = ['#ff6a56', '#ffd05a', '#63d58c', '#66b8ff', '#ff9ed2'];
 
   class Model {
@@ -72,13 +73,20 @@
       this.face([q(-1, y, 1), q(1, y, 1), q(1, y + h, 0), q(-1, y + h, 0)], color, 0, o);
       this.face([q(-1, y, -1), q(-1, y, 1), q(-1, y + h, 0)], color, 0, o);
       this.face([q(1, y, -1), q(1, y, 1), q(1, y + h, 0)], color, 0, o);
+      // Un rang de tuiles sur deux est plus sombre ; la neige s'arrête plus ou moins haut, et laisse voir la couleur du toit.
+      const dim = shade(color, .78), up = k => y + h * (1 - k), lift = .024;
+      for (const s of [-1, 1]) for (const k of [.99, .83]) this.face([q(-.995, up(k) + lift, s * k), q(.995, up(k) + lift, s * k), q(.995, up(k - .075) + lift, s * (k - .075)), q(-.995, up(k - .075) + lift, s * (k - .075))], dim, 0, o);
       if (snow === 0) return this;
-      const t = snow || .2, e = .97, i = .9, m = [x, y - 3, z];
-      for (const s of [-1, 1]) {
-        this.face([q(-e, y + h * (1 - i) + t, s * i), q(e, y + h * (1 - i) + t, s * i), q(e, y + h + t, 0), q(-e, y + h + t, 0)], C.snow, SNOW, m);
-        this.face([q(-e, y + h * (1 - i), s * i), q(e, y + h * (1 - i), s * i), q(e, y + h * (1 - i) + t, s * i), q(-e, y + h * (1 - i) + t, s * i)], C.snow, SNOW, m);
+      const t = snow || .2, e = .97, m = [x, y - 3, z], n = Math.max(3, Math.round(w / .95)), edge = k => [.93, .79, .87, .74, .9, .82, .71][(k * 3 + Math.round(w * 7)) % 7];
+      const at = k => -e + 2 * e * k / n;
+      for (const s of [-1, 1]) for (let k = 0; k < n; k++) {
+        const a = at(k), b = at(k + 1), i = edge(k + (s > 0 ? 2 : 0)), c = [(a + b) / 2, 0];
+        this.face([q(a, up(i) + t, s * i), q(b, up(i) + t, s * i), q(b, y + h + t, 0), q(a, y + h + t, 0)], C.snow, SNOW, m);
+        this.face([q(a, up(i), s * i), q(b, up(i), s * i), q(b, up(i) + t, s * i), q(a, up(i) + t, s * i)], C.snow, SNOW, m);
+        // Les marches entre deux largeurs de neige, et les bouts du toit.
+        for (const [v, side] of [[a, k ? edge(k - 1 + (s > 0 ? 2 : 0)) : 0], [b, k < n - 1 ? edge(k + 1 + (s > 0 ? 2 : 0)) : 0]])
+          if (side < i) this.face([q(v, up(i), s * i), q(v, up(i) + t, s * i), q(v, up(side) + t, s * side), q(v, up(side), s * side)], C.snow, SNOW, q(c[0], y, s * i));
       }
-      for (const s of [-1, 1]) this.face([q(s * e, y + h * (1 - i), -i), q(s * e, y + h * (1 - i) + t, -i), q(s * e, y + h + t, 0), q(s * e, y + h * (1 - i) + t, i), q(s * e, y + h * (1 - i), i), q(s * e, y + h, 0)].slice(0, 6), C.snow, SNOW, m);
       return this;
     }
     // Guirlande lumineuse qui pend entre deux points.
@@ -114,7 +122,7 @@
     const { x = 0, z, w, d, h, wall = C.wood, roof = C.brick, rise = 1.7, axis = 'x', windows = 2, door } = o, zc = z + d / 2;
     m.box(x, 0, zc, w + .3, .22, d + .3, C.stone);
     m.box(x, .2, zc, w, h - .2, d, wall);
-    for (let y = .75; y < h - .2; y += .55) m.box(x, y, zc, w + .06, .07, d + .06, C.dark);
+    for (let y = .75, k = 0; y < h - .2; y += .55, k++) { m.box(x, y, zc, w + .06, .07, d + .06, C.dark); if (k % 2 === 0 && y + .55 < h - .1) m.box(x, y + .07, zc, w + .03, .48, d + .03, shade(wall, 1.13)); }
     for (const sx of [-1, 1]) m.box(x + sx * (w / 2 - .04), .2, z + .02, .3, h - .2, .3, C.dark);
     if (axis === 'z') { m.face([[x - w / 2, h, z], [x + w / 2, h, z], [x, h + rise, z]], wall, 0, [x, h, zc]); m.box(x, h + rise * .25, z - .03, .55, .55, .1, C.light, GLOW); }
     m.roof(x, h - .05, zc, axis === 'x' ? w + .9 : w + 1.1, rise, axis === 'x' ? d + 1.1 : d + 1, roof, axis, .22);
@@ -130,10 +138,7 @@
   const sign = (m, level, y, z, k, logo, into) => { for (const s of [-1, 1]) m.box(s * .32, 2.9 + level * .16, z, .1, y + into - 2.9 - level * .16, .1, C.dark); m.at(0, y, z, 0, k, logo); };
   const counter = (f, level) => { const n = f.levels[level - 1].slots, step = Math.min(1.7, (f.w - 1.6) / n), w = Math.max(2.4, n * step + .5); return { n, step, w, roof: Math.max(w + .6, f.w * (.5 + .075 * level)) }; };
   // Comptoir : autant de guichets que de places, auvent rayé, et l'enseigne en volume.
-  function stand(m, f, level, o) {
-    const { n, step, w, roof } = counter(f, level), depth = f.d - 1.9;
-    m.box(0, 0, (f.d - .8) / 2 + .1, Math.max(w, f.w * .72) + .5, .06, f.d + .2, C.plank);
-    chalet(m, { z: 1.9, w: roof, d: depth, h: 2.7 + level * .16, wall: o.wall || C.wood, roof: o.roof, rise: 1.3 + level * .09, windows: 0, chimney: o.chimney });
+  function booth(m, n, step, w, o, level) {
     m.box(0, 0, .1, w, .92, .7, o.front || C.cream).box(0, .92, .06, w + .16, .1, .86, C.plank);
     for (let i = 0; i < n; i++) m.box((i - (n - 1) / 2) * step, .18, -.27, step * .62, .52, .06, o.tone).box((i - (n - 1) / 2) * step, .36, -.31, step * .2, .18, .04, C.gold);
     const strips = Math.max(4, Math.round(w / .6)), sw = (w + .5) / strips;
@@ -144,6 +149,13 @@
     }
     for (const s of [-1, 1]) m.box(s * (w / 2 + .05), 0, .55, .13, 2.32, .13, C.dark);
     if (level > 1) m.garland([-(w + .5) / 2, 2.05, .46], [(w + .5) / 2, 2.05, .46], .1, Math.round(w * 2.4), .07);
+    return m;
+  }
+  function stand(m, f, level, o) {
+    const { n, step, w, roof } = counter(f, level), depth = f.d - 1.9;
+    m.box(0, 0, (f.d - .8) / 2 + .1, Math.max(w, f.w * .72) + .5, .06, f.d + .2, C.plank);
+    chalet(m, { z: 1.9, w: roof, d: depth, h: 2.7 + level * .16, wall: o.wall || C.wood, roof: o.roof, rise: 1.3 + level * .09, windows: 0, chimney: o.chimney });
+    booth(m, n, step, w, o, level);
     for (let i = 1; i < level; i++) { const s = i % 2 ? -1 : 1, x = s * (f.w / 2 - .55 - (i > 2 ? .9 : 0)); m.fir(x, 0, 1 + (i > 2 ? .5 : 0), 1.7, .55, [C.pine, C.green], true, 6).garlandTree(x, 1 + (i > 2 ? .5 : 0), 1.7, .55, 6); }
     return m;
   }
@@ -166,6 +178,7 @@
   }
   const table = (m, x, z, tone) => m.box(x, .12, z - .1, .16, .62, .16, C.dark).box(x, .74, z - .1, 1.05, .09, .72, C.wood).box(x, .831, z - .1, .5, .01, .72, tone).box(x, .12, z + .62, .5, .42, .3, C.dark);
 
+  T.hallHeight = level => 3.25 + level * .13;     // les murs de l'accueil
   const LOGO = {
     ticket: m => m.box(0, 0, 0, 1.5, .8, .16, C.gold).box(-.3, .18, -.09, .5, .44, .04, C.red).box(.45, .1, -.09, .08, .6, .04, C.cream),
     tasse: m => m.cyl(0, 0, 0, .5, .62, .95, 8, C.red).cyl(0, .9, 0, .52, .5, .08, 8, '#6b3f2a').box(.72, .25, 0, .12, .5, .16, C.red).box(.62, .22, 0, .2, .12, .16, C.red).box(.62, .66, 0, .2, .12, .16, C.red).ball(-.12, 1.02, -.05, .24, C.snow, SNOW).ball(.2, 1.02, .08, .2, C.snow, SNOW),
@@ -177,8 +190,22 @@
   // ------------------------------------------------------------ un modèle par bâtiment et par niveau
   const BUILD = {
     accueil(m, f, l) {
-      stand(m, f, l, { roof: C.green, tone: C.red, chimney: -2.6 });
-      sign(m, l, 4.5 + l * .24, 1.75, 1.15, LOGO.ticket, .1);
+      // Une maison : murs de rondins, porte à gauche, fenêtre à droite, et les guichets sous leur auvent au milieu.
+      const n = f.levels[l - 1].slots, step = Math.min(1.7, (f.w - 1.6) / n), w = Math.max(2.4, (n - 1) * step + 1.3), W = Math.min(9, 6.4 + .52 * l), h = T.hallHeight(l), side = w / 2 + .25, room = W / 2 - side, d = Math.min(.95, room - .4);
+      m.box(0, 0, (f.d - .8) / 2 + .1, Math.max(W, w) + .5, .06, f.d + .2, C.plank);
+      chalet(m, { z: 1.9, w: W, d: 3.1, h, wall: '#b07a4e', roof: C.green, rise: 1.75 + l * .05, windows: 0, chimney: -W / 2 + 1.3 });
+      booth(m, n, step, w, { tone: C.red }, l);
+      m.door(-side - room / 2, .2, 1.86, d, 2.05, C.green).box(-side - room / 2, .06, 1.6, d + .3, .14, .5, C.stone);
+      m.window(side + room / 2, 1.05, 1.86, d * .92, 1.05).box(side + room / 2, .84, 1.72, d + .2, .18, .26, C.green);
+      for (let i = 0; i < 4; i++) m.box(side + room / 2 + (i - 1.5) * d * .28, 1.02, 1.7, .16, .14, .16, i % 2 ? C.red : C.cream);
+      // Le nom du guichet, en lettres, sur l'avant du toit.
+      m.box(0, h + .02, 1.28, 4.9, 1.04, .14, C.gold).box(0, h + .09, 1.2, 4.72, .9, .06, '#8f2f27');
+      m.at(-1.94, h + .25, 1.15, 0, .46, LOGO.ticket).text('ACCUEIL', .42, h + .25, 1.15, .58, C.cream);
+      // Chaque niveau ajoute quelque chose : sapins, lucarnes, drapeaux, clocheton.
+      if (l > 1) for (const s of [-1, 1]) m.fir(s * (W / 2 + .1), 0, .75, 1.9, .55, [C.pine, C.green], true, 6).garlandTree(s * (W / 2 + .1), .75, 1.9, .55, 7);
+      if (l > 2) for (const s of [-1, 1]) m.at(s * (W / 2 - 1.25), h + .55, 2.1, 0, 1, q => q.box(0, 0, .6, 1, .95, 1.3, '#b07a4e').window(0, .14, -.06, .5, .5).roof(0, .9, .5, 1.3, .5, 1.6, C.green, 'z', .1));
+      if (l > 3) for (const s of [-1, 1]) m.box(s * (W / 2 - .25), h + .3, 1.5, .08, 2.3, .08, C.dark).face([[s * (W / 2 - .25), h + 2.55, 1.5], [s * (W / 2 - .25), h + 1.95, 1.5], [s * (W / 2 - .25) + .95, h + 2.25, 1.5]], s < 0 ? C.red : C.gold, 0, [0, h + 2.2, 4]);
+      if (l > 4) m.at(0, h + 1.75, 3.45, 0, 1, q => q.box(0, 0, 0, 1.3, 1.3, 1.3, C.cream).box(0, .36, -.67, .74, .74, .06, C.navy).box(0, .7, -.72, .07, .3, .04, C.gold).box(.1, .7, -.72, .24, .07, .04, C.gold).cyl(0, 1.3, 0, 1.1, 0, 1.25, 4, C.green, 0, .5).ball(0, 2.62, 0, .16, C.gold, GLOW, 0, 6));
     },
     epicea: (m, f, l) => field(m, f, l, C.red), nordmann: (m, f, l) => field(m, f, l, C.green), argente: (m, f, l) => field(m, f, l, '#3f7fb5'),
     filet(m, f, l) {
@@ -197,9 +224,9 @@
       sign(m, l, 4.4 + l * .24, 1.8, 1, LOGO.boule, .2);
     },
     toilettes(m, f, l) {
-      const n = f.levels[l - 1].slots, step = 1.12, w = n * step + .4;
+      const n = f.levels[l - 1].slots, step = Math.min(1.12, (f.w - 1.6) / n), w = n * step + .4;   // l'écart des places
       chalet(m, { z: .45, w, d: 3.2, h: 2.6, wall: '#7fa3a8', roof: C.navy, rise: 1.2, windows: 0 });
-      for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * step; m.box(x, .2, .4, .86, 1.95, .1, C.cream).box(x, .2, .33, .72, 1.84, .08, i % 2 ? C.teal : C.red).box(x, 1.55, .28, .14, .22, .04, C.light, GLOW); }
+      for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * step; m.box(x, .2, .4, .86, 1.95, .1, C.cream).box(x, .23, .33, .72, 1.81, .06, '#2c3a44').box(x, 2.17, .3, .2, .12, .12, C.light, GLOW); }
       m.box(0, 3.6, .3, 1.5, .8, .14, C.cream).cyl(-.35, 3.98, .18, .13, .1, .2, 6, C.navy).box(-.35, 3.68, .2, .22, .32, .06, C.navy).cyl(.35, 3.98, .18, .13, .1, .2, 6, C.red).box(.35, 3.68, .2, .3, .32, .06, C.red);
     },
     couronnes(m, f, l) {
@@ -311,15 +338,22 @@
     emballe0: m => bundled(m, TREES[0][1]), emballe1: m => bundled(m, TREES[1][1]), emballe2: m => bundled(m, TREES[2][1]),
     souche: m => m.cyl(0, 0, 0, .15, .13, .16, 7, C.dark).cyl(0, .16, 0, .12, .12, .015, 7, '#d9b083'),
     lampe: m => m.lamp(0, 0, 2.3),
+    // Rochers à facettes, hauteur 1 : un grand repère, un bloc, et les sommets du nord.
+    massif: m => crag(m, 5, '#8f9bab', '#a7b2c1', .46), bloc: m => crag(m, 11, '#98a4b3', '#aeb8c6', .62),
+    'sommet-a': m => crag(m, 3, '#8f9cb0', '#a3b0c2', .5, 16), 'sommet-b': m => crag(m, 19, '#8896ab', '#9dabbe', .5, 16),
     rocher: m => m.ball(0, .1, 0, .5, C.stone, 0, .4, 6).ball(0, .28, 0, .36, C.snow, SNOW, .26, 6),
     bonhomme: m => m.ball(0, .42, 0, .5, C.snow, SNOW).ball(0, 1.05, 0, .36, C.snow, SNOW).ball(0, 1.5, 0, .25, C.snow, SNOW).box(0, 1.48, -.3, .07, .07, .26, '#ff8a30').cyl(0, 1.68, 0, .3, .3, .05, 8, C.navy).cyl(0, 1.7, 0, .2, .18, .32, 8, C.navy).box(0, 1.24, 0, .54, .12, .5, C.red).box(-.09, 1.56, -.23, .05, .05, .04, C.navy).box(.09, 1.56, -.23, .05, .05, .04, C.navy),
     banc: m => m.box(0, .32, 0, 1.3, .08, .4, C.wood).box(0, .4, .18, 1.3, .45, .06, C.wood).box(-.5, 0, 0, .1, .34, .36, C.dark).box(.5, 0, 0, .1, .34, .36, C.dark),
     kiosque: m => m.box(-.5, 0, 0, .12, 1.9, .12, C.dark).box(.5, 0, 0, .12, 1.9, .12, C.dark).box(0, .75, 0, 1.3, .95, .1, C.cream).box(-.25, .9, -.06, .5, .6, .03, '#9bd3b4').box(.32, .9, -.06, .4, .28, .03, C.gold).box(.32, 1.24, -.06, .4, .26, .03, '#8fc3ee').roof(0, 1.85, 0, 1.8, .5, .8, C.green, 'x', .12),
     porte: m => {   // l'arche d'entrée, au-dessus de l'avenue
       for (const s of [-1, 1]) m.box(s * 2.5, 0, 0, .46, 4, .46, C.dark).box(s * 2.5, 0, 0, .8, .5, .8, C.stone).box(s * 2.5, .5, 0, .86, .1, .86, C.snow, SNOW);
-      m.box(0, 3.7, 0, 6, .42, .5, C.dark).box(0, 4.12, 0, 6.1, .14, .7, C.snow, SNOW).garland([-2.5, 3.6, -.28], [2.5, 3.6, -.28], .4, 15, .1);
-      m.at(0, 4.2, 0, 0, 1, q => q.fir(0, 0, 0, 1.7, .62, TREES[0], true).garlandTree(0, 0, 1.7, .62, 9)).wreath(-2.5, 2.7, -.3, .36).wreath(2.5, 2.7, -.3, .36);
+      m.box(0, 3.5, 0, 6, .36, .5, C.dark).garland([-2.4, 3.4, -.28], [2.4, 3.4, -.28], .3, 15, .1);
+      // Le panneau attend le nom de la vallée : « enseigne », posée à part, car ce nom peut changer.
+      m.box(0, 3.86, 0, 6, 2.32, .26, C.gold).box(0, 3.95, -.1, 5.84, 2.14, .14, '#1f5a46').box(0, 6.18, 0, 6.2, .16, .5, C.snow, SNOW).wreath(-2.5, 2.5, -.3, .34).wreath(2.5, 2.5, -.3, .34);
+      for (const s of [-1, 1]) m.at(s * 2.6, 6.3, 0, 0, 1, q => q.fir(0, 0, 0, 1.15, .42, TREES[0], true, 6).garlandTree(0, 0, 1.15, .42, 6));
     },
+    // La porte d'une cabine : charnière à l'origine, elle s'ouvre vers la rue.
+    battant: m => m.box(.36, 0, 0, .72, 1.84, .06, C.white, TINT).box(.36, .22, -.035, .5, .6, .03, C.cream).box(.36, 1.02, -.035, .5, .6, .03, C.cream).ball(.62, .92, -.06, .05, C.gold, 0, 0, 5),
     chantier: m => { for (const x of [-.5, .5]) for (const z of [-.5, .5]) m.box(x, 0, z, .02, 1, .02, C.wood); for (const y of [.33, .66, 1]) m.box(0, y - .02, -.5, 1, .02, .02, C.plank).box(0, y - .02, .5, 1, .02, .02, C.plank).box(-.5, y - .02, 0, .02, .02, 1, C.plank).box(.5, y - .02, 0, .02, .02, 1, C.plank); },
     fumee: m => m.ball(0, 0, 0, .5, '#eef3f9', SNOW, 0, 6),
     // --- personnes : le pivot de chaque membre est à l'origine
@@ -357,6 +391,8 @@
       m.box(-.48, .48, 1.46, .3, .16, .05, '#fff3c8', GLOW).box(.48, .48, 1.46, .3, .16, .05, '#fff3c8', GLOW).box(-.5, .5, -1.48, .26, .14, .05, '#ff5a48', GLOW).box(.5, .5, -1.48, .26, .14, .05, '#ff5a48', GLOW).box(0, .3, 1.47, 1.3, .14, .08, '#39424f').box(0, .3, -1.47, 1.3, .14, .08, '#39424f');
       for (const z of [-.65, .3]) m.box(0, 1.32, z, 1.2, .05, .07, '#39424f');
     },
+    // La portière du côté où l'on descend ; sa charnière est à l'origine, vers l'avant.
+    portiere: m => m.box(0, 0, -.5, .07, .44, 1, C.white, TINT).box(0, .44, -.5, .05, .4, .94, '#33475c').box(0, .84, -.5, .06, .05, .98, C.white, TINT).box(0, .3, -.84, .12, .05, .16, '#39424f'),
     navette: m => {
       m.box(0, .42, 0, 1.96, 1.15, 6.2, C.red).box(0, 1.5, 0, 1.9, .82, 6.1, '#2f4357').box(0, 2.3, 0, 1.96, .28, 6.2, C.cream).box(0, 2.58, 0, 1.7, .14, 5.9, C.snow, SNOW);
       for (let z = -2.9; z <= 2.95; z += 1.16) for (const x of [-.95, .95]) m.box(x, 1.5, z, .08, .84, .14, C.cream);
@@ -372,10 +408,67 @@
     },
     piece: m => m.at(0, 0, 0, 0, 1, q => q.cyl(0, -.05, 0, .22, .22, .1, 10, C.gold, GLOW))
   };
+  // Un relief à trois étages, jamais régulier : versants de deux gris, creux et sommet enneigés. `r` est son rayon.
+  function crag(m, seed, low, high, r, n = 9) {
+    const rnd = (i, k) => { const v = Math.sin((i + seed) * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
+    const ring = (i, q, y, k) => { i %= n; const a = (i + (rnd(i, k) - .5) * .5) / n * 2 * Math.PI, d = q * (.8 + rnd(i, k + 1) * .4); return [Math.cos(a) * d, y * (.84 + rnd(i, k + 2) * .32), Math.sin(a) * d]; };
+    const top = [(rnd(0, 50) - .5) * .12, 1, (rnd(0, 51) - .5) * .12], o = [0, .1, 0];
+    for (let i = 0; i < n; i++) {
+      const a = ring(i, r, 0, 31), b = ring(i + 1, r, 0, 31), c = ring(i, r * .68, .38, 34), d = ring(i + 1, r * .68, .38, 34), e = ring(i, r * .36, .7, 37), f = ring(i + 1, r * .36, .7, 37), tone = i % 2 ? high : low, snowy = rnd(i, 40) < .4;
+      m.face([a, b, d], snowy ? C.snow : tone, snowy ? SNOW : 0, o).face([a, d, c], tone, 0, o);
+      m.face([c, d, f], C.snow, SNOW, o).face([c, f, e], i % 3 ? C.snow : high, i % 3 ? SNOW : 0, o).face([e, f, top], C.snow, SNOW, o);
+    }
+    return m;
+  }
+  // Lettres en volume, sur une grille de cinq points par sept. Un accent se pose au-dessus.
+  const FONT = {
+    A: '0e11111f111111', B: '1e11111e11111e', C: '0e11101010110e', D: '1e11111111111e', E: '1f10101e10101f', F: '1f10101e101010', G: '0e11101711110f', H: '1111111f111111', I: '0e04040404040e', J: '0702020202120c',
+    K: '11121418141211', L: '1010101010101f', M: '111b1515111111', N: '11111915131111', O: '0e11111111110e', P: '1e11111e101010', Q: '0e11111115120d', R: '1e11111e141211', S: '0f10100e01011e', T: '1f040404040404',
+    U: '1111111111110e', V: '11111111110a04', W: '1111111515150a', X: '11110a040a1111', Y: '1111110a040404', Z: '1f01020408101f', 0: '0e11131519110e', 1: '040c040404040e', 2: '0e11010204081f', 3: '1f02040201110e',
+    4: '02060a121f0202', 5: '1f101e0101110e', 6: '0608101e11110e', 7: '1f010204080808', 8: '0e11110e11110e', 9: '0e11110f01020c', "'": '04040800000000', '-': '0000001f000000', '&': '0c12140815120d', '!': '04040404040004', '.': '00000000000c0c'
+  };
+  const MARKS = { '\u0300': [2, 1], '\u0301': [2, 3], '\u0302': [1, 3], '\u0308': [1, 3] };   // grave, aigu, circonflexe, tréma
+  const letters = text => {
+    const out = [];
+    for (const c of String(text).replace(/[’`]/g, "'").replace(/[œŒ]/g, 'OE').replace(/[æÆ]/g, 'AE').normalize('NFD').toUpperCase()) {
+      if (c === ' ') out.push({ c: ' ' });
+      else if (FONT[c]) out.push({ c, mark: '' });
+      else if (out.length && MARKS[c]) out[out.length - 1].mark = c;
+      else if (c === '\u0327' && out.length) out[out.length - 1].tail = true;
+    }
+    return out;
+  };
+  const wide = list => list.reduce((n, l) => n + (l.c === ' ' ? 3 : 6), -1);
+  Model.prototype.text = function (text, x, y, z, height, color) { return this.letters(letters(text), x, y, z, height, color); };
+  Model.prototype.letters = function (list, x, y, z, height, color) {
+    const u = height / 7, dot = (a, b, n) => this.box(x + (a + n / 2) * u, y + b * u, z, n * u * 1.02, u * 1.02, .07, color);
+    let at = -wide(list) / 2;
+    for (const l of list) {
+      if (l.c === ' ') { at += 3; continue; }
+      for (let r = 0; r < 7; r++) {
+        const bits = parseInt(FONT[l.c].substr(r * 2, 2), 16);
+        for (let k = 0; k < 5; k++) if (bits >> 4 - k & 1) { let n = 1; while (k + n < 5 && bits >> 4 - k - n & 1) n++; dot(at + k, 6 - r, n); k += n; }
+      }
+      if (l.mark) { const [a, b] = MARKS[l.mark]; dot(at + a, 7.5, 1); dot(at + b, l.mark === '\u0302' ? 7.5 : l.mark === '\u0308' ? 7.5 : 8.3, 1); if (l.mark === '\u0302') dot(at + 2, 8.3, 1); if (l.mark < '\u0302') dot(at + (a + b) / 2, 7.9, 1); }
+      if (l.tail) dot(at + 2, -1.3, 1);
+      at += 6;
+    }
+    return this;
+  };
+  // Le nom sur une ligne ou deux, aussi grand que le panneau le permet.
+  function nameplate(m, name) {
+    const words = letters(name), lines = [words];
+    let best = wide(words);
+    words.forEach((l, i) => { if (l.c !== ' ') return; const a = words.slice(0, i), b = words.slice(i + 1), w = Math.max(wide(a), wide(b)); if (a.length && b.length && w < best) { best = w; lines.splice(0, lines.length, a, b); } });
+    const u = Math.min(5.7 / Math.max(1, best), (lines.length > 1 ? 1.92 : 1.3) / (lines.length > 1 ? 19 : 9)), high = lines.length > 1 ? 19 * u : 9 * u;
+    lines.forEach((l, i) => m.letters(l, 0, 5.02 + high / 2 - 9 * u - i * 10 * u, -.19, 7 * u, C.cream));
+    return m;
+  }
   function bundled(m, tone) { m.cyl(0, 0, 0, .05, .05, .1, 5, C.dark).cyl(0, .08, 0, .13, .11, .5, 7, tone).cyl(0, .58, 0, .11, .03, .42, 7, tone); for (let i = 0; i < 7; i++) m.cyl(0, .14 + i * .115, 0, .137 - Math.max(0, i - 3) * .022, .133 - Math.max(0, i - 3) * .022, .02, 7, C.snow); }
 
   T.models = {
     names: Object.keys(SIMPLE), C, BULBS,
+    name(text) { return nameplate(new Model(), text).v; },
     simple(name) { const m = new Model(); SIMPLE[name](m); return m.v; },
     building(f, level) { const m = new Model(); BUILD[f.id](m, f, level); return m.v; }
   };

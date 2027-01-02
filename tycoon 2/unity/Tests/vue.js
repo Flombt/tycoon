@@ -58,6 +58,7 @@
     }
   };
   site.facilities.forEach(f => f.levels.forEach((_, l) => { e.upload(f.id + '-' + (l + 1), T.models.building(f, l + 1)); }));
+  for (const n of ['Chez Noël', 'Là-haut sur la montagne', 'ÇA VA, L’Île d\'Œuvre ?', 'Ñandú & Ø 12!']) e.upload('nom-' + n.length, T.models.name(n));
   const a = new S(site); a.state.seed = 77;
   play(a, 900, true, { gift: true });
   play(S.complete(site, 240), 120, false, {});

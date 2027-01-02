@@ -195,10 +195,11 @@ namespace Thock
             }
         }
 
-        void Gantry(Scene G, V3 col, double h = 3.5, double len = 1.5)
+        // edge : les flancs, dorés au quatrième palier ; le corps garde toujours la couleur de la machine
+        void Gantry(Scene G, V3 col, V3 edge, double h = 3.5, double len = 1.5)
         {
             G.Box(0, 0.16, 0, len + 1, 0.34, 4.2, metal, 0.14);
-            for (int s = -1; s <= 1; s += 2) { double z = 1.62 * s; G.Box(0, h / 2, z, len * 0.62, h, 0.52, metal, 0.14); G.Box(0, h * 0.5, z + s * 0.2, len * 0.36, h * 0.62, 0.2, col, 0.08); }
+            for (int s = -1; s <= 1; s += 2) { double z = 1.62 * s; G.Box(0, h / 2, z, len * 0.62, h, 0.52, metal, 0.14); G.Box(0, h * 0.5, z + s * 0.2, len * 0.36, h * 0.62, 0.2, edge, 0.08); G.Box(0, h + 0.1, z * 1.06, len + 0.12, 0.84, 0.34, edge, 0.1, 0, 1, -1, 0.9); }
             G.Box(0, h + 0.1, 0, len, 0.8, 4, col, 0.22, 0, 1, -1, 0.6);
         }
 
@@ -208,7 +209,7 @@ namespace Thock
         void Machine(Scene G, int h, int i)
         {
             var s = session; var st = Site.STATIONS[i]; int stars = Session.Milestones(s.state.stations[i]); double act = Num.Clamp(1 - Math.Abs(near[h][i]) / 1.25, 0, 1), t = time;
-            var p = Session.route.At(Session.stationAt[i]); double yaw = st.row == 1 ? PI : 0, back = st.row == 1 ? 1 : -1; var col = stars >= 4 ? GOLD : TINT[i];
+            var p = Session.route.At(Session.stationAt[i]); double yaw = st.row == 1 ? PI : 0, back = st.row == 1 ? 1 : -1; V3 col = TINT[i], edge = stars >= 4 ? GOLD : col, band = stars >= 4 ? GOLD : CREAM;
             G.Push(p.x, 0, p.z, yaw, 1 + 0.16 * Wob(BUYS[i], 20, 6) + 0.035 * Wob(HITS[h][i], 30, 12));
             switch (i)
             {
@@ -216,24 +217,24 @@ namespace Thock
                     double load = s.halls[h];
                     G.Box(0, 0.16, 0, 3, 0.34, 4.2, metal, 0.14); G.Box(0, 2.5, -1.95, 2.1, 5, 0.95, metal, 0.2);
                     G.Box(-0.75, 2, 1.62, 0.4, 4, 0.4, metal, 0.12); G.Box(0.75, 2, 1.62, 0.4, 4, 0.4, metal, 0.12);
-                    G.Box(0, 4.45, 0, 2.5, 1.15, 4.1, col, 0.3, 0, 1, -1, 0.65); G.Can(0, 3.72 - load * 0.12, 0, 1.5, 0.7, 1.2, DARK, 0.1); G.Can(0, 5.65, -0.2, 1.5, 1.35, 1.5, CREAM, 0.12, 0, 1.45);
+                    G.Box(0, 4.45, 0, 2.5, 1.15, 4.1, col, 0.3, 0, 1, -1, 0.65); if (stars >= 4) for (int q = -1; q <= 1; q += 2) G.Box(0, 4.45, 1.5 * q, 2.62, 1.2, 0.34, GOLD, 0.1, 0, 1, -1, 0.9); G.Can(0, 3.72 - load * 0.12, 0, 1.5, 0.7, 1.2, DARK, 0.1); G.Can(0, 5.65, -0.2, 1.5, 1.35, 1.5, CREAM, 0.12, 0, 1.45);
                     for (int k = 0; k < 9; k++) G.Bit(Cos(k * 2.4) * 0.55, 6.28 + 0.1 * Sin(k * 5 + load * 9), -0.2 + Sin(k * 2.4) * 0.55, 0.44, 0.44, 0.44, k % 3 != 0 ? kit[3] : kit[0], 0.12);
                     G.Bit(0, 4.45, 2.1, 1.9, 0.26, 0.08, DARK, 0.04); G.Bit(-0.92 + 0.92 * load, 4.45, 2.14, Math.Max(0.05, 1.84 * load), 0.18, 0.08, C("#7dffb0"), 0.04, 0.9); break;
                 case 1:
-                    Gantry(G, col, 3.5); double y = 2.95 - act * act * 1.02;
+                    Gantry(G, col, edge, 3.5); double y = 2.95 - act * act * 1.02;
                     G.Can(0, (y + 3.4) / 2, 0, 0.5, 3.6 - y, 0.5, WHITE, 0.05, 0, 1, -1, 0.9); G.Box(0, y, 0, 1.9, 0.24, 1.7, DARK, 0.08); G.Box(0, y - 0.18, 0, 1.6, 0.12, 1.4, PCB, 0.03);
                     for (int k = 0; k < 6; k++) G.Bit(1.25, 0.55 + k * 0.17, back * 2.75, 1.5, 0.11, 1, k % 2 > 0 ? PCB : Tint.Mix(PCB, WHITE, 0.15), 0.03);
                     for (int k = 0; k < 3; k++) G.Bit(-0.5 + k * 0.5, 3.6, 2.02, 0.2, 0.2, 0.1, C("#7dffb0"), 0.05, Sin(t * 6 + k * 2) > 0 || act > 0.2 ? 0.9 : 0.05); break;
                 case 2:
-                    Gantry(G, col, 3.2, 2.2);
+                    Gantry(G, col, edge, 3.2, 2.2);
                     for (int q = -1; q <= 1; q += 2) { double x = 0.62 * q; G.Can(x, 2.12, 0, 1.05, 2.3, 1.05, FOAM, 0.16, 0, 1, -1, 0.1, FLAT); for (int k = 0; k < 6; k++) { double a = belt * -1.4 * q + k * PI / 3; G.Bit(x + Cos(a) * 0.5, 2.12 + Sin(a) * 0.5, 0, 0.13, 0.13, 2.2, Tint.Mix(FOAM, WHITE, 0.4), 0.05); } }
                     for (int k = 0; k < 3; k++) G.Can(-0.9 + k * 0.95, 0.72, back * 2.85, 0.85, 1.1, 0.85, Tint.Mix(FOAM, WHITE, k * 0.22), 0.14); break;
                 case 3:
-                    Gantry(G, col, 3.6, 1.7);
+                    Gantry(G, col, edge, 3.6, 1.7);
                     for (int k = 0; k < 7; k++) { double z = -1.1 + k * 0.366, v = 2.55 - (act > 0.05 ? 0.62 * Pos(Sin(t * 34 + k * 0.95)) : 0); G.Can(0, v + 0.55, z, 0.2, 1.2, 0.2, WHITE, 0.04, 0, 1, -1, 0.9); G.Bit(0, v - 0.12, z, 0.3, 0.3, 0.26, STEMS[k % 4], 0.05); }
                     for (int k = 0; k < 4; k++) G.Can(-0.45 + k % 2 * 0.9, 4.75, -0.8 + (k >> 1) * 1.6, 0.6, 1.3, 0.6, Tint.Mix(STEMS[k], WHITE, 0.25), 0.14, 0, 1, -1, 0.8); break;
                 case 4:
-                    Gantry(G, col, 3.35, 2.1); double jig = act * 0.05 * Sin(t * 60);
+                    Gantry(G, col, edge, 3.35, 2.1); double jig = act * 0.05 * Sin(t * 60);
                     G.Box(jig, 4.6, 0, 2.7, 0.24, 3.3, metal, 0.1); G.Box(jig, 3.05, 0, 1.6, 0.5, 2, DARK, 0.1, 0, 1.25);
                     for (int k = 0; k < 4; k++) G.Bit((k % 2 > 0 ? 1.25 : -1.25) + jig, 5.25, k < 2 ? -1.5 : 1.5, 0.16, 1.3, 0.16, metal, 0.05);
                     for (int k = 0; k < 26; k++) { double a = k * 2.399, r = 0.24 * Math.Sqrt(k); G.Bit(Cos(a) * r * 0.95 + jig, 5 + k * 7 % 5 * 0.17 + act * 0.07 * Sin(t * 40 + k), Sin(a) * r * 1.15, 0.46, 0.34, 0.46, kit[k % 4 % 3], 0.07, 0, 0.78, -1, 0.4, Quat.Axis(0.6, 0.4, 0.69, k)); } break;
@@ -245,17 +246,17 @@ namespace Thock
                         for (int q = -1; q <= 1; q += 2) { double z = 1.6 * q; G.Box(x, 1.55, z, 0.42, 2.9, 0.42, DARK, 0.14); G.Bit(x, 1.6, z - q * 0.2, 0.2, 2.3, 0.14, c, 0.05, e); }
                         G.Box(x, 3.05, 0, 0.42, 0.44, 3.6, DARK, 0.14); G.Bit(x, 2.85, 0, 0.2, 0.14, 2.8, c, 0.05, e); G.Bit(x, 3.3, 0, 0.22, 0.1, 2.9, c, 0.04, e);
                     }
-                    G.Box(0, 3.62, 0, 1.6, 0.6, 1.4, col, 0.2); break;
+                    G.Box(0, 3.62, 0, 1.6, 0.6, 1.4, col, 0.2); if (stars >= 4) G.Box(0, 3.62, 0, 0.5, 0.66, 1.46, GOLD, 0.08, 0, 1, -1, 0.9); break;
                 case 6:
-                    Gantry(G, col, 3.5, 2.4);
+                    Gantry(G, col, edge, 3.5, 2.4);
                     for (int k = 0; k < 9; k++) { double x = -1.2 + k * 0.3, d = act > 0.02 ? Pos(Sin(t * 16 - k * 0.7)) : 0; for (int q = -1; q <= 1; q += 2) { G.Bit(x, 2.75 - d * 0.62, 0.35 * q, 0.14, 1.1, 0.14, WHITE, 0.04, 0, 1, -1, 0.8); G.Bit(x, 2.14 - d * 0.62, 0.35 * q, 0.24, 0.24, 0.24, C("#ff7a6b"), 0.1); } }
                     G.Box(0, 2.2, back * 2.7, 2.6, 1.7, 0.4, DARK, 0.14);
                     for (int k = 0; k < 9; k++) { double v = 0.12 + 0.95 * act * Math.Abs(Sin(t * 13 + k * 1.7)) + 0.1 * Math.Abs(Sin(t * 2 + k)); G.Bit(-1 + k * 0.25, 1.55 + v / 2, back * 2.7 + 0.24, 0.16, v, 0.06, Tint.Hue(0.35 + k * 0.03), 0.02, 0.85); } break;
                 default:
                     G.Box(0, 0.16, 0, 4.2, 0.34, 4.2, metal, 0.14); double lid = 0.05 * Pos(Wob(HITS[h][i], 18, 6));
                     G.Box(0, 2.62 + lid, 0, 3.9, 1.7, 3.5, col, 0.3, 0, 1, -1, 0.5); G.Box(0, 1, -1.55, 3.9, 1.9, 0.44, col, 0.14); G.Box(0, 1, 1.55, 3.9, 1.9, 0.44, col, 0.14);
-                    G.Box(0, 2.66 + lid, 0, 0.6, 1.82, 3.62, CREAM, 0.1); G.Box(0, 3.5 + lid, 0, 4, 0.14, 0.6, CREAM, 0.06);
-                    for (int q = -1; q <= 1; q += 2) G.Can(0.5 * q, 3.95 + lid, 0, 1, 0.34, 0.62, CREAM, 0.14, 0, 1, -1, 0.5, Quat.Axis(0, 0, 1, 0.5 * q));
+                    G.Box(0, 2.66 + lid, 0, 0.6, 1.82, 3.62, band, 0.1); G.Box(0, 3.5 + lid, 0, 4, 0.14, 0.6, band, 0.06);
+                    for (int q = -1; q <= 1; q += 2) G.Can(0.5 * q, 3.95 + lid, 0, 1, 0.34, 0.62, band, 0.14, 0, 1, -1, 0.5, Quat.Axis(0, 0, 1, 0.5 * q));
                     for (int k = 0; k < 4; k++) Gift(G, -1.3 + k % 2 * 1.5, 0.4 + (k >> 1) * 0.8, back * 2.9, 1.3, 0.75, 0.9, TINT[(k * 3 + 1) % 8]); break;
             }
             // étoiles de palier sur le socle, puis l'équipe
@@ -267,11 +268,18 @@ namespace Thock
         // Un petit employé à tête de touche
         void Worker(Scene G, double x, double z, int seed, double act, V3 col)
         {
-            double t = time, hop = Math.Abs(Sin(t * 9 + seed)) * act * 0.42 + Pos(Sin(t * 1.7 + seed * 2)) * 0.05, turn = Sin(t * 0.8 + seed) * 0.35;
+            // quatre métiers, chacun à son rythme : 0 saute et applaudit, 1 tape au marteau, 2 porte une pièce, 3 surveille la main au front
+            int job = seed % 4; bool busy = act > 0.1, calm = prefs.calm; double r = 0.78 + seed * 5 % 11 * 0.045, t = time * r, move = calm ? 0 : 1, breath = Sin(t * 1.7 + seed * 2);
+            double hop = move * ((job == 0 ? Math.Abs(Sin(t * 9 + seed)) * 0.42 : job == 2 ? Math.Abs(Sin(t * 6 + seed)) * 0.16 : 0) * act + Pos(breath) * 0.05), turn = Sin(t * 0.8 + seed) * (job == 3 ? 0.75 : 0.35) * (calm ? 0.4 : 1);
+            if (job == 2) x += move * 0.16 * Sin(t * 1.1 + seed);
             G.Push(x, hop, z, turn + 0.2);
             G.Bit(-0.13, 0.12, 0.02, 0.17, 0.24, 0.24, DARK, 0.06); G.Bit(0.13, 0.12, 0.02, 0.17, 0.24, 0.24, DARK, 0.06); G.Bit(0, 0.42, 0, 0.5, 0.44, 0.36, col, 0.13);
-            double wave = act > 0.1 ? Sin(t * 18 + seed) * 0.5 - 0.9 : -0.2;
-            for (int a = -1; a <= 1; a += 2) G.Bit(a * 0.34, 0.48 + (act > 0.1 ? 0.12 : 0), 0, 0.13, 0.36, 0.15, col, 0.06, 0, 1, -1, 0.3, Quat.Axis(1, 0, 0, wave * a));
+            for (int a = -1; a <= 1; a += 2)
+            {
+                double arm = job == 2 ? -1.25 : !busy ? -0.2 * a + 0.12 * move * breath : job == 0 ? (Sin(t * 18 + seed) * 0.5 * move - 0.9) * a : job == 1 ? (a > 0 ? -1.3 + 0.85 * move * Sin(t * 13 + seed) : -0.25) : a > 0 ? -2.5 + 0.2 * move * Sin(t * 3 + seed) : -0.15, far = job == 2 ? 0.14 : 0;
+                G.Bit(a * 0.34, 0.48 + (busy && job != 3 ? 0.1 : 0), far, 0.13, 0.36, 0.15, col, 0.06, 0, 1, -1, 0.3, Quat.Axis(1, 0, 0, arm));
+            }
+            if (job == 2) G.Bit(0, 0.55, 0.4, 0.42, 0.2, 0.26, TINT[(seed + 3) % 8], 0.05); else if (job == 1) { G.Bit(0.34, 0.78, 0.3, 0.07, 0.07, 0.34, metal, 0.02); G.Bit(0.34, 0.8, 0.5, 0.2, 0.16, 0.14, GOLD, 0.03); }
             G.Box(0, 0.98, 0, 0.78, 0.64, 0.74, kit[seed % 3 == 0 ? 2 : 0], 0.12, 0, 0.8, -1, 0.5);
             double blink = Sin(t * 1.3 + seed * 3) > 0.985 ? 0.02 : 0.15; G.Bit(-0.15, 0.97, 0.36, 0.1, blink, 0.06, DARK, 0.03); G.Bit(0.15, 0.97, 0.36, 0.1, blink, 0.06, DARK, 0.03);
             G.Pop();
@@ -302,15 +310,17 @@ namespace Thock
             bool gold = it.gold; V3 Tone(V3 c) => gold ? Tint.Mix(GOLD, c, 0.12) : c; double e = gold ? 0.16 + 0.1 * Sin(t * 8) : 0, gl = gold ? 1 : 0.45;
             if ((it.parts & 128) != 0) { Gift(G, 0, 0.42, 0, Math.Min(3.6, L.w + 0.35), 0.84, L.d + 0.3, Tone(TINT[it.id % 8])); for (int q = -1; q <= 1; q += 2) G.Can(0.24 * q, 0.95, 0, 0.5, 0.2, 0.34, CREAM, 0.08, 0, 1, -1, 0.5, Quat.Axis(0, 0, 1, 0.5 * q)); G.Pop(); return; }
             double lit = at - S[5], H = 0.26 * sq;
-            G.Box(0, H / 2, 0, L.w, H, L.d, Tone(kit[3]), 0.07, e, 1, -1, gl);
+            G.Box(0, H / 2, 0, L.w, H, L.d, Tone(kit[3]), 0.07, e, 1, -1, gl); if ((it.parts & 2) == 0) G.Bit(0, H, 0, L.w - 0.14, 0.03, L.d - 0.14, Tone(Tint.Mix(kit[3], DARK, 0.22)), 0.02);
             if (lit > -L.w / 2 && opened > 5) for (int k = 0; k < 6; k++) { double x = -L.w / 2 + (k + 0.5) * L.w / 6; if (lit + x > 0) G.Bit(x, 0.05, 0, L.w / 6, 0.07, L.d + 0.1, Tint.Hue(t * 0.35 + x * 0.16), 0.02, 0.95); }
             double top = H;
-            if ((it.parts & 2) != 0) { G.Bit(0, top + 0.02, 0, L.w - 0.12, 0.05, L.d - 0.12, PCB, 0.02); top += 0.045; if ((it.parts & 4) == 0) for (int k = 0; k < 5; k++) G.Bit(-L.w * 0.36 + k * L.w * 0.18, top + 0.03, (k % 2 - 0.5) * L.d * 0.4, 0.14, 0.05, 0.14, k % 2 > 0 ? DARK : COPPER, 0.01); }
+            if ((it.parts & 2) != 0) { G.Bit(0, top + 0.02, 0, L.w - 0.12, 0.05, L.d - 0.12, PCB, 0.02); top += 0.045; }
             if ((it.parts & 4) != 0) { G.Bit(0, top + 0.025, 0, L.w - 0.12, 0.06, L.d - 0.12, FOAM, 0.02, 0, 1, -1, 0.1); top += 0.05; }
             bool sw = opened > 3 && at + L.w / 2 > S[3], cap = opened > 4 && at + L.w / 2 > S[4]; double test = opened > 6 ? at - S[6] : -99, u = L.u; bool near = Math.Abs(test) < 1.6;
-            if (sw) foreach (var key in L.keys)
+            // avant les switches, chaque touche à venir a déjà sa place : un clavier se reconnaît dès le boîtier nu
+            bool pcb = (it.parts & 2) != 0, foam = (it.parts & 4) != 0; V3 well = Tone(foam ? Tint.Mix(FOAM, DARK, 0.3) : pcb ? COPPER : Tint.Mix(kit[3], DARK, 0.62)); double hole = foam ? 0.6 : pcb ? 0.42 : 0.74;
+            foreach (var key in L.keys)
                 {
-                    double a = at + key.x; if (a < S[3]) continue; double fall = a - S[4];
+                    double a = at + key.x, fall = a - S[4]; if (!sw || a < S[3]) { G.Bit(key.x, top + 0.02, key.z, pcb && !foam ? u * hole : key.w * hole, 0.03, key.d * hole, well, 0.01, 0, 1, -1, pcb && !foam ? 0.9 : 0.1); continue; }
                     if (!cap || fall < 0) { G.Bit(key.x, top + 0.05, key.z, u * 0.52, 0.12, u * 0.52, gold ? GOLD : STEMS[it.model % 4], 0.02); continue; }
                     double lift = fall < 0.85 ? (1 - fall / 0.85) * (1 - fall / 0.85) * 1.25 : 0, dip = near ? Pos(Sin(t * 16 - key.x * 2.4 + key.z)) * 0.07 : 0;
                     var c = Tone(kit[key.m]); bool on = lit + key.x > 0 && opened > 5;
@@ -379,9 +389,18 @@ namespace Thock
             G.Push(2, -0.5, 24, -0.05); G.Box(0, 0.2, 0, 62, 0.4, 6, STEEL, 0.08, 0, 1, -1, 0.9); for (int k = 0; k <= 60; k++) G.Bit(-30 + k, 0.42, k % 5 == 0 ? -2 : -2.4, 0.12, 0.03, k % 5 == 0 ? 1.8 : 1, CASE, 0.01); G.Pop();
             G.Push(-36, -0.5, -4, 0.25); G.Can(0, 1.8, 9, 3.4, 15, 3.4, C("#e2504a"), 0.7, 0, 1, -1, 0.6, FLAT); G.Can(0, 1.8, 0.6, 2.2, 2.4, 2.2, CASE, 0.2, 0, 1, -1, 0.4, FLAT); G.Can(0, 1.8, -8.4, 1, 16, 1, STEEL, 0.2, 0, 1, -1, 1, FLAT); G.Pop();
             G.Push(36 + x2, -0.5, 24, -0.4); for (int q = -1; q <= 1; q += 2) G.Bit(q * 1.1, 0.8, -4, 0.9, 0.5, 30, STEEL, 0.15, 0, 1, -1, 1, Quat.Axis(0, 1, 0, q * 0.055)); G.Box(0, 0.8, 11.4, 2.6, 0.9, 3, STEEL, 0.3, 0, 1, -1, 1); G.Pop();
-            Switch(G, 33 + x2, -22, C("#3f9be0"), 0.4); Switch(G, 39 + x2, -17, C("#e2504a"), -0.3); Switch(G, 37 + x2, 6, C("#f2b92e"), 0.2); Loose(G, -33, 30, 5, m[2], 0.5); Loose(G, -20, 38, 21, m[0], -0.3); Loose(G, 12, 40, 9, m[1], 0.15); Switch(G, -4, 36, C("#7a6bd8"), 0.4); Loose(G, 34 + x2, 44, 17, m[0], 0.6);
-            for (int h = 1; h < session.state.halls; h++) { double x = h * Site.HALL_PITCH; Switch(G, x - 8, 33, C("#e2504a"), 0.3 * h); Loose(G, x + 4, 34, 9 + h, m[1], -0.2); Screw(G, x + 12, 25, 0.5); Switch(G, x + 16, 38, C("#3f9be0"), -0.4); Loose(G, x - 14, 42, 2 + h, m[2], 0.5); }
+            Switch(G, 33 + x2, -22, C("#3f9be0"), 0.4); Switch(G, 39 + x2, -17, C("#e2504a"), -0.3); Switch(G, 37 + x2, 6, C("#f2b92e"), 0.2); Front(G, m, x2);
             G.Push(6 + x2 / 2, -0.6, -48, 0); G.Box(0, 1.6, 0, 84, 3.2, 27, metal, 1); for (int r = 0; r < 4; r++) for (int c = 0; c < 15; c++) { if (r == 3 && c > 3 && c < 10) { if (c == 4) G.Box(-37.8 + 6.5 * 5.4, 3.9, 9, 31.6, 2.6, 5, m[1], 0.5, 0, 0.94, -1, 0.5); continue; } bool side = c == 0 || c > 12; G.Box(-37.8 + c * 5.4, 3.9, -9 + r * 6, 5, 2.6, 5, r == 1 && c == 14 ? m[2] : side ? m[1] : m[0], 0.5, 0, 0.78, -1, 0.5); } G.Pop();
+        }
+
+        // Au premier plan, derrière la règle : casier de tri, colis prêts à partir et, avec les halls, un clavier fini puis une plaque de switches
+        void Front(Scene G, V3[] m, double x2)
+        {
+            G.Push(-17, -0.5, 37, 0.1); G.Box(0, 0.3, 0, 34, 0.6, 15, CASE, 0.3); for (int q = -1; q <= 1; q++) G.Box(0, 1.3, q * 7.2, 34, 2, 0.6, metal, 0.2); for (int q = 0; q <= 5; q++) G.Box(-16.7 + q * 6.68, 1.3, 0, 0.6, 2, 14.6, metal, 0.2);
+            for (int b = 0; b < 10; b++) { var c = b % 4 == 3 ? TINT[b % 8] : m[b * 2 % 3]; double x = -13.4 + b % 5 * 6.68, z = b < 5 ? -3.6 : 3.6; for (int k = 0; k < 5; k++) { double a = k * 2.399 + b, r = k == 0 ? 0 : 1.55; G.Bit(x + Cos(a) * r, 1.2 + (k == 0 ? 1.1 : k % 2 * 0.35), z + Sin(a) * r, 2, 1.5, 2, c, 0.25, 0, 0.78, -1, 0.5, Quat.Axis(0.3, 0.9, 0.3, a)); } } G.Pop();
+            G.Push(21 + x2, -0.5, 39, -0.25); Gift(G, 0, 2, 0, 9, 4, 7, TINT[6]); Gift(G, -0.6, 5.4, 0.3, 6.6, 2.8, 5, TINT[0]); Gift(G, 8.6, 1.6, 1.6, 6, 3.2, 6, TINT[4]); Gift(G, 5, 1.2, 7.4, 7.4, 2.4, 4.4, TINT[3]); G.Can(-7.6, 0.9, 4.6, 4.4, 1.8, 4.4, C("#d8a861"), 0.3); G.Can(-7.6, 1, 4.6, 2.6, 1.84, 2.6, CASE, 0.1); G.Pop();
+            if (session.state.halls > 1) { G.Push(25, -0.5, 38, -0.12); G.Box(0, 0.8, 0, 27, 1.6, 11, m[3], 0.5); for (int r = 0; r < 4; r++) for (int c = 0; c < 11; c++) { if (r == 3 && c > 2 && c < 8) { if (c == 3) G.Bit(0, 2, 3.75, 11.6, 1.3, 2.1, m[0], 0.25, 0, 0.9, -1, 0.5); continue; } G.Bit(-12 + c * 2.4, 2, -3.75 + r * 2.5, 2.1, 1.3, 2.1, r == 0 && c == 0 || r == 2 && c == 10 ? m[2] : c == 0 || c == 10 || r == 3 ? m[1] : m[0], 0.25, 0, 0.78, -1, 0.5); } G.Pop(); }
+            if (session.state.halls > 2) { G.Push(63, -0.5, 38, 0.1); G.Box(0, 0.4, 0, 25, 0.8, 12, FOAM, 0.3, 0, 1, -1, 0.1); for (int k = 0; k < 18; k++) Switch(G, -10 + k % 6 * 4, -3.9 + k / 6 * 3.9, STEMS[(k + k / 6) % 4], 0, 0.72); G.Pop(); }
         }
 
         // Le bureau à l'échelle humaine autour de la miniature

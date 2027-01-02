@@ -51,6 +51,7 @@ class Fil:
                 return r["result"]
 
 
+http.server.ThreadingHTTPServer.request_queue_size = 128          # sinon un script est parfois refusé quand le Mac est chargé
 serveur = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(Muet, directory=str(JEU)))
 threading.Thread(target=serveur.serve_forever, daemon=True).start()
 profil = tempfile.mkdtemp(prefix="orbitri-chrome-")

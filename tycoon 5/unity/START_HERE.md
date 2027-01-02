@@ -2,7 +2,7 @@
 
 Double-cliquer sur `Jouer.command`, ou ouvrir `Builds/Mac/Tycoon.app`. Rien à installer pour jouer.
 
-À jour du dépôt `Flombt/tycoon` jusqu'à la révision `3509947` (31/12/2026) ; le détail des changements est dans le `README.md` du dossier parent.
+À jour du dépôt `Flombt/tycoon` jusqu'à la révision `74f8ed7` (01/01/2027) ; le détail des changements est dans le `README.md` du dossier parent.
 
 Le jeu est le même que la version web du dossier parent : mêmes règles, prix, modèles et sons. L'accueil et la page Usine lui sont propres (voir les écarts). Il a sa propre sauvegarde, dans `~/Library/Application Support/Tycoon/Orbitri/`. La partie commencée dans le navigateur n'est pas reprise.
 
@@ -62,6 +62,8 @@ Même commande avec `-capture "$PWD/Validation/reprise" -partie "$PWD/Validation
 
 `-calme 1` lance le jeu comme si macOS demandait de réduire les animations. Le journal donne aussi le temps de calcul par image.
 
+Le scénario vérifie aussi que la station démarre vide, que la première barge est entière à l'écran en moins de 5 s, que l'enseigne est dégagée, et que les textes des boutons gardent une marge (texte normal et agrandi, gains ×2 actifs ou non).
+
 Avec `-endurance` au lieu de `-reprise`, la station complète tourne cinquante secondes à pleine charge et le jeu crée des centaines de milliers de maillages. S'il se fige, il l'écrit dans `journal.txt` et se ferme seul.
 
 `python3 Tests/web.py Validation/web` relève les mêmes images dans la version web, avec Google Chrome. Pour comparer en 1280 × 800, ajouter `-rapport 1` au jeu : ces images sont prises à un pixel par point.
@@ -75,7 +77,7 @@ Avec `-endurance` au lieu de `-reprise`, la station complète tourne cinquante s
 
 ## Non vérifié
 
-- Fluidité sur un autre Mac ou à une cadence d'écran donnée. Sur un Mac M5 peu occupé (charge 3 à 6), avec `-endurance` en 972 × 1728, la station complète se calcule à 535 images par seconde, contre 526 avant la mise à jour du 31/12/2026.
+- Fluidité sur un autre Mac ou à une cadence d'écran donnée. Sur un Mac M5 occupé par d'autres travaux, avec `-endurance` en 972 × 1728, la station complète se calcule à 517 images par seconde en moyenne sur deux passages, contre 541 avant la mise à jour du 01/01/2027, mesurés à la suite. À l'écran, avec le scénario complet et un Mac chargé, les deux versions donnent 30 à 43 images par seconde.
 - Lecture du réglage « Réduire les animations » quand il est activé dans macOS : il était désactivé, et l'activation a été simulée avec `-calme 1`.
 - Doigts sur un écran tactile (glisser, pincer) : seule la souris a été simulée.
 - Compilation et rendu sur iPhone, Android et Windows.

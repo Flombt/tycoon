@@ -138,8 +138,8 @@ namespace MobileTycoon.Park
             Checked("Simulation à la capture · " + moving + " véhicule(s) en mouvement, " + riding + " en activité");
             if (scenery.Pieces < 3 || !scenery.LandmarkVisible || scenery.Motions == 0)
                 Fault("Relief, façade ou mouvement manquant sur la première carte");
-            if (crowd == 0) Fault("Première carte sans visiteurs");
-            else Checked("Ouverture · " + crowd + " visiteurs, " + scenery.Pieces + " ensembles, " + scenery.Motions + " mécanisme(s)");
+            if (crowd == 0 && !report.premiereMinute) Fault("Aucun visiteur après la mise en route");
+            else Checked("Mise en route · " + crowd + " visiteurs, " + scenery.Pieces + " ensembles, " + scenery.Motions + " mécanisme(s)");
 
             var park = game.Session;
             bool ride = false, service = false;
@@ -245,14 +245,9 @@ namespace MobileTycoon.Park
             long start = simulation.Tick;
             var firstSale = new long[sales.Length];
             Value("amorce_pas", start);
-            // Check the fresh simulation itself. The screenshot follows a few
-            // frames later and a trip can legitimately end in the meantime.
-            if (!simulation.State.cars.Any(c => c.phase != CarPhase.Parked))
-                Fault("Pas de véhicule en mouvement au premier pas");
-            else if (!simulation.Visitors.Any(v => v.phase == Phase.Ride && v.goal >= 0 &&
-                     simulation.Site.facilities[v.goal].role == "activity"))
-                Fault("Attraction sans visiteur au premier pas");
-            else Checked("Premier pas · circulation et attraction actives ensemble");
+            if (start != 0 || simulation.Visitors.Count != 0 || simulation.State.cars.Count != 0)
+                Fault("Une partie neuve commence avec des visiteurs ou des voitures garées");
+            else Checked("Premier pas · parc prêt, sans visiteur ni voiture garée");
             simulation.Changed += e =>
             {
                 if (e.Kind != ParkEventKind.Sale || e.Coins <= 0) return;
@@ -301,7 +296,8 @@ namespace MobileTycoon.Park
                 yield break;
             }
             yield return Size(486, 864);
-            yield return new WaitForSecondsRealtime(2.5f);
+            yield return Opening();
+            yield return new WaitForSecondsRealtime(report.premiereMinute ? .2f : 1.2f);
             report.masquee = !Application.isBatchMode && !Application.isFocused;
             yield return Settle();
             if (!report.premiereMinute)
@@ -329,6 +325,8 @@ namespace MobileTycoon.Park
                     }
                 }
                 finally { game.sun.intensity = power; game.Speed = initialSpeed; }
+                yield return Country("depart");
+                yield return Audience("première activité", "1-tribune");
             }
             if (report.premiereMinute)
             {
@@ -418,7 +416,7 @@ namespace MobileTycoon.Park
         {
             var park = game.Session;
             if (park.Unlimited || game.Maximum) { Fault("La première minute exige une partie normale neuve."); yield break; }
-            long depart = park.Tick;
+            const long depart = 0;      // counted from the first instant of the game, empty park included
             var choice = ParkHud.FirstExpansion(park) ?? FirstAffordable(park);
             while (!choice.HasValue && park.Tick - depart < 60 * ParkSession.Hz)
             {
@@ -975,11 +973,76 @@ namespace MobileTycoon.Park
                     yield return RideView(opening, i, "2-debut-" + opening.Site.facilities[i].id);
         }
 
+        // Read two submitted frames for the full team. The simulation remains
+        // paused, so only the visual gestures are allowed to move.
+        IEnumerator ReviewTeams(ParkSession sim)
+        {
+            bool previous = sim.State.reducedMotion;
+            var crowd = game.World.Crowd;
+            try
+            {
+                foreach (bool reduced in new[] { false, true })
+                {
+                    sim.State.reducedMotion = reduced;
+                    yield return null;
+                    yield return null;
+                    var first = new Dictionary<(int, int), (string gesture, float frame)>();
+                    for (int i = 0; i < sim.Site.facilities.Length; i++)
+                    {
+                        var f = sim.Site.facilities[i];
+                        var team = game.World.ReviewTeam(f.id, sim.State.facilities[i].level);
+                        for (int j = 0; j < team.Length; j++)
+                            if (crowd.ReviewStaff(i, j, out var gesture, out var frame, out _))
+                                first[(i, j)] = (gesture, frame);
+                    }
+                    yield return new WaitForSecondsRealtime(.16f);
+                    for (int i = 0; i < sim.Site.facilities.Length; i++)
+                    {
+                        var f = sim.Site.facilities[i];
+                        var team = game.World.ReviewTeam(f.id, sim.State.facilities[i].level);
+                        string key = "équipe " + f.id;
+                        if (crowd.ReviewStaff(i, team.Length, out _, out _, out _))
+                            Fault(key + " · employé supplémentaire");
+                        if (team.Length == 0) continue;
+                        var gestures = new HashSet<string>();
+                        int verified = 0, working = 0;
+                        for (int j = 0; j < team.Length; j++)
+                        {
+                            var e = team[j];
+                            var at = new Vector3(f.x + e.at[0], e.at[1], f.z + e.at[2]);
+                            bool work = e.pose == "travail";
+                            if (!first.TryGetValue((i, j), out var start) ||
+                                !crowd.ReviewStaff(i, j, out var action, out float frame, out var position) ||
+                                (at - position).sqrMagnitude > .000001f || action != start.gesture ||
+                                (work ? action == "travail" : action != e.pose) ||
+                                ((reduced || work) && (Mathf.Abs(frame - start.frame) < .001f) != reduced))
+                            {
+                                Fault($"{key} · poste {j + 1} · ancrage ou geste incorrect (réduit {reduced})");
+                                continue;
+                            }
+                            if (work) { gestures.Add(action); working++; }
+                            verified++;
+                        }
+                        Value(key + (reduced ? " · mode réduit" : " · en place"), verified);
+                        if (!reduced)
+                        {
+                            Value(key + " · travail animé", working);
+                            Value(key + " · gestes distincts", gestures.Count);
+                            if (gestures.Count < Math.Min(5, working)) Fault(key + " · gestes répétitifs");
+                        }
+                    }
+                }
+            }
+            finally { sim.State.reducedMotion = previous; }
+            yield return null;
+        }
+
         IEnumerator Tour(ParkSession sim)
         {
             float previous = game.Speed;
             game.Speed = 0;
             game.World.Crowd.Capture(sim);
+            yield return ReviewTeams(sim);
             var p = sim.Site.parking;
             var lot = p.levels[sim.State.parkingLevel - 1];
             game.View.Aim(new Vector3(p.x, 0, p.z + 6), lot.east - lot.west + 14, true);
@@ -1037,7 +1100,7 @@ namespace MobileTycoon.Park
             game.View.Aim(new Vector3(f.x, 0, f.z + f.height * .42f), Mathf.Max(14, f.width * 1.65f, f.height), true);
         }
 
-        IEnumerator RideView(ParkSession sim, int i, string name)
+        IEnumerator RideView(ParkSession sim, int i, string name, int patience = 240)
         {
             var f = sim.Site.facilities[i];
             FrameRide(f);
@@ -1045,7 +1108,8 @@ namespace MobileTycoon.Park
             bool AtCrest(long since, long until) =>
                 Math.Abs(2 * (sim.Tick - since) - (until - since)) <= 2;
             int Aboard() => sim.Visitors.Count(v => v.goal == i && v.phase == Phase.Ride && AtCrest(v.since, v.until));
-            for (int tick = 0; tick < 240 * ParkSession.Hz && Aboard() == 0; tick++)
+            long from = sim.Tick;
+            for (int tick = 0; tick < patience * ParkSession.Hz && Aboard() == 0; tick++)
             {
                 sim.Step();
                 game.World.Crowd.Capture(sim);
@@ -1054,6 +1118,7 @@ namespace MobileTycoon.Park
             yield return null;
             int riders = Aboard();
             Value(name + " · passagers", riders);
+            Value(name + " · attente en secondes", (sim.Tick - from) / (float)ParkSession.Hz);
             if (riders == 0) Fault("Cycle sans passager à mi-parcours · " + f.label);
             else Checked("Passagers en mouvement · " + f.label);
             yield return Shot(name);
@@ -1069,8 +1134,19 @@ namespace MobileTycoon.Park
             game.Speed = 0;
             for (int i = 0; i < park.Site.facilities.Length; i++)
             {
-                if (!park.IsCyclicRide(i)) continue;
                 var f = park.Site.facilities[i];
+                if (!park.IsCyclicRide(i))
+                {
+                    if (!f.batch)
+                        foreach (int n in new[] { 1, f.levels.Length }.Distinct())
+                        {
+                            var places = f.levels[n - 1].places;
+                            if (places == null) continue;
+                            var slots = Enumerable.Range(0, places.Length).Where(k => places[k].mode == "cabine").ToArray();
+                            if (slots.Length > 0) yield return CabinTrial(park, i, n, slots);
+                        }
+                    continue;
+                }
                 foreach (int n in new[] { 1, f.levels.Length }.Distinct())
                 {
                     var stage = f.levels[n - 1];
@@ -1089,6 +1165,89 @@ namespace MobileTycoon.Park
             }
             game.Speed = previous;
             yield return null;
+        }
+
+        // Put two neighbouring cabins at different instants of service. The real
+        // session advances the exits. No clocks or contacts in the live park change.
+        IEnumerator CabinTrial(ParkSession original, int i, int n, int[] slots)
+        {
+            var f = original.Site.facilities[i];
+            var level = f.levels[n - 1];
+            string key = $"6-cabines-{f.id}-{n}";
+            var state = WorksState(original.Site);
+            state.facilities[i].level = n;
+            int duration = Mathf.Max(ParkSession.Hz, Mathf.RoundToInt(level.seconds * ParkSession.Hz));
+            state.tick = Math.Max(state.tick, duration);
+            foreach (int slot in slots)
+            {
+                long start = state.tick - (slot == slots[0] ? 0 : duration / 2);
+                state.visitors.Add(new Visitor {
+                    id = ++state.nextVisitor, phase = Phase.Ride, paid = true, wants = 1, look = slot,
+                    from = f.door, to = f.door, epoch = state.zones, goal = i, slot = slot, level = n,
+                    since = start, until = start + duration
+                });
+            }
+            var trial = new ParkSession(original.Site, state);
+            long startTick = trial.Tick;
+            game.ReviewQueue(trial);
+            try
+            {
+                game.View.Aim(new Vector3(f.x, 0, f.z + .3f * f.height), Mathf.Max(f.width * 1.55f, 15), true);
+                yield return WaitForGround();
+                yield return new WaitForSecondsRealtime(.55f);
+                var tops = new Dictionary<int, float>();
+                void Advance(int ticks)
+                {
+                    while (trial.Tick < startTick + ticks)
+                    {
+                        trial.Step();
+                        game.World.Crowd.Capture(trial);
+                    }
+                }
+                // Compare mesh extents with the local floor, not the command sent to the renderer.
+                bool Check(int slot, bool closed)
+                {
+                    var part = game.World.ReviewCurtain(i, slot);
+                    if (!part || !part.gameObject.activeInHierarchy || !part.GetComponent<MeshRenderer>().enabled)
+                    { Fault($"{key} · store {slot} absent"); return false; }
+                    var bounds = part.GetComponent<MeshFilter>().sharedMesh.bounds;
+                    float top = part.localPosition.y + bounds.max.y * part.localScale.y;
+                    float y = part.localPosition.y + bounds.min.y * part.localScale.y - level.places[slot].ride[1];
+                    if (!tops.ContainsKey(slot)) tops.Add(slot, top);
+                    bool height = closed ? Mathf.Abs(y - .06f) < .02f : y >= 1.6f;
+                    if (!height || Mathf.Abs(top - tops[slot]) > .01f)
+                    { Fault($"{key} · store {slot} à {y:0.000} m, fermeture attendue {closed}"); return false; }
+                    return true;
+                }
+                foreach (int slot in slots) Check(slot, slot != slots[0]);
+                Advance(1 + duration / 4);
+                yield return null;
+                yield return null;
+                int occupied = 0;
+                foreach (int slot in slots)
+                {
+                    var guest = trial.Visitors.FirstOrDefault(v => v.goal == i && v.phase == Phase.Ride && v.slot == slot);
+                    if (guest == null || !game.World.Crowd.ReviewPosition(guest.id, out _))
+                        Fault($"{key} · personne absente à la place {slot}");
+                    else if (Check(slot, true)) occupied++;
+                }
+                Value(key + " · stores fermés", occupied);
+                yield return Shot(key);
+                // Reduced motion must keep the occupied places covered.
+                state.reducedMotion = true;
+                yield return null;
+                yield return null;
+                foreach (int slot in slots) Check(slot, true);
+                state.reducedMotion = false;
+                Advance(duration);
+                yield return null;
+                yield return null;
+                int open = 0;
+                foreach (int slot in slots)
+                    if (Check(slot, false)) open++;
+                Value(key + " · stores ouverts", open);
+            }
+            finally { game.ReviewQueue(null); }
         }
 
         IEnumerator QueueTrial(ParkSession park, int i, int n, string mode, string key, int line, bool shorten)
@@ -1183,7 +1342,39 @@ namespace MobileTycoon.Park
                             Fault(key + " · jauge décalée du tour");
                     }
                 }
-                if (at == (start + end) / 2) yield return Shot(key);
+                if (at == (start + end) / 2)
+                {
+                    // Simulation stopped at the crest. Let the walk-to-ride blend
+                    // finish, then compare actual animation rows on two frames.
+                    string Pose(Visitor v)
+                    {
+                        var requested = f.levels[v.level - 1].places[v.slot].pose;
+                        return string.IsNullOrEmpty(requested) || requested == "marche" ? "debout" : requested;
+                    }
+                    float limit = Time.realtimeSinceStartup + 1;
+                    var frames = new Dictionary<int, float>();
+                    while (frames.Count < riders.Length && Time.realtimeSinceStartup < limit)
+                    {
+                        yield return null;
+                        foreach (var passenger in riders)
+                            if (world.Crowd.ReviewPose(passenger.id, Pose(passenger), out float frame))
+                                frames[passenger.id] = frame;
+                    }
+                    yield return new WaitForSecondsRealtime(.16f);
+                    int moving = 0;
+                    foreach (var passenger in riders)
+                    {
+                        string pose = Pose(passenger);
+                        if (!frames.TryGetValue(passenger.id, out float firstFrame) ||
+                            !world.Crowd.ReviewPose(passenger.id, pose, out float lastFrame) ||
+                            Mathf.Abs(lastFrame - firstFrame) < .001f)
+                            Fault($"{key} · place {passenger.slot + 1} · geste absent ou figé · {pose}");
+                        else moving++;
+                    }
+                    Value(key + " · gestes animés", moving);
+                    Value(key + " · poses distinctes", riders.Select(Pose).Distinct().Count());
+                    yield return Shot(key);
+                }
             }
             Value(key + " · positions rendues", samples * bound.Count);
             Value(key + " · dérive mm", drift * 1000);
@@ -1429,6 +1620,16 @@ namespace MobileTycoon.Park
                     Hud.CloseSheet();
                     yield return new WaitForSecondsRealtime(.25f);
                     Inspect(where + " · carte");
+                    // The ticket has two faces: 30 min on offer, then its running clock.
+                    long through = game.Session.State.boostThrough;
+                    foreach (long left in new[] { 0L, 29 * 60 + 59L, 9 * 60 + 5L })
+                    {
+                        game.Session.State.boostThrough = left == 0 ? 0 : game.Session.Tick + left * ParkSession.Hz;
+                        yield return new WaitForSecondsRealtime(.3f);
+                        Inspect($"{where} · ticket {(left == 0 ? "inactif" : "actif")}");
+                        if (w == 390) yield return Shot($"8-ticket-{(large ? "grand" : "normal")}-{(left == 0 ? "inactif" : left > 600 ? "actif" : "fin")}");
+                    }
+                    game.Session.State.boostThrough = through;
                     yield return Reachable(where + " · carte", large);
                     layouts++;
                     game.View.Pan(new Vector2(200, 0));
@@ -1601,10 +1802,57 @@ namespace MobileTycoon.Park
                 for (var p = l.parent; p != null && p != Hud.Screen_; p = p.parent)
                     if (p is HudControl && (l.worldBound.xMin < p.worldBound.xMin - 1.5f || l.worldBound.xMax > p.worldBound.xMax + 1.5f || l.worldBound.yMin < p.worldBound.yMin - 1.5f || l.worldBound.yMax > p.worldBound.yMax + 1.5f)) Fault($"{where} · « {l.text} » dépasse du bouton {p.name}");
             });
+            foreach (var c in buttons) Lettering(where, c);
             if (sheet && Hud.Sheet != null)
             {
                 float share = Hud.Sheet.worldBound.height / root.height;
                 if (share > .745f) Fault($"{where} · la fiche couvre {share:P0} de l’écran");
+            }
+        }
+
+        // The ink of a button, not its boxes: a label can fit its own box and still run over the icon beside it.
+        const float InkMargin = 3, InkGap = 2;
+        internal int letteredButtons;
+
+        static Rect Ink(Label l)
+        {
+            var box = l.contentRect;
+            bool wrap = l.resolvedStyle.whiteSpace == WhiteSpace.Normal;
+            var size = l.MeasureTextSize(l.text, wrap ? box.width : 0, wrap ? VisualElement.MeasureMode.AtMost : VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
+            string align = l.resolvedStyle.unityTextAlign.ToString();
+            float x = align.EndsWith("Center") ? box.center.x - size.x * .5f : align.EndsWith("Right") ? box.xMax - size.x : box.xMin;
+            float y = align.StartsWith("Middle") ? box.center.y - size.y * .5f : align.StartsWith("Lower") ? box.yMax - size.y : box.yMin;
+            return l.LocalToWorld(new Rect(x, y, size.x, size.y));
+        }
+
+        void Lettering(string where, HudControl c)
+        {
+            var labels = c.Query<Label>().ToList().Where(l => Shown(l) && !string.IsNullOrWhiteSpace(l.text)).ToList();
+            if (labels.Count == 0) return;
+            letteredButtons++;
+            var face = c.Face.worldBound;
+            var icons = c.Query<HudIcon>().ToList().Where(Shown).Select(i => i.worldBound).ToList();
+            var lines = c.Ornaments.Select(f => c.Face.LocalToWorld(f())).ToList();
+            static float Apart(Rect a, Rect b) => Mathf.Max(Mathf.Max(a.xMin, b.xMin) - Mathf.Min(a.xMax, b.xMax), Mathf.Max(a.yMin, b.yMin) - Mathf.Min(a.yMax, b.yMax));
+            var inks = labels.Select(Ink).ToList();
+            for (int i = 0; i < labels.Count; i++)
+            {
+                var ink = inks[i];
+                string what = $"{where} · bouton {c.name} · « {labels[i].text} »";
+                if (ink.xMin < face.xMin + InkMargin || ink.xMax > face.xMax - InkMargin) Fault($"{what} touche le bord ({ink.xMin - face.xMin:0.0} et {face.xMax - ink.xMax:0.0} px de marge)");
+                foreach (var icon in icons) if (Apart(ink, icon) < InkGap) Fault($"{what} touche l’icône ({Apart(ink, icon):0.0} px)");
+                foreach (var line in lines) if (Apart(ink, line) < InkMargin) Fault($"{what} touche une décoration ({Apart(ink, line):0.0} px)");
+                for (int j = i + 1; j < labels.Count; j++)
+                {
+                    float x = Mathf.Min(ink.xMax, inks[j].xMax) - Mathf.Max(ink.xMin, inks[j].xMin), y = Mathf.Min(ink.yMax, inks[j].yMax) - Mathf.Max(ink.yMin, inks[j].yMin);
+                    if (x > 1 && y > 5) Fault($"{what} recouvre « {labels[j].text} »");
+                }
+            }
+            // A ticket: both lines sit in the middle of what the perforation leaves.
+            if (lines.Count == 1 && labels.Count > 1)
+            {
+                float middle = (lines[0].xMax + face.xMax) * .5f;
+                foreach (var ink in inks) if (Mathf.Abs(ink.center.x - middle) > 2.5f) Fault($"{where} · bouton {c.name} · texte décentré de {ink.center.x - middle:0.0} px");
             }
         }
 
@@ -1795,7 +2043,9 @@ namespace MobileTycoon.Park
                     float speed = game.Speed;
                     game.Speed = 0;
                     yield return WaitForGround();
-                    yield return RideView(g, i, "3-ouverture-" + f.id);
+                    // The profile opens empty and buys everything at once: the first family still has to drive in,
+                    // pay at the gate and walk to a remote district before the first cycle.
+                    yield return RideView(g, i, "3-ouverture-" + f.id, 480);
                     game.Speed = speed;
                 }
                 // A ride can outlast an extension of the car park.
@@ -1825,6 +2075,14 @@ namespace MobileTycoon.Park
             Value("visiteurs du parc complet", g.Visitors.Count);
             Checked("Tous les niveaux construits jusqu’au dernier dans le vrai lecteur");
             yield return CarPark(s.parkingLevel);
+            foreach (var pair in parkingChecks)
+            {
+                string key = $"parking_vue_N{pair.Key}_";
+                Value(key + "pas", pair.Value.steps);
+                Value(key + "pas_proches", pair.Value.close);
+                Value(key + "minimum_mm", pair.Value.least * 1000);
+                Value(key + "capture_mm", pair.Value.shot * 1000);
+            }
             yield return Footing("parc complet");
             yield return Settle();
             yield return Shot("4-parc-complet");
@@ -1857,6 +2115,8 @@ namespace MobileTycoon.Park
             game.View.Aim(new Vector3(0, 0, (g.Site.zones[0].z1 + g.Site.zones[^1].z1) * .5f), 66, true);
             yield return new WaitForSecondsRealtime(.4f);
             yield return Shot("5-vue-large");
+            yield return Country("complet");
+            yield return Audience("parc complet", "6-tribune");
             // Where the road leaves the park: it has to turn away, with its lanes, its trees and its cars.
             var way = g.Site.parking;
             game.View.Aim(new Vector3(-way.bendFrom - (way.bendFrom > 0 ? way.bendRadius * .3f : 0), 0, way.roadZ - 4), 46, true);
@@ -1877,31 +2137,66 @@ namespace MobileTycoon.Park
             }
             Checked("Attraction vedette · " + g.Site.facilities[star].label);
             for (int i = 0; i < 120 * ParkSession.Hz && g.Visitors.Count(v => v.goal == star && v.phase == Phase.Ride) < 4; i++) { g.Step(); game.World.Crowd.Capture(g); if (i % 300 == 0) yield return null; }
-            at = g.Site.facilities[star];
-            game.View.Aim(new Vector3(at.x, at.height * .25f, at.z), Mathf.Max(at.width, at.depth) * 1.15f, true);
+            FrameRide(g.Site.facilities[star]);
             yield return new WaitForSecondsRealtime(1);
             yield return Shot("7-vedette");
         }
 
         // Every level of the car park with its cars and its people, seen as the player sees it.
+        readonly Dictionary<int, (int steps, int close, float least, float shot)> parkingChecks =
+            new Dictionary<int, (int, int, float, float)>();
+
         IEnumerator CarPark(int level)
         {
             var g = game.Session;
             var p = g.Site.parking;
             var l = p.levels[level - 1];
-            for (int i = 0; i < 60 * ParkSession.Hz; i++) { g.Step(); game.World.Crowd.Capture(g); if (i % 300 == 0) yield return null; }
-            game.View.Aim(new Vector3(p.x + (l.west + l.east) * .5f, 0, p.z + 5 + (l.South + 7) * .5f), Mathf.Max(l.east - l.west + 5, (12 - l.South) * .72f, 24), true);
-            yield return new WaitForSecondsRealtime(1.6f);
             float least = 9;
-            for (int n = 0; n < 6; n++)
+            float Inspect()
             {
                 float gap = g.Clearance(g.Tick * ParkSession.StepSeconds, out string who);
                 least = Mathf.Min(least, gap);
-                if (gap < 0) Fault($"Parking niveau {level} · {who} se touchent");
+                if (!(gap >= 0)) Fault($"Parking niveau {level} · {who} se touchent au pas {g.Tick}");
+                return gap;
+            }
+            int steps = 60 * ParkSession.Hz;
+            int close = 0;
+            for (int i = 0; i < steps; i++)
+            {
+                g.Step();
+                game.World.Crowd.Capture(g);
+                // Clearance caps at nine metres, also when there was no pair to compare.
+                if (Inspect() < 9) close++;
+                if (i % 300 == 0) yield return null;
+            }
+            game.View.Aim(new Vector3(p.x + (l.west + l.east) * .5f, 0, p.z + 5 + (l.South + 7) * .5f), Mathf.Max(l.east - l.west + 5, (12 - l.South) * .72f, 24), true);
+            yield return new WaitForSecondsRealtime(1.6f);
+            for (int n = 0; n < 6; n++)
+            {
+                Inspect();
                 yield return new WaitForSecondsRealtime(.1f);
             }
             if (g.State.cars.Count == 0) Fault($"Parking niveau {level} · aucune voiture");
-            yield return Shot($"8-parking-{level:00}");
+            float previous = game.Speed;
+            game.Speed = 0;
+            try
+            {
+                long tick = g.Tick;
+                float shot = Inspect();
+                yield return Shot($"8-parking-{level:00}");
+                if (g.Tick != tick || g.State.parkingLevel != level)
+                    Fault($"Parking niveau {level} · simulation différente à la capture");
+                // The last level may be visited twice. Keep the final image and both minima.
+                if (parkingChecks.TryGetValue(level, out var earlier))
+                {
+                    steps += earlier.steps;
+                    close += earlier.close;
+                    least = Mathf.Min(least, earlier.least);
+                }
+                if (close == 0) Fault($"Parking niveau {level} · aucune paire à moins de 9 m pendant la minute");
+                parkingChecks[level] = (steps, close, least, shot);
+            }
+            finally { game.Speed = previous; }
         }
 
         IEnumerator Load()
@@ -1955,6 +2250,67 @@ namespace MobileTycoon.Park
             yield return null; yield return null; yield return null;
         }
 
+        // A dial belongs to the customer in front. Mark superimposed staff
+        // for inspection without moving the dial or judging the whole pose.
+        void ReviewCounterMasks()
+        {
+            var sim = game.Session;
+            int gate = sim.Gate;
+            var f = sim.Site.facilities[gate];
+            int level = sim.State.facilities[gate].level;
+            var team = game.World.ReviewTeam(f.id, level);
+            if (team.Length == 0 || f.levels[level - 1].places?.Any(p => p.mode == "guichet") != true) return;
+            const string key = "masques du guichet · ";
+            // Same upper bound as cadrans_masquants in the workshop. Start
+            // with a clear row, then a staffed one and an excessive offset.
+            foreach (float width in new[] { 15f, 28f, 40f, 46f, 57.99f })
+            foreach (float panel in new[] { 360f, 412f, 486f })
+            {
+                float u = panel / width, scale = Mathf.Clamp(28f / width, .62f, 1f);
+                float half = ServiceDial.Diameter * .5f;
+                float working = ParkHud.CounterLift(1.2f, u, scale);
+                float far = ParkHud.CounterLift(2.5f, u, scale);
+                if (ParkHud.CounterLift(0, u, scale) != 0 ||
+                    Mathf.Abs((working + half * (1 - scale)) / u - 1.2f) > .001f ||
+                    far < working || (far + half * (1 + scale)) / u > 20f * 58 / 360 + .001f)
+                    Fault(key + $"enveloppe dépassée à {width} m sur {panel}");
+            }
+            var dials = Hud.ReviewCounterDials(gate).ToArray();
+            Value(key + "cadrans", dials.Length);
+            if (dials.Length == 0) { Fault(key + "aucun paiement visible"); return; }
+            foreach (var dial in dials)
+            {
+                // Include actual panel scale. A transparent corner or a shadow is not the disc.
+                if (!dial.CoversMark(dial.LocalToWorld(new Vector2(10, 9.5f))) ||
+                    dial.CoversMark(dial.LocalToWorld(new Vector2(10, 19))) ||
+                    dial.CoversMark(dial.LocalToWorld(Vector2.one))) Fault(key + "projection du cadran");
+            }
+            int flagged = 0, sampled = 0;
+            var points = new Vector3[4];
+            for (int j = 0; j < team.Length; j++)
+            {
+                string mark = key + "poste " + (j + 1);
+                if (!game.World.Crowd.ReviewStaffMarks(gate, j, points)) { Fault(mark + " · pose absente"); continue; }
+                int mask = 0;
+                for (int k = 0; k < points.Length; k++)
+                {
+                    var p = game.lens.WorldToScreenPoint(points[k]);
+                    if (!(p.z > 0 && p.x >= 0 && p.y >= 0 && p.x < Screen.width && p.y < Screen.height))
+                    {
+                        Fault(mark + " · repère hors champ");
+                        continue;
+                    }
+                    var point = RuntimePanelUtils.ScreenToPanel(dials[0].panel, new Vector2(p.x, Screen.height - p.y));
+                    if (dials.Any(d => d.CoversMark(point))) mask |= 1 << k;
+                    sampled++;
+                }
+                Value(mark, mask);
+                if (mask != 0) flagged++;
+            }
+            Value(key + "repères", sampled);
+            Value(key + "postes signalés", flagged);
+        }
+
         IEnumerator Shot(string name)
         {
             Texture2D t;
@@ -1980,6 +2336,7 @@ namespace MobileTycoon.Park
                 try
                 {
                     game.lens.Render();
+                    if (name == "5-guichet") ReviewCounterMasks();
                     blend.SetTexture("_Hud",ui);
                     GL.sRGBWrite=QualitySettings.activeColorSpace==ColorSpace.Linear;
                     Graphics.Blit(world,result,blend);
@@ -2003,6 +2360,7 @@ namespace MobileTycoon.Park
             else
             {
                 yield return new WaitForEndOfFrame();
+                if (name == "5-guichet") ReviewCounterMasks();
                 t = ScreenCapture.CaptureScreenshotAsTexture();
             }
             // A picture almost all of one colour means the camera is lost.

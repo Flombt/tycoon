@@ -27,7 +27,7 @@
       this.rng = T.random(state.seed);
       this.events = [];
       this.items = [];                      // { hall, s, prev, parts, model, gold, age }
-      this.halls = [0, 1, 2].map(h => 0.99 - h / 3);
+      this.resetHalls(!state.active);
       this.combo = state.combo || 0;
       this.idle = 0;
       this.frenzy = T.clamp(+state.frenzy || 0, 0, T.FRENZY.seconds);   // un bonus lancé survit à la fermeture
@@ -36,6 +36,9 @@
       this.unlimited = false;
       this.exit = this.exitTarget();
     }
+
+    // Une usine neuve ouvre vide : le moule se remplit sous les yeux, rien n'est déjà en route. Une partie reprise moule tout de suite.
+    resetHalls(empty) { this.halls = [empty ? 0 : 0.99, 0.99 - 1 / 3, 0.99 - 2 / 3]; }
 
     static open(body) {
       const raw = JSON.parse(body), base = T.Session.fresh(1);
@@ -293,7 +296,7 @@
       n.coins = 0; n.plates = o.plates + gain; n.generation = o.generation + 1; n.drone = o.drone;
       this.state = n;
       this.items = []; this.combo = 0; this.droneLeft = 0; this.exit = this.exitTarget();
-      this.halls = [0, 1, 2].map(h => 0.99 - h / 3);
+      this.resetHalls(true);
       this.emit('prestige', { gain });
       return true;
     }

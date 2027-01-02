@@ -194,6 +194,11 @@ def _dessiner(concept, graine, largeur):
         # Le carrefour de fond ferme la boucle. Un parvis entre les rues signale le passage au quartier suivant.
         rue(z, [AXE], bas, promenades)
         croix = plan.noeud(AXE, z_rue, pause=True)
+        if "promenade" in concept:
+            # Réutiliser les nœuds déjà tracés. Les indices d’une sauvegarde
+            # restent stables. Zéro signifie aucune halte dans un site antérieur.
+            for x in promenades:
+                plan.noeuds[plan.noeud(x, z_rue)]["rejoinPlusOne"] = croix + 1
         plan.relier(precedent, croix, z, AVENUE)
         gauche = min([AXE, *promenades]) - RUE
         droite = max([AXE, *promenades]) + RUE
@@ -341,7 +346,7 @@ def cadrage_depart(concept, carte, aspect=486 / 864, *, niveaux=None, camera=CAM
     sin, cos = math.sin(pente), math.cos(pente)
     volumes = [(t["x"], t["z"], t["width"], t["depth"], t["height"]) for t in ouverts]
     volumes.append((pk["x"] + (a+b)/2, pk["z"] + (sud+5.7)/2, b-a, 5.7-sud, 2))
-    volumes.extend((q["x"], q["z"], 3.4, 2.62, 2.4) for q in carte.get("decor", []) if q["m"] == "point-information")
+    volumes.extend((q["x"], q["z"], *OFFICE) for q in carte.get("decor", []) if q["m"] == "point-information")
     gauche = bas = math.inf
     droite = haut = -math.inf
     for x, z, l, p, h in volumes:
@@ -412,6 +417,19 @@ def _note(concept, carte, m):
     return m["longueur"] * 0.35 + m["largeur"] * 0.3 + loin * 0.5 + poids * 1.6 + voisins * 6 + m["chemins_caches"] * 120 + m["detour_max"] * 6 + premier_ecran(concept, carte) * 400
 
 
+def entrees(concept):
+    """Entrées de la carte. Conserver les choix de parking, relief, décor et
+    dimensions ; ignorer uniquement les réglages commerciaux et sonores.
+    La fabrication concept reste contrôlée avant le calcul."""
+    resultat = {k: v for k, v in concept.items()
+                if k not in ("installations", "sons", "duree_h", "premier_choix", "arrivees")}
+    resultat["installations"] = [
+        {k: v for k, v in i.items() if k not in ("prix", "attrait", "accroche")}
+        for i in concept.get("installations", [])
+    ]
+    return resultat
+
+
 def generer(concept, essais=500):
     """cherche la meilleure composition ; même concept, même carte"""
     import zlib
@@ -444,6 +462,8 @@ def generer(concept, essais=500):
 
 
 # -------------------------------------------------------------------- décor
+OFFICE = (5.1, 5.2, 4.5)      # emprise du bâtiment d'accueil (atelier/offices.py) : largeur, profondeur, hauteur
+RAYON_OFFICE = 2.75           # disque réservé autour de lui sur la carte
 TAILLES = dict(arbre=(1.5, 4.2), arbuste=(0.7, 0.9), rocher=(0.9, 0.9), fleur=(0.6, 0.4), banc=(1.0, 0.9), lampe=(0.4, 2.8),
                poubelle=(0.4, 0.9), objet=(1.3, 2.4), repere=(7.0, 9.5))     # rayon au sol, hauteur
 
@@ -511,8 +531,8 @@ def semer(concept, carte):
     entree = next(i for i in concept["installations"] if i["role"] == "entrance")
     porte = carte["terrains"][entree["id"]]
     accueil = carte["zones"][0]
-    rayon = 2.25
-    cote = porte["width"] / 2 + rayon + .8
+    rayon = RAYON_OFFICE
+    cote = porte["width"] / 2 + rayon + .45
     cadre = cadrage_depart(concept, carte)
     emplacements = [(round(porte["x"] + dx, 2), round(porte["z"] + dz, 2))
                     for dx in (cote, -cote, cote + 2, -cote - 2) for dz in (0, -2.5, 2.5, -4, 4)]
@@ -521,7 +541,7 @@ def semer(concept, carte):
     for x, z in emplacements:
         if not (accueil["x0"] + rayon <= x <= accueil["x1"] - rayon
                 and accueil["z0"] + rayon <= z <= accueil["z1"] - rayon
-                and libre(x, z, rayon, 2.40)):
+                and libre(x, z, rayon, OFFICE[2] * .6)):
             continue
         pris.append((x, z, rayon))
         decor.append(dict(m="point-information", x=x, z=z, r=0, s=1, zone=0, rayon=rayon))
@@ -549,9 +569,19 @@ def semer(concept, carte):
     for i, q in enumerate(carte["zones"]):
         surface = (q["x1"] - q["x0"]) * (q["z1"] - q["z0"])
         for famille, n in (("arbre", surface / 26), ("objet", surface / 170), ("rocher", surface / 95), ("arbuste", surface / 24), ("fleur", surface / 26)):
+            touffe = []      # les plantes poussent par groupes inégaux : un semis partout égal se lit comme une grille
             for _ in range(int(n)):
-                for _ in range(5):
-                    if poser(famille, r.uniform(q["x0"], q["x1"]), r.uniform(q["z0"], q["z1"]), i):
+                for essai in range(5):
+                    if touffe and essai < 4 and famille != "objet" and r.random() < .72:
+                        (cx, cz), angle = r.choice(touffe[-3:]), r.uniform(0, math.tau)
+                        loin = TAILLES[famille][0] * r.uniform(1.9, 3.1)
+                        x, z = cx + math.cos(angle) * loin, cz + math.sin(angle) * loin
+                        if not (q["x0"] <= x <= q["x1"] and q["z0"] <= z <= q["z1"]):
+                            continue
+                    else:
+                        x, z = r.uniform(q["x0"], q["x1"]), r.uniform(q["z0"], q["z1"])
+                    if poser(famille, x, z, i, echelle=r.uniform(.72, 1.28) if famille in ("arbre", "arbuste", "rocher") else None):
+                        touffe.append((x, z))
                         break
     x0, x1 = min(q["x0"] for q in carte["zones"]), max(q["x1"] for q in carte["zones"])
     z0, z1 = carte["zones"][0]["z0"] + 4, carte["zones"][-1]["z1"]

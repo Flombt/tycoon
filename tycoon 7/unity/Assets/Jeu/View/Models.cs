@@ -14,8 +14,8 @@ namespace ClesEnMain
 
   // ------------------------------------------------------------------ enseignes : place de chacune dans la planche de 1024 × 1024
   public static readonly Dictionary<string, double[]> REG = new Dictionary<string, double[]> {
-    ["enseigne"] = A(0, 0, 1024, 128), ["vendre"] = A(0, 128, 512, 176), ["vendu"] = A(512, 128, 512, 176), ["notaire"] = A(0, 304, 512, 112), ["garage"] = A(512, 304, 512, 112), ["lilas"] = A(0, 416, 512, 112), ["horizon"] = A(512, 416, 512, 112),
-    ["parking"] = A(0, 528, 160, 160), ["demenage"] = A(176, 528, 560, 112), ["tele"] = A(752, 528, 256, 112), ["car"] = A(176, 648, 700, 112), ["manufacture"] = A(0, 776, 640, 112)
+    ["enseigne"] = A(0, 784, 1024, 168), ["vendre"] = A(0, 128, 512, 176), ["vendu"] = A(512, 128, 512, 176), ["notaire"] = A(0, 304, 512, 112), ["garage"] = A(512, 304, 512, 112), ["lilas"] = A(0, 416, 512, 112), ["horizon"] = A(512, 416, 512, 112),
+    ["parking"] = A(0, 528, 160, 160), ["demenage"] = A(176, 528, 560, 112), ["tele"] = A(752, 528, 256, 112), ["car"] = A(176, 648, 700, 112)
   };
   static double[] uv(string k) { var r = REG[k]; return A((r[0] + 2) / 1024, (r[1] + 2) / 1024, (r[0] + r[2] - 2) / 1024, (r[1] + r[3] - 2) / 1024); }
 
@@ -42,21 +42,21 @@ namespace ClesEnMain
   // ------------------------------------------------------------------ biens
   public static Forme maison(int k, int st) {
     var f = new Forme(); double l = 2.38, p = 7.8, h = k == 2 ? 5.2 : 5.7; f.graine = 31 * k + st + 3;
-    f.b(-l, 0, -p, l, .35, 0, PIERRE); f.b(-l + .02, .35, -p, l - .02, h, -.02, "#ffffff", M.T0);
+    f.b(-l, 0, -p, l, .35, 0, PIERRE); f.b(-l + .02, .35, -p, l - .02, h, -.02, "#ffffff", M.T0); f.b(-l + .01, .35, -p - .02, l - .01, .78, .02, "#d2d2d2", M.T0); foreach (var s in A(-1, 1)) f.b(s * (l - .13) - .125, .78, -.3, s * (l - .13) + .125, h - .2, .03, "#e6e6e6", M.T0);
     f.b(-l, 2.86, -.05, l, 3.02, .08, CREME); f.b(-l, h - .2, -p, l, h, .14, CREME);
     porte(f, .9, 1, 2.2); fenetre(f, -1.05, .95, 1.35, 1.35, fleurs: st > 1);
     foreach (var x in A(-1.15, 1.05)) fenetre(f, x, 3.6, .95, 1.4, volets: st > 2, fleurs: st > 1);
     if (k == 0) { f.toit(-l, h, -p, l, 2.3, 0, 'x', .3, "#ffffff", "#ffffff", M.T1, M.T0); cheminee(f, 1.6, h + 1, -p / 2 - 1, 2); if (st > 3) lucarne(f, -.9, h + .4, -.75); if (st > 4) lucarne(f, 1, h + .4, -.75); }
     else if (k == 1) { f.toit(-l, h, -p, l, 2.5, 0, 'z', .28, "#ffffff", "#ffffff", M.T1, M.T0); f.a(0, h + .45, 0, 0, () => fenetre(f, 0, 0, .8, .95, nue: st < 3)); cheminee(f, -1.7, h + .3, -4.6, 2); if (st > 3) { f.b(-1.9, 3.2, 0, 1.9, 3.32, .75, CREME); for (double i = 0; i < 13; i++) f.b(-1.86 + i * .3, 3.3, .66, -1.8 + i * .3, 3.95, .72, FER); f.b(-1.9, 3.95, .64, 1.9, 4.02, .75, FER); } }
-    else { f.tronc(-l - .12, h, -p, l + .12, h + 2.1, .12, .55, .75, "#ffffff", M.T1, "#8a94a3"); f.b(-l + .4, h + 2.1, -p + .6, l - .4, h + 2.25, -.5, PIERRE); cheminee(f, 1.5, h + 1.6, -5, 1.3); lucarne(f, -1.05, h + .3, .02); lucarne(f, 1.05, h + .3, .02); }
-    if (st > 2) f.a(-1.05, 2.72, .02, 0, () => auvent(f, -.95, .95, 0, .8, M.T2));
+    else { f.combles(-l - .12, h, -p, l + .12, h + 2.1, .12, .55, .75, "#ffffff", M.T1, "#8a94a3"); f.combles(-l + .43, h + 2.1, -p + .75, l - .43, h + 2.75, -.63, .9, 1.3, "#a7b0bd", 0); cheminee(f, 1.5, h + 1.6, -5, 1.3); lucarne(f, -1.05, h + .3, .02); lucarne(f, 1.05, h + .3, .02); }
+    if (st > 2) f.a(-1.05, 2.72, .02, 0, () => auvent(f, -.95, .95, .1, .45, M.T2));
     if (st > 1) { pot(f, 1.95, .45, 1); if (st > 3) pot(f, -.1, .45, 1); }
     if (st > 4) { f.b(1.62, 2.1, .1, 1.72, 2.2, .5, FER); f.b(1.56, 1.72, .36, 1.78, 2.08, .58, "#ffd98a", M.LAMPE); f.boule(0, h + (k == 2 ? 2.6 : 2.75), k == 1 ? .1 : -p / 2, .16, .3, .16, OR, 0, 0, 6, 4); }
     return f;
   }
   public static Forme pavillon(int k, int st) {
     var f = new Forme(); double p = 5.6; f.graine = 71 + k * 5 + st;
-    f.b(-2.9, 0, -p, 2.9, .3, -.02, PIERRE); f.b(-2.8, .3, -p, 2.8, 3.1, -.04, "#ffffff", M.T0);
+    f.b(-2.9, 0, -p, 2.9, .3, -.02, PIERRE); f.b(-2.8, .3, -p, 2.8, 3.1, -.04, "#ffffff", M.T0); f.b(-2.82, .3, -p - .02, 2.82, .7, 0, "#d2d2d2", M.T0);
     f.toit(-2.8, 3.1, -p, 2.8, 1.9, 0, 'x', .4, "#ffffff", "#ffffff", M.T1, M.T0);
     f.b(-2.85, 3.02, -1.2, -.1, 3.1, .5, CREME);
     f.b(-2.7, .3, -1, -.15, 3.2, .55, "#ffffff", M.T0); f.toit(-2.7, 3.2, -2.2, -.15, 1.25, .55, 'z', .25, "#ffffff", "#ffffff", M.T1, M.T0);
@@ -93,16 +93,16 @@ namespace ClesEnMain
   }
   public static Forme etageLilas(int k, int st) {
     var f = new Forme(); double X = 6.6, p = 9.6, h = 2.7; f.graine = 5 + k * 3 + st;
-    f.b(-X, 0, -p, X, h - .02, -.05, k != 0 ? "#f3e2c4" : "#efd7b4"); f.b(-X - .08, h - .16, -p - .08, X + .08, h, .1, CREME);
+    f.b(-X, 0, -p, X, h - .02, -.05, k != 0 ? "#f3e2c4" : "#efd7b4"); foreach (var s in A(-1, 1)) f.b(s * (X - .2) - .22, 0, -.6, s * (X - .2) + .22, h - .16, 0, k != 0 ? "#dfc9a3" : "#dabd93"); f.b(-X - .04, 0, -p, X + .04, .34, .02, k != 0 ? "#e2cea9" : "#dcc299"); f.b(-X - .08, h - .16, -p - .08, X + .08, h, .1, CREME);
     foreach (var x in A(-5.1, -2.55, 2.55, 5.1)) fenetre(f, x, .75, 1.15, 1.45, volets: st > 1, fleurs: st > 2 && x * x > 9);
     f.b(-1.35, 0, -.05, 1.35, .14, .95, CREME); fenetre(f, 0, .3, 1.7, 2); for (double i = 0; i < 9; i++) f.b(-1.3 + i * .32, .14, .84, -1.25 + i * .32, .85, .9, FER); f.b(-1.35, .85, .8, 1.35, .92, .95, FER);
-    if (st > 3) { f.a(0, 2.5, .02, 0, () => auvent(f, -1.35, 1.35, 0, .9, M.T2)); }
+    if (st > 3) { f.a(0, 2.5, .02, 0, () => auvent(f, -1.35, 1.35, .05, .5, M.T2)); }
     f.a(X, 0, -p / 2, Math.PI / 2, () => { foreach (var x in A(-3, 0, 3)) fenetre(f, x, .75, 1.1, 1.4); });
     return f;
   }
   public static Forme baseLilas() { var f = new Forme(); f.b(-6.75, 0, -9.75, 6.75, .4, .05, PIERRE); f.b(-1.4, 0, 0, 1.4, .2, 1.3, PIERRE); f.b(-1.1, .2, 0, 1.1, .38, .8, PIERRE); return f; }
   public static Forme toitLilas(int st) {
-    var f = new Forme(); f.tronc(-6.9, 0, -9.9, 6.9, 1.9, .28, 1.1, 1.3, "#ffffff", M.T1, "#7f8896"); foreach (var x in A(-4, 0, 4)) lucarne(f, x, .2, .02);
+    var f = new Forme(); f.combles(-6.9, 0, -9.9, 6.9, 1.9, .28, 1.1, 1.3, "#ffffff", M.T1, "#7f8896"); if (st < 5) f.combles(-5.6, 1.9, -8.4, 5.6, 2.7, -1.2, 2.2, 2.4, "#98a2b1", 0); foreach (var x in A(-4, 0, 4)) lucarne(f, x, .2, .02);
     f.b(-3, .1, .2, 3, 1.05, .32, "#6d4a94"); f.signe(-2.9, .15, 2.9, 1, .34, uv("lilas")); cheminee(f, 5, 1.5, -6, 1.1); cheminee(f, -5, 1.5, -6, 1.1);
     if (st > 4) { f.cyl(0, 1.9, -4.8, 1.2, 1.1, .5, 10, CREME); f.boule(0, 2.4, -4.8, 1.05, .9, 1.05, "#79b7a6", 0, 0, 10, 5); f.boule(0, 3.45, -4.8, .12, .35, .12, OR, 0, 0, 5, 4); }
     return f;
@@ -112,7 +112,7 @@ namespace ClesEnMain
     f.poly(new[] { A(0, 1.9), A(0, -1.9), A(-8.6, -1.9), A(-10.7, -.7), A(-11, 0), A(-10.7, .7), A(-8.6, 1.9) }, .78, "#c99a62");
     var c = new[] { A(0, 1.95), A(-8.6, 1.95), A(-10.8, .75), A(-11.1, 0), A(-10.8, -.75), A(-8.6, -1.95), A(0, -1.95), A(0, 1.95) };
     for (int i = 0; i < c.Length - 1; i++) { double a = c[i][0], b = c[i][1], d = c[i + 1][0], e = c[i + 1][1], l = Js.Hypot(d - a, e - b), nx = -(e - b) / l, nz = (d - a) / l, s = nx * ((a + d) / 2 + 5) + nz * (b + e) / 2 > 0 ? 1 : -1; f.face(A(a, -.1, b * .93), A(d, -.1, e * .93), A(d, .72, e), A(a, .72, b), A(nx * s, 0, nz * s), C); f.face(A(a, .72, b), A(d, .72, e), A(d, .98, e), A(a, .98, b), A(nx * s, 0, nz * s), "#fff4dc"); }
-    f.b(-8.2, .78, -1.45, -2.6, 2.75, 1.45, "#ffffff", M.T0); f.b(-8.45, 2.75, -1.65, -2.35, 2.92, 1.65, "#ffffff", M.T1);
+    f.b(-8.2, .78, -1.45, -2.6, 2.75, 1.45, "#ffffff", M.T0); f.b(-8.45, 2.75, -1.65, -2.35, 2.92, 1.65, "#ffffff", M.T1); f.b(-8.22, .78, -1.47, -2.58, 1.1, 1.47, "#d2d2d2", M.T0);
     f.a(-5.4, 0, 1.46, 0, () => { foreach (var x in A(-1.9, -.3, 1.3)) fenetre(f, x, 1.35, .95, .85, fleurs: st > 1); }); f.a(-2.6, .78, 0, Math.PI / 2, () => porte(f, 0, .8, 1.7));
     f.b(-3.9, 2.92, -.9, -2.6, 4.1, .9, "#ffffff", M.T0); f.b(-4.05, 4.1, -1.05, -2.45, 4.24, 1.05, C); f.a(-3.25, 3, .91, 0, () => fenetre(f, 0, .25, .9, .62, nue: true));
     if (st > 2) { f.b(-7.8, 2.92, -1.2, -4.6, 3.08, 1.2, "#7fb04a", M.HERBE); for (double i = 0; i < 4; i++) f.boule(-7.3 + i * .8, 3.2, .6, .28, .25, .25, L("#f2657d", "#ffd34d")[(int)(i % 2)], 0, 0, 5, 3); }
@@ -124,8 +124,8 @@ namespace ClesEnMain
   }
   public static Forme villa(int k, int st) {
     var f = new Forme(); f.graine = 91 + k + st;
-    f.b(-3.6, 0, -6.4, 1.9, .22, .2, "#e8dcc4", M.DALLE); f.b(-3.4, .22, -6, 1.7, 3.2, -.05, "#fbf7ee"); f.b(-3.7, 3.2, -6.3, 2, 3.45, .5, "#ffffff", M.T1);
-    f.b(-1.6, 3.45, -5.9, 1.7, 6, -1.2, "#fbf7ee"); f.b(-1.9, 6, -6.2, 2, 6.25, -.8, "#ffffff", M.T1);
+    f.b(-3.6, 0, -6.4, 1.9, .22, .2, "#e8dcc4", M.DALLE); f.b(-3.4, .22, -6, 1.7, 3.2, -.05, "#fbf7ee"); f.b(-3.7, 3.2, -6.3, 2, 3.45, .5, "#ffffff", M.T1); f.b(-3.42, .22, -6.02, 1.72, .6, -.02, "#d9cfbf");
+    f.b(-1.6, 3.45, -5.9, 1.7, 6, -1.2, "#fbf7ee"); f.b(-1.9, 6, -6.2, 2, 6.25, -.8, "#ffffff", M.T1); if (st < 5) f.combles(-1.7, 6.25, -6, 1.8, 6.95, -1, 1.5, 1.9, "#e2e2e2", M.T1);
     fenetre(f, -1.75, .45, 2.4, 2.4, cadre: "#4c5562"); porte(f, .9, 1.05, 2.35, cadre: "#4c5562"); f.a(0, 3.45, -1.2, 0, () => fenetre(f, .05, .4, 2.5, 1.7, cadre: "#4c5562"));
     f.b(-3.4, 3.45, -1.15, -1.7, 3.55, .35, BOIS); f.face(A(-3.4, 3.5, .4), A(1.8, 3.5, .4), A(1.8, 4.2, .4), A(-3.4, 4.2, .4), A(0, 0, 1), "#fff", M.VITRE, 255); f.b(-3.4, 4.2, .37, 1.8, 4.26, .43, "#c9d2d8");
     f.b(2.05, 0, -6.9, 4.2, .16, -.6, "#efe5d0", M.DALLE); f.plat(2.3, -6.6, 3.95, -1, .2, "#44b9d6", M.EAU, .4); f.b(2.9, .16, -1, 3.4, .3, -.4, "#fff");
@@ -147,7 +147,7 @@ namespace ClesEnMain
   public static Forme halleTour() { var f = new Forme(); f.b(-6.6, 0, -12.9, 6.6, .3, .3, PIERRE); f.b(-5.6, .3, -12, 5.6, 3.98, -.8, "#2f4356"); f.a(0, .3, -.8, 0, () => { foreach (var x in A(-4.2, -2.1, 2.1, 4.2)) fenetre(f, x, .3, 1.8, 2.8, cadre: "#c9a55a"); porte(f, 0, 1.6, 2.8, cadre: OR); }); foreach (var x in A(-5.9, -2.9, 2.9, 5.9)) f.cyl(x, .3, -.3, .22, .22, 3.7, 8, "#ffffff"); f.b(-6.6, 3.8, -12.9, 6.6, 4, .3, "#fff"); f.b(-2.4, 3.1, .3, 2.4, 4, .42, "#14364c"); f.signe(-2.3, 3.15, 2.3, 3.95, .44, uv("horizon")); return f; }
   public static Forme toitTour(int st) { var f = new Forme(); f.b(-6.4, 0, -12.8, 6.4, .5, 0, "#cfd8de"); f.b(-5.9, .5, -12.3, 5.9, .55, -.5, "#7ab356", M.HERBE); f.b(-2.4, .5, -9.6, 2.4, 2.6, -5.4, "#f5f7f8"); f.b(-2.7, 2.6, -9.9, 2.7, 2.8, -5.1, "#ffffff", M.MARQUE); foreach (var (x, z) in T(A(-4.4, -2.5), A(4.2, -3), A(-4.6, -8), A(4.4, -9.5))) f.boule(x, 1.3, z, .9, .95, .9, "#ffffff", M.FEUILLE, 40, 7, 5); f.cyl(1.6, 2.8, -8, .06, .04, 4, 5, FER); f.boule(1.6, 6.9, -8, .16, .16, .16, "#ff5a4d", M.LAMPE, 0, 6, 4); if (st > 4) { f.plat(-4.8, -2, 1.5, -1, .6, "#44b9d6", M.EAU, .3); } return f; }
   const string CP = "#efe3cb", CT = "#4a6180";
-  static void toitAigu(Forme f, double x0, double z0, double x1, double z1, double y, double h, double m) { f.tronc(x0 - .3, y, z0 - .3, x1 + .3, y + h, z1 + .3, m, m * .9, CT); f.b(x0 + m - .2, y + h, z0 + m, x1 - m + .2, y + h + .12, z1 - m, "#c6a14f"); }
+  static void toitAigu(Forme f, double x0, double z0, double x1, double z1, double y, double h, double m) { f.combles(x0 - .3, y, z0 - .3, x1 + .3, y + h, z1 + .3, m, m * .9, CT, 0); f.b(x0 + m - .2, y + h, z0 + m, x1 - m + .2, y + h + .12, z1 - m, "#c6a14f"); }
   public static Forme chateau(int q, int st) {                             // 0 : logis, 1 : aile, 2 : tour
     var f = new Forme(); f.graine = 41 + q + st;
     if (q == 0) {
@@ -174,22 +174,24 @@ namespace ClesEnMain
     f.a(-cx, 0, -cz, 0, () => {
       int et = v < 2 ? 0 : v < 5 ? 1 : 2; double H = 3.3, x0 = -7, x1 = 5;
       f.b(-7.2, 0, 1.1, 5.2, .09, 4.95, v > 2 ? "#d8b183" : "#cfa677"); for (double i = 0; i < 10; i++) f.b(-7.2, .09, 1.3 + i * .37, 5.2, .095, 1.33 + i * .37, "#a87f52");
-      f.b(x0, 0, -7, x1, .3, 1, PIERRE); f.b(x0, .3, -7, x1, H, .95, "#fbf4e6"); f.b(x0 - .15, H, -7.15, x1 + .15, H + .22, 1.2, "#ffffff", M.MARQUE);
+      f.b(x0, 0, -7, x1, .3, 1, PIERRE); f.b(x0, .3, -7, x1, H, .95, "#fbf4e6"); f.b(x0 - .02, .3, -7.02, x1 + .02, .52, .97, "#dccdb2"); foreach (var x in A(x0 + .2, x1 - .2)) f.b(x - .22, .52, .5, x + .22, H, 1, "#eaddc4"); f.b(x0 - .15, H, -7.15, x1 + .15, H + .22, 1.2, "#ffffff", M.MARQUE);
       f.a(-1, 0, .96, 0, () => { foreach (var x in A(-4.7, -2.7, 2.7, 4.7)) fenetre(f, x, .55, 1.75, 2.1, cadre: "#ffffff"); porte(f, 0, 1.7, 2.5, m: M.MARQUE, cadre: "#ffffff"); });
-      f.a(-1, 3.12, 1, 0, () => auvent(f, -6, 6, 0, .95, M.MARQUE));
+      f.a(-1, 3.12, 1, 0, () => auvent(f, -6, 6, .1, .5, M.MARQUE));
       f.a(5, 0, -1, Math.PI / 2, () => porte(f, 0, .95, 2.15, m: M.MARQUE)); f.a(5, 0, -4.5, Math.PI / 2, () => fenetre(f, 0, .9, 1.6, 1.4));
-      if (et == 0) { f.b(-6.6, H + .22, -6.6, 4.6, H + .28, .8, "#d9cdb8"); f.b(-5.5, H + .22, -5.6, -3.6, H + .9, -4, "#c4ccd2"); }
+      void ardoises(double X0, double y, double z0, double X1, double z1, double h, string c, int m) { f.combles(X0, y, z0, X1, y + h, z1, 1.9, (z1 - z0) / 2 - .35, c, m); f.b(X0 + 1.8, y + h, (z0 + z1) / 2 - .42, X1 - 1.8, y + h + .14, (z0 + z1) / 2 + .42, "#f6e6c8"); }
+      if (et == 0) { ardoises(x0 - .25, H + .22, -7.25, x1 + .25, 1.15, 1.75, "#cf6a4c", 0); cheminee(f, 2.9, H + 1, -4.6, 1.3); foreach (var x in A(-4.4, 2.4)) lucarne(f, x, H + .75, -.55); }
       for (int e = 0; e < et; e++) {
         double y = H + .22 + e * 2.9, r = e * 1.1 + (v == 2 ? 2.2 : 0), X0 = x0 + r, X1 = x1 - (e != 0 ? 1.4 : 0);
         f.b(X0, y, -6.9, X1, y + 2.75, .5 - e * 1.2, e != 0 ? "#f4ead6" : "#fffaf0"); f.b(X0 - .15, y + 2.75, -7.05, X1 + .15, y + 2.93, .75 - e * 1.2, "#ffffff", e != 0 ? M.MARQUE : 0);
-        double k = Math.Floor((X1 - X0 - .4) / 2), m = (X0 + X1) / 2; f.a(m, y, .51 - e * 1.2, 0, () => { for (double i = 0; i < k; i++) fenetre(f, (i - (k - 1) / 2) * 2, e == 0 ? 1.12 : .6, 1.4, e == 0 ? 1.2 : 1.6, cadre: "#ffffff", fleurs: v > 3 && e == 0); });
+        double k = Math.Floor((X1 - X0 - .4) / 2), m = (X0 + X1) / 2; f.a(m, y, .51 - e * 1.2, 0, () => { for (double i = 0; i < k; i++) fenetre(f, (i - (k - 1) / 2) * 2, e == 0 ? 1.3 : .6, 1.4, e == 0 ? 1.2 : 1.6, cadre: "#ffffff", fleurs: v > 3 && e == 0); });
         f.a(X1, y, -3.2, Math.PI / 2, () => { foreach (var x in A(-1.6, 1.4)) fenetre(f, x, .6, 1.4, 1.6, cadre: "#ffffff"); });
-        if (v == 2 && e == 0) { f.b(x0 + .1, y, -6.8, X0, y + .06, .7, "#d9cdb8"); }
+        if (v == 2 && e == 0) { f.b(x0 + .1, y, -6.8, X0, y + .06, .62, "#d8b183"); foreach (var z in A(-.2, -3, -5.8)) f.a(x0 + 1.1, y, z, 0, () => pot(f, 0, 0, 1.2)); f.b(x0 + .05, y, .6, X0, y + .7, .7, "#ffffff", M.MARQUE); }
       }
       double yt = H + .22 + et * 2.9;
-      if (v > 2 && v < 5) { f.b(-6.8, yt, -6.8, 4.8, yt + .06, .4, "#d8b183"); foreach (var (x, z) in T(A(-5.4, -1.2), A(3.4, -1.4), A(-5.2, -5.4))) f.a(x, yt, z, 0, () => pot(f, 0, 0, 1.35)); }
-      if (v > 3) { double z = v > 4 ? -3 : -3.4; f.cyl(-1, yt, z, .09, .09, 1.7, 6, FER); f.a(-1, yt + 2.5, z, 0, () => { for (double i = 0; i < 14; i++) { double a = i / 14 * Math.PI * 2; f.boule(Math.Cos(a) * .72 - 1, Math.Sin(a) * .72, 0, .2, .2, .16, OR, 0, 0, 5, 4); } f.b(-.35, -.13, -.13, 2, .13, .13, OR); f.b(1.35, -.65, -.12, 1.58, 0, .12, OR); f.b(1.75, -.55, -.12, 1.98, 0, .12, OR); }); }
-      double ly = H + .06; f.b(-5.4, ly, 1.02, 3.4, ly + 1.12, 1.2, "#ffffff", M.MARQUE); f.signe(-5.3, ly + .06, 3.3, ly + 1.06, 1.22, uv("enseigne"));
+      if (v == 2) ardoises(x0 + 2, yt + .03, -7.1, x1 + .2, .8, 1.5, "#cf6a4c", 0); if (v > 4) ardoises(x0 + .9, yt + .03, -7.1, x1 - 1.2, -.4, 1.5, "#ffffff", M.MARQUE);
+      if (v > 2 && v < 5) { f.b(-6.8, yt, -6.8, 4.8, yt + .06, .4, "#d8b183"); for (double i = 0; i < 6; i++) f.b(-6.8, yt + .06, -6.4 + i * 1.15, 4.8, yt + .07, -6.1 + i * 1.15, "#c49a69"); f.b(-6.9, yt, .4, 4.9, yt + .55, .52, "#f4ead6"); foreach (var x in A(-4, -1, 2)) f.b(x - .9, yt + .07, -5.9, x + .9, yt + .5, -5.1, "#7fb04a", M.HERBE); foreach (var (x, z) in T(A(-5.4, -1.2), A(3.4, -1.4), A(-5.2, -5.4))) f.a(x, yt, z, 0, () => pot(f, 0, 0, 1.35)); }
+      if (v > 3) { double z = v > 4 ? -3.75 : -3.4, k = v > 4 ? 1.5 : 0; f.cyl(-1, yt + k, z, .09, .09, 1.7, 6, FER); f.a(-1, yt + k + 2.5, z, 0, () => { for (double i = 0; i < 14; i++) { double a = i / 14 * Math.PI * 2; f.boule(Math.Cos(a) * .72 - 1, Math.Sin(a) * .72, 0, .2, .2, .16, OR, 0, 0, 5, 4); } f.b(-.35, -.13, -.13, 2, .13, .13, OR); f.b(1.35, -.65, -.12, 1.58, 0, .12, OR); f.b(1.75, -.55, -.12, 1.98, 0, .12, OR); }); }
+      double ly = H + .06; f.b(-6.8, ly, 1.02, 4.8, ly + 1.9, 1.2, "#ffffff", M.MARQUE); f.signe(-6.7, ly + .07, 4.7, ly + 1.81, 1.22, uv("enseigne"));
       foreach (var x in A(-6.8, 4.8)) pot(f, x, 4.4, 1.2 + v * .06);
     });
     return f;
@@ -198,23 +200,29 @@ namespace ClesEnMain
   public static Forme notaire(int v, double cx, double cz) {
     var f = new Forme(); f.graine = 77; f.a(-cx, 0, -cz, 0, () => {
       double x0 = 7.7, x1 = 14.4, m = 11, H = v > 2 ? 6.8 : 4.4; const string S = "#ece2cf";
-      f.b(x0 - .15, 0, -7, x1 + .15, .4, 1.15, PIERRE); f.b(x0, .4, -6.9, x1, H, .55, S); f.b(x0 - .15, H, -7, x1 + .15, H + .3, 1.24, "#fffaf0");
+      f.b(x0 - .15, 0, -7, x1 + .15, .4, 1.15, PIERRE); f.b(x0, .4, -6.9, x1, H, .55, S); f.b(x0 - .02, .4, -6.92, x1 + .02, .85, .57, "#cfc3ab"); f.b(x0 - .15, H, -7, x1 + .15, H + .3, 1.24, "#fffaf0");
       f.a(m, .1, .56, 0, () => { porte(f, 0, 1.15, 2.6, m: 0); foreach (var x in A(-2.35, 2.35)) fenetre(f, x, .9, 1.1, 1.8); if (v > 2) foreach (var x in A(-2.35, 0, 2.35)) fenetre(f, x, 4.3, 1.1, 1.7, fleurs: v > 3); });
       foreach (var x in A(x0 + .35, m - 1.15, m + 1.15, x1 - .35)) { f.cyl(x, .4, .95, .24, .2, H - .55, 9, "#fffaf0"); f.b(x - .3, H - .17, .65, x + .3, H, 1.25, "#fffaf0"); }
       if (v < 5) { f.toit(x0, H + .3, -6.9, x1, 1.5, 1.05, 'z', .2, ARDOISE, S); f.cyl(m, H + .8, 1.06, .42, .42, .02, 12, OR); f.a(m, H + .78, 1.1, 0, () => { f.b(-.04, -.25, 0, .04, .28, .05, OR); f.b(-.32, .16, 0, .32, .22, .05, OR); foreach (var s in A(-1, 1)) f.b(s * .3 - .11, -.06, 0, s * .3 + .11, 0, .05, OR); }); }
-      else { f.b(x0, H + .3, -6.9, x1, H + .6, 1, S); f.cyl(m, H + .6, -2.6, 2.2, 2.1, 1.3, 14, "#fffaf0"); f.boule(m, H + 1.9, -2.6, 2.1, 1.8, 2.1, "#6fae9d", 0, 0, 14, 6); f.cyl(m, H + 3.6, -2.6, .3, .25, .6, 8, "#fffaf0"); f.boule(m, H + 4.4, -2.6, .16, .35, .16, OR, 0, 0, 6, 4); }
+      else { f.combles(x0, H + .3, -6.9, x1, H + .62, 1, .5, .5, "#d8ccb4", 0); f.cyl(m, H + .6, -2.6, 2.2, 2.1, 1.3, 14, "#fffaf0"); f.boule(m, H + 1.9, -2.6, 2.1, 1.8, 2.1, "#6fae9d", 0, 0, 14, 6); f.cyl(m, H + 3.6, -2.6, .3, .25, .6, 8, "#fffaf0"); f.boule(m, H + 4.4, -2.6, .16, .35, .16, OR, 0, 0, 6, 4); }
       f.b(m - 2, H - 1.02 + .72, 1.26, m + 2, H + .32, 1.36, "#24344c"); f.signe(m - 1.95, H - .28, m + 1.95, H + .3, 1.38, uv("notaire"));
       f.b(x0, 0, 1.1, x1, .1, 6.6, "#efe6d6", M.DALLE); if (v > 1) foreach (var x in A(x0 + .5, x1 - .4)) pot(f, x, 1.75, 1.25);
       if (v > 3) foreach (var x in A(x0 + .4, x1 - .3)) { f.cyl(x, .1, 3.4, .07, .05, 2.6, 6, FER); f.boule(x, 2.85, 3.4, .22, .25, .22, "#ffe3a1", M.LAMPE, 0, 6, 4); }
     }); return f;
   }
-  public static Forme garage(int k, double cx, double cz) {
+  public static Forme garage(int k, double cx, double cz) {              // un vrai atelier : murs, fenêtres, toit de tuiles, les voitures le nez dehors
     var f = new Forme(); f.a(-cx, 0, -cz, 0, () => {
-      double n0 = -1.1, n1 = -2.4 - (k - 1) * 2.35 - 1.3;
-      f.b(-14.2, 0, n1, -8.2, .05, n0, "#6e7680", M.BITUME); f.b(-8.75, 0, n1, -8.3, 2.9, n0 - .02, "#f2e8d6");
-      f.b(-11.1, 2.75, n1 - .1, -8.2, 2.95, n0 + .1, "#ffffff", M.MARQUE); f.b(-11.2, 2.7, n1 - .1, -11.05, 3, n0 + .12, "#fffaf0");
-      for (double i = 0; i <= k; i++) { double z = Math.Min(n0 - .05, -1.22 - i * 2.35); f.b(-11, 0, z - .06, -10.88, 2.75, z + .06, FER); f.b(-13.9, .05, z - .05, -8.8, .065, z + .05, "#ffffff"); }
-      f.b(-11.4, 2.2, n0 + .1, -8.3, 2.95, n0 + .2, "#ffffff", M.MARQUE); f.signe(-11.3, 2.25, -8.4, 2.9, n0 + .22, uv("garage"));
+      double n0 = -1.1, n1 = -2.4 - (k - 1) * 2.35 - 1.3; const string MUR = "#f2e8d6";
+      f.b(-14.2, 0, n1, -8.2, .05, n0, "#6e7680", M.BITUME); f.b(-8.75, 0, n1, -8.3, 3.5, n0 - .1, MUR); f.b(-10.9, 0, n1 - .02, -8.75, 2.75, n1 + .16, MUR);
+      f.b(-10.9, 0, n0 - .1, -8.3, 2.7, n0 + .06, MUR); f.b(-10.92, 0, n0 - .12, -8.28, .5, n0 + .1, "#cdbb9b");
+      f.a(-9.6, 0, n0 + .07, 0, () => fenetre(f, 0, .8, 1.5, 1.05));
+      // toit en appentis, du faîte contre le mur jusqu'à l'auvent des places
+      double o = -11.2, e = -8.1, a = n1 - .2, b = n0 + .2, bas = 2.72, haut = 3.72, l = Js.Hypot(e - o, haut - bas);
+      f.pan(A(o, bas + .14, a), A(o, bas + .14, b), A(e, haut + .14, b), A(e, haut + .14, a), A(-(haut - bas) / l, (e - o) / l, 0), "#ffffff", M.MARQUE);
+      f.face(A(o, bas, b), A(e, haut, b), A(e, haut + .14, b), A(o, bas + .14, b), A(0, 0, 1), "#fffaf0"); f.face(A(o, bas, a), A(e, haut, a), A(e, haut + .14, a), A(o, bas + .14, a), A(0, 0, -1), "#fffaf0"); f.face(A(o, bas, a), A(o, bas, b), A(o, bas + .14, b), A(o, bas + .14, a), A(-1, 0, 0), "#fffaf0"); f.face(A(e, 2.9, a), A(e, 2.9, b), A(e, haut + .14, b), A(e, haut + .14, a), A(1, 0, 0), "#e2d5bd");
+      f.tri(A(-10.9, 2.7, n0 + .06), A(-8.3, 2.7, n0 + .06), A(-8.3, 3.62, n0 + .06), A(0, 0, 1), MUR);
+      for (double i = 0; i <= k; i++) { double z = Math.Min(n0 - .15, -1.22 - i * 2.35); f.b(-11, 0, z - .06, -10.88, 2.78, z + .06, FER); f.b(-13.9, .05, z - .05, -8.8, .065, z + .05, "#ffffff"); }
+      f.b(-11.1, 2.1, n0 + .12, -8.2, 2.92, n0 + .24, "#ffffff", M.MARQUE); f.signe(-11, 2.15, -8.3, 2.87, n0 + .26, uv("garage"));
       for (double i = 0; i < k; i++) { f.b(-9.05, .7, -2.7 - i * 2.35, -8.75, 1.6, -2.15 - i * 2.35, "#dfe7ec"); f.boule(-9.1, 1.4, -2.4 - i * 2.35, .07, .07, .07, "#5df09a", M.LAMPE, 0, 5, 3); }
     }); return f;
   }
@@ -266,6 +274,8 @@ namespace ClesEnMain
     if (k == 3) { f.boule(0, .42, 0, .62, .52, .55, "#ffffff", M.FEUILLE, 40, 7, 4); f.boule(.42, .3, .15, .4, .34, .4, "#e6e6e6", M.FEUILLE, 40, 6, 3); }
     if (k == 4) { f.cyl(0, 0, 0, .13, .1, 1, 6, "#94694a"); f.boule(0, 1.55, 0, .68, .72, .68, "#ffffff", M.FEUILLE, 40); }
     if (k == 5) { f.cyl(0, 0, 0, .16, .12, 1.5, 6, "#7d5b41"); f.boule(0, 2.5, 0, 1.15, 1, 1.15, "#ffffff", M.T0, 0); f.boule(.5, 2.1, .4, .75, .65, .7, "#f1f1f1", M.T0, 0, 7, 4); f.boule(-.5, 2.2, .35, .7, .6, .7, "#fafafa", M.T0, 0, 7, 4); }
+    if (k == 6) { f.cyl(0, 0, 0, .15, .1, 1.1, 6, "#6d4a33"); for (double i = 0; i < 6; i++) f.cyl(0, .8 + i * .78, 0, 1.02 - i * .145, .1, 1.15, 7, ((Rvb)"#4c8a68").Nuance(.8 + i * .07), 0); }
+    if (k == 7) { f.cyl(0, 0, 0, .27, .18, 1.5, 7, "#7c5638"); f.boule(0, 2.5, 0, 1.3, 1, 1.25, "#ffffff", M.FEUILLE, W); foreach (var (x, y, z, r, c) in new[] { (1.0, 2.35, .25, .85, "#ededed"), (-1, 2.3, .2, .9, "#e4e4e4"), (.1, 3.25, -.2, .95, "#f8f8f8"), (.15, 2.05, .85, .75, "#dedede") }) f.boule(x, y, z, r, r * .8, r, c, M.FEUILLE, W, 7, 4); }
     return f;
   }
   public static readonly Dictionary<string, Func<Forme>> petits = new Dictionary<string, Func<Forme>> {
@@ -286,6 +296,8 @@ namespace ClesEnMain
     ["piece"] = () => { var f = new Forme(); f.a(0, 0, 0, 0, () => { const int K = 12; for (double i = 0; i < K; i++) { double a = i / (double)K * 6.2832, b = (i + 1) / (double)K * 6.2832; foreach (var s in A(1, -1)) f.tri(A(0, 0, s * .05), A(Math.Cos(a) * .3, Math.Sin(a) * .3, s * .05), A(Math.Cos(b) * .3, Math.Sin(b) * .3, s * .05), A(0, 0, s), "#ffcf3f", M.LAMPE); f.face(A(Math.Cos(a) * .3, Math.Sin(a) * .3, .05), A(Math.Cos(b) * .3, Math.Sin(b) * .3, .05), A(Math.Cos(b) * .3, Math.Sin(b) * .3, -.05), A(Math.Cos(a) * .3, Math.Sin(a) * .3, -.05), A(Math.Cos(a), Math.Sin(a), 0), "#d9962a"); } }); return f; },
     ["coeur"] = () => { var f = new Forme(); var p = new List<double[]>(); for (double i = 0; i < 22; i++) { double t = i / 22 * 6.2832; p.Add(A(.02 * 16 * Math.Pow(Math.Sin(t), 3), .02 * (13 * Math.Cos(t) - 5 * Math.Cos(2 * t) - 2 * Math.Cos(3 * t) - Math.Cos(4 * t)))); } for (int i = 0; i < 22; i++) { double[] a = p[i], b = p[(i + 1) % 22]; f.tri(A(0, 0, .06), A(a[0], a[1], .06), A(b[0], b[1], .06), A(0, .2, 1), "#ff4d6d", M.LAMPE); } return f; },
     ["fumee"] = () => { var f = new Forme(); f.boule(0, 0, 0, .5, .45, .5, "#f1ece4", 0, 0, 7, 4); return f; },
+    ["portiere"] = () => { var f = new Forme(); f.b(0, -.3, -.06, .92, .28, .02, "#ffffff", M.T0); f.b(.1, .28, -.045, .86, .78, .005, "#ffffff", M.VITRE); f.b(.06, -.26, -.09, .88, .24, -.06, "#4a4f57"); return f; },
+    ["rochers"] = () => { var f = new Forme(); foreach (var (x, z, r, h, c) in new[] { (0.0, 0.0, .95, .8, "#b9b5aa"), (1.15, .35, .6, .48, "#a5a196"), (-.9, .5, .68, .5, "#c8c4b8"), (.35, .95, .42, .3, "#d2cec2"), (-.35, -.9, .55, .55, "#a9a599") }) f.boule(x, h * .32, z, r, h, r * .85, c, 0, 1, 7, 4); f.boule(-.05, .75, -.05, .45, .2, .36, "#8fb06a", 0, 1, 6, 3); foreach (var (x, z) in T(A(1.7, -.3), A(-1.55, -.2), A(-.3, 1.5))) f.boule(x, .2, z, .32, .3, .3, "#e6e6e6", M.FEUILLE, 30, 6, 3); return f; },
     ["canard"] = () => { var f = new Forme(); f.boule(0, .12, 0, .2, .16, .32, "#fffdf5", 0, 0, 7, 4); f.boule(0, .42, .24, .12, .12, .13, "#fffdf5", 0, 0, 6, 4); f.b(-.05, .38, .34, .05, .43, .46, "#f29a2e"); return f; },
     ["velo"] = () => { var f = new Forme(); roues(f, .0, A(-.5, .5), .32); f.b(-.03, .55, -.4, .03, .62, .45, "#e8503a"); f.b(-.22, .85, .38, .22, .9, .43, FER); f.b(-.09, .78, -.4, .09, .84, -.15, FER); return f; },
   };

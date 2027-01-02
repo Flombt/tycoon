@@ -80,7 +80,8 @@ def envol(n):
     employe(0, ym, .17)
     if n >= 3:
         for sg in (-1, 1): poteaux([(sg * (w - .2), q0 - .15)], 0, 3.0, C['bs'], .13); chapiteau(sg * (w - .2), q0 - .15, .62, 2.95, .6, C['a'], n=8, bord=.18)
-        guirlande((-w + .2, q0 - .15, 2.95), (w - .2, q0 - .15, 2.95), .5, 17, n == 3)
+        if n == 3: guirlande((-w + .2, q0 - .15, 2.95), (w - .2, q0 - .15, 2.95), .5, 17, True)
+        else: [guirlande((sg * (w - .2), q0 - .15, 2.95), (sg * 2.1, q0 - .05, 2.8), .3, 7) for sg in (-1, 1)]      # d'un mât à l'enseigne : jamais au travers des lettres
     if n == 5:
         with part('Lumières'): [boule(q + w_ * .34 * sg - V((0, 0, .02)), .085, 'lueur', 6, 4) for q, w_ in list(zip(L, cote))[::4] for sg in (-1, 1) if q.z > .42]
     if n >= 4: enseigne("TOUR D'ENVOL", 4.0, .6, C['nuit'], lum=True, at=(0, q0 - .2, 2.5 if n == 5 else 2.4)); poteaux([(-2.1, q0 - .05), (2.1, q0 - .05)], 0, 2.85, 'ivoire', .13)

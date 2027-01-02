@@ -1,4 +1,4 @@
-// Épreuve du jeu compilé :  Tycoon.app/Contents/MacOS/... -capture <dossier> [-reprise] [-empreintes]
+// Épreuve du jeu compilé :  Tycoon.app/Contents/MacOS/... -capture <dossier> [-reprise] [-empreintes] [-mesure] [-cour]
 // Joue un scénario avec une vraie souris et un vrai clavier simulés, garde des images et un compte rendu, puis ferme le jeu.
 // La partie est à part, dans <dossier>/sauvegarde : jamais dans celle de la personne. Sans l'argument, rien de tout cela n'existe.
 using System;
@@ -17,7 +17,7 @@ namespace Usine
     public sealed class Epreuve
     {
         public readonly string folder; public bool hide;
-        readonly string dir; readonly bool resume; readonly Main game; readonly StringBuilder log = new StringBuilder(); int errors, wrong; Mouse mouse; Keyboard keys;
+        readonly string dir; readonly bool resume; readonly Main game; readonly StringBuilder log = new StringBuilder(); int errors, wrong, lost; Mouse mouse; Keyboard keys;
 
         public static Epreuve Asked(Main game)
         {
@@ -39,7 +39,8 @@ namespace Usine
         }
 
         void Check(string what, bool ok, string more = "") { if (!ok) wrong++; string l = (ok ? "OK     " : "ÉCHEC  ") + what + (more != "" ? "  (" + more + ")" : ""); log.AppendLine(l); Debug.Log(l); }
-        IEnumerator Shot(string name) { Targets(name); yield return new WaitForEndOfFrame(); ScreenCapture.CaptureScreenshot(Path.Combine(dir, name + ".png")); yield return null; yield return null; }
+        IEnumerator Shot(string name) { yield return new WaitForEndOfFrame(); Targets(name); Gaps(name);                       // après la mise en page de l'image : un nombre qui vient de changer a sa nouvelle case
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, name + ".png")); yield return null; yield return null; }
         static IEnumerator Wait(double s) { double t = Time.realtimeSinceStartupAsDouble + s; while (Time.realtimeSinceStartupAsDouble < t) yield return null; }
 
         // ---------------------------------------------------------------- mains
@@ -90,6 +91,79 @@ namespace Usine
                 if (side < 39.9f) faults.Add($"{name} : {t.layout.width * u:0.0} × {t.layout.height * u:0.0}"); if (r.x * u < -1 || r.xMax * u > game.rig.width + 1) faults.Add($"{name} hors de l'écran : {r.x * u:0} à {r.xMax * u:0} sur {shot}");
             }
         }
+        // L'écart entre le texte d'un bouton et ce qui l'entoure : pictogramme, autre texte, bord ou pointillé.
+        readonly SortedSet<string> tight = new SortedSet<string>(); float closest = 1e9f, edge = 1e9f; string closestName = "aucun", edgeName = "aucun"; int texts;
+        static bool Shown(VisualElement t) { for (var v = t; v != null; v = v.parent) if (v.resolvedStyle.display == DisplayStyle.None || v.resolvedStyle.visibility != Visibility.Visible || v.resolvedStyle.opacity < .05f) return false; return true; }
+        Rect Ink(Label l)
+        {
+            var b = l.worldBound; var c = l.contentRect; var m = l.MeasureTextSize(l.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined); float w = Mathf.Min(m.x, l.resolvedStyle.whiteSpace == WhiteSpace.Normal ? c.width : 1e9f), h = Mathf.Min(c.height, Mathf.Max(m.y, m.x > c.width + .5f ? c.height : 0)); string al = l.resolvedStyle.unityTextAlign.ToString();
+            float x = b.x + c.x + (al.EndsWith("Right") ? c.width - w : al.EndsWith("Center") ? (c.width - w) / 2 : 0), y = b.y + c.y + (c.height - h) / 2;
+            return new Rect(x, y + h * .16f, w, h * .68f);                                    // l'encre, sans les blancs de la ligne
+        }
+        static float Apart(Rect a, Rect b) => Mathf.Max(Mathf.Max(a.xMin - b.xMax, b.xMin - a.xMax), Mathf.Max(a.yMin - b.yMax, b.yMin - a.yMax));
+        void Gaps(string shot)
+        {
+            float u = game.hud.unit;
+            foreach (var t in game.hud.root.Query<Tap>().ToList())
+            {
+                if (!Shown(t) || !(t.layout.width > 0)) continue; var box = t.worldBound; if (box.center.y * u < 0 || box.center.y * u > game.rig.height) continue;
+                string name = $"{t.data?.Get("do")} {t.data?.Get("class")}"; var st = t.resolvedStyle;
+                bool framed = st.backgroundColor.a > .05f || st.borderLeftWidth > 0; var inner = new Rect(box.x + st.borderLeftWidth, box.y + st.borderTopWidth, box.width - st.borderLeftWidth - st.borderRightWidth, box.height - st.borderTopWidth - st.borderBottomWidth);
+                var words = t.Query<Label>().ToList().Where(l => Shown(l) && !string.IsNullOrWhiteSpace(l.text) && l.worldBound.width > 0).Select(l => (l, r: Ink(l))).ToList(); var icons = t.Query<Icon>().ToList().Where(i => Shown(i) && i.worldBound.width > 0).Select(i => i.worldBound).ToList();
+                for (int a = 0; a < words.Count; a++)
+                {
+                    texts++; var r = words[a].r; string what = $"« {words[a].l.text} » de {name} sur {shot}";
+                    foreach (var q in icons) { float d = Apart(r, q) * u; if (d < closest) { closest = d; closestName = what; } if (d < 2) tight.Add($"{what} : pictogramme à {d:0.0}"); }
+                    for (int b = a + 1; b < words.Count; b++) { if (words[b].l.text.TrimStart().StartsWith("/")) continue;                   // « 14,8 /min » : une seule phrase en deux morceaux
+                        float d = Apart(r, words[b].r) * u; if (d < .5f) tight.Add($"{what} : « {words[b].l.text} » à {d:0.0}"); }
+                    float e = Mathf.Min(Mathf.Min(r.xMin - inner.xMin, inner.xMax - r.xMax), Mathf.Min(r.yMin - inner.yMin, inner.yMax - r.yMax)) * u; if (!framed) { if (e < -.5f) tight.Add($"{what} déborde de {-e:0.0}"); continue; }
+                    if (e < edge) { edge = e; edgeName = what; } if (e < 3) tight.Add($"{what} : bord à {e:0.0}");
+                }
+            }
+        }
+        // Une pose par personne : qui bouge, et qui ressemble à son voisin.
+        IEnumerator Poses(string when, bool calm)
+        {
+            var w = game.world; w.poses = new List<(string, double, double, double, double, double, double)>(); yield return null; yield return null;
+            var first = w.poses.ToList(); var moved = new HashSet<int>(); double until = Time.realtimeSinceStartupAsDouble + 2.5; int twins = 0, seen = 0;
+            while (Time.realtimeSinceStartupAsDouble < until)
+            {
+                yield return Wait(.25); var now = w.poses.ToList(); seen = Math.Max(seen, now.Count);
+                for (int a = 0; a < first.Count; a++) { int b = now.FindIndex(q => Math.Abs(q.Item2 - first[a].Item2) < .01 && Math.Abs(q.Item3 - first[a].Item3) < .01); if (b >= 0 && Math.Abs(now[b].Item4 - first[a].Item4) + Math.Abs(now[b].Item5 - first[a].Item5) + Math.Abs(now[b].Item6 - first[a].Item6) + Math.Abs(now[b].Item7 - first[a].Item7) > .03) moved.Add(a); }
+                int same = 0; for (int a = 0; a < now.Count; a++) for (int b = a + 1; b < now.Count; b++) if (Math.Abs(now[a].Item2 - now[b].Item2) < 2.1 && Math.Abs(now[a].Item3 - now[b].Item3) < 1.2 && Math.Abs(now[a].Item4 - now[b].Item4) + Math.Abs(now[a].Item5 - now[b].Item5) + Math.Abs(now[a].Item6 - now[b].Item6) + Math.Abs(now[a].Item7 - now[b].Item7) < .06) same++;
+                twins = Math.Max(twins, same);
+            }
+            w.poses = null; int kinds = first.Select(q => q.Item1).Distinct().Count();
+            if (calm) Check("mouvements réduits : chacun garde sa pose", moved.Count <= first.Count / 10, $"{moved.Count} sur {first.Count} changent, clients qui vont et viennent compris");
+            else { Check("personne n'est figé " + when, moved.Count >= first.Count * .9, $"{moved.Count} sur {first.Count} bougent, {kinds} gestes"); Check("deux voisins n'ont pas la même posture " + when, twins <= Math.Max(1, seen / 25), $"{twins} paire(s) au pire instant, {seen} personnes"); }
+        }
+        // Une enseigne entière à l'écran, hors des boutons et des cadrans.
+        Rect Plate(string id) { var b = game.world.Plates.First(q => q.id == id); var p = game.rig.Project(b.x - b.w / 2, b.y + b.h / 2, b.z); float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f; foreach (int i in new[] { -1, 1 }) foreach (int j in new[] { -1, 1 }) { p = game.rig.Project(b.x + i * b.w / 2, b.y + j * b.h / 2, b.z); x0 = Mathf.Min(x0, p.x); x1 = Mathf.Max(x1, p.x); y0 = Mathf.Min(y0, p.y); y1 = Mathf.Max(y1, p.y); } return Rect.MinMaxRect(x0, y0, x1, y1); }
+        // L'enseigne est penchée à l'écran : on mesure jusqu'à sa ligne, pas jusqu'au cadre droit qui l'entoure.
+        bool Bites(string id, Rect dial)
+        {
+            var b = game.world.Plates.First(q => q.id == id); var a = game.rig.Project(b.x - b.w / 2, b.y, b.z); var e = game.rig.Project(b.x + b.w / 2, b.y, b.z); float high = (game.rig.Project(b.x, b.y - b.h / 2, b.z) - game.rig.Project(b.x, b.y + b.h / 2, b.z)).magnitude;
+            float t = Mathf.Clamp01(Vector2.Dot(dial.center - a, e - a) / (e - a).sqrMagnitude); return (a + (e - a) * t - dial.center).magnitude < dial.width / 2 + high / 2;
+        }
+        float Tall(string id) { var b = game.world.Plates.First(q => q.id == id); double h = game.world.ink.TryGetValue(id, out var k) ? k : b.h; return (game.rig.Project(b.x, b.y - h / 2, b.z) - game.rig.Project(b.x, b.y + h / 2, b.z)).magnitude; }
+        void Named(string id, string when)
+        {
+            var r = Plate(id); float u = game.hud.unit; string under = ""; foreach (var t in game.hud.root.Query<Tap>().ToList()) if (Shown(t) && t.layout.width > 0) { var q = t.worldBound; if (new Rect(q.x * u, q.y * u, q.width * u, q.height * u).Overlaps(r)) under = t.data?.Get("do"); }
+            int dials = game.over.dials.Count(d => Bites(id, d.box)); float tall = Tall(id);
+            Check($"enseigne lisible {when} : {id}", r.xMin > 0 && r.xMax < game.rig.width && r.yMin > 62 * u && under == "" && dials == 0 && (tall >= 5 || game.rig.width < 360 && id != "lieu"), $"{r.xMin:0} à {r.xMax:0} sur {game.rig.width:0}, {r.yMin:0} à {r.yMax:0}, bouton dessus : {(under == "" ? "non" : under)}, cadrans : {dials}, haute de {tall:0.0} points");
+        }
+        void Dials(string when)
+        {
+            var d = game.over.dials; if (d.Count == 0) { log.AppendLine("pas de cadran " + when); return; }
+            int staff = 0, signs = 0, each = 0, off = 0; var rig = game.rig; var plates = game.world.Plates.Where(p => rig.Project(p.x, p.y, p.z) is var q && q.x > 0 && q.x < rig.width).Select(p => p.id).ToList(); var g = game.session;
+            for (int a = 0; a < d.Count; a++)
+            {
+                if (plates.Any(p => Bites(p, d[a].box))) signs++; for (int b = a + 1; b < d.Count; b++) if ((d[a].box.center - d[b].box.center).magnitude < d[a].box.width - .5f) each++; if (!d[a].shop) continue;
+                double near = 1e9; for (int j = 0; j < g.Slots(g.shop); j++) { double x = g.layout.Desk(j).x; var head = rig.Project(x - .1, 1.24, -13.75); near = Math.Min(near, Math.Abs(rig.Project(x, 1, g.layout.Desk(j).z).x - d[a].box.center.x)); if (Math.Abs(head.x - d[a].box.center.x) < d[a].box.width / 2 && d[a].box.yMax > head.y + 1.5f) staff++; }
+                if (near > d[a].box.width * .75) off++;
+            }
+            Check("cadrans " + when, staff == 0 && signs == 0 && each == 0 && off == 0, $"{d.Count} cadrans ; sur un vendeur {staff}, sur une enseigne {signs}, l'un sur l'autre {each}, loin du client {off}");
+        }
         // Le sujet d'une fiche, toit, enseigne et grue compris, entre les compteurs et la feuille.
         void Framed(int i, string when, float floor)
         {
@@ -112,6 +186,7 @@ namespace Usine
                 yield return step;
             }
             if (targets > 0) Check("boutons de 40 points au moins, dans l'écran", faults.Count == 0, $"{targets} vus, le plus petit {least:0.0} : {leastName}{(faults.Count > 0 ? " ; " + string.Join(" ; ", faults) : "")}");
+            if (texts > 0) Check("textes des boutons à l'écart de leur pictogramme et du bord", tight.Count == 0, $"{texts} textes ; au plus près {closest:0.0} du pictogramme : {closestName} ; {edge:0.0} du bord : {edgeName}{(tight.Count > 0 ? " ; " + string.Join(" ; ", tight.Take(14)) : "")}");
             Check("aucune erreur au journal", errors == 0, errors + " erreur(s)");
             log.AppendLine(wrong == 0 ? "TOUT EST BON" : wrong + " ÉCHEC(S)");
             done = true; File.WriteAllText(Path.Combine(dir, resume ? "resultats-reprise.txt" : "resultats.txt"), log.ToString());
@@ -143,13 +218,43 @@ namespace Usine
             }
         }
 
+        // Une partie entière avec ses achats, à part et en accéléré : chaque voiture et chaque client, contre la cour telle que le jeu la pose.
+        int hits, seen; string crossing;
+        IEnumerator Crossing(int pause, int order, bool old)
+        {
+            const double Cell = .2; var g = new FactorySession(game.session.site, null, true); var s = g.state; var world = game.world; string key = null; var yard = new HashSet<(int, int)>(); int bought = 0, made = 0; string first = ""; hits = seen = 0;
+            void See(Placement p, double r, string who)
+            {
+                if (!p.ok) return; seen++;
+                for (double a = -r; a <= r + .01; a += Cell) for (double b = -r; b <= r + .01; b += Cell)
+                    if (Js.Hypot(a, b) <= r && yard.Contains(((int)Math.Floor((p.x + a) / Cell), (int)Math.Floor((p.z + b) / Cell)))) { if (hits++ == 0) first = $" ; d'abord {who} en {p.x:0.0}, {p.z:0.0}"; return; }
+            }
+            for (int t = 0; t < 30 * 60 * 8; t++)
+            {
+                g.Step();
+                if (t > 30 && t % pause == 0)
+                {
+                    var all = new List<Quote> { g.Offer(Buy.Zone, s.zones), g.Offer(Buy.Parking, 0) }; for (int i = 0; i < g.n; i++) foreach (var k in new[] { Buy.Level, Buy.Speed, Buy.Fare }) all.Add(g.Offer(k, i));
+                    var open = all.Where(q => q.Available).OrderBy(q => order == 0 ? 0 : q.kind == Buy.Zone ? 0 : q.kind == Buy.Level && (order == 1 || q.level == 0) ? 1 : 2).ThenBy(q => order == 0 ? q.cost : order == 1 ? q.level : -q.index).FirstOrDefault();
+                    if (open != null && g.Purchase(open)) bought++;
+                }
+                string now = world.YardKey(g); if (old) now = now.Substring(0, now.LastIndexOf('/'));
+                if (now != key) { key = now; made++; var cars = s.cars; if (old) s.cars = new List<Car>(); yard = world.Yard(g).Footprint(Cell); s.cars = cars; }
+                if (t % 4 == 0) { foreach (var c in s.cars) See(g.PlaceCar(c, 1), .6, "une voiture"); foreach (var c in s.clients) See(g.PlaceClient(c, 1), .2, "un client"); }
+                if (t % 150 == 0) yield return null;
+            }
+            crossing = $"{seen} positions, {bought} achats, {s.zones} terrains, {g.StallCount} places, cour posée {made} fois, {hits} contact(s){first}";
+        }
+
         IEnumerator Steps()
         {
             var hud = game.hud; var rig = game.rig; FactorySession G() => game.session;
             mouse = InputSystem.AddDevice<Mouse>("Souris d'épreuve"); keys = InputSystem.AddDevice<Keyboard>("Clavier d'épreuve");
+            foreach (var d in InputSystem.devices.Where(d => d is Pointer && d != mouse).ToList()) InputSystem.DisableDevice(d);      // la vraie souris, bougée pendant un appui, l'annulerait
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             yield return Wait(1.5); yield return Front();
             log.AppendLine("au premier plan : " + (Application.isFocused ? "oui" : "non"));
+            Application.focusChanged += on => { if (!on) { lost++; log.AppendLine("PREMIER PLAN PERDU : quelqu'un se sert du Mac, les appuis de ce moment ne comptent pas"); } };
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-empreintes") >= 0)
             {
                 var work = System.Threading.Tasks.Task.Run(() => { var b = new StringBuilder(); Empreintes.Run(l => b.Append(l).Append('\n')); return b.ToString(); });
@@ -164,8 +269,20 @@ namespace Usine
                 yield return Shot("40-reprise"); yield break;
             }
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-mesure") >= 0) { yield return Measures(); yield break; }
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-cour") >= 0)
+            {
+                foreach (var (pause, order) in new[] { (60, 0), (110, 0), (75, 1), (90, 2), (200, 2) })
+                {
+                    yield return Crossing(pause, order, false); Check($"cour traversée par personne : achat toutes les {pause / 30.0:0.#} s, ordre {order}", hits == 0 && seen > 50000, crossing);
+                }
+                // Témoin : sans les trajets en cours, le contrôle doit voir des contacts.
+                yield return Crossing(60, 0, true); Check("témoin : l'ancienne cour se fait traverser", hits > 0, crossing);
+                yield break;
+            }
             log.AppendLine($"fenêtre {Screen.width} × {Screen.height}, carte {rig.width} × {rig.height} points, interface × {hud.unit:0.###}");
+            Check("partie neuve : vide, sans rien de simulé en cachette", resume || G().Tick < 30 * 12, $"{G().state.cars.Count} voitures et {G().state.clients.Count} clients après {G().Tick / 30.0:0.0} s");
             yield return Shot("01-depart"); var home = (rig.x, rig.size);
+            Named("lieu", "au départ"); Named("showroom", "au départ"); Named("chassis", "au départ");
             // Tout ce qui est ouvert au départ tient entre les compteurs et les boutons, et aucun bouton ne sort de l'écran.
             foreach (int i in new[] { 0, G().shop, Layout.PARC }) Framed(i, "au départ", (float)rig.height - 84 * hud.unit);
             // Sous 360 points, tout montrer passe avant la taille des personnages : la valeur est notée, pas jugée.
@@ -234,13 +351,29 @@ namespace Usine
             yield return Press("page", "page", "reglages"); yield return Wait(.4); yield return Press("toggle", "key", "showcase"); yield return Wait(.5); Check("vitrine", G().showcase); yield return Shot("24-reglages-vitrine"); yield return Press("close"); yield return Wait(1.5); yield return Shot("25-max");
             rig.Focus(-4, 4, 26); yield return Wait(1.5); yield return Shot("26-max-large"); log.AppendLine($"tout au maximum : {game.Load3D.calls} appels, {game.Load3D.triangles} triangles");
             yield return Measure("fluidité, tout au maximum", 3); Check("fluidité, tout au maximum", fps > 50, $"{fps:0} images/s, pire image {hitch * 1000:0} ms");
+            { var q = G().state; long old = q.boostThrough; q.boostThrough = G().Tick + 30 * 1799; yield return Wait(.5); yield return Shot("26a-gains-actifs"); q.boostThrough = old; yield return Wait(.4); } Dials("au maximum, vue large"); yield return Poses("au maximum", false);
+            { var t = Node.Parse("<button key='reduced'/>")[0]; game.Act("toggle", t); yield return Wait(.6); Check("mouvements réduits activés", game.settings.reduced); yield return Poses("au maximum", true); game.Act("toggle", t); yield return Wait(.4); Check("mouvements réduits rétablis", !game.settings.reduced); }
+            rig.Focus(-16, -12, 12); yield return Wait(1.5); yield return Shot("26b-max-accueil"); Dials("au maximum, devant l'accueil"); Named("lieu", "au maximum");
+            // La remise des clés, de près : portière ouverte pour le bon client, refermée avant le départ.
+            {
+                rig.Focus(-7.4, -15.2, 6); yield return Wait(1.2); double end = Time.realtimeSinceStartupAsDouble + 60, wide = 0, last = 1, far = 0; long whose = 0; int seen = 0, bad = 0, shots = 0; var hand = new Dictionary<long, double>();
+                while (Time.realtimeSinceStartupAsDouble < end && seen < 8)
+                {
+                    yield return null; var c1 = G().state.cars.FirstOrDefault(q => q.phase == CarPhase.Hand);
+                    if (c1 == null || c1.id != whose) { if (whose != 0 && hand.ContainsKey(whose)) { seen++; if (wide < .9 || last > .1 || hand[whose] > 1.3) bad++; far = Math.Max(far, hand[whose]); } whose = c1?.id ?? 0; wide = 0; last = 1; if (c1 == null) continue; }
+                    wide = Math.Max(wide, game.world.Ajar); last = game.world.Ajar; var v = G().state.clients.FirstOrDefault(q => q.id == c1.buyer && q.phase == ClientPhase.Board); if (v != null) { var p = G().PlaceCar(c1, 1); var q = G().PlaceClient(v, 1); hand[whose] = Math.Sqrt((q.x - p.x) * (q.x - p.x) + (q.z - p.z) * (q.z - p.z)); }
+                    if (shots < 3 && last > .9 && shots <= seen) { shots++; game.frozen = true; yield return Shot("26c-remise-ouverte-" + shots); game.frozen = false; }               // figée : l'image montre bien la portière mesurée
+                }
+                Check("remise : portière ouverte pour son client, refermée avant le départ", seen >= 3 && bad == 0, $"{seen} remises suivies, {bad} fautive(s), client au plus à {far:0.00} m de sa voiture en montant");
+            }
+            rig.Focus(-4, 4, 60); yield return Wait(1.6); yield return Shot("26f-max-plus-large");
             rig.Focus(-62, 16, 19); yield return Wait(1.3); yield return Shot("27-max-circuit");
             for (int i = 0; i < G().n; i++) { yield return Press("page", "page", "usine"); yield return Wait(.4); if (i == 0) yield return Shot("28-max-usine"); yield return Press("open", "index", i.ToString()); yield return Wait(.9); Check("fiche " + G().site.facilities[i].label, hud.page?.index == i); Framed("au maximum"); Cases(G().site.facilities[i].label); yield return Shot("29-max-fiche-" + i); yield return Press("close"); yield return Wait(.4); }
             yield return Press("page", "page", "usine"); yield return Wait(.4); yield return Press("open", "index", Layout.PARC.ToString()); yield return Wait(.9); Framed("au maximum"); yield return Shot("29-max-parc"); yield return Press("close"); yield return Wait(.4);
             yield return Press("page", "page", "carnet"); yield return Wait(.5); yield return Shot("30-max-carnet"); yield return Press("close"); yield return Wait(.4);
 
             // Texte agrandi.
-            yield return Press("page", "page", "reglages"); yield return Wait(.4); yield return Press("toggle", "key", "large"); yield return Wait(.5); Check("texte agrandi", game.settings.large); yield return Shot("31-texte-agrandi"); yield return Press("close"); yield return Wait(.4); yield return Press("page", "page", "usine"); yield return Wait(.4); yield return Press("open", "index", "9"); yield return Wait(.9); Cases("en texte agrandi"); yield return Shot("32-texte-agrandi-fiche"); yield return Press("close"); yield return Wait(.4);
+            yield return Press("page", "page", "reglages"); yield return Wait(.4); yield return Press("toggle", "key", "large"); yield return Wait(.5); Check("texte agrandi", game.settings.large); yield return Shot("31-texte-agrandi"); yield return Press("close"); yield return Wait(.4); yield return Shot("31b-texte-agrandi-carte"); { var q = G().state; long old = q.boostThrough; q.boostThrough = G().Tick + 30 * 1799; yield return Wait(.5); yield return Shot("31e-texte-agrandi-gains-actifs"); q.boostThrough = old; yield return Wait(.4); } foreach (var (page, n) in new[] { ("carnet", "c"), ("usine", "d") }) { yield return Press("page", "page", page); yield return Wait(.5); yield return Shot("31" + n + "-texte-agrandi-" + page); yield return Press("close"); yield return Wait(.4); } yield return Press("page", "page", "usine"); yield return Wait(.4); yield return Press("open", "index", "9"); yield return Wait(.9); Cases("en texte agrandi"); yield return Shot("32-texte-agrandi-fiche"); yield return Press("close"); yield return Wait(.4);
             yield return Press("page", "page", "reglages"); yield return Wait(.4); yield return Press("toggle", "key", "large"); yield return Press("toggle", "key", "showcase"); yield return Wait(.4); Check("fin de vitrine : ma partie revient", !G().showcase && G().state.name == "Usine d'essai"); yield return Press("close"); yield return Wait(.4);
 
             // Fenêtres large et basse.

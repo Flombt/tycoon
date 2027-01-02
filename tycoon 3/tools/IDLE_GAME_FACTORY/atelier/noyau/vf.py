@@ -3,14 +3,18 @@ Repère : mètres, façade vers -Y (caméra du jeu), X vers l'est, Z en haut, or
 Un `part` devient un objet nommé dans le .blend. Un `@module` est un maillage partagé : le modifier une fois met à jour
 toutes ses copies. Les ancrages (`anc`) et les tracés (`chemin`) sont posés avec la géométrie et partent dans le manifeste."""
 import bpy,bmesh,math,random,os
+NUANCES={}      # couleur du thème -> rôle, rempli par batir.py : voir clair() et fonce()
+def clair(m):return NUANCES[m]+'_c' if m in NUANCES else m
+def fonce(m):return NUANCES[m]+'_f' if m in NUANCES else m
+FIGES=0      # personnages dessinés dans un modèle, donc immobiles pour toujours
 from mathutils import Vector as V,Matrix,Euler
 from mathutils.bvhtree import BVHTree
 TAU=2*math.pi;R=math.radians;HAUT=V((0,0,1))
 
 if __package__:
-    from .palette import COUL as _COUL
+    from .palette import COUL as _COUL, ROLES_NUANCES
 else:  # l’atelier Blender place le noyau dans sys.path
-    from palette import COUL as _COUL
+    from palette import COUL as _COUL, ROLES_NUANCES
 COUL = _COUL.copy()  # les retouches d'un jeu restent locales à son export
 NOMS=[k for k in COUL if k not in('eau','eau2','verre')]
 LUM={'lueur':1.0,'chaud':.45}

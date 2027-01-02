@@ -114,7 +114,7 @@ namespace Vallee
             over = new VisualElement { name = "cadrans", pickingMode = PickingMode.Ignore };
             var layer = new VisualElement { name = "interface", pickingMode = PickingMode.Ignore };
             foreach (var e in new[] { map, over, layer }) { e.AddToClassList("plein-ecran"); host.Add(e); }
-            over.generateVisualContent += c => Hud.Dials(c, DialPlan.Place(camera, world.dials, ui.solid));
+            over.generateVisualContent += c => Hud.Dials(c, DialPlan.Place(camera, world.dials, ui.solid, world.Signs()));
             ui = new Hud(this, layer);
             Apply();
             Resize();
@@ -143,6 +143,7 @@ namespace Vallee
         void Listen()
         {
             session.Silence();
+            session.sight = (at, nose) => camera.Shows(at, nose, Session.CAR_LENGTH / 2);
             session.On(Heard);
         }
         void Heard(News e)
@@ -287,7 +288,7 @@ namespace Vallee
         public void FollowOne(int index)
         {
             var all = session.state.visitors;
-            var v = all.LastOrDefault(o => o.goal == index && o.phase != Phase.sortie) ?? all.FirstOrDefault(o => o.phase == Phase.marche) ?? all.FirstOrDefault();
+            var v = all.LastOrDefault(o => o.goal == index && o.phase != Phase.sortie && o.phase != Phase.retrait) ?? all.FirstOrDefault(o => o.phase == Phase.marche) ?? all.FirstOrDefault();
             if (v == null) return;
             follow = v.id;
             ui.Close();
@@ -299,6 +300,7 @@ namespace Vallee
             if (v == null) return "";
             string Place(int i) => site.facilities[i].label;
             if (v.phase == Phase.usage || v.phase == Phase.assis) return Place(v.goal);
+            if (v.phase == Phase.retrait) return "Quitte la file";
             if (v.phase == Phase.file) return "File · " + Place(v.goal);
             if (v.goal >= 0) return "Vers · " + Place(v.goal);
             return v.leaving ? v.tree != 0 ? "Rentre avec son sapin" : "Rentre" : "Se promène";

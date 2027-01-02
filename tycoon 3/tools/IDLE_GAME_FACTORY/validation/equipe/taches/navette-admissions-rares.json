@@ -1,0 +1,15 @@
+{
+  "titre": "Navette rare pour les arrivées, retours ordinaires maintenus",
+  "controle": "Banc cycle-visiteurs Karting N2 et N10 : trois admissions en 12 min chacun, attente maximale quai 46 et 49 s ; circulation sur 30 min : 7 à 8 admissions, aucun arrêt vide ni défaut. Epreuves : capacité de retour à tous les niveaux. Car volontaire distinct, inchangé.",
+  "livrables": [
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSession.Traffic.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSession.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkState.cs",
+    "MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Core/ParkSpec.cs",
+    "IDLE_GAME_FACTORY/usine/assemblage.py",
+    "IDLE_GAME_FACTORY/banc/Flux.cs",
+    "IDLE_GAME_FACTORY/banc/Epreuves.cs",
+    "IDLE_GAME_FACTORY/.agents/skills/tycoon-accueil/SKILL.md",
+    "MEMOIRE.md"
+  ]
+}

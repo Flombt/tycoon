@@ -1,0 +1,33 @@
+{
+  "titre": "Relever le détail, les proportions et les matières des modèles fabriqués",
+  "controle": "Bâtiments du catalogue rendus aux niveaux 1, 3 et 5 et regardés. Budgets, emprises, finitions et répliques contrôlés. Accord préalable et limite de trois essais retirés des consignes des agents.",
+  "livrables": [
+    ".claude/agents/qa-chef.md",
+    ".claude/agents/qa-collisions.md",
+    ".claude/agents/qa-compatibilite.md",
+    ".claude/agents/qa-geometrie.md",
+    ".claude/agents/qa-vision.md",
+    ".codex/agents/qa-chef.toml",
+    ".codex/agents/qa-collisions.toml",
+    ".codex/agents/qa-compatibilite.toml",
+    ".codex/agents/qa-geometrie.toml",
+    ".codex/agents/qa-vision.toml",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/modeles.md",
+    "IDLE_GAME_FACTORY/atelier/batir.py",
+    "IDLE_GAME_FACTORY/atelier/communs.py",
+    "IDLE_GAME_FACTORY/atelier/finition.py",
+    "IDLE_GAME_FACTORY/atelier/gabarits.py",
+    "IDLE_GAME_FACTORY/atelier/noyau/kit.py",
+    "IDLE_GAME_FACTORY/atelier/noyau/palette.py",
+    "IDLE_GAME_FACTORY/atelier/noyau/vf.py",
+    "IDLE_GAME_FACTORY/atelier/themes.py",
+    "IDLE_GAME_FACTORY/usine/assemblage.py",
+    "IDLE_GAME_FACTORY/usine/maquettes.py",
+    "IDLE_GAME_FACTORY/usine/qa3d/analyser.py",
+    "IDLE_GAME_FACTORY/usine/qa3d/collisions.py",
+    "IDLE_GAME_FACTORY/usine/qa3d/compatibilite.py",
+    "IDLE_GAME_FACTORY/usine/unity.py",
+    "IDLE_GAME_FACTORY/validation/equipe/test_palettes.py",
+    "IDLE_GAME_FACTORY/validation/qa3d/README.md"
+  ]
+}

@@ -155,6 +155,7 @@
       $('#center').hidden = this.game.world.auto;
       const h = $('#halls'); if (h.childElementCount !== (s.state.halls > 1 ? s.state.halls : 0)) { h.innerHTML = ''; if (s.state.halls > 1) for (let i = 0; i < s.state.halls; i++) { const b = el('button', '', String(i + 1)); b.setAttribute('aria-label', 'Hall ' + (i + 1)); b.onclick = () => { this.game.click(); this.game.world.focus = i; this.game.world.auto = true; b.blur(); }; h.append(b); } }
       [...h.children].forEach((b, i) => b.classList.toggle('on', this.game.world.focus === i));
+      { const t = $('#tools'); this.low = t.offsetWidth > 0 && t.offsetLeft + t.offsetWidth + 8 > $('#purse').offsetLeft; t.classList.toggle('low', this.low); t.classList.toggle('away', this.low && this.open && !this.game.wide); }   // trop étroit : halls et recentrage passent sous les compteurs
     }
 
     frame(dt) {

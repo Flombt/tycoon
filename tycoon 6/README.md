@@ -19,7 +19,7 @@ La partie est enregistrée dans le navigateur. Vider ses données l'efface. Rég
 
 Le même jeu, porté en C# dans `unity/` (Unity 6000.2.13f1). Double-clic sur `unity/Jouer.command` (Mac, fenêtre portrait).
 
-Les règles, l'économie, les prix et les sons donnent les mêmes résultats que la version web. L'accueil, le paysage et le classement de la fiche Usine sont propres à la version Unity depuis le 30 décembre 2026. La partie est enregistrée à part : elle ne reprend pas celle du navigateur. Ce qui a été vérifié, ce qui ne l'a pas été, et comment modifier : `unity/START_HERE.md`.
+Les règles, l'économie, les prix et les sons donnent les mêmes résultats que la version web. Les jardins, les lointains, la bulle de départ et le classement de la fiche Usine sont propres à la version Unity depuis le 30 décembre 2026. La partie est enregistrée à part : elle ne reprend pas celle du navigateur. Ce qui a été vérifié, ce qui ne l'a pas été, et comment modifier : `unity/START_HERE.md`.
 
 ## Le jeu
 
@@ -31,6 +31,22 @@ Les règles, l'économie, les prix et les sons donnent les mêmes résultats que
 | Hall Confort | 5 ateliers | Chasses d'eau, Décor peint, Dérouleurs, Banc d'essai |
 | Aile Royale | 9 ateliers | Jets et musique, Dorure, Trône royal |
 
+## Mise à jour du 1er janvier 2027
+
+Principes repris du dépôt `Flombt/tycoon`, révision `74f8ed7`, dans la version web et dans la version Unity :
+
+- **Nouvelle partie** : l'usine est prête et vide. Le premier camion est entier à l'écran en 2 à 3 secondes, la première vente a lieu à 50 secondes, sans rien acheter.
+- **Camions** : ils arrivent à intervalles irréguliers, plus espacés quand le quai est presque plein. Chacun reste une durée tirée à son arrivée, charge, puis repart ; il ne peut plus rester bloqué au quai.
+- **Maison de l'usine** : un vrai bâtiment à l'enseigne « Trône & Cie », qui gagne un étage puis un dôme avec les halls. L'expédition est un entrepôt qui s'agrandit à chaque niveau.
+- **Banc d'essai** : un store se baisse devant la cuvette pendant l'essai et se relève pour l'entrée et la sortie.
+- **Ouvriers** : chaque métier a son geste et chaque personne son rythme. « Mouvements réduits » les calme. Le plombier arrive en fourgon.
+- **Cadrans** : ils ne passent plus devant une personne au travail.
+- **Paysage** : bois denses, lisières, clairières fleuries et rochers groupés.
+- **« Gains ×2 »** : le texte ne serre plus les entailles du ticket sur un petit écran.
+- **Objectif en cours** : sur un petit écran avec une grosse bourse, il passe sur une deuxième rangée au lieu d'être coupé.
+
+Aucun prix n'a changé. La durée totale d'une partie change de 4 % au plus, selon la façon de jouer.
+
 ## Mise à jour du 31 décembre 2026
 
 Principes repris du dépôt `Flombt/tycoon`, révision `3509947`, dans la version web et dans la version Unity :
@@ -38,7 +54,7 @@ Principes repris du dépôt `Flombt/tycoon`, révision `3509947`, dans la versio
 - **Appuis** : un bouton touché répond même s'il glisse, s'il est redessiné ou si un autre prend sa place avant le relâchement. Le second coup d'un double appui n'achète plus rien par accident.
 - **Sons** : ils ne doublent plus après « Tout au maximum » ou une nouvelle saison.
 - **Gains ×2** : le temps restant est gardé en changeant de saison et en réinitialisant.
-- **Première image** : le four tourne et un camion arrive dès l'ouverture d'une nouvelle partie.
+- **Première image** : le four tournait dès l'ouverture d'une nouvelle partie (remplacé le 1er janvier 2027).
 - **Fiches** : l'atelier choisi se voit en entier, hauteur comprise. Les cadrans ne passent plus sous un bouton ni l'un sur l'autre.
 - **Textes et icônes** : la nouvelle saison et la réinitialisation disent ce qui est perdu et ce qui est gardé ; le quai et l'expédition n'ont plus le même dessin.
 - **Réduire les animations** : au premier lancement, le jeu suit le réglage de l'appareil.
@@ -55,7 +71,7 @@ Même arborescence et mêmes noms dans tous les tycoons web du dossier.
 | `css/style.css` | Mise en forme |
 | `js/config/` | `site.js` : ateliers, zones, objectifs, textes ; `prices.js` : prix **calculés**, à ne pas modifier à la main |
 | `js/core/` | Règles du jeu, sans affichage : `session` (simulation), `economy` (devis, achats), `geometry` (tapis et routes), `wallet` (joyaux), `store` (sauvegarde) |
-| `js/view/` | Rendu 3D : `gl` (moteur), `kit` et `models` (modèles), `camera` (cadrage des fiches, place des cadrans), `world` (scène) |
+| `js/view/` | Rendu 3D : `gl` (moteur), `kit` et `models` (modèles), `gestes` (gestes des ouvriers, store du banc d'essai, plantations), `camera` (cadrage des fiches, place des cadrans), `world` (scène) |
 | `js/ui/` | Interface : `hud`, `pages`, `icons` |
 | `js/audio/` | Sons et musique calculés |
 | `js/main.js` | Boucle de jeu, gestes, sauvegarde, assemblage |
@@ -98,7 +114,7 @@ sh tests/run.sh economy
 sh tests/run.sh rules
 ```
 
-`economy` fait terminer le jeu à 7 profils de joueurs et signale toute règle d'économie enfreinte. `rules` lance 16 épreuves (déplacements, sauvegarde, réglages abîmés, absences, offres, saison, sons en double, première image, départs groupés, blocages au maximum, cadrage des fiches, place des cadrans). Les appuis sur les boutons s'éprouvent dans un Chrome sans fenêtre : `python3 unity/Tests/comparer/appuis_web.py`, et « Sauvegarder » à tous les instants, avec chacune de ses réponses, par `python3 unity/Tests/comparer/sauver_web.py`. Les commandes utilisent le moteur JavaScript de macOS, ou Node s'il est absent.
+`economy` fait terminer le jeu à 7 profils de joueurs et signale toute règle d'économie enfreinte. `rules` lance 23 épreuves (déplacements, sauvegarde, réglages abîmés, absences, offres, saison, sons en double, partie neuve, premier achat, trente minutes de camions à chaque niveau, départs groupés, blocages au maximum, gestes, store du banc d'essai, cadrage des fiches, place des cadrans). Les appuis sur les boutons s'éprouvent dans un Chrome sans fenêtre : `python3 unity/Tests/comparer/appuis_web.py`, et « Sauvegarder » à tous les instants, avec chacune de ses réponses, par `python3 unity/Tests/comparer/sauver_web.py`. La place des textes dans les boutons se mesure par `python3 unity/Tests/comparer/marges_web.py`. Les commandes utilisent le moteur JavaScript de macOS, ou Node s'il est absent.
 
 ## Choix et hypothèses
 

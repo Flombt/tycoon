@@ -91,6 +91,22 @@ static class Rules
             x = y = 0; u = v = 5; Check("étiquette sans place", !Num.Settle(ref x, ref y, 100, 50, 120, 60, new List<(double, double, double, double)>()) && !Num.Settle(ref u, ref v, 100, 40, 130, 60, new List<(double, double, double, double)> { (0, 0, 130, 60) }));
         }
 
+        // partie neuve prête et vide, première vente, premier choix gagnant, arrivées sans arrêt
+        {
+            var s = new Session(Session.Fresh(7)); Check("partie neuve : rien sur le tapis, jauge vide, aucune recette", s.items.Count == 0 && s.halls[0] == 0 && s.state.total == 0 && s.state.active == 0, s.items.Count + " " + s.halls[0]);
+            double land = 0; int sold = 0; for (int t = 1; t <= 180 * Site.HZ; t++) { s.Step(); foreach (var e in s.Drain()) { if (e.type == "part" && land == 0) land = (double)t / Site.HZ; if (e.type == "sell") sold++; } }
+            Check("premier boîtier posé entre 1 et 5 s", land > 1 && land < 5, land); Check("ventes avant trois minutes sans achat ni frappe", sold > 20, sold);
+            double Paid(int id) { var a = new Session(Session.Fresh(7)); bool done = false; for (int t = 0; t < 180 * Site.HZ; t++) { a.Step(); if (!done) { var q = a.Quote("station", id); if (q.available) { a.Buy(q); done = true; } } } return a.state.total; }
+            Check("à trois minutes, chaque premier achat rapporte plus que rien", Paid(0) > s.state.total * 1.5 && Paid(1) > s.state.total * 1.5, s.state.total + " " + Paid(0) + " " + Paid(1));
+        }
+        { var s = Fresh(o => { o.active = 12; o.coins = 40; }); Check("une partie déjà commencée reprend telle quelle", s.halls[0] == 0.99 && s.state.coins == 40, s.halls[0]); }
+        foreach (var (n, cad, halls) in new[] { (1, 0, 1), (3, 4, 1), (8, 14, 3) })
+        {
+            var s = Fresh(o => { o.cadence = cad; o.halls = halls; for (int i = 0; i < n; i++) o.stations[i] = 1; }); int last = 0, gap = 0; double old = 0;
+            for (int t = 1; t <= 1800 * Site.HZ; t++) { s.Step(); foreach (var e in s.Drain()) { if (e.type == "spawn") { gap = Math.Max(gap, t - last); last = t; } if (e.type == "sell") old = Math.Max(old, e.item.age); } }
+            Check("trente minutes sans arrêt des arrivées, " + n + " machine(s)", Math.Max(gap, 1800 * Site.HZ - last) / (double)Site.HZ < 5 && old < 45, gap + " " + old);
+        }
+
         // sauvegarde
         {
             var b = new MemoryBox(); var st = new RevisionStore(b, "x"); Check("aucune partie", st.Load(Session.Open) == null);

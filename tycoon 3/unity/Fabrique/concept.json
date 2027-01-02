@@ -16,23 +16,31 @@
   "ciel": "#CFE1F7",
   "decor": {
    "arbre": [
-    "cumulus",
     "sapin",
+    "arbre-rose",
+    "sapin",
+    "arbre-rose-bas",
     "cumulus-haut"
    ],
    "lisiere": [
-    "cumulus",
-    "cumulus-haut",
-    "cumulus",
-    "sapin"
+    "sapin",
+    "arbre-rose",
+    "sapin",
+    "sapin",
+    "arbre-rose-bas",
+    "cumulus"
    ],
    "arbuste": [
-    "cumulus-bas",
-    "buisson-fleuri"
+    "buisson-fleuri",
+    "buisson",
+    "buisson-fleuri",
+    "fougere",
+    "cumulus-bas"
    ],
    "rocher": [
-    "cumulus-bas",
-    "rocher"
+    "rocher",
+    "rocher",
+    "cumulus-bas"
    ],
    "fleur": [
     "massif"
@@ -104,6 +112,12 @@
    "violet": "9A7BE0",
    "rose": "FF9DBB",
    "anthracite": "434C73"
+  },
+  "paysage": "montagne",
+  "office": {
+   "style": "pavillon",
+   "frise": "dents",
+   "texte": "NUAGES"
   }
  },
  "biens": [
@@ -160,12 +174,12 @@
    "relief": "pente",
    "largeur": 48,
    "profondeur": 36,
-   "visiteurs": 140
+   "visiteurs": 200
   },
   "noms": [
    "Clairière d'escale",
+   "Seconde rangée",
    "Halte bordée",
-   "Escale pavée",
    "Grande halte",
    "Halte aux lanternes",
    "Escale des pilotes",
@@ -173,7 +187,9 @@
    "Escale du col",
    "Grande escale",
    "Port des nuages"
-  ]
+  ],
+  "modele": "vegetalise/verger",
+  "taille": "grand"
  },
  "sons": {
   "tempo": 88,
@@ -206,35 +222,35 @@
      "nom": "Pupitre de bois",
      "apport": "Un guichet pour ouvrir l'usine",
      "places": 1,
-     "duree": 5,
+     "duree": 4,
      "file": 8
     },
     {
      "nom": "Second pupitre",
      "apport": "Deux clients servis à la fois",
      "places": 2,
-     "duree": 5,
+     "duree": 4,
      "file": 10
     },
     {
      "nom": "Auvent de toile",
      "apport": "Une file à l'abri",
      "places": 3,
-     "duree": 4.5,
+     "duree": 4,
      "file": 14
     },
     {
      "nom": "Porche de cuivre",
      "apport": "Quatre guichets",
      "places": 4,
-     "duree": 4.5,
+     "duree": 4,
      "file": 18
     },
     {
      "nom": "Porte des nuages",
      "apport": "Cinq guichets sous une arche",
      "places": 5,
-     "duree": 4,
+     "duree": 3.5,
      "file": 22
     }
    ]
@@ -269,14 +285,14 @@
      "nom": "Marmite sur la source",
      "apport": "Trois soufflets, premières bouffées",
      "places": 3,
-     "duree": 14,
+     "duree": 10,
      "file": 6
     },
     {
      "nom": "Chaudière de cuivre",
      "apport": "Quatre soufflets autour du foyer",
      "places": 4,
-     "duree": 14,
+     "duree": 11.5,
      "file": 8
     },
     {
@@ -383,7 +399,7 @@
     8,
     6
    ],
-   "hauteur": 4.8,
+   "hauteur": 5.0,
    "attrait": 2,
    "prix": 5,
    "totem": "tasse",
@@ -393,14 +409,14 @@
      "nom": "Chariot à soupe",
      "apport": "Un comptoir",
      "places": 1,
-     "duree": 7,
+     "duree": 6,
      "file": 5
     },
     {
      "nom": "Kiosque chaud",
      "apport": "Deux comptoirs",
      "places": 2,
-     "duree": 7,
+     "duree": 6.5,
      "file": 8
     },
     {
@@ -439,7 +455,7 @@
     8,
     6
    ],
-   "hauteur": 4,
+   "hauteur": 4.8,
    "attrait": 1,
    "prix": 1,
    "paliers": [
@@ -494,7 +510,7 @@
     13
    ],
    "hauteur": 7.5,
-   "attrait": 8,
+   "attrait": 9,
    "prix": 12,
    "icone": "Tint",
    "personnel": "Teinturiers",
@@ -520,28 +536,28 @@
      "nom": "Deux couleurs",
      "apport": "Une cuve bleue de plus",
      "places": 6,
-     "duree": 20,
+     "duree": 21,
      "file": 8
     },
     {
      "nom": "Séchoir",
      "apport": "Trois cuves, des nuages qui sèchent",
      "places": 8,
-     "duree": 20,
+     "duree": 22,
      "file": 11
     },
     {
      "nom": "Atelier d'aurore",
      "apport": "Quatre cuves",
      "places": 10,
-     "duree": 19,
+     "duree": 22,
      "file": 14
     },
     {
      "nom": "Halle arc-en-ciel",
      "apport": "Cinq cuves devant la verrière",
      "places": 13,
-     "duree": 18,
+     "duree": 22,
      "file": 18
     }
    ],
@@ -561,7 +577,7 @@
     11
    ],
    "hauteur": 6.5,
-   "attrait": 6,
+   "attrait": 8,
    "prix": 8,
    "icone": "Bumps",
    "paliers": [
@@ -569,35 +585,35 @@
      "nom": "Premier tapis",
      "apport": "Quatre testeurs",
      "places": 4,
-     "duree": 30,
+     "duree": 32,
      "file": 5
     },
     {
      "nom": "Tapis et ressorts",
      "apport": "Six testeurs",
      "places": 6,
-     "duree": 30,
+     "duree": 33,
      "file": 8
     },
     {
      "nom": "Tour de chute",
      "apport": "Huit testeurs",
      "places": 8,
-     "duree": 30,
+     "duree": 34,
      "file": 10
     },
     {
      "nom": "Deux tours",
-     "apport": "Dix testeurs",
-     "places": 10,
-     "duree": 30,
+     "apport": "Neuf testeurs",
+     "places": 9,
+     "duree": 35,
      "file": 12
     },
     {
      "nom": "Laboratoire du mou",
-     "apport": "Douze testeurs",
-     "places": 12,
-     "duree": 30,
+     "apport": "Dix testeurs",
+     "places": 10,
+     "duree": 36,
      "file": 16
     }
    ],
@@ -616,10 +632,10 @@
     7,
     6
    ],
-   "hauteur": 4.6,
+   "hauteur": 5.8,
    "attrait": 2,
    "prix": 5,
-   "totem": "vague",
+   "totem": "jus",
    "paliers": [
     {
      "nom": "Tonneau de pluie",
@@ -726,7 +742,7 @@
     17
    ],
    "hauteur": 14,
-   "attrait": 12,
+   "attrait": 13,
    "prix": 26,
    "vedette": 1,
    "icone": "Balloon",
@@ -766,7 +782,7 @@
      "nom": "Phare des nuages",
      "apport": "Neuf nuées",
      "places": 9,
-     "duree": 25,
+     "duree": 27,
      "file": 18,
      "intervalle": 2.8
     },
@@ -774,7 +790,7 @@
      "nom": "Flèche du ciel",
      "apport": "Onze nuées, tout le ciel",
      "places": 11,
-     "duree": 26,
+     "duree": 29,
      "file": 24,
      "intervalle": 2.4
     }
@@ -794,7 +810,7 @@
     14
    ],
    "hauteur": 9,
-   "attrait": 8,
+   "attrait": 10,
    "prix": 20,
    "personnel": "Tonneliers",
    "paliers": [
@@ -849,7 +865,7 @@
     9,
     7
    ],
-   "hauteur": 5,
+   "hauteur": 6.1,
    "attrait": 3,
    "prix": 18,
    "icone": "Gift",
@@ -893,7 +909,8 @@
      "duree": 7,
      "file": 14
     }
-   ]
+   ],
+   "totem": "bocal"
   },
   {
    "id": "salon",
@@ -908,7 +925,7 @@
     12,
     9
    ],
-   "hauteur": 5.5,
+   "hauteur": 6.0,
    "attrait": 3,
    "prix": 20,
    "paliers": [
@@ -947,7 +964,14 @@
      "duree": 28,
      "file": 12
     }
-   ]
+   ],
+   "totem": "cloche"
   }
- ]
+ ],
+ "arrivees": {
+  "intervalle": [
+   10,
+   34
+  ]
+ }
 }

@@ -60,13 +60,14 @@ namespace Trone
         public static State Fresh(SiteSpec site) => new State
         {
             schema = SCHEMA, site = site.id, coins = site.startingCoins, zones = 1, parking = 1,
-            nextVanAt = HZ, nextItem = 1, nextVan = 1, ticket = 1, seed = 2463534242, rating = 0.45, name = site.title,
+            nextVanAt = (int)(Math.Max(1, site.trafic.ouverture) * HZ), nextItem = 1, nextVan = 1, ticket = 1, seed = 2463534242, rating = 0.45, name = site.title,
             income = new double[BUCKETS], wallet = Wallet.Fresh(), items = new List<Item>(), vans = new List<Van>(), carriers = new List<Carrier>(),
             facilities = Array.ConvertAll(site.facilities, f => new FacilityState { id = f.id, level = f.openLevel, speed = 1, fare = 1, sales = new double[BUCKETS], miss = new double[BUCKETS] }),
         };
 
-        void Warm()      // une usine neuve ouvre avec des pièces déjà sur le tapis
+        void Warm()      // réservé au calcul du barème : une vraie partie ouvre vide (warmSeconds vaut 0)
         {
+            if (site.warmSeconds == 0) return;
             for (int k = (int)(site.warmSeconds * HZ); k > 0; k--) Step();
             var s = state;
             s.coins = site.startingCoins; s.earned = 0; s.served = s.goal = 0; Array.Clear(s.income, 0, BUCKETS);
@@ -219,7 +220,7 @@ namespace Trone
             }
             if (i == source)
             {
-                if (stock.Count >= QueuePlaces(gate)) return;       // entrepôt plein : les presses attendent
+                if (stock.Count >= QueuePlaces(gate) || s.tick < site.trafic.ouverture * HZ) return;       // entrepôt plein, ou usine qui ouvre : les presses attendent
                 for (int k = 0; k < limit; k++) if (slots[k] == null)
                 {
                     var it = new Item { id = s.nextItem++, look = (int)Math.Floor(Random() * 1000), seen = -1, phase = (int)Phase.Work, at = i, slot = k, from = k,
@@ -270,7 +271,7 @@ namespace Trone
                 }
                 if (c.until > s.tick || c.item != 0 || k >= n) continue;
                 Van van = null;
-                foreach (var o in s.vans) if (o.Phase == VanPhase.Dock && o.got + o.coming < o.load && (van == null || o.since < van.since || o.since == van.since && o.id < van.id)) van = o;
+                foreach (var o in s.vans) if (o.Phase == VanPhase.Dock && o.got + o.coming < o.load && !(Echu(o) && o.got + o.coming > 0) && (van == null || Rang(o) < Rang(van) || Rang(o) == Rang(van) && o.id < van.id)) van = o;
                 int p = van != null ? stock.FindIndex(o => s.tick >= o.until) : -1;
                 if (p < 0) continue;
                 var prise = stock[p]; stock.RemoveAt(p);
@@ -296,9 +297,15 @@ namespace Trone
 
         public double BayX(Van van) => Yard.Bays[van.bay];
 
+        // Chaque camion sait dès son arrivée combien de temps il reste à quai. L'heure venue, il ne réserve plus rien, attend ce qui est en chemin et part.
+        // Il ne repart jamais vide : s'il n'a rien reçu, la prochaine pièce est pour lui. La commande du festival, payée d'avance, attend d'être complète.
+        public bool Echu(Van v) => v.stay > 0 && v.Phase == VanPhase.Dock && state.tick >= v.since + v.stay;
+        int Rang(Van v) => Echu(v) && v.got == 0 ? 0 : v.since + (v.stay != 0 ? v.stay : (int)Js.Round(site.trafic.sejourMin * HZ));
+
         void Traffic()
         {
-            var s = state; var L = Dock();
+            var s = state; var L = Dock(); var T = site.trafic;
+            foreach (var v in s.vans) if (Echu(v) && v.coming == 0 && (v.got > 0 || s.items.Count == 0)) { v.Phase = VanPhase.Ready; v.since = s.tick; }
             bool docking = s.vans.Exists(v => v.Phase == VanPhase.Road || v.Phase == VanPhase.Wait);
             if (!docking && s.tick >= s.nextVanAt)
             {
@@ -308,8 +315,10 @@ namespace Trone
                 {
                     bool group = s.wallet.queue > 0;
                     if (group) s.wallet.queue = 0;
-                    s.vans.Add(new Van { id = s.nextVan++, kind = group ? 1 : 0, bay = bay, look = (int)Math.Floor(Random() * 1000), load = group ? Wallet.GroupSize : L.load, since = s.tick });
-                    s.nextVanAt = s.tick + Ticks(L.gap / (0.8 + 0.4 * s.rating));
+                    s.vans.Add(new Van { id = s.nextVan++, kind = group ? 1 : 0, bay = bay, look = (int)Math.Floor(Random() * 1000), load = group ? Wallet.GroupSize : L.load, along = s.nextVan == 2 ? T.avance : 0, since = s.tick,
+                        stay = group || T.sejourMax == 0 ? 0 : Ticks(T.sejourMin + (T.sejourMax - T.sejourMin) * Random()) });
+                    int libres = L.bays - s.vans.Count; double hasard = T.ecart > 0 ? 1 - T.ecart + 2 * T.ecart * Random() : 1;
+                    s.nextVanAt = s.tick + Ticks(L.gap / (0.8 + 0.4 * s.rating) * hasard * (L.bays > 2 && libres < 2 ? T.plein : T.vide));
                 }
             }
             // Une seule manœuvre à la fois dans la cour, et les départs passent avant les arrivées.
@@ -440,7 +449,7 @@ namespace Trone
             Raise("season");
             return true;
         }
-        // L'usine rouvre avec des pièces sur le tapis, sans bruit. Le temps payé des gains doublés ne s'use pas pendant ce réglage.
+        // L'usine rouvre, sans bruit. Le temps payé des gains doublés ne s'use pas pendant ce réglage.
         void Rouvrir(int reste, uint seed, double rating)
         {
             var l = listeners.ToArray(); listeners.Clear(); Warm(); listeners.AddRange(l);
@@ -481,7 +490,7 @@ namespace Trone
             foreach (var v in s.vans)
             {
                 vans[v.id] = v;
-                Need(v.bay >= 0 && v.bay < site.parking.levels[s.parking - 1].bays && v.phase >= 0 && v.phase <= 6 && v.got + v.coming <= v.load, "camion"); v.coming = 0;
+                Need(v.bay >= 0 && v.bay < site.parking.levels[s.parking - 1].bays && v.phase >= 0 && v.phase <= 6 && v.got + v.coming <= v.load, "camion"); v.coming = 0; if (v.stay < 0) v.stay = v.kind != 0 ? 0 : (int)Js.Round(site.trafic.sejourMin * HZ);
             }
             foreach (var it in s.items)
             {

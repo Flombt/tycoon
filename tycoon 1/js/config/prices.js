@@ -1,4 +1,5 @@
-// Barème calculé par tests/economy.js : ne pas modifier à la main.
+// Barème calculé par tests/economy.js. Quatre prix relevés le 1er janvier 2027 pour qu'un achat vaille toujours au moins deux clients :
+// Moteurs (équipe 15 → 25), Showroom (niveau 2 : 16 → 25, équipe 12 → 25, qualité 17 → 30).
 var Usine = Usine || {};
 Usine.Prices = {
  "start": 60,
@@ -13,7 +14,7 @@ Usine.Prices = {
   },
   "moteurs": {
    "levels": [ 25, 30, 110, 310, 700 ],
-   "speed": [ 15, 55, 140, 600 ],
+   "speed": [ 25, 55, 140, 600 ],
    "fare": [ 25, 55, 230, 500 ]
   },
   "carrosserie": {
@@ -57,9 +58,9 @@ Usine.Prices = {
    "fare": [ 16000, 24000, 35000, 43000 ]
   },
   "showroom": {
-   "levels": [ 0, 16, 130, 650, 1700 ],
-   "speed": [ 12, 130, 280, 550 ],
-   "fare": [ 17, 50, 360, 650 ]
+   "levels": [ 0, 25, 130, 650, 1700 ],
+   "speed": [ 25, 130, 280, 550 ],
+   "fare": [ 30, 50, 360, 650 ]
   }
  }
 };
