@@ -20,7 +20,7 @@ python -B appliquer.py PROJET_V6_MOBILE PROJET_V7_MOBILE --platform Mobile
 python -B appliquer.py PROJET_V7_MOBILE --platform Mobile --verify-installed
 ```
 
-Les entrées Unity `Snowlift.AndroidRelease.BuildGuideV7Apk` et `Snowlift.GuideV7IosExport.Build` vérifient le manifeste de la même copie avant assemblage. Android conserve l’identifiant candidat et configure le code 13007. L’export iPhone conserve son identifiant et configure `1.3.0` build 7. Le résultat de cette tâche est le projet V7 et une recette Windows. Les binaires mobiles distribués précédemment correspondent toujours à la V6.
+Les entrées Unity `Snowlift.AndroidRelease.BuildGuideV7Apk` et `Snowlift.GuideV7IosExport.Build` vérifient le manifeste de la même copie avant assemblage. Android conserve l’identifiant candidat et configure le code 13007. L’export iPhone conserve son identifiant et configure `1.3.0` build 7. L’[APK Android Guide V7](../../../Ski-Tycoon.apk) distribué à la racine reprend le jeu sans boutons météo, la neige automatique et le renommage en fin de visite. La signature de test correspond à celle de la V6. La version iPhone distribuée correspond toujours à la V6.
 
 ## Publier l’APK Android
 
@@ -44,4 +44,4 @@ Le schéma 20 importe une fois les deux profils et leurs fichiers de secours dan
 - Visite à solde nul · lancer la recette `GuideWalkReview` avec `-snowlift-guide-solde-zero oui`. Elle vérifie deux achats personnels à l’École, le niveau aidé aux Mélèzes à zéro pièce, la reprise de l’aide utilisée dans l’archive et la fin de la visite avant toute descente. `GuideAidChecks` couvre aussi les devis simultanés, les variations du solde, le maintien et la séparation des profils.
 - Nom de la station · le parcours Windows vérifie « Garder le nom » en 486 × 864, puis le renommage à zéro pièce en 360 × 640. La recette vérifie le tarif du renommage depuis les réglages et la persistance du nom comme de la fin de visite.
 - Just Play · arrivée de Léa et fiche Autos à 486 × 864. Après retrait des aperçus, contrôle des réglages et des débuts et fins des trois premières chutes automatiques dans le lecteur Windows.
-- Assemblage · le manifeste compare 92 entrées Windows et 97 entrées mobiles. La garde accepte la copie reconstituée et refuse une modification de Balance ou du parcours de Léa. Le code C# du jeu compile avec les symboles Windows, Android publics et iOS. La reconstruction des lecteurs mobiles et le test sur appareil restent à effectuer.
+- Assemblage · le manifeste compare 92 entrées Windows et 97 entrées mobiles. La garde accepte la copie reconstituée et refuse une modification de Balance ou du parcours de Léa. Le code C# du jeu compile avec les symboles Windows, Android publics et iOS. Le lecteur Android V7 a été reconstruit avec Unity 6000.2.13f1. L’archive, l’identifiant, la signature, les permissions et l’alignement 16 Kio ont été vérifiés. Le test sur appareil reste à effectuer.

@@ -1,0 +1,8 @@
+{
+  "titre": "Remplacer l’APK de Ski Tycoon par Guide V7",
+  "controle": "Unity 6000.2.13f1, Android IL2CPP ARM64, 97 entrées de projet vérifiées depuis eb1161f. APK 1.3.0-guide-v7 (13007), API Android minimale 23 et cible 36, archive intègre, signature de test identique à V6, permissions inchangées et alignement 16 Kio contrôlé. SHA-256 1ef5d9cdb4ded014d97fb05d26da008aa1bb967f355527869d4d7106b6ea1106, 99953147 octets. Aucun essai sur appareil.",
+  "livrables": [
+    "Ski-Tycoon.apk",
+    "Integrations/Snowlift/GuideV7/README.md"
+  ]
+}
