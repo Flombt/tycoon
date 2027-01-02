@@ -2,7 +2,7 @@
 
 La copie Windows de recette part de Guide V7 avec l’aide de Léa. Elle ajoute **Simuler la pluie** et **Simuler les météorites** à côté de **Simuler la neige**. Chaque aperçu ferme le panneau, dure cinq minutes de jeu et peut être arrêté dans les réglages. Choisir un autre effet arrête l’aperçu en cours. Quand l’aperçu se termine, une chute de neige prévue peut reprendre si son créneau est toujours ouvert.
 
-Les deux effets sont purement visuels et se lancent à la demande dans cette recette. Les assets réutilisables sont dans le [paquet Mobile Tycoon](../../../MOBILE_TYCOON_FRAMEWORK/Packages/com.flo.mobile-tycoon/Runtime/Weather/README.md). Ils sont disponibles pour les futurs jeux dès l’intégration du paquet.
+Les deux effets sont purement visuels et se lancent à la demande dans cette recette. Les assets réutilisables sont dans le [paquet Mobile Tycoon](../../../MOBILE_TYCOON_FRAMEWORK/EFFETS-METEO.md). Ils sont disponibles pour les futurs jeux dès l’intégration du paquet.
 
 ## Reproduire sur une copie Windows Guide V7
 

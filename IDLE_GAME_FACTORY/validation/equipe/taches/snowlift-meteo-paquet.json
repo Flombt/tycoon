@@ -1,0 +1,11 @@
+{
+  "titre": "Garder la documentation météo hors du paquet Unity distribué",
+  "controle": "Reproduction du refus de l’inventaire par les tests téléphone, puis exécution de test_telephone.py avec la documentation hors du paquet. Règle enregistrée dans le skill Mobile Tycoon et le registre.",
+  "livrables": [
+    "IDLE_GAME_FACTORY/defauts.json",
+    "MOBILE_TYCOON_FRAMEWORK/.agents/skills/mobile-tycoon/SKILL.md",
+    "MOBILE_TYCOON_FRAMEWORK/EFFETS-METEO.md",
+    "MOBILE_TYCOON_FRAMEWORK/README.md",
+    "Integrations/Snowlift/ApercusMeteo/README.md"
+  ]
+}

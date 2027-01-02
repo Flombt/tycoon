@@ -22,7 +22,7 @@ Construis un `RoadPath` à partir d'au moins deux `Vector3` et d'un rayon de vir
 
 ## Effets météo
 
-Le paquet fournit une [pluie d’eau et une pluie de météorites](Packages/com.flo.mobile-tycoon/Runtime/Weather/README.md), prêtes à insérer entre la vue du jeu et le HUD.
+Le paquet fournit une [pluie d’eau et une pluie de météorites](EFFETS-METEO.md), prêtes à insérer entre la vue du jeu et le HUD.
 
 ## Mémoire de production
 

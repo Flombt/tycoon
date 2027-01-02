@@ -2141,8 +2141,8 @@
     {
       "vu": "La copie destinée à un essai peut contenir un site périmé, la mauvaise identité ou une configuration marchande.",
       "origine": "Préparation mobile du paquet du parc",
-      "cause": "Le moteur inclus dans un projet peut précéder la sonde, et une copie de travail contient les profils et les ponts de service.",
-      "prevention": "Examiner le site assemblé, l’identité et les réglages. Produire sur demande une copie neuve limitée aux entrées, sans les parties et le pont marchand. Comparer les empreintes des fichiers. Garder la compilation sur demande explicite.",
+      "cause": "Le moteur inclus dans un projet peut précéder la sonde, et une copie de travail contient les profils et les ponts de service. Le générateur copie aussi tout fichier ajouté au paquet commun, y compris les guides qui échappent à son inventaire prévu.",
+      "prevention": "Examiner le site assemblé, l’identité et les réglages. Produire sur demande une copie neuve limitée aux entrées, sans les parties et le pont marchand. Comparer les empreintes des fichiers. Garder la documentation du paquet hors de Packages et exécuter le contrôle de copie après tout ajout au paquet. Garder la compilation sur demande explicite.",
       "controle": "test_telephone.Projets · accepter les sources du générateur et écarter un réglage privé, un site divergent, une entrée modifiée et un dossier déjà présent.",
       "skill": "idle-game-factory",
       "agent": "integration-unity",
