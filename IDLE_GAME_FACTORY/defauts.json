@@ -2,6 +2,17 @@
   "mode_d_emploi": "Un défaut = ce que la personne a vu, sa cause, ce qui l'empêche de revenir et le contrôle qui le prouve. En ajouter un à chaque correction utile à plusieurs jeux.",
   "defauts": [
     {
+      "vu": "Le jeu installé proposait la visite guidée mais affichait encore les anciennes améliorations.",
+      "origine": "Ski Tycoon Guide V6, comparaison des sources du projet et de la refonte alpine",
+      "cause": "Le contrôle de la copie d’assemblage vérifiait le lot du guide sans vérifier le lot économique présent dans l’historique Git.",
+      "prevention": "Sceller la scène et les entrées de chacun des lots dans la copie donnée à Unity. Refuser un assemblage mobile si une entrée du manifeste de la copie manque ou diverge.",
+      "controle": "Guide V7 : comparer les 91 entrées de la copie mobile au manifeste et refuser le retour d’une source économique ou du guide à sa valeur précédente.",
+      "skill": "idle-game-factory",
+      "agent": "integration-unity",
+      "source": "Integrations/Snowlift/GuideV7/Sources/Editor/GuideV7Inputs.cs",
+      "repere": "Verify"
+    },
+    {
       "vu": "Les aides vertes du guide encombraient les fiches d’amélioration et le bouton Passer supprimait toute la visite.",
       "origine": "Snowlift Valley, 1 janvier 2027, revue des captures",
       "cause": "Le guide injectait un message et une mise en évidence dans les fiches ; l’action secondaire interrompait le parcours.",

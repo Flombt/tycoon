@@ -204,7 +204,7 @@ SOURCES["simulation-economie"] += " guide/Sources/Data/** guide/Sources/Simulati
 SOURCES["sauvegardes"] += " guide/Sources/Persistence/**"
 SOURCES["animation-visiteurs"] += " guide/Sources/Presentation/**"
 SOURCES["interface-son"] += " guide/Sources/UI/**"
-SOURCES["integration-unity"] += " guide/Sources/Editor/** guide/Sources/StationEntrance.cs"
+SOURCES["integration-unity"] += " guide/appliquer.py guide/Sources/Editor/** guide/Sources/StationEntrance.cs"
 SOURCES["qualite-tests"] += " guide/Sources/Tests/** guide/Tests/**"
 
 REGLES = [(nom, motif(glob)) for nom, chemins in SOURCES.items() for glob in chemins.split()]

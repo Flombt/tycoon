@@ -13,6 +13,10 @@ Depuis `IDLE_GAME_FACTORY`, après assemblage du projet, exécuter `python -B -m
 
 Cette copie est locale, sans compilation. Conserver `preparation.json` et le projet source inchangé pendant l’essai. L’empreinte porte sur le manifeste `Entrees.sha256` et les fichiers copiés. Le point d’entrée Unity les vérifie avant l’assemblage. Une modification dans la copie, même automatique lors d’une mise à niveau de Unity, demande une nouvelle préparation. Ne pas réécrire les empreintes à la main. Le manifeste ne prouve ni l’identité du matériel ni l’intégrité d’un binaire ultérieur.
 
+## Réunir plusieurs lots avant un assemblage
+
+Quand une version combine plusieurs lots de sources, vérifier leurs entrées communes dans le projet que l’éditeur ouvre effectivement. Préparer une copie dont le manifeste couvre la scène et les fichiers de chaque lot. Faire refuser un fichier manquant ou différent au point d’entrée de production. Une révision Git peut contenir plusieurs lots publiés séparément alors que la copie compilée n’en contient qu’un. Le [montage Snowlift Guide V7](../../../../../Integrations/Snowlift/GuideV7/README.md) fournit le contrôle de référence.
+
 ## Essai à autoriser séparément
 
 Uniquement après une demande explicite de compilation Android pour ce jeu, utiliser le module Android, son SDK, son NDK et son JDK, dans la version de Unity du projet. Cibler la copie jetable. L’entrée `MobileTycoon.Park.ParkAuthoring.ProducePhoneDiagnostic` s’adresse au mode batch sur cible Android, avec `-park-phone-diagnostic` suivi de l’empreinte affichée lors de la préparation. Elle n’est reliée à aucun menu ni à la commande `produire`.
