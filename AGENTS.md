@@ -6,6 +6,8 @@ Pour chaque nouveau jeu, appliquer par défaut le [mode Qualité](IDLE_GAME_FACT
 
 Au premier message de chaque nouvelle conversation, consulter la [mémoire du projet](MEMOIRE.md). Pour une création ou une reprise, suivre [CLAUDE.md](CLAUDE.md) et les skills utiles. Une demande de contexte seule ne lance aucun jeu.
 
+Pour chaque mise à jour validée de Ski Tycoon (Snowlift Valley), compiler et vérifier l’APK Android et remplacer le fichier racine Ski-Tycoon.apk sur main via Git LFS. Suivre la [procédure Guide V7](Integrations/Snowlift/GuideV7/README.md#publier-lapk-android).
+
 ## Créer ou reprendre un jeu
 
 Récupérer ce dépôt si nécessaire. Depuis `IDLE_GAME_FACTORY`, lancer `python -B -m usine demarrer -- "<demande d’origine>"`, puis suivre **les onze étapes obligatoires** en tête du [skill de l’usine](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md), dans l’ordre et dans le même chat. Chaque étape a sa commande et sa preuve. La chaîne refuse d’avancer ou de livrer s’il en manque une. Les choix explicites de la personne priment.

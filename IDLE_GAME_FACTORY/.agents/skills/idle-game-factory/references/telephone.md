@@ -1,6 +1,6 @@
 # Version téléphone
 
-La chaîne habituelle produit le lecteur Windows. Ne compiler ni tester un APK ou un IPA sans une demande explicite pour la tâche en cours. Un projet mobile ou une demande antérieure ne donnent pas cet accord. Les contrôles hors ligne ci-dessous sont indépendants du matériel. La voie de diagnostic Android doit encore être éprouvée sur appareil.
+La chaîne habituelle produit le lecteur Windows. Flo demande de compiler et publier l’APK de Ski Tycoon après chaque mise à jour validée. Suivre la [procédure de diffusion de Ski Tycoon](../../../../../Integrations/Snowlift/GuideV7/README.md#publier-lapk-android). Pour les autres APK, les IPA et les essais sur appareil, une demande explicite est requise. Les contrôles hors ligne ci-dessous sont indépendants du matériel. La voie de diagnostic Android doit encore être éprouvée sur appareil.
 
 ## Vérifier le projet sans compilation
 

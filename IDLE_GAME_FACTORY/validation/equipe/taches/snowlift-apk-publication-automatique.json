@@ -1,0 +1,10 @@
+{
+  "titre": "Mémoriser le renouvellement Android de Ski Tycoon à chaque mise à jour",
+  "controle": "Consignes concordantes dans la mémoire, les instructions du dépôt et le guide de compilation. Chemin Git LFS existant, vérification du binaire distant et périmètre Ski Tycoon documentés.",
+  "livrables": [
+    "AGENTS.md",
+    "MEMOIRE.md",
+    "IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/telephone.md",
+    "Integrations/Snowlift/GuideV7/README.md"
+  ]
+}

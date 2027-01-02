@@ -34,6 +34,7 @@ Au premier message d’une nouvelle conversation, lire cette page une fois. Elle
 
 - Déléguer est facultatif ([plan d’équipe](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/equipe.md)). Seul le regard extérieur avant livraison doit venir d’un agent qui n’a pas construit le jeu.
 - Fabrique, règles et contrôles validés : commit et envoi sur `main` de `Flombt/tycoon`, sans redemander. Jeu fini : sa propre branche, seulement si la personne le demande, sans `Builds/Revue`. Procédure : [tycoon-publication](IDLE_GAME_FACTORY/.agents/skills/tycoon-publication/SKILL.md), relue par `suivi-publication`.
+- **APK de Ski Tycoon.** Après chaque mise à jour validée destinée à la version distribuée de Ski Tycoon (Snowlift Valley), compiler et vérifier l’APK Android de cette révision. Remplacer le fichier racine Ski-Tycoon.apk sur main via Git LFS sans attendre un nouveau rappel de Flo. Conserver l’identifiant Android et le certificat de signature, augmenter le versionCode et vérifier que GitHub livre le même SHA-256. Cette autorisation permanente porte sur ce seul APK. Les installations sur appareil, les publications en magasin et les IPA restent sur demande explicite. Suivre la [procédure Guide V7](Integrations/Snowlift/GuideV7/README.md#publier-lapk-android).
 
 ## Contrôles 3D
 
@@ -68,7 +69,7 @@ La [fabrique](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/SKILL.md) et le
 | [Économie](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/commerce.md) | Parcours gratuit intégral, joyau turquoise unique, une confirmation par dépense. Au retour, conserver la base gratuite, proposer ×2 par vidéo ou ×3 contre des joyaux. Aucun double crédit ni prélèvement sur un autre profil. Signaler les simulations. Services réels inactifs sans configuration dédiée. |
 | [Notifications](IDLE_GAME_FACTORY/.agents/skills/tycoon-notifications/SKILL.md) | Dès le concept d’un nouveau tycoon, choisir un jalon utile et la bonne fiche à ouvrir. Sur Android, après consentement, viser 18 h 30 heure locale et limiter à deux notifications par jour. |
 | [Essais](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/essais.md) | Commencer par un ou deux scénarios critiques. Réutiliser les résultats encore valables. Justifier un test long par un risque lié à la durée ou une demande explicite. Aucun jeu jetable pour vérifier un correctif. Tester sur une copie, préserver les autres applications et respecter le silence demandé. |
-| [Livraison](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/telephone.md) | Windows vertical 486 × 864 par défaut. Ne compiler ni tester d’APK sans demande explicite pour la tâche en cours. Distinguer vérifications effectuées, simulations et limites. |
+| [Livraison](IDLE_GAME_FACTORY/.agents/skills/idle-game-factory/references/telephone.md) | Windows vertical 486 × 864 par défaut. Construire et publier l’APK de Ski Tycoon après chaque mise à jour validée. Pour les autres jeux, une demande explicite est requise. Distinguer vérifications effectuées, simulations et limites. |
 
 
 ## Carrière, sauvegarde et récompenses

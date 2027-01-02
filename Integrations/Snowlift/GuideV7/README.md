@@ -22,6 +22,16 @@ python -B appliquer.py PROJET_V7_MOBILE --platform Mobile --verify-installed
 
 Les entrées Unity `Snowlift.AndroidRelease.BuildGuideV7Apk` et `Snowlift.GuideV7IosExport.Build` vérifient le manifeste de la même copie avant assemblage. Android conserve l’identifiant candidat et configure le code 13007. L’export iPhone conserve son identifiant et configure `1.3.0` build 7. Le résultat de cette tâche est le projet V7 et une recette Windows. Les binaires mobiles distribués précédemment correspondent toujours à la V6.
 
+## Publier l’APK Android
+
+Après chaque mise à jour validée de Ski Tycoon, compiler sur une copie Mobile assemblée et vérifiée. Le paquet distribué à la racine du dépôt utilise l’identifiant `com.flombt.snowliftvalley.candidate` et le certificat de test déjà utilisé. Prévoir un `versionCode` supérieur à celui de l’APK publié. Pour Guide V7, ce code est défini dans AndroidRelease.cs. Lors de sa prochaine augmentation, actualiser l’empreinte de cette source dans sources.json avant de réassembler la copie.
+
+```powershell
+Unity.exe -batchmode -quit -buildTarget Android -projectPath PROJET_V7_MOBILE -executeMethod Snowlift.AndroidRelease.BuildGuideV7Apk -snowApk NOUVEAU.apk -logFile Unity-Android.log
+```
+
+Vérifier l’archive, l’identifiant, le numéro de version, la signature et l’alignement 16 Kio avec les outils Android. Remplacer `Ski-Tycoon.apk` à la racine de `Flombt/tycoon` sur `main` via Git LFS. Vérifier la révision distante puis le SHA-256 du binaire téléchargé depuis GitHub. Noter le résultat et préciser si un essai sur appareil a eu lieu.
+
 ## Reprise d’une carrière
 
 Le schéma 20 importe une fois les deux profils et leurs fichiers de secours dans `Stations-Guide-V7`. Le dossier `Stations-Joyaux` de la V6 reste disponible pour un retour arrière. La reprise garde les chantiers payés, les options de Léa et les capacités déjà achetées. Une montée en cours se termine avec les passagers et le tarif qu’elle avait au moment de la sauvegarde. Certains niveaux historiques sont adaptés aux nouveaux paliers et plafonds.
